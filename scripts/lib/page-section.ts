@@ -23,13 +23,6 @@ export function headings(lines: readonly string[]): Heading[] {
   return out;
 }
 
-/** Same-page link targets (`](#id)`) in `text`, in order of first use. */
-export function sameLinks(text: string): string[] {
-  const ids: string[] = [];
-  for (const m of text.matchAll(/\]\(#([^)\s]+)\)/g)) if (!ids.includes(m[1]!)) ids.push(m[1]!);
-  return ids;
-}
-
 function headingIds(raw: string): string[] {
   const custom = /\{#([^}]+)\}\s*$/.exec(raw);
   const title = headingText(raw.replace(/\s*\{#[^}]+\}\s*$/, ""));

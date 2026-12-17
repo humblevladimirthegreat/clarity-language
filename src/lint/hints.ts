@@ -29,8 +29,6 @@ export const LINT_HINTS = {
     'Write "sentence" (note) with a plain-English note (docs/meta/glosses.md#free-english-sentence-and-note).',
 } as const;
 
-export type LintHint = keyof typeof LINT_HINTS;
-
 /** `docs/meta/<file>.md#<anchor>` references in a hint. */
 export function hintTargets(hint: string): { file: string; anchor: string }[] {
   return [...hint.matchAll(/docs\/(meta|backlog|proposals|plans)\/([\w./-]+\.md)#([\w-]+)/g)].map((m) => ({

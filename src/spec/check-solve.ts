@@ -159,6 +159,3 @@ export const left: Check = async (spec) => {
     return [{ check: "left", level: "note", ids: idsOf(spec, [l.reading]), message: `Cannot tell what ${idOf(spec, l.reading)} adds: ${leftWhy(l)}.` }];
   });
 };
-
-/** The solver's checks, in the order of ageben-spec.md#checks. */
-export const solveChecks: Check[] = [clash, tension, left];
