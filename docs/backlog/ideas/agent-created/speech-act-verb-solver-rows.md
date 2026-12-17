@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-16). Written by the follow-ups refill `follow-ups-refill-2026-12-16` from a follow-up of story `rulings-stand-ins` (phase 3): three rows, each adding a predicate or an inference, are more than a follow-up holds. Open questions researched 2026-12-16 (probes under [Research](#research)); the questions are still open.
 
-**Related:** [stand-in roles](../../../grammar/advanced/stand-in-roles.md#speech-act-verbs), [no subject](../../../grammar/beginner/no-subject.md), [right-close fence](../../../grammar/intermediate/joins.md#right-close), [solver](../../../meta/solver.md#adding-a-row) ([encoding](../../../meta/solver.md#encoding)), `src/interpret/translate.ts` (`term()`, case `clause`), `src/interpret/translate-say.ts`
+**Related:** [stand-in roles](../../../grammar/advanced/stand-in-roles.md#speech-act-verbs), [no subject](../../../grammar/beginner/no-subject.md), [right-close fence](../../../grammar/beginner/joins.md#right-close), [solver](../../../meta/solver.md#adding-a-row) ([encoding](../../../meta/solver.md#encoding)), `src/interpret/translate.ts` (`term()`, case `clause`), `src/interpret/translate-say.ts`
 
 ## Problem
 
@@ -27,7 +27,7 @@ Translation row 64 writes a speech-act verb's sentence (`varn`, `vern`, `vorn`, 
 3. **Which place does the sentence fill when the verb has a `/d/` of its own?** Neither: the form is not a sentence. The sentence after an `-rn` verb is that verb's `/d/`:
    - The solver writes it `d(cl(S))`.
    - `darth` takes its place as `/d/` (`zazozon vaorn darth.`).
-   - `zazozon dodozel vaorn darth.` is rejected under [right-close](../../../grammar/intermediate/joins.md#right-close), as is `zazozon dodozel vayebel dalazun.`
+   - `zazozon dodozel vaorn darth.` is rejected under [right-close](../../../grammar/beginner/joins.md#right-close), as is `zazozon dodozel vayebel dalazun.`
 
    So `zazozon dodozel varn zalazun vehohel.` holds two `/d/` in one clause, and the parser accepting it is a gap. The fix: a parser rejection naming right-close, a sentence on `stand-in-roles.md` (the sentence after the verb is its object), and the `unassigned-reserved.md` entry for a newly rejected spelling. The other option, a reading for the extra `/d/` (*about X*), is new design that nothing asks for. **Recommendation:** reject. Confidence: high.
 4. **Where does a `/b/` go on an `-rn` verb?** (Found while probing.) [Speech moves](../../../grammar/beginner/speech-moves.md) keeps `/b/` right after the verb, but `zazozon varn balazun zalazun vehohel.` is rejected: the sentence starts right after the verb, so `balazun` ends up in the outer clause and `zalazun` is a second `/z/`. `zazozon balazun varn zalazun vehohel.` reads. Options: (a) the page states that `/b/` goes before an `-rn` verb, as a stated exception; (b) the parser lets one `/b/` sit between the verb and its sentence. **Recommendation:** (b), since *state to Alazun that …* in the default order is the form a learner reaches for. Confidence: low; it is a grammar ruling.
