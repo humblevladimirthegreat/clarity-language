@@ -294,8 +294,10 @@ describe("solve: limits", () => {
     assert.equal((await follows(log("hinges", ["h3"]), q(because), base)).verdict, "unknown");
     assert.equal((await follows(log("hinges", [], [because]), q(because), base)).verdict, "yes");
     // A frame with no statement row is beyond, through the `left` entry the statement gets.
-    const a = await follows(log("hinges", ["h3"]), q("zodozel zual vowurol."), base);
-    assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
+    // The entry names the question by its own id.
+    const beyond = q("zodozel zual vowurol.");
+    const a = await follows(log("hinges", ["h3"]), beyond, base);
+    assert.deepEqual([a.verdict, a.left.map((l) => [l.reading, l.key])], ["beyond", [[beyond.id, "joinSeries:ua"]]]);
   });
 
   it("a rule of the goal is held behind MAY's gate only in the worlds where the gate holds", async () => {

@@ -114,7 +114,9 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id });
   const left = translation.left.filter((l) => l.reading !== qReading?.id);
   if (qReading && translation.left.length !== left.length) {
-    return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left } };
+    // The question's `left` entry names the question as the caller gave it, not the program's `?` id.
+    const asked = "claim" in question! ? question.id : qReading.id;
+    return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left.map((l) => (l.reading === qReading.id ? { ...l, reading: asked } : l)) } };
   }
   // A NOTIONAL question with no supposition in the log keeps its own holder, which nothing holds: unknown.
   const wrap = qReading && translation.wraps.get(qReading.id);
