@@ -25,7 +25,7 @@
  * Mismatches, leftover ambiguity, and missing morph glosses fail the run.
  * Findings print to stdout. Each file logs morph coverage counts.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 
 import {
@@ -35,6 +35,7 @@ import {
   lintBareRoots,
   lintNativeOpaque,
   type ConstructionSink,
+  walkAgebenSpans,
 } from "../src/lint/ageben-docs.js";
 import { lintAgebenMarkdown } from "../src/lint/ageben-words.js";
 import { lintStaleNames } from "../src/lint/stale-names.js";
@@ -118,6 +119,8 @@ import { tmpPath } from "../src/tmp-paths.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { closureCode, PageCache, treeKey } from "./lib/page-cache.js";
 import { defineCli } from "../src/define-cli.mjs";
+import { citedSets, fragmentLetters, judgedSets, pageFragments } from "../src/forms/fragments.js";
+import { GRAMMAR_FILES } from "../src/grammar/index.js";
 
 /**
  * Static registry plus one `overlay.*` entry per closed overlay row. The
@@ -151,6 +154,12 @@ const cli = defineCli({
         "order; a row whose home comes later is also a learning-order finding. Reads the whole corpus: give no paths",
     },
     "no-cache": { type: "boolean", help: "lint every page afresh instead of reusing unchanged pages' results from tmp/cache/" },
+    fragments: {
+      type: "boolean",
+      help:
+        "print only the fragment counts (src/forms/fragments.ts) by bucket, under the judged rule and the cites rule,\n" +
+        "and the top pages by unresolved count; the full list goes to tmp/logs/fragments.tsv. Exits 0",
+    },
   },
   args: [{ name: "paths", variadic: true, optional: true, path: true, help: "pages or folders to lint (default every page under docs/grammar/)" }],
   exits: { 0: "every check passes (warnings may print)", 1: ["a finding fails the run", "the lint threw an error"] },
@@ -530,12 +539,96 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
   return { out, counts, spanStats, uses };
 }
 
+/**
+ * `--fragments`: count the pages' fragments by bucket under the judged rule (the check's) and the cites rule (for
+ * comparison), print the counts and the top pages by unresolved count, and write every fragment to a log.
+ */
+function reportFragments(files: readonly string[]): void {
+  const rules = { judged: judgedSets(), cites: citedSets() };
+  const judgedPages = new Set(GRAMMAR_FILES.flatMap((file) => file.prose?.judged ?? []));
+  const buckets = ["resolved", "ambiguous", "other-set", "no-set"] as const;
+  type Tally = Record<(typeof buckets)[number] | "marked", number>;
+  const tally = (): Tally => ({ resolved: 0, ambiguous: 0, "other-set": 0, "no-set": 0, marked: 0 });
+  const totals = { judged: { page: tally(), summary: tally() }, cites: { page: tally(), summary: tally() } };
+  const unresolvedByPage = new Map<string, number>();
+  const rows = ["page:line\tspan\tsection\tsummary\tjudged bucket\tjudged candidates\tcites bucket\tcites candidates\tany set\tmark"];
+  let multiToken = 0;
+  let oneFormAnywhere = 0;
+  let onUnjudged = 0;
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    const rel = relative(REPO_ROOT, file);
+    const page = basename(file);
+    const byCites = pageFragments(text, page, rules.cites);
+    pageFragments(text, page, rules.judged).forEach((fragment, i) => {
+      const cited = byCites[i]!;
+      const where = fragment.summary ? "summary" : "page";
+      totals.judged[where][fragment.mark ? "marked" : fragment.bucket] += 1;
+      totals.cites[where][cited.mark ? "marked" : cited.bucket] += 1;
+      if (!fragment.mark && fragment.bucket !== "resolved") {
+        unresolvedByPage.set(rel, (unresolvedByPage.get(rel) ?? 0) + 1);
+        if (fragment.anySet.length === 1) oneFormAnywhere += 1;
+        if (!judgedPages.has(page)) onUnjudged += 1;
+      }
+      rows.push(
+        [
+          `${rel}:${fragment.line}`,
+          fragment.span,
+          fragment.section,
+          fragment.summary ? "summary" : "",
+          fragment.bucket,
+          fragment.candidates.join(" "),
+          cited.bucket,
+          cited.candidates.join(" "),
+          fragment.anySet.join(" "),
+          fragment.mark ?? "",
+        ].join("\t"),
+      );
+    });
+    multiToken += multiTokenNonWords(text);
+  }
+  const log = tmpPath("logs", "fragments.tsv");
+  mkdirSync(dirname(log), { recursive: true });
+  writeFileSync(log, rows.join("\n") + "\n");
+  console.log(`fragments: ${rows.length - 1} on ${files.length} pages (${[...judgedPages].length} pages judged by a grammar file)`);
+  for (const rule of ["judged", "cites"] as const) {
+    for (const where of ["page", "summary"] as const) {
+      const t = totals[rule][where];
+      const sum = Object.values(t).reduce((a, b) => a + b, 0);
+      console.log(`  ${rule} rule, ${where}: ${sum} total, ${[...buckets, "marked" as const].map((b) => `${b} ${t[b]}`).join(", ")}`);
+    }
+  }
+  console.log(`  of the unresolved (judged rule): ${onUnjudged} on pages no grammar file judges; ${oneFormAnywhere} spell one form of any set`);
+  console.log(`  multi-token spans holding a native-letter token that is no word (not counted): ${multiToken}`);
+  console.log("top pages by unresolved (judged rule):");
+  for (const [rel, n] of [...unresolvedByPage].sort((a, b) => b[1] - a[1]).slice(0, 10)) {
+    console.log(`  ${n}\t${rel}${judgedPages.has(basename(rel)) ? "" : " (judged by no grammar file)"}`);
+  }
+  console.log(`full list: ${relative(REPO_ROOT, log)}`);
+}
+
+/** Inline spans of two or more tokens with a native-letter token that is no word: left out of the count, reported. */
+function multiTokenNonWords(text: string): number {
+  let n = 0;
+  walkAgebenSpans(text, {
+    text: (span) => {
+      const tokens = span.trim().split(/\s+/);
+      if (tokens.length > 1 && tokens.some((token) => fragmentLetters(token) !== undefined)) n += 1;
+    },
+  });
+  return n;
+}
+
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   const { paths } = args;
   const { "order-report": orderReport, deps } = flags;
   const cache = !flags["no-cache"];
   if (deps && paths.length > 0) cli.refuse("--deps reads the whole corpus; drop the paths.");
+  if (flags.fragments) {
+    reportFragments(resolveTargets(paths));
+    return;
+  }
   // `--deps` prints only its report: the lint findings are silenced while the corpus is read.
   const quiet = { log: console.log, error: console.error };
   if (deps) Object.assign(console, { log: () => {}, error: () => {} });
