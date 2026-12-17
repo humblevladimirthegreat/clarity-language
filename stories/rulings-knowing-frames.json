@@ -37,6 +37,24 @@
         "phase": "6",
         "units": 0,
         "usd": 8.92
+      },
+      {
+        "model": "fable",
+        "phase": "7",
+        "units": 0,
+        "usd": 8.74
+      },
+      {
+        "model": "fable",
+        "phase": "8",
+        "units": 0,
+        "usd": 10.92
+      },
+      {
+        "model": "fable",
+        "phase": "9",
+        "units": 0,
+        "usd": 4.71
       }
     ],
     "finished": [
@@ -45,28 +63,11 @@
       "3",
       "4",
       "5",
-      "6"
+      "6",
+      "7",
+      "8",
+      "9"
     ],
-    "park": {
-      "at": "2026-12-17T03:42:29.026Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": false,
-            "at": "2026-12-17T04:33:31.294Z",
-            "text": "Raise phaseCap and run on: phaseCap is now 9, and the clusters left (C6, C7, C8) fit in two or three phases."
-          },
-          "confidence": null,
-          "n": 1,
-          "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
-          "text": "Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
-        }
-      ],
-      "lifted": "2026-12-17T04:33:31.294Z",
-      "phase": "7"
-    },
-    "phase": "7",
     "phases": [
       "1",
       "2",
@@ -74,11 +75,13 @@
       "4",
       "5",
       "6",
-      "7"
+      "7",
+      "8",
+      "9"
     ],
-    "rest": false,
     "sessions": [
-      "a48edba4371279676"
+      "a48edba4371279676",
+      "a1b5aa74525a38d3c"
     ],
     "spent": [
       {
@@ -255,9 +258,98 @@
         "shared": true,
         "step": "phase 6 fix",
         "usd": 1.67
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "id": "runner-13",
+        "shared": true,
+        "step": "rebase before phase 7, the user's decisions",
+        "usd": 1.13
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "id": "runner-14",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 8.74
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "id": "runner-15",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 7 fix",
+        "usd": 1.36
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "id": "runner-16",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 10.92
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-17",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 9",
+        "usd": 4.71
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "id": "runner-18",
+        "shared": true,
+        "step": "retro",
+        "usd": 2.51
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-17T01:00:14.871Z"
   },
   "priority": {

@@ -54779,5 +54779,564 @@
       "id": "hygiene-dead-exports",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T04:43:35.630Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "session-added",
+      "session": "a1b5aa74525a38d3c"
+    },
+    "seq": 3062,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:43:35.650Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "park-cleared"
+    },
+    "seq": 3063,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:43:37.228Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase before phase 7, the user's decisions",
+        "usd": 1.13
+      }
+    },
+    "seq": 3064,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:00:03.876Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 3065,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:00:36.630Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3066,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:05:43.861Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "7",
+        "units": 0,
+        "usd": 8.74
+      },
+      "finished": "7",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "8",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 8.74
+      }
+    },
+    "seq": 3067,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:05:43.880Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 7 fix",
+        "usd": 1.36
+      }
+    },
+    "seq": 3068,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:07:19.144Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 11.32
+      },
+      "finished": "2",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 11.32
+      }
+    },
+    "seq": 3069,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:07:19.156Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2 fix",
+        "usd": 1.43
+      }
+    },
+    "seq": 3070,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:07:22.299Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 3071,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:23:30.903Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3072,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:23:44.171Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 8.34
+      },
+      "finished": "3",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 8.34
+      }
+    },
+    "seq": 3073,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:29:06.421Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 3074,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:30:48.124Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "8",
+        "units": 0,
+        "usd": 10.92
+      },
+      "finished": "8",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "9",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 10.92
+      }
+    },
+    "seq": 3075,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:39:18.356Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3076,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:40:41.303Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 3077,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:40:42.898Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "9",
+        "units": 0,
+        "usd": 4.71
+      },
+      "finished": "9",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 9",
+        "usd": 4.71
+      }
+    },
+    "seq": 3078,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:40:43.080Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "finishing"
+    },
+    "seq": 3079,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:40:43.110Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:40:43.103Z",
+      "id": "rulings-knowing-frames",
+      "kind": "step-begun",
+      "main": "0e9cdc7164d3881c468319cd337412d9f964cd3c",
+      "step": "retro",
+      "tip": "85a30231813606c7eb6591360c505f33247f66a9"
+    },
+    "seq": 3080,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:41:30.118Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 7.05
+      },
+      "finished": "4",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 48
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 7.05
+      }
+    },
+    "seq": 3081,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:16.173Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.51
+      }
+    },
+    "seq": 3082,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:16.203Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:47:16.194Z",
+      "id": "rulings-knowing-frames",
+      "kind": "step-begun",
+      "main": "0e9cdc7164d3881c468319cd337412d9f964cd3c",
+      "step": "rebase",
+      "tip": "1ce672b63d5df25e108ff3c9a949d6ac05587a79"
+    },
+    "seq": 3083,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:16.320Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:47:16.315Z",
+      "id": "rulings-knowing-frames",
+      "kind": "step-begun",
+      "main": "0e9cdc7164d3881c468319cd337412d9f964cd3c",
+      "step": "merge",
+      "tip": "d4a422c0e73a2cd52ce436332b1621c5527d7df8"
+    },
+    "seq": 3084,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:16.537Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:47:16.530Z",
+      "id": "rulings-knowing-frames",
+      "kind": "step-begun",
+      "main": "122a3f432bf46172344f7a28fa8c5476a370b880",
+      "step": "fold",
+      "tip": "d4a422c0e73a2cd52ce436332b1621c5527d7df8"
+    },
+    "seq": 3085,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:16.813Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:47:16.808Z",
+      "id": "rulings-knowing-frames",
+      "kind": "step-begun",
+      "main": "122a3f432bf46172344f7a28fa8c5476a370b880",
+      "step": "cleanup",
+      "tip": "d4a422c0e73a2cd52ce436332b1621c5527d7df8"
+    },
+    "seq": 3086,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:17.028Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "done"
+    },
+    "seq": 3087,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
   }
 ]
