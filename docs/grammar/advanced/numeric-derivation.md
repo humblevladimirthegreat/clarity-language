@@ -67,11 +67,11 @@ The first section gives the rule and the word shape. The digitless bodies come n
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Rule: any free number body may precede `x`; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #numeric-derivation | rows b27d12baf820 | prose 53701baca97d | first stamp by agent 2026-12-12
+stamp: #numeric-derivation | rows bcb84f213fed | prose 35a06d0609ef | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
-  template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ra|ru|ro|re|rue|ruo, digits 0.., tails mowa|mowu|bawa|bawu|wa|wu, decimal, percent, groups) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
+  template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ra|ru|ro|re|rue|ruo, digits 0.., tails mowa|mowu|bawa|bawu|wa|wu) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   reads: label | key xFamily:numeric
   solve: fn prefixedKind
   accept: zrawaxolamal vayebel.
@@ -386,7 +386,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 #### A longer count of parts {#longer-part-count}
 <!-- Agent summary: Example of the prefix rule: any free number body may stand before `x`, however many digits; for a count the word = the kind with that many parts, not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #longer-part-count | rows ccbc108748e0 | prose 5b20d26a388f | first stamp by agent 2026-12-12
+stamp: #longer-part-count | rows aa41966376f1 | prose 5b20d26a388f | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: body(markers ra, digits 2.., tails none)
@@ -402,7 +402,7 @@ row numeric.body.groups | word | allowed
   accept: zragethemomomoxezuyol vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
-  slot: body(markers ru, digits 2.., decimal, groups)
+  slot: body(markers ru, digits 2..)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
@@ -750,10 +750,10 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 ### Label / code sense (`_`) {#label-code-sense}
 <!-- Agent summary: `_NxROOT` = item #N: the body reads as a free label (digits = a name, not a count), and the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12` = `re` `bu` `ba` `do` (`zrebubadoxurahal` room-B12). Fields with `the` as in a free code, of any length (body `_12,3`, `zrebadothegexohahal` house 12-3), or a decimal point `ye` (body `_101.9`, `zrebamobayenaxarowel` station 101.9). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #label-code-sense | rows 48e905ece75d | prose c206056794f2 | first stamp by agent 2026-12-12
+stamp: #label-code-sense | rows 496285fbad4e | prose c206056794f2 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
-  slot: body(markers re, digits 0.., decimal, groups)
+  slot: body(markers re, digits 0..)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
@@ -832,15 +832,15 @@ Choose between the two as you do for a plain label. Use the prefix when the code
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
 <!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa` / `wu` = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hyperbole-sense | rows f6068393e279 | prose d0d439a5b498 | first stamp by agent 2026-12-12
+stamp: #hyperbole-sense | rows 14b24241873f | prose d0d439a5b498 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
-  slot: body(markers ra|ro, digits 1.., tails wa|wu, decimal)
+  slot: body(markers ra|ro, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
-  slot: body(markers ru, digits 1.., tails wa|wu, decimal)
+  slot: body(markers ru, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.
