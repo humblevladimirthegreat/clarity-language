@@ -850,6 +850,21 @@ export const grammar = {
       reject: ["zruowaxobewom vayebel.", "zruobawaxobewom vayebel.", "zruobadowaxazulam vayebel."],
     },
     {
+      // D-61 on a kind's `rue` body: any exponent, as on the free label below zero (`number.reserved.negativeLabelSpecial`,
+      // numbers/special-values.ts, whose slots these are). The numeric-prefix site (enforce-word.ts) runs it on a prefix's body.
+      id: "numeric.reserved.negativeLabelSpecial",
+      shape: "word",
+      rejection: "specialValueMarker",
+      slots: [{ body: { markers: ["rue"], special: true } }, { body: { markers: ["rue"], tails: ["wa", "wu"] } }, { body: { markers: ["rue"], exponent: {} } }],
+      slotsList: "rejected",
+      status: "closed",
+      decision: "D-61",
+      advice: "Write the label below zero with its digits alone before `x` (`zruebaxezuyol`).",
+      cite: { anchor: "special-values.md#special-values", quote: "The label below zero, `rue`, takes neither an exponent nor a letter, so `gruewal` is not a word." },
+      accept: ["zruebaxezuyol vayebel."],
+      reject: ["zruewaxobewom vayebel.", "zruebawaxobewom vayebel.", "zruewagexobewom vayebel."],
+    },
+    {
       id: "numeric.reserved.minusSize",
       shape: "word",
       slots: [{ body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "+" } } }, { body: { markers: ["ru"], percent: true } }],

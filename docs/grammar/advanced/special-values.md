@@ -56,7 +56,17 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <a id="special-numeric-values"></a>
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form; `-n` = a call to the one named by the value (`yrawan`), `-r` = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 4a24f78bff38 | prose bb2cd298b0b3 | confirmed by agent 2026-12-16, prose changed
+stamp: #special-values | rows 8b1c36b232a4 | prose bb2cd298b0b3 | confirmed by agent 2026-12-17, prose unchanged
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
+  slot: body(markers rue, special) ; body(markers rue, tails wa|wu) ; body(markers rue, exponent)
+  decision: D-61
+  advice: Write the label below zero with its digits alone before `x` (`zruebaxezuyol`).
+  accept: zruebaxezuyol vayebel.
+  reject: zruewaxobewom vayebel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #special-values | rows bdb4970794cf | prose bb2cd298b0b3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
@@ -72,7 +82,7 @@ row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   accept: zazozon g#-3e3 vayebel.
   reject: zazozon gruowal vayebel.
 row number.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
-  slot: body(markers rue, special)
+  slot: body(markers rue, special) ; body(markers rue, tails wa|wu) ; body(markers rue, exponent)
   decision: D-61
   advice: Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon debebul g_-1 vozedal.

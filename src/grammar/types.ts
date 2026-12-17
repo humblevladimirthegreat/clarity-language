@@ -290,6 +290,8 @@ export type NumberBody = {
   percent?: true;
   /** The body has percentage points (`yu`, written `%*`), apart from percent (`yo`). */
   percentPoints?: true;
+  /** How many digit groups have `yo` or `yu`, `min` to `max` (`g+2%,300%` has 2, `g+2,300%` has 1). */
+  percentGroups?: { min?: number; max?: number };
   /** The body has two or more digit groups. */
   groups?: true;
   /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrar`). */

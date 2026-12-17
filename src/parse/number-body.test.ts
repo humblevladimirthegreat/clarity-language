@@ -72,6 +72,12 @@ it("bodyMatches reads groups, decimal, percent and percentPoints as had, on a nu
     [{ percentPoints: true }, "grageyul", true],
     [{ groups: true }, "gragethemomomol", true], // +3,000
     [{ groups: true }, "gragel", false],
+    // `percentGroups` counts the groups with `yo` or `yu`: +3%,000% has two, +3,000% one, +3,000 none.
+    [{ percentGroups: { min: 2 } }, "grageyothemomomoyol", true],
+    [{ percentGroups: { min: 2 } }, "grageyuthemomomoyol", true],
+    [{ percentGroups: { min: 2 } }, "gragethemomomoyol", false],
+    [{ percentGroups: { max: 0 } }, "gragethemomomol", true],
+    [{ percentGroups: { max: 0 } }, "grageyol", false],
     // A slot that names none of the four takes a body with any of them.
     [{ markers: ["ra"] }, "grabayebal", true],
     // A numeric prefix's body before its `x`, as its free twin's.
