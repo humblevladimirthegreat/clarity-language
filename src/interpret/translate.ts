@@ -128,6 +128,8 @@ export class Translator {
   readonly readings: ReadingId[] = [];
   readonly terms = new Map<string, TermSource>();
   readonly slots = new Map<string, TermSource>();
+  /** Row 62: each group that is an item of an *or* list or a denial, its slot `i(Key, K)` with its term `grp(Key, K)`. */
+  readonly groups = new Map<string, string>();
   readonly left: LeftOut[] = [];
   readonly notes: Note[] = [];
   /** Terms the log gives a constant (first-mention nouns, lists), by object, so a pronoun resumes the same one. */
@@ -1306,7 +1308,10 @@ export class Translator {
     }
   }
 
-  /** The `fits` facts from match(): each slot against each pooled term both ways, each denied term, each conditional pair. */
+  /**
+   * The `fits` facts from match(): each slot against each pooled term both ways, each denied term, each conditional pair.
+   * A group's slot (row 62) fits its own `grp` term and nothing else, both ways, since no claim says a group.
+   */
   fitLines(): string[] {
     const fits: string[] = [];
     const pool = [...this.terms];
@@ -1320,6 +1325,7 @@ export class Translator {
       const source = this.terms.get(q)!;
       for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, this.sites(source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
     }
+    for (const [slot, text] of this.groups) fits.push(`fits(${slot},${text}).`, `fits(${text},${slot}).`);
     fits.push(...this.conditionalPairs());
     return fits;
   }
