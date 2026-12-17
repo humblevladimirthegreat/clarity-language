@@ -1,5 +1,0 @@
-HANDOFF
-- Phase 1 of `rulings-pages-and-data`: preflight (work map committed before the first edit), C1 (the twelve *walk* + hook verbs respelled, D3 and D4 hold) and C10 (N6, *no difference*, D2e holds). Next: C2 (`english.md`'s labels), then C3 to C9 and the checks, per the handoff.
-- Incidents: no leaf. `retie-docs` could not move a hook compound's hook (0 reties), so `src/retie/rebuild.ts` and `verify.ts` were extended and the map hand-written (`--map`); `retie-docs --write` also rewrote the story file, restored with `git checkout`. Story premises off: N7 (`xaorn`) is already rejected in the tree under `standInRole`; W1's breakage count was high (`english.md` holds none of the twelve words). Rulings ledger: 1 new line (`hook-compounds.md#hook-compounds`, `page-wins`, medium, unmarked); 32 unreviewed in all; no blocking decision.
-- Checks: verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 83s)
-- Inefficient: the preflight map read about 100k before the first edit (three probe batches, the audited-epic and grammar-tables sections), leaving room for one cluster; two retie dry runs went to finding that the tool had no hook move.
