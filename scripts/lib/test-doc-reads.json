@@ -5517,7 +5517,7 @@
     "tracked": true
   },
   "src/lint/word-order.test.ts": {
-    "hash": "ea976f133c7d",
+    "hash": "d513c5487e76",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

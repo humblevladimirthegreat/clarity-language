@@ -108,15 +108,8 @@ export function orderSlots(clause: Clause): Slot[] {
     if (unit.kind === "hook") {
       const next = units[i + 1];
       const nextRole = role(next);
-      if (!unit.onLeft && nextRole === "v") {
-        // Joined verbs: the earlier verb and its own `/d/` / `/b/` (and any `/h/`) are one verb slot.
-        let verb = out.length - 1;
-        while (verb >= 0 && out[verb]!.role !== "v") verb -= 1;
-        if (verb >= 0 && verb < out.length - 1 && out.slice(verb + 1).every((s) => ["d", "b", "h"].includes(s.role))) {
-          const own = out.splice(verb + 1).flatMap((s) => s.units);
-          out[verb]!.units.push(...own);
-        }
-      }
+      // A word between two verbs stands right after the first (the A rule, hooks.md#closed-open), so no object,
+      // recipient or `/h/` word of the earlier verb comes between them to be taken into its slot.
       const merged = out.at(-1);
       if (unit.onLeft && merged) {
         // Describes the noun on its left, landmark included.
