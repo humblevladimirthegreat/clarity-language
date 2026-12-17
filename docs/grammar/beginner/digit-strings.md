@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 29
   status: exists
   setting: a clinic clock
   introduces: Digit-string labels; clock / calendar time

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 11
+  path: 60
   status: exists
   setting: a wedding
   introduces: >-

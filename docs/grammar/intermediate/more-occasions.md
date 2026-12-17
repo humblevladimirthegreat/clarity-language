@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 13
+  path: 82
   status: exists
   setting: a mountain trail
   introduces: Defined core (full); conjuncts; dependent *when*

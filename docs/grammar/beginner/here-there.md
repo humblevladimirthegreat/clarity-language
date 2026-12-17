@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 24
   status: exists
   setting: a hostel desk
   introduces: >-

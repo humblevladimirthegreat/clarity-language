@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 3
+  path: 42
   status: skip
   notes: "Not translation: letter names, like `phonology.md`"
 ---

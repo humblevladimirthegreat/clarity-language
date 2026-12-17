@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 13
+  path: 84
   status: exists
   setting: a river crossing
   introduces: >-

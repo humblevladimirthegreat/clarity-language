@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 14
+  path: 73
   status: exists
   setting: a hair salon
   introduces: >-

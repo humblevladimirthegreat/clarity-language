@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 6
+  path: 48
   status: exists
   setting: a music rehearsal
   introduces: >-

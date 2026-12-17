@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 99
   status: exists
   setting: a birthday party
   introduces: >-

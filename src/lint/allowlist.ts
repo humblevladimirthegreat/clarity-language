@@ -3,13 +3,13 @@
  * front matter says whether the page has a `### Practice` checkpoint. Every reader of the allowlist goes through
  * this loader; `npm run allowlist` prints it as one table per band group.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { BANDS, type Band } from "./bands.js";
 import { readFrontMatter } from "./page-front-matter.js";
 import { checkpointFrontMatter } from "../page-contracts.js";
-import { GRAMMAR_DIR } from "../repo-paths.js";
+import { GRAMMAR_DIR, grammarFile } from "../repo-paths.js";
 
 /** The `checkpoint` front matter key. Cells are Markdown, as the allowlist table showed them. */
 export type Checkpoint = {
@@ -84,6 +84,47 @@ export function loadAllowlist(grammarDir: string = GRAMMAR_DIR): AllowlistRow[] 
       .map((file) => ({ file, markdown: readFileSync(join(grammarDir, dir, file), "utf8") })),
   );
   return allowlistRows(pages).sort((a, b) => a.file.localeCompare(b.file));
+}
+
+/**
+ * Each sitting's `checkpoint.path` (docs/meta/learning-levels.md#cross-doc-path): its place, from 1, among
+ * `sittings`, the stage pages of all three bands in reading order with no orientation page and no level review.
+ */
+export function sittingPaths(sittings: readonly string[]): Map<string, number> {
+  return new Map(sittings.map((page, i) => [page, i + 1]));
+}
+
+/** Write each sitting's `checkpoint.path` from `sittingPaths(sittings)`; returns the pages it changed. */
+export function writeCheckpointPaths(sittings: readonly string[]): string[] {
+  const changed: string[] = [];
+  for (const [page, path] of sittingPaths(sittings)) {
+    const file = grammarFile(page);
+    const markdown = readFileSync(file, "utf8");
+    const next = withCheckpointPath(markdown, path);
+    if (next === markdown) continue;
+    writeFileSync(file, next);
+    changed.push(page);
+  }
+  return changed;
+}
+
+/**
+ * `markdown` with its `checkpoint.path` set to `path`, a new key going first in the entry; unchanged when the
+ * page has no `checkpoint` or already has that path. `npm run allowlist -- --write` writes every sitting's.
+ */
+export function withCheckpointPath(markdown: string, path: number): string {
+  const cp = readFrontMatter(markdown)[checkpointFrontMatter.id!];
+  if (!cp || typeof cp !== "object" || String((cp as Record<string, unknown>)["path"]) === String(path)) return markdown;
+  // A line edit, not a YAML round trip, so the entry's folded notes keep their wrapping.
+  const lines = markdown.split("\n");
+  const end = lines.indexOf("---", 1);
+  const start = lines.indexOf(`${checkpointFrontMatter.id!}:`);
+  if (lines[0] !== "---" || start < 1 || start > end) throw new Error("`checkpoint` front matter is not a block map");
+  let at = start + 1;
+  while (at < end && lines[at]!.startsWith("  ") && !lines[at]!.startsWith("  path:")) at++;
+  if (at < end && lines[at]!.startsWith("  path:")) lines[at] = `  path: ${path}`;
+  else lines.splice(start + 1, 0, `  path: ${path}`);
+  return lines.join("\n");
 }
 
 const NONE = "—";

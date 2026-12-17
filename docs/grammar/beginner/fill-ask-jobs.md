@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 38
   status: exists
   setting: a visitor desk
   introduces: "*what kind* / *when* / *where* / *whose* / *how* / *why*"

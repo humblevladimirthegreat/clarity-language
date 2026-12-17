@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 12
+  path: 81
   status: exists
   setting: a hotel lobby
   introduces: >-

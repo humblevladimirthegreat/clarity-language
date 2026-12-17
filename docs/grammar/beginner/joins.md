@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 10
+  path: 13
   status: exists
   setting: a market stall
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 102
   status: exists
   setting: a talent contest
   introduces: >-

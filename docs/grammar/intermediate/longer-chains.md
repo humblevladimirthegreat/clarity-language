@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 5
+  path: 46
   status: exists
   setting: a waiting room
   introduces: Complex chaining

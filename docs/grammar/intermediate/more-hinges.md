@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 7
+  path: 53
   status: exists
   setting: a nightclub
   introduces: >-

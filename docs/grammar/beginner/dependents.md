@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 7
+  path: 6
   status: exists
   setting: a guard post
   introduces: >-

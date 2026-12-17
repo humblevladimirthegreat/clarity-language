@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 37
   status: exists
   setting: a concert warmup
   introduces: >-

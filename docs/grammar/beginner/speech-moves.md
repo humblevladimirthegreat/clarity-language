@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 6
+  path: 5
   status: exists
   setting: a theater foyer
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 39
   status: exists
   setting: a gift table
   introduces: Thanks (lone `/th/` met) and sorry (`thu` + `bl-` whose)

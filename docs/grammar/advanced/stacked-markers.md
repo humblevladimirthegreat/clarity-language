@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 105
   status: exists
   setting: a parking garage
   introduces: From the end (`#-` / `uo`); stacked markers (`_-` / `+-`)

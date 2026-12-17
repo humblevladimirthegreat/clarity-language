@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 15
+  path: 26
   status: exists
   setting: a bakery
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 4
+  path: 43
   status: exists
   setting: a hospital ward
   introduces: >-

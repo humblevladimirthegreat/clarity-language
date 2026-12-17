@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 12
+  path: 83
   status: exists
   setting: a print shop
   introduces: >-

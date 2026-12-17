@@ -5248,7 +5248,7 @@
     "tracked": true
   },
   "src/lint/allowlist.test.ts": {
-    "hash": "c0dbb93e51e0",
+    "hash": "5537355abbc1",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5263,8 +5263,9 @@
     "tracked": true
   },
   "src/lint/checkpoint-inventory.test.ts": {
-    "hash": "82bbc1caf2f2",
+    "hash": "7cfacc1baa4e",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 9
+  path: 10
   status: exists
   setting: a passport office
   introduces: >-

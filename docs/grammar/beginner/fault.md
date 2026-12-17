@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 19
   status: exists
   setting: a bike rack
   introduces: >-

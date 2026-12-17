@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 15
+  path: 93
   status: exists
   setting: an open mic
   introduces: Vague *many* / *few* / *often* / *late* with a named PATTERN bar

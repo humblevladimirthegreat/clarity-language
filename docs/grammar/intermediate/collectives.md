@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 9
+  path: 58
   status: exists
   setting: a choir loft
   introduces: >-

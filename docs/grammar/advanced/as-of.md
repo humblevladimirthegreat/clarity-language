@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 13
+  path: 101
   status: exists
   setting: a records room
   introduces: >-

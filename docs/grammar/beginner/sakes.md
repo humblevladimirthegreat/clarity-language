@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 18
   status: exists
   setting: a shelter tent
   introduces: >-

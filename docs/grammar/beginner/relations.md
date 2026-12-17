@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 13
+  path: 30
   status: exists
   setting: a tool crib
   introduces: >-

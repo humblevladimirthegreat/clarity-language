@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 32
   status: exists
   setting: a hardware store
   introduces: >-

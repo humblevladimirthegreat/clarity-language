@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 14
+  path: 74
   status: exists
   setting: a news ticker
   introduces: "**`{ … }`** scope islands"

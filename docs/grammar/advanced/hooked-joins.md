@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 12
+  path: 117
   status: exists
   setting: a lockgate
   introduces: >-

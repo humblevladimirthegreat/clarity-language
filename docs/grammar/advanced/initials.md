@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 107
   status: exists
   setting: a city hall
   introduces: >-

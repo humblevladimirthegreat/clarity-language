@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 106
   status: exists
   setting: an observatory
   introduces: >-

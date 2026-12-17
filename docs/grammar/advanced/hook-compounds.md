@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 12
+  path: 112
   status: exists
   setting: a ferry slip
   introduces: >-

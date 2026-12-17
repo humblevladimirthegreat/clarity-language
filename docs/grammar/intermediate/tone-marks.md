@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 6
+  path: 49
   status: exists
   setting: a poetry slam
   introduces: >-

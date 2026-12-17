@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 70
   status: exists
   setting: a locker room
   introduces: Say words (permission, consent, reach)

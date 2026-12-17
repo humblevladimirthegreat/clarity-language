@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 9
+  path: 56
   status: exists
   setting: a tea ceremony
   introduces: >-

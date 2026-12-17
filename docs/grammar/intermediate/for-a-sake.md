@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 68
   status: exists
   setting: a monastery
   introduces: >-

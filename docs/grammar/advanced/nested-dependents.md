@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 7
+  path: 115
   status: exists
   setting: a laundromat
   introduces: >-

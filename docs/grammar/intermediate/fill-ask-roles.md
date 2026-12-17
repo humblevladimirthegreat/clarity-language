@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 12
+  path: 51
   status: exists
   setting: an information booth
   introduces: Fill-ask arity; a blank inside a dependent

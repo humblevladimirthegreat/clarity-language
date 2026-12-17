@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 15
+  path: 76
   status: exists
   setting: a boxing gym
   introduces: >-

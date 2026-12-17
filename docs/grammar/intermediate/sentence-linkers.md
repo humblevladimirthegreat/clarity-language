@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 7
+  path: 52
   status: exists
   setting: a departure board
   introduces: >-

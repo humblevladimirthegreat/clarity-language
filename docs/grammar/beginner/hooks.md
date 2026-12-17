@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 12
+  path: 21
   status: exists
   setting: a restaurant pass
   introduces: >-

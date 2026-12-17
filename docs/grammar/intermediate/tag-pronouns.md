@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 9
+  path: 57
   status: exists
   setting: a rooftop garden
   introduces: >-

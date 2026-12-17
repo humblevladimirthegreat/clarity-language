@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 97
   status: exists
   setting: a card table
   introduces: "**MIRATIVE**"

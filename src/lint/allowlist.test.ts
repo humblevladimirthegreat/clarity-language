@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { allowlistRow, allowlistRows, formatAllowlist } from "./allowlist.js";
+import { allowlistRow, allowlistRows, formatAllowlist, sittingPaths, withCheckpointPath } from "./allowlist.js";
 import { blankEditorData, editFrontMatter, readFrontMatter } from "./page-front-matter.js";
 
 const later = `---
@@ -36,6 +36,22 @@ describe("allowlistRow", () => {
     assert.equal(allowlistRow("purpose.md", orientation)?.band, "beginner");
     assert.equal(allowlistRow("x.md", "---\nband: advanced\n---\n# X\n"), undefined);
     assert.equal(allowlistRow("x.md", "# X\n"), undefined);
+  });
+});
+
+describe("sittingPaths / withCheckpointPath", () => {
+  it("numbers sittings from 1 in reading order", () => {
+    assert.deepEqual([...sittingPaths(["a.md", "b.md"])], [["a.md", 1], ["b.md", 2]]);
+  });
+  it("sets the path in place and keeps the rest of the entry", () => {
+    const out = withCheckpointPath(later, 9);
+    assert.equal(out, later.replace("path: 5", "path: 9"));
+    assert.equal(withCheckpointPath(out, 9), out);
+  });
+  it("adds a missing path first in the entry, and leaves a page with no checkpoint alone", () => {
+    const md = "---\nband: beginner\ncheckpoint:\n  status: skip\n  notes: none\n---\n# A\n";
+    assert.equal(withCheckpointPath(md, 3), md.replace("checkpoint:\n", "checkpoint:\n  path: 3\n"));
+    assert.equal(withCheckpointPath("# A\n", 3), "# A\n");
   });
 });
 

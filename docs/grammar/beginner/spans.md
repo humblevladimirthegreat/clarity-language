@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 14
+  path: 16
   status: exists
   setting: a rehearsal
   introduces: >-

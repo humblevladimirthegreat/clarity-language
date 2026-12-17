@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 14
+  path: 72
   status: exists
   setting: a courtroom
   introduces: >-

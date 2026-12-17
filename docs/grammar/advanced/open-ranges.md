@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 108
   status: exists
   setting: a toll booth
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 95
   status: exists
   setting: a magic show
   introduces: "**RESIDUE** / **FORMER**"

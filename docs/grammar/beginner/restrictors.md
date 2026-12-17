@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 12
+  path: 22
   status: exists
   setting: a swimming pool
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 10
+  path: 47
   status: exists
   setting: a museum gallery
   introduces: How firmly a kind holds; **IDENTITY** endings / open **-m**

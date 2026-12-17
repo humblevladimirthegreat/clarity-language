@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 11
+  path: 116
   status: exists
   setting: a post office
   introduces: >-

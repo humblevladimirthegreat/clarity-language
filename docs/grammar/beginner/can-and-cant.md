@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 36
   status: exists
   setting: a workshop
   introduces: >-

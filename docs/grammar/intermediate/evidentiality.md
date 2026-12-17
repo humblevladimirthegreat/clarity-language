@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 78
   status: exists
   setting: a press conference
   introduces: >-
