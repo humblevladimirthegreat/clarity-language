@@ -245,6 +245,7 @@ These words take the role letter of their role, like any noun. As a direct objec
 >
 > "Azozon sees us." (you and I)
 
+<!-- table-source: closed.pronoun column=Ageben -->
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Use | English |
 |--------|-----|---------|

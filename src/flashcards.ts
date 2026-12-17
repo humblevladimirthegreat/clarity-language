@@ -256,7 +256,7 @@ export function closedWordNotes(inputs: Pick<FlashcardInputs, "closedWords" | "c
       model: LEXICON_MODEL,
       key: row.form,
       guid: noteGuid("closed", row.form, row.english),
-      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", ...(({ root, letters }) => ({ root, parts: letters }))(wordLetterHtml(row.form, byRoot, tables)), mnemonic: inlineHtml(row.cue), kind: row.kind },
+      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", ...(({ root, letters }) => ({ root, parts: letters }))(wordLetterHtml(row.form, byRoot, tables, row.kind === "point-back-hook" ? { pointBack: true } : {})), mnemonic: inlineHtml(row.cue), kind: row.kind },
       tags: ["ageben::closed", `ageben::closed::${row.kind}`, `ageben::stage::${cp.band}`, cp.tag],
       core: "",
     };

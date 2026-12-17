@@ -3042,10 +3042,12 @@
       "data/closed-words.csv",
       "docs/grammar/beginner/firm-soft.md",
       "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/plurality.md",
       "docs/grammar/beginner/pronouns.md",
       "docs/grammar/beginner/questions.md",
       "docs/grammar/beginner/speech-moves.md",
       "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
       "docs/grammar/intermediate/polar-inventory.md",
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/topic.md",
@@ -3546,7 +3548,7 @@
     "tracked": true
   },
   "src/flashcards.test.ts": {
-    "hash": "7290c50173db",
+    "hash": "5d8e850374c4",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

@@ -242,6 +242,8 @@ describe("buildNotes", () => {
       letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter("n", "these pronouns end in <code>-n</code>, like a name"),
       letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter("l", "firm: the link holds"),
     ]);
+    assert.ok(parts("uwenx").endsWith(letter("n", "these pronouns end in <code>-n</code>, like a name") + letter("x", "the set built on the word")), parts("uwenx"));
+    assert.equal(parts("aer"), letter("ae", "hook: on") + letter("r", "points back to the landmark already named"));
     for (const n of notes.closed) {
       const pieces = [...n.fields.parts.matchAll(/<div class="letter"><code>([^<]+)<\/code>/g)].map((m) => m[1]!);
       assert.ok(pieces.some((p) => n.key.endsWith(p)), `${n.key}: its ending is explained (${pieces.join(" ")})`);
