@@ -11,6 +11,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 2,
+  "stories": null,
   "transport": "session"
 }
