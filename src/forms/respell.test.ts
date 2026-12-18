@@ -116,8 +116,8 @@ describe("respell", () => {
     assert.equal(respellText("zazozon waram gadamul vowurol.", DEFAULT_INVENTORY, mood), "zazozon waram gadamul vowurol.");
   });
 
-  it("keeps what lies between words, and a word that does not parse", () => {
-    assert.equal(respellText("{ zual } habal. -l d[zual]", DEFAULT_INVENTORY, SERIES_UE), "{ zuel } habal. -l d[zual]");
+  it("keeps what lies between words, and a word that does not parse, and respells a cite's words", () => {
+    assert.equal(respellText("{ zual } habal. -l d[zual]", DEFAULT_INVENTORY, SERIES_UE), "{ zuel } habal. -l d[zuel]");
   });
 
   it("parses under the default inventory only", () => {
@@ -128,9 +128,11 @@ describe("respell", () => {
   it("spells every corpus word back under the default inventory", () => {
     const words = new Map<string, { source: string; reject: boolean }>();
     for (const item of formsCorpus()) {
-      for (const { word } of textWords(item.text)) {
+      for (const { word, inSpan } of textWords(item.text)) {
         const seen = words.get(word);
-        if (!seen || (seen.reject && item.kind !== "reject")) words.set(word, { source: formsSource(item), reject: item.kind === "reject" });
+        // A cite may quote a fragment that is no word (`d[odoze]`), so a span's word is held to parse no more than a reject's.
+        const reject = item.kind === "reject" || Boolean(inSpan);
+        if (!seen || (seen.reject && !reject)) words.set(word, { source: formsSource(item), reject });
       }
     }
     const failures: string[] = [];

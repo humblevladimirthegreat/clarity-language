@@ -116,12 +116,28 @@ export function respellWord(raw: string, from: Inventory, to: Inventory): string
   return spellParts(wordParts(word), word, to);
 }
 
-/** One word of a text and where it sits: `text.slice(start, start + word.length)`, lowered as the parser reads it. */
-export type TextWord = { word: string; start: number };
+/**
+ * One word of a text and where it sits: `text.slice(start, start + word.length)`, lowered as the parser reads it;
+ * `inSpan` for a word inside a cite or aside span, which may quote a fragment that is no word (`d[odoze]`).
+ */
+export type TextWord = { word: string; start: number; inSpan?: true };
 
 /**
- * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: a writing span
- * is one word, and island braces, tone marks and a trailing end mark are not part of any word.
+ * The words inside a cite or aside span: its text's words, each less the editorial close marks after it (`#`, `|`,
+ * span-nesting.md#close-forms-complete-editorial-close-all) and an aside the close mark ends unclosed (`th(hugowul |`).
+ */
+function spanWords(text: string): TextWord[] {
+  return textWords(text).flatMap(({ word, start }) => {
+    const open = /^(?:th|[bg]l|[zdbvgwhxy])?[@~]*\(/.exec(word)?.[0].length ?? 0;
+    const bare = word.slice(open).replace(/[#|]+$/, "");
+    return bare ? [{ word: bare, start: start + open, inSpan: true as const }] : [];
+  });
+}
+
+/**
+ * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: an opaque span
+ * (`<…>`) is one word, a cite or aside span's words (`d[ zalazun … ]`, spans.md#writing, spans.md#asides-th) are
+ * words of the text, and island braces, tone marks and a trailing end mark are not part of any word.
  */
 export function textWords(text: string): TextWord[] {
   const lowered = lowerNative(text);
@@ -143,7 +159,10 @@ export function textWords(text: string): TextWord[] {
     }
     const spanEnd = writingSpanEnd(lowered, i);
     if (spanEnd !== undefined) {
-      words.push({ word: lowered.slice(i, spanEnd), start: i });
+      // A cite or aside span (`d[…]`, `th(…)`) holds Ageben words, the parser's own; an opaque payload (`<…>`) is one word.
+      const open = i + lowered.slice(i, spanEnd).search(/[[(<]/);
+      if (lowered[open] === "<") words.push({ word: lowered.slice(i, spanEnd), start: i });
+      else for (const inner of spanWords(lowered.slice(open + 1, spanEnd - 1))) words.push({ ...inner, start: open + 1 + inner.start });
       i = spanEnd;
       continue;
     }
