@@ -22,7 +22,7 @@ export const NOT_REPO_CLIS: ReadonlySet<string> = new Set(["generate:word", "dev
 const PURE_CALLS = new Set([
   "defineCli",
   ...["join", "resolve", "dirname", "basename", "relative", "extname", "fileURLToPath", "pathToFileURL", "URL"],
-  ...["tmpPath", "tmpRel", "dataPath", "sidebarPath", "epicFile", "Set", "Map", "WeakMap", "WeakSet", "RegExp", "Error", "String", "Number", "Boolean"],
+  ...["tmpPath", "tmpRel", "dataPath", "sidebarPath", "epicFile", "contextTokens", "Set", "Map", "WeakMap", "WeakSet", "RegExp", "Error", "String", "Number", "Boolean"],
   ...["slice", "map", "filter", "flatMap", "flat", "concat", "indexOf", "includes", "some", "every", "find", "sort", "reverse", "at"],
   ...["split", "replace", "replaceAll", "trim", "startsWith", "endsWith", "padStart", "padEnd", "toLowerCase", "toUpperCase"],
   ...["repeat", "keys", "values", "entries", "fromEntries", "freeze"],
