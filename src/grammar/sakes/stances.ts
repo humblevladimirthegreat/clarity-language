@@ -197,7 +197,7 @@ export const grammar = {
     ],
     pending: [
       { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.", why: "A gap the language states; no row says what has no form." },
-      { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it; that row lands with the merge." },
+      { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
     ],
   },
   summaries: {

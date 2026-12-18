@@ -318,6 +318,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#span-noun", quote: "An aside gives role pointers nothing to point back to." },
         { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one." },
         { anchor: "spans-as-words.md#span-noun", quote: "A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to." },
+        { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one" },
       ],
       accept: [
         { text: "zazozon vowurol. zwuzer vehohel.", teach: true },

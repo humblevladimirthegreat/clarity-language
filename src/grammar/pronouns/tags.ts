@@ -181,6 +181,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#tag-pairs", quote: "`-m` (`zwaom`) = their parts in the latest earlier event both took part in." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-r` and `-m` both tags must already be assigned." },
         { anchor: "spans-as-words.md#span-noun", quote: "A tag assigned inside a cite or an aside does not hold outside it" },
+        { anchor: "spans-as-words.md#span-noun", quote: "does not hold outside a cite or an aside it was assigned in" },
       ],
       noTeaching: {
         "spans-as-words.md#span-noun": "The section states in prose that a tag assigned inside a cite or an aside does not hold outside it, with no tag among its examples; tag-pronouns.md#naming-with-a-tag shows the row's witnesses.",

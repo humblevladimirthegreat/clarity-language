@@ -193,7 +193,6 @@ export const grammar = {
     noise: [
       { anchor: "spans-as-words.md#spans-as-words", quote: "A span is written only, with no spoken form of its own.", why: "how a span is said aloud; no written form is ruled out" },
       { anchor: "spans-as-words.md#written-only", quote: "When you read a sentence aloud, a span has no spoken form of its own: there is no word for its open or close, and no spoken resume for it.", why: "how a span is said aloud; no written form is ruled out" },
-      { anchor: "spans-as-words.md#span-noun", quote: "A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.", why: "restates the reach of tags and pointers that tag-pronouns.md and the pronouns family teach; no rule of this page" },
     ],
     pending: [
       { anchor: "spans-as-words.md#span-noun", quote: "A span on `/v/` (`v[vezohul]`) has no resume pronoun.", why: "the spans hand entry with no spelling, which stays by hand (plan Open decision 3); no form to write as a witness" },
