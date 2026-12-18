@@ -1,5 +1,0 @@
-hook-compounds.md#hook-compounds
-hook-compounds.md#hook-prefixes
-hooked-joins.md#hooked-joins
-hooked-joins.md#hooked-joins-point-back
-hooked-joins.md#hooked-joins-time

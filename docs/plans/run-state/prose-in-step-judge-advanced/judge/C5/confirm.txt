@@ -1,3 +1,0 @@
-numeric-derivation.md#limit-polarity-stage
-numeric-derivation.md#scalar-digit-morphs-n-n
-numeric-derivation.md#portion-of-a-kind

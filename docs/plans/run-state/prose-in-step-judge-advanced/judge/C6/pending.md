@@ -1,4 +1,0 @@
-- singability.md#word-shapes-that-are-easy-to-sing: "no mid-word syllable-final consonant (roots V(CV)+" is a root-shape rule no field states; the word grammar reads `zabzozon`, which only the lexicon refuses.
-- tail-suffixes.md#tail-suffixes: a bare-tail dictionary word's shape (five-letter left root + tail, no join letter) is a lexicon entry's shape (`tables.compounds`); no field states it.
-- tail-suffixes.md#tail-suffixes: which tail consonants a bare-tail entry may end in (not `l`, `m`, `r`) is a lexicon entry's shape; no field states it.
-- tail-suffixes.md#tail-suffixes: "never add a tail to a root on the spot": only the lexicon's rows are dictionary words (`zodozehal` is not in the lexicon); no field states it.

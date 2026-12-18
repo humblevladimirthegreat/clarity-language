@@ -1,6 +1,0 @@
-stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
-special-values.md#special-values
-special-values.md#special-referential
-special-values.md#zero-exponent
-special-values.md#hyperbole
-number-markers.md#number-endings

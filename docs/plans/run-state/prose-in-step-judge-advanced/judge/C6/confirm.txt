@@ -1,4 +1,0 @@
-left-bound-adjectives.md#left-bound-adjectives
-speech-moves.md#speech-act-statement-question-command
-joins.md#right-close
-hooks.md#including-am-al
