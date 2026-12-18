@@ -1,0 +1,209 @@
+/**
+ * Normal readings (docs/meta/interpreter.md#equal-readings): one pass, `normalize`, rewrites each construction a reading
+ * holds into the one the pages say makes the same claim, so the solver, standing and equal each read one spelling of
+ * it. Each rewrite cites its grammar sentence. A new equivalence is stated here once, and holds in every tool that reads
+ * normal readings. The realizer and the round trip read the reading as written.
+ *
+ * The pass never changes its input: it copies the reading's objects (its frames, details, terms, links and nested
+ * readings), sharing what points into the parse (words, `source`, the resolve stage's records) and each `values` record,
+ * which a rewrite replaces rather than edits. One memo for every object keeps identity across calls, so a pronoun's
+ * antecedent in another reading, an `order` entry's frame and a reading's `people` stay the same objects as the ones they
+ * point at; a normal reading passes through unchanged. No Node API: the browser entry exports equal, which reads it.
+ */
+import { invariant } from "../assert.js";
+import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+import { carriedOf, setCarried } from "./reply-clause.js";
+import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
+
+/** Each object the pass made, so a normal object passes through. */
+const NORMAL = new WeakSet<object>();
+
+/** Each object the pass copied, with its copy. */
+const COPIES = new WeakMap<object, object>();
+
+/** Fields that point into the parse or hold a record the pass never rewrites: shared, not copied. */
+const SHARED = new Set(["source", "words", "values", "bind", "answer", "stem", "anchors", "speakers"]);
+
+/** The normal form of each reading: a copy with every rewrite below, the reading itself when it is already normal. */
+export function normalize(readings: readonly Reading[]): Reading[] {
+  const made: Made[] = [];
+  const out = readings.map((reading) => copy(reading, made) as Reading);
+  // Frames and details first, then the terms that hold them, then the claims, so each rewrite sees its parts in normal form.
+  for (const { to } of made) {
+    if (isFrame(to)) to.values = iffValues(to.values);
+    if (!isDetail(to)) continue;
+    to.values = iffValues(to.values);
+    adjectiveAbility(to);
+  }
+  for (const { to } of made) if (isThing(to)) rewriteThing(to);
+  for (const { from, to } of made) {
+    if (!isReading(to)) continue;
+    rewriteClaim(to.claim);
+    carryOver(from as Reading, to);
+  }
+  return out;
+}
+
+/** Whether the pass made this reading. */
+export function isNormal(reading: Reading): boolean {
+  return NORMAL.has(reading);
+}
+
+// ── The copy ────────────────────────────────────────────────────────────────
+
+/** An object the pass copied in this call, and its copy. */
+type Made = { from: object; to: object };
+
+const isWord = (value: object): boolean => typeof (value as { raw?: unknown }).raw === "string";
+
+function copy(value: unknown, made: Made[]): unknown {
+  if (value === null || typeof value !== "object") return value;
+  if (NORMAL.has(value) || isWord(value)) return value;
+  const known = COPIES.get(value);
+  if (known) return known;
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    remember(value, out, made);
+    for (const item of value) out.push(copy(item, made));
+    return out;
+  }
+  if (value instanceof Map) {
+    const out = new Map<unknown, unknown>();
+    remember(value, out, made);
+    for (const [key, item] of value) out.set(copy(key, made), copy(item, made));
+    return out;
+  }
+  const out: Record<string, unknown> = {};
+  remember(value, out, made);
+  for (const [key, item] of Object.entries(value)) out[key] = SHARED.has(key) ? item : copy(item, made);
+  return out;
+}
+
+function remember(from: object, to: object, made: Made[]): void {
+  COPIES.set(from, to);
+  NORMAL.add(to);
+  made.push({ from, to });
+}
+
+/** A reply read as its full sentence keeps what it carries (`carriedOf`), each part as its copy. */
+function carryOver(from: Reading, to: Reading): void {
+  const carried = carriedOf(from);
+  if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)) });
+}
+
+// ── What each rewrite reads ─────────────────────────────────────────────────
+
+const isReading = (value: object): value is Reading => "claim" in value && Array.isArray((value as Reading).unread);
+const isFrame = (value: object): value is Frame => typeof (value as Frame).family === "string" && Array.isArray((value as Frame).words);
+const isDetail = (value: object): value is Detail =>
+  typeof (value as Detail).construction === "string" && Array.isArray((value as Detail).words) && !("family" in value);
+const isThing = (value: object): value is Extract<Term, { kind: "thing" }> => (value as Term).kind === "thing" && "head" in value;
+
+function rewriteThing(term: Extract<Term, { kind: "thing" }>): void {
+  hingePredicate(term);
+  roleAbility(term);
+  closedAdjectiveRow(term);
+}
+
+// ── The rewrites ────────────────────────────────────────────────────────────
+
+/**
+ * The plain *iff* hinge, by its sense form in the overlay inventory: its root, and its ending, the form's last letter.
+ * "`thohel` and `thebel` make the same claim as `thewum`" (because-and-iff.md#closed-hinges), so each closed *iff*
+ * hinge is the plain one: its gloss and ending on `/th/` and on a noun's `/ɡ/` word, and as a `/ɡ/` predicate its root
+ * and ending too.
+ */
+const PLAIN_IFF = { gloss: "iff", root: DATA_FORMS["overlay.clauseHinge"].iff.slice(0, -1), ending: DATA_FORMS["overlay.clauseHinge"].iff.slice(-1) };
+const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
+
+const iffValues = (values: Record<string, string>): Record<string, string> =>
+  IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: PLAIN_IFF.gloss, ending: PLAIN_IFF.ending } : values;
+
+/** A `/ɡ/` hinge read as its own term (`zerulal gohel blugalal.`): the word is the hinge its one detail carries. */
+function hingePredicate(term: Extract<Term, { kind: "thing" }>): void {
+  if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:g" && d.words[0] === term.head)) return;
+  term.root = PLAIN_IFF.root;
+  term.values = { ...term.values, ending: PLAIN_IFF.ending };
+}
+
+/** What the ability vowel adds to an adjective's values; every other value is the plain word's. */
+const ABLE_VALUES: ReadonlySet<string> = new Set(["stanceVowel", "pos"]);
+
+/** The ability frame on an adjective detail, built into the word (`xFamily:ability`) or `oda` on `/w/` (`slot:adj`). */
+const abilityOf = (detail: Detail): Frame | undefined =>
+  detail.key === "slot:adj" || detail.key === "xFamily:ability" ? detail.frames?.find((f) => f.family === "ability") : undefined;
+
+/**
+ * *Can* on one adjective is the vowel built into the word (`guzemexam`, `gwuzaruyoxam`), however it is written: `oda`
+ * on `/w/` right before the plain word (`wodaxam guzemel`) takes "the same `x`, vowel, and ending as a verb"
+ * (can-and-cant.md#ability-fallback). So the detail is the plain adjective (`slot:adj`, its values without the vowel),
+ * and its ability frame is the built vowel's (`xFamily:ability`) with the vowel alone.
+ */
+function adjectiveAbility(detail: Detail): void {
+  const able = abilityOf(detail);
+  if (!able) return;
+  detail.key = "slot:adj";
+  detail.values = Object.fromEntries(Object.entries(detail.values).filter(([k]) => !ABLE_VALUES.has(k)));
+  able.key = "xFamily:ability";
+  const vowel = able.values["stanceVowel"];
+  able.values = vowel === undefined ? {} : { stanceVowel: vowel };
+}
+
+/**
+ * A role word with the ability vowel (`zalazun gwuzaruyoxam.`) says it on its adjective detail, whose ability frame
+ * holds the vowel: "put the ability vowel on a role compound" (can-and-cant.md#role-ability), the same *can* as `oda`
+ * on `/w/` before the plain role word (`zalazun wodaxam gwuzaruyom.`). So the term keeps no vowel of its own.
+ */
+function roleAbility(term: Extract<Term, { kind: "thing" }>): void {
+  if (term.values?.["built"] !== "role" || term.values["stanceVowel"] === undefined) return;
+  if (!term.details.some((d) => d.frames?.some((f) => f.family === "ability"))) return;
+  const { stanceVowel: _vowel, ...values } = term.values;
+  term.values = values;
+}
+
+/**
+ * A closed `gal` after a row of plain adjectives on a noun is the row's own adjective details: "Closed `gal` after the
+ * row makes the same claim as the bare row, with the qualities taken as one list" (joins.md#unspecified-member-r-phrase).
+ * Only the plain *and* join on `-l` with nothing on the list itself: `gam` adds *(and possibly more)*, and a word after
+ * the join is about the whole list.
+ */
+function closedAdjectiveRow(term: Extract<Term, { kind: "thing" }>): void {
+  if (!term.details.some((d) => adjectiveRow(d))) return;
+  term.details = term.details.flatMap((d) => adjectiveRow(d) ?? [d]);
+}
+
+function adjectiveRow(detail: Detail): Detail[] | undefined {
+  const list = detail.hosted;
+  if (detail.key !== "unit:gCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
+  const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === "a" && values["ending"] === "l";
+  if (!plainAnd(list.values) || list.parts.length !== 1 || !plainAnd(list.parts[0]!.values)) return undefined;
+  if (list.shared.length || list.frames?.length || list.bound || list.sharedDetails?.length || list.parts[0]!.shared?.length || list.parts[0]!.details?.length) return undefined;
+  const row: Detail[] = [];
+  for (const member of list.members) {
+    if (member.kind !== "thing" || member.frames?.length || member.details.length !== 1 || member.details[0]!.kind !== "adjective") return undefined;
+    row.push(member.details[0]!);
+  }
+  return row;
+}
+
+/**
+ * "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa): a verbless claim whose one predicate is a plain
+ * quality with *can* on it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) is the verb with the vowel
+ * (`zazozon vozuyexal.`), the word in the verb's place with the ability frame on it. A role word has no verb form
+ * (`gwuzaruyoxam`, `/ɡ/` only), and a name is no quality.
+ */
+function rewriteClaim(claim: Claim): void {
+  const [term] = claim.predicate;
+  if (claim.verb || claim.predicate.length !== 1 || term?.kind !== "thing" || term.named || term.values?.["built"] || term.frames?.length || term.details.length !== 1) return;
+  const detail = term.details[0]!;
+  const able = detail.frames?.length === 1 && detail.frames[0]!.family === "ability" ? detail.frames[0]! : undefined;
+  if (!able || detail.key !== "slot:adj" || detail.hosted || detail.details?.length || detail.content?.length) return;
+  if (!able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return;
+  const ending = term.values?.["ending"];
+  invariant(ending !== undefined, `a quality with can has no ending: ${term.head.raw}`);
+  able.values = { ending, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  term.details = [];
+  term.frames = [able];
+  claim.verb = term;
+  claim.predicate = [];
+}

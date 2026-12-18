@@ -125,6 +125,8 @@ The engine's own decisions:
 
 `Log` (`src/interpret/log.ts`) holds readings in order, each turn with its `speaker` and `at`. The same turns give the same log (`src/interpret/log.test.ts`). The log keeps as a reading of its own each utterance the parser splits off at a period: a call, *yes* / *no*, an interjection.
 
+The log's readings, and a question's from `readQuestion`, are [normal readings](#equal-readings), so every tool that reads the log reads one spelling of a claim the pages give two. A log built with `asWritten` keeps them as written; the round trip's one-turn log (`readTurnParsed`, `src/round-trip/corpus.ts`) is one, since the realizer reads the spelling.
+
 | Term | Meaning |
 |------|---------|
 | `addressees` | Who a turn is for: its own calls, else the speaker's last call since a goodbye, else the other of two speakers |
@@ -144,7 +146,7 @@ The engine's own decisions:
 
 ## Standing
 
-`src/interpret/standing.ts` says what a frame path does to the bare claim at its end: its steps, whether an owner commits to the claim (`commitment`), and the default verdict's test (`plain`). A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`).
+`src/interpret/standing.ts` says what a frame path does to the bare claim at its end: its steps, whether an owner commits to the claim (`commitment`), and the default verdict's test (`plain`). A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`). It reads normal readings, so one row takes both spellings of a claim: `ability.verb` takes `oda` on `/w/` before a claim's one quality or role word, as it takes the vowel built in.
 
 ## Statement kinds
 
@@ -226,9 +228,17 @@ Access is `said` (the turn's speaker), `addressed` (its addressees), `heard` (a 
 A tool that needs what a sentence says reads readings; a tool that needs how it is written reads the parse. Word order, spelling, brackets, construction ids and morph glosses are form. Roles, frames, what covers what, and what a pronoun or carried frame points to are meaning.
 
 **No tool walks the parse tree or the resolve records for meaning.** When a reading lacks something a tool needs, the fix is a classification row on a grammar row ([classification table](#classification-table)) or a change to the reader, not a local walker.
+
 ### Equal readings
 
-`sameReadings` (`src/interpret/equal.ts`) says whether two texts say the same thing: `same`, `different` or `unsettled`. It compares canonical forms built on the realizer's [meaning view](realizer.md#meaning-view), so the comparison and the realizer share one definition of meaning, and two texts compare by what the view keeps and not by their spelling.
+**An equivalence is stated in one place: the normal pass.** `normalize` (`src/interpret/normalize.ts`) rewrites each construction a reading holds into the one the pages say makes the same claim, each rewrite citing its grammar sentence, so a new equivalence written there holds at once in the solver, matching, standing and equal readings. They all read its output: the log's reads normalize each reading ([the log](#the-log)), and `translate()`, the solver's question paths and `sameReadings` normalize what they are given. The pass copies and never changes its input, and a normal reading passes through. The realizer and the round trip read the reading as written. Its rewrites, each pinned by `src/interpret/normalize.test.ts`:
+
+- **Can on one adjective as the vowel built in:** `oda` on `/w/` before the plain word (`wodaxam guzemem`) is *can* built into the adjective or role word (`guzemexam`, `gwuzaruyoxam`), which takes "the same `x`, vowel, and ending" ([ability fallback](../grammar/beginner/can-and-cant.md#ability-fallback)): the detail is the plain adjective's, its one ability frame the built vowel's. Its words stay as written, so a tool that spells or compares the word reads its plain word (`plainWords`, `src/interpret/match.ts`).
+- **Can on a claim's one quality as in the verb:** a verbless claim whose one predicate is a plain quality with *can* on it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) is the verb with the vowel (`zazozon vozuyexal.`): "As a quality, the same word goes on `/ɡ/`" ([can](../grammar/beginner/can-and-cant.md#can-xa)). The plain words still differ (`zazozon gozuyel.`, `zazozon vozuyel.`), and a role word has no verb form. The realizer writes such a claim as the verb form, which the ability row prefers (`qualityCan`, `src/realize/meaning.ts`).
+- **The closed *iff* hinges as `thewum`:** `thohel` and `thebel` "make the same claim as `thewum`" ([closed hinges](../grammar/intermediate/because-and-iff.md#closed-hinges)), on `/th/`, on a noun's `/ɡ/` word and as a `/ɡ/` predicate (`zerulal gohel blugalal.` is `zerulal gewum blugalal.`).
+- **A closed `gal` after a row of adjectives** is the row's own adjectives: it "makes the same claim as the bare row" ([unspecified member](../grammar/beginner/joins.md#unspecified-member-r-phrase)).
+
+`sameReadings` (`src/interpret/equal.ts`) says whether two texts say the same thing: `same`, `different` or `unsettled`. It compares canonical forms of their normal readings built on the realizer's [meaning view](realizer.md#meaning-view), so the comparison and the realizer share one definition of meaning, and two texts compare by what the view keeps and not by their spelling. Its canonical form turns no construction into another; it keeps only the comparisons that ignore order and those of form and reference below.
 
 The rules, each pinned by `src/interpret/equal.test.ts`:
 
@@ -246,9 +256,6 @@ The rules, each pinned by `src/interpret/equal.test.ts`:
 - **A carried act** compares as the act itself: the act a linker or topic carries to its sentence (the force frame's `carried`) is that sentence's own, since the new sentence "keeps that move's speech act" ([continue](../grammar/beginner/speech-moves.md#continue-x)), so `yal zodozel vowurol. xezem zogozel veruvol.` and `zodozel vowurol. xezem zogozel veruvol.` are equal.
 - **Unsettled pairs:** an `unordered` pair in different text order gives `unsettled`.
 - **The omitted act word:** a sentence with no `force` frame takes the statement act. This is a comparison rule; the reader still leaves the frame out (reader rule 4).
-- **Can on one adjective by its vowel:** *can* built into an adjective or a role word (`guzemexam`, `gwuzaruyoxam`) compares as `oda` on `/w/` before the plain word (`wodaxam guzemem`), which takes "the same `x`, vowel, and ending" ([ability fallback](../grammar/beginner/can-and-cant.md#ability-fallback)).
-- **Can on a claim's one quality as in the verb:** a verbless claim whose one predicate is a plain quality with *can* on it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) compares as the verb with the vowel (`zazozon vozuyexal.`): "As a quality, the same word goes on `/ɡ/`" ([can](../grammar/beginner/can-and-cant.md#can-xa)). The plain words still differ (`zazozon gozuyel.`, `zazozon vozuyel.`), and a role word has no verb form. The realizer writes such a claim as the verb form, which the ability row prefers (`qualityCan`, `src/realize/meaning.ts`).
-- **The closed *iff* hinges as `thewum`:** `thohel` and `thebel` "make the same claim as `thewum`" ([closed hinges](../grammar/intermediate/because-and-iff.md#closed-hinges)), on `/th/` and on a noun's `/ɡ/` word; as a `/ɡ/` predicate the word still compares by its own root.
 - **Pronouns by referent.** A pointer that names a part of what it is bound to (`names` `part`, reader rule 6) keeps that part in its referent, so the unsaid doer of an event, the one it happened to and the event are three referents: "`zwudur` is *whatever it happened to*, when no sentence said what" ([whoever it was](../grammar/beginner/pronouns.md#whoever-it-was)), and "`dwuher` is the event's own manner" ([content of the event](../grammar/intermediate/role-parts.md#content-of-the-event)). A new one on `-l` compares as the noun it copies, whatever its reach vowel: "so on `-l` the reach vowel changes nothing" ([reach](../grammar/intermediate/role-parts.md#reach)).
 - **Unread constructions** by construction, key, reason and word.
 - **Nested readings** recursively, in place.

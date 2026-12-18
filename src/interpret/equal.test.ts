@@ -227,11 +227,14 @@ describe("sameReadings: the default tables", () => {
       ["zazozon gozuyel.", "zazozon vozuyel.", "different"],
       ["zazozon gwozeduyoxal.", "zazozon veduyoxal.", "different"],
       ["zazozon dogozel guzemexam vayebel.", "zazozon dogozel gozuyexam vayebel.", "different"],
-      // The closed *if* and *only if* hinges make the same claim as thewum (because-and-iff.md#closed-hinges), on /th/
-      // and on a noun's /ɡ/ word; a closed time hinge keeps its own reading.
+      // The closed *if* and *only if* hinges make the same claim as thewum (because-and-iff.md#closed-hinges), on /th/,
+      // on a noun's /ɡ/ word and as a /ɡ/ predicate; a closed time hinge keeps its own reading.
       ["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thewum blarl zalazun vezuvel.", "same"],
       ["zazozon vowurol thebel blerulal.", "zazozon vowurol thohel blerulal.", "same"],
       ["zalazun dowurol gohel blozulul vayebel.", "zalazun dowurol gewum blozulul vayebel.", "same"],
+      ["zerulal gohel blugalal.", "zerulal gewum blugalal.", "same"],
+      ["zerulal gebel blugalal.", "zerulal gohel blugalal.", "same"],
+      ["zerulal gohel blugalal.", "zerulal gohem blugalal.", "different"],
       ["zazozon vowurol thohel blerulal.", "zazozon vowurol thohem blerulal.", "different"],
       ["zazozon vowurol herol blozulul.", "zazozon vowurol herom blozulul.", "different"],
       // On the meaning view, a join word compares by the values it is read with (clause-sequence.md#clause-sequence).

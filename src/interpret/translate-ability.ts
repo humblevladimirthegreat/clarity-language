@@ -1,12 +1,13 @@
 /**
  * Row 61, the ability row (can-and-cant.md#ability, #ability-fallback): *can* / *can't* wraps the claim it covers,
  * `able(V, T)` with `V` the ability vowel (`a` can, `o` can't for now, `e` can't yet, `u` never) and no `holds(T)`,
- * since an ability claims no act. Its three forms: the vowel in the verb (`zazozon vozuyexul.`), `oda` on `/h/` over
- * the clause (`zazozon hodaxol dodozel vowurol.`), and `oda` on `/w/` before an adjective, whose detail is then
- * `able(V, Adj)` (`zazozon dogozel wodaxam guzemel vayebel.`). With no verb, `hodaxol` names no activity: `T` is
- * `act(unnamed(Id), ..)`, an activity new to the reading, which answers no question about a named act. The fourth
- * form, the vowel on a `/ɡ/` quality (`zazozon gozuyexal.`), is the verbless claim's `able(V, isa(X, K))`, and
- * the program says it is one ability with the verb form's (`asact(Q, A)`, {@link qualityAsVerb}).
+ * since an ability claims no act. It reads normal readings (normalize.ts), so each claim comes in one spelling: the vowel
+ * in the verb (`zazozon vozuyexul.`, and a verbless claim's one plain quality, `zazozon gozuyexal.`), `oda` on `/h/`
+ * over the clause (`zazozon hodaxol dodozel vowurol.`), and the vowel on an adjective, whose detail is then
+ * `able(V, Adj)` (`zazozon dogozel guzemexal vayebel.`, as `oda` on `/w/` before `guzemel`). With no verb, `hodaxol`
+ * names no activity: `T` is `act(unnamed(Id), ..)`, an activity new to the reading, which answers no question about a
+ * named act. A role word with the vowel (`zalazun gwuzaruyoxam.`) has no verb form: the verbless claim is
+ * `able(V, isa(X, K))`. A stated quality gives *can* of its verb form (`asact(Q, A)`, {@link qualityForm}).
  *
  * A program with an ability term gets the row's own section: the clashes that hold at any time, and *a stated act gives
  * `able(a, T)`*, over the domain `abl(T)`, one fact per act an ability term names (a question's included), so the
@@ -38,44 +39,38 @@ export function abilityTermFrame(reading: Reading, t: unknown, f: Frame): boolea
 }
 
 /**
- * The ability frame on an adjective detail, when it is the detail's one frame: `oda` on `/w/` (`wodaxam guzemel`), or the
- * ability vowel in a role word (`gwuzaruyoxam`, can-and-cant.md#role-ability), which says the same.
+ * The ability frame on an adjective detail, when it is the detail's one frame: the vowel built into the adjective
+ * (`guzemexal`, a role word's `gwuzaruyoxam`, can-and-cant.md#role-ability), which the normal reading also gives `oda`
+ * on `/w/` before the plain word (`wodaxam guzemel`).
  */
 export function detailAbility(d: Detail): Frame | undefined {
   const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  const key = f?.key === "overlay:ability:w" || (f?.key === "xFamily:ability" && d.values["built"] === "role");
-  return f && key && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
-}
-
-/** The ability vowel built into a plain quality word (`gozuyexal`, can-and-cant.md#can-xa), the one frame of the word's own detail. */
-function builtAbility(d: Detail): Frame | undefined {
-  const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  const own = f?.key === "xFamily:ability" && d.key === "xFamily:ability" && !d.hosted && !d.details?.length && !d.content?.length;
-  return f && own && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
+  return f?.key === "xFamily:ability" && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
 }
 
 /**
- * The ability on a verbless claim's one predicate adjective (`zalazun gwuzaruyoxam.`, `zalazun wodaxam gwuzaruyom.`,
- * `zazozon gozuyexal.`): *can* covers the classification, as the vowel in a verb covers its act, so the claim is
- * `able(V, isa(X, K))`.
+ * The ability on a verbless claim's one predicate adjective, when the normal reading keeps the predicate: a role word
+ * (`zalazun gwuzaruyoxam.`, `zalazun wodaxam gwuzaruyom.`). *Can* covers the classification, as the vowel in a verb
+ * covers its act, so the claim is `able(V, isa(X, K))`. A plain quality's is the verb's (`zazozon gozuyexal.` reads as
+ * `zazozon vozuyexal.`).
  */
 export function predicateAbility(claim: Claim): Frame | undefined {
   if (claim.verb || claim.predicate.length !== 1) return undefined;
   const [t] = claim.predicate;
-  return t?.kind === "thing" && t.details.length === 1 ? (detailAbility(t.details[0]!) ?? builtAbility(t.details[0]!)) : undefined;
+  return t?.kind === "thing" && t.details.length === 1 ? detailAbility(t.details[0]!) : undefined;
 }
 
 /**
- * A verbless ability claim on a plain quality (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) as its verb form
- * has it, the quality in the verb's place (`zazozon vozuyexal.`): "As a quality, the same word goes on `/ɡ/`"
- * (can-and-cant.md#can-xa), so the two are one ability. A role word has no verb form (`gwuzaruyoxam`, `/ɡ/` only),
- * and a name is no quality.
+ * The quality an ability on a verb is the act of (`zazozon vozuyexal.`, and `zazozon gozuyexal.`, which the normal
+ * reading makes the verb's): the same word on `/ɡ/` as the verbless claim's one predicate (`zazozon gozuyel.`), "As a
+ * quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa). A stated quality gives *can* of the act, as a stated
+ * act does. Undefined for a verb with another role, a detail or another frame, and for a name or a built word.
  */
-export function qualityAsVerb(claim: Claim): Claim | undefined {
-  if (!predicateAbility(claim)) return undefined;
-  const t = claim.predicate[0]!;
-  if (t.kind !== "thing" || t.named || t.values?.["built"]) return undefined;
-  return { ...claim, verb: { ...t, details: [] }, predicate: [] };
+export function qualityForm(claim: Claim): Claim | undefined {
+  const { verb, ...rest } = claim;
+  if (verb?.kind !== "thing" || verb.named || verb.values?.["built"] || verb.details.length || verb.frames?.some((f) => f.key !== "xFamily:ability")) return undefined;
+  if (!claim.roles.z || claim.roles.d || claim.roles.b || claim.predicate.length || claim.details.length || claim.clauses) return undefined;
+  return { ...rest, predicate: [{ ...verb, frames: [], details: [] }] };
 }
 
 /**
@@ -106,29 +101,27 @@ export function noteAct(tr: Translator, inner: string): void {
   ACTS.set(tr, acts);
 }
 
-/** The quality claims each translator's ability terms name, each with its verb form's act, for the `asact(Q, A)` facts. */
+/** The verbless claim's act: one this reading does not name, `act(unnamed(Id), Roles..)`. */
+export function unnamedAct(id: string, args: readonly string[]): string {
+  return `act(${[`unnamed(${id})`, ...args].join(",")})`;
+}
+
+/** Each translator's quality claims, each with the act an ability term names, for the `asact(Q, A)` facts. */
 const QUALITIES = new WeakMap<Translator, Map<string, string>>();
 
-/** Record that the quality claim `quality` and the act `act` are one ability; both join the `abl(T)` domain. */
+/** Record that the quality claim `quality` is the act `act`'s (`asact(Q, A)`), so a stated quality gives *can* of it. */
 export function noteQuality(tr: Translator, quality: string, act: string): void {
   const pairs = QUALITIES.get(tr) ?? new Map<string, string>();
   pairs.set(quality, act);
   QUALITIES.set(tr, pairs);
-  noteAct(tr, quality);
-  noteAct(tr, act);
-}
-
-/** The verbless claim's act: one this reading does not name, `act(unnamed(Id), Roles..)`. */
-export function unnamedAct(id: string, args: readonly string[]): string {
-  return `act(${[`unnamed(${id})`, ...args].join(",")})`;
 }
 
 export const ABILITY_TITLE = "Ability (row 61): clashes at any time, and a stated act gives can.";
 
 /**
  * Row 61's section for a program with an ability term: the `abl(T)` facts and the row's `program` rules, each `holds`
- * rule with its `fired` / `used` twins (trace `able`). Empty when no reading wrote one. With a quality's ability
- * among them, also the row's `quality` rules and one `asact(Q, A)` fact per quality claim.
+ * rule with its `fired` / `used` twins (trace `able`). Empty when no reading wrote one. With a quality form among them,
+ * also the row's `quality` rule and one `asact(Q, A)` fact per quality claim.
  */
 export function abilitySection(tr: Translator): string[] {
   const acts = ACTS.get(tr);

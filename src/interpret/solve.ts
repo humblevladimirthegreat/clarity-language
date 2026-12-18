@@ -28,7 +28,7 @@ import { type StepLexicon } from "./steps.js";
 import { type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
-import { questionMay, framesBesideAsk, prepare, type Prepared } from "./solve-questions.js";
+import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -300,7 +300,9 @@ const whyFrame = (question: Reading): Reading["frames"][number] | undefined =>
  * fillers a universal, a hinge or a list gives come from the solved atoms. Several fillers are all listed (D10), as
  * tuples in the blanks' order for fill-all. A filler source is one more loop over the model here.
  */
-export async function fill(log: Pick<Log, "readings">, question: Reading, options: FillOptions = {}): Promise<FillAnswer> {
+export async function fill(log: Pick<Log, "readings">, written: Reading, options: FillOptions = {}): Promise<FillAnswer> {
+  // The blanks are the normal question's terms, which the program and the match read (normalQuestion).
+  const question = normalQuestion(written);
   const out = (verdict: FillVerdict, rest: Partial<FillAnswer> = {}): FillAnswer => ({ verdict, fillers: [], because: [], switches: [], left: [], ...rest });
   const force = question.frames.find((f) => f.family === "force" && f.values["ask"] === "fillAsk");
   if (!force) return out("beyond", { left: [{ reading: question.id, construction: "fillAsk", reason: "notFillAsk" }], english: "That is not a fill question." });
@@ -316,7 +318,7 @@ export async function fill(log: Pick<Log, "readings">, question: Reading, option
   // A why question fills only its condition: a blank in the claim too is beyond.
   const blanks = whyF ? (Array.isArray(found0) ? { key: "blank" } : []) : found0;
   if (!Array.isArray(blanks)) return out("beyond", { left: [{ reading: question.id, construction: "fillAsk", key: blanks.key, reason: "noRow" }] });
-  const p = prepare({ ...log, readings: log.readings.filter((r) => r !== question) }, asking, options, false, new Set(blanks.map((b) => b.term)));
+  const p = prepare({ ...log, readings: log.readings.filter((r) => r !== question && r !== written) }, asking, options, false, new Set(blanks.map((b) => b.term)));
   if (!p.ok) return out(p.answer.verdict === "refused" ? "refused" : "beyond", { left: p.answer.left, english: p.answer.english });
   const left = p.translation.left;
   const big = tooLarge(p.program, options);

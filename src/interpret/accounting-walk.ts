@@ -13,6 +13,7 @@ import { collectFileSpans } from "../find/walk.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
 import type { WholeExample } from "./self-answer.js";
+import { normalize } from "./normalize.js";
 import { translate } from "./translate.js";
 import type { Frame, Reading, Term } from "./types.js";
 
@@ -79,13 +80,17 @@ export function writeSnapshot(name: string, data: unknown): string {
   return tmpRel("state", name);
 }
 
-/** Walk the grammar examples under `docs/grammar` through `translate()`. */
+/**
+ * Walk the grammar examples under `docs/grammar` through `translate()`. Each example's readings are walked in the normal
+ * form the translator reads (normalize.ts), so its parts are the objects the translator used.
+ */
 export function walkAccounting(tables: ClassifyTables): Walk {
   const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [], whole: [] };
   forEachExample(tables, (file, example) => {
+    const readings = normalize(example.readings);
     let t: ReturnType<typeof translate>;
     try {
-      t = translate({ readings: example.readings }, { lexicon: tables });
+      t = translate({ readings }, { lexicon: tables });
       // fallback: a translate() throw is reported, in walk.threw and walk.silent, which the accounting guard test fails on and the sweep counts
     } catch (e) {
       const message = (e as Error).message;
@@ -95,7 +100,7 @@ export function walkAccounting(tables: ClassifyTables): Walk {
     }
     for (const id of t.readings) {
       walk.kept++;
-      const reading = example.readings.find((r) => r.id === id);
+      const reading = readings.find((r) => r.id === id);
       const account = t.accounting.get(id);
       if (!reading || !account) {
         walk.silent.push(`${file}: ${example.text}: ${id} has no accounting`);
@@ -112,7 +117,7 @@ export function walkAccounting(tables: ClassifyTables): Walk {
       walk.left.push({ file, text: example.text, reading: l.reading, reason: l.reason, key, unused: l.unused ?? [] });
       if (l.reason === "unused" && !l.unused?.length) walk.unnamed.push(`${file}: ${example.text}: unused names its parts`);
     }
-    const only = example.readings.length === 1 ? example.readings[0] : undefined;
+    const only = readings.length === 1 ? readings[0] : undefined;
     if (only && !t.left.length && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
   });
   return walk;

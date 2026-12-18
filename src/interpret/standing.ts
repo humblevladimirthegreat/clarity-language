@@ -177,7 +177,7 @@ export const STANDING: readonly StandingRow[] = [
   { name: "intention.decision", family: "intention", key: "overlay:decision:th", does: "aimed", anchors: ["want-and-decide.md#decision-revisability"], why: "A decision says a choice is made, not that the act happens." },
   { name: "intention.attempt", family: "intention", key: "overlay:attempt:h", does: "aimed", anchors: ["try.md#trying"], why: "An attempt does not claim the act succeeds." },
   // ability
-  { name: "ability.verb", family: "ability", key: "xFamily:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability built into the verb, or into a verbless claim's one quality or role word, says what can be, not that it is." },
+  { name: "ability.verb", family: "ability", key: "xFamily:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability on the verb, or on a verbless claim's one quality or role word, built in or with `oda` before the word, says what can be, not that it is." },
   { name: "ability.fallback", family: "ability", key: "overlay:ability:h", does: "possible", anchors: ["can-and-cant.md#ability-fallback"], why: "The ability fallback word says the same as an ability word." },
   // phase
   { name: "phase.already-still", family: "phase", key: "overlay:phasal:h", when: (f) => glossBase(f) === "already" || glossBase(f) === "still", does: "transparent", anchors: [PHASE], why: "*Already* and *still* place a state that holds on its stage of change." },
@@ -243,8 +243,10 @@ function scopeOrder(frames: readonly Frame[], reading: Reading): Frame[] {
 }
 
 /**
- * The ability vowel built into a verbless claim's one predicate word, a quality or a role word (`zazozon gozuyexal.`,
- * `zalazun gwuzaruyoxam.`): it covers the classification, as the vowel in a verb covers its act (can-and-cant.md#can-xa).
+ * The ability on a verbless claim's one predicate word (`zalazun gwuzaruyoxam.`, `zalazun wodaxam gwuzaruyom.`): it
+ * covers the classification, as the vowel in a verb covers its act (can-and-cant.md#can-xa). The normal reading gives
+ * `oda` on `/w/` the built vowel's frame, and a plain quality's ability is its verb's (`zazozon gozuyexal.`,
+ * `zazozon wodaxal gozuyel.`), which {@link verbFrames} reads.
  */
 function predicateFrames(reading: Reading): Frame[] {
   const [word] = reading.claim.predicate;

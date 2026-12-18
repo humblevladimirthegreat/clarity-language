@@ -15,6 +15,10 @@
  * Speakers: the log parses the window with each sentence's speaker (`ParseOptions.speakers`), so the resolve stage keeps
  * a carried frame per speaker (`ResolveInfo.carried`): another speaker's reply neither takes nor ends it
  * (evidentiality.md#carry-forward).
+ *
+ * The log's readings, and a question's (`readQuestion`), are normal (normalize.ts, interpreter.md#equal-readings), so
+ * the solver, matching, standing and every other reader of the log read one spelling of a claim the pages give two. A
+ * log with `asWritten` keeps them as written, for a tool that reads the spelling (the round trip's one-turn log).
  */
 import { invariant } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -24,6 +28,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
+import { normalize } from "./normalize.js";
 import { throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
 import type { Frame, Link, Reading, Term } from "./types.js";
@@ -82,6 +87,8 @@ export type LogOptions = {
    * (`readTurn`, src/round-trip/corpus.ts); it returns what `parseWithTables` returns for the same text and options.
    */
   parse?: LogParse;
+  /** Keep the readings as written, not in normal form (normalize.ts): the realizer and the round trip read the spelling. */
+  asWritten?: boolean;
 };
 
 /** A parse with `parseWithTables`'s signature and result (`LogOptions.parse`). */
@@ -188,7 +195,8 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
   const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : sentencesOf(e).count));
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
   const parse = (log.options.parse ?? parseWithTables)(transcript(inWindow), tables, { speakers });
-  const readings = readParse(parse, { tables, text: log.options.text ?? "t" });
+  const read = readParse(parse, { tables, text: log.options.text ?? "t" });
+  const readings = log.options.asWritten ? read : normalize(read);
   const index = sentenceIndex(parse);
   const at = (r: Reading): number => index.get(`${r.source.utterance}.${r.source.body}`) ?? -1;
   let first = 0;
@@ -270,7 +278,8 @@ export type QuestionOptions = {
 /**
  * Read a question against the log the way the log reads a new turn: parsed after the log's window, so the resolver binds
  * its pronouns to the log's terms (a resume with nothing earlier in the question's own text, pronouns.md#resume-r). The
- * log does not change. Returns the question's top-level readings, in text order; it throws when the text does not parse.
+ * log does not change. Returns the question's top-level readings, in text order, normal as the log's are (as written
+ * when the log is); it throws when the text does not parse.
  */
 export function readQuestion(log: Log, text: string, tables: ClassifyTables, options: QuestionOptions = {}): Reading[] {
   let context = windowOf(log.entries, log.options.window);
@@ -288,7 +297,7 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
     ownEdge(parse, index, before, reading);
     suppositionLink(log, reading);
   }
-  return question;
+  return log.options.asWritten ? question : normalize(question);
 }
 
 /**

@@ -1,16 +1,19 @@
 /**
  * Equal readings (docs/meta/interpreter.md#equal-readings): whether two texts say the same thing. Each side's readings
  * become a canonical form, built on their meaning view (`project`, the view the realizer reads), and the two forms are
- * compared. Comparison rules that fill in what the reader leaves out (the
- * omitted act word) live here, never in the reader (interpreter.md#reader-rules, rule 4). No Node API: the browser entry
- * exports it.
+ * compared. The readings are normal first (`normalize`, normalize.ts), so a construction the pages call the same
+ * as another is that other here, as in the solver and standing; what stays here are the comparisons that turn no
+ * construction into another (order ignored, a number by its value, a pronoun by its referent) and the rules that fill in
+ * what the reader leaves out (the omitted act word), never in the reader (interpreter.md#reader-rules, rule 4). No Node
+ * API: the browser entry exports it.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import { isNounFirstMention, project, qualityCan, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
+import { isNounFirstMention, project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { plainParse } from "../parse/corpus-parse.js";
+import { normalize } from "./normalize.js";
 import { isNumericPrefix } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
@@ -178,14 +181,15 @@ function diffFrames(frames: Json | undefined, sentence: number): DiffFrame[] {
 
 /** The canonical form of a text's top-level readings, in sentence order. */
 /**
- * The canonical form of a text's top-level readings, in sentence order: their meaning view (`project`,
- * docs/meta/realizer.md#meaning-view) with the rules below. A sentence's unread constructions come from the readings,
+ * The canonical form of a text's top-level readings, in sentence order: the meaning view (`project`,
+ * docs/meta/realizer.md#meaning-view) of their normal readings (`normalize`) with the rules below. A sentence's unread constructions come from the readings,
  * since the view marks only that a reading has one.
  */
 export function canonicalReadings(readings: Reading[], tables: ClassifyTables): CanonicalReadings {
-  const views = project(readings, tables);
+  const normal = normalize(readings);
+  const views = project(normal, tables);
   const ctx = new Canon(views);
-  const sentences = views.map((view, at) => stringify({ ...(ctx.reading(view, true) as Obj), unread: unreadOf(readings[at]!) }));
+  const sentences = views.map((view, at) => stringify({ ...(ctx.reading(view, true) as Obj), unread: unreadOf(normal[at]!) }));
   return { sentences, unordered: ctx.unordered };
 }
 
@@ -237,26 +241,6 @@ function unreadOf(reading: Reading): Json | undefined {
   return found.length > 0 ? multiset(found) : undefined;
 }
 
-/**
- * A closed `gal` after a row of plain adjectives on a noun, as the row's own adjective details: "Closed `gal` after
- * the row makes the same claim as the bare row, with the qualities taken as one list"
- * (joins.md#unspecified-member-r-phrase). Only the plain *and* join on `-l` with nothing on the list itself: `gam`
- * adds *(and possibly more)*, and a word after the join is about the whole list.
- */
-function closedAdjectiveRow(detail: MeaningDetail): MeaningDetail[] | undefined {
-  const list = detail.hosted;
-  if (detail.key !== "unit:gCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
-  const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === "a" && values["ending"] === "l";
-  if (!plainAnd(list.values) || list.parts.length !== 1 || !plainAnd(list.parts[0]!.values)) return undefined;
-  if (list.shared.length || list.frames?.length || list.bound || list.sharedDetails?.length || list.parts[0]!.shared?.length || list.parts[0]!.details?.length) return undefined;
-  const row: MeaningDetail[] = [];
-  for (const member of list.members) {
-    if (member.kind !== "thing" || member.frames?.length || member.details.length !== 1 || member.details[0]!.kind !== "adjective") return undefined;
-    row.push(member.details[0]!);
-  }
-  return row;
-}
-
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
 const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.["tag"]?.length ?? 0) > 1;
 
@@ -286,13 +270,6 @@ const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" 
 
 /** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
 const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
-
-/**
- * The closed *if* and *only if* hinges by gloss: "`thohel` and `thebel` make the same claim as `thewum`"
- * (because-and-iff.md#closed-hinges), so each compares as `thewum`, the plain *iff* hinge on `-m`.
- */
-const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
-const iffValues = (values: Record<string, string | undefined>): Obj => (IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: "iff", ending: "m" } : { ...values });
 
 /**
  * A tone mark compares by its mark alone, where its frame sits being its reach: a free-standing mark colors each word
@@ -396,18 +373,15 @@ class Canon {
       if (term) roles[letter] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
     }
     const folded = new Set(ends.values());
-    // "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa): a verbless claim's one quality with *can* on
-    // it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) compares as the verb with the vowel (`zazozon vozuyexal.`).
-    const can = claim.verb ? undefined : qualityCan(claim.predicate);
     return {
       frames: multiset(frames),
       order: multiset(order),
       unordered: multiset(unordered),
       stanceLists: view.stanceLists ? multiset(view.stanceLists.map((s) => this.stanceList(s))) : undefined,
       claim: {
-        verb: can ? this.term(can) : claim.verb ? this.term(claim.verb) : undefined,
+        verb: claim.verb ? this.term(claim.verb) : undefined,
         roles,
-        predicate: multiset(can ? [] : claim.predicate.map((t) => this.term(t))),
+        predicate: multiset(claim.predicate.map((t) => this.term(t))),
         details: this.details(claim.details.map((d) => (folded.has(d) ? unhosted(d) : d))),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
@@ -477,7 +451,7 @@ class Canon {
     const value: Json = {
       family: frame.family,
       key: frame.key,
-      values: frame.key === "edge:tone" ? toneValues(frame.values) : frame.family === "force" ? actValues(frame.values) : iffValues(countValues(frame.values)),
+      values: frame.key === "edge:tone" ? toneValues(frame.values) : frame.family === "force" ? actValues(frame.values) : { ...countValues(frame.values) },
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
       content: this.readings(frame.content, frame.family === "quote"),
@@ -506,20 +480,10 @@ class Canon {
       const rest = detail.details!.map((d) => (d === range ? unhosted(d) : d));
       return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...countValues(detail.values) }, { ...countValues(other.values ?? {}) }]) };
     }
-    // *Can* on one adjective compares by its vowel alone, built into the word (`guzemexam`, `gwuzaruyoxam`) or as `oda`
-    // on `/w/` right before it (`wodaxam guzemel`): `oda` takes "the same `x`, vowel, and ending as a verb"
-    // (can-and-cant.md#ability-fallback). So the word's key, letter and built vowel, and the frame's key, letter and
-    // ending, are how it was written.
-    const able = detail.frames?.find((f) => f.family === "ability");
-    if (able && (detail.key === "slot:adj" || detail.key === "xFamily:ability")) {
-      const { stanceVowel: _vowel, pos: _pos, ...values } = detail.values;
-      const frames = detail.frames!.map((f) => (f === able ? { family: "ability", stanceVowel: f.values["stanceVowel"] } : this.frame(f)));
-      return { ...(this.detail({ ...detail, key: "slot:adj", values, frames: [] }) as Obj), frames: multiset(frames) };
-    }
     return {
       kind: detail.kind,
       key: detail.key,
-      values: iffValues(countValues(detail.values)),
+      values: { ...countValues(detail.values) },
       content: this.readings(detail.content, false),
       hosted: detail.hosted ? this.term(detail.hosted) : undefined,
       details: detail.details ? this.details(detail.details) : undefined,
@@ -562,10 +526,10 @@ class Canon {
     };
   }
 
-  /** A term's own modifiers: details as a multiset, a closed `gal` adjective row as its adjectives, word-reach frames as a multiset. */
+  /** A term's own modifiers: details as a multiset, word-reach frames as a multiset. */
   private extras(term: { details?: MeaningDetail[]; frames?: MeaningFrame[] }): Obj {
     return {
-      details: term.details && term.details.length > 0 ? this.details(term.details.flatMap((d) => closedAdjectiveRow(d) ?? [d])) : undefined,
+      details: term.details && term.details.length > 0 ? this.details(term.details) : undefined,
       frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f))) : undefined,
     };
   }
@@ -590,9 +554,6 @@ class Canon {
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values. A numeric
         // prefix's stem is its root, which it keeps (`zradoyezaxonom` and `zradoyezaxaram` name two kinds).
         if (values?.["number"] !== undefined && !isNumericPrefix(values)) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
-        // A role word's ability vowel, when its adjective detail holds the ability frame (`zalazun gwuzaruyoxam.`), is
-        // that frame's, compared there (`detail`).
-        if (values?.["built"] === "role" && term.details?.some((d) => d.frames?.some((f) => f.family === "ability"))) delete values["stanceVowel"];
         return { kind: "thing", stem: term.stem, named: term.named, name: term.name, values, ...this.extras(term) };
       case "speaker":
       case "listener":
