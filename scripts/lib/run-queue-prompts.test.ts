@@ -10,7 +10,7 @@ describe("retroPrompt", () => {
   const spent = "alpha cost $3.10: phase 1 $1.50, phase 2 $1.60";
 
   it("names the retro pack in place of the session list, and the fable override on", () => {
-    const prompt = retroPrompt("alpha", sessions, inefficient, sameFix, spent, "tmp/state/full-runs/alpha-retro-pack.md", true);
+    const prompt = retroPrompt("alpha", sessions, inefficient, sameFix, spent, "tmp/state/full-runs/alpha-retro-pack.md", true, null);
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
     assert.ok(!prompt.includes("Session ids"), prompt);
     assert.ok(prompt.includes(`Each step's cost: ${spent}`) && prompt.includes("1. alpha-phase-1.md: none"), prompt);
@@ -19,10 +19,19 @@ describe("retroPrompt", () => {
   });
 
   it("lists the sessions when there is no pack, and the fable override off", () => {
-    const prompt = retroPrompt("alpha", sessions, inefficient, sameFix, spent, null, false);
+    const prompt = retroPrompt("alpha", sessions, inefficient, sameFix, spent, null, false, null);
     assert.ok(prompt.includes("Session ids (phase owners, merger): s-1, p-1"), prompt);
     assert.ok(!prompt.includes("Measurement and ledger triage"), prompt);
     assert.ok(prompt.includes("The runner's `fableOverride` setting was off."), prompt);
+  });
+
+  it("names the candidates and phase 1's Resized line when the story ran far from its size, and none otherwise", () => {
+    const candidates = ["alpha: first estimate 2, map forecast 5, ran 6: it ran far from its size (over)", "open stories of epic e.md:", "  beta  size 2, ratio 6"];
+    const far = retroPrompt("alpha", sessions, inefficient, sameFix, spent, null, false, { candidates, resized: "2 to 5, call chains in three engines" });
+    assert.ok(far.includes(`\`npm run backlog -- resize-candidates alpha\` printed:\n${candidates.join("\n")}\nAdd \`--all\``), far);
+    assert.ok(far.includes("Phase 1's Resized line: 2 to 5, call chains in three engines"), far);
+    const near = retroPrompt("alpha", sessions, inefficient, sameFix, spent, null, false, null);
+    assert.ok(near.includes("The story did not run far from its size: resize no story.") && !near.includes("resize-candidates"), near);
   });
 });
 

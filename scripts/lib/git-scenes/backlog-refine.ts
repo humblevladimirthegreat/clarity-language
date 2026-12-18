@@ -46,6 +46,8 @@ type Fixture = {
   put: (s: Story, state?: StoryState) => void;
   /** Seeds each epic's priority in the store. */
   priorities: (of: Record<string, number | null>) => void;
+  /** Records a `resize` of story `id` from `from` to `to`, made in phase `phase` of its own run or (null) by the retro. */
+  resize: (id: string, from: number | null, to: number, phase: string | null) => void;
   /**
    * The report's lines, on 2026-12-05, with no optimization ledger, the agent decisions ledger as written (one with no
    * line unless a case writes it) and the run lines of `RUNS`; its `git log`s through the scene's `gitRaw`.
@@ -59,7 +61,14 @@ function withFixture<T>(root: string, run: GitRun, build: (f: Fixture) => T): T 
   const stories = new Map<string, Story>();
   const states: Record<string, StoryState> = {};
   const epics: Record<string, number | null> = {};
-  const seed = (): void => void seedRoot(at, [...stories.values()], states, epics);
+  const resizes: { id: string; from: number | null; to: number; phase: string | null }[] = [];
+  const seed = (): void => {
+    const store = seedRoot(at, [...stories.values()], states, epics);
+    for (const r of resizes) {
+      const applied = store.apply({ kind: "resize", id: storyId(r.id), from: r.from, to: r.to, reason: "the scene", after: null, phase: r.phase === null ? null : phaseName(r.phase) }, "agent");
+      if (!applied.ok) throw new Error(`the scene's resize of ${r.id}: ${applied.refusal}`);
+    }
+  };
   const write = (rel: string, text: string): void => {
     mkdirSync(join(root, rel, ".."), { recursive: true });
     writeFileSync(join(root, rel), text);
@@ -81,6 +90,10 @@ function withFixture<T>(root: string, run: GitRun, build: (f: Fixture) => T): T 
       },
       priorities: (of) => {
         Object.assign(epics, of);
+        seed();
+      },
+      resize: (id, from, to, phase) => {
+        resizes.push({ id, from, to, phase });
         seed();
       },
       report: () => {
@@ -229,7 +242,7 @@ export const SCENES = defineScenes("backlog-refine", {
   }),
   /**
    * Todo `b` of size 3 at high, `d` at xhigh and lone `g` at max, lone done `c` with no size, and done `a` of size 2
-   * with its costs and spent points. The run lines: `a`'s P1 at high, its P2 at high and then its handoff fix at
+   * with its costs and spent points, written at 4, its map forecast 3 and the retro's resize to 2. The run lines: `a`'s P1 at high, its P2 at high and then its handoff fix at
    * xhigh, its retro's; `c`'s P1 with no effort; another story's P1.
    */
   sizes: noCommit((f) => {
@@ -263,6 +276,8 @@ export const SCENES = defineScenes("backlog-refine", {
         { step: "optimize", before: { used: 90, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 1, resets_at: "2026-12-21T00:00:00.000Z" } },
       ],
     });
+    f.resize("a", 4, 3, "1");
+    f.resize("a", 3, 2, null);
     return f.report();
   }),
   /** Standing epics `s` to `v`: `t`'s refills done and open, `u`'s open refill and stories with no priority, `v`'s ready story. */

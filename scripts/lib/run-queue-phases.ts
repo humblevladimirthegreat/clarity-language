@@ -25,9 +25,10 @@ import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, checkerAgent, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportSameFix, storySpentLine } from "./run-queue-state.ts";
+import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
+import { retroSizes } from "./retro-sizes.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
@@ -733,12 +734,14 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
  * next phase owner reads it. A resumed story whose journal is past the step skips it, reading its outcome from its `spent`
  * entry: a recorded skip skips the optimize too. Else the retro gate (`retroGate`, `queues.md#the-retro-gate`) decides, on how many
- * phases the story ran, its `spent`, stops and an older carryover, the run worktree's phase reports and the settings read now: a
+ * phases the story ran, its `spent`, stops and an older carryover, the run worktree's phase reports, whether it ran far from its
+ * size (`retroSizes`, from the main checkout) and the settings read now: a
  * story done in one phase with nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its
  * `spent` gets a `retro` entry with `usd` 0 and the `skipped` reason; a story of more phases runs it. A story
  * whose file, read now from the main checkout, carries `"skipRetro": true` skips them whatever the gate says
  * (`skipped: "skipRetro on the story"`), and the log names the gate's reason when the gate would have run the retro. Before a retro that runs, `retroPack` writes the
- * story's measurement and ledger triage to one file, which the prompt names in place of the session list. A retro
+ * story's measurement and ledger triage to one file, which the prompt names in place of the session list; a story that
+ * ran far from its size has its `resize-candidates` lines and phase 1's *Resized* line in the prompt. A retro
  * that runs has its exit recorded in its `spent` entry; returns it, or the one recorded earlier (null when that entry
  * has none).
  */
@@ -754,8 +757,9 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const reports = (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
   const { life, spec } = tr.get(id);
   const limits = tr.refreshLimits();
+  const sizes = retroSizes(tr.deps.root, id, tr.deps.now());
   const verdict = retroGate(
-    { phases: "phases" in life ? (life.phases?.length ?? 1) : 1, spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })) },
+    { phases: "phases" in life ? (life.phases?.length ?? 1) : 1, spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })), ranFar: sizes.ranFar },
     { skipRetro: limits.skipRetro },
   );
   if (spec.skipRetro === true) {
@@ -771,12 +775,14 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   tr.deps.log(`run-queue: retro for ${id} runs (${verdict.why})`);
   const inefficient = reports.map((r) => `${r.file}: ${reportInefficient(r.text)}`);
   const sameFix = reports.map((r) => `${r.file}: ${reportSameFix(r.text)}`);
+  const first = reports.find((r) => r.phase === "1");
+  const resize = sizes.ranFar ? { candidates: sizes.candidates, resized: first ? reportResized(first.text) : "no phase 1 report" } : null;
   const s = tr.settings;
   await tr.checkStop(id, "the retro");
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
-  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride);
+  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
   const run = await tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.

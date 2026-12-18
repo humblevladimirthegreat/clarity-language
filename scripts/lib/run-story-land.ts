@@ -16,6 +16,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { Command } from "./backlog-commands.ts";
 import type { LandingStep, StoryRecord } from "./backlog-record.ts";
 import { type GateReport, retroGate } from "./retro-gate.ts";
+import { retroSizes } from "./retro-sizes.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
@@ -521,8 +522,9 @@ async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<
 
 /**
  * The retro gate of claimed story `id` (`retroGate`, docs/meta/procedures/queues.md#the-retro-gate), with its build
- * counted as one phase, on its record's `spent` and stops and the phase reports in its run worktree `cwd`, and the
- * runner's `skipRetro` setting; the story's own `skipRetro` skips it. When the gate runs the retro, the retro pack is
+ * counted as one phase, on its record's `spent` and stops, the phase reports in its run worktree `cwd`, whether it ran
+ * far from its size (`retroSizes`), and the runner's `skipRetro` setting; the story's own `skipRetro` skips it. A story
+ * that ran far from its size has the log name `resize-candidates` for the retro's resize step. When the gate runs the retro, the retro pack is
  * written in `cwd` (`retroPack`), where the merge's fold carries it to `main`; a pack that fails is logged, and the
  * retro gathers what it needs itself. Neither a skip nor a run is recorded: the session runs the retro.
  */
@@ -533,10 +535,12 @@ async function claimRetro(root: Checkout, id: string, deps: WatchDeps, cwd: RunC
   if (record.skipRetro) return say("retro skipped (skipRetro on the story)");
   const { life } = record;
   const open = life.status === "done" ? null : life;
-  const input = { phases: 1, spent: life.spent ?? [], stops: open?.stops ?? 0, carryover: open?.carryover !== undefined, reports: phaseReports(cwd, id) };
+  const sizes = retroSizes(root, id, deps.now());
+  const input = { phases: 1, spent: life.spent ?? [], stops: open?.stops ?? 0, carryover: open?.carryover !== undefined, reports: phaseReports(cwd, id), ranFar: sizes.ranFar };
   const verdict = retroGate(input, { skipRetro: build.skipRetro() });
   if (verdict.kind === "skip") return say(`retro skipped by the retro gate (${verdict.log})`);
   say(`the retro gate runs the retro (${verdict.why})`);
+  if (sizes.ranFar) say(`ran far from its size: the retro resizes the stories like it from \`npm run backlog -- resize-candidates ${id}\``);
   const pack = await build.retroPack(id, cwd);
   if (pack === null) return say("no retro pack was written; the retro measures on its own");
   say(`retro pack written to ${pack} in the run worktree; the merge's fold brings it to ${join(root, pack)}`);
