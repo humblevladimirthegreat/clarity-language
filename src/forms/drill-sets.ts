@@ -72,10 +72,31 @@ const SLOT_ORDER: readonly PartSlot[] = [
 ];
 
 /**
+ * The role letters the rows place a `parser.*` set's members after, when the set spells each member itself (no
+ * `same`) and every row slot that names it gives letters and nothing else of the word (no endings, no root):
+ * `parser.TIME_JOINS` after `h`, whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
+ * names the hooks' members, and a hooked join's hook is no sense.
+ */
+export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
+  const inventory = defaultFormInventory();
+  if (!set.startsWith("parser.") || !Object.hasOwn(inventory.sets, set)) return undefined;
+  if (Object.keys(membersByJob(inventory, set)).some((job) => spellingRoot(inventory, set, job).set !== set)) return undefined;
+  const slots = files.flatMap((file) => (file.constructions ?? []).flatMap((row) => row.slots ?? [])).filter((slot) => slot.set === set);
+  if (slots.length === 0 || !slots.every((slot) => slot.letters?.length && !slot.endings && !slot.root)) return undefined;
+  return [...new Set(slots.flatMap((slot) => slot.letters!))];
+}
+
+/**
  * A set's made-of before sharing: the place that holds the most members; on a tie whole words before senses before
  * slots, except that an overlay set puts senses first.
  */
 function measureOne(set: string, members: readonly string[], index: PartIndex): Omit<MadeOf, "sharedWith"> {
+  // A set the rows place after role letters only is made of senses after them, wherever else its spellings sit.
+  const letters = placedAfter(set);
+  if (letters) {
+    const covered = members.filter((m) => [...(index.senses.get(m) ?? [])].some((pos) => letters.includes(pos)));
+    return covered.length === 0 ? { set, kind: "none", members, covered } : { set, kind: "senses", members, covered };
+  }
   const places: { kind: MadeOf["kind"]; slot?: TradeSlot; covered: string[] }[] = [
     { kind: "words", covered: members.filter((m) => index.words.has(m)) },
     { kind: "senses", covered: members.filter((m) => index.senses.has(m)) },
@@ -170,10 +191,12 @@ function rootSetOf(set: string): { set: string; start: string } | undefined {
 /**
  * The role letters a sense set's member is spelled after, by sense form: an overlay set's, or a set's whose members
  * are an overlay set's, from the rows of its kind in `overlays` (less `cite`); a set's whose members are another set's
- * words less a leading role letter (`parser.LINKER_ENGLISH`), that letter; any other's from the role letters the
- * corpus puts before the sense.
+ * words less a leading role letter (`parser.LINKER_ENGLISH`), that letter; a set the rows place after role letters
+ * (`placedAfter`), those letters; any other's from the role letters the corpus puts before the sense.
  */
 export function senseRoles(set: string, index: PartIndex, overlays: readonly OverlayRow[]): (sense: string) => string[] {
+  const letters = placedAfter(set);
+  if (letters) return () => letters;
   const root = set.startsWith("overlay.") ? { set, start: "" } : rootSetOf(set);
   if (root && !root.set.startsWith("overlay.") && root.start) return () => [root.start];
   if (!root?.set.startsWith("overlay.") || root.start) return (sense) => [...(index.senses.get(sense) ?? [])];

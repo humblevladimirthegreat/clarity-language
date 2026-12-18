@@ -4,6 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { fillAskGloss } from "../parse/gloss-inverse.js";
+import { timeJoinCodeSpelling } from "../parse/word-codes.js";
 import { type ListStyle, hookFront } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -35,7 +36,9 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: st
   }
   // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
   if (!series || ending !== "r") throw noRule("a number blank");
-  const plain = fillAskGloss(`${pos}${series}${ending}`, tables);
+  // An asked time (`har`) is a bare restrictor's code, written as the tables' inventory spells it (`restrictorShape`).
+  const join = pos === "h" ? timeJoinCodeSpelling(series + ending, tables.inventory) : series + ending;
+  const plain = fillAskGloss(`${pos}${join}`, tables);
   if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${plain.slice(pos.length + 1)}`, term.values));
   const details = [...(term.details ?? [])];

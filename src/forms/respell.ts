@@ -74,7 +74,20 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
   const family = word.family;
   const joinHook = family.kind === "joinMarker" && family.hook !== undefined;
   const seamHook = joinHook || (family.kind === "x" && family.xFamily === "hookPrefix");
-  return parts.map((part) => spellPart(part, to, { seamHook, joinHook })).join("");
+  // A hooked join's join after the seam is spelled as the join word on its role letter is (`hamxual` as `hual`).
+  const join = joinHook ? hookedJoinJoin(parts, to) : undefined;
+  return parts
+    .map((part) => (join && part.slot === "series" ? join : join && part.slot === "ending" ? "" : spellPart(part, to, { seamHook, joinHook })))
+    .join("");
+}
+
+/** A hooked join's series and ending as the sense rule spells the join word on its role letter, or undefined. */
+function hookedJoinJoin(parts: readonly WordPart[], to: Inventory): string | undefined {
+  if (to.senses.size === 0) return undefined;
+  const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");
+  const at = parts.findIndex((part) => part.slot === "series");
+  if (at < 0 || parts[at + 1]?.slot !== "ending") return undefined;
+  return to.senses.get(pos + parts[at]!.letters + parts[at + 1]!.letters);
 }
 
 /**

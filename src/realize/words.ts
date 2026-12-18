@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeSpelling, overlayCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
+import { hookCodeSpelling, overlayCodeSpelling, pronounCodeSpelling, timeJoinCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -119,6 +119,8 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const hook = values["hook"] === undefined ? undefined : hookCodeSpelling(values["hook"], tables.inventory);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
-  const surface = `${front}${series}${ending}`;
+  // A bare restrictor on `/h/` is its code, written as the tables' inventory spells it (`restrictorShape`, classify.ts).
+  const join = pos === "h" ? timeJoinCodeSpelling(series + ending, tables.inventory) : series + ending;
+  const surface = `${front}${join}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

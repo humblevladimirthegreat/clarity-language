@@ -28,7 +28,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode } from "./word-codes.js";
+import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode, timeJoinCode } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 
@@ -721,6 +721,7 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
     actWordShape(word, tables) ??
     pronounShape(word, tables) ??
     hookShape(word, tables) ??
+    restrictorShape(word, tables) ??
     tailLateral(word, tables) ??
     landmarkLateral(word) ??
     labelReach(word, tables) ??
@@ -780,6 +781,19 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
   if (family.kind !== "hook") return undefined;
   const code = hookWordCode(family.form, tables.inventory);
   return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
+}
+
+/**
+ * A join word on `/h/` whose series and ending are a bare restrictor of the tables' inventory (`parser.TIME_JOINS`,
+ * restrictors.md#restrictors: `hal`, and a time's hooked join `hamxual`) takes its job's code (`timeJoinCode`), so a
+ * trade that respells it changes no reading; undefined for any other word, or one already written as its code.
+ */
+function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const family = word.family;
+  if (word.pos !== "h" || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
+  const spelled = family.series + word.ending;
+  const code = timeJoinCode(spelled, tables.inventory);
+  return code === spelled ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
 }
 
 /**

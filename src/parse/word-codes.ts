@@ -180,6 +180,21 @@ export function hookedJoinHookSpellings(inventory: FormInventory): string[] {
   return [...out];
 }
 
+/**
+ * The code of a bare restrictor spelled `form` (its series and ending) in `inventory`: the default spelling of its
+ * `parser.TIME_JOINS` job (restrictors.md#restrictors), or `form` itself for a restrictor the set does not hold.
+ */
+export function timeJoinCode(form: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(inventory, "parser.TIME_JOINS", form);
+  return job === undefined ? form : formOfJob(defaultFormInventory(), "parser.TIME_JOINS", job);
+}
+
+/** How `inventory` spells the bare restrictor whose code is `code` (`timeJoinCode`); any other code as it is. */
+export function timeJoinCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.TIME_JOINS", job);
+}
+
 /** The inventory a code is read against: the default one, which spells every job as its code. */
 export function codeInventory(): FormInventory {
   return defaultFormInventory();

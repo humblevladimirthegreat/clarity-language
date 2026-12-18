@@ -4,7 +4,7 @@ import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventor
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
-import { hookCodeSpelling, pronounCodeSpelling } from "./word-codes.js";
+import { hookCodeSpelling, pronounCodeSpelling, timeJoinCodeSpelling } from "./word-codes.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -97,7 +97,12 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
     word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ?? "") : undefined,
-  "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
+  // A bare restrictor's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it.
+  "parser.TIME_JOINS": (word, tables) => {
+    if (word.family.kind !== "joinMarker") return undefined;
+    const code = word.family.series + (word.ending ?? "");
+    return tables?.inventory ? timeJoinCodeSpelling(code, tables.inventory) : code;
+  },
   "overlay.ability": overlayForm,
   "overlay.attempt": overlayForm,
   "overlay.cause": overlayForm,
