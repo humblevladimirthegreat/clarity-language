@@ -23,6 +23,7 @@ Load `docs/meta/procedures/conducting.md` a stage at a time, when you reach it:
 - Before your first commit: `npm run -s procedure -- conducting commit --no-core`.
 - When an open decision comes up: `npm run -s procedure -- conducting settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
 - At the phase's end: `npm run -s procedure -- conducting hand-off --no-core`, or `land-story --no-core` when the Definition of Done holds.
+- **The final phase.** When your prompt says this is the last phase the runner's `phaseCap` allows, it ends with the Definition of Done holding or at a landable cut, never mid-cluster: load `npm run -s procedure -- conducting cap-cut --no-core` (`conducting.md#cap-cut`) at the start, and keep context for the cut.
 
 Those sections win over this file if they disagree; report the mismatch under **Incidents**.
 
@@ -52,6 +53,7 @@ The handoff is `docs/plans/active/<id>.md` on the run branch. Phase 1's prefligh
 Write the report to the path your prompt names as your last tool call, after your last commit, then return it as your final message (under a driver worktree, only its first lines: **Harness**). A missing report fails the phase. It holds these lines, in about 150 words, and on `PARKED` the section below, which the limit does not count:
 
 - the first line: `DONE` (the Definition of Done holds and the handoff is deleted), `HANDOFF` (a next phase goes on from your handoff) or `PARKED` (a decision is the user's, or a Bash failure stopped you);
+- after a cut at the phase cap, `- Split: <new-id>`, the story that took the rest (`conducting.md#cap-cut`);
 - `- Incidents:` each leaf that failed or was started again, each handoff you had to fix, each closed file you fixed, any mismatch, or `none`; the line is required;
 - `- Checks:` your final `verify` line;
 - `- Inefficient:` anything wasteful in the phase, or `none`;
