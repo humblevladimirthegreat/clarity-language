@@ -39,6 +39,7 @@ import { although, expectationHolder } from "./translate-although.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
+import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -876,6 +877,9 @@ export class Translator {
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
     if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);
+    // Row 78: *each other* on a joined subject, each ordered pair of members (collectives.md#reciprocal).
+    const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
+    if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);

@@ -4,7 +4,7 @@ import { invariant } from "../assert.js";
 import type { IToken } from "chevrotain";
 import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
 import { jobOfFormIn } from "../forms/inventory.js";
-import type { ClassifyTables } from "../parse/classify.js";
+import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { scanChunks, spanInside } from "../parse/span-scan.js";
@@ -297,6 +297,8 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
     // `zayan`, the turn's *we* (R4a-7); `zayanx` stays a group thing.
     if (family.roots[0] === CLOSED.handshake && !word.plural) return { kind: "we", word };
   }
+  // Soft `zayam`: the turn's *we*, hedging whether the listener really shares the act (collectives.md#addressing-several-people).
+  if (isSoftWe(word)) return { kind: "we", word, values: { ...termValues(word), hedge: "share" } };
   // The generic pronoun (`zeyen`, pronouns.md#generic-pronoun) is a pronoun of its sort, as it is as a holder.
   if (isGenericPronoun(word)) return pronoun(word, here);
   switch (word.reading) {

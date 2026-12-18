@@ -457,14 +457,23 @@ export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h
  * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
  * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
  * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
- * (`unit:h`), with the model of the pair it resumes.
+ * (`unit:h`), with the model of the pair it resumes. Root `ewu` on `/h/` (`hewum`, `hewul`) there is *each other*
+ * (collectives.md#reciprocal): the act runs between the members, `reciprocal`.
  */
 function eachOtherRelations(reading: Reading): void {
   const z = reading.claim.roles.z;
   if (z?.kind !== "list" || !z.join || z.values["series"] !== "a") return;
   for (const detail of reading.claim.details) {
     if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
+    if (isReciprocal(detail)) detail.values["role"] = "reciprocal";
   }
+}
+
+/** `hewum` / `hewul`, root `ewu` on `/h/` in `-m` or `-l` with no `bl-` word (collectives.md#reciprocal). */
+function isReciprocal(detail: Detail): boolean {
+  const word = detail.words.length === 1 ? detail.words[0]! : undefined;
+  if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== "h" || word.plural) return false;
+  return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === "m" || word.ending === "l");
 }
 
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {

@@ -30,6 +30,8 @@ const CLOSED_ROWS = {
   wave: { emoji: "👋", root: "owuya" },
   // *during* (`huwem`): its `/b/` can be a role pointer's scene
   gemini: { emoji: "♊", root: "ero" },
+  // *each other* (`hewum`, `hewul`) after a joined subject (collectives.md#reciprocal)
+  lockAndKey: { emoji: "🔐", root: "ewu" },
   // `/x/` linkers
   zebra: { emoji: "🦓", root: "eze" },
   clock: { emoji: "🕰️", root: "ugoro" },

@@ -199,6 +199,18 @@ To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one
 
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #reciprocal | rows 75479f560030 | prose 08f8cf5dd8ab | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/plurality.ts)
+form ewu
+row reciprocal.each | word | allowed
+  slot: h root ewu -m|l !plural !bl
+  reads: detail:adverb | key reading:reciprocal
+  solve: fn reciprocalOf | holds(M) :- holds(T), on(Id).
+  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
+  accept: zazozon zalazun zal vayebel hewum.
+  teach: zazozon zalazun zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewul.
+-->
 
 For *each other*, join the people in `/z/` and add **`hewum`** after the verb. The root is `ewu` *reciprocity*: each one does it to the others.
 
@@ -320,9 +332,10 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 3ca11d419716 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
-rows: 1 (src/grammar/plurality.ts)
+stamp: #addressing-several-people | rows 17f5246dd8be | prose 579f1b82bfa7 | confirmed by agent 2026-12-18, prose changed
+rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
+form aya
 row link.addressees | predicate | allowed
   slot: root awanx {closed.pronoun}
   reads: link | key slot:addressees
@@ -330,6 +343,12 @@ row link.addressees | predicate | allowed
   also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
+row word.softWe | word | allowed
+  slot: z|d|b root aya -m !plural
+  reads: label | key word:softWe
+  also cites: collectives.md#addressing-several-people
+  accept: zayam vowurol.
+  teach: zayam vowurol.
 -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
@@ -365,6 +384,12 @@ A later call adds to the people you are addressing. It doesn't replace them:
 Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is everyone else in the conversation. The rest works as it does for `awa`: a goodbye by anyone ends it, an aside addresses the same people as the sentence around it, and inside a quote it's whoever the quoted person was talking to.
 
 *Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act.
+
+> `zayam vowurol.`
+>
+> z-co-participation | v-walk
+>
+> "We walk, if you're coming along."
 
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 

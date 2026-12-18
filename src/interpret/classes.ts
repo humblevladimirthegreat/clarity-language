@@ -166,7 +166,9 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "reading:fromTo": FROM_ROWS,
   "reading:feelingLandmark": FROM_ROWS,
   "reading:feelingStake": FROM_ROWS,
+  "reading:reciprocal": FROM_ROWS,
   "word:plural": FROM_ROWS,
+  "word:softWe": FROM_ROWS,
   "word:hookedJoin": FROM_ROWS,
   "word:rangeMember": FROM_ROWS,
 };

@@ -49,7 +49,7 @@ export function formatTerm(term: Term | undefined): string {
     case "speaker":
     case "listener":
     case "we":
-      return `${term.kind} ${term.word.raw}${tail(term.details)}`;
+      return `${term.kind} ${term.word.raw}${term.values?.["hedge"] === "share" ? " (hedged share)" : ""}${tail(term.details)}`;
     case "pronoun":
       return `pronoun ${term.word.raw}${groupMarks(term.values)}${term.antecedent ? ` -> ${formatTerm(term.antecedent)}` : ""}${term.share ? sharePart(term.share) : ""}${tail(term.details)}`;
     case "blank":

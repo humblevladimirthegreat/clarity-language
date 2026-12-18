@@ -23,9 +23,13 @@ export function pronounWordLeaf(pos: string, job: string, tables: ClassifyTables
   return out;
 }
 
-/** A discourse special (`speaker`, `listener`, `we`): its pronoun word, then its adjectives; a citation is bare (`uwen.`, `speaker`). */
+/**
+ * A discourse special (`speaker`, `listener`, `we`): its pronoun word, then its adjectives; a citation is bare (`uwen.`,
+ * `speaker`). Soft *we*, hedging the shared act, is the `softWe` pronoun (`zayam`, collectives.md#addressing-several-people).
+ */
 function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
-  return unit([cited(withPlural(pronounWordLeaf(pos, SPECIAL_JOB[term.kind], tables), term.values), term.values), ...adjectives(term.details, tables)]);
+  const job = term.kind === "we" && term.values?.["hedge"] === "share" ? "softWe" : SPECIAL_JOB[term.kind];
+  return unit([cited(withPlural(pronounWordLeaf(pos, job, tables), term.values), term.values), ...adjectives(term.details, tables)]);
 }
 
 export const SPECIAL_TERMS = termEntry(["speaker", "listener", "we"], specialRoleWord);

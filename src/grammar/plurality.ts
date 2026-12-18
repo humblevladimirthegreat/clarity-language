@@ -266,6 +266,48 @@ export const grammar = {
       differ: [["zavonal zuwal zal garolem.", "zavonal zuwal zal garolemx."]],
     },
 
+    // ---- *each other*: root `ewu` on `/h/` after a joined subject (`eachOtherRelations`, read.ts; row 78) ----
+    // The detail stays a `unit:h` adverb of the claim; the reader marks it `values.role` `reciprocal`.
+    {
+      id: "reciprocal.each",
+      shape: "word",
+      slots: [{ letters: ["h"], root: "ewu", endings: ["m", "l"], plural: false, notBl: true }],
+      reads: {
+        class: "detail:adverb",
+        classKey: "reading:reciprocal",
+        classNote:
+          "After a subject joined with `a`, with no `bl-` word: the act runs between the members, `values.role` `reciprocal` on the `unit:h` detail. `-l` every ordered pair of distinct members; `-m` both ways in general, which for two members is each to the other",
+      },
+      solve: {
+        fn: "reciprocalOf",
+        rules: [{ head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+        table: {
+          row: 78,
+          title: "Each other: each ordered pair of a joined subject's members",
+          keys: "`reading:reciprocal` (`unit:h`, role `reciprocal`)",
+          anchors: "`collectives.md#reciprocal`",
+          program:
+            "A derived claim M holds wherever the claim's own term T does, as row 76's do. After a joined subject of names, with a verb and no object: `hewul` (`zazozon zalazun zahelan zal vayebel hewul.`) gives, for each ordered pair A ≠ B, M the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`); `hewum` gives the same for two members (`zazozon zalazun zal vayebel hewum.`) and no pair for three or more, whose claim keeps the word in its term. Not written under a denial, a universal, a holder's view or a say word, or for a rank list or a verb join",
+        },
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#reciprocal", quote: "For *each other*, join the people in `/z/` and add **`hewum`** after the verb." },
+        { anchor: "collectives.md#reciprocal", quote: "The root is `ewu` *reciprocity*: each one does it to the others." },
+        { anchor: "collectives.md#reciprocal", quote: "`-m` is the everyday *each other* / *one another*, where it only has to go both ways in general." },
+        { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one." },
+        { anchor: "collectives.md#reciprocal", quote: "*each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others." },
+        { anchor: "collectives.md#reciprocal", quote: "`-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one." },
+      ],
+      accept: [
+        { text: "zazozon zalazun zal vayebel hewum.", teach: true },
+        { text: "zazozon zalazun zahelan zal vayebel hewum.", teach: true },
+        { text: "zazozon zalazun zahelan zal vayebel hewul.", teach: true },
+      ],
+      reject: [],
+      differ: [["zazozon zalazun zahelan zal vayebel hewum.", "zazozon zalazun zahelan zal vayebel hewul."]],
+    },
+
     // ---- `awanx`: everyone this turn addresses (`buildHeadTerm`, read-terms.ts). No field says *plural* ----
     // A `yawanx` call names no one: its party is the listener term, with this link (`copyScope`, read-context.ts), and
     // no *you* resolves to it (`pointBackLinks`, read.ts).
@@ -292,6 +334,28 @@ export const grammar = {
       ],
       accept: [{ text: "zawanx vehohel.", teach: true }, { text: "yazozon yalazun zawanx vehohel.", teach: true }, { text: "yazozon. zawan vowurol. yalazun. zawanx vehohel.", teach: true }, "yazozon. yawanx. zawanx vehohel.", { text: "zawanx vowurol.", teach: true }, { text: "yawanx.", teach: true }],
       reject: [],
+    },
+
+    // ---- soft *we*: the handshake root on `-m` in a noun role (`isSoftWe`, classify.ts; `buildHeadTerm`, read-terms.ts) ----
+    // The reader gives the turn's *we*, as `zayan`, with the hedge as a value; never a first mention of a kind.
+    {
+      id: "word.softWe",
+      shape: "word",
+      slots: [{ letters: ["z", "d", "b"], root: "aya", endings: ["m"], plural: false }],
+      reads: {
+        class: "label",
+        classKey: "word:softWe",
+        classNote: "The turn's *we*, as `zayan` reads, with `values.hedge` `share`: the speaker hedges whether the listener really shares the act",
+        values: { hedge: "share" },
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#addressing-several-people", quote: "*Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act." },
+        { anchor: "collectives.md#addressing-several-people", quote: "Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act." },
+      ],
+      accept: [{ text: "zayam vowurol.", teach: true }, "zazozon dayam vayebel."],
+      reject: [],
+      differ: [["zayan vowurol.", "zayam vowurol."]],
     },
 
     // ---- rejections: `-x` where the word names no group (`enforceWord`, enforce-word.ts) ----
@@ -369,8 +433,6 @@ export const grammar = {
       { anchor: "plurality.md#person-role-x", quote: "It means *you and I* with no `-x`.", why: "a lexicon gloss of `ayan`" },
       { anchor: "collectives.md#groups-further", quote: "It covers who counts when you leave the group open; the same ending on a verb for one shared act, and on an adjective for a property of the whole group; how to say *each other*; how to address several people, in a sentence and in a call; and a table of every word that takes the ending.", why: "a page overview" },
       { anchor: "collectives.md#verbs-v", quote: "**Related form:** *three times* uses a [number](/numbers) under `/h/`; *always* uses `hual`.", why: "points to other pages' forms" },
-      { anchor: "collectives.md#reciprocal", quote: "`-m` is the everyday *each other* / *one another*, where it only has to go both ways in general.", why: "a lexicon sense of `ewum`; no plurality rule" },
-      { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one.", why: "a lexicon sense of `ewul`; no plurality rule" },
       { anchor: "collectives.md#reciprocal", quote: "**Compare with:** `thewum blarl` on `/th/` is *if and only if* ([causation](/causation#only-if)).", why: "compares another page's form" },
       { anchor: "collectives.md#reciprocal", quote: "On `/h/` with no `/b/`, the same root is *each other*.", why: "the overlay family's reading of the root" },
       { anchor: "collectives.md#adjectives-g", quote: "A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*.", why: "usage advice: no form is ruled out" },
@@ -392,9 +454,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "collectives.md#associate-set-resolution", quote: "Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it.", why: "the reader leaves the associates of `-x` unnamed (`zazozonx vowurol.` reads only the named anchor) and resolves them to no group named earlier or in the scene; no row states that order" },
-      { anchor: "collectives.md#reciprocal", quote: "*each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others.", why: "the reader reads `hewum` as a plain `/h/` adverb detail (`unit:h`, its root sense) and claims no act of each member on the others; no row states the reciprocal reading" },
-      { anchor: "collectives.md#reciprocal", quote: "`-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one.", why: "the reader reads `hewum` and `hewul` alike as plain `/h/` adverb details by their root senses (`hewul` as *lock-and-key*); no row reads either as a reciprocal, loose or pairwise" },
-      { anchor: "collectives.md#addressing-several-people", quote: "Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act.", why: "the reader reads `zayam` as a new noun on root `aya` with `-m` (a `slot:newMember` binder, *co-participation*), not as a soft *we* (`zayan` reads `we`); no closed word or row holds `ayam`" },
     ],
   },
 } satisfies GrammarFile;
