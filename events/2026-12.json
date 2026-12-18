@@ -75996,5 +75996,447 @@
       "id": "runner-ui-done-panel",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T15:00:04.350Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 4198,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:23.715Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-18T15:29:23.698Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 69,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 4199,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:25.930Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T15:29:25.924Z",
+      "id": "rulings-realizer-placement",
+      "kind": "taken-up"
+    },
+    "seq": 4200,
+    "subject": {
+      "id": "rulings-realizer-placement",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:26.015Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T15:29:26.010Z",
+      "id": "runner-ui-live-stats",
+      "kind": "taken-up"
+    },
+    "seq": 4201,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:26.085Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T15:29:26.080Z",
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "taken-up"
+    },
+    "seq": 4202,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:31.611Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-placement",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4203,
+    "subject": {
+      "id": "rulings-realizer-placement",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:32.251Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-live-stats",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4204,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:32.268Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-placement",
+      "kind": "run-started"
+    },
+    "seq": 4205,
+    "subject": {
+      "id": "rulings-realizer-placement",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:32.280Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4206,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:32.291Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-live-stats",
+      "kind": "run-started"
+    },
+    "seq": 4207,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:29:32.305Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "run-started"
+    },
+    "seq": 4208,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:30:08.947Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4209,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T15:40:13.975Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-word-codes",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 4210,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T15:57:30.303Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-live-stats",
+      "kind": "phase-started"
+    },
+    "seq": 4211,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:57:35.444Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.91
+      },
+      "finished": "1",
+      "id": "runner-ui-live-stats",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.91
+      }
+    },
+    "seq": 4212,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:57:35.630Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-live-stats",
+      "kind": "finishing"
+    },
+    "seq": 4213,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T15:57:35.674Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T15:57:35.665Z",
+      "id": "runner-ui-live-stats",
+      "kind": "step-begun",
+      "main": "c34bbe998715a6988cf14c50ad19cca75b91c493",
+      "step": "retro",
+      "tip": "62bc6ca39131e758968fb6be517e34c43955689a"
+    },
+    "seq": 4214,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:02.478Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-live-stats",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.05
+      }
+    },
+    "seq": 4215,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:02.518Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T16:01:02.501Z",
+      "id": "runner-ui-live-stats",
+      "kind": "step-begun",
+      "main": "c34bbe998715a6988cf14c50ad19cca75b91c493",
+      "step": "rebase",
+      "tip": "edc8cf3351aa95daa019862038c33f8249f1e0d8"
+    },
+    "seq": 4216,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:02.689Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T16:01:02.665Z",
+      "id": "runner-ui-live-stats",
+      "kind": "step-begun",
+      "main": "c34bbe998715a6988cf14c50ad19cca75b91c493",
+      "step": "merge",
+      "tip": "24954717766edd98eb8e21e51a2a8cd85e5572b9"
+    },
+    "seq": 4217,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:02.971Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: runner-ui-live-stats"
+    },
+    "seq": 4218,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:03.002Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T16:01:02.992Z",
+      "id": "runner-ui-live-stats",
+      "kind": "step-begun",
+      "main": "8528303aa79eace4d6ee892234db7e80a4fa6014",
+      "step": "fold",
+      "tip": "24954717766edd98eb8e21e51a2a8cd85e5572b9"
+    },
+    "seq": 4219,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:03.865Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T16:01:03.852Z",
+      "id": "runner-ui-live-stats",
+      "kind": "step-begun",
+      "main": "8528303aa79eace4d6ee892234db7e80a4fa6014",
+      "step": "cleanup",
+      "tip": "24954717766edd98eb8e21e51a2a8cd85e5572b9"
+    },
+    "seq": 4220,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:01:04.399Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 28,
+        "lines": {
+          "backlog": {
+            "added": 60,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 775,
+            "moved": 0,
+            "removed": 62
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 26,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 363,
+            "moved": 0,
+            "removed": 3
+          }
+        },
+        "lines_added": 1236,
+        "lines_modified": 69,
+        "lines_removed": 69
+      },
+      "id": "runner-ui-live-stats",
+      "kind": "done"
+    },
+    "seq": 4221,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
   }
 ]

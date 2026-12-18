@@ -2,15 +2,15 @@
   "ceiling": 80,
   "contextThreshold": 300000,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "forms-word-codes",
   "haltOnPark": false,
-  "parallel": 3,
+  "parallel": 2,
   "phaseCap": 8,
   "prioritize": null,
   "reload": true,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 1,
+  "stories": null,
   "transport": "session"
 }
