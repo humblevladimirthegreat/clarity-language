@@ -4,6 +4,7 @@
  * report (`--teaching`), marks the witnesses pages already show as teaching (`--mark-teaching`), and renders each heading's generated block with its section
  * stamp (src/grammar/stamp.ts), which `--confirm` writes anew. The build runs it as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -38,6 +39,9 @@ import { GRAMMAR_DIR, grammarFile, readData, REPO_ROOT } from "../src/repo-paths
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
+import { clip } from "./lib/build-output.ts";
+import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, stepsHelp, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { grammarRefs } from "./page-refs.ts";
 
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
@@ -49,6 +53,7 @@ const BANDS = ["beginner", "intermediate", "advanced"] as const;
 
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 const STAMPS_LOG = ["grammar-rows-stamps.txt"] as const;
+const IMPACT_LOG = ["grammar-rows-impact.txt"] as const;
 
 const cli = defineCli({
   summary:
@@ -184,6 +189,22 @@ const cli = defineCli({
       help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
     write: { type: "boolean", help: "with --render: write the stale blocks and badges of the pages (never a grammar file)" },
+    impact: {
+      type: "string",
+      value: "NAME",
+      gathers: true,
+      help:
+        "a report, never a failure, of what a change to the rows NAME selects reaches, run before the change: a construction\n" +
+        "id (a set row's id selects its member rows), an id prefix ending in `*`, or a grammar file as --check names one\n" +
+        "(every row in it); a NAME that matches no row is refused. Its sections: the rows in view; the teaching sections\n" +
+        "their cite fields name, by page, marking a section whose block shows a row in view (it needs --confirm after);\n" +
+        "the doc examples whose parse uses a row's id, by page and section, over " + SEARCHED.join(" and ") + ", with the\n" +
+        "find.mjs commands that list and rewrite them; the allowed rows no example uses; the other rows whose witnesses\n" +
+        "use an id in view; the links into each teaching section (page-refs); the rejection rows in view or in their\n" +
+        "files; the regeneration steps that apply; the hand-written engine tables (" + ENGINE_TABLES.join(", ") + ")\n" +
+        "with an entry for a family in view or a cite of a teaching section. A step applies by these rules: " + stepsHelp() + ".\n" +
+        "Not seen: " + NOT_SEEN + " " + NEW_FORMS + " Past about 30 lines the report goes to tmp/logs/grammar-rows-impact.txt",
+    },
   },
   exits: { 0: "no finding", 1: ["a finding", "a coverage id no row names"] },
 });
@@ -209,6 +230,7 @@ export type Args = {
   rulings?: true;
   confirm?: string[];
   bareConfirms?: true;
+  impact?: string[];
 };
 
 /** The flags and their names, by the spec's rules; a bad argument throws a `CliRefusal` or an `ArgError`. */
@@ -226,12 +248,13 @@ export function parseArgs(argv: string[]): Args {
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
   if (flags["bare-confirms"]) args.bareConfirms = true;
+  if (flags.impact) args.impact = flags.impact;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.rulings, args.confirm, args.bareConfirms];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -956,6 +979,52 @@ function printFileBlocks(file: GrammarFile, inventory: Inventory): void {
   console.log(out.join("\n"));
 }
 
+/** The doc examples whose parse uses each id: one `find.mjs --batch` pass over the searched paths, a query per id. */
+function exampleHits(ids: readonly string[]): Map<string, ExampleHit[]> {
+  if (ids.length === 0) return new Map();
+  const batch = tmpPath("scratch", "grammar-rows-impact.tsv");
+  mkdirSync(dirname(batch), { recursive: true });
+  writeFileSync(batch, ids.map((id) => `${id}\t--construction ${id}`).join("\n") + "\n");
+  const run = spawnSync(process.execPath, ["scripts/find.mjs", "--batch", batch, "--json", "--jobs", "4", ...SEARCHED], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 1 << 30 });
+  if (run.status !== 0) throw new Error(`find.mjs --batch failed (exit ${run.status}): ${run.stderr.trim()}`);
+  const byId = JSON.parse(run.stdout) as Record<string, { file: string; index: number }[]>;
+  return new Map(Object.entries(byId).map(([id, hits]) => [id, hits.map((h) => ({ file: h.file, index: h.index }))]));
+}
+
+/** `--impact NAME…`: the report of grammar-rows-impact.ts, with its long form in the log; never a failure. */
+function runImpact(names: string[]): void {
+  const tables = loadDefaultTables();
+  let sections;
+  try {
+    sections = impactReport(names, {
+      files: GRAMMAR_FILES,
+      pagePath: (page) => {
+        const path = grammarPath(page);
+        return path ? relative(REPO_ROOT, path) : undefined;
+      },
+      readDoc: (path) => readFileSync(join(REPO_ROOT, path), "utf8"),
+      exampleHits,
+      witnessIds: (text) => unlessRejected(() => parseWithTables(text.normalize("NFC").trim(), tables, { constructions: true }).constructions ?? []),
+      refsTo: (page) => grammarRefs(page),
+      engineTables: ENGINE_TABLES.map((file) => ({ file, text: readFileSync(join(REPO_ROOT, file), "utf8") })),
+    });
+  } catch (e) {
+    if (e instanceof ImpactNameError) throw new ArgError(e.message);
+    throw e;
+  }
+  const lines = reportLines(sections);
+  if (lines.length <= MAX_PRINTED) {
+    console.log(`grammar-rows --impact ${names.join(" ")}:`);
+    for (const l of lines) console.log(clip(l));
+    return;
+  }
+  const path = tmpPath("logs", ...IMPACT_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `grammar-rows --impact ${names.join(" ")}\n${lines.join("\n")}\n`);
+  console.log(`grammar-rows --impact ${names.join(" ")}: ${lines.length} lines, in ${tmpRel("logs", ...IMPACT_LOG)}`);
+  for (const [i, s] of sections.entries()) console.log(`  ${i + 1}. ${s.title} (${s.lines.length})`);
+}
+
 function main(): void {
   try {
     run(process.argv.slice(2));
@@ -983,6 +1052,7 @@ export function run(argv: string[]): void {
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
+  if (args.impact) runImpact(args.impact);
   process.exitCode = ok ? 0 : 1;
 }
 

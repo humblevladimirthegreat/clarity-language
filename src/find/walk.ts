@@ -25,6 +25,8 @@ import { matchesTerm, type Term } from "./query.js";
 import { spliceWord, type FieldMaps } from "./rewrite.js";
 
 const SOURCE_FILE = /\.(?:ts|mts|mjs|vue)$/;
+/** An Ageben Spec file (src/spec/). */
+const SPEC_FILE = ".spec.ab";
 /** `--write` skips these unless `--tests`: assertions next to Ageben literals do not move. */
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const SKIP_DIR_NAMES = new Set(["node_modules", "cache", "dist"]);
@@ -54,7 +56,7 @@ export function isFindTestFile(file: string): boolean {
   return TEST_FILE.test(basename(file));
 }
 
-/** Markdown, TypeScript/Vue, and TSV under `path`. A file path is returned as is. */
+/** Markdown, TypeScript/Vue, TSV and Ageben Spec (`*.spec.ab`) under `path`. A file path is returned as is. */
 export function listFindFiles(path: string): string[] {
   if (!existsSync(path)) return [];
   if (!statSync(path).isDirectory()) return [path];
@@ -65,7 +67,7 @@ export function listFindFiles(path: string): string[] {
     if (skippedWalkPath(full)) continue;
     if (statSync(full).isDirectory()) {
       out.push(...listFindFiles(full));
-    } else if ((name.endsWith(".md") || name.endsWith(".tsv") || SOURCE_FILE.test(name)) && !name.endsWith(".d.ts")) {
+    } else if ((name.endsWith(".md") || name.endsWith(".tsv") || name.endsWith(SPEC_FILE) || SOURCE_FILE.test(name)) && !name.endsWith(".d.ts")) {
       out.push(full);
     }
   }
@@ -85,6 +87,22 @@ function collectLiteralSpans(source: string, fileName: string, tables: ClassifyT
     const span = collectBodySpan(literal.body, literal.index, tables, parser);
     if (isExample(span)) examples.push(span);
     else unparsed.push(span);
+  }
+  return { examples, unparsed };
+}
+
+/** An Ageben Spec file's sentences (src/spec/file.ts): each line that is not blank, a `#` comment, an `@` label or an `=` English line. */
+function collectSpecSpans(text: string, tables: ClassifyTables, parser?: FindParser): PageSpans {
+  const examples: Example[] = [];
+  const unparsed: UnparsedSpan[] = [];
+  let offset = 0;
+  for (const line of text.split("\n")) {
+    if (line.trim() && !/^\s*[#@=]/.test(line)) {
+      const span = collectBodySpan(line, offset, tables, parser);
+      if (isExample(span)) examples.push(span);
+      else unparsed.push(span);
+    }
+    offset += line.length + 1;
   }
   return { examples, unparsed };
 }
@@ -159,6 +177,7 @@ function markFixed(file: string, spans: PageSpans): PageSpans {
 export function collectFileSpans(file: string, text: string, tables: ClassifyTables, parser?: FindParser): PageSpans {
   if (file.endsWith(".md")) return markFixed(file, collectPageSpans(text, tables, parser));
   if (file.endsWith(".tsv")) return collectTsvSpans(text, tables, parser);
+  if (file.endsWith(SPEC_FILE)) return collectSpecSpans(text, tables, parser);
   if (SOURCE_FILE.test(file)) return markFixed(file, collectLiteralSpans(text, file, tables, parser));
   return { examples: [], unparsed: [] };
 }

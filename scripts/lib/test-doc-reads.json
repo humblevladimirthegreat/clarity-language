@@ -1218,6 +1218,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/grammar-rows-impact.test.ts": {
+    "hash": "92b42670c9f1",
+    "reads": [
+      "docs/grammar/intermediate/topic.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "a7ae1583be1e",
     "reads": [
@@ -3909,7 +3918,7 @@
     "tracked": true
   },
   "src/find/walk.test.ts": {
-    "hash": "e94b5e3d0c49",
+    "hash": "e9556c15c657",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -598,6 +598,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/fresh-reader.ts`
 - `scripts/lib/git-line-stats.ts`
 - `scripts/lib/grammar-git.ts`
+- `scripts/lib/grammar-rows-impact.ts`
 - `scripts/lib/hash-rows.ts`
 - `scripts/lib/ipa-clips.ts`
 - `scripts/lib/link-rewrite.ts`
