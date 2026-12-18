@@ -65,6 +65,8 @@ export const grammar = {
         { anchor: "intention.md#plan", quote: "The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk" },
         { anchor: "intention.md#plan", quote: "Whole-sentence scope: next to another whole-sentence word, the earlier covers the later." },
         { anchor: "intention.md#plan", quote: "Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out" },
+        { anchor: "try.md#trying", quote: "PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk)." },
+        { anchor: "try.md#fallback", quote: "A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each" },
       ],
       accept: [
         "zuwen th{member} vowurol.",
@@ -72,6 +74,7 @@ export const grammar = {
         { text: "zuwen thagor vowurol.", teach: true },
         { text: "zuwen thagom vowurol.", teach: true },
         { text: "zazozon thagom vowurol.", teach: true },
+        { text: "zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.", teach: true },
       ],
       reject: [],
       differ: [
@@ -93,10 +96,20 @@ export const grammar = {
       cite: [
         { anchor: "try.md#trying", quote: "In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb." },
         { anchor: "try.md#fallback", quote: "An intention adverb covers only its own clause, so the backup above is a plain *Azozon sings*." },
+        { anchor: "try.md#trying", quote: "attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write." },
+        { anchor: "try.md#trying", quote: "without it the act itself is reported (`zazozon varuyol.`)." },
+        { anchor: "try.md#trying", quote: "Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write)." },
+        { anchor: "try.md#trying", quote: "`howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes)" },
+        { anchor: "try.md#fallback", quote: "An intention adverb covers only its own clause: the backup is plain unless it takes its own (`zazozon howar vowurol xen zazozor howal vozuyel.` = probe the first, commit to the backup)." },
       ],
-      accept: ["zazozon h{member} varuyol.", { text: "zazozon howar vowurol xen zazozor vozuyel.", teach: true }, { text: "zazozon howam varuyol.", teach: true }],
+      accept: ["zazozon h{member} varuyol.", { text: "zazozon howar vowurol xen zazozor vozuyel.", teach: true }, { text: "zazozon howam varuyol.", teach: true }, { text: "zazozon thomam howam varuyol.", teach: true }],
       reject: [],
-      differ: [["zazozon h{member} varuyol.", "zazozon h{other} varuyol."]],
+      differ: [
+        ["zazozon h{member} varuyol.", "zazozon h{other} varuyol."],
+        // Without the attempt word the clause reports the act itself; beside MAY, the earlier word covers the later.
+        ["zazozon howam varuyol.", "zazozon varuyol."],
+        ["zazozon thomam howam varuyol.", "zazozon howam thomam varuyol."],
+      ],
     },
     {
       id: "overlay.want.th",
@@ -254,11 +267,12 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["intention.md"],
+    judged: ["intention.md", "try.md"],
     noise: [
       { anchor: "intention.md#plan", quote: "Default `thagom`.", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
       { anchor: "intention.md#plan", quote: "No level is better: match the detail to the plan.", why: "usage advice; no form is ruled out" },
       { anchor: "intention.md#plan", quote: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", why: "what a listener infers from the ending; no form is ruled out" },
+      { anchor: "try.md#trying", quote: "As a plain noun the root keeps its meaning (`zowal` a tube).", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
     ],
     pending: [],
   },

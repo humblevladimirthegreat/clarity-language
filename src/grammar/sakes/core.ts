@@ -53,8 +53,10 @@ export const grammar = {
         { anchor: "sakes.md#personal-possession", quote: "Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it." },
         { anchor: "sakes.md#word-shape", quote: "Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake" },
         { anchor: "sakes.md#personal-possession", quote: "An event takes its sake word on `/th/`, yours or not." },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "`/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose" },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "`/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the` prescription, `tho` motive." },
       ],
-      accept: ["zewal gawethal.", { text: "zazozon vezuyol thuwatham.", teach: true }, "zewal wawethal goyom.", { text: "zanal wuwatham goyom.", teach: true }],
+      accept: [{ text: "zewal gawethal.", teach: true }, { text: "zazozon vezuyol thuwatham.", teach: true }, "zewal wawethal goyom.", { text: "zanal wuwatham goyom.", teach: true }],
       reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol.", "zazozon vezuyol blawethal."],
     },
     // A stance of two vowels after `th`. The slot holds on any x family; the site runs it on a sake word only.
@@ -149,11 +151,13 @@ export const grammar = {
         { anchor: "sakes.md#word-shape", quote: "Without mid-word `th` the root keeps its everyday sense" },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*)" },
         { anchor: "social-ties.md#genitive", quote: "A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`)." },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract)." },
+        { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without `bl-`, is your own remark and stays yours: a question or command asks only about the act" },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
       },
-      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun.", { text: "zanal guwatham.", teach: true }, { text: "zohahal guwatham.", teach: true }, "zazozon guwatham."],
+      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun.", { text: "zanal guwatham.", teach: true }, { text: "zohahal guwatham.", teach: true }, "zazozon guwatham.", { text: "zuwen vezuyol thuwathal thawethom.", teach: true }, { text: "yel zazozon vowurol thobatham.", teach: true }],
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],
@@ -334,7 +338,7 @@ export const grammar = {
       memberId: "overlay.{member}.w",
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:w", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, { anchor: "sakes.md#personal-possession", quote: "Any sake root and either stance vowel can go before `goyom`." }, { anchor: "sakes.md#personal-possession", quote: "The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself)." }],
+      cite: [{ anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, { anchor: "sakes.md#personal-possession", quote: "Any sake root and either stance vowel can go before `goyom`." }, { anchor: "sakes.md#personal-possession", quote: "The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself)." }, { anchor: "for-a-sake.md#attachment-sites", quote: "`/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours" }, { anchor: "for-a-sake.md#attachment-sites", quote: "before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot)." }],
       accept: [
         { text: "zobeval wuwatham goyom.", teach: true },
         { text: "zehahal wurotham goyom.", teach: true },
