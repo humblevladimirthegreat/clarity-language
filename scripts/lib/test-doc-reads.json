@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "4719025eff96",
+    "hash": "3dc49f3ec1a2",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "0b16d4090929",
+    "hash": "904e83b8efe2",
     "reads": [
       "tsconfig.json"
     ],
@@ -828,6 +828,25 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/backlog-refine.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-resize.test.ts": {
+    "hash": "d3f580b2dd78",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-resize.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-sizes.test.ts": {
+    "hash": "cc8bb41aedf0",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -951,7 +970,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "c39e89888283",
+    "hash": "277f309abdf4",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
