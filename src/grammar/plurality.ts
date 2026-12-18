@@ -71,10 +71,10 @@ export const grammar = {
       id: "resolve.group.bound",
       shape: "word",
       summary: "name -x binds its associates to a joined list already named that holds the name",
+      anaphor: { kind: "group", side: "bound" },
       slots: [{ letters: ["z", "d", "b"], endings: ["n"], plural: true }],
       reads: {
         class: "link",
-        classKey: "anaphor:group",
         classNote: "A name's `-x` whose associates are a group already named in the conversation: the latest earlier `a`-joined list that holds the name, as one group with the name in it, `values.group` `list`. With no such list the associates stay open",
       },
       status: "allowed",
@@ -254,8 +254,7 @@ export const grammar = {
       id: "shared.collective",
       shape: "partner",
       slots: [{ letters: ["g"] }],
-      partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } },
-      at: ["afterListJoin"],
+      sharedAfter: { series: "parser.JOIN_SERIES", root: "a" },
       predicate: "classifySharedRole",
       reads: {
         class: "link",
