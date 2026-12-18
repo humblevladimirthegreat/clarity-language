@@ -53,8 +53,9 @@ export const grammar = {
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." },
         { anchor: "clause.md#adjectives-ɡ", quote: "several may stack after one noun." },
+        { anchor: "measures-and-percent.md#measure-phrases", quote: "`/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier" },
       ],
-      accept: [{ text: "zodozel gonumul gowurol dogozel vayebel.", teach: true }],
+      accept: [{ text: "zodozel gozerom g+2", teach: true }, { text: "zodozel gonumul gowurol dogozel vayebel.", teach: true }],
       reject: [],
     },
 
@@ -205,8 +206,12 @@ export const grammar = {
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "here the `/w/` word goes before the kind word, `gul` right after it, `hual` on either side." },
         { anchor: "tone-marks.md#speech-manner", quote: "Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`)." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "Any other `/h/` after a join = an ordinary adverb on the verb" },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "the earlier covers the later = it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem zodozel vowurol.` = the doubt worries you; `thevemem thewemum zodozel vowurol.` = the walking would worry you)" },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "**none**: an ordinary adverb (how, when, where), a name, an *operand* word." },
+        { anchor: "word-reach.md#doubling", quote: "**nest**: the earlier covers the later, as in text order: stance words, intentions, binders (`thevemem thomam zazozon vowurol.` = the doubt covers the maybe)" },
       ],
       accept: [
+        { text: "thevemem thomam zazozon vowurol.", teach: true },
         { text: "zodozel hadurom vowurol.", teach: true },
         { text: "zodozel vowurol hadurom.", teach: true },
         "zodozel hadurom halozum vowurol.",
@@ -244,7 +249,7 @@ export const grammar = {
         ["zazozon godozel gul hual.", "zazozon godozel hal."],
         ["thagebem zazozon vowurol.", "zazozon thagebem vowurol."],
       ],
-      differ: [["thewemum thevemem zodozel vowurol.", "thevemem thewemum zodozel vowurol."]],
+      differ: [["thewemum thevemem zodozel vowurol.", "thevemem thewemum zodozel vowurol."], ["thevemem thomam zazozon vowurol.", "thomam thevemem zazozon vowurol."]],
     },
     {
       id: "sentence.hCoordPart.hUnitRule",

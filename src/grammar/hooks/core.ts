@@ -261,8 +261,11 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#how", quote: "Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`)." },
         { anchor: "proper-names.md#titled-phrases", quote: "a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bledudal.`)" },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`)" },
+        { anchor: "locative-relations.md#locative-relations", quote: "*in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word)." },
+        { anchor: "locative-relations.md#locative-relations", quote: "Plain `/b/` = the recipient, never a landmark" },
       ],
       accept: [
+        { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
         { text: "zodozel vezuvel al blohahal.", teach: true },
         { text: "zazozon vowurol oel blohahal.", teach: true },
         { text: "zodozel al blohahal.", teach: true },

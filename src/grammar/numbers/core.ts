@@ -43,8 +43,11 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number." },
         { anchor: "number-markers.md#number-endings", quote: "Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`)." },
         { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol." },
+        { anchor: "measures-and-percent.md#measure-phrases", quote: "Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters)" },
+        { anchor: "measures-and-percent.md#measure-phrases", quote: "Shorthand `bugorum g+3` = spelled `bugorum gragel`." },
       ],
       accept: [
+        { text: "zazozon bozerom gradom vowurol.", teach: true },
         "zalazun dragel vayebel.",
         { text: "h_15,30 zazozon vowurol.", teach: true },
         { text: "zanal grodol vuzuvem.", teach: true },
@@ -63,6 +66,7 @@ export const grammar = {
         "=+",
       ],
       reject: [],
+      same: [["zazozon vowurol bugorum g+3.", "zazozon vowurol bugorum gragel."]],
     },
     // The `number.*` ids are trace marks of `numberFeatures` (construction-trace.ts): no rejection, and the parser runs
     // none of them. The body each one reads (marker, digit groups, the date's `_#`, the `/h/` letter) is in no slot
@@ -74,8 +78,8 @@ export const grammar = {
       summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
-      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }, { anchor: "phonotactics.md#number-word-exception", quote: "`gragel` = `g` + `ra` + digit `ge` + `-l`." }],
-      accept: ["zalazun dragel vayebel.", "hragel zazozon vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
+      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }, { anchor: "phonotactics.md#number-word-exception", quote: "`gragel` = `g` + `ra` + digit `ge` + `-l`." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun" }],
+      accept: [{ text: "zazozon bozerom gradol vowurol.", teach: true }, "zalazun dragel vayebel.", "hragel zazozon vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
       reject: [],
     },
     {

@@ -50,6 +50,7 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
+        { anchor: "word-reach.md#doubling", quote: "a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog)" },
       ],
       accept: [{ text: "zazozon ??dodozel vayebel.", teach: true }],
       reject: [],

@@ -288,6 +288,8 @@ export const grammar = {
         { anchor: "questions.md#question-tone", quote: "Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`)." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there." },
+        { anchor: "word-reach.md#reach-sizes", quote: "**word**: the one word it is written on: a tone mark written onto a word (`zazozon ?dodozel vayebel.` = unsure about just the dog)" },
+        { anchor: "word-reach.md#reach-sizes", quote: "two words of one kind on the same word → the one with the smaller reach applies to it (`! zazozon ?vowurol.` = only the walking sounds unsure)" },
       ],
       accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol.", { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],

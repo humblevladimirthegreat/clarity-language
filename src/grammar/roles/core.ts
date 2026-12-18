@@ -32,8 +32,10 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "`-l`, `-m`, `-n` = any such participant" },
         { anchor: "roles.md#the-event-itself", quote: "Use `wuz`, `wud`, `wub` only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights)." },
         { anchor: "role-parts.md#reach", quote: "a role word always has a reach (a plain label can leave it out)" },
+        { anchor: "compound-families.md#families-by-shape", quote: "Not a family: a role compound or role pointer (opens with `w`, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`)" },
       ],
       accept: [
+        { text: "zwuzeduyol", teach: true },
         { text: "zwuzeduyol veruvol.", teach: true },
         { text: "zazozon dwuzeduyol vayebel.", teach: true },
         "zwuzonumul vezuvel.",
@@ -377,8 +379,12 @@ export const grammar = {
         { anchor: "viewpoint.md#endings-and-resume", quote: "one ordinary ending, on the last root, as in any word of several roots" },
         { anchor: "viewpoint.md#endings-and-resume", quote: "In a viewpoint lateral it applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root" },
         { anchor: "viewpoint.md#endings-and-resume", quote: "Special pronoun anchors: `gewuhothuwen` my left, `gewuhothawan` your left, `gewuhothayan` our left." },
+        { anchor: "compound-families.md#families-by-shape", quote: "a root on both sides, a direction then the person or thing whose facing counts → viewpoint lateral (`gewuhothazozon`)." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "a root → viewpoint lateral, whose facing it is measured from (`gewuhothazozon`)." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail)" },
       ],
       accept: [
+        { text: "gewuhothazozon", teach: true },
         { text: "yol vowurol hewuhothazozon.", teach: true },
         { text: "zanal gewuhothazozon.", teach: true },
         "zodozel vehohel gazuhothel blohahal.",

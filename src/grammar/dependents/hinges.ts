@@ -204,6 +204,7 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it." },
         { anchor: "dependents.md#time-hinges", quote: "*As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`)" },
       ],
       accept: [
         { text: "zazozon vehohel halam blozulul.", teach: true },
