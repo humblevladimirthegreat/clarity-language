@@ -6,13 +6,13 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
-import { landmarkOf, leafOf, roleTerm, stemLabel, unit } from "./terms.js";
+import { leafOf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import { hostedNewMember } from "./frames-binder.js";
 import { actOrder } from "./acts.js";
-import type { FrameSlots } from "./frames.js";
+import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
@@ -130,12 +130,12 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts). `asked` marks a fill-ask question, where a
  * digitless stance number on **-r** is the blank (frames-number.ts).
  */
-export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm, asked = false): string {
-  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause, grounds, asked)));
+export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters, holder?: MeaningFrame, grounds?: ClauseTerm, asked = false): string {
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, writers, holder, grounds, asked)));
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
-function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm, asked = false): string {
+function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters, holder?: MeaningFrame, grounds?: ClauseTerm, asked = false): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
@@ -175,15 +175,18 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
   const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
   if (!frame.hosted) return word;
-  const source = sourceOf(frame.hosted, tables, clause);
+  const source = sourceOf(frame.hosted, tables, writers);
   // A forecast's grounds follow its offset (evidentiality.md#evidence-clause: "keep the offset `blral` and put `blarl` after it").
   if (!grounds) return unit([word, source]);
-  if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
-  return unit([word, unit([source, clause(grounds)])]);
+  return unit([word, unit([source, groundsWord(grounds, writers)])]);
 }
 
-/** Writes a hosted clause's stand-in word on `bl`, its clause kept for after the body (body-stand-in.ts). */
-export type ClauseWriter = (term: ClauseTerm) => string;
+/** A stance word's grounds as its stand-in word on `bl-` (evidentiality.md#evidence-clause: `blarl`), its clause after the body. */
+function groundsWord(grounds: ClauseTerm, writers: HostedWriters): string {
+  const word = writers.clause(grounds, "bl");
+  if (word === undefined) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
+  return word;
+}
 
 /** Whether a stance word hosts a clause: a reasoned channel's grounds (evidentiality.md#evidence-clause). */
 export function hostsClause(frame: MeaningFrame): boolean {
@@ -195,13 +198,10 @@ export function hostsClause(frame: MeaningFrame): boolean {
  * (`thebam bleyel blar`, *according to some person*) has the join word on `bl-` too, which `b-` would read as a
  * recipient.
  */
-export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
+export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, writers: HostedWriters): string {
   // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
-  if (hosted.kind === "clause") {
-    if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
-    return clause(hosted);
-  }
-  const source = landmarkOf(hosted, tables);
+  if (hosted.kind === "clause") return groundsWord(hosted, writers);
+  const source = hostedLandmark(hosted, writers, tables);
   return hosted.kind === "list" && hosted.values?.["ending"] === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
 }
 
@@ -260,7 +260,7 @@ function coverPairs(view: MeaningReading): (readonly [number, number])[] {
  * whose condition is a clause is written bare, and its clause goes into `clauses` for the caller to write its stand-in
  * word after the join (verb-and-stance-joins.md#stance-join-before-barl: `thahum thul blarl`).
  */
-export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, tables: ClassifyTables, members: Set<number>, clauses?: ClauseTerm[]): string {
+export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, tables: ClassifyTables, members: Set<number>, writers: HostedWriters, clauses?: ClauseTerm[]): string {
   const held: ClauseTerm[] = [];
   if (list.details?.length) throw new Unrealized("noRule", "a stance list with a /w/ word before its join");
   if (list.inner?.some((frame) => frame.key !== list.key || (frame.family !== "polarity" && frame.family !== "binder"))) throw new Unrealized("noRule", "a stance list with a frame on its join");
@@ -269,13 +269,13 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
     if (index >= 0 && isHinge(member as MeaningFrame)) {
       members.add(index);
       const hosted = (member as MeaningFrame).hosted;
-      if (hosted?.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables);
+      if (hosted?.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables, writers);
       held.push(hosted);
       return hingeWord(member as MeaningFrame);
     }
     if (index < 0 || !isStanceWord(member as MeaningFrame)) throw new Unrealized("noRule", "a stance list member that is not a MAY or channel word");
     members.add(index);
-    return stanceWordGloss(member as MeaningFrame, tables);
+    return stanceWordGloss(member as MeaningFrame, tables, writers);
   });
   const own = new Set(members);
   if (coverPairs(view).some(([a, b]) => own.has(a) !== own.has(b))) throw new Unrealized("noRule", "a stance list ordered against another frame");
@@ -337,10 +337,10 @@ export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: F
 /**
  * The stance words, each first in the body (`early`, into the slots' early frames) or after the framed nouns that cover
  * it (`late`, clause.md#which-covers-which, returned), in the order they cover each other; a failed one leaves a
- * placeholder late. A channel with grounds goes last in the body (`grounds`), its `blarl` written by `clause`, since
+ * placeholder late. A channel with grounds goes last in the body (`grounds`), its `blarl` written by the slots' writers, since
  * "the main sentence stops after `blarl`, and the next sentence is the grounds" (evidentiality.md#evidence-clause).
  */
-export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): string[] {
+export function placeStanceWords(slots: FrameSlots): string[] {
   const { view, tables, holders } = slots;
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
@@ -350,7 +350,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
       const grounds = offsetGroundsOf(view, view.frames[index]!);
-      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds, asked);
+      const word = stanceWordGloss(view.frames[index]!, tables, slots.writers, view.frames[holders.get(index) ?? -1], grounds, asked);
       const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there; so does MAY as its own

@@ -5,10 +5,9 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
-import { landmarkOf } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { hingePair } from "./details-hinge.js";
-import type { FrameSlots } from "./frames.js";
+import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
@@ -44,26 +43,18 @@ export function hingeWord(frame: MeaningFrame): string {
   return `${HINGE_LETTER[frame.key]}-${gloss}`;
 }
 
-/**
- * Writes a clause that a hinge's `bl-` word stands for: its stand-in word (`bl-that-clause`), with the clause written
- * after the body (dependents.md#dependent-clauses), or a point-back to an earlier clause (`bl-that-same-claim`,
- * stand-in-vowels.md#pointing-back); undefined for any other condition.
- */
-export type ClauseLandmark = (term: MeaningTerm) => string | undefined;
-
 /** A clause term: a hinge's condition written by its stand-in word. */
 export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
 
 /**
  * A hinge with its condition as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together");
- * a clause condition is its stand-in word, written by `clause`.
+ * a clause condition is its stand-in word (`bl-that-clause`, dependents.md#dependent-clauses) or a point-back to an
+ * earlier clause (`bl-that-same-claim`, stand-in-vowels.md#pointing-back), written by the writers.
  */
-export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables, clause?: ClauseLandmark): string {
+export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string {
   const hosted = frame.hosted;
   if (!hosted) return hingeWord(frame);
-  const stood = clause?.(hosted);
-  if (stood !== undefined) return hingePair(hingeWord(frame), stood);
-  return hingePair(hingeWord(frame), landmarkOf(hosted, tables));
+  return hingePair(hingeWord(frame), hostedLandmark(hosted, writers, tables));
 }
 
 const sameTerm = (a: MeaningFrame, b: MeaningFrame): boolean => JSON.stringify(a.hosted) === JSON.stringify(b.hosted);
@@ -86,7 +77,7 @@ function writtenBefore(view: MeaningReading, index: number): boolean {
  * covering the later (clause.md#which-covers-which). Written after the outcome, a hinge is covered by every word before
  * it; a stack with a hinge over another frame goes first in the body (frames-order.ts), in `early`.
  */
-function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[], beforeAlthough: readonly string[], clause?: ClauseLandmark): string[] {
+function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[], beforeAlthough: readonly string[], writers: HostedWriters): string[] {
   const own = new Set(hinges);
   const pairs = [...view.order.map((p) => [p.over, p.under] as const), ...view.unordered.map(([a, b]) => [a, b] as const)];
   if (pairs.some(([a, b]) => own.has(b) && !own.has(a) && !writtenBefore(view, a))) throw noRule("a hinge ordered against another frame");
@@ -127,7 +118,7 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
   for (const top of ordered) {
     const stack = stacks.get(top)!;
     const held = top === although[0] ? beforeAlthough : [];
-    const words = [...held, ...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!)), hingeGloss(view.frames[stack.at(-1)!]!, tables, clause)];
+    const words = [...held, ...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!)), hingeGloss(view.frames[stack.at(-1)!]!, tables, writers)];
     if (stack.some((i) => coversLater(view, i))) first.push({ index: top, pieces: words });
     else pieces.push(...words);
   }
@@ -159,15 +150,15 @@ export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots
 
 /**
  * The hinge pieces, written after the outcome (causation.md#if: "write the outcome first, then the hinge"); a failure
- * leaves a placeholder. A clause condition is written by `clause`.
+ * leaves a placeholder. A clause condition is written by the slots' writers.
  */
-export function placeHinges(slots: FrameSlots, clause?: ClauseLandmark): string[] {
+export function placeHinges(slots: FrameSlots): string[] {
   if (!slots.hinges.length) {
     if (slots.beforeAlthough.length) throw noRule("a holder before the although hinge with no hinge");
     return [];
   }
   const key = slots.view.frames[slots.hinges[0]!]!.key;
-  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early, slots.beforeAlthough, clause), [PLACEHOLDER]);
+  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early, slots.beforeAlthough, slots.writers), [PLACEHOLDER]);
 }
 
 /** Frame hinges, written after the outcome. */

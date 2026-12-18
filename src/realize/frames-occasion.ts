@@ -6,7 +6,7 @@
  * is no restrictor but a blank in the occasion place (claim.ts).
  */
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
-import type { FrameSlots } from "./frames.js";
+import { hostedLandmark, type FrameSlots } from "./frames.js";
 import { adverb, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
@@ -67,7 +67,7 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   for (const detail of occasions) slots.occasions.add(detail);
   if (!frame.hosted) return [...pieces, leaf];
   const hosted = frame.hosted;
-  return [...pieces, unit([leaf, hosted.kind === "clause" && slots.standInLandmark ? slots.standInLandmark(hosted) : landmarkOf(hosted, slots.tables)])];
+  return [...pieces, unit([leaf, hostedLandmark(hosted, slots.writers, slots.tables)])];
 }
 
 /**

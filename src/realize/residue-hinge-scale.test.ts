@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project, type MeaningFrame } from "./meaning.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
+import { hostedWriters } from "./frames.js";
 import { realize } from "./realize.js";
 
 const tables = loadDefaultTables();
@@ -26,7 +27,7 @@ describe("residue: hinges, handed-on binders, scale words, stance numbers", () =
   it("writes a hinge cited with no condition bare", () => {
     const hinge = (gloss: string): MeaningFrame => ({ family: "hinge", key: "overlay:clause_hinge:th", values: { gloss, ending: "m" } });
     assert.equal(isHinge(hinge("if")), true);
-    assert.equal(hingeGloss(hinge("if"), tables), "th-if");
+    assert.equal(hingeGloss(hinge("if"), tables, hostedWriters(() => undefined, tables)), "th-if");
   });
   it("writes a universal's binder once in the member that holds its list, a scale word's difference right after it, and a zero likelihood as a count", () => {
     for (const text of ["zual gwozeduyol veduyol xam zazozon gwozeduyol.", "zogozelx zodozelx zol gral blragel vuzuvem.", "zodozel thramol vowurol."]) {

@@ -6825,14 +6825,14 @@
     "tracked": true
   },
   "src/realize/frames-span.test.ts": {
-    "hash": "2c7c16bfb836",
+    "hash": "cec71b8db9c7",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/frames-stance.test.ts": {
-    "hash": "2e557b012b09",
+    "hash": "ec1f9b98d9a3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7029,7 +7029,7 @@
     "tracked": true
   },
   "src/realize/residue-hinge-scale.test.ts": {
-    "hash": "875de9a653b6",
+    "hash": "26979b80cc27",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

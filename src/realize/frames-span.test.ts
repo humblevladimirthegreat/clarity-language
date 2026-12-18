@@ -8,16 +8,19 @@ import { quoteFrame } from "./frames-span.js";
 import { Unrealized } from "./gaps.js";
 
 const QUOTE: MeaningTerm = { kind: "quote", readings: [] };
-const slots = (roles: MeaningReading["claim"]["roles"]): FrameSlots =>
-  ({ view: { id: "t", frames: [], order: [], unordered: [], claim: { roles, predicate: [], details: [] }, links: [] } }) as unknown as FrameSlots;
+const slots = (roles: MeaningReading["claim"]["roles"], details: MeaningReading["claim"]["details"] = []): FrameSlots =>
+  ({ view: { id: "t", frames: [], order: [], unordered: [], claim: { roles, predicate: [], details }, links: [] } }) as unknown as FrameSlots;
+const LIKE = { kind: "likeness", key: "overlay:likeness:h", values: {}, hosted: QUOTE } as MeaningReading["claim"]["details"][number];
 const frame = (ending: string, hosted?: MeaningTerm): MeaningFrame => ({ family: "quote", key: "unit:writingSpan", values: { ending }, hosted });
 
 describe("quoteFrame", () => {
-  it("leaves an exact or approximate cite in a role to its term, and has no rule for one outside the claim's roles", () => {
+  it("leaves an exact or approximate cite in a role or a detail's landmark to its term, and has no rule for one outside the claim", () => {
     const cases: [boolean, ...Parameters<typeof quoteFrame>][] = [
       [true, frame("l", QUOTE), 0, slots({ d: QUOTE })],
       // The term writes the approximate cite's mark.
       [true, frame("m", QUOTE), 0, slots({ d: QUOTE })],
+      // A cite as a relation's `bl-` word is written by its detail.
+      [true, frame("l", QUOTE), 0, slots({}, [LIKE])],
       [false, frame("l", QUOTE), 0, slots({})],
     ];
     assert.deepEqual(cases.map(([, ...args]) => quoteFrame(...args)), cases.map(([out]) => out));

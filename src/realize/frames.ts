@@ -10,6 +10,8 @@ import type { Role } from "./frames-binder.js";
 import { Unrealized } from "./gaps.js";
 import type { EarlyFrame } from "./frames-order.js";
 import { tableOf } from "./entries.js";
+import { landmarkOf, roleTerm } from "./terms.js";
+import type { StandInWords } from "./body-stand-in.js";
 import { FRAME_ENTRIES } from "./tables.generated.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
@@ -53,16 +55,62 @@ export type FrameSlots = {
   occasions: Set<MeaningDetail>;
   /** Restrictors with their occasions that cover no other frame, written after the verb. */
   restrictors: string[];
-  /**
-   * Writes a clause as its stand-in word on `bl-`, the clause kept for after the body (body-stand-in.ts): set once the
-   * stand-in words are made, before the clause frames, for a hooked restrictor bounded by a clause (frames-occasion.ts).
-   */
-  standInLandmark?: (term: Extract<MeaningTerm, { kind: "clause" }>) => string;
+  /** The writers of hosted content, which every frame realizer writes a hosted clause, cite or opaque span with. */
+  writers: HostedWriters;
   /** The words a frame writes among the adverbs right before the verb (a loan adverb, spans.md#pos), after the claim's own. */
   detailsBefore: string[];
   /** Frames that cover a frame whose own place is later, first in the body (frames-order.ts). */
   early: EarlyFrame[];
 };
+
+/**
+ * The writers of hosted content (docs/meta/realizer.md#code), one set that the frame slots and the claim writer carry,
+ * so any rule writes any hosted content and a rule that can't is a gap under its own key: a clause, a cite span
+ * (spans.md#writing) and an opaque span, each as its word on `letter` (`z`, `d`, `b`, or `bl` for a landmark).
+ */
+export type HostedWriters = {
+  /**
+   * A hosted clause as its stand-in word (`bl-that-clause`), the clause kept for after the body (body-stand-in.ts), or
+   * a point-back to an earlier clause (`bl-that-same-claim`, stand-in-vowels.md#pointing-back); undefined for any other term.
+   */
+  clause: (term: MeaningTerm, letter: string) => string | undefined;
+  /** A cite span (`bl-CITE[z-Alazun | v-sleep]`), its sentence written as a reading of its own. */
+  cite: (term: Extract<MeaningTerm, { kind: "quote" }>, letter: string) => string;
+  /** An opaque span (`bl-OPAQUE["koala"]`). */
+  opaque: (term: Extract<MeaningTerm, { kind: "literal" }>, letter: string) => string;
+};
+
+/**
+ * The turn's writers of hosted content: a clause as its stand-in word or a point-back (body-stand-in.ts), from the
+ * stand-in words `standIns` gives, none before they are made or in a clause join, whose members write no clause after
+ * the body; a cite or opaque span as its term (terms-quote.ts, terms-literal.ts), a landmark on `bl`.
+ */
+export function hostedWriters(standIns: () => StandInWords | undefined, tables: ClassifyTables): HostedWriters {
+  const span = (term: MeaningTerm, letter: string): string => {
+    if (letter === "bl") return landmarkOf(term, tables);
+    if (letter !== "z" && letter !== "d" && letter !== "b") throw new Unrealized("noRule", `a span on /${letter}/`);
+    return roleTerm(term, letter, undefined, tables);
+  };
+  return {
+    clause: (term, letter) => {
+      const words = standIns();
+      if (!words) return undefined;
+      return term.kind === "clause" ? words.clause(term, letter) : words.phrase(term, letter);
+    },
+    cite: span,
+    opaque: span,
+  };
+}
+
+/**
+ * A hosted term as its `bl-` landmark (relations.md): a clause as its stand-in word or a point-back, a cite or opaque
+ * span by its writer, any other phrase as terms.ts writes a landmark.
+ */
+export function hostedLandmark(term: MeaningTerm, writers: HostedWriters, tables: ClassifyTables): string {
+  if (term.kind === "quote") return writers.cite(term, "bl");
+  if (term.kind === "literal") return writers.opaque(term, "bl");
+  return writers.clause(term, "bl") ?? landmarkOf(term, tables);
+}
 
 /**
  * Writes one frame of its family into the slots: true when it wrote it (or left it to the word that writes it), false

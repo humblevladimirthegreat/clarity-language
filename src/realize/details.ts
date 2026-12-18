@@ -15,7 +15,7 @@ import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from ".
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import { coversLater } from "./frames-order.js";
-import type { FrameSlots } from "./frames.js";
+import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
 import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
@@ -205,27 +205,31 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  * as the frame's inner frames, in order, a held one on its holder's seam (`[contrary-to | th-CLUES-Alazun |
  * th-plan-itinerary]`, contrary-to.md#contrary-to-stance), or the say word it holds (contrary-to.md#contrary-to-say).
  */
-export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
+export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
   const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;
   if (inner.length === 1 && only!.family === "say" && !only!.party && !only!.hosted) return `[${label} | ${sayGloss(only!, tables)}]`;
-  return `[${[label, ...inner.map((stance) => zoneStance(stance, tables))].join(" | ")}]`;
+  return `[${[label, ...inner.map((stance) => zoneStance(stance, tables, writers))].join(" | ")}]`;
 }
 
-/** One stance word a zone holds: its gloss on `/th/`, or a holder's stance word on the holder's seam (frames-stance.ts). */
-function zoneStance(inner: MeaningFrame, tables: ClassifyTables): string {
+/**
+ * One stance word a zone holds: its gloss on `/th/`, or a holder's stance word on the holder's seam (frames-stance.ts);
+ * a channel's grounds is its `blarl` (`uom theyom blarl`, contrary-to.md#channel-zone), written by the writers.
+ */
+function zoneStance(inner: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string {
   if (inner.family === "holder") {
     const [stance, ...rest] = inner.inner ?? [];
     if (!stance || rest.length || inner.content || inner.hosted || inner.details?.length) throw noRule("a zone holder that is not one stance word");
-    return stanceWordGloss(stance, tables, inner);
+    return stanceWordGloss(stance, tables, writers, inner);
   }
   // Hope, the one speaker attitude a zone holds (`[contrary-to | th-hope]`), is its root on its ending.
-  if (inner.key === "slot:th" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables);
+  if (inner.key === "slot:th" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables, writers);
   if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values["gloss"]) throw noRule("a zone that is not one stance");
-  return `th-${inner.values["gloss"]}`;
+  // A channel with its source or grounds (`uom theyom blarl`) is the stance word with its `bl-` word.
+  return inner.hosted ? stanceWordGloss(inner, tables, writers) : `th-${inner.values["gloss"]}`;
 }
 
 /**
@@ -244,7 +248,7 @@ function frameListAt(slots: FrameSlots, id: string): string[] {
  * vowurol haram`, frames-order.ts).
  */
 export function zoneFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
-  const zone = zoneGloss(frame, slots.tables);
+  const zone = zoneGloss(frame, slots.tables, slots.writers);
   if (!zone) return false;
   if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [zone] });
   else frameListAt(slots, "sentence.hookUnit.zone").push(zone);

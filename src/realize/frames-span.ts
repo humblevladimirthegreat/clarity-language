@@ -15,8 +15,8 @@ import { preferOf } from "./rows.js";
 const missing = (detail: string): Unrealized => new Unrealized("missingValue", detail);
 
 /**
- * The `quote` family's frame realizer (frames.ts): a cite in a role of the claim is written by its term
- * (terms-quote.ts), which it hands the span's marks; a loan word on `/h/` (spans.md#pos) is its payload; any other
+ * The `quote` family's frame realizer (frames.ts): a cite in a role of the claim, its verb or a detail's landmark is
+ * written by its term (terms-quote.ts), which it hands the span's marks; a loan word on `/h/` (spans.md#pos) is its payload; any other
  * span whose words the view does not hold is a gap.
  */
 export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
@@ -29,8 +29,10 @@ export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
     return true;
   }
   if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;
-  // A cite in the verb slot (spans.md#pos: `v[vezohul]`) is written by the verb word (terms.ts `verbWord`).
-  if (slots.view.claim.verb !== hosted && !Object.values(slots.view.claim.roles).includes(hosted)) return false;
+  // A cite in the verb slot (spans.md#pos: `v[vezohul]`) is written by the verb word (terms.ts `verbWord`); one a hook or
+  // relation hosts as its `bl-` word (`hewem bl[zalazun vezuvel]`) by its detail (details-likeness.ts).
+  const { claim } = slots.view;
+  if (claim.verb !== hosted && !Object.values(claim.roles).includes(hosted) && !claim.details.some((detail) => detail.hosted === hosted)) return false;
   markCite(hosted, frame.values);
   return true;
 }
