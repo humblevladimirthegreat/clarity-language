@@ -8,6 +8,7 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { defaultFormInventory, membersByJob, spellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { textWords, type Inventory, type TradeSlot } from "./respell.js";
 
@@ -154,12 +155,29 @@ export function cycleOf(members: readonly string[]): Map<string, string> {
 }
 
 /**
- * The role letters a sense set's member is spelled after, by sense form: an overlay set's from its rows of its kind in
- * `overlays` (less `cite`), any other's from the role letters the corpus puts before the sense.
+ * The one set every member of `set` takes its spelling from whole, through `same` (`spellingRoot`), with the same part
+ * cut off its start and none off its end; undefined when the members' roots differ so.
+ */
+function rootSetOf(set: string): { set: string; start: string } | undefined {
+  const inventory = defaultFormInventory();
+  if (!Object.hasOwn(inventory.sets, set)) return undefined;
+  const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
+  const first = roots[0];
+  if (!first || first.set === set || first.end) return undefined;
+  return roots.every((root) => root.set === first.set && root.start === first.start && !root.end) ? { set: first.set, start: first.start } : undefined;
+}
+
+/**
+ * The role letters a sense set's member is spelled after, by sense form: an overlay set's, or a set's whose members
+ * are an overlay set's, from the rows of its kind in `overlays` (less `cite`); a set's whose members are another set's
+ * words less a leading role letter (`parser.LINKER_ENGLISH`), that letter; any other's from the role letters the
+ * corpus puts before the sense.
  */
 export function senseRoles(set: string, index: PartIndex, overlays: readonly OverlayRow[]): (sense: string) => string[] {
-  if (!set.startsWith("overlay.")) return (sense) => [...(index.senses.get(sense) ?? [])];
-  const kind = overlayKindOf(set);
+  const root = set.startsWith("overlay.") ? { set, start: "" } : rootSetOf(set);
+  if (root && !root.set.startsWith("overlay.") && root.start) return () => [root.start];
+  if (!root?.set.startsWith("overlay.") || root.start) return (sense) => [...(index.senses.get(sense) ?? [])];
+  const kind = overlayKindOf(root.set);
   return (sense) => [...new Set(overlays.filter((row) => row.kind === kind && row.pos !== "cite" && row.senseForm === sense).map((row) => row.pos))];
 }
 

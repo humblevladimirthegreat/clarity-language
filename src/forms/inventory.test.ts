@@ -48,7 +48,7 @@ describe("form inventory", () => {
     assert.throws(() => movedFormInventory(inventory, "closed.turn", new Map([["yam", "yol"]]), "bad"), /yam is no member/);
   });
 
-  it("moves every form table member that names a moved member, through any chain of references", () => {
+  it("moves every form table member that names a moved member, through any chain of references, and a reference's root", () => {
     const base = defaultFormInventory();
     const [a, b] = [formOfJob(base, "closed.discourseHook", "addToEarlier"), formOfJob(base, "closed.discourseHook", "backToMain")];
     const moved = movedFormInventory(base, "closed.discourseHook", new Map([[a, b], [b, a]]), "traded");
@@ -59,7 +59,16 @@ describe("form inventory", () => {
     const twice = movedFormInventory(moved, "parser.HOOK_EXTRA_NOUN", new Map([[b, "zzz"]]), "twice");
     assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "inThere"), "zzz");
     assert.equal(formOfJob(twice, "parser.POINT_BACK_HOOKS", "inThere"), "zzz");
-    assert.equal(formOfJob(twice, "closed.discourseHook", "addToEarlier"), b);
+    assert.equal(formOfJob(twice, "closed.discourseHook", "addToEarlier"), "zzz", "a moved reference moves the member it names");
+  });
+
+  it("moves a reference's root with the part it cuts kept", () => {
+    const base = defaultFormInventory();
+    const [a, b] = [formOfJob(base, "parser.LINKER_ENGLISH", "next"), formOfJob(base, "parser.LINKER_ENGLISH", "byTheWay")];
+    const moved = movedFormInventory(base, "parser.LINKER_ENGLISH", new Map([[a, b], [b, a]]), "traded");
+    const joiner = formOfJob(base, "form.roleLetter", "joiner");
+    assert.equal(formOfJob(moved, "closed.linker", "next"), joiner + b);
+    assert.equal(formOfJob(moved, "parser.LINKER_ENGLISH", "byTheWay"), a);
   });
 
   it("builds a derived value once per inventory, never shared between two", () => {

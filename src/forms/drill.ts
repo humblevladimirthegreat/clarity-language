@@ -33,7 +33,7 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { movedFormInventory } from "./inventory.js";
+import { type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -175,8 +175,23 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
   if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
   const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
-  const overlays = set.startsWith("overlay.") ? tradedOverlays(set, cycle, ctx.overlays) : ctx.overlays;
+  const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/**
+ * The overlay rows with every sense the trade moved traded too: an overlay set's own, or one a `parser.*` set names
+ * through `same` (`parser.LIVE_CHANNELS`, whose members are `overlay.evidential`'s).
+ */
+function movedOverlayRows(from: FormInventory, to: FormInventory, overlays: OverlayRow[]): OverlayRow[] {
+  let rows = overlays;
+  for (const [set, forms] of Object.entries(to.sets)) {
+    if (!set.startsWith("overlay.")) continue;
+    const before = membersByJob(from, set);
+    const moves = new Map(Object.entries(forms).filter(([job, form]) => before[job] !== form).map(([job, form]) => [before[job]!, form]));
+    if (moves.size > 0) rows = tradedOverlays(set, moves, rows);
+  }
+  return rows;
 }
 
 /** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */

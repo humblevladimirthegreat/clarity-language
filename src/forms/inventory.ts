@@ -90,29 +90,60 @@ export function perInventory<T>(build: (inventory: FormInventory) => T): (invent
   };
 }
 
+const TABLE_BY_NAME: ReadonlyMap<string, FormTable> = new Map(FORM_TABLES.map((table) => [table.name, table]));
+
 /**
- * The inventory with a set's members moved: each form that is a key of `moves` takes its value as its spelling, and so
- * does every form table member that names it through `same` (or cuts it through `drop` / `dropStart`), since each
- * table is resolved again against the moved sets. Throws on a key that is no member of the set.
+ * Where a set's job takes its spelling from: the member it names (`same`) followed until a written form or a data set's
+ * member, with the spellings `dropStart` (`start`) and `drop` (`end`) cut off the root's, in `inventory`; the job itself,
+ * with none cut, when it is no reference.
+ */
+export type SpellingRoot = { set: string; job: string; start: string; end: string };
+
+/** The spelling root of a set's job in `inventory` ({@link SpellingRoot}). */
+export function spellingRoot(inventory: FormInventory, set: string, job: string): SpellingRoot {
+  const member = TABLE_BY_NAME.get(set)?.members.find((m) => m.job === job);
+  if (!member || !("same" in member)) return { set, job, start: "", end: "" };
+  const ref = (name: string): [string, string] => [name.slice(0, name.lastIndexOf(".")), name.slice(name.lastIndexOf(".") + 1)];
+  const cut = (name: string | undefined) => (name === undefined ? "" : formOfJob(inventory, ...ref(name)));
+  const root = spellingRoot(inventory, ...ref(member.same));
+  return { ...root, start: root.start + cut(member.dropStart), end: cut(member.drop) + root.end };
+}
+
+/**
+ * The inventory with a set's members moved: each form that is a key of `moves` takes its value as its spelling. A
+ * member that names another set's member (`same`) moves its spelling root instead (`spellingRoot`, the cut parts
+ * kept), so every set that names the same spelling moves with it; every form table member that names a moved one (or
+ * cuts it through `drop` / `dropStart`) takes the new spelling, since each table is resolved again against the moved
+ * sets.
+ * Throws on a key that is no member of the set.
  */
 export function movedFormInventory(inventory: FormInventory, set: string, moves: ReadonlyMap<string, string>, name: string): FormInventory {
   const forms = membersByJob(inventory, set);
   const known = new Set(Object.values(forms));
   for (const from of moves.keys()) if (!known.has(from)) throw new Error(`inventory ${inventory.name}: ${from} is no member of ${set}`);
-  const moved = Object.fromEntries(Object.entries(forms).map(([job, form]) => [job, moves.get(form) ?? form]));
-  const sets: Record<string, SetForms> = { ...inventory.sets, [set]: moved };
+  // Each moved member's spelling root, with its new spelling, by the root's set.
+  const movedJobs = new Map<string, Map<string, string>>();
+  for (const [job, form] of Object.entries(forms)) {
+    const to = moves.get(form);
+    if (to === undefined) continue;
+    const root = spellingRoot(inventory, set, job);
+    if (!movedJobs.has(root.set)) movedJobs.set(root.set, new Map());
+    movedJobs.get(root.set)!.set(root.job, root.start + to + root.end);
+  }
+  const sets: Record<string, SetForms> = { ...inventory.sets };
+  for (const [rootSet, jobs] of movedJobs) sets[rootSet] = { ...membersByJob(inventory, rootSet), ...Object.fromEntries(jobs) };
   const tableNames = new Set<string>(FORM_TABLES.map((table) => table.name));
   const data: Record<string, SetForms> = {};
   for (const [key, value] of Object.entries(sets)) if (!tableNames.has(key)) data[key] = value;
   // A table member written out takes the inventory's spelling of its job, so a move made earlier stays; a reference
-  // stays a reference, unless its own table is the set moved and its spelling moves with it. Only the tables the
-  // inventory holds are resolved again.
+  // stays a reference, unless it is a moved root and its spelling moves with it. Only the tables the inventory holds
+  // are resolved again.
   const held = FORM_TABLES.filter((table) => Object.hasOwn(sets, table.name));
   const tables = new Map(
     held.map((table): [string, FormTable] => {
       const members = table.members.map((member): FormMember => {
         const form = formOfJob({ name, sets }, table.name, member.job);
-        if ("form" in member || (table.name === set && moves.has(formOfJob(inventory, set, member.job)))) return { job: member.job, form };
+        if ("form" in member || movedJobs.get(table.name)?.has(member.job)) return { job: member.job, form };
         return member;
       });
       return [table.name, { name: table.name, members }];

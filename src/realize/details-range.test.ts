@@ -48,7 +48,8 @@ describe("rangeDetail", () => {
     const [plain, moved] = [out(), out()];
     assert.equal(rangeDetail(hook, plain, context()), true);
     assert.equal(rangeDetail(hook, moved, { ...context(), inventory: traded }), true);
-    assert.deepEqual([plain.attached.get("z"), moved.attached.get("z")], [["except", "z-x"], ["including", "z-x"]]);
+    // The detail holds the hook's code, which names its job in every inventory: the trade moves the hook it names too.
+    assert.deepEqual([plain.attached.get("z"), moved.attached.get("z")], [["except", "z-x"], ["except", "z-x"]]);
   });
   it("has no rule for another range key", () => {
     assert.equal(rangeDetail(detail("range", "reading:fromTo"), out(), context()), false);
