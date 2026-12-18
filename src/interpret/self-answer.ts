@@ -55,11 +55,19 @@ export function isStatement(reading: Reading): boolean {
  * (`yalazun yel zazozon veruvol.`).
  */
 export function questionOf(text: string, reading: Reading, tables: ClassifyTables): string {
+  return beforeBody(text, reading, formOfJob(tables.inventory, "closed.turn", "question"));
+}
+
+/**
+ * The text with `word` before the sentence's body: after the call when the turn opens with one, since a `/y/` word
+ * starts a turn before its body (speech-moves.md#turn-y).
+ */
+export function beforeBody(text: string, reading: Reading, word: string): string {
   const call = new Set(reading.frames.filter((f) => f.key === "edge:vocative").flatMap((f) => f.words.map((w) => w.raw)));
   const words = text.trim().split(/\s+/);
   let at = 0;
   while (at < words.length - 1 && call.has(words[at]!)) at++;
-  words.splice(at, 0, formOfJob(tables.inventory, "closed.turn", "question"));
+  words.splice(at, 0, word);
   return words.join(" ");
 }
 

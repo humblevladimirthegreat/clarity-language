@@ -12,6 +12,9 @@ import type { Candidate } from "./variants.js";
 /** A trip as kept: all but its `source`, which is that of the entry it is served for, and its non-enumerable `error`. */
 export type KeptTrip = Omit<Trip, "source" | "error">;
 
+/** A parse rejection as kept: its rejection id, or null when it carries none, and its message's first line. */
+export type KeptRejection = { rejection: string | null; message: string };
+
 /** The cache's sections, each by text. */
 export type TripCacheData = {
   /** A doc text's turn: `true` when it read, else the message it was rejected with (`TurnRejected`). */
@@ -26,12 +29,16 @@ export type TripCacheData = {
   candidates: Record<string, Candidate[]>;
   /** A candidate's gloss when it makes a variant (`variantOf`), else `null`. */
   variants: Record<string, string | null>;
+  /** A doc text's context candidates (`contextCandidates`): none when it is no statement. */
+  contexts: Record<string, Candidate[]>;
+  /** A context candidate that makes no variant: its rejection (`contextRejections`), or `null` when it parses. */
+  rejections: Record<string, KeptRejection | null>;
   /** Whether a variant reads the same as its original (`sameAsOriginal`), by both texts as a JSON pair. */
   same: Record<string, boolean>;
 };
 
 /** The section names, in the order a saved file holds them. */
-export const TRIP_SECTIONS = ["turns", "trips", "glosses", "slots", "candidates", "variants", "same"] as const satisfies readonly (keyof TripCacheData)[];
+export const TRIP_SECTIONS = ["turns", "trips", "glosses", "slots", "candidates", "variants", "contexts", "rejections", "same"] as const satisfies readonly (keyof TripCacheData)[];
 
 /** One section: the entries a saved file holds, and those this run looked up or added, which a save keeps. */
 export class TripSection<T> {
@@ -85,6 +92,8 @@ export class TripCache {
   readonly slots: TripSection<[string, string][]>;
   readonly candidates: TripSection<Candidate[]>;
   readonly variants: TripSection<string | null>;
+  readonly contexts: TripSection<Candidate[]>;
+  readonly rejections: TripSection<KeptRejection | null>;
   readonly same: TripSection<boolean>;
   private readonly domainKeys = new WeakMap<ReadonlyMap<string, readonly string[]>, string>();
 
@@ -95,6 +104,8 @@ export class TripCache {
     this.slots = new TripSection(stored.slots);
     this.candidates = new TripSection(stored.candidates);
     this.variants = new TripSection(stored.variants);
+    this.contexts = new TripSection(stored.contexts);
+    this.rejections = new TripSection(stored.rejections);
     this.same = new TripSection(stored.same);
   }
 

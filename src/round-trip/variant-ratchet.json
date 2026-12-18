@@ -1,11 +1,11 @@
 {
-  "anaphor:content": 0,
+  "anaphor:content": 3,
 
   "anaphor:landmark": 0,
 
   "anaphor:number": 0,
 
-  "anaphor:pointer": 0,
+  "anaphor:pointer": 2,
 
   "anaphor:tag": 0,
 
@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 3,
+  "claim": 7,
 
-  "edge:force": 0,
+  "edge:force": 29,
 
   "edge:polar": 0,
 
@@ -25,7 +25,7 @@
 
   "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 0,
+  "hookJob:extraNoun": 5,
 
   "hookJob:genitive": 0,
 
@@ -35,7 +35,7 @@
 
   "hookJob:zone": 0,
 
-  "joinSeries:a": 0,
+  "joinSeries:a": 1,
 
   "joinSeries:a:standalone": 0,
 
@@ -51,7 +51,7 @@
 
   "joinSeries:e:standalone": 0,
 
-  "joinSeries:o": 0,
+  "joinSeries:o": 1,
 
   "joinSeries:o:standalone": 0,
 
@@ -59,55 +59,65 @@
 
   "joinSeries:oe:standalone": 0,
 
-  "joinSeries:u:standalone": 0,
+  "joinSeries:u": 3,
 
-  "joinSeries:ua": 0,
+  "joinSeries:u:standalone": 2,
 
-  "joinSeries:uo": 0,
+  "joinSeries:ua": 3,
 
-  "lexReading:number": 0,
+  "joinSeries:uo": 1,
+
+  "lexReading:number": 1,
 
   "lexReading:number:th": 0,
 
-  "lexReading:restrictor": 0,
+  "lexReading:restrictor": 21,
 
-  "lexReading:sake": 0,
+  "lexReading:sake": 7,
 
-  "lexReading:standIn": 0,
+  "lexReading:standIn": 14,
 
-  "lexReading:standInBack": 0,
+  "lexReading:standInBack": 1,
+
+  "overlay:attempt:h": 1,
 
   "overlay:cause:th": 0,
 
-  "overlay:clause_hinge:*:after": 0,
+  "overlay:clause_hinge:*:after": 1,
 
   "overlay:clause_hinge:*:as-of.bookmark": 0,
 
-  "overlay:clause_hinge:*:as-of.ledger": 0,
+  "overlay:clause_hinge:*:as-of.ledger": 10,
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 0,
+  "overlay:clause_hinge:*:while": 1,
 
-  "overlay:evidential:th": 0,
+  "overlay:clause_hinge:th": 7,
 
-  "overlay:former_climate:h": 0,
+  "overlay:evidential:th": 11,
+
+  "overlay:exchange:h": 1,
+
+  "overlay:former_climate:h": 7,
 
   "overlay:likeness:h": 0,
 
-  "overlay:locative:h": 0,
+  "overlay:locative:h": 1,
 
-  "overlay:may:th": 0,
+  "overlay:may:th": 4,
 
-  "overlay:mirative:th": 0,
+  "overlay:mirative:th": 2,
+
+  "overlay:notional:th": 2,
 
   "overlay:of_relation:h": 0,
 
-  "overlay:phasal:h": 0,
+  "overlay:phasal:h": 3,
 
   "overlay:plan:th": 0,
 
-  "overlay:residue:h": 0,
+  "overlay:residue:h": 5,
 
   "overlay:want:th": 0,
 
@@ -119,27 +129,27 @@
 
   "shared:equative": 0,
 
-  "shared:kind": 0,
+  "shared:kind": 3,
 
-  "shared:ordinary": 0,
+  "shared:ordinary": 71,
 
   "shared:scale": 0,
 
-  "slot:dependent": 0,
+  "slot:dependent": 2,
 
   "slot:grounds": 0,
 
-  "slot:listener": 0,
+  "slot:listener": 3,
 
-  "slot:newMember": 0,
+  "slot:newMember": 22,
 
-  "slot:speaker": 0,
+  "slot:speaker": 2,
 
-  "slot:tag": 0,
+  "slot:tag": 2,
 
-  "slot:th": 0,
+  "slot:th": 4,
 
-  "unit:h": 0,
+  "unit:h": 5,
 
   "unit:linker": 0,
 
@@ -147,5 +157,5 @@
 
   "wordFamily:say": 0,
 
-  "xFamily:holder": 0
+  "xFamily:holder": 3
 }
