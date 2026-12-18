@@ -34,6 +34,11 @@ export const grammar = {
         { anchor: "word-reach.md#boxes", quote: "What stops at the braces is the binder inside them: in `zazozon { hogugem zodozel gerulol } vayebel.`, `hogugem` reaches only the red dog." },
         { anchor: "scope-islands.md#scope-islands", quote: "The binder is what stops at the braces: it reaches what they hold and nothing more." },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk." },
+        { anchor: "scope-islands.md#scope-islands", quote: "braces `{ … }` group a chunk so the binder inside reaches only what the braces hold" },
+        { anchor: "scope-islands.md#scope-islands", quote: "`zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause)." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it." },
+        { anchor: "scope-islands.md#scope-islands", quote: "`/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`)." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Prefer the scope-taking word first in the island, and spaces inside the braces." },
       ],
       accept: [
         { text: "zazozon { hogugem zodozel gerulol } vayebel.", teach: true },
@@ -43,8 +48,16 @@ export const grammar = {
         { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
         { text: "zazozon { hogugem dedal } vayebel.", teach: true },
+        // a plain `/b/` recipient outside the island, on either side of it
+        "zazozon { hogugem dodozel } balazun vezuyol.",
+        "zazozon balazun { hogugem dodozel } vezuyol.",
+        // braces with no spaces inside, which the page writes with spaces
+        "zazozon {hogugem dodozel} vayebel.",
       ],
       reject: [],
+      same: [["zazozon { hogugem dodozel } vayebel.", "zazozon {hogugem dodozel} vayebel."]],
+      // the binder inside the braces reaches only the dog; outside them it applies to the seeing
+      differ: [["zazozon { hogugem dodozel } vayebel.", "zazozon hogugem dodozel vayebel."]],
       prefer: { preferSlot: "detailsBefore", realize: "islandGloss" },
     },
     // The braces are the island's own tokens (`islandUnit`, `CONSUME(IslandOpen)` and `CONSUME(IslandClose)`).
@@ -89,6 +102,8 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "The island may close early: it can stop partway through its phrase, and the pause marks where." },
         { anchor: "scope-islands.md#scope-islands", quote: "Here only *not small* is grouped, so `gul` denies *small* alone and `gal` adds it to *red*:" },
         { anchor: "scope-islands.md#scope-islands", quote: "A recipient is a plain `/b/` ([extra nouns](/clause#extra-nouns)), so it can share an island with an adverb." },
+        { anchor: "scope-islands.md#scope-islands", quote: "It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks)." },
+        { anchor: "scope-islands.md#scope-islands", quote: "a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning)." },
       ],
       accept: [
         { text: "zodozel gerulol { gamezem gul } gal vowurol.", teach: true },
@@ -97,6 +112,10 @@ export const grammar = {
         "zazozon { hogugem denumul } vayebel.",
       ],
       reject: [],
+      // the binder after the recipient says the same
+      same: [["zazozon { hogugem balazun } vezuyol.", "zazozon { balazun hogugem } vezuyol."]],
+      // with no braces `gul` closes and denies every adjective before it
+      differ: [["zodozel gerulol { gamezem gul } gal vowurol.", "zodozel gerulol gamezem gul vowurol."]],
     },
     // An island's clause joins (`OPTION2(clauseRest)`, whose join and clauses the registry keys on the island): the
     // island holds a clause group (scope-islands.md#clause-groups).
@@ -111,6 +130,8 @@ export const grammar = {
         { anchor: "scope-islands.md#clause-groups", quote: "An island may also hold a group of clauses, with the clause join as its binder." },
         { anchor: "scope-islands.md#clause-groups", quote: "Here `xel` joins only the two clauses inside the braces, and `xan` puts the whole choice after Azozon's sitting." },
         { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
+        { anchor: "scope-islands.md#clause-groups", quote: "an island may also hold a group of clauses, its clause join the binder, which joins only the clauses inside; the outer join takes the island as one item, so a group can sit on the right (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.` = Azozon sits, and then Alazun walks or Ahelan runs; without braces the group is on the left, (Azozon sits and then Alazun walks) or Ahelan runs)." },
+        { anchor: "scope-islands.md#clause-groups", quote: "One sentence, where the other route ends the sentence and starts the next with the join; that route is closed to an `e` join, the island is not (`zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.`)." },
       ],
       accept: [
         { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true },
@@ -120,6 +141,8 @@ export const grammar = {
         "zazozon vowurol xam { zalazun veruvol xel xal }.",
       ],
       reject: [],
+      // with no braces the clause join groups on the left
+      differ: [["zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", "zazozon vehohel xan zalazun vowurol xel zahelan veruvol."]],
     },
     {
       id: "sentence.islandUnit.clauseItem",
@@ -145,6 +168,7 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
+        { anchor: "scope-islands.md#scope-islands", quote: "A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
       ],
       noTeaching: {
         "tone-marks.md#showing-your-tone": "tone-marks.md#showing-your-tone states what every tone mark leaves alone, before scope islands are taught; a mark on an island is taught at scope-islands.md#scope-islands, which shows its witness.",
@@ -163,7 +187,7 @@ export const grammar = {
       count: { slot: {}, min: 1, scope: "island" },
       status: "allowed",
       message: "a scope island needs words between its edges",
-      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "Empty `{ }` has no reading." }],
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "Empty `{ }` has no reading." }, { anchor: "scope-islands.md#scope-islands", quote: "empty braces have no reading." }],
       accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["zazozon { } vayebel."],
     },
@@ -180,8 +204,9 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "Every island needs a binder inside it." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [hook](/hooks) is never a binder." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder." },
       ],
-      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, { text: "zazozon { zalazun zal } zam vowurol.", teach: true }],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, { text: "zazozon { zalazun zal } zam vowurol.", teach: true }, "zazozon { thevemem dodozel } vayebel."],
       reject: ["zazozon { dodozel } vayebel.", "zazozon { al dodozel } vayebel.", "zazozon { al } vayebel.", "zazozon { dodozel vayebel }."],
     },
     {
@@ -196,6 +221,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "An `/h/` word is a binder, never the phrase." },
         // An island nested as the outer one's only content leaves the outer one no phrase of its own.
         { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
+        { anchor: "scope-islands.md#scope-islands", quote: "an `/h/` word is a binder, never the phrase." },
       ],
       accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, { text: "zodozel gerulol { gamezem gul } gal vowurol.", teach: true }],
       reject: ["zazozon { hogugem } vayebel.", "zazozon { hogugem { hogugem dodozel } } vayebel."],
@@ -209,6 +235,7 @@ export const grammar = {
       message: "a scope island holds at most one phrase: /z/, /d/, /b/, /v/, or a /ɡ/ stack",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
+        { anchor: "scope-islands.md#scope-islands", quote: "After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase." },
       ],
       accept: [{ text: "zazozon { hogugem balazun } vezuyol.", teach: true }],
       reject: ["zazozon { hogugem dodozel vayebel }."],
@@ -224,7 +251,7 @@ export const grammar = {
       predicate: "clauseHasOneIsland",
       status: "allowed",
       message: "a clause has at most one scope island, and islands do not nest",
-      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }],
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }, { anchor: "scope-islands.md#scope-islands", quote: "One island per clause, no nesting" }],
       accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
       reject: ["{ hogugem zazozon } { hogugem dodozel } vayebel.", "{ hogugem { hogugem zazozon } dodozel } vayebel."],
     },
@@ -240,6 +267,7 @@ export const grammar = {
       message: "an island that holds clauses is a whole clause: nothing of the clause sits outside its braces",
       cite: [
         { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses, so nothing of a clause sits outside them: the island is one item of the outer join." },
+        { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses: the island is one item of the outer join, nothing of a clause outside them." },
       ],
       accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true }],
       reject: [
@@ -258,6 +286,7 @@ export const grammar = {
       message: "a stand-in's dependent runs to the end of the sentence, so it can't sit in an island of clauses",
       cite: [
         { anchor: "scope-islands.md#clause-groups", quote: "A stand-in's dependent runs to the end of the sentence, so it never sits in braces." },
+        { anchor: "scope-islands.md#clause-groups", quote: "A stand-in's dependent runs to the end of the sentence, so a stand-in never sits in a clause island." },
       ],
       accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true }],
       reject: ["zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }."],
@@ -272,6 +301,7 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
         { anchor: "scope-islands.md#clause-groups", quote: "It is still the clause's one island, so none of the clauses inside holds braces of its own." },
+        { anchor: "scope-islands.md#clause-groups", quote: "Still the clause's one island: no clause inside holds braces of its own." },
       ],
       noTeaching: {
         "scope-islands.md#scope-islands": "At scope-islands.md#scope-islands the sentence states the general one-island rule, which islandPerClause witnesses there; an island of clauses is taught only at #clause-groups, where this row's witness stands.",
@@ -332,5 +362,15 @@ export const grammar = {
       { anchor: "scope-islands.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing. :::", why: "a practice answer's reading (`zazozon { hogugem denumul } vayebel.`, a `sentence.islandUnit.unit` witness); no form is ruled out" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["scope-islands.md"],
+    noise: [
+      { anchor: "scope-islands.md#scope-islands", quote: "Quoting, asides, mentions and opaque text use spans, not islands.", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
+      { anchor: "scope-islands.md#clause-groups", quote: "Aloud: a break before the first clause and after the last.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+    ],
+    pending: [
+      { anchor: "scope-islands.md#scope-islands", quote: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
+    ],
   },
 } satisfies GrammarFile;
