@@ -12,7 +12,7 @@
   ]
 }
 ---
-The runner UI gets a **Done** panel under the Story pane: the 20 stories most recently done, one row each with the figures the run records keep, a row expanding into a per-step breakdown, and a button that opens the story in the Story pane. To feed it, the runner records more: a story's change stats at its merge, its test-slot and merge-lock waits, and each session's peak context. The panel reads only recorded data and never runs git or another process, and an older story shows the new figures blank. Each slot of a story under way also shows its lock waits as they happen.
+The runner UI gets a **Done** panel under the Story pane: the 20 stories most recently done, one row each with the figures the run records keep, a row expanding into a per-step breakdown, and a button that opens the story in the Story pane. To feed it, the runner records more: a story's change stats at its merge, its test-slot and merge-lock waits, and each session's peak context. The panel reads only recorded data and never runs git or another process, and an older story shows the new figures blank.
 
 **Design authority:** this body, settled with the user on 2026-12-18. Runner tooling only: no grammar page, `data/` file or site output changes. `docs/meta/procedures/queues.md#the-runner-ui` changes in the same commit as the code it describes.
 
@@ -92,15 +92,6 @@ Clicking a row expands it, and clicking again collapses it. Several rows may be 
 
 A step with only one source shows what that source keeps. The merge is a line of its own, after the last step, showing its merge-lock wait when recorded. A story with neither `spent` entries nor run lines expands to one line saying no steps were recorded.
 
-## 8. Live lock waits
-
-Each slot of a story under way in the runner UI shows its lock waits as they happen, read from files and never from git or another process:
-
-- **Waiting now.** While the story's run worktree, or one of its unit worktrees, waits on the heavy lock or a test slot, the slot shows a marker naming the lock and how long it has waited so far. A waiting run's ticket file in the slots folder (`scripts/lib/heavy-lock.mjs`: its pid, when it asked, its checkout) tells it, and the holder files name what it waits behind, shown in the marker's title.
-- **The merge lock.** While the runner waits for the merge lock (`withMergeLock`, `scripts/lib/runner-lock.ts`), it records in its runner lock, beside the step it records there, that the story waits for the merge lock and since when, and clears it once it has the lock. The slot shows that as a marker too.
-- **The phase so far.** The slot shows the heavy-lock and test-slot waits of its current phase so far: the run log's entries for its checkouts asked since the phase began. It shows nothing when they are zero.
-- The page refreshes them on its status poll.
-
 ## Definition of Done
 
 - A story the runner merges records `changes` (section 1), also when its end resumes past the merge commit; a story marked done with `backlog done` records none; a record without `changes` still parses; and a git failure logs a `note:` and sets the story done without them. A test covers each, and one whose rebase brought in `main`'s lines shows they are not counted.
@@ -109,7 +100,6 @@ Each slot of a story under way in the runner UI shows its lock waits as they hap
 - The runner UI shows a **Done** panel under the Story pane listing the 20 done stories most recently done, newest first, by the time of their last `done` event in the store, a story with none left out; a test covers the order, the story with no event, and the limit.
 - Each row shows the cells of section 6 in that order, with `—` for a figure no source keeps; a test renders a row from a story with `changes`, `spent` and run lines, and one from a story with none of the three.
 - A row expands into the per-step lines of section 7 and collapses again, an open row stays open across a poll, and its **Open** button loads the story into the Story pane; a test covers each.
-- A slot of a story under way shows a marker while its checkouts wait on the heavy lock, a test slot or the merge lock, with the time so far, and its current phase's waits so far; the runner records its merge-lock wait in its lock and clears it; a test covers each, from fixture ticket, holder and log files.
-- The Done panel's route and the live waits run no git or other process; a test serves it from a checkout with no git.
-- `docs/meta/procedures/queues.md#the-runner-ui` names the Done panel, the live waits and what they read, the merge step in `queues.md` names the `changes` and `mergeWaitMs` it records, and `planning.md#the-unit-cap` says test-slot waits are logged, each in the same commit as the code.
+- The Done panel's route runs no git or other process; a test serves it from a checkout with no git.
+- `docs/meta/procedures/queues.md#the-runner-ui` names the Done panel and what it reads, the merge step in `queues.md` names the `changes` and `mergeWaitMs` it records, and `planning.md#the-unit-cap` says test-slot waits are logged, each in the same commit as the code.
 - `npm run typecheck` passes, and `npm run verify -- --changed` passes.
