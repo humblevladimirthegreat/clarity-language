@@ -35,21 +35,21 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counts | rows cc40fd911798 | prose db0aa16680a8 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #counts | rows 2ffcdca0438e | prose db0aa16680a8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.scalarPos | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand
-  accept: zalazun dragel vayebel.
-  teach: h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases
+  accept: zazozon bozerom gradom vowurol.
+  teach: zazozon bozerom gradom vowurol. ; h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#counts, phonotactics.md#number-word-exception
-  accept: zalazun dragel vayebel.
-  teach: zogozelx gragel vuzuvem.
+  also cites: numbers.md#counts, phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases
+  accept: zazozon bozerom gradol vowurol.
+  teach: zazozon bozerom gradol vowurol. ; zogozelx gragel vuzuvem.
 -->
 
 To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`). English puts the number first (*three cats*), and here the noun comes first. Any count, however long, is a single word:

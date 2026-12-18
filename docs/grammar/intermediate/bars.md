@@ -41,7 +41,7 @@ English *more than planned*, *sleepier than usual*, *enough*, and *too much* com
 ### Comparing against a stance (bars) {#bars}
 <!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. The rule: a stance that sets a value, in the second name's place before `zol` / `zuol` / `zoel`, is the bar; it keeps its endings; after the fence it is a clause stance again; one item against one bar: no second name, no second bar. A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*; of the sake words only a met one is a bar, #sake-bars). Owner rule: a bar takes its owner as its stance does on a clause: a holder fused onto a channel bar; a holder word right before a PLAN or WANT bar; a `/b/` right after the bar = the source of REPORTED, the person on a say word, whose cases make a PATTERN, whose stake a sake is; the owner covers only the bar, the ranking stays yours. So a holder word right before a PLAN or WANT bar is no second bar (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned). Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em bluwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bars | rows 988c7da4ce64 | prose 1d30a54cfd21 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #bars | rows abfee94f59fa | prose 1d30a54cfd21 | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/sakes/bars.ts)
 family bar | seat body | order text | forms slot:bar/nested
   in a short reply: dropped
@@ -52,15 +52,16 @@ row sentence.zCoordPart.bar | placement | allowed
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
   prefer: realizer barLeaf
-  also cites: bars.md#bars, bars.md#bars, bars.md#bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, vague-amounts.md#vague-amounts
   accept: zazozon thagom zol bral vavurol.
-  teach: zazozon thagom zol bral vavurol. ; zazozon thagom zuol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol.
+  teach: zazozon thagom zol bral vavurol. ; zazozon thagom zuol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon thabemalazun zol guzemel. ; zazozon theyomalazun thagom zol bral vavurol. ; zanal em bluwen thagom zol garolem. ; zedudal thobatham blalazun zol gohamul. ; zazozon thubom bleyelx zol hral vowurol.
+  reject: zanal thagom em bluwen zol garolem. (joinlessRun)
 row sentence.dCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:d bar:th|h join:(d {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
-  also cites: bars.md#bars, bars.md#bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars
   accept: zazozon dodelx thagom dol gral vozedal.
   teach: zazozon dodelx thagom dol gral vozedal. ; zazozon dodelx thagom doel gral vozedal. ; zazozon dodelx hodaxal doel gral vozedal.
 row sentence.bCoordPart.bar | placement | allowed
@@ -68,13 +69,14 @@ row sentence.bCoordPart.bar | placement | allowed
   template: [list] item:b bar:th|h join:(b {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
+  also cites: bars.md#bars
   accept: zazozon vezuyol balazun thagom bol hral.
   teach: zazozon vezuyol balazun thagom bol hral.
 row barKind | predicate | allowed | rejects barKind
   predicate: isBarStance (kept as code)
-  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, vague-amounts.md#vague-amounts
   accept: zazozon thagom zol bral vavurol.
-  teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal. ; zedudal thudatham zoel gral vuzuvem.
+  teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal. ; zedudal thudatham zoel gral vuzuvem. ; zazozon thubom zol guzemel. ; zanal thugem zol garolem. ; zanal thebam zol garolem. ; zedudal thudatham zol gral vuzuvem. ; zedudal thudatham zuol gral vuzuvem. ; zedudal thudathal zoel gral vuzuvem. ; zedudal thudathar zoel gral vuzuvem. ; zedudal thudatham zoel gohamul. ; zedudal thudatham zol gohamul. ; zogozelx thubom zuol gral vuzuvem. ; zazozon thubom zol hral vowurol. ; zazozon thubom zol bral vavurol. ; zazozon thudatham zuol bral vavurol.
   reject: zazozon thomal zol bral vavurol. (barKind)
 row reserved.barKind | predicate | open | rejects barKind
   predicate: isBarStance (kept as code)
@@ -84,7 +86,7 @@ row reserved.barKind | predicate | open | rejects barKind
   reject: zazozon hwuvul zol bral vavurol. (barKind)
 row barCount | predicate | allowed | rejects barCount
   predicate: enforceBars (kept as code)
-  also cites: bars.md#bars, bars.md#bars
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)

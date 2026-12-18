@@ -90,13 +90,13 @@ With a time hinge on a command, the listener waits for that time instead. With `
 <a id="defined-core-full"></a>
 <!-- Agent summary: restrictor vowels and endings = the join's, stated once here (joins#join-series, knowing#ending-traits); the `/h/` occasion words + their restrictor = one unit. `a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e` one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae` any of the listed times suffices: `hael` / `haem` *when A and/or when B*, open `haem` adds *and maybe at other times* (`zalazun vezuvel herulal hozulal hael.`). `u` inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue` any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…*, open `huem` adds *for one* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. `-m` on every row leaves the list open as on a join. Bare: only `hal` / `ham` and `hual` / `huam` (and the `-r` words); `hel`, `hael`, `hul`, `huel` and their `-m` partners need ≥ 1 occasion before them, on `/h/` and `/w/`, and with none are no word (rejected, `bareRestrictor`). Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`, `zazozon werulal wanurul wel guzemel.`). Cues: `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #more-occasions | rows 655e8582f488 | prose 2f4f1e39fe21 | confirmed by agent 2026-12-17, prose changed
+stamp: #more-occasions | rows ca8350f32e12 | prose 2f4f1e39fe21 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/restrictors/occasions.ts)
 form set | set parser.RESTRICTOR_CONSTRUCTIONS
 form e / ae / u / ue / o / ao / oe / uo | set parser.JOIN_SERIES
 row restrictor.set | word | allowed
   slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
+  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
   accept: zazozon vowurol herulal hanurul hel.
   teach: zazozon vowurol herulal hanurul hel. ; zazozon vowurol herulal hanurul hem. ; zalazun vezuvel herulal hozulal hael. ; zazozon vowurol herulal hul. ; zazozon vowurol herulal huel. ; zazozon werulal wanurul wael guzemel. ; zazozon werulal wanurul wel guzemel.
 row bareRestrictor | predicate | closed | rejects bareRestrictor
@@ -104,7 +104,7 @@ row bareRestrictor | predicate | closed | rejects bareRestrictor
   predicate: enforceRestrictorOccasion (kept as code)
   decision: D-98
   advice: Name an occasion before it (`herulal hel`, `werulal wel`), or use a bare restrictor: `hal` *never*, `hual` *always*, `har` *sometimes*, `her` *anytime*, `hor` *at the preferred time*.
-  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#ranked-with-listed-occasions
+  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#more-occasions, more-occasions.md#ranked-with-listed-occasions
   accept: zazozon vowurol herulal hel.
   reject: zazozon vowurol hel.
 -->
@@ -204,14 +204,14 @@ With `wel` in the same place, Azozon is sleepy at one of the two times:
 ### Ranked (with listed occasions) {#ranked-with-listed-occasions}
 <!-- Agent summary: rank vowel `o` on a restrictor ranks the listed occasions. `hol` / `hom` = priority among occasions, first listed = the preferred time: *preferably when A, or else when B* (`zazozon vowurol heyaham hanurul hol.`); plain `hal` = *only when* these times, no ranking among them (`zazozon vowurol heyaham hanurul hal.`). `haol` / `haom` = occasions in order, *first when A, then when B* (`zazozon vowurol heyaham hanurul haol.`). `hoel` / `hoem` = equal frequency among occasions, *as often as* (`zazozon vowurol heyaham hanurul hoel.`). `huol` / `huom`: one occasion = the last resort, the claim counts there but only when nothing better applies (`zazozon vowurol herulal huol.`); several = the order reverses as with `zuol`, the last one listed is the most preferred (`herulal hanurul huol` → night first choice, rain last). `-l` closed / `-m` open (`hom`, `haom`, `hoem`, `huom`) = there may be occasions you haven't ranked (`zazozon vowurol heyaham hanurul hom.` = preferably on weekends, or else at night, and maybe at other times after those). On `/w/` the same words limit the next adjective (`wuol` / `wuom`). Each of the eight needs ≥ 1 occasion before it, on `/h/` and `/w/`; with none it is no word (rejected). Cues: `o` ≈ rank; + `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ranked-with-listed-occasions | rows 39c6a2ec7486 | prose e238ddef129b | confirmed by agent 2026-12-17, prose changed
+stamp: #ranked-with-listed-occasions | rows 7d477d4ebf0d | prose e238ddef129b | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/restrictors/occasions.ts)
 form ranked | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.ranked | word | allowed
   slot: root ranked {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#unspecified-member-r
+  also cites: more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#unspecified-member-r, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r
   accept: zazozon vowurol heyaham hanurul hol.
-  teach: zazozon vowurol heyaham hanurul hol. ; zazozon vowurol heyaham hanurul hom. ; zazozon vowurol heyaham hanurul haol. ; zazozon vowurol heyaham hanurul hoel. ; zazozon vowurol herulal huol. ; zazozon vowurol hor. ; zazozon vowurol heyaham hanurul hor.
+  teach: zazozon vowurol heyaham hanurul hol. ; zazozon vowurol heyaham hanurul hom. ; zazozon vowurol heyaham hanurul haol. ; zazozon vowurol heyaham hanurul hoel. ; zazozon vowurol herulal huol. ; zazozon vowurol hor. ; zazozon vowurol heyaham hanurul hor. ; yel hor zayan vowurol. ; yel heyaham hanurul hor zayan vowurol.
 -->
 
 English *preferably when A, or else when B* ranks the times it lists. For that, a restrictor takes the rank vowel `o`, the same `o` that ranks the items of a join. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
@@ -277,6 +277,7 @@ stamp: #unspecified-member-r | rows ea84cab33e35 | prose 385e73aea80d | confirme
 rows: 1 (src/grammar/restrictors/occasions.ts)
 row reserved.stackedJoinResume | word | open | rejects stackedJoinResume
   note: Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job.
+  also cites: more-occasions.md#unspecified-member-r
   accept: zazozon vowurol hor.
   teach: zazozon vowurol hor.
   reject: zazozon vowurol haer.

@@ -171,7 +171,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   teach: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 5f5e3c0bf2f1 | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #adjectives-ɡ | rows 783840a427aa | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
@@ -183,9 +183,9 @@ row sentence.npPackage.gPackage | placement | allowed
 row sentence.gPackage.G | placement | allowed
   template: [clause] adjective:g
   reads: detail:adjective | key slot:adj
-  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ
-  accept: zodozel gonumul gowurol dogozel vayebel.
-  teach: zodozel gonumul gowurol dogozel vayebel.
+  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, measures-and-percent.md#measure-phrases
+  accept: zodozel gozerom g+2
+  teach: zodozel gozerom g+2 ; zodozel gonumul gowurol dogozel vayebel.
 row sentence.gPackage.gPackage | placement | allowed
   slot: g
   template: [list] host:g landmark:b adjectives:g+
@@ -278,15 +278,15 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 30cf3936ee4e | prose bb14af30aea6 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #adverbs-h | rows 733ed0c1fc5d | prose bb14af30aea6 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:h
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list
-  accept: zodozel hadurom vowurol.
-  teach: zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  accept: thevemem thomam zazozon vowurol.
+  teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h
@@ -505,15 +505,15 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 195875a58abe | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows 0af198074d5e | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
   at: hosted
   reads: structure | key slot:hosted
-  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings
-  accept: zalazun gorel blazozon.
-  teach: zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
+  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#viewpoint-vs-landmark
+  accept: zanal gewuhol bledalol.
+  teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows bb1c797712c1 | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
@@ -521,7 +521,7 @@ rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
   reads: structure | key slot:hosted
-  also cites: measures-and-percent.md#measure-phrases
+  also cites: measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.
   teach: zazozon danal heham bluberem grazal veham.
 -->
@@ -533,7 +533,7 @@ row overlay.ewel.h | word | allowed
   slot: h root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
   prefer: slot detailsBefore | realizer likenessDetail
-  also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like, relations.md#like-nothing-else, relations.md#like-nothing-else, relations.md#like-nothing-else
+  also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like, relations.md#like-nothing-else, relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like
   accept: zazozon hewel bladozal vowurol.
   teach: zazozon hewel bladozal vowurol. ; zazozon hewel blahelan vowurol.
 -->

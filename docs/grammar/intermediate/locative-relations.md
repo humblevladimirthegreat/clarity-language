@@ -30,13 +30,13 @@ Hooks already give you *in*, *from*, and *toward*; the other places on this page
 ### Between, across, around {#locative-relations}
 <!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word). From and to = one hook per landmark, source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al blabahal vehohel.`). *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-` word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (on a noun, after the verb, right after another landmark). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-` word. Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
-  also cites: join-relations.md#join-relations
+  also cites: join-relations.md#join-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations
   accept: zazozon han blalazun blahelan bal vowurol.
   teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
@@ -50,6 +50,7 @@ row sentence.gPackage.boundJoinTail | placement | allowed
 row sentence.boundJoinTail.B | placement | allowed
   template: [list] members:b*
   at: hosted
+  also cites: locative-relations.md#locative-relations
   accept: zugedal gan bluwedal blugedam bal.
   teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
@@ -61,7 +62,7 @@ row sentence.boundJoinTail.JoinB | placement | allowed
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 31c7d59235ec | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows 31c7d59235ec | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
@@ -72,7 +73,7 @@ row slot.boundJoin | word | allowed
   teach: zazozon vowurol hewem blal. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 311befb2ae20 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows c2e926ff9d60 | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative
@@ -85,14 +86,14 @@ row overlay.locative.h | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:h
   prefer: slot detailsBefore | realizer landmark
-  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations
+  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zalazun vehohel hedam bledavol blezahol bal.
   teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol. ; zalazun hedam bledavol blezahol bal vehohel.
 row overlay.locative.g | word | allowed | each member of overlay.locative
   slot: g {overlay.locative}
   reads: detail:place | key overlay:locative:g
   prefer: slot afterHost | realizer relationWord
-  also cites: locative-relations.md#path-and-far-side
+  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.
   teach: zazozon gedam bledavol blezahol bal vehohel. ; zogozelx gevam bledavol ; zohahalx gerahom bledavol ; zohahal gavunam blezahol ; zohahal guzurum blezahol
 -->

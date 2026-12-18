@@ -25,7 +25,7 @@ Inbound links: npm run page-refs -- vague-amounts.md
 ### Vague amounts (*many* / *few*) {#vague-amounts}
 <!-- Agent summary: *many* / *few* / *often* / *late* = a comparison against a named bar: a `/th/` stance word right before the rank join, then the scale (`gral` amount, `hral` how often, `bral` when). Than usual → PATTERN `thubom`: `zogozelx thubom zol gral vuzuvem.` = there are many cats (more than usual), `zuol` = few (`zogozelx thubom zuol gral vuzuvem.`); `zazozon thubom zol hral vowurol.` = often, `zuol` = rarely; `zazozon thubom zol bral vavurol.` = late, `zuol` = early. `thubom` with no `/b/` = than usual for the same person or thing, or the usual case in the situation; `thubom` + a `/b/` word = than is usual for those people or things (`zazozon thubom bleyelx zol hral vowurol.` = more often than people usually do). Against a need or a limit → a met sake bar (`thudatham`): `zol` too much (`zedudal thudatham zol gral vuzuvem.`), `zoel` enough (`zedudal thudatham zoel gral vuzuvem.`), `zuol` not enough; with `bral`, `zol` too late, `zuol` too early (*too soon*) (`zazozon thudatham zuol bral vavurol.`). Bar rule and owner rule: bars.md#bars. The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative). `thubom` after the comparison = the channel of the whole claim (`zazozon zol hral vowurol thubom.` = Azozon walks the most often, going by the pattern). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vague-amounts | rows 9f43d8495daa | prose 7c4b31862698 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #vague-amounts | rows 2a75b06daa57 | prose 7c4b31862698 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reading.amountScale | partner | allowed
   slot: g family number body(markers ra, digits 0)
@@ -33,9 +33,9 @@ row reading.amountScale | partner | allowed
   at: afterListJoin
   reads: detail:degree | key reading:amountScale
   prefer: slot afterHost | realizer sharedNumberLeaf
-  also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale
+  also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, vague-amounts.md#vague-amounts
   accept: zogozelx zodozelx zol gral vuzuvem.
-  teach: zogozelx zodozelx zol gral vuzuvem. ; zogozelx zodozelx zol gral blragel vuzuvem. ; zogozelx thubom zol gral vuzuvem.
+  teach: zogozelx zodozelx zol gral vuzuvem. ; zogozelx zodozelx zol gral blragel vuzuvem. ; zogozelx thubom zol gral vuzuvem. ; zedudal zogudal zol gral vuzuvem. ; zogozelx zodozelx zol gram vuzuvem.
 -->
 
 English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names what you measure against. That is a [bar](bars.md#bars), right before the rank join. After the join comes the scale you already know: `gral` for [amount](comparative-arity.md#amount-scale), `hral` for the [frequency scale](comparative-arity.md#frequency-scale), or `bral` for the [time scale](comparative-arity.md#time-scale). The sentence then says what *many* or *late* is measured against.

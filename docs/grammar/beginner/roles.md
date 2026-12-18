@@ -39,15 +39,15 @@ When English would name a person or thing from an event (*a teacher* from *teach
 <a id="agent-place-patient-recipient"></a>
 <!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w` + reach vowel `u` (one act is enough; no earlier event needed, no claim about how often) + part consonant `z` (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l` everyday concrete sense, `-m` abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w` after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-compounds | rows 8acded83ba53 | prose 231fd3c07750 | confirmed by agent 2026-12-17, prose unchanged
-rows: 4 (src/grammar/roles/core.ts)
+stamp: #role-compounds | rows 698b4236f335 | prose 231fd3c07750 | confirmed by agent 2026-12-18, prose unchanged
+rows: 3 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role | -n / -ln marks no name
-  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself
-  accept: zwuzeduyol veruvol.
-  teach: zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel.
+  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, compound-families.md#families-by-shape
+  accept: zwuzeduyol
+  teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
   reject: zodozwuzeduyol vezuvel.
 row role.part.z | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
@@ -55,14 +55,9 @@ row role.part.z | word | allowed
   teach: zwuzeduyol veruvol.
 row role.scope.u | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it
+  also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, role-parts.md#reach
   accept: zwuzuvuvul vezuvel.
-  teach: zwuzuvuvul vezuvel. ; zazozon gwuzeduyol. ; zwuzeduyol veruvol. ; zazozon gwuzuvuvum.
-row reserved.roleReachAfterStem | word | closed
-  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
-  decision: design-decisions.md#role-reach-at-the-front
-  advice: Write the reach once, right after `w` (`zwuzeduyol`).
-  reject: zwazuduyethel vezuvel.
+  teach: zwuzuvuvul vezuvel. ; zazozon gwuzeduyol. ; zwuzeduyol veruvol. ; zazozon gwuzuvuvum. ; zwuzeduyol
 -->
 
 English *someone who teaches* names a person from what they do, using the same idea as the verb *teach*. Ageben builds that name as one content word, a **role compound**, which you can use as a participant. Write a person or thing letter (`/z/`, `/d/` or `/b/`), then `w`, the reach vowel `u`, the part consonant `z`, the event root, and an ordinary [word ending](word-endings.md). `w` after the first letter marks a role word: what follows names a participant by its part in an event, as in the [role pointers](pronouns.md#role-pointers) you've already met (`zwuzer`).

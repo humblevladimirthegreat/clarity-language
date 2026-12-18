@@ -41,7 +41,7 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance or plan anywhere else in the clause still applies to the claim on its own, and neither it nor the `uom` pair covers the other: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel, or hope, the one speaker attitude there: `zazozon vowurol uom theguyom.` = Azozon walks, against my hopes (the outcome was still open); no other attitude (`tholezem`) follows `uom`. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom blerulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-stance | rows 24ddf6f0753f | prose 3a3026484d41 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #contrary-to-stance | rows ea81cdde4ce5 | prose 3a3026484d41 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
   composes with: stance.may, force, stance.channel, intention, attitude, sake, mirative
@@ -54,9 +54,9 @@ row sentence.hookUnit.zone | placement | allowed
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   solve: fn zoneOf
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone
   accept: zazozon vowurol uom thagom.
-  teach: zazozon vowurol uom thagom. ; yol vowurol uom thagom. ; yel zazozon vowurol uom thagom. ; zazozon vowurol uom thagom thomam. ; zazozon theguyom vowurol uom thagom. ; uom thagom zual godozel vowurol. ; zazozon vowurol uom thebam. ; zazozon vowurol uom thabem. ; zazozon vowurol uom thubom. ; zazozon vowurol uom hwuvul. ; zazozon vowurol uom theguyom. ; zazozon vowurol uom theyom blarl zalazun vezuvel.
+  teach: zazozon vowurol uom thagom. ; yol vowurol uom thagom. ; yel zazozon vowurol uom thagom. ; zazozon vowurol uom thagom thomam. ; zazozon theguyom vowurol uom thagom. ; uom thagom zual godozel vowurol. ; zazozon vowurol uom thebam. ; zazozon vowurol uom thabem. ; zazozon vowurol uom thubom. ; zazozon vowurol uom hwuvul. ; zazozon vowurol uom theguyom. ; zazozon vowurol uom theyom blarl zalazun vezuvel. ; zazozon vezuyol balazun uom hwubum.
   reject: zazozon vowurol uom thomam. (zoneKind)
 pair attitude over sake: data-driven
 -->
@@ -224,12 +224,12 @@ The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUC
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
 <!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 20502eebd20e | prose 80be8802ea77 | first stamp by agent 2026-12-12
+stamp: #contrary-to-holder | rows b743b62a018f | prose 7282ca5a6d74 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
   template: [clause] hook:(hook vowels uo -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
-  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
+  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
   accept: zazozon vowurol uom theyomalazun thagom.
   teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun.
 -->

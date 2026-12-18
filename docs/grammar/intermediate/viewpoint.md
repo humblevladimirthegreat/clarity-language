@@ -42,15 +42,15 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th` and a f
 <a id="my-left-your-left"></a>
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-side-of-a-facing-person | rows fec7edeebe69 | prose 0c223ebf39d2 | first stamp by agent 2026-12-12
+stamp: #a-side-of-a-facing-person | rows b105b1f16dcb | prose 0c223ebf39d2 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 form lateral | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.lateral | word | allowed
   slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:lateral
-  also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person
-  accept: yol vowurol hewuhothazozon.
-  teach: yol vowurol hewuhothazozon. ; zanal gewuhothazozon.
+  also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#the-eight-arrow-roots, viewpoint.md#the-eight-arrow-roots, viewpoint.md#gravity, viewpoint.md#gravity, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#endings-and-resume, viewpoint.md#endings-and-resume, viewpoint.md#endings-and-resume, compound-families.md#families-by-shape, compound-families.md#which-family-is-this, compound-families.md#which-family-is-this
+  accept: gewuhothazozon
+  teach: gewuhothazozon ; yol vowurol hewuhothazozon. ; zanal gewuhothazozon. ; yol vowurol hewuhothuwen. ; zazozon vowurol. zalazun vehohel hewuhothazozor. ; yol vowurol honuhothawan. ; yol vowurol habuhothazozon. ; zanal gewuhothazozon bledalol. ; zalazun vehohel hewuhothodozel. ; zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.
   reject: zanal gurothazozon. (sakeEnding)
 -->
 
@@ -305,12 +305,14 @@ stamp: #landmark-facing | rows 49c7c2a8654a | prose 1402d3560088 | first stamp b
 rows: 2 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
+  also cites: viewpoint.md#landmark-facing
   accept: zodozel vehohel gewuhothel blohahal.
   teach: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
+  also cites: viewpoint.md#landmark-facing, viewpoint.md#landmark-facing
   accept: zazozon vowurol honuhothel blohel.
   teach: zazozon vowurol honuhothel blohel. ; zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothel.

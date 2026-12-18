@@ -127,7 +127,7 @@ row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   predicate: structureVisitor (kept as code)
   note: `w#N` needs one name before the fence to rank within.
   advice: Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`).
-  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree, number-roles.md#number-as-degree
+  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; zazozon zuol wrodol gelazem.
   reject: zazozon zalazun zol wrodol gelazem.
@@ -262,21 +262,23 @@ For a named quantity such as weight or time, the scale is that quantity's own wo
 ### Frequency scale (`hral`) {#frequency-scale}
 <!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #frequency-scale | rows c26fbdd15f11 | prose 3ed235bddf1b | confirmed by agent 2026-12-17, prose unchanged
+stamp: #frequency-scale | rows 69ed37d9d8f3 | prose 3ed235bddf1b | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   predicate: enforceShared (kept as code)
+  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor
   accept: zazozon zalazun zol hral vowurol.
-  teach: zazozon zalazun zol hral vowurol.
+  teach: zazozon zalazun zol hral vowurol. ; zalazun zazozon zol hahunom vowurol. ; zalazun zol hahunom vowurol. ; zalazun zazozon zoel hahunom vowurol.
   reject: zazozon zalazun zol hradol vowurol.
 row reading.frequencyScale | partner | allowed
   slot: h family number body(markers ra, digits 0)
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   reads: detail:degree | key reading:frequencyScale
+  also cites: comparative-arity.md#frequency-scale
   accept: zazozon zalazun zol hral vowurol.
   teach: zazozon zalazun zol hral vowurol. ; zazozon zalazun zuol hral vowurol.
   reject: zazozon zalazun zol hradol vowurol. (rankJoinNumberManner)
@@ -323,6 +325,7 @@ rows: 1 (src/grammar/comparatives/arity.ts)
 row reading.covarying | predicate | allowed
   reads: link | key reading:covarying
   predicate: covaryingScales (kept as code)
+  also cites: comparative-arity.md#covarying, comparative-arity.md#covarying, comparative-arity.md#covarying
   accept: zazozon hral vowurol xoel zalazun hral vezuvel.
   teach: zazozon hral vowurol xoel zalazun hral vezuvel. ; zazozon hral vowurol xuol zalazun hral vezuvel. ; zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.
 -->

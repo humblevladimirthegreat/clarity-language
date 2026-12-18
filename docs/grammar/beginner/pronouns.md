@@ -469,7 +469,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun, role-parts.md#reach
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
   teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel. ; zazozon d<kimchi> vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
@@ -543,15 +543,15 @@ It has no reading with `u`, because an unsaid part has no kind to copy, and none
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant (on a pointer `-m` names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` has no reading with `-m`; no `-x`: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows ced1d4a442b7 | prose 59038841233b | confirmed by agent 2026-12-17, prose unchanged
+stamp: #share | rows b20e27a9c638 | prose 59038841233b | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
   solve: fn Translator.term
-  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share
+  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, role-parts.md#reach
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
-  teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel.
+  teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel. ; zazozon veduyol. zahelan dwuzem vayebel. ; zazozon veduyol. zahelan dwozem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   slot: -m pointer o
   note: A share is a part of an event, so it cannot be the very event it describes.

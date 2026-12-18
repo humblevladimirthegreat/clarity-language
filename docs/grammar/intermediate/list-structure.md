@@ -47,7 +47,7 @@ A word right after a list, or inside it, can describe the whole list or one item
 <a id="scope-fence-p-join"></a>
 <!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om blahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om blahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om blahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel` every dog, `zul gogozel` no cat; with `ua` the items are the ones left out, so `zodozel zual godozel` = every dog but this one). Three named exceptions: an `/h/` after nouns is SHARED only as a scale (after `o` / `uo`, `oe`, `ao`); a `/ɡ/` + `/b/` is SHARED only for legal ownership; nothing is SHARED after an adjective row (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows 537bb444d659 | prose b5f2d71ee010 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #a-word-for-the-whole-list | rows 32a18c372be5 | prose b5f2d71ee010 | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 row sentence.npCoordPart.itemHook | placement | allowed
   slot: hook
@@ -83,8 +83,8 @@ row shared.scale | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.ranked | heads most(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
-  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone
-  accept: zodozel zogozel zol garolem.
+  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale
+  accept: zol gamahum.
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum.
 row shared.equative | partner | allowed
   slot: g|h
@@ -111,7 +111,7 @@ row sentence.sharedAfterJoin.scale | placement | allowed
   template: [list] shared:(b family number body(markers ra, digits 0))
   at: afterListJoin
   reads: link | key shared:scale
-  also cites: comparative-arity.md#time-scale
+  also cites: comparative-arity.md#time-scale, comparative-arity.md#time-scale, comparative-arity.md#time-scale
   accept: zazozon zalazun zol bral vavurol.
   teach: zazozon zalazun zol bral vavurol. ; zazozon zalazun zuol bral vavurol.
 row sentence.npJoinClose.factor | partner | allowed
@@ -119,7 +119,7 @@ row sentence.npJoinClose.factor | partner | allowed
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale
-  also cites: comparative-arity.md#factor, comparative-arity.md#factor
+  also cites: comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor
   accept: zazozon zalazun zoel gelazem hradol.
   teach: zazozon zalazun zoel gelazem hradol. ; zalazun zazozon zoel gelazem hrudol.
   reject: zazozon zalazun zoel gelazem hradol blragel. (slotlessHost)
