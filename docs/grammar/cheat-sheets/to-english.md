@@ -54,6 +54,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `alen` | *the topic* | [The topic pronoun](/topic#topic-pronoun) | I |
 | `awan` | *you* (the listener) | [Special pronouns](/pronouns#special-pronouns) | B |
 | `awanx` | *you all* | [Person-role -x](/plurality#person-role-x) | B |
+| `ayam` | soft *we*, *shall we* | [Addressing several people](/collectives#addressing-several-people) | I |
 | `ayan` | *we* (you and I) | [Special pronouns](/pronouns#special-pronouns) | B |
 | `ayanx` | *we all*, *us and our people* (you included) | [Person-role -x](/plurality#person-role-x) | B |
 | `eyen` | *one*, generic *you*, *people* | [Generic pronoun](/pronouns#generic-pronoun) | B |
