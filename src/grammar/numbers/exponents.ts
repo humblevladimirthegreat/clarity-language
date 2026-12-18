@@ -23,6 +23,8 @@ export const grammar = {
         { anchor: "digitless-exponents.md#exponents", quote: "Exponent only → no `ya` (*e9* = `wa` + `na`)." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "Exact count inside a band → mantissa" },
         { anchor: "digitless-exponents.md#group-separator", quote: "`g+5e3,860` = `grawageyazatheluvomol` (5860)." },
+        { anchor: "digitless-exponents.md#exponents", quote: "No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3)." },
+        { anchor: "digitless-exponents.md#group-separator", quote: "A group with an exponent adds as written: `g+5e3,860` = 5860." },
       ],
       accept: [
         "zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true },
@@ -31,8 +33,12 @@ export const grammar = {
       ],
       // `ya` with no mantissa after it, and a spoken mantissa before its exponent: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol.", "zogozelx gradorewabadol vuzuvem."],
-      // The written number and its spoken form; each comma is said `the`.
-      same: [["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawageyazatheluvomol vuzuvem."]],
+      // The written number and its spoken form; each comma is said `the`. A count compares by its value (equal.ts
+      // `countValues`): `Ne0` is the number with no exponent, and a group with an exponent adds as written.
+      same: [
+        ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawageyazatheluvomol vuzuvem."], ["zogozelx g+3e0 vuzuvem.", "zogozelx gragel vuzuvem."],
+        ["zogozelx g+5e3,860 vuzuvem.", "zogozelx g+5,860 vuzuvem."],
+      ],
     },
     {
       id: "number.decimal",
@@ -118,7 +124,7 @@ export const grammar = {
       reject: ["zazozon grawegel vayebel."],
     },
     {
-      // A count's run of groups with no exponent and no code: each after the first has three digits
+      // A count's run of groups with no exponent and no code: the first has at most three digits, each after it three
       // (enforceThousandsGroups, enforce-word.ts; free numbers and a numeric prefix's body). Group length has no field.
       id: "number.reserved.shortGroup",
       shape: "predicate",
@@ -128,10 +134,10 @@ export const grammar = {
       status: "closed",
       decision: "D-91",
       advice: "For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).",
-      message: "a count's groups with no exponent count in thousands, so each one after the first has three digits (`g+5,860`); for a decimal, write a point (`g+1.5`)",
-      cite: [{ anchor: "digitless-exponents.md#group-separator", quote: "After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`." }, { anchor: "digitless-exponents.md#group-separator", quote: "so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`)" }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker" }, { anchor: "number-markers.md#body", quote: "A long value may be written as one run of digits (`g+5860`), or split into groups of at most three mantissa digits, where English writes its commas (`g+5,860`): each group after the first has exactly three." }],
+      message: "a count's groups with no exponent count in thousands, so the first has at most three digits and each one after it exactly three (`g+5,860`); for a decimal, write a point (`g+1.5`)",
+      cite: [{ anchor: "digitless-exponents.md#group-separator", quote: "After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`." }, { anchor: "digitless-exponents.md#group-separator", quote: "so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`)" }, { anchor: "digitless-exponents.md#group-separator", quote: "The first group of such a run has at most three digits (`g+1,234,567`; one run `g+1234567` takes no comma)." }, { anchor: "digitless-exponents.md#group-separator", quote: "The first group has at most three digits, as in English: *1,234,567* is `g+1,234,567`, or `g+1234567` in one run with no comma." }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker" }, { anchor: "number-markers.md#body", quote: "A long value may be written as one run of digits (`g+5860`), or split into groups of at most three mantissa digits, where English writes its commas (`g+5,860`): each group after the first has exactly three." }],
       accept: ["zogozelx g+5,860 vuzuvem.", "zogozelx g+1.5 vuzuvem.", "zalazun d+1234567 vayebel."],
-      reject: ["zogozelx g+1,5 vuzuvem.", "zogozelx g-1,5 vuzuvem."],
+      reject: ["zogozelx g+1,5 vuzuvem.", "zogozelx g-1,5 vuzuvem.", "zalazun d+1234,567 vayebel."],
     },
   ],
   prose: {
@@ -169,9 +175,6 @@ export const grammar = {
       { anchor: "digitless-exponents.md#exponents", quote: "Cues: `a` ≈ add, `u` ≈ undo.", why: "a memory aid; it states no rule" },
       { anchor: "digitless-exponents.md#group-separator", quote: "Cue: `e` of `the` = the vowel of order.", why: "a memory aid; it states no rule" },
     ],
-    pending: [
-      { anchor: "digitless-exponents.md#exponents", quote: "No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3).", why: "`numberValue` gives `g+3e0` and `gragel` both 3, but equal readings compare a number by its writing, so a `same` pair of the two fails `grammar-rows --check`; no field states a number's value" },
-      { anchor: "digitless-exponents.md#group-separator", quote: "A group with an exponent adds as written: `g+5e3,860` = 5860.", why: "`numberValue` gives `g+5e3,860`, `g+5,860` and `g+5860` all 5860, but equal readings compare a number by its writing, so a `same` pair of any two fails `grammar-rows --check`; no field states a number's value" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

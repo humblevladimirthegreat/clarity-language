@@ -350,6 +350,29 @@ export const grammar = {
       reject: ["zalazun vowurol thrudol.", "zalazun vowurol th-70."],
     },
     {
+      // A likelihood (`ra` with digits) on `/th/` with `%` or over 100. The `/th/` number site (enforce-word.ts) runs
+      // this row, and its predicate counts the value (likelihoodOutOfRange, number-body.ts). A special value has no digit
+      // group and is never out of range (`th+e`, `th+1e`, `th+0e`; special-values.md#special-number-as-stance).
+      id: "number.reserved.stanceLikelihoodRange",
+      shape: "word",
+      rejection: "stanceLikelihoodRange",
+      slots: [{ letters: ["th"], family: ["number"], body: { markers: ["ra"], digits: { min: 1 } } }],
+      predicate: "stanceLikelihoodRange",
+      status: "open",
+      note: "A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.",
+      advice: "Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).",
+      message: "a likelihood on /th/ is already a percent, from 0 to 100, so it takes no % (th+70); certain is thrawal (th+e)",
+      cite: [
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "The digits are already a percent, from 0 to 100, so don't add `%`." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%)." },
+      ],
+      accept: [
+        { text: "zalazun vowurol th+70.", teach: true }, "zalazun vowurol th+100.", "zalazun vowurol th+0.", "zalazun vowurol th+99.5.", "zalazun vowurol th+e.",
+        "zalazun vowurol th+1e.", "zalazun vowurol th+0e.",
+      ],
+      reject: ["zalazun vowurol th+70%.", "zalazun vowurol th+150.", "zalazun vowurol th+70%*.", "zalazun vowurol th+5e2.", "zalazun vowurol th+1,000.", "zalazun vowurol th+100.5."],
+    },
+    {
       // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in
       // full; the `/th/` number site (enforce-word.ts) runs this row.
       id: "number.reserved.stanceFromEnd",
@@ -465,8 +488,6 @@ export const grammar = {
       { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
       { anchor: "number-roles.md#number-as-degree", quote: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
     ],
-    pending: [
-      { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%).", why: "the parser accepts `%` on a likelihood (`th+70%`, read as an age) and a likelihood over 100 (`th+150`, *150% likely*)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

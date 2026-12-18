@@ -468,22 +468,27 @@ const isMinus = (m: NumberMarker) => m === "-" || m === "ru";
 /** True for the rank marker of a number, `ro` or its shorthand `#` (a rank from the start). */
 export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
 
-/** The rows a `/th/` number runs, in the order the parser raises them: `th#-` first, then a minus with digits, then the hand depth. */
-const STANCE_NUMBER_ROWS = ["number.reserved.stanceFromEnd", "number.reserved.stanceMinus", "handDepth", "handDepth.digitless"];
+/**
+ * The rows a `/th/` number runs, in the order the parser raises them: `th#-` first, then a minus with digits, a likelihood
+ * out of range, then the hand depth.
+ */
+const STANCE_NUMBER_ROWS = ["number.reserved.stanceFromEnd", "number.reserved.stanceMinus", "number.reserved.stanceLikelihoodRange", "handDepth", "handDepth.digitless"];
 
 const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m);
 
 /**
  * A count's groups with no exponent count in thousands, as English commas do (`g+5,860`), so in a run of
- * such groups each one after the first has three digits; `g+1,5` reads as a decimal comma (*1.5* is `g+1.5`).
+ * such groups each one after the first has three digits and the first at most three (`g+1234,567` is not split
+ * where English writes its commas, though one run `g+1234567` is); `g+1,5` reads as a decimal comma (*1.5* is `g+1.5`).
  * A rank's comma (a place within a place) and a code's fields are not counts (digitless-exponents.md#group-separator).
  */
 export function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
   if (!isCountMarker(stem.marker)) return;
+  const whole = (group: NumberStem["groups"][number]) => (group.mantissa ?? "").split(".")[0]!.length;
   stem.groups.forEach((group, i) => {
     const prev = stem.groups[i - 1];
     if (!prev || prev.exponentDigits || group.exponentDigits || group.code !== undefined) return;
-    if ((group.mantissa ?? "").split(".")[0]!.length !== 3) throw new ConstructionError("thousandsGroup", word.raw);
+    if (whole(group) !== 3 || (i === 1 && whole(prev) > 3)) throw new ConstructionError("thousandsGroup", word.raw);
   });
 }
 

@@ -271,8 +271,8 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-stance-by-marker | rows 910b8e23b832 | prose 681c0e52350c | confirmed by agent 2026-12-18, prose unchanged
-rows: 3 (src/grammar/numbers/roles.ts)
+stamp: #number-as-stance-by-marker | rows f17ba2e64299 | prose 681c0e52350c | confirmed by agent 2026-12-18, prose unchanged
+rows: 4 (src/grammar/numbers/roles.ts)
 form pos.th | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.th | word | allowed
   slot: root pos.th {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -287,6 +287,15 @@ row number.reserved.stanceMinus | word | open | rejects stanceNumber
   accept: zalazun vowurol thrul.
   teach: zalazun vowurol thrul. ; zalazun vowurol th+70.
   reject: zalazun vowurol thrudol.
+row number.reserved.stanceLikelihoodRange | word | open | rejects stanceLikelihoodRange
+  slot: th family number body(markers ra, digits 1..)
+  predicate: stanceLikelihoodRange (kept as code)
+  note: A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.
+  advice: Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).
+  also cites: number-roles.md#number-as-stance-by-marker
+  accept: zalazun vowurol th+70.
+  teach: zalazun vowurol th+70.
+  reject: zalazun vowurol th+70%.
 row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
   slot: th family number body(markers ruo)
   note: An end-relative count of tellers has no guessable reading.
