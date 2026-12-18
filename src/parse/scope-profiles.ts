@@ -15,7 +15,7 @@
  * Each anchor is the cite beside the traits (`orderCite`, `layerCite`, `ownerCite`, `caseCites`).
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
-import { fillProfiles, type ProfileFromRows } from "./scope-rows.js";
+import { fillProfiles, type FamilyRowIn, type ProfileFromRows } from "./scope-rows.js";
 
 /** The decided rule: the earlier in the text covers the later. */
 export const TEXT_ORDER = "clause.md#which-covers-which";
@@ -251,7 +251,7 @@ function seamCases(a: FamilyProfile, b: FamilyProfile): PairCase[] {
  * The rule order: operand, call, edge, both escape each other, escape, covers, seam word, member case, text. Exceptions
  * come first.
  */
-function derive(a: FamilyProfile, b: FamilyProfile): Derived {
+function derive(a: FamilyProfile, b: FamilyProfile, profiles: readonly FamilyProfile[]): Derived {
   const pair: [FrameFamily, FrameFamily] = [a.family, b.family];
   const exception = EXCEPTIONS.find((e) => (e.pair[0] === a.family && e.pair[1] === b.family) || (e.pair[0] === b.family && e.pair[1] === a.family));
   if (exception) return { rule: `exception:${exception.id}`, row: { pair, kind: exception.kind, cases: exception.cases } };
@@ -277,7 +277,7 @@ function derive(a: FamilyProfile, b: FamilyProfile): Derived {
     }
   }
   if (a !== b && a.remark && b.remark) {
-    const anchors = PROFILES.flatMap((p) => (p.remark ? [p.remark] : []));
+    const anchors = profiles.flatMap((p) => (p.remark ? [p.remark] : []));
     return { rule: "escape:each-other", row: { pair, kind: "commutes", cases: [commutes(...anchors)] } };
   }
   for (const [x, y] of [
@@ -298,27 +298,31 @@ function derive(a: FamilyProfile, b: FamilyProfile): Derived {
     if (y.holderSeam) return { rule: `seam:${x.family}`, row: { pair, kind: "wordShape", cases: [over(x.family, y.holderSeam)] } };
     return { rule: `covers:${x.family}`, row: { pair, kind: "rule", cases: [over(x.family, x.orderAnchor ?? "")] } };
   }
-  return { rule: "text", row: { pair, kind: "rule", cases: [...seamCases(a, b), ...memberCases(a, b), textCase(a, b)] } };
+  return { rule: "text", row: { pair, kind: "rule", cases: [...seamCases(a, b), ...memberCases(a, b), textCase(a, b, profiles)] } };
 }
 
 function pairKey(a: FrameFamily, b: FrameFamily): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
-function deriveAll(): Map<string, Derived> {
+function deriveAll(profiles: readonly FamilyProfile[]): Map<string, Derived> {
   const out = new Map<string, Derived>();
-  PROFILES.forEach((a, i) => {
-    for (const b of PROFILES.slice(i + 1)) out.set(pairKey(a.family, b.family), derive(a, b));
+  profiles.forEach((a, i) => {
+    for (const b of profiles.slice(i + 1)) out.set(pairKey(a.family, b.family), derive(a, b, profiles));
   });
-  for (const p of PROFILES) if (p.self) out.set(pairKey(p.family, p.family), derive(p, p));
+  for (const p of profiles) if (p.self) out.set(pairKey(p.family, p.family), derive(p, p, profiles));
   return out;
 }
 
-const DERIVED = deriveAll();
+const DERIVED = deriveAll(PROFILES);
 
-/** The pair table (interpreter.md#pair-table): one row per pair of families that pair, and per family with a same-family row. */
-export function derivePairRows(): PairRow[] {
-  return [...DERIVED.values()].map((d) => d.row);
+/**
+ * The pair table (interpreter.md#pair-table): one row per pair of families that pair, and per family with a same-family
+ * row. With `families` (the impact report's rows with a trait set), the table those rows would derive; else the grammar's.
+ */
+export function derivePairRows(families?: readonly FamilyRowIn[]): PairRow[] {
+  const derived = families ? deriveAll(fillProfiles(PROFILE_TABLE, families)) : DERIVED;
+  return [...derived.values()].map((d) => d.row);
 }
 
 /**
