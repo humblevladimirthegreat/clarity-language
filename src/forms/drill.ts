@@ -39,8 +39,11 @@ import { DEFAULT_INVENTORY, respellText, textWords, type Inventory } from "./res
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
 export type DrillStage = (typeof DRILL_STAGES)[number];
 
-/** A text whose values differ, with the first engine that differs. */
-export type DrillDiff = { source: string; text: string; respelled: string; stage: DrillStage };
+/**
+ * A text whose values differ, with the first engine that differs and that engine's two values: the original's carried
+ * forward through the trade (`expected`), and the respelled text's (`got`).
+ */
+export type DrillDiff = { source: string; text: string; respelled: string; stage: DrillStage; expected: string; got: string };
 
 /**
  * One set's drill: its made-of, its held-back members, and either `noTrade` (fewer than two members to trade, or none
@@ -181,14 +184,15 @@ async function firstDifference(
   to: Inventory,
   tables: ClassifyTables,
   ctx: DrillContext,
-): Promise<DrillStage | undefined> {
+): Promise<Pick<DrillDiff, "stage" | "expected" | "got"> | undefined> {
   const defaults = ctx.defaults.get(item.text) ?? {};
   ctx.defaults.set(item.text, defaults);
   const trade = wordTrade(item.text, to);
   for (const stage of DRILL_STAGES) {
     const before = (defaults[stage] ??= await stageValue(stage, item.text, ctx.tables));
     const after = await stageValue(stage, respelled, tables);
-    if (forward(before, trade, to) !== after) return stage;
+    const expected = forward(before, trade, to);
+    if (expected !== after) return { stage, expected, got: after };
     if (stage === "parse" && (item.kind === "reject" || before.startsWith("reject "))) return undefined;
   }
   return undefined;
@@ -208,10 +212,10 @@ export async function drillSet(set: string, ctx: DrillContext): Promise<SetResul
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
     if (respelled === item.text) continue;
     result.texts += 1;
-    const stage = await firstDifference(item, respelled, inventory, tables, ctx);
-    if (!stage) continue;
+    const diff = await firstDifference(item, respelled, inventory, tables, ctx);
+    if (!diff) continue;
     result.differ += 1;
-    if (result.first.length < 3) result.first.push({ source: formsSource(item), text: item.text, respelled, stage });
+    if (result.first.length < 3) result.first.push({ source: formsSource(item), text: item.text, respelled, ...diff });
   }
   return result;
 }
@@ -250,7 +254,14 @@ export function resultLine(r: SetResult): string {
 export function resultLines(r: SetResult): string[] {
   const lines = [resultLine(r)];
   for (const h of r.held) lines.push(`  held back ${h.member}: ${h.row} (${h.why})`);
-  for (const d of r.first) lines.push(`  ${d.stage} ${d.source}: ${d.text} → ${d.respelled}`);
+  for (const d of r.first) {
+    lines.push(`  ${d.stage} ${d.source}: ${d.text} → ${d.respelled}`);
+    // The first line on which the two values part, each cut to a line's length.
+    const [expected, got] = [d.expected.split("\n"), d.got.split("\n")];
+    const at = expected.findIndex((line, i) => line !== got[i]);
+    const line = at < 0 ? expected.length : at;
+    lines.push(`    expected: ${(expected[line] ?? "(nothing)").slice(0, 200)}`, `    got:      ${(got[line] ?? "(nothing)").slice(0, 200)}`);
+  }
   return lines;
 }
 

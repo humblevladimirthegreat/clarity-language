@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { parseOverlayCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
 import { cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
-import { compareLines, drillContext, drillSet, resultLine, verdictOf } from "./drill.js";
+import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
@@ -44,13 +44,19 @@ describe("forms drill", () => {
       { kind: "doc", text: "zazozon vowurol.", page: "p.md", line: 2 },
       { kind: "doc", text: "yal zazozon vowurol.", page: "p.md", line: 3 },
     ]);
+    // The engines read the act words by job, so the respelled texts give what the originals give.
     const turn = await drillSet("closed.turn", ctx);
     assert.equal(turn.texts, 2);
-    assert.equal(turn.differ, 2);
-    assert.equal(turn.first[0]!.respelled, "yal zazozon vowurol.");
-    // The stage of each first difference moves as the engines come to read the set by job.
-    assert.match(resultLine(turn), /^closed\.turn: 2 of 2 differ \(\w+ p\.md:1, \w+ p\.md:3\); made of words 2\/4/);
+    assert.equal(turn.differ, 0);
+    assert.match(resultLine(turn), /^closed\.turn: row-driven \(2 texts\); made of words 2\/4/);
     assert.equal(verdictOf(await drillSet("parser.HOOK_JOBS", ctx)), "no-trade");
+  });
+
+  it("logs each first difference with the line where the two values part", () => {
+    const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
+    const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };
+    const result = { set: "closed.turn", madeOf: madeOf.get("closed.turn")!, held: [], traded: [], noTrade: false, texts: 1, differ: 1, first: [first] };
+    assert.deepEqual(resultLines(result).slice(1), ["  read p.md:1: yel. → yol.", "    expected: b", "    got:      c"]);
   });
 
   it("names each set whose saved result moved", () => {
