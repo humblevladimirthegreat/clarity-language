@@ -2,7 +2,7 @@
 {
   "epic": "prose-in-step.md",
   "after": [
-    "prose-in-step-judge-intermediate"
+    "prose-in-step-judge-intermediate-3"
   ],
   "related": [],
   "effort": "xhigh",

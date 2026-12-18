@@ -146,7 +146,9 @@ In priority order. Each cites its section above.
 | `prose-in-step-table-generate` | [Tables](#tables): the generated tier and mixed tables |
 | `prose-in-step-witness-examples` | [Teaching witnesses](#teaching-witnesses): the rule as a gate, the missing examples, Fix it prompts |
 | `prose-in-step-judge-beginner` | The Beginner summaries judged |
-| `prose-in-step-judge-intermediate` | The Intermediate summaries judged |
+| `prose-in-step-judge-intermediate-1` | The Intermediate summaries judged, part 1 of 3: *Names and spelling* to *Lists of things* |
+| `prose-in-step-judge-intermediate-2` | The Intermediate summaries judged, part 2 of 3: *Joining actions* to *How you know* |
+| `prose-in-step-judge-intermediate-3` | The Intermediate summaries judged, part 3 of 3: *Setting the scene* to *Putting it together* |
 | `prose-in-step-judge-advanced` | The Advanced summaries judged |
 | `prose-in-step-fresh-reader` | [The fresh-reader test](#fresh-reader) |
 
