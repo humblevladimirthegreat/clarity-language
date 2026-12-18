@@ -2,8 +2,10 @@
 // into its member rows, a row's cites as a list, and a pair exception's sides as frame refs. Pure, with no Node API:
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
+import type { RejectionId } from "./ids.generated.js";
+import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
-import type { Accept, AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
+import type { Accept, AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, PairSide, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -50,14 +52,88 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
   return out;
 }
 
+/** The retired roots by id, as a lookup that may miss. */
+const RETIRED: Readonly<Record<string, RetiredRoot | undefined>> = RETIRED_ROOTS;
+
+/** The ten role letters, in the order a complement's letters are written. */
+const LETTERS: readonly Letter[] = ["z", "d", "b", "v", "g", "h", "w", "th", "x", "y"];
+
+/** Whether a row states one of the word-kind traits that `writeTraitRows` writes out. */
+const hasTrait = (row: ConstructionRow): boolean => row.seats !== undefined || row.endings !== undefined || row.complementOf !== undefined || row.retired !== undefined;
+
+/** The letters a row's slots name, each slot's letters. */
+const slotLetters = (row: ConstructionRow): Letter[] => (row.slots ?? []).flatMap((slot) => slot.letters ?? []);
+
 /**
- * The rows with each `eachMember` row replaced by one row per member of the set its first set-naming slot names, in
- * the set's order and in the set row's place. A row written out under a member row's id stands in place of the
- * generated one. A row without `eachMember` is returned as it is, so a list with no set row comes back unchanged.
+ * The rows with the word-kind traits written out (grammar-tables.md#rows), each in its row's place: `seats`
+ * and `endings` as the row's `slots` and `slotsList: "allowed"`; a `complementOf` row's rejection id from its twin, and
+ * its slots, where it states none, as the letters left over (a twin whose slots list what is allowed) or the twin's own;
+ * a `retired` row's rejection id, slots and message from `RETIRED_ROOTS`. A list with no trait comes back unchanged.
+ * Throws on a twin that is not in the list, a complement that states its rejection, two complements of one twin that
+ * leave out their slots, no letter left over, and a retired row with no entry.
+ */
+export function writeTraitRows(rows: readonly ConstructionRow[]): ConstructionRow[] {
+  if (!rows.some(hasTrait)) return [...rows];
+  const fail = (row: ConstructionRow, what: string): never => {
+    throw new Error(`grammar row ${row.id}: ${what}`);
+  };
+  const own = (row: ConstructionRow): ConstructionRow => {
+    const out: ConstructionRow = { ...row };
+    if (row.seats || row.endings) {
+      if (row.slots || row.slotsList) fail(row, "seats or endings with slots of its own");
+      out.slots = [row.seats ? { letters: row.seats } : { endings: row.endings! }];
+      out.slotsList = "allowed";
+    }
+    delete out.seats;
+    delete out.endings;
+    return out;
+  };
+  const byId = new Map(rows.map((row) => [row.id, own(row)]));
+  return rows.map((row) => {
+    const out = byId.get(row.id)!;
+    if (row.retired) {
+      const entry = RETIRED[row.id] ?? fail(row, "retired, but RETIRED_ROOTS has no entry for it");
+      if (row.rejection || row.slots || row.message) fail(row, "retired, but it states its rejection, slots or message");
+      Object.assign(out, { rejection: row.id as RejectionId, slots: entry.slots, message: entry.message });
+      if (!row.predicate) out.slotsList = "rejected";
+      delete out.retired;
+    }
+    if (row.complementOf) {
+      const twin = byId.get(row.complementOf) ?? fail(row, `complementOf ${row.complementOf}, which is no row of its file`);
+      if (row.rejection) fail(row, "a complement states its rejection; its twin's stands");
+      if (twin.rejection) out.rejection = twin.rejection;
+      if (!row.slots) {
+        if (twin.slotsList === "allowed") {
+          const seats = slotLetters(twin);
+          if (!seats.length) fail(row, `its twin ${row.complementOf} names no letters to leave over`);
+          const siblings = rows.filter((other) => other.complementOf === row.complementOf && other !== row);
+          if (siblings.some((other) => !other.slots)) fail(row, `two complements of ${row.complementOf} leave out their slots`);
+          const taken = new Set([...seats, ...siblings.flatMap(slotLetters)]);
+          const rest = LETTERS.filter((letter) => !taken.has(letter));
+          if (!rest.length) fail(row, `no letter is left over from ${row.complementOf}`);
+          out.slots = [{ letters: rest }];
+          out.slotsList = "rejected";
+        } else {
+          if (twin.slots) out.slots = twin.slots;
+          if (twin.slotsList) out.slotsList = twin.slotsList;
+        }
+      }
+      delete out.complementOf;
+    }
+    return out;
+  });
+}
+
+/**
+ * The rows with their word-kind traits written out ({@link writeTraitRows}) and each `eachMember` row replaced by one
+ * row per member of the set its first set-naming slot names, in the set's order and in the set row's place. A row
+ * written out under a member row's id stands in place of the generated one. A row without `eachMember` or a trait is
+ * returned as it is, so a list with neither comes back unchanged.
  * `jobs` gives each member's job for `reads.job: "fromMember"`; with no job for a member the field stays.
  */
-export function expandRows(rows: readonly ConstructionRow[], jobs: MemberJobs = {}): ConstructionRow[] {
-  if (!rows.some((row) => row.eachMember)) return [...rows];
+export function expandRows(source: readonly ConstructionRow[], jobs: MemberJobs = {}): ConstructionRow[] {
+  const rows = writeTraitRows(source);
+  if (!rows.some((row) => row.eachMember)) return rows;
   const written = new Set(rows.map((row) => row.id));
   return rows.flatMap((row) => {
     if (!row.eachMember) return [row];
@@ -71,7 +147,12 @@ export function expandRows(rows: readonly ConstructionRow[], jobs: MemberJobs = 
 
 /** The files with their construction rows expanded ({@link expandRows}); a file with no set row is returned as it is. */
 export function expandFiles(files: readonly GrammarFile[], jobs: MemberJobs = {}): GrammarFile[] {
-  return files.map((file) => (file.constructions?.some((row) => row.eachMember) ? { ...file, constructions: expandRows(file.constructions, jobs) } : file));
+  return files.map((file) => (file.constructions?.some((row) => row.eachMember || hasTrait(row)) ? { ...file, constructions: expandRows(file.constructions, jobs) } : file));
+}
+
+/** The files with their word-kind traits written out ({@link writeTraitRows}); a file with none is returned as it is. */
+export function writeTraitFiles(files: readonly GrammarFile[]): GrammarFile[] {
+  return files.map((file) => (file.constructions?.some(hasTrait) ? { ...file, constructions: writeTraitRows(file.constructions) } : file));
 }
 
 /** A row's cites as a list: none, one or several. */
