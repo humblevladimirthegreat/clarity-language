@@ -1,4 +1,4 @@
-**Status:** IN PROGRESS, 2026-12-18, phase 3 done (C2 and C3); phase 4 starts at C4.
+**Status:** IN PROGRESS, 2026-12-18, phase 4 done (C4); every Done item holds.
 
 ## Work map
 
@@ -12,14 +12,14 @@
 - D8 (test: served trip equals fresh, its own `source`; an edited text misses): C2, holds.
 - D9 (after dump, cleared then warm, `cmp` against the before dump): C4, holds.
 - D10 (`--variants --check` same cleared, warm and `--no-cache`): C4, holds.
-- D11 (one-word page edit in a scratch worktree, warm equals `--no-cache`): C4.
-- D12 (wall times again, cold, warm and after the page edit): C4.
+- D11 (one-word page edit in a scratch worktree, warm equals `--no-cache`): C4, holds.
+- D12 (wall times again, cold, warm and after the page edit): C4, holds.
 - D13a (the parser's engine page, `docs/meta/parser-pipeline.md`, names the lookahead cache, its key and how to clear it): C1, holds.
 - D13b (`docs/meta/realizer.md#round-trip` names the trip cache, what drops it and `--no-cache`): C3, holds.
-- D14 (`npm run engine-diff -- --diff`, no difference): C4.
-- D15 (`npm run round-trip -- --check`): C4.
-- D16 (`npm run round-trip -- --variants --check`): C4.
-- D17 (`npm test`): C4.
+- D14 (`npm run engine-diff -- --diff`, no difference): C4, holds.
+- D15 (`npm run round-trip -- --check`): C4, holds.
+- D16 (`npm run round-trip -- --variants --check`): C4, holds.
+- D17 (`npm test`): C4, holds.
 
 ## Done items that hold
 
@@ -29,8 +29,14 @@
 - D6: phase 3, `src/round-trip/trip-cache.ts`, `scripts/lib/trip-cache-file.ts`, `scripts/round-trip.ts`.
 - D7: `scripts/lib/trip-cache-file.test.ts`.
 - D8: `src/round-trip/trip-cache.test.ts`.
-- D9: phase 3, `tmp/scratch/rt-dump-cached.ts` to `tmp/scratch/rt-after.json`, cleared then warm, each `cmp`-equal to `tmp/scratch/rt-before.json`.
-- D10: phase 3, `tmp/scratch/vc-cleared.txt`, `vc-warm.txt` and `vc-nocache.txt` are `cmp`-equal.
+- D9: phase 3, and again in phase 4 after the rebase onto `d939d3aae` (forms-by-id, engine changes): the before dump `tmp/scratch/p4/rt-before.json` from the fork in a scratch worktree, the after dumps `tmp/scratch/p4/rt-after-cleared.json` and `rt-after-warm.json` (`tmp/scratch/rt-dump-cached.ts`), each `cmp`-equal to it.
+- D10: phase 3, and phase 4 on the rebased tree: `tmp/scratch/p4/a-vcheck-cleared.txt`, `a-vcheck-warm.txt` and `a-vcheck-nocache.txt` are `cmp`-equal (`ok 6896 → 6896`).
+- D11: phase 4, `roughly` to `approximately` in `docs/grammar/beginner/clause.md:38` in a unit worktree with this worktree's caches: warm and `--no-cache` `--variants --check` are `cmp`-equal, and equal the unedited warm run.
+- D12: phase 4, under **Facts**.
+- D14: phase 4, `0 differences` against the fork `d939d3aae`.
+- D15: phase 4, `ok 2473 → 2473`, the ratchet holds, cleared and warm.
+- D16: phase 4, `ok 6896 → 6896`, the ratchet holds, cleared, warm and `--no-cache`.
+- D17: phase 4, the full `verify` passed with its `test` job.
 - D13a: `docs/meta/parser-pipeline.md#lookahead-cache`.
 - D13b: `docs/meta/realizer.md#trip-cache`, and a sentence in `#variants`.
 
@@ -58,7 +64,7 @@
 
 ## Clusters left
 
-1. C4, the after measurements and the checks (D11, D12, D14, D15, D16, D17): `tmp/scratch/timed.sh`, `tmp/scratch/rt-dump-cached.ts`, `tmp/scratch/parse-pass.ts`, no tracked file. D11: `npm run unit-worktree -- add pageedit`, copy this worktree's `tmp/cache/lookahead.json` and `tmp/cache/round-trip-variants-trips.json` into its `tmp/cache/`, change one word of prose on a grammar page there, then in it `tmp/scratch/timed.sh` (copy it too) with `--variants --check` and with `--variants --check --no-cache`, `cmp` the outputs, and remove the worktree. D12: `timed.sh OUT --check` and `--variants --check`, each cleared (delete the three cache files) and warm, beside the page-edit run's time; one parse pass with `npx --no-install tsx tmp/scratch/parse-pass.ts`. D14 to D17: `npm run engine-diff -- --diff`, `npm run round-trip -- --check`, `npm run round-trip -- --variants --check`, and the gate's `npm test`.
+none
 
 ## Open files
 
@@ -88,6 +94,8 @@ none
 - **The trip cache (C2):** `src/round-trip/trip-cache.ts` exports `TripCache` (sections `turns`, `trips`, `glosses`, `slots`, `candidates`, `variants`, `same`, each a `TripSection` with `find`, `keep`, `get`, `hits`, `misses`, `used`; `changed`, `used()`, `counts()`, `candidateKey`), `TripCacheData`, `KeptTrip`, `keptTrip`, `servedTrip`, `memoByCache`. `corpus`, `roundTrip`, `tripEntry`, `slotDomains`, `variantOf`, `exampleVariants` (6th parameter), `variantCorpus`, `variantTrips` and `sameAsOriginal` take `cache?: TripCache` last; `corpus.ts` exports `lazyEntry`. `scripts/lib/trip-cache-file.ts` exports `TRIP_ENTRIES`, `TRIP_TREES`, `tripCacheFile`, `diskFile`, `tripFingerprint(root?, read?)` (a `FileKey`, no git, so the build job is not marked as reading git), `readTripCache` and `saveTripCache`. The files are `tmp/cache/round-trip-trips.json` and `tmp/cache/round-trip-variants-trips.json`; a run saves at exit only when it missed or left an entry unused. The default run's timing line ends `, N of M trips from the trip cache`.
 - **Measured in phase 3, load 1.5 to 2.4:** `--variants --check` warm 2.6 s wall (4.3 s user); `--no-cache` 19.9 s wall (29.5 s user); the cleared run was not timed. The variant trip file is 5.2 MB, the lookahead file 24.6 MB. The cached dump's counts: cleared, doc 0 hits and 4946 misses, variants 2219 hits and 36423 misses; warm, all hits.
 - The `round-trip variants` record now lists the `data/` files and paths the import scan probed that do not exist (`*.js`, `*/index.ts`): the preload logs the fingerprint's stats as reads. They hash as absent and cost no miss.
+- **After (D12), phase 4, on the rebased tree (fork `d939d3aae`), 12 cores, load 2.3 to 5.6.** Measured beside the fork itself, since forms-by-id came between: before (the fork, no caches), `--check` 17.5 s wall (20.3 s user), `--variants --check` 25.4 s wall (32.3 s user), a parse pass cold 4.04 s and warm 0.37 s. After: `--check` cleared 14.8 s wall (16.6 s user) and warm 2.4 s wall (3.9 s user); `--variants --check` cleared 19.2 s wall (28.5 s user), warm 5.9 s wall (4.2 s user), `--no-cache` 19.7 s wall (29.1 s user), and warm after the one-word page edit 3.9 s wall (4.9 s user); a fresh process's first parse pass seeded from the lookahead file 1.08 s, its second 0.35 s.
+- **The rebase dropped both caches, as it should:** forms-by-id changed the engine, so the trip fingerprint and the grammar key both missed, and a run rebuilt each file. The trip cache test's fourth text (`yel thur zazozon vowurol.`) became a `gap:noSpell` (it was `gap:noParse`); no doc or variant text is a `noParse` gap on the rebased engine.
 
 ## Decisions settled
 
