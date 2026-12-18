@@ -3,7 +3,7 @@
 // `grammar-rows --mark-teaching` marks), and the `allowed` rows with no teaching witness in a quoted sentence's section
 // (`grammar-rows --teaching`). Pure: the pages come in through `sectionsOf`.
 import { exampleBlocks } from "../lint/free-english.js";
-import type { PageSections } from "../lint/learning-order.js";
+import type { PageSections, Section } from "../lint/learning-order.js";
 import { MEMBER, citesOf, isTeaching, witnessText } from "./expand.js";
 import type { Accept, AnchorCites, ConstructionRow, WordRule } from "./types.js";
 
@@ -41,15 +41,30 @@ export function standsIn(witness: string, examples: readonly string[]): boolean 
   });
 }
 
-/** The sections a row's cites name, each by its anchor, with its examples; a cite whose page or anchor is missing is left out (the cite check reports it). */
-export function citedExamples(cite: AnchorCites | undefined, sectionsOf: SectionsOf): { anchor: string; quote?: string; examples: string[] }[] {
+/**
+ * Each section's examples, by the page object `sectionsOf` returns (whose `markdown` the section offsets index into)
+ * and then by the section: one `sectionExamples` call per section, however many cites name it. Built on first ask,
+ * and gone with the page object.
+ */
+const EXAMPLES = new WeakMap<object, Map<Section, readonly string[]>>();
+
+function examplesOf(sections: PageSections & { markdown: string }, section: Section): readonly string[] {
+  let bySection = EXAMPLES.get(sections);
+  if (!bySection) EXAMPLES.set(sections, (bySection = new Map()));
+  let examples = bySection.get(section);
+  if (!examples) bySection.set(section, (examples = sectionExamples(sections.markdown.slice(section.offset, section.end))));
+  return examples;
+}
+
+/** The sections a row's cites name, each by its anchor, with its examples (shared between calls, so read-only); a cite whose page or anchor is missing is left out (the cite check reports it). */
+export function citedExamples(cite: AnchorCites | undefined, sectionsOf: SectionsOf): { anchor: string; quote?: string; examples: readonly string[] }[] {
   return citesOf(cite).flatMap((c) => {
     const hash = c.anchor.indexOf("#");
     if (hash < 0) return [];
     const sections = sectionsOf(c.anchor.slice(0, hash));
     const section = sections?.anchors.get(c.anchor.slice(hash + 1));
     if (!sections || !section) return [];
-    const examples = sectionExamples(sections.markdown.slice(section.offset, section.end));
+    const examples = examplesOf(sections, section);
     return [{ anchor: c.anchor, ...(c.quote === undefined ? {} : { quote: c.quote }), examples }];
   });
 }

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { pageSections } from "../lint/learning-order.js";
 import { checkGrammarFiles } from "./check.js";
-import { adoptableExamples, markableWitnesses, standsIn, teachingGaps, teachingProblems, type SectionsOf } from "./teaching.js";
+import { adoptableExamples, citedExamples, markableWitnesses, standsIn, teachingGaps, teachingProblems, type SectionsOf } from "./teaching.js";
 import type { ConstructionRow } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -48,6 +48,19 @@ describe("teaching witnesses", () => {
     assert.ok(standsIn("zazozon  vowurol.", ["zazozon vowurol"]));
     assert.ok(!standsIn("zazozon vowurol.", ["zazozon vowurol vowurol."]));
     assert.ok(!standsIn("zazozon vowurol.", ["xzazozon vowurol."]));
+  });
+
+  it("collects a section's examples once per sectionsOf result, and anew for changed Markdown", () => {
+    const once = (markdown: string): SectionsOf => {
+      const sections = { ...pageSections("fixture.md", markdown), markdown };
+      return (name) => (name === "fixture.md" ? sections : undefined);
+    };
+    const first = once(page("zazozon vowurol."));
+    const [a] = citedExamples(row.cite, first);
+    const [b] = citedExamples(row.cite, first);
+    assert.deepEqual(a!.examples, ["zazozon vowurol.", "zazozon", "zazozon vowurol."]);
+    assert.equal(b!.examples, a!.examples);
+    assert.deepEqual(citedExamples(row.cite, once(page("zugedal gan.")))[0]!.examples, ["zugedal gan.", "zazozon", "zugedal gan."]);
   });
 
   it("marks the plain witnesses the cited section shows, and reports a quoted section with no teaching witness", () => {
