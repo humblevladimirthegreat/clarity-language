@@ -81,6 +81,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence." },
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask." },
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "Single-item `-l` = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*)" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`)." },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
@@ -114,9 +115,13 @@ export const grammar = {
         { text: "zahelan vowurol. yel hanurul.", teach: true },
         { text: "yel zahelan vowurol vul. har.", teach: true },
         { text: "yel zahelan vowurol vul. yuol. zahelan vowurol har.", teach: true },
+        { text: "yel zahelan vudurul theyomazozon. zalazun theyomazozon.", teach: true },
       ],
       reject: [],
       same: [
+        // The seam word is the speaker's own, so the reply drops it; a reply that keeps the holder's view says its own.
+        ["yel zahelan vudurul theyomazozon. zalazun.", "yel zahelan vudurul theyomazozon. zalazun vudurul."],
+        ["yel zahelan vudurul theyomazozon. zalazun theyomazozon.", "yel zahelan vudurul theyomazozon. zalazun theyomazozon vudurul."],
         ["zahelan vowurol. vul.", "zahelan vowurol. zahelan vowurol vul."],
         ["zazozon gamahum. vul.", "zazozon gamahum. zazozon gamahum gul."],
         ["zazozon el blohahal. vul.", "zazozon el blohahal. zazozon el blohahal blul."],

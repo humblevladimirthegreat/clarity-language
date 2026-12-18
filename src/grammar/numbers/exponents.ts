@@ -18,10 +18,21 @@ export const grammar = {
         { anchor: "digitless-exponents.md#exponents", quote: "The two `w` syllables open an exponent, and their vowels have the cues you know from the markers `ra` and `ru`." },
         { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." },
         { anchor: "generations.md#generation-counting", quote: "With no mantissa there's no `ya` either." },
+        { anchor: "digitless-exponents.md#exponents", quote: "exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase." },
+        { anchor: "digitless-exponents.md#exponents", quote: "Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`." },
+        { anchor: "digitless-exponents.md#exponents", quote: "Exponent only → no `ya` (*e9* = `wa` + `na`)." },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "Exact count inside a band → mantissa" },
+        { anchor: "digitless-exponents.md#group-separator", quote: "`g+5e3,860` = `grawageyazatheluvomol` (5860)." },
       ],
-      accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true }],
-      // `ya` with no mantissa after it: the word grammar gives no word.
-      reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],
+      accept: [
+        "zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true },
+        "zogozelx g+27e12 vuzuvem.", "zogozelx g+5e-6 vuzuvem.", "zogozelx grawuvoyazal vuzuvem.", { text: "zogozelx g+4e3 vuzuvem.", teach: true },
+        { text: "g+5e3,860", teach: true },
+      ],
+      // `ya` with no mantissa after it, and a spoken mantissa before its exponent: the word grammar gives no word.
+      reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol.", "zogozelx gradorewabadol vuzuvem."],
+      // The written number and its spoken form; each comma is said `the`.
+      same: [["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawageyazatheluvomol vuzuvem."]],
     },
     {
       id: "number.decimal",
@@ -30,8 +41,8 @@ export const grammar = {
       summary: "decimal point",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
       status: "allowed",
-      cite: { anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." },
-      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }],
+      cite: [{ anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." }, { anchor: "digitless-exponents.md#exponents", quote: "`ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too" }],
+      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }, "zogozelx grawuhuyazayedol vuzuvem.", "zazozon darowel g_101.9 vebal."],
       reject: [],
     },
     {
@@ -44,9 +55,19 @@ export const grammar = {
       cite: [
         { anchor: "digitless-exponents.md#bare-oom", quote: "To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "In speech that is `wa` and the exponent digit with no `ya`: `grawagel`." },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count." },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "spoken `wa` + exponent digits, no `ya` (`grawagel`)" },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "`g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`)." },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "`zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`)." },
+        { anchor: "digitless-exponents.md#bare-oom", quote: "`-m`: `grawagem` = about in the thousands band." },
       ],
-      accept: [{ text: "zogozelx grawagel vuzuvem.", teach: true }, { text: "zazozon drawagel vayebel.", teach: true }],
-      reject: [],
+      accept: [
+        { text: "zogozelx grawagel vuzuvem.", teach: true }, { text: "zazozon drawagel vayebel.", teach: true }, "zogozelx g+e3 vuzuvem.", "zogozelx g+e0 vuzuvem.",
+        "zogozelx g+e6 vuzuvem.", "zogozelx g-e3 vuzuvem.", "zogozelx gruwagel vuzuvem.", "zogozelx grawagem vuzuvem.", "zrawagel vowurol.", "zazozon vezuyol brawagel.",
+      ],
+      // `ya` with no mantissa after it: the word grammar gives no word.
+      reject: ["zazozon grawageyal vayebel."],
+      same: [["zogozelx g+e3 vuzuvem.", "zogozelx grawagel vuzuvem."]],
     },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms that a row now states ----
     {
@@ -108,7 +129,7 @@ export const grammar = {
       decision: "D-91",
       advice: "For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).",
       message: "a count's groups with no exponent count in thousands, so each one after the first has three digits (`g+5,860`); for a decimal, write a point (`g+1.5`)",
-      cite: { anchor: "digitless-exponents.md#group-separator", quote: "After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`." },
+      cite: [{ anchor: "digitless-exponents.md#group-separator", quote: "After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`." }, { anchor: "digitless-exponents.md#group-separator", quote: "so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`)" }],
       accept: ["zogozelx g+5,860 vuzuvem.", "zogozelx g+1.5 vuzuvem."],
       reject: ["zogozelx g+1,5 vuzuvem.", "zogozelx g-1,5 vuzuvem."],
     },
@@ -136,5 +157,21 @@ export const grammar = {
       { anchor: "digitless-exponents.md#intermediate-english-to-ageben", quote: "(somewhere from 1000 to 9999, no exact count)", why: "*no* is in a gloss" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["digitless-exponents.md"],
+    noise: [
+      { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", why: "a pointer: these English words are comparatives, taught on their own pages; no Ageben form is ruled out" },
+      { anchor: "digitless-exponents.md#how-many", quote: "(phone, room).", why: "a gloss of `grer`, split from the sentence before at its `?*`" },
+      { anchor: "digitless-exponents.md#how-many", quote: "Cue: `-r` names this member; marker vowel = count, place, or code.", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#how-big", quote: "(`yel hrar zodozel veruvol.`).", why: "the example of the sentence before, split from it at its `?*`" },
+      { anchor: "digitless-exponents.md#exponents", quote: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", why: "advice on style: the exponent a writer usually picks; every exponent is accepted" },
+      { anchor: "digitless-exponents.md#exponents", quote: "Cues: `a` ≈ add, `u` ≈ undo.", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#group-separator", quote: "Cue: `e` of `the` = the vowel of order.", why: "a memory aid; it states no rule" },
+    ],
+    pending: [
+      { anchor: "digitless-exponents.md#exponents", quote: "No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3).", why: "`numberValue` gives `g+3e0` and `gragel` both 3, but equal readings compare a number by its writing, so a `same` pair of the two fails `grammar-rows --check`; no field states a number's value" },
+      { anchor: "digitless-exponents.md#group-separator", quote: "A group with an exponent adds as written: `g+5e3,860` = 5860.", why: "`numberValue` gives `g+5e3,860`, `g+5,860` and `g+5860` all 5860, but equal readings compare a number by its writing, so a `same` pair of any two fails `grammar-rows --check`; no field states a number's value" },
+    ],
   },
 } satisfies GrammarFile;

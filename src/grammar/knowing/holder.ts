@@ -64,6 +64,21 @@ export const grammar = {
         // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting); the
         // parser raises no rejection, so the witness sits here, not on the parser's `holderHost` row.
         { anchor: "holder.md#what-the-holder-covers", quote: "and `theguyom` *hopefully* is still your hope." },
+        { anchor: "holder.md#naming-a-holder", quote: "holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l` / `-m` / `-r`): `theyom` + `azozon` → `theyomazozon`." },
+        { anchor: "holder.md#naming-a-holder", quote: "`zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim)." },
+        { anchor: "holder.md#naming-a-holder", quote: "Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe)." },
+        { anchor: "holder.md#naming-a-holder", quote: "Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours." },
+        { anchor: "holder.md#naming-a-holder", quote: "The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m` when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`, never a seam." },
+        { anchor: "holder.md#naming-a-holder", quote: "Holder word ending: `-n` a name; `-r` someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x` after the ending = the person and their associates (`theyomazozonx`); `-lx` on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone)." },
+        { anchor: "holder.md#naming-a-holder", quote: "The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`) can be the holder." },
+        { anchor: "holder.md#holder-plans-and-motives", quote: "someone else's plan = a holder + PLAN: `zazozon thagom vowurol.` (I plan for Azozon to walk) vs `zazozon thebamazozon thagom vowurol.` (I hear Azozon plans to walk); the seam word says how you know what they plan; the holder and the one who acts can differ (`zazozon theyomalazun thagom vowurol.`)." },
+        { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel" },
+        { anchor: "holder.md#holder-plans-and-motives", quote: "with a holder, the holder's motive, before or after the seam word: `zazozon vezuyol thawethom theyomazozon.`" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "the seam word is yours wherever it sits" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "The rest of the clause, before or after the seam word, is the holder's" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave)." },
       ],
       accept: [
         { text: "zalazun theyomazozon vudurul.", teach: true },
@@ -82,6 +97,18 @@ export const grammar = {
         { text: "theyomeyen zalazun vudurul.", teach: true },
         { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true },
         { text: "zazozon vowurol theyomalazun thezem blerulal.", teach: true },
+        // Someone else's plan, with its seam word's own `/b/`; the words a holder covers; an attitude that stays yours.
+        { text: "zazozon thebamazozon thagom vowurol.", teach: true },
+        "zazozon theyomalazun thagom vowurol.",
+        "zazozon thebalazozon blogorol thagom vezuyol.",
+        "zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.",
+        "zahelan vozuyel thobathel blwuzor theyomazozon.",
+        "zanal guwatham theyomazozon.",
+        "zalazun theyomazozon thugem vudurul.",
+        "zazozon vowurol thul thevumazozon.",
+        "zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.",
+        "zazozon vowurol theguyom theyomalazun.",
+        { text: "zalazun thebamazozon blral vudurul.", teach: true },
       ],
       reject: [
         "theyomeyenx zalazun vudurul.",
@@ -117,9 +144,14 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
       reads: { class: "link", classKey: "carry:holder", classNote: "A later bare statement keeps an earlier holder: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
-      cite: { anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." },
+      cite: [{ anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." }, { anchor: "holder.md#naming-a-holder", quote: "A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence." }],
       accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel.", { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true }],
       reject: [],
+      // A question skips the holder, and on MAY only the holder carries: the MAY stays in its own sentence.
+      differ: [
+        ["zalazun theyomazozon vudurul. yel zalazun vezuvel.", "zalazun theyomazozon vudurul. yel zalazun theyomazozon vezuvel."],
+        ["zalazun thomamazozon vudurul. zalazun vezuvel.", "zalazun thomamazozon vudurul. zalazun thomamazozon vezuvel."],
+      ],
     },
     {
       id: "holderSeamW",
@@ -129,10 +161,10 @@ export const grammar = {
       predicate: "isHolderSeamW",
       status: "allowed",
       message: "a tag is never a holder: the seam letter before `w` would end a syllable mid-word (D-56); for a holder you don't name, name the kind of person (`theyomeyel`)",
-      cite: {
+      cite: [{
         anchor: "holder.md#naming-a-holder",
         quote: "never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.",
-      },
+      }, { anchor: "holder.md#naming-a-holder", quote: "No tag in the seam." }],
       accept: [{ text: "zalazun theyomeyel vudurul.", teach: true }],
       reject: ["zalazun theyomwar vudurul."],
     },
@@ -144,8 +176,8 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "the speaker is never a holder: your own view needs no seam (D-68); for exclusive *we*, make the group the subject (`zuwenx thalom`), and name others as holder (`theyomazozonx`)",
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." },
-      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }],
+      cite: [{ anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." }, { anchor: "holder.md#what-the-holder-covers", quote: "Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`)" }, { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder." }],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }, "zawan vebal hal thevumayan."],
       reject: ["zalazun theyomuwen vudurul."],
     },
     {
@@ -194,10 +226,10 @@ export const grammar = {
       dependsOn: "clause",
       status: "allowed",
       message: "a clause has one holder: for two people's views, use two clauses",
-      cite: {
+      cite: [{
         anchor: "holder.md#what-the-holder-covers",
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
-      },
+      }, { anchor: "holder.md#what-the-holder-covers", quote: "One holder per clause: it covers the clause and any dependent sentence inside it" }],
       accept: [
         "zalazun theyomazozon vudurul.",
         "zalazun theyomazozon vudurul. zalazun thebamalazun vezuvel.",
@@ -483,6 +515,18 @@ export const grammar = {
         quote: "A holder on such a word owns only that expectation, and the event stays your claim.",
         why: "no field states it: each instance has its own row (the `holder` × `hinge.although` pair exception, the contrary family's held template), and no field names the expectation words as one kind",
       },
+    ],
+  },
+  summaries: {
+    judged: ["holder.md"],
+    noise: [
+      { anchor: "holder.md#naming-a-holder", quote: "The only way to name a holder, so a report of someone's view always says how you know it.", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "The holder's view is their view now.", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
+    ],
+    pending: [
+      { anchor: "holder.md#what-the-holder-covers", quote: "Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`).", why: "the solver leaves the seam word's grounds unread (`left unused lexReading:standIn`), so *did Ahelan scream?* is unknown, where the same grounds on a channel with no holder answer yes" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "Exception, one rule for expectation words: a holder on a word that names an expectation the event goes against owns only that expectation, and the event stays your claim", why: "the `holder` × `hinge.although` pair exception states the `thezem` case, but a pair exception runs no witness, and no field names the expectation words as one kind" },
     ],
   },
 } satisfies GrammarFile;
