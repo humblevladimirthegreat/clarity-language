@@ -83,12 +83,14 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "Inner sentence: no `/y/`" },
         { anchor: "speech-moves.md#vocative", quote: "Like every `/y/` word, the call goes before the clause, so it comes before the stance word too." },
         { anchor: "speech-moves.md#vocative", quote: "Like every `/y/` word, the call goes before the clause, so before a stance word too." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "Repeat only the opening act word: an act word after the body starts a new turn." },
       ],
       noTeaching: {
         "speech-moves.md#vocative": "The row only forbids a /y/ word after a turn's body; speech-moves.md#vocative applies it to a call and a stance word in prose, with no example of the pair.",
         "speech-moves.md#turn-y": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-y states it before any /y/ word is taught, and the turn words' own rows show the order it keeps.",
         "speech-moves.md#turn-edge": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-edge points back to it, and its one example shows the opening, which sentence.leftEdge.Force's witness teaches.",
         "dependents.md#dependent-clauses": "The row only forbids a /y/ word opening a dependent clause; dependents.md#dependent-clauses states it in prose and shows no /y/ word.",
+        "more-turn-words.md#doubled-act": "The row only forbids a /y/ word after a turn's body; more-turn-words.md#doubled-act states it in prose for a repeated act word, with no example of a /y/ word after the body.",
       },
       accept: ["yel zodozel vowurol.", { text: "zodozel vowurol. yel zogozel veruvol.", teach: true }, { text: "yol vehohel xan vowurol.", teach: true }, "yalazun thomam zawan vowurol."],
       reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol.", { text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }, "zazozon vezuyol balazun darl yel zodozel veruvol.", { text: "thomam yalazun zawan vowurol.", rejection: "turnMidSentence" }],
@@ -584,7 +586,11 @@ export const grammar = {
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic" },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Firm `-l` on three, when the link holds with no room for doubt" },
+        { anchor: "phonotactics.md#phonotactics", quote: "`x` at the start of a word = the continue prefix, not a compound seam." },
       ],
+      noTeaching: {
+        "phonotactics.md#phonotactics": "The section tells the continue prefix from a compound seam by position; its one form, `xahom`, stands alone in prose, and a linker alone is no sentence.",
+      },
       accept: [
         { text: "zodozel vowurol. xahom zogozel veruvol.", teach: true },
         "xazozon zalen vowurol. xazozor zalen vehohel.",

@@ -257,6 +257,7 @@ export const grammar = {
       cite: [
         { anchor: "topic.md#topic", quote: "A lone topic word announces and does not ask, so don't put a question word (`yel`, `yem`) before it." },
         { anchor: "topic.md#topic", quote: "To ask *And Azozon?* after a sentence, name Azozon with the join `zam` in a question of its own, as in [`zalazun vowurol. yel zazozon zam.`](polar-inventory.md#yes-no-with-single-item-standalone), which leaves the topic where it was." },
+        { anchor: "topic.md#topic", quote: "Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`), with no question word (`yel`, `yem`) before it: a lone topic word announces and does not ask (*And Azozon?* → `zalazun vowurol. yel zazozon zam.`, topic unchanged)." },
       ],
       accept: [{ text: "xazozon.", teach: true }, "yel xazozon zalen vowurol.", "zahelan vowurol. yel zazozon zam.", "yel zazozon vowurol. xalazun."],
       reject: ["yel xazozon.", "yem xazozon.", "zahelan vowurol. yel xazozon.", "yel xazozor."],

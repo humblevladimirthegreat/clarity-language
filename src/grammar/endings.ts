@@ -363,6 +363,7 @@ export const grammar = {
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
+        { anchor: "conversation-length.md#conversation-length", quote: "`-n` is still the named ending; without the vowel, `SELFn.` is the basic hello." },
       ],
       accept: [{ text: "azozon.", teach: true }, "alahexon.", { text: "aloxon golowon.", teach: true }],
       reject: [],

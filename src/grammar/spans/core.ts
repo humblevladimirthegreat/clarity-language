@@ -162,6 +162,7 @@ export const grammar = {
         // A one-word `@` cite is a form, only less usual than the plain `-n` word (`zahelan d@[onuren] vozuyel.`)
         { anchor: "spans.md#exact-approximate-proper", quote: "An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.`" },
         { anchor: "spans.md#exact-approximate-proper", quote: "One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title." },
+        { anchor: "proper-names.md#titled-phrases", quote: "Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`)." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",

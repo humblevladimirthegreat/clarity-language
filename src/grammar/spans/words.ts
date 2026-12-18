@@ -126,7 +126,11 @@ export const grammar = {
       cite: [
         { anchor: "spans-as-words.md#one-of-a-title", quote: "For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead." },
         { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" },
+        { anchor: "proper-names.md#name-instance--ln", quote: "Foreign name in a span → fence mark `^@`." },
       ],
+      noTeaching: {
+        "proper-names.md#name-instance--ln": "The section names the span mark `^@` in prose only, pointing to spans; its examples are `-ln` words.",
+      },
       accept: [{ text: "zalazun d^@<iPhone> vayebel.", teach: true }, "zahelan d^@[onuren alazun] vayebel.", "zahelan d~^@[onuren alazun] vayebel."],
       reject: [],
       differ: [

@@ -196,6 +196,8 @@ export const grammar = {
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Placement follows attachment (clause.md#role-letters): `/w/` binds right (just before the kind word), `gul` is `/ɡ/` and binds left (right after the kind word), `hual` is a free `/h/` word (`zazozon hual godozel.` = `zazozon godozel hual.`)." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`gul` has operand reach (clause.md#which-covers-which), so `hual` covers it wherever it sits: `zazozon godozel gul hual.` = `zazozon hual godozel gul.`" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "here the `/w/` word goes before the kind word, `gul` right after it, `hual` on either side." },
+        { anchor: "tone-marks.md#speech-manner", quote: "Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`)." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "Any other `/h/` after a join = an ordinary adverb on the verb" },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },
@@ -219,6 +221,11 @@ export const grammar = {
         { text: "zazozon hual godozel.", teach: true },
         { text: "zazozon godozel gul hual.", teach: true },
         { text: "zazozon hual godozel gul.", teach: true },
+        // A speech-manner stance word, usually first (tone-marks.md#speech-manner).
+        { text: "thagebem zazozon vowurol.", teach: true },
+        { text: "zazozon thagebem vowurol.", teach: true },
+        // An `/h/` word after a join is an adverb on the verb (list-structure.md#a-word-for-the-whole-list).
+        { text: "zazozon zalazun zal hahunom vowurol.", teach: true },
       ],
       reject: [],
       same: [
@@ -227,6 +234,7 @@ export const grammar = {
         ["hadurom thevemem zazozon vowurol.", "thevemem hadurom zazozon vowurol."],
         ["zazozon hual godozel.", "zazozon godozel hual."],
         ["zazozon godozel gul hual.", "zazozon hual godozel gul."],
+        ["thagebem zazozon vowurol.", "zazozon thagebem vowurol."],
       ],
       differ: [["thewemum thevemem zodozel vowurol.", "thevemem thewemum zodozel vowurol."]],
     },
@@ -255,10 +263,23 @@ export const grammar = {
         { anchor: "clause.md#adverbs-h", quote: "Use `/h/` when the word says how the action happens." },
         { anchor: "clause.md#adverbs-h", quote: "Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog)." },
         { anchor: "clause.md#stance-th", quote: "Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully)." },
+        { anchor: "tone-marks.md#speech-manner", quote: "speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*)." },
+        { anchor: "tone-marks.md#speech-manner", quote: "`/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly." },
       ],
-      accept: [{ text: "zodozel hadurom vowurol.", teach: true }, "zazozon thevemem vowurol.", "zazozon huronon vowurol.", { text: "zodozel hevemem vowurol.", teach: true }],
+      accept: [
+        { text: "zodozel hadurom vowurol.", teach: true },
+        "zazozon thevemem vowurol.",
+        "zazozon huronon vowurol.",
+        { text: "zodozel hevemem vowurol.", teach: true },
+        { text: "thagebem zazozon vowurol.", teach: true },
+        { text: "zazozon vowurol hagebem.", teach: true },
+      ],
       reject: [],
-      differ: [["zodozel hadurom vowurol.", "zodozel gadurom vowurol."], ["zodozel hevemem vowurol.", "zodozel thevemem vowurol."]],
+      differ: [
+        ["zodozel hadurom vowurol.", "zodozel gadurom vowurol."],
+        ["zodozel hevemem vowurol.", "zodozel thevemem vowurol."],
+        ["thagebem zazozon vowurol.", "zazozon vowurol hagebem."],
+      ],
     },
 
     // ---- `gl-`: an adjective before its noun (left-bound-adjectives.md) ----

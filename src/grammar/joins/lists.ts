@@ -25,8 +25,9 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#joins", quote: "The join's vowel says how the items combine" },
         { anchor: "joins.md#joins", quote: "The join starts with the same role letter as the items" },
+        { anchor: "proper-names.md#multipart-names", quote: "Two people in one role → a join after them (`zalon zolowon zal`)." },
       ],
-      accept: ["zazozon zalazun z{member}l vowurol.", { text: "zodozel zogozel zal", teach: true }],
+      accept: ["zazozon zalazun z{member}l vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zalon zolowon zal", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zazozon zalazun z{member}l vowurol.", "zazozon zalazun z{other}l vowurol."]],
@@ -67,6 +68,7 @@ export const grammar = {
         { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others" },
         { anchor: "joins.md#standalone-phrase", quote: "closed `-l` = that item is the whole list" },
         { anchor: "restrictors.md#only-when-never-hal", quote: "*only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`)" },
+        { anchor: "collectives.md#associate-set-resolution", quote: "List matters → name the members with a join (`zazozon zalazun zal vowurol.`)." },
       ],
       accept: [
         "zodozel zogozel zal vowurol.",
@@ -75,6 +77,7 @@ export const grammar = {
         { text: "zazozon zalazun zal vowurol. zwuzer vehohel.", teach: true },
         { text: "zazozon zal vowurol.", teach: true },
         { text: "zazozon dogozel dal vayebel.", teach: true },
+        { text: "zazozon zalazun zal vowurol.", teach: true },
       ],
       reject: [],
       differ: [
@@ -168,6 +171,10 @@ export const grammar = {
         { anchor: "joins.md#negation-u", quote: "Two `u` lists in one clause deny every pairing" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "Near miss: plain `u` = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack." },
         { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it" },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`gul` after the kind word = the kind is denied (`zazozon godozel gul.` = not a dog)." },
+        { anchor: "label-reach.md#identity-endings", quote: "Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same." },
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "Near miss: `zodozel zul`, dog before the join = *not a dog*." },
+        { anchor: "universals-domains.md#not-every", quote: "*not every K* = close the `zual` phrase with `zul`: `zual gogozel zul vezuvel.`; the whole `ua` phrase is the one item before the `u` join and is denied as a whole, so some K may still." },
       ],
       accept: [
         "zazozon gamahum gul.",
@@ -177,6 +184,11 @@ export const grammar = {
         { text: "zul vowurol.", teach: true },
         { text: "zedudal zogudal zul", teach: true },
         { text: "vowurol veruvol val vul.", teach: true },
+        { text: "zazozon godozel gul.", teach: true },
+        { text: "zalazun gorel blazozon gul.", teach: true },
+        "zalazun gorem blazozon gul.",
+        { text: "zodozel zul", teach: true },
+        { text: "zual gogozel zul vezuvel.", teach: true },
       ],
       reject: [],
       differ: [
@@ -418,8 +430,13 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "link", classKey: "shared:ordinary", classAnchor: "list-structure.md#a-word-for-the-whole-list" },
       status: "allowed",
-      cite: { anchor: "joins.md#right-close", quote: "The join applies to every item right before it" },
-      accept: [{ text: "zodozel zogozel zal gamahum vowurol.", teach: true }],
+      cite: [{ anchor: "joins.md#right-close", quote: "The join applies to every item right before it" }, { anchor: "universals-domains.md#kind-domains", quote: "The same word after other joins: `zuam gwedanam blayan` exceptions left open; `zal gwedanam blayan` = nobody we know; `zarx gwedanam blayan` = some people we know; `zual gwedanam blayan zul` = not everyone we know." }],
+      accept: [
+        { text: "zodozel zogozel zal gamahum vowurol.", teach: true },
+        { text: "zal gwedanam blayan", teach: true },
+        "zarx gwedanam blayan vezuvel.",
+        "zuam gwedanam blayan vezuvel.",
+      ],
       reject: [],
     },
     {

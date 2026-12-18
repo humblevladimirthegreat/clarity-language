@@ -24,6 +24,7 @@ export const grammar = {
         { anchor: "universals-domains.md#kind-domains", quote: "name the set a claim covers = a SHARED word after the join that bounds it." },
         { anchor: "universals-domains.md#kind-domains", quote: "*Everyone we know* = `zual gwedanam blayan`: the undergoer role compound of *know* with pair reach, the other party in a `bl-` word (`gwedanam blayan` = known to the two of us; `blayan` = the two of you together)." },
         { anchor: "universals-domains.md#kind-domains", quote: "Change the `bl-` word to change the set: `zual gwedanam bluwen` = everyone I know." },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind" },
       ],
       accept: [
         "zual gogozel vezuvel.",
@@ -36,6 +37,7 @@ export const grammar = {
         "zual gwudayebel vowurol.",
         { text: "zual gwedanam blayan vezuvel.", teach: true },
         { text: "zual gwedanam bluwen vezuvel.", teach: true },
+        { text: "zual gogozel", teach: true },
       ],
       reject: [],
     },

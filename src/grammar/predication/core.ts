@@ -131,6 +131,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "No `bl-` word → `gorel` after a noun = the same one already mentioned" },
         { anchor: "label-reach.md#identity-endings", quote: "`-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person)." },
         { anchor: "collectives.md#adjectives-g", quote: "`gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards)." },
+        { anchor: "universals-domains.md#not-every", quote: "Joined subject + one thing marked `gorel` with no `bl-` label = *the same one* (`zazozon zalazun zal danal gorel varuyol.`)." },
       ],
       accept: [
         { text: "zalazun gorel blazozon.", teach: true },
@@ -141,6 +142,7 @@ export const grammar = {
         "glorel blazozon zagayul gorel blebayol.",
         { text: "zalazun zazozon zal gorelx blagayulx.", teach: true },
         "zalazun gorelx blazozon.",
+        { text: "zazozon zalazun zal danal gorel varuyol.", teach: true },
       ],
       reject: [],
       differ: [

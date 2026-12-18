@@ -22,8 +22,14 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
         { anchor: "pronouns.md#resume-r", quote: "Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`." },
         { anchor: "pronouns.md#resume-r", quote: "resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`" },
+        { anchor: "universals-domains.md#not-every", quote: "A resumed noun = one cat already in the conversation (`zogozel vowurol. zogozer guzemel.`)." },
       ],
-      accept: [{ text: "zazozon vowurol. zazozor vehohel.", teach: true }, { text: "zodozel vowurol. zodozer vehohel.", teach: true }, { text: "zodozer vowurol.", teach: true }],
+      accept: [
+        { text: "zazozon vowurol. zazozor vehohel.", teach: true },
+        { text: "zodozel vowurol. zodozer vehohel.", teach: true },
+        { text: "zodozer vowurol.", teach: true },
+        { text: "zogozel vowurol. zogozer guzemel.", teach: true },
+      ],
       reject: [],
     },
     {
@@ -66,7 +72,12 @@ export const grammar = {
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`)." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`)." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "`/d/` resume + property = the same dog, now black." },
+        { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name's stem (`zalor` = Alon Olowon)" },
+        { anchor: "collectives.md#reciprocal", quote: "No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`)." },
       ],
+      noTeaching: {
+        "proper-names.md#multipart-names": "The section shows the resume `zalor` in prose and a table only, with no sentence before it to resume.",
+      },
       accept: [
         { text: "zazozon vowurol. zazozor vehohel.", teach: true },
         { text: "zodozel vowurol. zodozer vehohel.", teach: true },
@@ -87,6 +98,8 @@ export const grammar = {
         { text: "zalazun vowurol. zalazur dodozel vayebel howuror.", teach: true },
         { text: "zazozon gugowul. zalazun dugowur vayebel.", teach: true },
         "zazozon dodozel gerulol vayebel. zalazun dodozer gubulel vayebel.",
+        "zalon golowon vowurol. zalor vayebel.",
+        { text: "zazozon zalazun zal dazozor vayebel.", teach: true },
       ],
       reject: [],
       differ: [

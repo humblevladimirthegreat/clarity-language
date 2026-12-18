@@ -20,6 +20,7 @@ export const grammar = {
       cite: [
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
         { anchor: "conversation-length.md#conversation-length", quote: "In a clause body, a name with `x`, a vowel, and `-n` is not a word." },
+        { anchor: "conversation-length.md#conversation-length", quote: "a bid sits only on a named citation or a `/y/` call with `-n`; in a clause body, a name with `x`, a vowel and `-n` is not a word." },
       ],
       accept: [{ text: "alazuxen.", teach: true }, { text: "yalazuxon.", teach: true }, "zalazun dazozon vayebel."],
       reject: ["zalazun dazozoxon vayebel.", "dazozoxan"],
@@ -121,10 +122,14 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "A name takes only one of these vowels." },
         { anchor: "conversation-length.md#conversation-length", quote: "A family name takes no bid, since `x` + vowel on a `/ɡ/` word is ability." },
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
+        { anchor: "conversation-length.md#conversation-length", quote: "bid = `x` + one vowel before `-n` on a greeting (your own name + period) or a call (their name under `/y/`)" },
+        { anchor: "conversation-length.md#conversation-length", quote: "At arrival the vowel sets how long you expect the conversation to last: `a` open-ended (`SELFxan.` we can stay), `o` a few minutes (`yalazuxon.`), `e` one slot, one ask or comment (`alazuxen.`), `u` passing, just acknowledging and not opening a talk (`yalazuxun.`)." },
+        { anchor: "conversation-length.md#conversation-length", quote: "Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x` + vowel on a `/ɡ/` word is ability)." },
       ],
       accept: [{ text: "alazuxen.", teach: true }, { text: "yalazuxon.", teach: true }, "azozoxan. alazuxen.", { text: "yalazuxun.", teach: true }, { text: "aloxon golowon.", teach: true }],
       reject: ["alazuxexon."],
-      differ: [["alazuxen.", "yalazuxen."]],
+      // The vowel is the bid's own value (`values.stanceVowel`), so each of the four reads apart.
+      differ: [["alazuxen.", "yalazuxen."], ["alazuxan.", "alazuxon."], ["alazuxon.", "alazuxen."], ["alazuxen.", "alazuxun."]],
     },
   ],
   prose: {
@@ -167,7 +172,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["root-tails.md", "compounds.md"],
+    judged: ["root-tails.md", "compounds.md", "conversation-length.md"],
     noise: [
       { anchor: "root-tails.md#root-tails", quote: "Tail consonant = kind: `z` creatures, `y` people, `m` mind and feeling, `b` body and what goes on it, `v` doing, playing, moving, `h` places and fixtures, `l` nature and raw stuff, `d` food and drink, `w` tools, `g` signs and marks, `r` counting, time, money, `n` titles.", why: "a root's meaning hint; no grammar reads it" },
       { anchor: "root-tails.md#root-tails", quote: "Echo: each tail consonant but `r` matches another use of its letter (role letters `z` `b` `v` `h` `d` `w` `g`; endings `m` `l` `n`, the content scale's three; `y` the call); the role letter changes with the role, the tail stays (`zogozel` / `dogozel`).", why: "a memory aid; no grammar reads a tail" },
@@ -182,6 +187,7 @@ export const grammar = {
       { anchor: "compounds.md#words-you-look-up-not-build", quote: "Cue: `m` ≈ meaning.", why: "a memory cue" },
       { anchor: "compounds.md#one-thing-or-two", quote: "count the things you mean.", why: "word-choice advice; no form is ruled out" },
       { anchor: "compounds.md#one-thing-or-two", quote: "Someone named from an event (*someone who teaches*) → a role compound.", why: "a pointer to role compounds, which roles.md teaches" },
+      { anchor: "conversation-length.md#conversation-length", quote: "The four follow the size series (label-seams#size-series), most time at `a`, none at `u`.", why: "names the size-series order the bid vowels share, as a memory aid; each vowel's reading is the next sentence's, and no form is ruled out" },
     ],
     pending: [
       { anchor: "root-tails.md#root-tails", quote: "Tail = a root's last two letters, right before the word ending (`ogozel` → `ze`).", why: "a root's shape is the word grammar's and the lexicon's; no field states it" },
@@ -194,6 +200,9 @@ export const grammar = {
       { anchor: "compounds.md#words-you-look-up-not-build", quote: "Last letter = ending of the whole entry.", why: "a lexicon entry's shape (`tables.compounds`), which letter is its join and which its ending; no field states it" },
       { anchor: "compounds.md#words-you-look-up-not-build", quote: "A few entries end in a bare tail in place of a second root and have no join letter (`zebahehal` = bedroom: `ebahe` *bed* + `ha`).", why: "a lexicon entry's shape (`tables.compounds`); no field states it" },
       { anchor: "compounds.md#words-you-look-up-not-build", quote: "Dictionary words (join letter, bare tail) are looked up, never built: `x` is the one way to build a compound.", why: "only the lexicon's rows are dictionary words (`zodozehal` is not in the lexicon); no field states it" },
+      { anchor: "conversation-length.md#conversation-length", quote: "At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a` has no departure reading.", why: "the reader keys no departure value for a bid: the same speaker's later bid (`azozon. zazozon vowurol. azozoxon.`) reads as an arrival bid, `reading:greeting` with its `stanceVowel`, and the `a` bid there (`azozoxan.`) is accepted and read the same way" },
+      { anchor: "conversation-length.md#conversation-length", quote: "The other person can answer with their own bid; the lesser bid sets the shared limit, `a` > `o` > `e` > `u`.", why: "the reader keys each bid vowel (`stanceVowel`) but no order among them, and the solver sets no shared limit from two bids (`azozoxan. alazuxen.` is two greetings, each read alone)" },
+      { anchor: "conversation-length.md#conversation-length", quote: "One scale throughout a conversation: a smaller level narrows the remaining time.", why: "each bid reads alone (`reading:greeting` with its `stanceVowel`); no field carries a bid's level through a conversation, and the solver narrows no remaining time" },
     ],
   },
 } satisfies GrammarFile;

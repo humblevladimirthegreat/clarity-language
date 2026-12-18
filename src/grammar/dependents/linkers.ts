@@ -25,6 +25,9 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent)." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`)." },
         { anchor: "more-hinges.md#result-hinge", quote: "`xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`)" },
+        { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." },
+        { anchor: "topic.md#topic-dependents", quote: "a topic word cannot sit inside a dependent (the sentence after a stand-in `darl`, `derl`, `dorl`, `durl`, `barl`): a topic change is your own act on the conversation, dependent content is not asserted by you." },
+        { anchor: "topic.md#topic-dependents", quote: "Clause join ≠ dependent, but no topic word after one either → change the topic after a period." },
       ],
       accept: [
         "zalazun veruvol. xezem zazozon vowurol.",
@@ -32,12 +35,17 @@ export const grammar = {
         { text: "zalazun veruvol. yel xavedam zawan vebal.", teach: true },
         { text: "xazozon. xezem zalazun veruvol.", teach: true },
         { text: "zazozon welazem hadurom vowurol. xahom zalazun veruvol.", teach: true },
+        { text: "xazozon zazozon vowurol.", teach: true },
+        { text: "xalazun zazozon vezuyol darl zalen vowurol.", teach: true },
       ],
       reject: [
         "zazozon xezem vowurol.",
         "zazozon vowurol xezem zalazun veruvol.",
         "zazozon vowurol xam xezem zalazun veruvol.",
         "zazozon vowurol hahom blarl xezem zalazun veruvol.",
+        // A topic word after a clause join, and one inside a dependent (topic.md#topic-dependents).
+        "zazozon vowurol xen xalazun zalen veruvol.",
+        "zalazun vezuyol darl xazozon zalen vowurol.",
       ],
     },
 

@@ -37,6 +37,7 @@ export const grammar = {
         { anchor: "numbers.md#ordinals", quote: "`r` right after the role letter = a number word; no other word has a consonant there." },
         { anchor: "digit-strings.md#digit-strings", quote: "Endings: `-l` exact label (usual), `-n` official designation." },
         { anchor: "digit-strings.md#time", quote: "Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "number word = `r` right after the role letter" },
       ],
       accept: [
         "zalazun dragel vayebel.",
@@ -62,7 +63,7 @@ export const grammar = {
       summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
-      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }],
+      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }, { anchor: "phonotactics.md#number-word-exception", quote: "`gragel` = `g` + `ra` + digit `ge` + `-l`." }],
       accept: ["zalazun dragel vayebel.", "hragel zazozon vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
       reject: [],
     },

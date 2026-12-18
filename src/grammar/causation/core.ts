@@ -59,6 +59,7 @@ export const grammar = {
         { anchor: "causation.md#if", quote: "Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`)." },
         { anchor: "causation.md#if", quote: "MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so." },
         { anchor: "causation.md#if", quote: "Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`)." },
+        { anchor: "universals-domains.md#not-every", quote: "In the sentence after `blarl` on a general claim, a resume of the kind = the same member, one at a time." },
       ],
       accept: [
         { text: "zazozon vowurol thohem blerulal.", teach: true },
@@ -69,6 +70,7 @@ export const grammar = {
         { text: "yol vowurol thohem blarl zalazun vehohel.", teach: true },
         { text: "yel zazozon vowurol thohem blerulal.", teach: true },
         { text: "thohem", teach: true },
+        { text: "zual gogozel vezuvel thohem blarl zogozer guzemel.", teach: true },
       ],
       reject: [],
       differ: [

@@ -39,10 +39,12 @@ export const grammar = {
         { anchor: "topic.md#topic-groups", quote: "On the pronoun (`zalenx`) that one word is a group, the topic stays the same (`xazozon zalenx vowurol.` = Azozon and associates walk, topic still Azozon)." },
         { anchor: "topic.md#topic-dependents", quote: "Reading the topic inside a dependent is fine: `zalen` there resolves to your current topic." },
         { anchor: "topic.md#topic-question", quote: "Natural answer = a lone `/x/` introduce or return (`xodozel`, `xazozor`), which sets the topic for both speakers." },
+        { anchor: "universals-domains.md#generic-neighbors", quote: "`xeyen` as a topic makes the topic pronoun mean *one*." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
         "topic.md#topic-question": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
+        "universals-domains.md#generic-neighbors": "universals-domains.md#generic-neighbors names `xeyen` in one sentence with no example; the topic pronoun is taught at topic.md#topic-pronoun, whose examples are the row's witnesses.",
       },
       accept: [
         { text: "xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.", teach: true },
@@ -57,6 +59,7 @@ export const grammar = {
         { text: "zazozon dodozel vayebel. xodozer zalen veruvol.", teach: true },
         { text: "xalazun zazozon vezuyol darl zalen vowurol.", teach: true },
         "zazozon vezuyol. yel hehugom blar. xodozel. zalen veruvol.",
+        "xeyen zalen vezuvel.",
       ],
       reject: [],
       differ: [
@@ -101,11 +104,13 @@ export const grammar = {
         { anchor: "topic.md#topic-return", quote: "A return makes no claim but sets the topic: leave it out → `zalen` is someone else, or has no topic (not a sentence)." },
         { anchor: "topic.md#topic-dependents", quote: "A quote keeps its own topic, which does not carry into yours." },
         { anchor: "topic.md#topic-question", quote: "the discourse topic → `/x/` (only `/x/` sets the topic)" },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "`xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared)." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic states when no topic is set, before the topic pronoun is taught (#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
         "topic.md#topic-dependents": "topic.md#topic-dependents states that a quote's topic does not carry into yours with no quote among its examples; quote-contents.md#topic-quotes shows quotes, and the row's witnesses stand in #topic-pronoun and #topic-return.",
         "topic.md#topic-question": "topic.md#topic-question compares the forms English *topic* covers, and none of its examples holds the topic pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
+        "sentence-linkers.md#sentence-linkers": "sentence-linkers.md#sentence-linkers states which linkers clear the topic, before the topic pronoun is taught (topic.md#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
       },
       accept: [
         { text: "xazozon zalen vowurol.", teach: true },
@@ -149,7 +154,7 @@ export const grammar = {
       note: "The topic pronoun is the topic itself, so there is nothing to set or return to.",
       advice: "To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.",
       message: "the topic pronoun is the topic itself: it is never its own topic word or a resume (`zalen`, never `xalen` or `zaler`)",
-      cite: [{ anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." }, { anchor: "topic.md#topic-pronoun", quote: "Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`." }, { anchor: "topic.md#topic-pronoun", quote: "`-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility." }],
+      cite: [{ anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." }, { anchor: "topic.md#topic-pronoun", quote: "Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`." }, { anchor: "topic.md#topic-pronoun", quote: "`-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "takes `-x` (`zalenx`), no `-r`" }],
       accept: ["zalel vowurol.", "xazozon zalem gugowul.", "xalel zazozon dalen vayebel.", "xalem zazozon vowurol.", "xazozon zalenx vowurol."],
       reject: [
         { text: "xalen.", rejection: "topicOfTopic" },

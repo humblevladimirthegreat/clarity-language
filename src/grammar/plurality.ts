@@ -111,6 +111,7 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`)." },
         { anchor: "collectives.md#verbs-v", quote: "Set subject + counted object, same rule: no verb `-x` → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x` → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`)." },
         { anchor: "collectives.md#verbs-v", quote: "A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act)." },
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x` on the verb (`zual gogozel vehohelx.`)." },
       ],
       noTeaching: {
         "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a verb is taught later at collectives.md#verbs-v, which shows its witnesses.",
@@ -122,6 +123,7 @@ export const grammar = {
         { text: "zahelan vozuyelx.", teach: true },
         { text: "zazozon zalazun zal dogozelx gragel vayebel.", teach: true },
         { text: "zazozon zalazun zal dogozelx gragel vayebelx.", teach: true },
+        { text: "zual gogozel vehohelx.", teach: true },
       ],
       reject: [],
       differ: [
@@ -192,6 +194,7 @@ export const grammar = {
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
         { anchor: "topic.md#topic-groups", quote: "`-x` on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group." },
         { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
+        { anchor: "topic.md#topic-groups", quote: "`-x` as in plurality.md#associative: on the topic word the group is the topic (`xazozonx`, `xodozelx`; `xazozorx` returns to the group); `zalen` then = the group (`xazozonx zalen vowurol.`)." },
       ],
       noTeaching: {
         "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a topic word is taught later at topic.md#topic-groups, which shows its witness.",
