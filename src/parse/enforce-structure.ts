@@ -569,7 +569,7 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
     const next = units[i + 1];
-    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: nextUnit(next) });
+    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: nextUnit(next) }, tables);
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
     // A hook before the verb, with the last word of the unit before it (a stacked point-back hook, in-clause-hooks.md#hook-resume).
     if (unit.kind === "hook" && beforeVerb(units, i)) enforceAt("beforeVerb", { word: unit.word, job: unit.job, before: unitWords(units[i - 1]).at(-1) }, tables);
@@ -843,7 +843,7 @@ function enforceIsland(island: IslandUnit, tables: ClassifyTables): void {
     return;
   }
   if (island.units.length) enforceUnitsRow("islandBinder", "island", island.units);
-  enforceCount("island", island.units);
+  enforceCount("island", island.units, tables);
   enforceUnitList(island.units, tables);
 }
 

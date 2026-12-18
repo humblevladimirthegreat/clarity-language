@@ -513,7 +513,7 @@ function isItemHookAt(tokens: IToken[], at: number): boolean {
 }
 
 function hostedType(token: IToken, before: IToken[], after: IToken[], inventory: FormInventory): TokenType | undefined {
-  if (tokenIs(token, Hook)) return hostsAhead(token, after) ? HookHosting : undefined;
+  if (tokenIs(token, Hook)) return hostsAhead(token, after, inventory) ? HookHosting : undefined;
   const host = before.at(-1);
   if (!host) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;
@@ -580,11 +580,11 @@ function verbTypeAt(tokens: IToken[], at: number): TokenType | undefined {
  * A `/b/` word right after the hook (an extra noun, hooks.md#extra-noun), as the row `token.hookHosting` states it, or
  * the stance `uom` holds as its zone (no row: the zone row `sentence.hookUnit.zone` reads the stance by a predicate).
  */
-function hostsAhead(hook: IToken, after: IToken[]): boolean {
+function hostsAhead(hook: IToken, after: IToken[], inventory: FormInventory): boolean {
   const next = after[0];
   if (!next) return false;
   const payload = next.payload as TokenPayload | undefined;
-  if (partnerHolds("token.hookHosting", hook.payload as LexWord, payload && isLexWordPayload(payload) ? payload : undefined)) return true;
+  if (partnerHolds("token.hookHosting", hook.payload as LexWord, payload && isLexWordPayload(payload) ? payload : undefined, { inventory })) return true;
   return isZoneHook(hook) && isStanceWord(next);
 }
 

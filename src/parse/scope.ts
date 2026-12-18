@@ -609,7 +609,7 @@ function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean, tables: C
   // (more-turn-words.md#stacked-acts); a doubled word repeats the act (more-turn-words.md#doubled-act).
   // With no body and no polar word, the question or *I wonder* word as the act is a bare question, *Huh?* / *Hm?*
   // (questions.md#question): the same test as `addReadingConstructions` (construction-trace.ts).
-  const repeat = stackKind(left.leadForce, left.force) === "emphatic" ? "repeat" : undefined;
+  const repeat = stackKind(left.leadForce, left.force, tables) === "emphatic" ? "repeat" : undefined;
   const act = actWord(left);
   const asks = (): boolean => {
     invariant(tables, "a bodiless turn's frames need the tables, to name its act word");

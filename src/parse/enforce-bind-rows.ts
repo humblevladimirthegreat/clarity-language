@@ -4,7 +4,7 @@ import type { BindCondition, BindState, ConstructionRow } from "../grammar/types
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { grammarRow } from "./enforce-rows.js";
-import { checkSlot, slotMatches } from "./slot-match.js";
+import { checkSlot, type SlotTables, slotMatches } from "./slot-match.js";
 import type { AnaphorBind } from "./types.js";
 
 /** What each state reads on the binding (types.ts `BIND_STATES`): all but `rebind` are set only on a binding resolve left with no antecedent. */
@@ -32,23 +32,24 @@ function bindRow(id: string, row: ConstructionRow | undefined): BindRow {
   return row as BindRow;
 }
 
-function runBindRow(row: BindRow, bind: AnaphorBind): void {
+function runBindRow(row: BindRow, bind: AnaphorBind, tables?: SlotTables): void {
   if (!bindMatches(row.bind, bind)) return;
   // The slots, where the row has them, name the pronoun the rule is about, read with the binding (a pointer's vowel and part).
-  if (row.slots?.length && !row.slots.some((slot) => slotMatches(slot, bind.pronoun, undefined, bind))) return;
+  if (row.slots?.length && !row.slots.some((slot) => slotMatches(slot, bind.pronoun, undefined, bind, tables))) return;
   throw new ConstructionError(row.rejection, bind.pronoun.raw);
 }
 
 /**
  * Runs the row `id` on one binding: the parser raises the row's rejection when the binding is of the row's `bind`
  * kind and state and, where the row has slots, one of them picks out its pronoun. The site decides which bindings the
- * row is about and in what order the rows run; a condition no field holds (a cite, the lexicon) stays the site's.
+ * row is about and in what order the rows run; a condition no field holds (a cite, the lexicon) stays the site's. The
+ * slots read sets in the inventory of `tables` (the default spellings with none).
  */
-export function enforceBindRow(id: string, bind: AnaphorBind): void {
-  runBindRow(bindRow(id, grammarRow(id)), bind);
+export function enforceBindRow(id: string, bind: AnaphorBind, tables?: SlotTables): void {
+  runBindRow(bindRow(id, grammarRow(id)), bind, tables);
 }
 
 /** `enforceBindRow` with one row given whole, not by the grammar files (the tests' rows). */
-export function readBindRow(row: ConstructionRow, bind: AnaphorBind): void {
-  runBindRow(bindRow(row.id, row), bind);
+export function readBindRow(row: ConstructionRow, bind: AnaphorBind, tables?: SlotTables): void {
+  runBindRow(bindRow(row.id, row), bind, tables);
 }

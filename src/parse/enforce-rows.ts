@@ -14,7 +14,7 @@ import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Unit } from "./types.js";
-import { checkSlot, slotMatches, unitMatches, unitWord } from "./slot-match.js";
+import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -258,14 +258,14 @@ export type HostedParts = Pick<Placed, "amount">;
  * Whether the partner a slot and an `amount` pick out is the word after the host (`Partner.amount`): the slot picks out
  * the `/b/`, or the `/b/` is no number and `amount` picks out the number after it, the offset `offsetSign` reads.
  */
-function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts, tables?: ClassifyTables): boolean {
+function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts, tables?: SlotTables): boolean {
   if (after === undefined) return false;
   if (slotMatches(slot, after, undefined, undefined, tables)) return true;
   return amount !== undefined && after.family.kind !== "number" && hosted.amount !== undefined && slotMatches(amount, hosted.amount, undefined, undefined, tables);
 }
 
 /** Whether a partner after the host is there: `hostedFound` on its slot and amount. */
-function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts, tables?: ClassifyTables): boolean {
+function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts, tables?: SlotTables): boolean {
   return hostedFound(partner.slot, partner.amount, after, hosted, tables);
 }
 
@@ -311,10 +311,11 @@ const heldRows = new Map<string, ConstructionRow>();
  * Whether a partner row with no rejection holds for a word and the word right after it, with no error raised: a slot
  * picks out the word, and its partner, adjacent after it, is there (`required`) or is not (`forbidden`). The site acts
  * on the answer (`token.hookHosting`: mark-context.ts retypes the hook). A partner's `amount` reads what the site
- * hands over in `hosted` (none: no amount). Read when first asked, never at load, since
- * mark-context.ts and this file meet in an import cycle. Any other field is a build error that names the row.
+ * hands over in `hosted` (none: no amount), and the slots read sets in the inventory of `tables`. Read when first
+ * asked, never at load, since mark-context.ts and this file meet in an import cycle. Any other field is a build error
+ * that names the row.
  */
-export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined, hosted: HostedParts = {}): boolean {
+export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined, tables: SlotTables, hosted: HostedParts = {}): boolean {
   let row = heldRows.get(id);
   if (!row) {
     const found = ROWS.get(id);
@@ -335,8 +336,8 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
     row = found;
     heldRows.set(id, row);
   }
-  if (!row.slots!.some((slot) => slotMatches(slot, word))) return false;
-  const found = partnerFound(row.partner!, after, hosted);
+  if (!row.slots!.some((slot) => slotMatches(slot, word, undefined, undefined, tables))) return false;
+  const found = partnerFound(row.partner!, after, hosted, tables);
   return row.partner!.need === "required" ? found : !found;
 }
 
@@ -631,11 +632,11 @@ function countKey(key: Count["key"], unit: Unit): string | undefined {
  * first words (`zazozon … zalazun`); below `min`, the unit `when` picked out, else the scope's words. An island names
  * its edges (`COUNT_DETAIL`).
  */
-function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[]): void {
+function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[], tables?: SlotTables): void {
   const { slot, min, max, key, when } = row.count!;
-  const found = when ? units.find((unit) => unitMatches(when, unit)) : undefined;
+  const found = when ? units.find((unit) => unitMatches(when, unit, tables)) : undefined;
   if (when && !found) return;
-  const counted = units.filter((unit) => unitMatches(slot, unit));
+  const counted = units.filter((unit) => unitMatches(slot, unit, tables));
   const roles = [...new Set(counted.map(unitRole).filter((role) => role !== undefined))];
   const raise = (detail: () => string): never => {
     throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(counted, key === "distinctRoles" ? roles : []) ?? (detail() || row.rejection));
@@ -661,18 +662,19 @@ function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[]): void
  * The dispatcher by count: runs, in file order, every row with a rejection whose `count` names `scope`, over the
  * scope's units as the site finds them (an island's own units, top level). A `{}` slot counts every unit, another
  * slot the units it picks out (`unitMatches`); `distinctRoles` counts the distinct phrase roles among them
- * (`unitRole`), `perRole` each role and `perLetter` each letter of a unit's own word on its own (`runCount`).
+ * (`unitRole`), `perRole` each role and `perLetter` each letter of a unit's own word on its own (`runCount`). The
+ * slots read sets in the inventory of `tables` (the default spellings with none).
  */
-export function enforceCount(scope: Scope, units: readonly Unit[]): void {
+export function enforceCount(scope: Scope, units: readonly Unit[], tables?: SlotTables): void {
   if (!COUNTED_SCOPES.includes(scope)) throw new Error(`enforceCount: the parser does not count over ${scope}`);
-  for (const row of rowsByCount().get(scope) ?? []) runCount(row, scope, units);
+  for (const row of rowsByCount().get(scope) ?? []) runCount(row, scope, units, tables);
 }
 
 /** `enforceCount` with one row given whole, not by the grammar files (the tests' rows): it runs only when its count names `scope`. */
-export function readCountRow(row: ConstructionRow, scope: Scope, units: readonly Unit[]): void {
+export function readCountRow(row: ConstructionRow, scope: Scope, units: readonly Unit[], tables?: SlotTables): void {
   if (!row.rejection || !row.count) throw new Error(`grammar row ${row.id}: no row with a rejection and a count`);
   const counted = countedRow(row as RejectionRow);
-  if (counted.count!.scope === scope) runCount(counted, scope, units);
+  if (counted.count!.scope === scope) runCount(counted, scope, units, tables);
 }
 
 /**
@@ -683,8 +685,11 @@ export function readCountRow(row: ConstructionRow, scope: Scope, units: readonly
 const UNIT_LIST_HOOK_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 let unitListHookRows: RejectionRow[] | undefined;
 
-/** Runs the unit-list hook rows on a hook the site found; the site gives its job and the unit after it. */
-export function enforceUnitListHook(placed: Placed): void {
+/**
+ * Runs the unit-list hook rows on a hook the site found; the site gives its job and the unit after it, and the slots
+ * read sets in the inventory of `tables` (the default spellings with none).
+ */
+export function enforceUnitListHook(placed: Placed, tables?: SlotTables): void {
   unitListHookRows ??= UNIT_LIST_HOOK_ROWS.map((id) => {
     const shape = ROWS.get(id)?.shape;
     invariant(shape !== undefined, `no grammar row ${id}`);
@@ -695,7 +700,7 @@ export function enforceUnitListHook(placed: Placed): void {
     return row;
   });
   for (const row of unitListHookRows) {
-    if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) continue;
+    if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job, undefined, tables))) continue;
     if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
     const found = unitPartnerFound(row.partner!, placed.next);
     if (row.partner!.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.word.raw);

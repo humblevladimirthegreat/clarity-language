@@ -269,8 +269,8 @@ function tokenWord(token: CstElement | undefined): LexWord | undefined {
   return payload && isLexWordPayload(payload) ? payload : undefined;
 }
 
-function leadForceName(lead: CstElement, force: CstElement | undefined): string | undefined {
-  const kind = stackKind(tokenWord(lead), tokenWord(force));
+function leadForceName(lead: CstElement, force: CstElement | undefined, inventory: FormInventory): string | undefined {
+  const kind = stackKind(tokenWord(lead), tokenWord(force), { inventory });
   return kind && LEAD_FORCE_NAMES[kind];
 }
 
@@ -403,7 +403,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceS
     if (elements.length === 0) continue;
     if (traceRule(rule) === "leftEdge" && key === "LeadForce") {
       for (const element of elements) {
-        const name = leadForceName(element, node.children["Force"]?.[0]);
+        const name = leadForceName(element, node.children["Force"]?.[0], sites.inventory);
         if (name) out.add(`sentence.leftEdge.${name}`);
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
