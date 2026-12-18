@@ -320,10 +320,19 @@ type ListTerm = Extract<Term, { kind: "list" }>;
 const isDenial = (term: Term | undefined): term is ListTerm =>
   term?.kind === "list" && term.values["series"] === "u" && term.values["ending"] === "l" && !term.values["hook"];
 
-/** A body that is `vul` alone: its denial with no members, and nothing else in the clause. */
+/**
+ * A statement act word's frame (`yal`, `yam`, `yar`): "the sentence before … go[es] on past `yal`. A reply that opens
+ * with any statement word still fills the blank" (word-reach.md#past-the-period), so it leaves a reply a reply.
+ */
+const isStatementAct = (frame: Frame): boolean => frame.key === "edge:force" && frame.values["series"] === "a";
+
+/**
+ * A body that is `vul` alone: its denial with no members, and nothing else in the clause but a statement act, written
+ * on its turn (`zahelan vowurol. yal vul.`) or on the turn's first sentence (`yal zahelan vowurol. vul.`).
+ */
 export function loneDenial(reading: Reading): ListTerm | undefined {
   const { claim } = reading;
-  const bare = !reading.frames.length && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length && !claim.clauses;
+  const bare = reading.frames.every(isStatementAct) && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length && !claim.clauses;
   return bare && isDenial(claim.verb) && !claim.verb.members.length ? claim.verb : undefined;
 }
 

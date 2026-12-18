@@ -266,6 +266,10 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(denied("zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
     // After a question it answers it, a statement: the act word does not carry.
     assert.equal(denied("yel zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
+    // A statement act word leaves it a reply, written on its turn or on the turn's first sentence
+    // (word-reach.md#past-the-period: "A reply that opens with any statement word still fills the blank").
+    assert.equal(denied("zazozon vowurol. yal vul."), "vul(vowurol) z:zazozon [yal]");
+    assert.equal(denied("yal zazozon vowurol. vul."), "vul(vowurol) z:zazozon [yal]");
     // The reply's `vul` replaces the carried one: agreement, never a double denial.
     assert.equal(denied("zazozon vowurol vul. vul."), "vul(vowurol) z:zazozon");
     const twice = readParse(parse("zazozon vowurol vul. vul.", tables), { tables });
