@@ -40,7 +40,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
-import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, stepsHelp, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, type ExampleHit } from "./lib/grammar-rows-impact.ts";
 import { grammarRefs } from "./page-refs.ts";
 
 const MAX_PRINTED = 30;
@@ -202,7 +202,7 @@ const cli = defineCli({
         "find.mjs commands that list and rewrite them; the allowed rows no example uses; the other rows whose witnesses\n" +
         "use an id in view; the links into each teaching section (page-refs); the rejection rows in view or in their\n" +
         "files; the regeneration steps that apply; the hand-written engine tables (" + ENGINE_TABLES.join(", ") + ")\n" +
-        "with an entry for a family in view or a cite of a teaching section. A step applies by these rules: " + stepsHelp() + ".\n" +
+        "with an entry for a family in view or a cite of a teaching section. A step applies by these rules: " + STEPS_HELP + ".\n" +
         "Not seen: " + NOT_SEEN + " " + NEW_FORMS + " Past about 30 lines the report goes to tmp/logs/grammar-rows-impact.txt",
     },
   },

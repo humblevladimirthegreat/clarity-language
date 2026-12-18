@@ -433,4 +433,4 @@ export function reportLines(sections: readonly ImpactSection[]): string[] {
 }
 
 /** The help's rule for each regeneration step. */
-export const stepsHelp = (): string => STEPS.map((s) => `${s.command}: ${s.when}`).join("; ");
+export const STEPS_HELP: string = STEPS.map((s) => `${s.command}: ${s.when}`).join("; ");
