@@ -175,7 +175,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["comparatives.md", "vague-amounts.md"],
+    judged: ["comparatives.md", "vague-amounts.md", "stance-bars.md"],
     noise: [
       { anchor: "comparatives.md#comparatives", quote: "Says only who ranks higher: both may have the quality.", why: "It glosses what a ranking claims; it states no rule on forms." },
       { anchor: "comparatives.md#comparatives", quote: "Cue: `o` ≈ rank; the shared `/ɡ/` is the ladder.", why: "It is a mnemonic for the vowel and the scale word; it states no rule on forms." },
@@ -185,6 +185,10 @@ export const grammar = {
       { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Cue: `oe` ≈ rank then choice (one shared rank).", why: "It is a mnemonic for the two vowels; it states no rule on forms." },
       { anchor: "vague-amounts.md#vague-amounts", quote: "Bar rule and owner rule: bars.md#bars.", why: "It points to the bar and owner rules on bars.md; it states no rule on forms." },
       { anchor: "vague-amounts.md#vague-amounts", quote: "The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative).", why: "It advises keeping the bar: a sentence with no bar is accepted and read as the superlative the comparatives rows state (`zogozelx zol gral vuzuvem.`), so no form is ruled out." },
+      { anchor: "stance-bars.md#which-bar", quote: "Bar rule and owner rule: bars.md#bars.", why: "It points to the bar and owner rules on bars.md; it states no rule on forms." },
+      { anchor: "stance-bars.md#who-sets-the-bar", quote: "On a rank join an event root on `/ɡ/` = the scale, how well the act goes.", why: "a reading claim (what an event root means as a rank join's scale, which the comparison reads as any /ɡ/ root); no form is ruled out" },
+      { anchor: "stance-bars.md#ranking-a-kind", quote: "Open `zuam` = people of that kind, as a rule.", why: "a gloss of the open universal's reading, which universals-domains.md teaches; no form is ruled out" },
+      { anchor: "stance-bars.md#ranking-a-kind", quote: "`zazozon thubom zol hral vabezum.` = Azozon makes mistakes more often than usual vs `zuam gwuzadamul thubom zol hral vabezum.` = tired people make mistakes more often than usual.", why: "glosses two examples of the previous sentence's rule; no form is ruled out" },
     ],
     pending: [],
   },
