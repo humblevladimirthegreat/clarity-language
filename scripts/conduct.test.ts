@@ -17,7 +17,7 @@ const UUID = "00000000-0000-4000-8000-000000000000";
 describe("conduct arguments", () => {
   it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 200k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 200000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, final: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 200000, fableOverride: false });
     }
   });
 
@@ -34,6 +34,7 @@ describe("conduct arguments", () => {
       name: "x",
       phase: "3",
       rest: true,
+      final: false,
       fixHandoff: true,
       fixGate: false,
       model: "sonnet",
@@ -44,6 +45,18 @@ describe("conduct arguments", () => {
     assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
     assert.equal(parseArgs(["x", "1", "--fix-gate"]).fixGate, true);
     assert.throws(() => parseArgs(["x", "1", "--fix-gate", "--fix-handoff"]), /two different fixes/);
+  });
+
+  it("--final in any position, alone and with --rest or either fix; false without it", () => {
+    assert.equal(parseArgs(["x", "2"]).final, false);
+    assert.equal(parseArgs(["--final", "x", "2"]).final, true);
+    assert.equal(parseArgs(["x", "--final", "2"]).final, true);
+    const rest = parseArgs(["x", "2", "--rest", "--final"]);
+    assert.deepEqual([rest.final, rest.rest], [true, true]);
+    const fix = parseArgs(["x", "2", "--final", "--fix-handoff"]);
+    assert.deepEqual([fix.final, fix.fixHandoff], [true, true]);
+    const gate = parseArgs(["x", "--fix-gate", "2", "--final"]);
+    assert.deepEqual([gate.final, gate.fixGate], [true, true]);
   });
 
   it("rejects a bad phase, context or story id", () => {
@@ -70,6 +83,16 @@ describe("conduct arguments", () => {
     const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);
     assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: the full `npm test` fails: ✖ a test\. Fix these alone/);
     assert.match(buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`/);
+  });
+
+  it("adds the last phase's note under --final, to a fresh phase, a rest and either fix, before the report line", () => {
+    const started = new Date("2026-11-25T18:03:19.490Z");
+    const note = /This is the last phase the runner's `phaseCap` allows: .* `conducting\.md#cap-cut` \(`npm run -s procedure -- conducting cap-cut --no-core`\)\. Your session id/;
+    for (const flags of [[], ["--rest"], ["--fix-handoff"], ["--fix-gate"]]) {
+      assert.match(buildPrompt(parseArgs(["x", "2", ...flags, "--final"]), UUID, started), note, flags.join(" "));
+      assert.doesNotMatch(buildPrompt(parseArgs(["x", "2", ...flags]), UUID, started), /phaseCap|cap-cut/, flags.join(" "));
+    }
+    assert.match(buildPrompt(parseArgs(["x", "2", "--rest", "--final"]), UUID, started), /\*\*User decision\*\* line\. This is the last phase/);
   });
 
   it("builds a session launch's request with every field: the prompt with its note, the context and Fable override in place of the environment", () => {
@@ -101,6 +124,9 @@ describe("conduct arguments", () => {
       start: started.toISOString(),
     });
     assert.match(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
+    assert.doesNotMatch(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /cap-cut/);
+    const last = { ...args, final: true };
+    assert.match(phaseRequest(last, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /This is the last phase the runner's `phaseCap` allows: .* `conducting\.md#cap-cut`/);
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
