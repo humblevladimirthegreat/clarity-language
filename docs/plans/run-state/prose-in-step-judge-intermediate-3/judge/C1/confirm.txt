@@ -1,9 +1,0 @@
-in-clause-hooks.md#in-clause
-in-clause-hooks.md#hook-w
-in-clause-hooks.md#hook-resume
-ranges.md#ranges
-ranges.md#number-ranges
-compounds.md#two-roots-one-word
-viewpoint.md#a-side-of-a-facing-person
-label-seams.md#reach-vowels
-roles.md#role-compounds

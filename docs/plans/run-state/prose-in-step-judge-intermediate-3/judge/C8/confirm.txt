@@ -1,5 +1,0 @@
-measures-and-percent.md#percent-and-percentage-points
-numbers.md#counts
-clause.md#adjectives-ɡ
-digitless-exponents.md#exponents
-clause.md#adverbs-h

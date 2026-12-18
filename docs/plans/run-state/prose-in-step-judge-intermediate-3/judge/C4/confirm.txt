@@ -1,5 +1,0 @@
-viewpoint.md#a-side-of-a-facing-person
-roles.md#role-compounds
-pronouns.md#share
-role-parts.md#content-of-the-event
-clause.md#extra-nouns
