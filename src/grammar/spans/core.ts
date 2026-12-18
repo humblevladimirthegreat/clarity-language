@@ -35,6 +35,7 @@ export const grammar = {
         { anchor: "quote-contents.md#quote-acts", quote: "a quoted question or command keeps its own act word inside the cite (as it keeps a tone mark); the outer sentence is still your claim." },
         { anchor: "quote-contents.md#quote-acts", quote: "`zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, \"Does Alazun walk?\"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, \"Walk!\"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite cannot point back to a word outside it." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite." },
       ],
       accept: [
         { text: "zazozon d[azozon] vezuyol.", teach: true },
@@ -45,6 +46,9 @@ export const grammar = {
         // A role pointer points back to a span as to any noun in that role (spans-as-words.md#span-noun).
         { text: "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", teach: true },
         "zazozon d<kimchi> vayebel. zalazun dwuder vayebel.",
+        // An editorial span is still a cite a role pointer reaches (span-nesting.md#close-forms-complete-editorial-close-all).
+        { text: "zazozon d[abezum#] vezuyol.", teach: true },
+        "zazozon d[abezum#] vezuyol. zalazun dwuder vezuyol.",
         // A quoted question or command keeps its own act word inside the cite (quote-contents.md#quote-acts).
         { text: "zazozon d[yel zalazun vowurol] vezuyol.", teach: true },
         { text: "zalazun d[yol vowurol] vezuyol.", teach: true },
@@ -276,6 +280,7 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits." },
         { anchor: "spans-as-words.md#written-only", quote: "Cite `[…]` and opaque (angle brackets) work the same apart from what is inside: same role letters in the same places, same `~` / `@` marks, same topic and `/y/` rules." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name." },
+        { anchor: "span-nesting.md#nesting", quote: "A cite wraps an opaque span the same way (the quoted sentence's object a file name in `<…>`); the same nest works under `~`." },
       ],
       accept: [
         "zazozon d[azozon] vezuyol.",
@@ -403,9 +408,26 @@ export const grammar = {
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "**`|`** closes every span still open around it at once, so you don't have to write one closing bracket for each." },
         { anchor: "span-nesting.md#closing-and-nesting-spans", quote: "Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once." },
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "A closing bracket normally ends one span, with its wording complete." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "a closing bracket normally ends one span, wording complete (`d[…]`)." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Two written marks go just inside the closing bracket." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "`#` = editorial: the wording is kept as written but is cut off, trails off or is faulty" },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "`|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`)." },
+        { anchor: "span-nesting.md#nesting", quote: "each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite)." },
+        { anchor: "span-nesting.md#nesting", quote: "With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite)." },
       ],
-      accept: ["zazozon d[azozon th(hugowul |] vezuyol.", { text: "zazozon d[abezum#|] vezuyol.", teach: true }, "zazozon d[azozon th(hugowul)] vezuyol."],
-      reject: ["zazozon d[azozon th(hugowul |]) vezuyol.", "d[ azozon ] ]", "zazozon d[azozon] ] vezuyol.", "zazozon d[azozon] ) vezuyol.", "zazozon ] vezuyol."],
+      accept: [
+        "zazozon d[azozon th(hugowul |] vezuyol.",
+        { text: "zazozon d[abezum#|] vezuyol.", teach: true },
+        "zazozon d[azozon th(hugowul)] vezuyol.",
+        { text: "zazozon d[abezum#] vezuyol.", teach: true },
+        // Nested spans each close with their own bracket, or `|` closes both (span-nesting.md#nesting).
+        { text: "zazozon d[ th(hugowul) azozon ] vezuyol.", teach: true },
+        { text: "zazozon d[ azozon th(hugowul |] vezuyol.", teach: true },
+      ],
+      // The last: the cite's bracket while the aside is still open.
+      reject: ["zazozon d[azozon th(hugowul |]) vezuyol.", "d[ azozon ] ]", "zazozon d[azozon] ] vezuyol.", "zazozon d[azozon] ) vezuyol.", "zazozon ] vezuyol.", "zazozon d[ th(hugowul] azozon ) vezuyol."],
+      // `#` keeps the wording as written but marks it cut off or faulty (span-nesting.md#close-forms-complete-editorial-close-all).
+      differ: [["zazozon d[abezum#] vezuyol.", "zazozon d[abezum] vezuyol."]],
     },
   ],
   families: [
@@ -462,7 +484,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["spans.md"],
+    judged: ["spans.md", "span-nesting.md"],
     noise: [
       { anchor: "spans.md#writing", quote: "Cue: `[…]` like quote marks.", why: "a memory aid for the bracket; it states no rule" },
       { anchor: "spans.md#exact-approximate-proper", quote: "Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite.", why: "advice to report the meaning with a dependent clause (dependents.md#dependent-clauses) instead of a cite; no form is ruled out" },
@@ -477,6 +499,8 @@ export const grammar = {
       { anchor: "spans.md#asides-th", quote: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
       { anchor: "spans.md#asides-th", quote: "`g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does).", why: "the reader binds the noun as a new member, as with no aside (`zodozel g(gerulol) vowurol.`: `binder slot:newMember`), and the solver drops the aside (translation row 65); no row reads the noun as one the listener already has" },
       { anchor: "spans.md#asides-th", quote: "`w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says.", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
+      { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Both: `#` first, then `|` (`d[…#|]`).", why: "the reverse order parses: `zazozon d[abezum|#] vezuyol.` reads the cite's inside as unread wording (`d-CITE[\"abezum|#\"]`), and `zazozon d[ azozon th(hugowul |#] vezuyol.` the whole inside, aside and all, so `|#` is no error and closes nothing" },
+      { anchor: "span-nesting.md#nesting", quote: "Each span keeps its own box (word-reach#boxes) when nested; an aside inside a cite is part of the quoted words, the quoted speaker's remark, and nothing from your sentence reaches it (the cite is closed).", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
     ],
   },
 } satisfies GrammarFile;

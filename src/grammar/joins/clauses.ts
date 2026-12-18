@@ -109,10 +109,23 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "Standalone `zual` = *everything* / *everyone*." },
         { anchor: "universals-domains.md#not-every", quote: "`zual` / `zuam` + kind + a further `/ɡ/` = property of every member, *every K is ADJ*, never *there is …* (`zual gavulul gohamul.`)." },
         { anchor: "universals-domains.md#not-every", quote: "`zuam` = same claim, exceptions left open, the everyday general claim (`zuam gogozel guzemel.` = cats are sleepy); `zual` = no exceptions (`zual gogozel guzemel.`); unsure → `zuam`." },
+        { anchor: "usually-vs-must.md#general-claims", quote: "general claim (*always*, *usually*, *every*, *never*) = a universal fence (`zual` / `zuam` + kind)" },
+        { anchor: "usually-vs-must.md#general-claims", quote: "Ending = exceptions allowed" },
+        { anchor: "usually-vs-must.md#general-claims", quote: "Channel first, before the fence or restrictor → how you know the whole generalization" },
+        { anchor: "usually-vs-must.md#general-claims", quote: "Channel after the fence or restrictor → how you know each case" },
+        { anchor: "usually-vs-must.md#general-claims", quote: "Channel naming a holder → how you know the holder's view; the fence and the claim are the holder's wherever it sits" },
       ],
-      accept: [{ text: "zual", teach: true }, { text: "zazozon zual", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, "zual gwozeduyol veduyol xam zazozon gwozeduyol.", "zuam gogozel guzemel."],
+      accept: [{ text: "zual", teach: true }, { text: "zazozon zual", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, "zual gwozeduyol veduyol xam zazozon gwozeduyol.", { text: "zuam gogozel guzemel.", teach: true }],
       reject: [],
-      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
+      differ: [
+        ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
+        // The ending says how many exceptions the claim allows (usually-vs-must.md#general-claims).
+        ["zual gogozel guzemel.", "zuam gogozel guzemel."],
+        // A channel before the fence covers the whole generalization; after it, each case (usually-vs-must.md#general-claims).
+        ["thugel zual gogozel vezuvel.", "zual gogozel vezuvel thugel."],
+      ],
+      // A channel that names a holder gives the holder's view, fence and all, wherever it sits (usually-vs-must.md#general-claims).
+      same: [["thevumayan zual gogozel vezuvel.", "zual gogozel vezuvel thevumayan."]],
     },
     // ---- Rank (`o`) ----
     // The `o` member of the join series: a rank join (`CLASSES`, classes.ts).
