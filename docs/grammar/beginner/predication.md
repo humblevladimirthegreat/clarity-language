@@ -18,11 +18,11 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #property-is-adj: 1 rejection, 4 grammar row cites (src/grammar/)
-- #classification: 2 grammar row cites (src/grammar/)
-- #in-progress: 2 grammar row cites (src/grammar/)
-- #existence: 1 construction home, 1 rejection, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #identity: 1 overlay row, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #property-is-adj: 1 rejection, 9 grammar row cites (src/grammar/)
+- #classification: 6 grammar row cites (src/grammar/)
+- #in-progress: 7 grammar row cites (src/grammar/)
+- #existence: 1 construction home, 1 rejection, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #identity: 1 overlay row, 2 interpreter classes, 14 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
@@ -45,6 +45,7 @@ row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   at: afterVerb (skip hook job resume)
   decision: D-33
   advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
+  also cites: predication.md#property-is-adj
   accept: zalazun gadamul. zalazur vudurul.
   teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
@@ -174,7 +175,7 @@ row reading.existence | word | allowed
   slot: v root uzuve -m
   reads: structure | key reading:existence
   prefer: spelling vuzuvem
-  also cites: predication.md#existence, predication.md#existence, predication.md#existence
+  also cites: predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
   teach: zodozel vuzuvem. ; yel zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
@@ -182,6 +183,7 @@ row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
   predicate: enforceVerbless (kept as code)
   note: No claim and no short reply.
   advice: Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`
+  also cites: predication.md#existence
   accept: zalazun vuzuvem thudathumum.
   reject: zalazun thudathumum.
 -->
@@ -225,21 +227,21 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z` or `d` is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows d0ad6ed1f967 | prose a2ca4446ed67 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #identity | rows e61857e50a27 | prose a2ca4446ed67 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts
   accept: zazozon gebayol.
-  teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem.
+  teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity
   accept: zalazun gorel blazozon.
   teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx.
 row reserved.identityEnding | word | closed

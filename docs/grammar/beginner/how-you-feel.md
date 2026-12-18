@@ -21,13 +21,14 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #body-sensation: 2 grammar row cites (src/grammar/)
-- #feeling-label: 1 grammar row cite (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 4 grammar row cites (src/grammar/)
-- #urges: 1 grammar row cite (src/grammar/)
-- #urge-landmark: 1 construction home, 4 grammar row cites (src/grammar/)
-- #feeling-about-a-thing: 3 grammar row cites (src/grammar/)
-- #feeling-no-object: 1 grammar row cite (src/grammar/)
+- #body-sensation: 6 grammar row cites (src/grammar/)
+- #feeling-label: 5 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 11 grammar row cites (src/grammar/)
+- #urges: 7 grammar row cites (src/grammar/)
+- #urge-landmark: 1 construction home, 9 grammar row cites (src/grammar/)
+- #feeling-about-a-thing: 9 grammar row cites (src/grammar/)
+- #feeling-no-object: 4 grammar row cites (src/grammar/)
+- #predicted-feeling: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
 
@@ -106,14 +107,14 @@ One root, `uremel` *relief*, gives two labels that differ in the last letter: `g
 ### A feeling word {#feeling-word}
 <!-- Agent summary: feeling word = sake word (sake root + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`; alone on `/th/` = whole sentence about you. `thudathum` + `u` + `-m` = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m` *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-word | rows 94b855937447 | prose f7068531fa08 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #feeling-word | rows 813d08362181 | prose f7068531fa08 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.emotion | word | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: how-you-feel.md#feeling-word, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional
+  also cites: how-you-feel.md#feeling-word, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#urges, how-you-feel.md#urges, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-no-object, how-you-feel.md#predicted-feeling, how-you-feel.md#predicted-feeling
   accept: thudathumum.
-  teach: thudathumum. ; zalazun theyum vudurul thawethumam. ; thawethumam zalazun theyum vudurul. ; zalazun theyum wawethumam goyom.
+  teach: thudathumum. ; thawethamam. ; zobewom guwathamam. ; zonal wawethumem goyom blalazun. ; thunathumum. ; zalazun vowurol thawethamam. ; thomam thobathumum. ; zalazun theyum vudurul thawethumam. ; thawethumam zalazun theyum vudurul. ; zalazun theyum wawethumam goyom.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Your own comment, outside what a question asks](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*

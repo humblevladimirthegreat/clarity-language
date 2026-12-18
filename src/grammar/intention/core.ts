@@ -62,10 +62,24 @@ export const grammar = {
         { anchor: "intention.md#plan", quote: "For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**." },
         { anchor: "intention.md#endings-how-much-of-the-plan-is-worked-out", quote: "The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only." },
         { anchor: "review.md#beginner-what-changes", quote: "With **`thagor`**, I only intend to swim: the direction, details open." },
+        { anchor: "intention.md#plan", quote: "PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens." },
+        { anchor: "intention.md#plan", quote: "Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening)" },
+        { anchor: "intention.md#plan", quote: "The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk" },
+        { anchor: "intention.md#plan", quote: "Whole-sentence scope: next to another whole-sentence word, the earlier covers the later." },
+        { anchor: "intention.md#plan", quote: "Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out" },
       ],
-      accept: ["zuwen th{member} vowurol.", { text: "zuwen thagor vazuvol.", teach: true }, { text: "zuwen thagor vowurol.", teach: true }, { text: "zuwen thagom vowurol.", teach: true }],
+      accept: [
+        "zuwen th{member} vowurol.",
+        { text: "zuwen thagor vazuvol.", teach: true },
+        { text: "zuwen thagor vowurol.", teach: true },
+        { text: "zuwen thagom vowurol.", teach: true },
+        { text: "zazozon thagom vowurol.", teach: true },
+      ],
       reject: [],
-      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+      differ: [
+        ["zuwen th{member} vowurol.", "zuwen th{other} vowurol."],
+        ["zuwen thagom thalom vowurol.", "zuwen thalom thagom vowurol."],
+      ],
     },
     {
       id: "overlay.attempt.h",
@@ -191,7 +205,10 @@ export const grammar = {
       decision: "D-48",
       advice: "PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.",
       message: "/h/ on the map or check root is not an intention: PLAN and DECISION are /th/ stances (`thagom`, `thogem`), someone else's through a holder",
-      cite: { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
+      cite: [
+        { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
+        { anchor: "intention.md#plan", quote: "The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance" },
+      ],
       accept: [{ text: "zazozon thagom vowurol.", teach: true }, "zazozon thogem vowurol.", "zazozon hagon vowurol.", "zazozon hogen vowurol."],
       reject: [
         { text: "zazozon hagom vowurol.", rejection: "retiredIntentionRoot" },
@@ -237,5 +254,14 @@ export const grammar = {
     pending: [
       { anchor: "want-and-decide.md#whose-intention", quote: "You are never a holder yourself: your own view needs no holder.", why: "the holder family's rule: the `holderSeamSpeaker` row (knowing/holder.ts) rejects it (`zuwen thebamuwen thalom vowurol.`); a further cite on that row backs it" },
     ],
+  },
+  summaries: {
+    judged: ["intention.md"],
+    noise: [
+      { anchor: "intention.md#plan", quote: "Default `thagom`.", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
+      { anchor: "intention.md#plan", quote: "No level is better: match the detail to the plan.", why: "usage advice; no form is ruled out" },
+      { anchor: "intention.md#plan", quote: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", why: "what a listener infers from the ending; no form is ruled out" },
+    ],
+    pending: [],
   },
 } satisfies GrammarFile;

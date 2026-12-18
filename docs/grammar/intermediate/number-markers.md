@@ -441,7 +441,7 @@ row number.reserved.codeExponent | word | closed
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
-  also cites: digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon debebul g+5% vozedal.
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed

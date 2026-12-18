@@ -154,12 +154,15 @@ function numberValues(word: LexWord): Record<string, string> {
  * `marks` before the bracket (`~` approximate, `@` a name, `^@` one of a title), an editorial `close` just inside a
  * cite's or aside's closing bracket (`#`, `|`; span-nesting.md#close-forms-complete-editorial-close-all), and its
  * letter as `pos`, which says what the span is or, for an aside, what it comments on (spans.md#asides-th).
+ * The marks go in either order and read alike (`~@` and `@~`), so the reading holds them `~` first; the parse keeps
+ * them as written.
  */
 function spanValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "writingSpan") return {};
   const values: Record<string, string> = { bracket: family.bracket };
-  if (family.marks.length > 0) values["marks"] = family.marks.join("");
+  const marks = [...family.marks.filter((mark) => mark === "~"), ...family.marks.filter((mark) => mark !== "~")];
+  if (marks.length > 0) values["marks"] = marks.join("");
   const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
   if (close) values["close"] = close;
   if (word.pos) values["pos"] = word.pos;

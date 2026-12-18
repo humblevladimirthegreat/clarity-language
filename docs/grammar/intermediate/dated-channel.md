@@ -75,7 +75,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -83,7 +83,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   decision: D-10
-  also cites: dated-channel.md#now, dated-channel.md#counting-from-now
+  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thugem bl_#22,7 vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.

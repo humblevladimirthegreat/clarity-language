@@ -34,7 +34,7 @@ import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zo
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
@@ -188,6 +188,22 @@ export class Translator {
     return this.persons(reading).speaker;
   }
 
+  /**
+   * *I* through its `speaker` link (here-there.md#deixis): inside a cite span, the teller of the reading the link points
+   * to, its `/z/` ("the quoted person"); anywhere else, after `darl` too, the turn's speaker.
+   */
+  me(t: Term & { word: LexWord }, ctx: Ctx): string {
+    const links = ctx.reading.links.filter((l) => l.kind === "speaker" && l.words.includes(t.word));
+    this.use(...links);
+    const told = links.find((l) => l.to)?.to;
+    if (told === undefined) return this.speaker(this.people.get(t) ?? ctx.reading);
+    const telling = this.byId.get(told);
+    const teller = telling?.claim.roles.z;
+    // A teller the telling reading leaves unsaid (`d[zuwen vowurol] vezuyol.`) has no row yet.
+    if (!telling || !teller || teller.kind === "quote") throw new NoRow({ construction: "slot:speaker", key: "slot:speaker", reason: "noRow" });
+    return this.term(teller, "z", { ...ctx, reading: telling, asserted: false });
+  }
+
   /** R4a-8 (D16): the one addressed in a reading's turn (`turnPersons`). */
   listener(reading: Reading | ReadingId): string {
     return this.persons(reading).listener;
@@ -248,12 +264,16 @@ export class Translator {
       case "list": {
         const text = `ls(${holderId(ctx)},${place})`;
         this.consts.set(t, text);
+        // A hooked join's bound has no row yet, so the list is written without it; an *I* as its landmark (`doxar
+        // bluwen`) is the turn's speaker, all its link with no `to` says (here-there.md#deixis).
+        const landmark = t.bound?.hosted;
+        if (landmark?.kind === "speaker") this.use(...ctx.reading.links.filter((l) => l.kind === "speaker" && !l.to && l.words.includes(landmark.word)));
         return text;
       }
       case "number":
         return this.value(t.word);
       case "speaker":
-        return this.speaker(this.people.get(t) ?? ctx.reading);
+        return this.me(t, ctx);
       case "we":
         return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
@@ -606,6 +626,8 @@ export class Translator {
     if (g) return sayNounHinge(this, reading, g);
     const sake = sakeOf(reading);
     if (sake) return sakeRow(this, reading, sake);
+    const ought = prescriptionOf(reading);
+    if (ought) return prescriptionRow(this, reading, ought);
     if (clauseList(this, reading)) return;
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);
@@ -624,6 +646,9 @@ export class Translator {
     // R4d: linkers, topic words, tags, kept discourse hooks and polar words add no term of their own.
     const talk = talkOf(this, reading);
     this.use(...talk.used);
+    // Row 58: a lone sake word (thanks, sorry) is about the act before it.
+    const lone = loneSakeOf(reading);
+    if (lone) return loneSakeRow(this, reading, lone);
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
     if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return this.talkReading(reading, acts, talk);
     this.framedReading(reading, acts, talk);

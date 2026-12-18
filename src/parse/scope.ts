@@ -375,16 +375,20 @@ function isMeasure(pkg: NpPackage): boolean {
   return pkg.head.ending === "m" && pkg.adjs.some((adj) => adj.word.pos === "g" && adj.word.family.kind === "number");
 }
 
-/** An `a`-series join with no hook: the and-list (`-l`) or its unspecified member (`-r`, joins.md#unspecified-member-r-phrase). */
+/**
+ * A join with no hook that names members: the `a`-series and-list (`-l`), or the unspecified member (`-r`) on any
+ * one-vowel join, `zar`, `zer`, `zor`, `zur` (joins.md#unspecified-member-r-phrase).
+ */
 function memberJoin(join: LexWord | undefined, ending: "l" | "r"): boolean {
-  return join?.family.kind === "joinMarker" && join.family.series === "a" && !join.family.hook && join.ending === ending;
+  if (join?.family.kind !== "joinMarker" || join.family.hook || join.ending !== ending) return false;
+  return ending === "l" ? join.family.series === "a" : join.family.series.length === 1;
 }
 
 /**
  * The first word of a role phrase that brings in a new member (joins.md#everything-ua), or undefined: a lone member
  * noun (a tag may name it; its adjectives, a number among them, sit inside the phrase); an and-list of member nouns,
- * fenced or not, which scopes as one phrase at its position; or a phrase with the unspecified member `-r`, whatever its
- * items. A hook's landmark counts like a role phrase (*at a house*). A fill-ask blank in `blanks` asks and brings no
+ * fenced or not, which scopes as one phrase at its position; or a phrase with the unspecified member `-r` on any
+ * one-vowel join, whatever its items. A hook's landmark counts like a role phrase (*at a house*). A fill-ask blank in `blanks` asks and brings no
  * member in (questions.md#fill-ask); nor does a measure phrase (measures-and-percent.md#units).
  */
 export function newMemberHead(coord: NpCoord, blanks?: ReadonlySet<LexWord>, landmark = false): LexWord | undefined {

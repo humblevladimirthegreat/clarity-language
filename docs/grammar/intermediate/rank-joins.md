@@ -42,14 +42,14 @@ A rank join puts the listed items in order: a tie, the order reversed, or a rout
 <a id="priority-ranking-e"></a>
 <!-- Agent summary: tie = a rank join with two vowels, `o` then `e`: closed `zoel`, open `zoem`. *A is as ADJ as B* = the names, the tie, then the adjective right after it (`zazozon zalazun zoel gamahum.`); the adjective grades the whole list. In a tie the order of the names does not matter (`zalazun zazozon zoel gamahum.` = the same claim). Ending: `zoel` = exact match; `zoem` = *about as … as* (`zazozon zalazun zoem gamahum.`), the open ending worked on a tie (joins#join-endings); unsure → `zoem`. Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than). *More* / *most* and *less* / *least* = `o` / `uo` + the same shared adjective (comparatives). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #rank-joins | rows 712f8c7ad30f | prose ef8df8e765c9 | confirmed by agent 2026-12-12, prose unchanged
+stamp: #rank-joins | rows 3f4adc57f96c | prose ef8df8e765c9 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form oe | set parser.JOIN_SERIES
 row joinSeries.oe | word | allowed
   slot: root oe {parser.JOIN_SERIES}
   reads: structure | key joinSeries:oe
   solve: fn Translator.ranked | heads tie(S, A, B, E) over orderedPair; ratio(S, A, B, V) over one
-  also cites: rank-joins.md#rank-joins
+  also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale
   accept: zazozon zalazun zoel gamahum.
   teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zoem gamahum. ; zoel
 -->

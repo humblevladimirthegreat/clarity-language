@@ -142,6 +142,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },
+        { anchor: "joins.md#clause-joins", quote: "An `e` join (`xel`) can't start a sentence" },
       ],
       accept: [{ text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel. xan zazozor vowurol.", teach: true }, "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],

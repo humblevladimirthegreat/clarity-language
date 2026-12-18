@@ -33,6 +33,11 @@ export const grammar = {
         { anchor: "joins.md#new-member-in-a-command", quote: "In a command, a noun you mention for the first time, such as *a door*, asks the listener to act on one such thing, whichever one they pick." },
         { anchor: "word-reach.md#reach-sizes", quote: "Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "The join then stands for one member of its list that you aren't naming." },
+        { anchor: "joins.md#everything-ua", quote: "a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence" },
+        { anchor: "joins.md#everything-ua", quote: "`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees." },
+        { anchor: "joins.md#everything-ua", quote: "a phrase takes part when it brings in a new member" },
+        { anchor: "joins.md#everything-ua", quote: "First-mention noun in a statement = the claim holds of one such thing" },
+        { anchor: "clause.md#which-covers-which", quote: "A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun." },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
@@ -42,12 +47,14 @@ export const grammar = {
         { text: "zual godozel dogozel vayebel.", teach: true },
         { text: "dogozel zual godozel vayebel.", teach: true },
         { text: "zazozon dar vayebel.", teach: true },
+        { text: "zazozon dur vayebel.", teach: true },
         "yal ?zar vowurol.",
         "yal zodozel om blar vowurol.",
         "zar vowurol xam zazozon vezuvel.",
+        { text: "zodozel thevemem vowurol.", teach: true },
       ],
       reject: [],
-      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
+      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."]],
     },
     // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
     {
@@ -86,6 +93,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
+        { anchor: "joins.md#everything-ua", quote: "*everything* / *everyone* = a standalone join with two vowels in one word, `u` then `a` (`zual`)." },
+        { anchor: "joins.md#everything-ua", quote: "One item before it, in the same role = *everything but* that item" },
+        { anchor: "joins.md#everything-ua", quote: "A kind after it, on `/ɡ/` = every member of that kind" },
       ],
       accept: [{ text: "zual", teach: true }, { text: "zazozon zual", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, "zual gwozeduyol veduyol xam zazozon gwozeduyol."],
       reject: [],
@@ -112,10 +122,14 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#rank-o", quote: "When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one." },
+        { anchor: "joins.md#rank-o", quote: "rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`; the earlier item outranks the later" },
+        { anchor: "joins.md#rank-o", quote: "One item: closed `zol` = *only X matters*" },
+        { anchor: "comparatives.md#comparatives", quote: "both names, then the rank join `zol` (vowel `o`), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality" },
+        { anchor: "comparatives.md#superlatives-zol-one-name", quote: "With no adjective, `zazozon zol` = only Azozon matters." },
       ],
-      accept: [{ text: "zedudal zogudal zol", teach: true }, { text: "zogudal zedudal zol", teach: true }],
+      accept: [{ text: "zedudal zogudal zol", teach: true }, { text: "zogudal zedudal zol", teach: true }, { text: "zazozon zol", teach: true }],
       reject: [],
-      differ: [["zedudal zogudal zol", "zogudal zedudal zol"]],
+      differ: [["zedudal zogudal zol", "zogudal zedudal zol"], ["zazozon zol vowurol.", "zazozon zom vowurol."]],
     },
     // ---- Unspecified member (`-r`) ----
     // `-x` after a join's `-r` on `/z/` `/d/` `/b/`: an unspecified group. No slot field holds the plural `-x`.
@@ -130,6 +144,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative), the ending that turns one into a group, after the `-r`." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "The join then stands for a group of members you aren't naming." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "More than one (*some of them*, *some people*) = `-x` after the `-r` (`zarx`)" },
       ],
       accept: [{ text: "zarx vowurol.", teach: true }, { text: "zazozon zalazun zahelan zarx vowurol.", teach: true }, "darx vayebel."],
       reject: [],
@@ -171,6 +186,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "on a `/z/` `/d/` `/b/` join, `-x` goes after `-r` only" },
       ],
       accept: [{ text: "zarx vowurol.", teach: true }, "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
       reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol.", "darlx"],
@@ -235,15 +251,23 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "Repeating the same join word keeps the list flat, as in the three clauses above." },
         { anchor: "joins.md#clause-joins", quote: "A different join word closes everything before it as one group." },
         { anchor: "joins.md#clause-joins", quote: "As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left." },
+        { anchor: "joins.md#clause-joins", quote: "joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause" },
+        { anchor: "joins.md#clause-joins", quote: "repeating the same join word keeps the list flat" },
+        { anchor: "joins.md#clause-joins", quote: "Each joined clause is a claim of its own" },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join" },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "`xan` says the clauses happened in the order told" },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "`zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen" },
       ],
       accept: [
         { text: "zazozon vowurol xam zalazun veruvol.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
+        { text: "zazozon vehohel xan zazozor vowurol.", teach: true },
       ],
       reject: [],
       // The act word's frame is the sentence's and no member holds a copy, so a statement word said or left out reads the same.
       same: [["yal vehohel xan vowurol.", "vehohel xan vowurol."]],
+      differ: [["zazozon vehohel xam zalazun vowurol.", "zazozon vehohel xan zalazun vowurol."]],
     },
     // A join word with no clause before it is a clause of its own (the stand-in item, sentence-build.ts), alone or as one
     // item of a clause list.
@@ -258,6 +282,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own: `xal.` *nothing happened*, `xar` *something happened*, `xur` *something else happened*, `xual` *everything happened*." },
         { anchor: "joins.md#clause-joins", quote: "That join word can also be one item of a clause list:" },
+        { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own" },
       ],
       accept: [{ text: "xal.", teach: true }, { text: "xar.", teach: true }, { text: "xur.", teach: true }, { text: "xual.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, { text: "zazozon vowurol xel xal.", teach: true }, { text: "zazozon vowurol xol xur.", teach: true }],
       reject: [],
@@ -275,6 +300,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#clause-joins", quote: "To put a group last, end the sentence and start the next one with the join." },
         { anchor: "joins.md#clause-joins", quote: "The join takes the whole next sentence:" },
+        { anchor: "joins.md#clause-joins", quote: "To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence" },
       ],
       accept: [{ text: "zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: [],
@@ -295,6 +321,9 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
+        { anchor: "joins.md#right-close", quote: "a clause join (`x`) goes between its clauses" },
+        { anchor: "joins.md#clause-joins", quote: "joining whole clauses = a join that starts with `x`, placed between the clauses" },
+        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean" },
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
@@ -320,6 +349,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "Join words that end in `-r`, and `xual`, only stand for a clause this way: they never join two clauses." },
         { anchor: "joins.md#clause-joins", quote: "Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "The `ua` and `ue` words on `x`, and the `x` words on `-r`, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins))." },
+        { anchor: "joins.md#clause-joins", quote: "A join word on `-r` (`xar`, `xur`) and `xual` only stand for a clause and never join two: between two clauses, or first in a sentence with a clause right after, = not a sentence." },
       ],
       accept: ["xual.", "zazozon vowurol xam xar.", "zazozon vowurol xam xual.", "xual ul zazozon vowurol.", "zazozon vowurol xel zalazun veruvol."],
       reject: [
@@ -361,6 +391,7 @@ export const grammar = {
       cite: [
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`)." },
       ],
       accept: [{ text: "zazozon vehohel xan zazozor vowurol.", teach: true }, { text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel xun zazozor vowurol.", teach: true }],
       reject: [
@@ -400,7 +431,36 @@ export const grammar = {
     ],
     pending: [
       { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too, or, with an `e` join, goes first.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
-      { anchor: "clause-sequence.md#clause-sequence", quote: "An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
+    ],
+  },
+  summaries: {
+    judged: ["joins.md", "clause-sequence.md"],
+    noise: [
+      { anchor: "joins.md#and-lists-a", quote: "Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more", why: "It gives the reading of a command over a list; no form is ruled out." },
+      { anchor: "joins.md#and-lists-a", quote: "Cue: `a` ≈ add; same `a` as the root tail of a thing that holds or gathers.", why: "A mnemonic for the vowel; it states no rule." },
+      { anchor: "joins.md#choice-e", quote: "Cue: `e` ≈ choice; same `e` as the root tail of one whole thing: the choice keeps one item.", why: "A mnemonic for the vowel; it states no rule." },
+      { anchor: "joins.md#standalone-phrase", quote: "2+ = ordinary *and* / *or*.", why: "It gives the reading of a join with two or more items; no form is ruled out." },
+      { anchor: "joins.md#standalone-phrase", quote: "The rule: one item = the join sets it against the unlisted rest by its vowel's job; no items = the vowel's job on an empty list", why: "It gives the reading of a join with one item or none, which the arity grid (arity.ts) holds; no form is ruled out." },
+      { anchor: "joins.md#negation-u", quote: "Cue: `u` ≈ undo; same `u` as the root tail of a thing that takes away or works against something.", why: "A mnemonic for the vowel; it states no rule." },
+      { anchor: "joins.md#everything-ua", quote: "Who did what never changes; with one such phrase the order changes nothing.", why: "A consequence of the reach rule for readings; no form is ruled out." },
+      { anchor: "joins.md#everything-ua", quote: "Command + `zual` and a kind = each one of that kind there when the command is given; one that arrives later isn't covered", why: "It gives the reading of `zual` in a command; no form is ruled out." },
+      { anchor: "joins.md#everything-ua", quote: "Cue: `u` ≈ undo, then `a` ≈ add.", why: "A mnemonic for the vowels; it states no rule." },
+      { anchor: "joins.md#rank-o", quote: "`a` / `e` / `u` joins are set joins: the items share a role as a group and their order ranks nothing.", why: "It names the set joins and says they read no rank; no form is ruled out." },
+      { anchor: "joins.md#rank-o", quote: "*Before* = matters more, not a numbered place in a count.", why: "It glosses what a rank means; no form is ruled out." },
+      { anchor: "joins.md#rank-o", quote: "Cue: `o` ≈ rank; same `o` as the root tail of a thing that follows an order or a path.", why: "A mnemonic for the vowel; it states no rule." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "*something* / *someone* / *one of these* without saying which = ending `-r` on a join: the join stands for one member of its list that you are not naming", why: "It gives the reading of `-r` on a join; no form is ruled out." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else*", why: "It glosses each vowel's `-r` word; no form is ruled out." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "Near misses: on a content word, `-r` resumes the last match", why: "It contrasts the join's `-r` with the resume and stand-in endings, whose rows cite pronouns.md and dependents.md; it states no rule of its own." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "Table of join vowels.", why: "It points to the table; it states no rule." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "Readings with one item or none: a generated table of the Beginner cells", why: "It points to the generated readings table (arity.ts); the `-m` reading it repeats is backed at joins.md#standalone-phrase." },
+      { anchor: "joins.md#clause-joins", quote: "Command = asks for each clause in it, and the join says how", why: "It gives the reading of a clause join in a command; no form is ruled out." },
+      { anchor: "joins.md#clause-joins", quote: "Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning.", why: "It contrasts clause joins with sentence linkers, which speech-moves.md teaches; it states no rule of its own." },
+      { anchor: "clause-sequence.md#clause-sequence", quote: "On a join, `-n` makes one fixed unit (joins#join-endings); on a clause join that unit is the sequence, not a name.", why: "It glosses what `-n` means on a clause join and points to the endings box; no form is ruled out." },
+      { anchor: "clause-sequence.md#clause-sequence", quote: "Near miss: on a clause join `-n` orders the clauses and does not mark a name.", why: "It restates the sentence before as a contrast with a name's `-n`; it states no rule of its own." },
+    ],
+    pending: [
+      { anchor: "joins.md#everything-ua", quote: "The reach runs on into the sentence a stand-in in it points to", why: "The engine reads it so (the stand-in's sentence nests under the binder frame), but no reach value states a reach that runs past the period into a stand-in's sentence." },
+      { anchor: "joins.md#clause-joins", quote: "After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
     ],
   },
 } satisfies GrammarFile;

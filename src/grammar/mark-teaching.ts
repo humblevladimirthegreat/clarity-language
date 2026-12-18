@@ -9,17 +9,18 @@ import ts from "typescript";
 /** The new source, how many literals it marks, and each row id (or `id: "witness"`) the source holds no literal for. */
 export type MarkResult = { source: string; marked: number; unfound: string[] };
 
-const isText = (node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
+/** Whether a node is a plain string literal (quoted or a template with no substitution). */
+export const isText = (node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
   ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 
 /** An expression without its parentheses and `as`/`satisfies` wrappers. */
-function bare(node: ts.Expression): ts.Expression {
+export function bare(node: ts.Expression): ts.Expression {
   while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) node = node.expression;
   return node;
 }
 
 /** A property of an object literal by its plain name. */
-function property(node: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {
+export function property(node: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {
   for (const p of node.properties)
     if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === name) return bare(p.initializer);
   return undefined;
@@ -72,7 +73,7 @@ function teachingText(element: ts.Expression): string | undefined {
 }
 
 /** The text before `node` on its own line, when only spaces stand there: the indent a new line beside it takes. */
-function lineIndent(text: string, node: ts.Node, source: ts.SourceFile): string | undefined {
+export function lineIndent(text: string, node: ts.Node, source: ts.SourceFile): string | undefined {
   const start = node.getStart(source);
   const lineStart = text.lastIndexOf("\n", start - 1) + 1;
   const before = text.slice(lineStart, start);

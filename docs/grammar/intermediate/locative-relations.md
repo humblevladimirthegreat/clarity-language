@@ -66,8 +66,9 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
+  also cites: joins.md#standalone-phrase
   accept: zazozon vowurol hewem blal.
-  teach: hewem blal
+  teach: zazozon vowurol hewem blal. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #locative-relations | rows 311befb2ae20 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged

@@ -25,8 +25,8 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #very-and-slightly: 1 grammar row cite (src/grammar/)
-- #grading-a-quality: 2 grammar row cites (src/grammar/)
-- #grading-the-action: 2 grammar row cites (src/grammar/)
+- #grading-a-quality: 10 grammar row cites (src/grammar/)
+- #grading-the-action: 6 grammar row cites (src/grammar/)
 - #beginner-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- very-and-slightly.md
 -->
@@ -36,7 +36,7 @@ Inbound links: npm run page-refs -- very-and-slightly.md
 English grades with words like *very* and *kind of*, and Ageben puts such a word in one of two places. A degree word in `/w/`, right before an adjective or adverb, grades a quality or how something is done. One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.
 
 ### Grading a quality {#grading-a-quality}
-<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
+<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). -->
 
 English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Five more fixed words go in the same place.
 

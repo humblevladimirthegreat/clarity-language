@@ -18,9 +18,10 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #comparatives: 1 grammar row cite (src/grammar/)
-- #superlatives-zol-one-name: 2 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 4 grammar row cites (src/grammar/)
+- #comparatives: 5 grammar row cites (src/grammar/)
+- #superlatives-zol-one-name: 5 grammar row cites (src/grammar/)
+- #degree-much-slightly: 2 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -112,7 +113,7 @@ Without the degree word, this is `zazozon zalazun zol gamahum.` again, which say
 <a id="as-as"></a>
 <!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #equatives-oe-shared-scale | rows 19bcc5a9bc14 | prose 3c908f3d679d | first stamp by agent 2026-12-12
+stamp: #equatives-oe-shared-scale | rows 9ed7e61ba03c | prose 3c908f3d679d | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)
 row reserved.tieDegree | partner | closed | rejects tieDegree
   slot: w
@@ -120,7 +121,7 @@ row reserved.tieDegree | partner | closed | rejects tieDegree
   at: afterListJoin
   decision: D-83
   advice: Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).
-  also cites: comparative-arity.md#sizing
+  also cites: comparative-arity.md#sizing, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale
   accept: zazozon zalazun zoel gamahum.
   teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zol wohalal gamahum.
   reject: zazozon zalazun zoel wohalal gamahum. (tieDegree)

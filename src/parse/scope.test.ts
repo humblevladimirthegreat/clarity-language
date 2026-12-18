@@ -226,6 +226,14 @@ describe("scope order (clause.md#which-covers-which)", () => {
     }
   });
 
+  it("a join in `-r` brings in a new member whatever its one vowel (joins.md#unspecified-member-r-phrase)", () => {
+    const members = (text: string) =>
+      (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.filter((f) => f.key === "slot:newMember").map((f) => f.word.raw));
+    for (const join of ["dar", "der", "dor", "dur"]) assert.deepEqual(members(`zazozon ${join} vayebel.`), [join], join);
+    assert.deepEqual(members("zazozon dedudal dogudal der vayebel."), ["dedudal"]);
+    assert.deepEqual(members("zodozel zur vowurol."), ["zodozel"]);
+  });
+
   it("a numeric-prefixed noun is a content word and brings in a new member (numeric-derivation.md#numeric-derivation)", () => {
     for (const gloss of ["z-Azozon | d-three-x-speech | v-see", "z-Azozon | d-quasi-x-speech | v-see"]) {
       const [scope] = scopeOf(gloss);

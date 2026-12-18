@@ -38,6 +38,9 @@ describe("reader (C15): values the realizer reads", () => {
     const literal = read("zahelan d@[onuren alazun] vozuyel.")[0]!.claim.roles.d;
     assert.ok(literal?.kind === "literal");
     assert.deepEqual([literal.values?.["bracket"], literal.values?.["marks"]], ["[", "@"]);
+    // spans.md#exact-approximate-proper: the marks go in either order, and the reading holds them `~` first
+    const both = ["zahelan d@~[onuren alazun] vozuyel.", "zahelan d~@[onuren alazun] vozuyel."].map((text) => read(text)[0]!.claim.roles.d);
+    assert.deepEqual(both.map((term) => term?.kind === "literal" && term.values?.["marks"]), ["~@", "~@"]);
     const aside = read("zazozon vowurol th(zemem gelazem).")[0]!.claim.details.find((d) => d.values["bracket"] === "(");
     assert.equal(aside?.values["pos"], "th");
     const [closed] = keyed(read("zazozon d[abezum#] vezuyol."), "unit:writingSpan") as Frame[];

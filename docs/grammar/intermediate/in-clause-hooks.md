@@ -44,15 +44,15 @@ Inside a clause, a hook ties B to A, or names a landmark. The first section coll
 ### Four hooks between phrases, closed and open {#in-clause}
 <!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l` / `-m` say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n` = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l` or `-m`; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #in-clause | rows ecba05fc3592 | prose 24a71798faaa | confirmed by agent 2026-12-17, prose changed
+stamp: #in-clause | rows 58af646cdd48 | prose 24a71798faaa | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause
   reads: detail:hook | key hookJob:clause
   prefer: slot afterFirstPhrase | realizer rangeDetail
-  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges
+  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, hooks.md#including-am-al, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#instead-el, hooks.md#instead-el, hooks.md#except-ul, hooks.md#except-ul, hooks.md#closed-open, hooks.md#closed-open
   accept: zalazun al zazozon vowurol.
-  teach: zuvayal al zazozon vowurol. ; zragel al zrazal
+  teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon
 -->
 
 Beginner taught four hooks that sit between two phrases in the same role, `A HOOK B`: *including*, *rather*, *instead*, and *except*. These are the **same-role hooks**, and each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B. Here are all four with both endings.

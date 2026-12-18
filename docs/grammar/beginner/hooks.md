@@ -25,15 +25,15 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hooks: 2 grammar row cites (src/grammar/)
-- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 5 grammar row cites (src/grammar/)
+- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 10 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
-- #rather-ol: 1 construction home, 1 grammar row cite (src/grammar/)
-- #instead-el: 1 construction home
-- #except-ul: 1 construction home
-- #closed-open: 3 construction homes, 2 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
-- #extra-noun: 1 rejection, 9 grammar row cites (src/grammar/)
-- #since: 1 rejection, 5 grammar row cites (src/grammar/)
+- #rather-ol: 1 construction home, 4 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 5 grammar row cites (src/grammar/)
+- #except-ul: 1 construction home, 4 grammar row cites (src/grammar/)
+- #closed-open: 3 construction homes, 7 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 21 grammar row cites (src/grammar/)
+- #extra-noun: 1 rejection, 22 grammar row cites (src/grammar/)
+- #since: 1 rejection, 12 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
@@ -51,12 +51,12 @@ The same spellings work in all three places. You tell them apart by what comes r
 <a id="including"></a>
 <!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence. A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #including-am-al | rows 6263f3324936 | prose 100d122271a3 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #including-am-al | rows a14032d3a893 | prose 100d122271a3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
-  also cites: hooks.md#hooks
+  also cites: hooks.md#hooks, hooks.md#including-am-al
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
 row token.hook | word | allowed
@@ -77,7 +77,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
-  also cites: hooks.md#closed-open
+  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.
@@ -208,7 +208,7 @@ Here are the four vowels side by side:
 | `u` | subtract an exception | *except*: A except B | none of B |
 
 ### Closed and open endings {#closed-open}
-<!-- Agent summary: the one rule for every hook between two phrases (the box): the hook has no role letter; B, right after it, has A's role letter; A is the phrase right before the hook, in the same role as B (the one A rule of every word between two phrases: a same-role word follows it too, same-role-words#same-role-words, and a chain's later words pair with its first phrase, in-clause-hooks#parallel-chains); `-l` = B is the whole of it, `-m` = there may be more than B, the pinned and open endings of knowing#ending-traits. Closed `-l` (`al` / `ol` / `el` / `ul`) = like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
+<!-- Agent summary: the one rule for every hook between two phrases (the box): the hook has no role letter; B, right after it, has A's role letter; A is the phrase right before the hook, in the same role as B; `-l` = B is the whole of it, `-m` = there may be more than B, the pinned and open endings of knowing#ending-traits. Closed `-l` (`al` / `ol` / `el` / `ul`) = like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
 
 English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of a hook between two phrases (`A HOOK B`) says whether B is complete. The four hooks you've met share one rule:
 
@@ -277,7 +277,7 @@ row sentence.leftEdge.Hook | placement | allowed
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act
   accept: al zalazun vowurol
   teach: al zalazun vowurol ; al ; al yal zalazun vowurol ; yal al zalazun vowurol ; zahelan vowurol. yazozon al zalazun vowurol. ; al yazozon zalazun vowurol ; zazozon vezuvel. er al zalazun vowurol. ; al xahom zalazun vezuvel
   reject: yaol yal zalazun vowurol.
@@ -305,7 +305,7 @@ row hook | word | allowed | each member of closed.discourseHook
   reads: link | edge edge:hook | job from the word's row | to by member ar:sentenceBefore, or:sentenceBefore, er:sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own
-  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
+  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, hooks.md#discourse-hooks, hooks.md#discourse-hooks
   accept: zahelan veruvol. {member} zalazun vowurol.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
 row hook.el | word | allowed
@@ -332,7 +332,7 @@ row hook.ul | word | allowed
   reads: link | edge edge:hook | job:except | to sentenceBefore
   compare: bySpelling
   solve: fn excepted
-  also cites: discourse-hooks.md#discourse
+  also cites: discourse-hooks.md#discourse, hooks.md#discourse-hooks
   accept: zahelan veruvol. ul zazozon vowurol.
   teach: zuvayal vowurol. ul zalazun vowurol vul.
 row hook.um | word | allowed
@@ -355,14 +355,14 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 940daf4a85d6 | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
   partner: after b bl [required, adjacent]
-  also cites: hooks.md#extra-noun
+  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where
   accept: zodozel vezuvel al blohahal.
-  teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol.
+  teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol. ; yel el blar zahelan vowurol.
 -->
 
 English can open a sentence with *Additionally*, *In other words*, *Instead*, or *Except* to say how it connects to what was said before. Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*. What was already said plays A's role and the whole new sentence is B, so the vowels keep their meanings: add, say another way, replace, take out.
@@ -420,13 +420,20 @@ A hook at the front is glue only when the next word is not a `bl-` word. With a 
 ### Extra noun (`bl-` after the hook) {#extra-noun}
 <!-- Agent summary: a hook right before a `bl-` word = an English preposition: the `bl-` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `blar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark rule (#landmark-test, the one statement every later hook page links): a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient. A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`). Where something is = the noun, no verb, then the hook and its `bl-` word, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). Deny a place claim = `blul`, the `u` join, on its landmark (`zazozon el blohahal blul.` = Azozon isn't at the house), a plain denial that says nothing about where Azozon is; two landmarks before it = *neither … nor* (`zazozon el blohahal blezahol blul.`); *somewhere other than the house* = `blur` (`zazozon el blohahal blur.`). At the front of a sentence: next word `bl-` → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-noun | rows f9761cfa2358 | prose 6d1cae0c2bd4 | confirmed by agent 2026-12-17, prose changed
-rows: 1 (src/grammar/hooks/core.ts)
+stamp: #extra-noun | rows 4292f4fd9f39 | prose 4c1a46b45c33 | confirmed by agent 2026-12-17, prose changed
+rows: 2 (src/grammar/hooks/core.ts)
+row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
+  slot: hook job plainLandmark
+  reads: structure | key hookJob:plainLandmark
+  decision: D-22
+  advice: Spell the landmark with `bl-` (`al blohahal`).
+  also cites: hooks.md#extra-noun
+  reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root u {parser.JOIN_SERIES})
   reads: frame:polarity | family polarity | reach list | key joinSeries:u
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
-  also cites: hooks.md#extra-noun, hooks.md#extra-noun
+  also cites: hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun
   accept: zazozon el blohahal blul.
   teach: zazozon el blohahal blul. ; zazozon el blohahal blezahol blul.
 -->
@@ -547,7 +554,7 @@ row hookStandIn | partner | open | rejects hookStandIn
   partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
-  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
+  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since
   accept: zazozon vowurol ul blarl zalazun vezuvel.
   teach: zazozon vowurol ul blarl zalazun vezuvel. ; yel zazozon vowurol ul blar. ul blarl zalazun vezuvel. ; zazozon vowurol oel blarl zalazun vezuvel.
   reject: zazozon vowurol ol blarl zalazun vezuvel.

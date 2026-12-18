@@ -82,8 +82,10 @@ export function linkLayer(readings: Reading[]): LinkLayer {
         case "discourse":
         case "covarying":
         case "polar":
+        case "sakeAct":
         case "topic":
         case "listener":
+        case "speaker":
         case "addressees":
           break;
         default:

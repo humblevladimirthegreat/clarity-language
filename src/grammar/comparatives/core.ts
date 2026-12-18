@@ -60,8 +60,14 @@ export const grammar = {
           anchor: "comparative-arity.md#sizing",
           quote: "Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word.",
         },
+        { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie has no gap to size, so no `/w/` word goes between it and the adjective." },
+        { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "*both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie" },
       ],
-      accept: [{ text: "zazozon zalazun zoel gamahum.", teach: true }, { text: "zazozon zalazun zol wohalal gamahum.", teach: true }],
+      accept: [
+        { text: "zazozon zalazun zoel gamahum.", teach: true },
+        { text: "zazozon zalazun zol wohalal gamahum.", teach: true },
+        "zazozon zalazun zal welazem gamahum.",
+      ],
       reject: [
         { text: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree" },
         { text: "zazozon zalazun zoem wamezem gamahum.", rejection: "tieDegree" },
@@ -165,5 +171,17 @@ export const grammar = {
         why: "The parser runs it (`barKind`), but `reserved.barKind` is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
       },
     ],
+  },
+  summaries: {
+    judged: ["comparatives.md"],
+    noise: [
+      { anchor: "comparatives.md#comparatives", quote: "Says only who ranks higher: both may have the quality.", why: "It glosses what a ranking claims; it states no rule on forms." },
+      { anchor: "comparatives.md#comparatives", quote: "Cue: `o` ≈ rank; the shared `/ɡ/` is the ladder.", why: "It is a mnemonic for the vowel and the scale word; it states no rule on forms." },
+      { anchor: "comparatives.md#degree-much-slightly", quote: "Without the degree word, the sentence says who ranks higher and not by how much.", why: "It glosses what a comparative with no degree word claims; it states no rule on forms." },
+      { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Unsure whether exact → `zoem` (#when-unsure).", why: "It advises which ending to pick when unsure, and both endings are accepted, so it rules out no form." },
+      { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie says only that the two match, not that either has the quality.", why: "It glosses what a tie claims; it states no rule on forms." },
+      { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Cue: `oe` ≈ rank then choice (one shared rank).", why: "It is a mnemonic for the two vowels; it states no rule on forms." },
+    ],
+    pending: [],
   },
 } satisfies GrammarFile;

@@ -387,6 +387,7 @@ export const grammar = {
       cite: [
         { anchor: "number-markers.md#letter-codes", quote: "In a code, `e` is always the vowel letter, never an exponent." },
         { anchor: "digit-strings.md#digit-strings", quote: "A code takes no exponent (power of ten) and no percent." },
+        { anchor: "digit-strings.md#digit-strings", quote: "No exponent, no percent." },
       ],
       accept: ["zazozon debebul g+5% vozedal.", "zazozon debebul g_1e vozedal."],
       reject: ["zazozon debebul g_e- vozedal.", "zazozon debebul g_5% vozedal.", "zazozon debebul g_5%* vozedal."],

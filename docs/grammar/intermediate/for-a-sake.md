@@ -176,6 +176,7 @@ stamp: #attachment-sites | rows aa05c1a36613 | prose a33183c65334 | confirmed by
 rows: 1 (src/grammar/sakes/stances.ts)
 row prescriptionSlot | word | allowed | rejects prescriptionSlot
   slot: th
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zazozon vezuyol thawethem.
   reject: zewal gawethel.

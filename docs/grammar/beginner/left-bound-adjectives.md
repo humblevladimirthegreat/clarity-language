@@ -13,7 +13,7 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 2 rejections, 6 grammar row cites (src/grammar/)
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 
@@ -27,7 +27,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
   reads: detail:adjective | key slot:adj
-  also cites: left-bound-adjectives.md#left-bound-adjectives
+  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
   teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol.
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
@@ -35,7 +35,7 @@ row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
   note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
-  also cites: clause.md#role-letters
+  also cites: clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
   teach: glonumul zodozel vowurol.
   reject: gonumul zodozel vowurol.
@@ -44,7 +44,7 @@ row glNoNoun | predicate | open | rejects glNoNoun
   predicate: diagnoseParseError (kept as code)
   note: A `gl-` adjective with no noun after it: it describes the next noun, and there is none.
   advice: An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).
-  also cites: left-bound-adjectives.md#left-bound-adjectives
+  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
   teach: glonumul zodozel vowurol.
   reject: zazozon globulol.

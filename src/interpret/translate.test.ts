@@ -168,6 +168,15 @@ describe("translate: encoding", () => {
     assert.match(program("zazozon dalazun vabuvul.", "zahelan dwudem vayebel.").program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",d\)\)\)\) :- /m);
   });
 
+  it("here-there.md#deixis: *I* outside a quote, after `darl` too, is the turn's speaker, which its `speaker` link uses", () => {
+    const darl = program("zalazun vezuyol darl zodozel vehohel em bluwen.");
+    assert.deepEqual(darl.left, []);
+    assert.match(darl.program, /^holds\(ezuyo\(z\(alazu\),d\(cl\(ehohe\(z\(odoze\),w\(dt\("hookJob:extraNoun","em",sp\("a"\),w\)\)\)\)\)\)\) :- /m);
+    assert.deepEqual(program("zuwen vehohel.").left, []);
+    // A hooked join's bound has no row yet: its *I* link is used with the list (hooked-joins.md#hooked-joins).
+    assert.deepEqual(program("doxar bluwen vuzuvem.").left, []);
+  });
+
   it("row 64: the sentence after a speech-act verb is its object, as the verb with `darth` writes it", () => {
     const t = program("zazozon varn zalazun vehohel.");
     assert.deepEqual(t.left, []);

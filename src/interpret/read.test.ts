@@ -1393,6 +1393,31 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
     assert.deepEqual(verb?.kind === "thing" && [verb.values?.["plural"], verb.values?.["group"]], ["x", undefined]);
   });
 
+  it("plurality.md#associative: a pointer `-x` over a part that held a joined list names the whole list as one group", () => {
+    const pointer = (text: string) => {
+      const term = readText(text, tables)[1]!.claim.roles["z"];
+      return term?.kind === "pronoun" ? [term.antecedent?.kind, term.values?.["plural"], term.values?.["group"]] : undefined;
+    };
+    assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzerx vehohel."), ["list", "x", "list"]);
+    assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzer vehohel."), ["list", undefined, undefined]);
+    assert.deepEqual(pointer("zazozon vowurol. zwuzerx vehohel."), ["thing", "x", undefined]);
+  });
+
+  it("here-there.md#deixis: after `darl` *I* is the turn's speaker, and inside a cite span the quoted person, the teller of the reading `to` names", () => {
+    const speaker = (text: string) =>
+      allReadings(readText(text, tables)).flatMap((r) => r.links.filter((l) => l.kind === "speaker").map((l) => [r.id, l.to ?? null]));
+    assert.deepEqual(speaker("zalazun vezuyol darl zodozel vehohel em bluwen."), [["t:0.0/d", null]]);
+    assert.deepEqual(speaker("zalazun d[zodozel vehohel em bluwen] vezuyol."), [["t:0.0/q1:0.0", "t:0.0"]]);
+    assert.deepEqual(speaker("zuwen vehohel."), [["t:0.0", null]]);
+  });
+
+  it("thanks-and-sorry.md#saying-thanks: a lone plain sake word links to the sentence before; a lone feeling word links nothing", () => {
+    const acts = (text: string) => readText(text, tables).flatMap((r) => r.links.filter((l) => l.kind === "sakeAct").map((l) => [r.id, l.to ?? null]));
+    assert.deepEqual(acts("zalazun dodozel vayebel. thawethum blawan."), [["t:0.1", "t:0.0"]]);
+    assert.deepEqual(acts("thawetham."), [["t:0.0", null]]);
+    assert.deepEqual(acts("zazozon vezuyol thawetham. thawethumum."), []);
+  });
+
   it("collectives.md#verbs-v: a collective verb whose subject names one has unnamed co-agents", () => {
     const co = (text: string) =>
       readText(text, tables).map((r) => {

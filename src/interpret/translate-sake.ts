@@ -20,7 +20,7 @@ import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
-import type { Detail, Frame, Reading, Term } from "./types.js";
+import type { Detail, Frame, Link, Reading, Term } from "./types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
 
@@ -63,8 +63,88 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 
-/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, stays left). */
+/**
+ * Row 77 (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake): prescription
+ * `the` on a clause alone, the act that ought to happen for a sake. The sake frame it takes, or undefined: a reading
+ * with no frame but the one prescription word (and the first mentions it brings), on a claim with no list, clause or
+ * blank of its own.
+ */
+export function prescriptionOf(reading: Reading): Frame | undefined {
+  const { claim } = reading;
+  const sakes = reading.frames.filter((f) => f.key !== "slot:newMember");
+  const f = sakes.length === 1 ? sakes[0] : undefined;
+  if (!f || f.key !== "lexReading:sake" || f.values["stanceVowel"] !== "e" || !f.values["root"] || !f.values["ending"]) return undefined;
+  if (!Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) || f.content?.length || f.hosted || f.inner?.length) return undefined;
+  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => l.kind !== "anaphor")) return undefined;
+  if (!claim.verb || claim.clauses || isEmptyClaim(claim) || claimTerms(claim).some((t) => t.kind === "list")) return undefined;
+  return f;
+}
+
+/**
+ * Row 77's rules: `holds(sake(T, Who, Sake, e, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
+ * happen and is not said to; row 58's term, `Who` the `bl-` party after the sake word, else the turn's speaker. The act
+ * is not asserted, so a first mention in it is written as its kind, as under a say word.
+ */
+export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): void {
+  const id = str(reading.id);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
+  const { root, stanceVowel, ending } = f.values;
+  const who = f.party ? tr.term(f.party, "b", ctx) : tr.speaker(reading);
+  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`;
+  // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
+  tr.rule(ctx, text, []);
+  tr.use(...reading.frames);
+  if (!accountReading(tr, reading, readingParts(reading))) return;
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}
+
+/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, is row 77's). */
 const MOTIVE_VOWELS: ReadonlySet<string> = new Set(["o", "a", "u"]);
+
+/** A lone sake word row 58 takes: its sake frame and its link to the sentence before. */
+export type LoneSake = { frame: Frame; link: Link };
+
+/**
+ * Row 58's lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a reading with no claim whose one frame
+ * is a met or unmet sake word on `/th/` with no values, content or details beyond its own (calls beside it), whose
+ * `sakeAct` link points to the sentence before; its other links only the `bl-` party's. Undefined for any other.
+ */
+export function loneSakeOf(reading: Reading): LoneSake | undefined {
+  if (reading.unread.length || reading.stanceLists?.length || !isEmptyClaim(reading.claim)) return undefined;
+  const sakes = reading.frames.filter((f) => f.key !== "edge:vocative");
+  const frame = sakes.length === 1 ? sakes[0] : undefined;
+  if (!frame || frame.key !== "lexReading:sake" || !frame.values["root"] || !frame.values["ending"] || !["a", "u"].includes(frame.values["stanceVowel"] ?? "")) return undefined;
+  if (!Object.keys(frame.values).every((k) => SAKE_VALUES.has(k)) || frame.content?.length || frame.hosted || frame.inner?.length || frame.details?.length) return undefined;
+  const link = reading.links.find((l) => l.kind === "sakeAct" && l.words[0] === frame.words[0]);
+  const party = frame.party && "word" in frame.party ? frame.party.word : undefined;
+  if (!link || reading.links.some((l) => l !== link && !(party && l.words.includes(party)))) return undefined;
+  return { frame, link };
+}
+
+/**
+ * Row 58's rules for a lone sake word: `holds(sake(T, Who, Sake, Stance, Ending)) :- on(Id).`, `T` the sentence
+ * before's plain term (as *therefore*'s `cause` takes it), `Who` the `bl-` party after the sake word, else the turn's
+ * speaker, and no pool, as row 58 pools none. With no sentence before (the link has no `to`), the word claims nothing,
+ * as a polar word with no reading before it: the frame goes to the notes. A sentence before with no plain term leaves it.
+ */
+export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void {
+  const id = str(reading.id);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
+  const act = s.link.to ? tr.plainTerms.get(s.link.to) : undefined;
+  if (s.link.to && !act) return tr.leave(reading, { construction: s.frame.construction, key: s.frame.key, reason: "noRow" });
+  const { root, stanceVowel, ending } = s.frame.values;
+  // The party is read either way, so the links that say who it is are used.
+  const who = s.frame.party ? tr.term(s.frame.party, "b", ctx) : tr.speaker(reading);
+  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`, []);
+  else tr.notes.push({ reading: reading.id, frame: s.frame });
+  tr.use(s.link, ...reading.frames);
+  if (!accountReading(tr, reading, readingParts(reading))) return;
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}
 
 /**
  * Row 58 (for-a-sake.md#sake-preference, #whose-stake, holder.md#holder-plans-and-motives): a motive word, a sake word

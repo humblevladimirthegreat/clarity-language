@@ -22,8 +22,8 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
-- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 34 grammar row cites (src/grammar/)
-- #ever-never: 6 grammar row cites (src/grammar/)
+- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 47 grammar row cites (src/grammar/)
+- #ever-never: 10 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
 -->
@@ -63,7 +63,7 @@ row overlay.avem.h | word | allowed
   slot: h root avem {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never, already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
   teach: zazozon havem vowurol. ; zalazun havem vudurul. ; zazozon havem vazuvol har. ; zazozon havem vazuvol hal.
 row overlay.aver.h | word | allowed
@@ -81,6 +81,7 @@ row overlay.awul.h | word | allowed
 row overlay.awum.h | word | allowed
   slot: h root awum {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon hawum vowurol.
   teach: zazozon hawum vowurol. ; zazozon hawum dogozel guzemel vayebel.
 row overlay.awur.h | word | allowed
@@ -98,6 +99,7 @@ row overlay.uvul.h | word | allowed
 row overlay.uvum.h | word | allowed
   slot: h root uvum {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon huvum vowurol.
   teach: zazozon huvum vowurol el blohahal.
 row overlay.uvur.h | word | allowed
@@ -109,31 +111,32 @@ row overlay.uvur.h | word | allowed
 row overlay.elol.th | word | allowed
   slot: th root elol {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon thelol vowurol.
   teach: zalazun thelol vudurul.
 row overlay.elom.th | word | allowed
   slot: th root elom {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon thelom vowurol.
   teach: zazozon thelom vowurol. ; zalazun thomam thelom vudurul.
 row overlay.elor.th | word | allowed
   slot: th root elor {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon thelor vowurol.
   teach: zazozon thelor vowurol.
 row overlay.phasal.w | word | allowed | each member of overlay.phasal
   slot: w {overlay.phasal}
   reads: frame:phase | family phase | reach adjective | key overlay:phasal:w
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon dogozel w{member} guzemel vayebel.
   teach: zazozon dogozel wawum guzemel vayebel.
 row retiredNotYet | word | closed | rejects retiredNotYet
   slot: h root elo !-n
   decision: D-76
   advice: NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelom vowurol.
   teach: zazozon thelom vowurol.
   reject: zazozon helom vowurol.

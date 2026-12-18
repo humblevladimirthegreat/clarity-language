@@ -15,7 +15,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #prescription-the-ought-this-act-for-this-sake: 4 construction homes, 1 rejection, 8 grammar row cites (src/grammar/)
+- #prescription-the-ought-this-act-for-this-sake: 4 construction homes, 1 rejection, 16 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- ought-for-a-sake.md
 -->
@@ -26,14 +26,15 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 <a id="sake-force"></a>
 <!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-` word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l` a standing invitation, open `-m` a soft open offer, displaced `-r` a tryout held for now. None of the three applies → drop `the`. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #prescription-the-ought-this-act-for-this-sake | rows 5e1c3a858c6d | prose c842adde3575 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #prescription-the-ought-this-act-for-this-sake | rows 2298f0231472 | prose c842adde3575 | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/sakes/stances.ts)
 form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  solve: fn prescriptionRow
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake
   accept: zahelan vozuyel thobathel blwuzor.
-  teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem.
+  teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
 row sake.ending.e.l | word | allowed
   slot: root ending.e.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
@@ -41,7 +42,7 @@ row sake.ending.e.l | word | allowed
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.e.m | word | allowed
   slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.e.r | word | allowed

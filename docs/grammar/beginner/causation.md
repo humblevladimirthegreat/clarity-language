@@ -22,8 +22,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
-- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 15 grammar row cites (src/grammar/)
-- #only-if: 3 overlay rows, 1 pair-table rule, 11 grammar row cites (src/grammar/)
+- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 27 grammar row cites (src/grammar/)
+- #only-if: 3 overlay rows, 1 pair-table rule, 19 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
 - #beginner-fix-it: 4 grammar row cites (src/grammar/)
@@ -36,9 +36,9 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 
 
 ### If {#if}
-<!-- Agent summary: *if* = hinge root `ohe`: outcome first, then the hinge + its `bl-` word (the condition), kept together. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
+<!-- Agent summary: *if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-` word (the condition), kept together; a pair with a `bl-` noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows af5ff7c8890b | prose cabba9343d70 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #if | rows af5ff7c8890b | prose 4b39a406bc2e | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/hinge.ts)
 family hinge | seat body | order text | forms overlay:clause_hinge:th/clause, overlay:clause_hinge:g/noun, overlay:clause_hinge:h/clause, overlay:cause:th/clause, overlay:cause:w/adjective
   composes with: holder, stance.may
@@ -47,7 +47,7 @@ family hinge | seat body | order text | forms overlay:clause_hinge:th/clause, ov
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows f0ce2e681e02 | prose cabba9343d70 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #if | rows 3bbe301b60c7 | prose 4b39a406bc2e | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
@@ -56,13 +56,14 @@ row overlay.ohem.th | word | allowed
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
-  also cites: causation.md#if, causation.md#if
+  also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if
   accept: zazozon vowurol thohem blerulal.
-  teach: zazozon vowurol thohem blerulal. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem
+  teach: zazozon vowurol thohem blerulal. ; thohem blerulal zazozon vowurol. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; zalazun vehohel thohem blarl zazozon thomam vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem
 row overlay.ohem.g | word | allowed
   slot: g root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   solve: fn nounHinge
+  also cites: causation.md#if
   accept: zerulal gohem blugalal.
   teach: zerulal gohem blugalal.
 -->
@@ -70,7 +71,7 @@ row overlay.ohem.g | word | allowed
 *[Part of the claim](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
-English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Say the outcome first, then the *if* [hinge](dependents.md#hinges) (root **`ohe`**), then the condition as the `bl-` word right after it, the same pair you wrote for *despite Alazun* (`thezem blalazun`). The sentence doesn't claim that it's raining, and it doesn't say how rain leads to the walk. (cue: same root as `ohel` *door*: open it and you're through)
+English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). The usual order is the outcome first, then the *if* [hinge](dependents.md#hinges) (root **`ohe`**), then the condition as the `bl-` word right after it, the same pair you wrote for *despite Alazun* (`thezem blalazun`). The sentence doesn't claim that it's raining, and it doesn't say how rain leads to the walk. (cue: same root as `ohel` *door*: open it and you're through)
 
 > `zazozon vowurol thohem blerulal.`
 >
@@ -88,9 +89,9 @@ The hinge's role letter follows the outcome. Here the outcome is an event, so th
 >
 > "There is rain if there are clouds."
 
-The condition is a `bl-` noun in both sentences, so it doesn't help you choose the hinge. Either way, keep the hinge and its `bl-` word together.
+The condition is a `bl-` noun in both sentences, so it doesn't help you choose the hinge. Either way, keep the hinge and its `bl-` word together. A pair with a `bl-` noun may also come first, before the outcome, and the sentence means the same (`thohem blerulal zazozon vowurol.`).
 
-When the condition is a whole sentence, put the stand-in `blarl` as the `bl-` word, as with [*because*](dependents.md#hinges). The main sentence ends at `thohem blarl`, and the next sentence is the condition:
+When the condition is a whole sentence, put the stand-in `blarl` as the `bl-` word, as with [*because*](dependents.md#hinges). The main sentence ends at `thohem blarl`, so this pair comes last, and the next sentence is the condition:
 
 > `zalazun vehohel thohem blarl zazozon vowurol.`
 >
@@ -163,18 +164,20 @@ row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
+  also cites: causation.md#only-if, causation.md#only-if, causation.md#only-if
   accept: zazozon vowurol thebem blerulal.
   teach: zazozon vowurol thebem blerulal.
 row overlay.ebem.g | word | allowed
   slot: g root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
-  also cites: causation.md#only-if
+  also cites: causation.md#only-if, causation.md#only-if
   accept: zerulal gebem blugalal.
   teach: zerulal gebem blugalal.
 row overlay.ewum.th | word | allowed
   slot: th root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
+  also cites: causation.md#only-if
   accept: zazozon vowurol thewum blerulal.
   teach: zazozon vowurol thewum blerulal.
 -->

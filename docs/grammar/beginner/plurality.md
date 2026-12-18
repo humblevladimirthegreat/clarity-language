@@ -19,8 +19,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #associative: 3 construction homes, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #person-role-x: 3 closed words, 2 grammar row cites (src/grammar/)
+- #associative: 3 construction homes, 1 rejection, 1 interpreter class, 21 grammar row cites (src/grammar/)
+- #person-role-x: 3 closed words, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- plurality.md
 -->
 
@@ -32,24 +32,24 @@ English *they* and *the Smiths* often mean a named person plus people around the
 ### Associative group (`-x`) {#associative}
 <!-- Agent summary: no `-x` → one person or thing; `-x` after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx` / `-mx`) = some of the kind. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` = that group as anchor + the people around it. Resume `-rx` = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x` the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x` over a part that held a joined list = the whole list as one group. Kind `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associative | rows 8fbf5808d5da | prose 8a7ba0b16892 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #associative | rows fc84e51a1f68 | prose 8a7ba0b16892 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
 row word.plural.z | word | allowed
   slot: z
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#associative
+  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x
   accept: zazozonx vowurol.
-  teach: zazozonx vowurol. ; zogozelx vehohel.
+  teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol.
 row word.plural.d | word | allowed
   slot: d
   reads: label | key word:plural
-  also cites: plurality.md#associative
+  also cites: plurality.md#associative, plurality.md#person-role-x
   accept: zazozon dodozelx vayebel.
-  teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel.
+  teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel. ; zazozon duwenx vayebel. ; zazozon dawanx vayebel.
 row word.plural.b | word | allowed
   slot: b
   reads: label | key word:plural
-  also cites: plurality.md#associative
+  also cites: plurality.md#associative, plurality.md#associative
   accept: zazozon vezuyol balazunx.
   teach: zazozon vezuyol balazunx.
 row word.plural.v | word | allowed

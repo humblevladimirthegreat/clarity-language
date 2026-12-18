@@ -208,6 +208,12 @@ export const grammar = {
         { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
         { anchor: "fault.md#fault", quote: "A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun." },
         { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." },
+        { anchor: "fault.md#fault", quote: "the ending on the *because* hinge says how much you claim about the reason." },
+        { anchor: "fault.md#fault", quote: "`thahum` (`-m`): plain cause, no fault claimed, the ordinary case." },
+        { anchor: "fault.md#fault", quote: "`thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed)." },
+        { anchor: "fault.md#fault", quote: "Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.`" },
+        { anchor: "fault.md#fault", quote: "after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`." },
+        { anchor: "fault.md#fault", quote: "Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*)." },
       ],
       // A name or a thing noun after `thahul` parses: what the noun means is not the parser's to tell (a person, a storm).
       accept: [
@@ -232,6 +238,8 @@ export const grammar = {
         { anchor: "fault.md#fault", quote: "With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others." },
         { anchor: "fault.md#fault", quote: "In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending." },
         { anchor: "fault.md#fault", quote: "The rain can be a noun there because there's no person in it to blame." },
+        { anchor: "fault.md#fault", quote: "`thahur` (`-r`): one share among others (*partly because*)." },
+        { anchor: "fault.md#fault", quote: "Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame" },
       ],
       accept: [{ text: "zazozon vudurul thahur blarl zalazun vezuyol.", teach: true }, { text: "zazozon vudurul thahur blerulal.", teach: true }],
       reject: [],
@@ -274,6 +282,17 @@ export const grammar = {
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "That rules out a walk while Alazun is awake, and it rules out Alazun asleep with no walk.", why: "a reading the solver gives (row 7); no word row states a reading" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "English *only because* says two things at once: the outcome needs the condition, and the condition is a fact.", why: "a reading the solver gives (row 6, and row 10 through the `hinge.only-if` over `hinge.because` pair in hinge.ts); no word row states a reading" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining.", why: "a reading the solver gives (row 6); no word row states a reading" },
+    ],
+  },
+  summaries: {
+    judged: ["fault.md"],
+    noise: [
+      { anchor: "fault.md#fault", quote: "Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`.", why: "advice on choosing the ending from what happened, which the `-l` sentence's reading (`overlay.ahul.th`) implies; every ending parses" },
+      { anchor: "fault.md#fault", quote: "Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too.", why: "advice on judging fault before choosing `-l`; no form is ruled out" },
+      { anchor: "fault.md#fault", quote: "Unsure whether there was fault → `thahum` (#when-unsure).", why: "advice on which ending to choose when unsure, a pointer to knowing.md#when-unsure; every ending parses" },
+    ],
+    pending: [
+      { anchor: "fault.md#fault", quote: "Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`).", why: "the solver keeps the outcome and the condition claimed under MAY right before *because* (ruling R4b-5, the `stance.may` over `hinge.because` pair in knowing/may.ts): after `zazozon vudurul thomam thahul blarl zalazun vezuyol.`, `yel zazozon vudurul.` and `yel zalazun vezuyol.` answer yes; only the cause link and its fault marker are hedged" },
     ],
   },
 } satisfies GrammarFile;

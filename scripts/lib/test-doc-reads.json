@@ -4207,6 +4207,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/add-verdicts.test.ts": {
+    "hash": "c1070b9278d8",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/check-slots.test.ts": {
     "hash": "b9e13f697963",
     "reads": [
@@ -4434,7 +4441,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "f578bfa95b1b",
+    "hash": "ed2fd53a5a3c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4632,7 +4639,7 @@
     "tracked": true
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "9d7e21f5512b",
+    "hash": "66bdc013f201",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4643,7 +4650,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "befefec923f7",
+    "hash": "1cf938349560",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4732,7 +4739,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "49b409fc70d3",
+    "hash": "5c87692d3ad1",
     "reads": [
       "tsconfig.json"
     ],
@@ -4999,7 +5006,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "c932e03c4e24",
+    "hash": "a2609acdd6a5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5032,7 +5039,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "9d624593d482",
+    "hash": "d9927626e142",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5846,7 +5853,7 @@
     "tracked": true
   },
   "src/parse/scope.test.ts": {
-    "hash": "4b946c8c329f",
+    "hash": "f7d949340b0d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6087,7 +6094,7 @@
     "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "6b41a9a38456",
+    "hash": "1ebffa5bb3e8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

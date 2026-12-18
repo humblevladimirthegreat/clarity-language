@@ -34,8 +34,15 @@ export const grammar = {
         { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." },
         { anchor: "predication.md#classification", quote: "A kind word followed by a quality is the case above: the last `/ɡ/` word is the predicate, so the kind word only describes the noun." },
         { anchor: "predication.md#existence", quote: "A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:" },
+        { anchor: "predication.md#property-is-adj", quote: "*X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is*" },
+        { anchor: "predication.md#property-is-adj", quote: "Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun" },
+        { anchor: "predication.md#classification", quote: "*X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is*" },
+        { anchor: "predication.md#classification", quote: "With a quality after it, the quality is the predicate" },
+        { anchor: "predication.md#existence", quote: "noun + `/ɡ/` word is that one claim whatever the noun's ending" },
+        { anchor: "predication.md#identity", quote: "A kind word on `/ɡ/` is kind / role instead" },
+        { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
       ],
-      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }],
+      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
       differ: [["zodozel gonumul gelazem.", "zodozel gelazem gonumul."]],
     },
@@ -53,7 +60,7 @@ export const grammar = {
       decision: "D-33",
       advice: "Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.",
       message: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`",
-      cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." },
+      cite: [{ anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, { anchor: "predication.md#property-is-adj", quote: "A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun" }],
       accept: [{ text: "zalazun gadamul. zalazur vudurul.", teach: true }, "zalazun vudurul gadamul blazozon."],
       reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul."],
     },
@@ -77,6 +84,9 @@ export const grammar = {
         // A bare noun is a short reply with no sentence before it (fill-ask's `shortReplyNoSentence`).
         { anchor: "predication.md#existence", quote: "A noun with no verb and no `/ɡ/` word isn't a sentence." },
         { anchor: "predication.md#existence", quote: "Ask about it with `yel` in front, as with any yes/no question." },
+        { anchor: "predication.md#existence", quote: "*there is X* / *X exists* / *X is here* = noun + verb `vuzuvem`" },
+        { anchor: "predication.md#existence", quote: "a noun with no verb and no `/ɡ/` word" },
+        { anchor: "predication.md#existence", quote: "Yes/no question: `yel` in front" },
       ],
       accept: [{ text: "zodozel vuzuvem.", teach: true }, { text: "yel zodozel vuzuvem.", teach: true }, "zalazun vuzuvem thudathumum."],
       reject: [{ text: "zodozel.", rejection: "shortReplyNoSentence" }],
@@ -92,7 +102,7 @@ export const grammar = {
       note: "No claim and no short reply.",
       advice: "Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`",
       message: "a feeling word with nouns and no verb is no sentence: give the clause a verb, such as `vuzuvem` (`zalazun vuzuvem thudathumum.`)",
-      cite: { anchor: "predication.md#existence", quote: "Neither is a noun and a feeling word with no verb, so `vuzuvem` still goes after the noun." },
+      cite: [{ anchor: "predication.md#existence", quote: "Neither is a noun and a feeling word with no verb, so `vuzuvem` still goes after the noun." }, { anchor: "predication.md#existence", quote: "or a noun + feeling word with no verb, is not a sentence" }],
       accept: ["zalazun vuzuvem thudathumum."],
       reject: ["zalazun thudathumum."],
     },
@@ -115,6 +125,9 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*." },
         // The collective `-x` (`word.plural.g`) on `gorel`: the subject's group, as one unit, is the one the `bl-` word names.
         { anchor: "collectives.md#adjectives-g", quote: "`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names." },
+        { anchor: "predication.md#identity", quote: "two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`" },
+        { anchor: "predication.md#identity", quote: "The `bl-` label may be a name, a common noun or a pronoun" },
+        { anchor: "predication.md#identity", quote: "No `bl-` word → `gorel` after a noun = the same one already mentioned" },
       ],
       accept: [
         { text: "zalazun gorel blazozon.", teach: true },
@@ -154,12 +167,17 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "A `bl-` word goes right after the word it completes, so keep it next to `gorel`." },
         // A person before `gegunum` + its `bl-` word is a meaning the parser cannot see (grammar-tables.md#settling, rule 2).
         { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." },
+        { anchor: "social-ties.md#genitive", quote: "Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`)" },
+        { anchor: "social-ties.md#social-relations", quote: "Tie root on `/ɡ/` with `-m` (abstract sense) + the other person in a `bl-` word right after it, the same pair as `gewem` + its model; `/b/` = the person the tie points to, the one English puts before *'s* (`zalazun gamayam blazozon.` = Alazun is Azozon's friend)." },
+        { anchor: "social-ties.md#social-relations", quote: "On a noun in a longer sentence: `zazozon dalazun gegobom blazozon vayebel.` Swap the names → the tie runs the other way (`zalazun gegobom blazozon.` vs `zazozon gegobom blalazun.`)." },
+        { anchor: "social-ties.md#social-relations", quote: "any root whose abstract sense is a tie (`gawem` *bound to*)" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",
       },
-      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }],
+      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
       reject: [],
+      differ: [["zalazun gegobom blazozon.", "zazozon gegobom blalazun."]],
     },
 
     {
@@ -231,6 +249,18 @@ export const grammar = {
     ],
     pending: [
       { anchor: "predication.md#in-progress", quote: "Only a sense that is an event has this meaning.", why: "a reading rule (a thing root on `/ɡ/` stays a kind): no row reads a root's sense as an event, and no field can state it" },
+    ],
+  },
+  summaries: {
+    judged: ["predication.md"],
+    noise: [
+      { anchor: "predication.md#classification", quote: "Called classification: it puts someone in a category.", why: "the name of the construction; it rules out no form" },
+      { anchor: "predication.md#in-progress", quote: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
+      { anchor: "predication.md#in-progress", quote: "The same root as the verb reports the event without saying it is under way", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
+      { anchor: "predication.md#in-progress", quote: "Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.m`), backed there; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "predication.md#in-progress", quote: "A thing root on `/ɡ/` stays a kind", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
     ],
   },
 } satisfies GrammarFile;

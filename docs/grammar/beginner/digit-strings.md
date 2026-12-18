@@ -14,9 +14,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
-- #digit-strings: 2 construction homes, 4 grammar row cites (src/grammar/)
+- #digit-strings: 2 construction homes, 13 grammar row cites (src/grammar/)
 - #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
-- #time: 3 construction homes, 4 grammar row cites (src/grammar/)
+- #time: 3 construction homes, 1 rejection, 16 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 
@@ -27,15 +27,17 @@ English writes some numbers as codes rather than amounts, such as a phone or roo
 ### Digit-strings {#digit-strings}
 <!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #digit-strings | rows 01535288c409 | prose 744e7b195023 | first stamp by agent 2026-12-12
+stamp: #digit-strings | rows 72c20ec8affd | prose 744e7b195023 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.label / groups | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.label | word | allowed
   slot: root marker.label {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon d_555,123,4567 vayebel.
   teach: zazozon d_555,123,4567 vayebel. ; zazozon danal g_3 vayebel.
 row number.groups | word | allowed
   slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon d_555,123,4567 vayebel.
   teach: zazozon d_555,123,4567 vayebel.
 -->
@@ -99,6 +101,7 @@ stamp: #plural-labels | rows b598a52cbbae | prose 9b38d8d6da02 | confirmed by ag
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b family number body(markers re, groups 1..)
+  also cites: digit-strings.md#digit-strings
   accept: zazozon vowurol herom bl_90x.
   teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.
@@ -119,20 +122,30 @@ Only a label with digits takes `-x`; a count does not. For *three books* the `-x
 ### Time {#time}
 <!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-` word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time | rows b9ffc44c8562 | prose 58df1bba4cec | first stamp by agent 2026-12-12
-rows: 3 (src/grammar/numbers/core.ts)
+stamp: #time | rows 1f1828a276bc | prose 58df1bba4cec | confirmed by agent 2026-12-18, prose unchanged
+rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.h | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digit-strings.md#time
   accept: h_#22,7 zazozon vowurol.
   teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
+  reject: h_#22,7,2,026 zazozon vowurol. (dateFields)
+row number.reserved.dateFields | word | closed | rejects dateFields
+  slot: family number body(markers roe, groups 4..)
+  decision: D-101
+  advice: Write the year as one digit group (`h_#22,7,2026`).
+  also cites: digit-strings.md#time
+  accept: h_#22,7,2026 zazozon vowurol.
+  reject: h_#22,7,2,026 zazozon vowurol.
 row number.pos.h | word | allowed
   slot: root pos.h {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digit-strings.md#time, digit-strings.md#time
   accept: h_15,30 zazozon vowurol.
   teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.
 row reading.fromTo | word | allowed
   slot: hook job extraNoun
-  also cites: digit-strings.md#time
+  also cites: digit-strings.md#time, digit-strings.md#time
   accept: zazozon ul bl_9 oel bl_17 vowurol.
   teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->

@@ -57,8 +57,47 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await ask([text], "zazozon vezuyol theyomazozon."), "yes");
   });
 
-  it("prescription, `hual` after it, MAY beside it, a list claim, or no claim stays left", () => {
-    for (const text of ["zazozon vezuyol thawethem.", "zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom.", "thawethum blawan."]) {
+  it("`hual` after it, MAY beside it, or a list claim stays left", () => {
+    for (const text of ["zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom."]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
+    }
+  });
+
+  it("thanks-and-sorry.md: a lone met or unmet word is about the act before it, the `bl-` party's stake, else the speaker's", () => {
+    const sake = (...texts: string[]) => translate(buildLog(texts.map((text, at) => ({ speaker: at % 2 ? "B" : "A", at, text })), tables), { lexicon: tables });
+    const act = 'ayebe(z(alazu),d(nm("t:0.0",d)))';
+    for (const [text, who, vowel] of [["thawetham.", 'sp("B")', "a"], ["thawethum.", 'sp("B")', "u"], ["thawethum blawan.", 'sp("A")', "u"], ["thawethum blalazun.", "alazu", "u"], ["thawetham blalazun.", "alazu", "a"]] as const) {
+      const t = sake("zalazun dodozel vayebel.", text);
+      assert.deepEqual(t.left, [], text);
+      assert.ok(t.program.includes(`holds(sake(${act},${who},awe,${vowel},m)) :- on("t:0.1").`), text);
+    }
+    // Opening a conversation it claims nothing, as a polar word with no reading before it.
+    const alone = translate(logOf("thawethum blawan."), { lexicon: tables });
+    assert.deepEqual([alone.left, alone.program.includes("sake("), alone.notes.map((n) => n.frame.key)], [[], false, ["lexReading:sake"]]);
+  });
+});
+
+describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake)", () => {
+  it("is sake(T, Who, Sake, e, Ending), the speaker's stake or the `bl-` party's, and the act does not hold", async () => {
+    for (const [text, act, who] of [["zazozon vezuyol thawethem.", "ezuyo\\(z\\(azozo\\)\\)", 'sp\\("a"\\)'], ["zalazun vabuyol thawethem blazozon.", "abuyo\\(z\\(alazu\\)\\)", "azozo"], ["zahelan vozuyel thobathel blwuzor.", "ozuye\\(z\\(ahela\\)\\)", "ahela"]] as const) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      assert.match(t.program, new RegExp(`^holds\\(sake\\(${act},${who},\\w+,e,[lmr]\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.doesNotMatch(t.program, new RegExp(`^holds\\(${act}\\)`, "m"), text);
+    }
+    assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol thawethem blazozon."), "yes");
+    assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol."), "unknown");
+  });
+
+  it("a first mention in the act is its kind, not asserted", () => {
+    const t = translate(logOf("zazozon vezuyol dowal thawethem."), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\),d\(owa\)\),sp\("a"\),awe,e,m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(isa\(nm/m);
+  });
+
+  it("beside MAY, or with no claim, stays left", () => {
+    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
   });

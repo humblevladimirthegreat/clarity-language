@@ -131,7 +131,9 @@
 
   "slot:listener": 1,
 
-  "slot:newMember": 63,
+  "slot:newMember": 68,
+
+  "slot:speaker": 3,
 
   "slot:tag": 0,
 
