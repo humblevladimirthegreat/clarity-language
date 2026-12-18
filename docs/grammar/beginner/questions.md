@@ -128,7 +128,7 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r` in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows 9672659a3ad4 | prose 6ffc65f87081 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #fill-ask | rows b432a5da2399 | prose 6ffc65f87081 | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
@@ -139,7 +139,7 @@ row ask.fillAsk | predicate | allowed
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)
-  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind
+  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, digitless-exponents.md#how-many
   accept: yel zar vowurol. azozon.
   teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem. ; yel var zazozon. vowurol.
 row reading.blankAnswer | placement | allowed

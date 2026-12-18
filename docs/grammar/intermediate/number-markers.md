@@ -120,6 +120,7 @@ rows: 1 (src/grammar/numbers/markers.ts)
 form marker.scalarNeg | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.scalarNeg | word | allowed
   slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-markers.md#marker-vowel-referential-identity, number-markers.md#marker-vowel-referential-identity
   accept: zalazun drugel vayebel.
   teach: zahelan drugel vayebel.
 -->
@@ -188,21 +189,22 @@ rows: 4 (src/grammar/numbers/markers.ts)
 form writingMark.~ / writingMark.@ / writingMark.= | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.writingMark.~ | word | allowed
   slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#writing-preferred-shorthand, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, number-markers.md#writing-preferred-shorthand
   accept: zalazun d~+3 vayebel.
   teach: zahelan dodoralx g~+12 vayebel. ; g~+3
 row number.writingMark.@ | word | allowed
   slot: root writingMark.@ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-markers.md#number-endings, number-markers.md#number-endings
   accept: zazozon d@_7 vayebel.
   teach: g@#2
 row number.writingMark.= | word | allowed
   slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#ending-marks-second-slot-after-pos
+  also cites: number-markers.md#ending-marks-second-slot-after-pos, number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   teach: zazozon d_7 vayebel. zalazun d=_7 vayebel. ; g=+
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
-  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings
+  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, digitless-exponents.md#a-number-with-no-digits
   accept: zalazun dragel vayebel. zazozon drager vayebel.
   teach: zalazun dragel vayebel. zazozon drager vayebel. ; zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zalazun d=_7 vayebel.
@@ -283,11 +285,13 @@ rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
+  also cites: number-markers.md#writing-preferred-shorthand
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
   slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|_-|+-|#-|_# body:…*
+  also cites: number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
 -->
@@ -330,13 +334,14 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 
 #### Marker (not written as `r` + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-not-written-as-r-v | rows 62b655a4560e | prose 53b96bbdb144 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #marker-not-written-as-r-v | rows b3bdb37ed328 | prose 53b96bbdb144 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? signed label:-_|_+|+_ body:…*
-  also cites: number-markers.md#sign
+  also cites: number-markers.md#sign, number-markers.md#marker-vowel-referential-identity
   accept: zazozon debebul g_3 vozedal.
+  teach: zazozon dodoral g_3 vayebel.
   reject: zazozon debebul g_+3 vozedal.
 -->
 
@@ -360,7 +365,7 @@ rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: family number body
   shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
-  also cites: number-markers.md#body
+  also cites: number-markers.md#body, number-markers.md#writing-preferred-shorthand
   accept: zalazun g+ vayebel.
   teach: g~+
   reject: zalazun g+l vayebel.
@@ -414,26 +419,28 @@ A numeric prefix, a number built onto a content root, is always spelled out and 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #letter-codes | rows 01a231c133f1 | prose 5d9f544da196 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #letter-codes | rows e493ddb873a7 | prose 5d9f544da196 | confirmed by agent 2026-12-18, prose unchanged
 rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, phonotactics.md#number-word-exception, letter-names.md#letter-names
+  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, phonotactics.md#number-word-exception, letter-names.md#letter-names, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes
   accept: zazozon debebul g_nl vozedal.
-  teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal. ; zre'ebal ; zre'e'el
+  teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal. ; zre'ebal ; zre'e'el ; zrethowal
   reject: zreebal vowurol.
 row number.reserved.codeX | word | closed
   slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
+  also cites: number-markers.md#letter-codes
   accept: zazozon debebul g_b12 vozedal.
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
 row number.codeComma | word | allowed
   slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* ((letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e)) rest:…*) | (marker:re character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ((letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e comma:the digit:ba|do|ge|hu|za|vo|re|lu|na|mo) | (digit:ba|do|ge|hu|za|vo|re|lu|na|mo comma:the letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e)) character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
+  also cites: number-markers.md#letter-codes
   accept: zazozon debebul g_b12 vozedal.
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_b,12 vozedal.
@@ -442,7 +449,7 @@ row number.reserved.codeExponent | word | closed
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, number-markers.md#letter-codes
   accept: zazozon debebul g+5% vozedal.
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
@@ -450,6 +457,7 @@ row number.reserved.letterMarker | word | closed
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# ((digits:0|1|2|3|4|5|6|7|8|9|,|.+ letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o) | letter:th|b|d|g|h|z|v|w|y|u|a|o | (letter:r|l|n|m character:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|w|y|u|a|o|e)) rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
+  also cites: number-markers.md#letter-codes
   accept: zazozon debebul g_b12 vozedal.
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g+b12 vozedal.

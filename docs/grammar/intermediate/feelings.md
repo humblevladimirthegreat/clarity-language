@@ -40,11 +40,11 @@ English *anxious* and *hopefully* mix a feeling and how you feel about a claim. 
 ### Six more urges {#emotion-compose}
 <!-- Agent summary: six two-vowel urges, each the vowel pair of a two-vowel hook, in the same place in the word as `a` `e` `o` `u`: `oe` TOWARD (turn to someone), `uo` RESISTING (push back), `ua` RELEASING (let go, yield), `ao` PLACATING (keep the peace), `ae` HELD (frozen, a lid on it), `ue` UNPLACED (can't tell which way it pulls). Directed column, as for the four (how-you-feel#urges): `oe` `uo` `ua` `ao` directed, move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`); `ae` `ue` not directed, take none, like `a`. `oe`: met sake = want to tell someone (`zobewom guwathamoem.`), unmet = want someone with you (`thawethumoem.`). Staying put three ways: `a` nothing pulls; `ae` something pulls, holding still; `ue` something pulls, can't tell which way yet (`zonal wawethumam goyom.` vs `zonal wawethumaem goyom.`). No urge is correct; two pulls mix → the stronger, or two feeling words for both. A feeling word builds on met `tha`, motive `tho` or unmet `thu`; prescription `the` takes no urge. Bare noun *emotion*: `zabelohalal`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #emotion-compose | rows ab9dc9cdc726 | prose a448d3f04be1 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #emotion-compose | rows 87e75bdb46a5 | prose a448d3f04be1 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 row emotionTail | word | allowed | rejects emotionTail
   slot: stance e horizon ; -n horizon
-  also cites: sakes.md#word-shape
+  also cites: sakes.md#word-shape, feelings.md#emotion-compose
   accept: zobewom guwathamel.
   teach: zobewom guwathamoem.
   reject: zobewom guwathemol.
@@ -166,14 +166,26 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 20a60e2ad3c8 | prose 0a9d80066f77 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #feeling-whose-stake | rows 8822bef48c7d | prose 0a9d80066f77 | confirmed by agent 2026-12-18, prose unchanged
+rows: 1 (src/grammar/feelings/core.ts)
+row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
+  predicate: enforceLocks (kept as code)
+  note: The one `bl-` is the landmark or whose stake.
+  decision: design-decisions.md#feeling-words
+  advice: Say someone else's stake in a sentence of its own, on a plain sake word, then your feeling (`thunathul blazozon. thudathumoem blazozon.`).
+  also cites: feelings.md#feeling-whose-stake
+  accept: thunathul blazozon. thudathumoem blazozon.
+  reject: thudathumem blazozon blalazun.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #feeling-whose-stake | rows e238908341f9 | prose 0a9d80066f77 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/feelings/more.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row reading.feelingStake | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingStake
   predicate: addFeelingHost (kept as code)
-  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges, how-you-feel.md#urge-landmark
+  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges, how-you-feel.md#urge-landmark, feelings.md#emotion-compose, feelings.md#feeling-whose-stake
   accept: thunathulam blazozon.
   teach: thunathulam blazozon. ; zonal wawethumam goyom blazozon.
 row reading.feelingLandmark | predicate | allowed
@@ -182,9 +194,9 @@ row reading.feelingLandmark | predicate | allowed
   predicate: addFeelingHost (kept as code)
   solve: takes slot:th | no rule of its own
   solve: takes slot:th, xFamily:holder | no rule of its own
-  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing
+  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake
   accept: thunathulem blazozon.
-  teach: thunathulem blazozon. ; thewathumum blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
+  teach: thunathulem blazozon. ; thewathumum blalazun. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
   reject: zonal wawethumem blalazun goyom. (blNoHost)
 -->
 

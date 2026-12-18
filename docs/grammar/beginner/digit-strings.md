@@ -27,7 +27,7 @@ English writes some numbers as codes rather than amounts, such as a phone or roo
 ### Digit-strings {#digit-strings}
 <!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #digit-strings | rows 72c20ec8affd | prose 744e7b195023 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #digit-strings | rows 3d5e83502e0c | prose 744e7b195023 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.label / groups | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.label | word | allowed
@@ -37,9 +37,10 @@ row number.marker.label | word | allowed
   teach: zazozon d_555,123,4567 vayebel. ; zazozon danal g_3 vayebel.
 row number.groups | word | allowed
   slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator
   accept: zazozon d_555,123,4567 vayebel.
-  teach: zazozon d_555,123,4567 vayebel.
+  teach: zazozon d_555,123,4567 vayebel. ; zuzohel g#2,3 vuzuvem.
+  reject: zogozelx gratheluvomol vuzuvem.
 -->
 
 When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).

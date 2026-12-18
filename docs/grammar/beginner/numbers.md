@@ -35,16 +35,16 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counts | rows f2ce3367dc22 | prose db0aa16680a8 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #counts | rows cc40fd911798 | prose db0aa16680a8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.scalarPos | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand
   accept: zalazun dragel vayebel.
-  teach: h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel.
+  teach: h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: numbers.md#counts, phonotactics.md#number-word-exception
@@ -165,14 +165,14 @@ When `r` comes right after the role letter, the word is a number: no other word 
 ### More than one (`gral`) {#more-than-one}
 <!-- Agent summary: `gral` = count marker `ra` with no digits = more than one, count not named. Not the same as `-x` on the noun: `-x` = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → noun + `-x` (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #more-than-one | rows a0787fee2e34 | prose ec19f81c6773 | first stamp by agent 2026-12-12
+stamp: #more-than-one | rows 0dbed6bb9eb2 | prose ec19f81c6773 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
 form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed
   slot: root digitless {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#more-than-one, numbers.md#more-than-one
+  also cites: numbers.md#more-than-one, numbers.md#more-than-one, number-markers.md#word-shape, number-markers.md#marker-vowel-referential-identity, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-big, digitless-exponents.md#how-big
   accept: zogozelx gral vuzuvem.
-  teach: zogozelx gral vuzuvem.
+  teach: zogozelx gral vuzuvem. ; yel hrar zodozel veruvol. ; yel dogozelx grar zazozon vayebel. ; zogozelx gral vehohel. ; gral
 -->
 
 To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**. A listener then knows there is more than one, but not how many.

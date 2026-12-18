@@ -45,7 +45,7 @@ row resolve.tag.each | reach | allowed
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zual gogozel zwal dual gogozel dwol vayebel. ; zual godozel zwal dual gogozel dwol vayebel thohem blarl zwaor vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-with-a-tag | rows 06e7839511c1 | prose ca452635cd8f | confirmed by agent 2026-12-18, prose unchanged
+stamp: #naming-with-a-tag | rows e345fe6c5c1d | prose ca452635cd8f | confirmed by agent 2026-12-18, prose unchanged
 rows: 14 (src/grammar/pronouns/tags.ts)
 row word.family.tag | word | allowed
   reads: link | key wordFamily:tag
@@ -82,10 +82,10 @@ row tagUnbound | reach | allowed | rejects tagUnbound
   slot: !-l
   depends on: antecedent
   bind: tag unbound
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, spans-as-words.md#span-noun
   accept: zwal vowurol. zwar veruvol.
   teach: zazozon zwal dalazun vabuvul. zahelan dwam vayebel. ; zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
-  reject: zwar vowurol.
+  reject: zazozon d[zodozel zwal vowurol] vezuyol. zwar veruvol.
 row tagSlot | word | allowed | rejects tagSlot
   slot: z|d|b
   also cites: tag-pronouns.md#naming-with-a-tag

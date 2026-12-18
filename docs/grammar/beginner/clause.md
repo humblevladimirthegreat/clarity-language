@@ -239,15 +239,15 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows d654ed699ba3 | prose 40341314b7f5 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #adjective-detail-w | rows 50d1f7d9fad2 | prose 40341314b7f5 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
   reads: detail:degree | key slot:w
   prefer: realizer plainWord
-  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds
+  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, for-a-sake.md#attachment-sites
   accept: zodozel welazem gonumul vowurol.
-  teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol. ; zazozon welazem guzemel. ; zazozon zalazun zol wohalal gamahum. ; zagayul welazem gorel blazozon ; zazozon waburom godozel.
+  teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol. ; zazozon welazem guzemel. ; zazozon zalazun zol wohalal gamahum. ; zagayul welazem gorel blazozon ; zazozon waburom godozel. ; zewal welazem gawethal.
 row sentence.hUnitRule.W | placement | allowed
   template: [clause] degree:w+ adverb:h|th
   reads: detail:degree | key slot:w
@@ -259,7 +259,7 @@ row wNoHost | predicate | open | rejects wNoHost
   on failure: at WBeforeOther
   note: `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
-  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters, clause.md#adjective-detail-w, clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, left-bound-adjectives.md#left-bound-adjectives, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-the-action
+  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters, clause.md#adjective-detail-w, clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, left-bound-adjectives.md#left-bound-adjectives, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-the-action, digitless-exponents.md#how-big
   accept: zodozel welazem gonumul vowurol.
   teach: zodozel welazem gonumul vowurol.
   reject: zodozel welazem dogozel vayebel.
@@ -278,7 +278,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 383bad19b1e2 | prose bb14af30aea6 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #adverbs-h | rows 30cf3936ee4e | prose bb14af30aea6 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -296,9 +296,9 @@ row sentence.hUnitRule.H | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h
   prefer: realizer plainWord
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, tone-marks.md#speech-manner, tone-marks.md#speech-manner
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, tone-marks.md#speech-manner, tone-marks.md#speech-manner, feelings.md#speaker-attitude, feelings.md#speaker-attitude, feelings.md#speaker-attitude
   accept: zodozel hadurom vowurol.
-  teach: zodozel hadurom vowurol. ; zodozel hevemem vowurol. ; thagebem zazozon vowurol. ; zazozon vowurol hagebem.
+  teach: zodozel hadurom vowurol. ; zodozel hevemem vowurol. ; thagebem zazozon vowurol. ; zazozon vowurol hagebem. ; zazozon theguyom vowurol. ; zazozon tholezem vowurol. ; zazozon thewemum vowurol. ; zazozon thonumum vowurol. ; zazozon heguyom vowurol.
 -->
 
 An **adverb** says how, when, or where an action happens. Mark it with `/h/`. It describes the action whichever word it's next to, so you can put it anywhere in the sentence.
@@ -443,7 +443,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 3d55a42f1fba | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows a3397508a405 | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -471,7 +471,7 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun
   accept: zodozel vezuvel hewem blazozon.
   teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol.
 row overlay.ewem.h | word | allowed
@@ -493,14 +493,15 @@ row reserved.blNoHost | word | open | rejects blNoHost
   predicate: enforceLocks (kept as code)
   note: It completes the word before it, and that word names no relation.
   advice: The recipient is a plain `/b/` (`balazun`).
-  also cites: left-bound-adjectives.md#left-bound-adjectives
+  also cites: left-bound-adjectives.md#left-bound-adjectives, scope-islands.md#scope-islands
+  accept: zazozon { hogugem zodozel gelazem blazozon } vowurol.
   reject: blazozon zodozel vowurol.
 row blListItem | word | open | rejects blListItem
   slot: b !bl
   predicate: enforceLocks (kept as code)
   note: Every item of the hosted slot takes `bl-`.
   advice: Write each item with `bl-` (`hazam blodahal blozedel bal`).
-  also cites: locative-relations.md#locative-relations, spans-as-words.md#span-noun
+  also cites: locative-relations.md#locative-relations, spans-as-words.md#span-noun, spans-as-words.md#span-noun
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
