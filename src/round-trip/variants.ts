@@ -3,16 +3,21 @@
  * `find --map` letter-slot maps (`src/find/rewrite.ts`), for each word and each slot every other value the corpus holds
  * for that slot, kept when it parses with no `unread` entry and projects, deduped by gloss and capped per example. The
  * round trip runs on them with their own ratchet (`variant-ratchet.json` and its ok list and notes, `ratchet-files.ts`), and `spell-docs --variants` spells their
- * glosses with the bare index.
+ * glosses with the bare index. Beside them, each statement example is tried in four contexts (`contextCandidates`): as a
+ * yes/no question, denied, after a speech-act verb, and with a `bl-` item moved later in its list; a context candidate
+ * the parser rejects is listed for triage by its rejection id (`contextRejections`).
  */
 import { sameReadings } from "../interpret/equal.js";
 import { allReadings } from "../interpret/read.js";
+import { beforeBody, denialOf, isStatement, questionOf } from "../interpret/self-answer.js";
+import { rejectionOf } from "../parse/cli-report.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { corpusParse } from "../parse/corpus-parse.js";
 import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { glossFamily, type SpellMiss } from "../parse/gloss-doc-misses.js";
 import { buildGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { LexWord } from "../parse/types.js";
 import { parseExample } from "../find/examples.js";
@@ -21,10 +26,13 @@ import { MAP_FIELDS, mapSlot, replacePositionCore, spliceWord, type MapField } f
 import { project } from "../realize/meaning.js";
 import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
-import { memoByCache, type TripCache } from "./trip-cache.js";
+import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
 export const VARIANT_CAP = 6;
+
+/** The most context variants kept per doc example, beside its slot variants: one for each context. */
+export const CONTEXT_CAP = 4;
 
 /** One variant: a corpus entry for the changed text, the example it came from, and the slot it changed. */
 export type Variant = CorpusEntry & { original: string; gloss: string; change: string };
@@ -140,9 +148,67 @@ function freshVariant(entry: CorpusEntry, candidate: Candidate, tables: Classify
  * not in `seen` (which gains it), until `cap` are kept. With a trip cache, its candidates and their verdicts are kept.
  */
 export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[]>, tables: ClassifyTables, seen = new Set<string>(), cap = VARIANT_CAP, cache?: TripCache): Variant[] {
-  const out: Variant[] = [];
   const make = (): Candidate[] => candidates(entry.ageben, placedWords(entry.ageben, tables), domains);
-  for (const candidate of cache ? cache.candidates.get(cache.candidateKey(domains, entry.ageben), make) : make()) {
+  return keptVariants(entry, cache ? cache.candidates.get(cache.candidateKey(domains, entry.ageben), make) : make(), tables, seen, cap, cache);
+}
+
+/** The speech-act verb *state* (stand-in-roles.md#speech-act-verbs): the sentence after it is what is stated. */
+const STATE = "varn";
+
+/** A `bl-` item of a hosted list (`hewem blodozel blalazun bal`), and the `/b/` join word that closes the list. */
+const BL_ITEM = /^bl[^.!?,]*$/;
+const B_CLOSER = /^b[aeiou]+[lmr][.!?,]*$/;
+
+/**
+ * The text with the first item of its first `bl-` list of two or more items moved to just before the join word that
+ * closes the list (`hewem bl@<Ann> blodozel bal` → `hewem blodozel bl@<Ann> bal`), or undefined when it has none.
+ */
+export function listMoveOf(text: string): Candidate | undefined {
+  const words = text.trim().split(/\s+/);
+  for (let end = 0; end < words.length; end++) {
+    if (!B_CLOSER.test(words[end]!)) continue;
+    let start = end;
+    while (start > 0 && BL_ITEM.test(words[start - 1]!)) start--;
+    if (end - start < 2) continue;
+    const moved = [...words.slice(0, start), ...words.slice(start + 1, end), words[start]!, ...words.slice(end)];
+    return { text: moved.join(" "), change: `${words[start]} later` };
+  }
+  return undefined;
+}
+
+/**
+ * A statement example's context candidates (engine-gap classes' finders): its yes/no question (`questionOf`), its
+ * denial (`denialOf`, when the verb is one word), the sentence after `varn`, and the first `bl-` list with its first item
+ * moved later (`listMoveOf`). None for a phrase, a text of more than one sentence, or a reading that is no statement
+ * (`isStatement`): the question and `varn` take the whole text as one sentence's body.
+ */
+export function contextCandidates(entry: CorpusEntry, tables: ClassifyTables): Candidate[] {
+  const [reading, ...more] = entry.readings;
+  if (isPhrase(entry.ageben) || !reading || more.length || !isStatement(reading)) return [];
+  const denial = denialOf(entry.ageben, reading);
+  const moved = listMoveOf(entry.ageben);
+  return [
+    { text: questionOf(entry.ageben, reading, tables), change: "question" },
+    ...(denial === undefined ? [] : [{ text: denial, change: "denied" }]),
+    { text: beforeBody(entry.ageben, reading, STATE), change: STATE },
+    ...(moved ? [moved] : []),
+  ];
+}
+
+/** An example's context candidates, kept by its text with a trip cache. */
+function exampleContexts(entry: CorpusEntry, tables: ClassifyTables, cache?: TripCache): Candidate[] {
+  return cache ? cache.contexts.get(entry.ageben, () => contextCandidates(entry, tables)) : contextCandidates(entry, tables);
+}
+
+/** An example's context variants: its context candidates kept as `exampleVariants` keeps slot candidates, up to `cap`. */
+export function contextVariants(entry: CorpusEntry, tables: ClassifyTables, seen = new Set<string>(), cap = CONTEXT_CAP, cache?: TripCache): Variant[] {
+  return keptVariants(entry, exampleContexts(entry, tables, cache), tables, seen, cap, cache);
+}
+
+/** The candidates in turn, each kept when it reads (`variantOf`) and its gloss is not in `seen` (which gains it), until `cap` are kept. */
+function keptVariants(entry: CorpusEntry, candidates: readonly Candidate[], tables: ClassifyTables, seen: Set<string>, cap: number, cache?: TripCache): Variant[] {
+  const out: Variant[] = [];
+  for (const candidate of candidates) {
     if (out.length >= cap) break;
     const variant = variantOf(entry, candidate, tables, cache);
     if (!variant || seen.has(variant.gloss)) continue;
@@ -166,8 +232,9 @@ function originalGloss(text: string, tables: ClassifyTables): string | null {
 const memo = memoByCache<Variant[]>();
 
 /**
- * Every doc example's variants, at most `VARIANT_CAP` each, deduped by gloss (an original's gloss included), once per
- * process; with a trip cache, each step that parses is kept by text.
+ * Every doc example's variants, at most `VARIANT_CAP` slot variants and `CONTEXT_CAP` context variants each, deduped by
+ * gloss (an original's gloss included), once per process: the slot variants first, so the context variants change none
+ * of them. With a trip cache, each step that parses is kept by text.
  */
 export function variantCorpus(tables: ClassifyTables, cache?: TripCache): Variant[] {
   return memo(tables, cache, () => {
@@ -178,8 +245,41 @@ export function variantCorpus(tables: ClassifyTables, cache?: TripCache): Varian
       const gloss = cache ? cache.glosses.get(entry.ageben, () => originalGloss(entry.ageben, tables)) : originalGloss(entry.ageben, tables);
       if (gloss !== null) seen.add(gloss);
     }
-    return entries.flatMap((entry) => exampleVariants(entry, domains, tables, seen, VARIANT_CAP, cache));
+    const slots = entries.flatMap((entry) => exampleVariants(entry, domains, tables, seen, VARIANT_CAP, cache));
+    return [...slots, ...entries.flatMap((entry) => contextVariants(entry, tables, seen, CONTEXT_CAP, cache))];
   });
+}
+
+/** A context candidate the parser rejects: its example's source, its text, its context, and the rejection's id (null with none) and first line. */
+export type ContextRejection = { source: string; ageben: string; change: string } & KeptRejection;
+
+/** A text's rejection: its id (`rejectionOf`, null with none) and its message's first line; null when the text parses. */
+export function textRejection(text: string, tables: ClassifyTables): KeptRejection | null {
+  try {
+    parseWithTables(text, tables);
+    return null;
+  } catch (error) {
+    // A text the parser rejects is a rejection to list; anything else is a bug.
+    if (!isParseRejection(error)) throw error;
+    return { rejection: rejectionOf(error) ?? null, message: error.message.split("\n")[0]! };
+  }
+}
+
+/**
+ * The context candidates the parser rejects, for triage (`npm run round-trip -- --variants --rejected`): each with its
+ * rejection id, or null when the rejection carries none. A candidate that parses but makes no variant (an `unread`
+ * entry, or a log that rejects the turn alone) is no rejection and is left out. With a trip cache, each verdict is kept by text.
+ */
+export function contextRejections(tables: ClassifyTables, cache?: TripCache): ContextRejection[] {
+  const out: ContextRejection[] = [];
+  for (const entry of corpus(tables, cache).entries) {
+    for (const candidate of exampleContexts(entry, tables, cache)) {
+      if (variantOf(entry, candidate, tables, cache)) continue;
+      const rejected = cache ? cache.rejections.get(candidate.text, () => textRejection(candidate.text, tables)) : textRejection(candidate.text, tables);
+      if (rejected) out.push({ source: `${entry.source} (${candidate.change})`, ageben: candidate.text, change: candidate.change, ...rejected });
+    }
+  }
+  return out;
 }
 
 /** The round trip over the variant corpus: each variant's `Trip`, its source the example's with the change in brackets. */
