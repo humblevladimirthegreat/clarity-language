@@ -155,8 +155,13 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // An act word's code, the default spelling of its job, and how the tables' inventory spells the job it names.
   "src/parse/word-codes.ts": { names: ["actCodeForm", "actCodeJob"] },
-  // The extra-noun hook labels, one table with the glosser's (realizer.md#meaning-view).
-  "src/parse/morph-gloss-tables.ts": { names: ["extraNoun"] },
+  // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
+  // spelling or a series (realizer.md#meaning-view): never a parse-tree word.
+  "src/parse/morph-gloss-tables.ts": {
+    names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel"],
+    typeNames: ["MorphGlossContext"],
+  },
+  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookGloss", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
   // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
