@@ -206,7 +206,6 @@ export const grammar = {
     pending: [
       { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside.", why: "the rule is `linkerMidSentence` (dependents/linkers.ts), another family's row, which rejects both shapes (`zazozon vowurol xen xalazun zalen veruvol.`); a further cite on that row backs it" },
       { anchor: "topic.md#topic-resets", quote: "A topic change sets only the topic.", why: "a summary of the table under it; each row's rule is its own section's (pronouns.md#role-pointers, pronouns.md#resume-r)" },
-      { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic.", why: "the scope stage's aside cell (`asidePasses(ASIDE_TOPIC)`, discourse-slots.ts) runs it, and no row field states a slot's cells" },
     ],
   },
   summaries: {
