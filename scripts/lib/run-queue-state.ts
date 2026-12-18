@@ -174,6 +174,16 @@ export function reportOutcome(report: string): Outcome | null {
 }
 
 /**
+ * A phase report's **Split:** field (`conducting.md#cap-cut`), bold or plain: the id of the story a final phase cut the
+ * rest of its story into, every backtick dropped and trimmed; empty when the field names nothing, null when the report
+ * has no such line.
+ */
+export function reportSplit(report: string): string | null {
+  const m = /\*\*Split:?\*\*:?[ \t]*(.*)$/m.exec(report) ?? /^[-*]?[ \t]*Split:[ \t]*(.*)$/m.exec(report);
+  return m ? m[1]!.replaceAll("`", "").trim() : null;
+}
+
+/**
  * A phase report's **Incidents:** field, bold or plain, trimmed, a backtick pair around the whole of it dropped: the continuations, failed or restarted units and plan
  * changes it names, or `none`. Null when the report has no such line; the retro gate (`retro-gate.ts`) reads it.
  */

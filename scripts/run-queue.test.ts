@@ -7,10 +7,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { loadBacklog } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicPath, runStateDir, STORIES_DIR, storyFile, phaseName } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicPath, runStateDir, STORIES_DIR, storyFile, storyId, phaseName } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
-import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
+import { MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
+import { phaseArgs } from "./lib/run-queue-procs.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
@@ -22,9 +23,9 @@ import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith } from "./lib/run-queue-world.ts";
+import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, writeStoryFileOf } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
-import type { Checkout } from "./lib/checkouts.ts";
+import { type Checkout, runCheckout } from "./lib/checkouts.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/cli-run-queue.ts";
@@ -259,6 +260,82 @@ describe("run-queue loop", () => {
     const park = parkOf(w.run("alpha").life)!;
     assert.deepEqual([park.by, park.phase], ["phase", "3"]);
     assert.match(park.decisions[0]!.text, /^\*\*Phase cap reached\.\*\* Story `alpha` ran 2 phase\(s\), the runner's `phaseCap`/);
+    assert.match(park.decisions[0]!.text, /No landable cut was reached, so nothing merged \(`conducting\.md#cap-cut`\): its handoff's \*\*Landable cut:\*\* line says: none \(no cluster's commits are on the branch yet\)\. Raise/);
+  });
+
+  it("launches the phase at phaseCap, its rest and its fix with --final, under both transports", async () => {
+    // Phase 2 of 3 is the cap's: its handoff fails the check, so its fix runs as the final phase too; then the cap parks.
+    const w = world(["alpha"], { phases: 3, settings: { phaseCap: 2 } });
+    w.usage = [10];
+    w.handoffHook = (_id, phase, fix) => (phase === "2" && !fix ? "# alpha: handoff\n\nPhase 2 handed off.\n" : null);
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.owners.map((o) => `${o.phase}${o.fix ? " fix" : ""} ${o.final} ${o.transport ?? "claude -p"}`), ["alpha:1 false claude -p", "alpha:2 true claude -p", "alpha:2 fix true claude -p"]);
+    // Under the session transport phase 2's report has no outcome, so the story stops, and its rest on --resume is final too.
+    const s = world(["alpha"], { settings: { phaseCap: 2 } });
+    s.usage = [10];
+    s.limits = limitsOf({ ceiling: 98, transport: "session" }, { phaseCap: 2 });
+    s.outcomesBy = { alpha: ["HANDOFF", "NOPE"] };
+    assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(s.deps, { resume: true }).run(), 0);
+    assert.deepEqual(s.owners.map((o) => `${o.phase} ${o.rest} ${o.final} ${o.transport}`), ["alpha:1 false false session", "alpha:2 false true session", "alpha:2 true true session"]);
+    // The flag reaches conduct's arguments, with the session transport's or without.
+    const launch: PhaseLaunch = { rest: true, final: true, model: "opus", effort: "high", fableOverride: false, contextThreshold: 200000, transport: "session" };
+    const conduct = ["alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
+    assert.deepEqual(phaseArgs("alpha", "2", launch).slice(3), [...conduct, "--rest", "--transport", "session", "--final"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }).slice(3), [...conduct, "--final", "--fix-handoff"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, final: false }).slice(3), [...conduct, "--rest", "--transport", "session"]);
+  });
+
+  it("takes a split from the final phase's DONE: marks it, stages the parent's priority plus 0.001 or none, and adds it to each dependent's after before the merge", async () => {
+    for (const parentPriority of [true, false]) {
+      const w = world(["alpha", "beta"], { settings: { phaseCap: 2 } });
+      w.usage = [10];
+      w.limits = limitsOf({ ceiling: 98, stories: 1 }, { phaseCap: 2 });
+      // Two stories wait on alpha: one in its epic, and beta in an epic of its own.
+      putStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5, after: ["alpha"] }));
+      putStory(w.root, storyOf("beta", { priority: 2, after: ["alpha"] }));
+      w.onPhase = (cwd, _id, phase) => {
+        if (phase !== "2") return undefined;
+        writeStoryFileOf(runCheckout(cwd), storyOf("alpha-rest", { epic: "alpha-epic.md", from: "alpha", priority: null }));
+        // A parent with no priority: the user took it off mid-run.
+        if (!parentPriority) sendCommand(w.root, { kind: "priority-set", subject: { kind: "story", id: "alpha" }, value: null }, "user");
+        return "- Split: `alpha-rest`\n";
+      };
+      // With no priority the split waits on one, and so do the dependents, which wait on it: nothing is left ready.
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), parentPriority ? 0 : 3);
+      assert.equal(w.story("alpha").status, "done");
+      const rest = w.story("alpha-rest");
+      assert.deepEqual([rest.capSplit, rest.from, rest.priority], [true, "alpha", parentPriority ? 1.001 : null]);
+      if (parentPriority) assert.equal(storeFor(w.root).story(storyId("alpha-rest"))?.priority?.by, "runner");
+      assert.deepEqual([w.story("alpha-2").after, w.story("beta").after], [["alpha", "alpha-rest"], ["alpha", "alpha-rest"]]);
+      assert.ok(branchCommits(w).some((c) => c.message === "alpha: alpha-rest, split from it at the phase cap, added to the after of alpha-2, beta"));
+      const taken = parentPriority ? "at priority 1.001 once alpha is done" : "with no priority, since alpha has none";
+      assert.ok(w.lines.includes(`run-queue: alpha phase 2 DONE, split at the phase cap: alpha-rest takes the rest, ${taken}`), w.lines.join("\n"));
+      const note = parentPriority ? "at priority 1.001, the runner's, once alpha is done" : "with no priority, so it waits on one";
+      assert.ok(w.lines.includes(`run-queue: note: alpha was split at the phase cap: alpha-rest takes the rest, ${note}`), w.lines.join("\n"));
+      if (!parentPriority) assert.ok(w.lines.some((l) => /alpha-rest +blocked no priority: split from alpha at the phase cap, it waits on one/.test(l)), w.lines.join("\n"));
+    }
+  });
+
+  it("stops a story whose report names a split it may not take: not DONE, not the final phase, no such story, or one split from another", async () => {
+    const cases: { name: string; phases: number; from: string | null; outcome?: string; reason: RegExp }[] = [
+      { name: "a handoff", phases: 3, from: "alpha", outcome: "HANDOFF", reason: /^phase 2 reports HANDOFF with a `- Split: alpha-rest` field: a split comes only with DONE/ },
+      { name: "an early phase", phases: 1, from: "alpha", reason: /^phase 1 is not the last the phaseCap allows, but its report has a `- Split: alpha-rest` field: only the phase cap cuts a story/ },
+      { name: "no story file", phases: 2, from: null, reason: /^phase 2's report has a `- Split: alpha-rest` field, but the run branch has no story file `docs\/backlog\/stories\/alpha-rest\.md`/ },
+      { name: "another parent", phases: 2, from: "beta", reason: /^phase 2's report has a `- Split: alpha-rest` field, but that story's `from` is `beta`, not `alpha`/ },
+    ];
+    for (const c of cases) {
+      const w = world(["alpha"], { phases: c.phases, settings: { phaseCap: 2 } });
+      w.usage = [10];
+      if (c.outcome) w.outcomesBy = { alpha: ["HANDOFF", c.outcome] };
+      w.onPhase = (cwd, _id, phase) => {
+        if (phase !== String(Math.min(c.phases, 2))) return undefined;
+        if (c.from !== null) writeStoryFileOf(runCheckout(cwd), storyOf("alpha-rest", { from: c.from, priority: null }));
+        return "- Split: alpha-rest\n";
+      };
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, c.name);
+      assert.match(w.story("alpha").stop?.reason ?? "", c.reason, c.name);
+    }
   });
 
   it("records each step's usage and cost, logs the story's total after the retro and the backlog's at the end", async () => {

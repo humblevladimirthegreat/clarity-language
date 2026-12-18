@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, reportSplit, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -18,6 +18,13 @@ describe("run-queue-state", () => {
     assert.equal(reportOutcome("# Phase 2\n\n**Outcome:** PARTIAL\n"), "PARTIAL");
     assert.equal(reportOutcome("- Outcome: BLOCKED\n"), "BLOCKED");
     assert.equal(reportOutcome("Phase 1 went well.\n"), null);
+  });
+
+  it("reads a phase report's Split field, bold or plain, backticks dropped, and null when it has none", () => {
+    assert.equal(reportSplit("DONE\n- Incidents: none\n- Split: `forms-word-codes`\n"), "forms-word-codes");
+    assert.equal(reportSplit("DONE\n**Split:** forms-literal-lint \n"), "forms-literal-lint");
+    assert.equal(reportSplit("DONE\n- Split:\n"), "");
+    assert.equal(reportSplit("DONE\n- Incidents: none\n- Inefficient: none\n"), null);
   });
 
   it("reads a phase report's Incidents field, bold or plain, and null when it has none", () => {
