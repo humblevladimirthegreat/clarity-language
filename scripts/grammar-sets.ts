@@ -26,6 +26,9 @@
  * It also writes `src/grammar/ids.generated.ts`: the union `RejectionId` and the list `REJECTION_IDS` of the rejection
  * ids the row registry gives (`REJECTIONS`, src/grammar/registry.ts: one per row with a `message`), sorted by code
  * point.
+ * And it writes the generated blocks of the word grammar, `src/parse/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
+ * each rule or preamble table that lists spellings, written from the default inventory's form tables
+ * (`fillWordGrammar`, src/parse/word-blocks.ts); the text outside the blocks is kept as it is.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -47,6 +50,14 @@ export const OUTPUT = "src/grammar/sets.generated.ts";
 export const IDS_OUTPUT = "src/grammar/ids.generated.ts";
 /** The generated data spellings by job, relative to the repo root: what a form table's `same` reads for a data set. */
 export const DATA_FORMS_OUTPUT = "src/grammar/data-forms.generated.ts";
+/** The word grammar, relative to the repo root: its generated blocks are written from the form tables. */
+export const WORD_GRAMMAR = "src/parse/word.peggy";
+
+/** The word grammar's text with its generated blocks written from the default inventory. */
+export async function renderWordGrammar(root: string = ROOT): Promise<string> {
+  const [{ fillWordGrammar }, { defaultFormInventory }] = await Promise.all([import("../src/parse/word-blocks.js"), import("../src/forms/inventory.js")]);
+  return fillWordGrammar(readFileSync(resolve(root, WORD_GRAMMAR), "utf8"), defaultFormInventory());
+}
 
 /**
  * The exported parser inventories of the sets probe, by export name. Unexported ones are not reachable here. The
@@ -409,11 +420,12 @@ export function syncSets(root: string, text: string, write: boolean, output: str
 
 const cli = defineCli({
   summary:
-    "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set)\n" +
-    "and src/grammar/ids.generated.ts (the rejection ids the row registry gives). With no flag it writes nothing and\n" +
-    "fails when either file on disk differs from what it would write.",
+    "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set),\n" +
+    "src/grammar/ids.generated.ts (the rejection ids the row registry gives) and the generated blocks of\n" +
+    "src/parse/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
+    "fails when a file on disk differs from what it would write.",
   flags: { write: { type: "boolean", help: "write each file that is stale" } },
-  exits: { 0: "both files current, or written", 1: "a file is stale (no --write)" },
+  exits: { 0: "every file current, or written", 1: "a file is stale (no --write)" },
 });
 
 async function main(argv: string[]): Promise<number> {
@@ -438,6 +450,7 @@ async function main(argv: string[]): Promise<number> {
   for (const [output, text, count] of [
     [OUTPUT, renderSets(sets), `${sets.length} sets`],
     [IDS_OUTPUT, renderIds(ids), `${ids.length} rejection ids`],
+    [WORD_GRAMMAR, await renderWordGrammar(), "its generated blocks"],
   ] as const) {
     if (syncSets(ROOT, text, write, output)) console.log(`grammar-sets: ${output} is current (${count}).`);
     else if (write) console.log(`grammar-sets: wrote ${output} (${count}).`);

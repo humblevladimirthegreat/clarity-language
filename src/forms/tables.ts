@@ -15,6 +15,12 @@ import { ENDINGS_FORMS } from "../grammar/forms/endings.js";
 import { EXTRA_NOUN_HOOKS_FORMS } from "../grammar/forms/extra-noun-hooks.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
+import { LETTER_FORMS } from "../grammar/forms/letter.js";
+import { LETTER_NAME_FORMS } from "../grammar/forms/letter-name.js";
+import { NUMBER_WORD_FORMS } from "../grammar/forms/number-word.js";
+import { PLURAL_MARK_FORMS } from "../grammar/forms/plural-mark.js";
+import { VOWEL_SERIES_FORMS } from "../grammar/forms/vowel-series.js";
+import { WORD_MARK_FORMS } from "../grammar/forms/word-mark.js";
 import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
@@ -54,6 +60,12 @@ export const FORM_TABLES: readonly FormTable[] = [
   ROLE_LETTER_FORMS,
   FORCE_VOWEL_FORMS,
   NUMBER_MARKER_FORMS,
+  LETTER_FORMS,
+  LETTER_NAME_FORMS,
+  VOWEL_SERIES_FORMS,
+  WORD_MARK_FORMS,
+  PLURAL_MARK_FORMS,
+  NUMBER_WORD_FORMS,
   HOOK_EXTRA_NOUN_FORMS,
   HOOK_IN_CLAUSE_FORMS,
   JOIN_JOB_STANDALONE_FORMS,
