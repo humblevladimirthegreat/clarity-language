@@ -319,8 +319,8 @@ export const grammar = {
       members: [{ id: "bar", keys: ["slot:bar"], anchor: "bars.md#bars", traits: { reach: "operand" } }],
       forms: [{ key: "slot:bar", reach: "nested", anchor: "bars.md#bars", note: "Inside the rank fence: covers only the ranking, so it nests (rule 2) and is never in a pair. A holder word right before a PLAN or WANT bar (`theyomalazun thalom`) is a holder frame in the bar frame's `inner`, with its host stance nested in it as after `uom`; no holder frame reaches the clause" }],
       boundaryColumn: "outerFrames",
-      // A `/th/` word drops from a short reply (read-reply.ts `carries`; read from the code, not probed).
-      inShortReply: "dropped",
+      // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
     },
   ],
   prose: {

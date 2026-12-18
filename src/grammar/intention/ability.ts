@@ -20,8 +20,6 @@ export const grammar = {
         { key: "overlay:ability:w", reach: "adjective", anchor: "can-and-cant.md#ability-fallback", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
-      // No form is on `/th/`, so every one carries into a short reply (read-reply.ts `carries`).
-      inShortReply: "carried",
     },
   ],
   constructions: [

@@ -251,9 +251,8 @@ export const grammar = {
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance", note: "`uom` + the stance it holds as the opposing zone; that stance is the frame's `content`, not a frame on the claim. A holder word there (`contrary-to.md#contrary-to-holder`) gives the holder frame with its `party`, and its host stance, with that stance's own gloss, in the holder's `inner`: no word-shape order is kept inside the zone, so the host nests (rule 2)" }],
       boundaryColumn: "outerFrames",
-      // The frame's word is the hook `uom`, not a `/th/` word, so a short reply keeps it (read-reply.ts `carries`; read
-      // from the code, not probed).
-      inShortReply: "carried",
+      // Its layer gives the other value; its word is no `/th/` word, so it carries (read-reply.ts `carries`).
+      shortReply: { value: "carried", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Everything else carries over: the verb, the nouns, the `/h/` words, and a denial with `vul`." } },
       // MAY elsewhere in the clause still applies to the claim: `holds(may(E))` beside `against(E, plan(..))` (`zoneOk`,
       // translate.ts, one of MAY, a hinge, a universal or a restrictor). The scope stage's commute with the whole `stance`
       // family is the row's `operand`. Solver row 63 also stands beside your own channel, your own intention, an
@@ -271,8 +270,6 @@ export const grammar = {
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "intention", "ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "overlay:mirative:th", reach: "clause", anchor: "mirative.md#mirative" }],
       boundaryColumn: "outerFrames",
-      // A `/th/` word drops from a short reply (read-reply.ts `carries`).
-      inShortReply: "dropped",
       // No wrap: solver row 71 writes the surprise to the notes, so the claim, your channel beside it, an attitude or a
       // motive word are read as they are without it, and a question with it asks only about the claim.
       composesWith: ["force", "stance.channel", "attitude", "sake"],

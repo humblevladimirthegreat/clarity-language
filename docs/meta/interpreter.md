@@ -61,7 +61,18 @@ A carried frame appears on a later reading as a link to the reading that set it,
 
 Some state crosses a period: a later sentence reads what an earlier one set. `DISCOURSE_SLOTS` (`src/parse/discourse-slots.ts`) owns that state, one row per slot, and the code consults the table wherever it reads a slot. The parser's walk ends each slot it holds at the event the slot's cell names through one function, `endSlots` (`src/parse/resolve.ts`), which reads the table's `slotEnd`.
 
-A cell is stated, with the grammar section that states it, or **unstated**. An unstated cell keeps what the code does, which the cell names, until the grammar states it, since the table records the grammar and settles nothing itself.
+The table is derived. Each slot states its **carry class**, one of the glossary's [four carry values](../grammar/intermediate/word-reach.md#past-the-period) (`SLOTS`): *frame* (`carriedFrame`, `supposition`), *thread* (`topic`, `answer`), *pointer* (`resume`, `rolePointer`, `tag`, `standInBack`, `hookResume`, `asOfResume`, `sentenceBefore`) and *address* (`listener`, `addressees`). One rule, `carryRule`, gives every cell from the class:
+
+- A new value ends every class. A written statement word ends only a *frame*, *next* only a *thread*, and *by the way* both.
+- A goodbye ends every class. It ends a *frame* or an *address* at once, and every speaker's; it ends a *thread* or a *pointer* after the goodbye sentence, which still reads it.
+- A *frame* or an *address* is kept per speaker; a *thread* or a *pointer* is shared.
+- A quote starts with nothing carried. Only a *pointer* or an *address* reaches into your aside.
+
+`SLOT_CITES` keeps the section that states each derived cell, and `SLOT_OVERRIDES` keeps each cell the rule does not give, with its own cite: a goodbye ends the topic, a whole-stem resume, a role pointer and a tag at the goodbye sentence itself; the topic reaches into an aside and the sentence before does not; a new call adds to who *you all* is instead of ending it; and the supposition is shared, by either speaker. The written table is the test's fixture, and the derived table must equal it cell for cell (`src/parse/discourse-slots.test.ts`).
+
+A cell is stated, with the grammar section that states it, or **unstated**. An unstated cell keeps what the code does, which the cell names, until the grammar states it, since the table records the grammar and settles nothing itself. An unstated cell is always an override.
+
+A family row's `carries` and `inShortReply` derive from its traits (`carriesOf`, `shortReplyOf`, `src/grammar/traits.ts`). `layer: ground` with `carry: frame` carries the family's frame in `carriedFrame`, on the family or on the members that state it (the channel in the stance family), cited by the row's `carryCite`; NOTIONAL's traits are the holder's, so its `supposition` slot is an override (`carrySlot`). A `claim` frame carries into a short reply and any other drops; a family the rule does not give states its own value with its cite (`shortReply`): the sake and contrary families carry, and the stance, hinge and bar families drop.
 
 - A sentence after a goodbye reads neither the goodbye nor anything before it, while the goodbye sentence itself still reads the `-rth` stand-ins, hook `-r`, the as-of pairs, the sentence before and the question before it (`src/parse/discourse-slots.test.ts`).
 - Nothing inside an aside sets a slot (`src/parse/discourse-slots.test.ts`).

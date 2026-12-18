@@ -40,9 +40,6 @@ export const grammar = {
       ],
       // "the outer clause's whole-clause frames, the turn's edge frames among them" (boundaries.ts).
       boundaryColumn: "outerFrames",
-      // An `edge:` frame is not carried into a short reply (read-reply.ts `carries`). The non-`edge:` keys carry no
-      // form-level value: `carries` drops them only when their word is on the turn edge or `/th/`.
-      inShortReply: "dropped",
     },
     {
       // A call: on the turn's edge, and it commutes with every family (scope-profiles.ts `derive`, rule `call`), which no
@@ -54,8 +51,6 @@ export const grammar = {
       self: true,
       forms: [{ key: "edge:vocative", reach: "clause", anchor: "speech-moves.md#vocative", note: "Names the addressee (`party`); in the scope record, and commutes with every frame. The log gives each turn its `addressees` (`LogEntry`): its own calls, the frames on its utterance's first body; else its speaker's last call since anyone's goodbye; else, with two speakers, the other one (decision D16 of `solver-coverage.md`). A reading with only a call claims nothing" }],
       boundaryColumn: "outerFrames",
-      // An `edge:` frame is not carried into a short reply (read-reply.ts `carries`).
-      inShortReply: "dropped",
     },
   ],
 } satisfies GrammarFile;

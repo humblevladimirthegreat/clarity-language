@@ -4822,7 +4822,7 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "2d024009bafc",
+    "hash": "8392bd17e357",
     "reads": [
       "tsconfig.json"
     ],
@@ -6180,7 +6180,7 @@
     "tracked": true
   },
   "src/parse/discourse-slots.test.ts": {
-    "hash": "ecc6f0296ed2",
+    "hash": "7c3c600a2b44",
     "reads": [
       "tsconfig.json"
     ],

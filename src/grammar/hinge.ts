@@ -28,8 +28,8 @@ export const grammar = {
         { key: "overlay:cause:w", reach: "adjective", anchor: "cause.md#mechanism", note: "adjective reach; frame by default" },
       ],
       boundaryColumn: "outerFrames",
-      // The `/th/` hinges drop from a short reply (read-reply.ts `carries`); the `/h/` and `/ɡ/` forms would carry.
-      inShortReply: "dropped",
+      // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
       // No wrap: a hinge writes a term, `if(c(Id), o(Id))`, and rules; a wrap over it acts on that term.
       // The holder's view over a hinge wraps the term, the heads and the premises (the holder's row lists the pair too).
       // MAY over a hinge is row 15 on the conditional term (MAY 17); *because* over MAY is row 10 with the outcome a

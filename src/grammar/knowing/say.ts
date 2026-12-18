@@ -248,8 +248,6 @@ export const grammar = {
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "sake", "intention", "ability", "occasion"] }],
       forms: [{ key: "wordFamily:say", reach: "clause", anchor: "permission-consent.md#say-words", note: "Covers the whole clause. Fixed by word shape: reach, whose say (`party`), answer, ending are `values` (`permission-consent.md#say-reach`)" }],
       boundaryColumn: "outerFrames",
-      // A say word is an `/h/` word, so a short reply keeps it (read-reply.ts `carries`).
-      inShortReply: "carried",
       // The head only: the say term wraps the head, and the premises (the kind, a hinge's condition) stay bare.
       wrap: [{ kind: "say", premises: "bare" }],
       // The holder's view over a say word gives `view(H, say(.., T))` (the holder's row lists the pair too). MAY over a

@@ -18,8 +18,6 @@ export const grammar = {
         { key: "lexReading:restrictor:w", reach: "adjective", anchor: "restrictors.md#on-the-following-adjective-w" },
       ],
       boundaryColumn: "outerFrames",
-      // An `/h/` or `/w/` word, so a short reply keeps it (read-reply.ts `carries`).
-      inShortReply: "carried",
       // No wrap and no composesWith: the solver's restrictor branch (translate.ts) stays code.
     },
   ],

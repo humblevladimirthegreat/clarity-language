@@ -33,6 +33,7 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
   "layerCite",
   "ownerCite",
   "caseCites",
+  "carryCite",
   "remark",
   "note",
   "decision",

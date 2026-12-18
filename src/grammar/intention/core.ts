@@ -27,8 +27,6 @@ export const grammar = {
         { key: "overlay:want:th", reach: "clause", anchor: "want-and-decide.md#want", inShortReply: "dropped" },
       ],
       boundaryColumn: "outerFrames",
-      // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`).
-      inShortReply: "carried",
       // No wrap and no composesWith: the solver's intention rows stay code, and a composesWith would change `pairRule`.
     },
   ],

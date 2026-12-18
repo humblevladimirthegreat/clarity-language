@@ -918,16 +918,16 @@ export type MemberRow = {
   composesWith?: FrameRef[];
   /**
    * The scope traits where this member's differ from its family's (traits.ts; `effectiveTraits` lays them over the
-   * family's). A `layer: ground` of its own derives its cases (`caseCites`); traits.test.ts holds the rest to `escapes`
-   * and the family's `carries`.
+   * family's). A `layer: ground` of its own derives its cases (`caseCites`), and with `carry: frame` the family's
+   * `carries`; traits.test.ts holds the rest to `escapes`.
    */
   traits?: Partial<Traits>;
 };
 
 /**
  * What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. Its traits
- * derive the profile's `seat`, `order`, `remark`, `escapes.holder` and `asks` (traits.ts `deriveFamilyRow`), each
- * derived field's cite beside them.
+ * derive the profile's `seat`, `order`, `remark`, `escapes.holder` and `asks`, and the row's `carries` and
+ * `inShortReply` (traits.ts `deriveFamilyRow`), each derived field's cite beside them.
  */
 export type FamilyRow = {
   family: FrameFamily;
@@ -977,12 +977,17 @@ export type FamilyRow = {
   /** The cells of `boundaryColumn` that this family's page states, one per nested kind. */
   boundaryCells?: BoundaryCellRow[];
   /**
-   * The discourse slot that carries the family's frame on to later sentences, and the members it carries (omit
-   * `members` for all of them).
+   * The cite of the carried frame its traits derive (traits.ts `carriesOf`): `layer: ground` with `carry: frame`, on the
+   * family or on the members that state it.
    */
-  carries?: { slot: "carriedFrame" | "supposition"; members?: string[]; cite: AnchorCite };
-  /** Whether the family's frame carries into a short reply or drops from it (a form may state its own); read-reply.ts decides it today. */
-  inShortReply: "carried" | "dropped";
+  carryCite?: AnchorCite;
+  /** The slot that carries the family's frame where the carry rule's `carriedFrame` is not it (NOTIONAL's `supposition`), with its cite. */
+  carrySlot?: { slot: "supposition"; cite: AnchorCite };
+  /**
+   * Whether the family's frame carries into a short reply, where its layer does not give it (traits.ts
+   * `shortReplyOf`: `claim` carries, any other drops), with its cite.
+   */
+  shortReply?: { value: "carried" | "dropped"; cite: AnchorCite };
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
   /** How it wraps what is under it, innermost first. */
@@ -991,7 +996,7 @@ export type FamilyRow = {
   composesWith?: FrameRef[];
   /**
    * The family's scope traits: reach, order, layer, owner, and its carry and doubling where it has them (traits.ts),
-   * from which the profile's fields derive; traits.test.ts holds `carries` to them.
+   * from which the profile's fields, `carries` and `inShortReply` derive.
    */
   traits: Traits;
 };
@@ -1000,7 +1005,7 @@ export type FamilyRow = {
  * A family row with the fields its traits derive, as the rows wrote them before (traits.ts `deriveFamilyRow`): what the
  * scope stage, the row blocks, the section stamps and the tools read. Its members' `cases` hold the derived cases too.
  */
-export type DerivedFamilyRow = FamilyRow & {
+export type DerivedFamilyRow = Omit<FamilyRow, "carrySlot" | "shortReply"> & {
   /** `edge`: outside the body, on the turn's left edge; `body`: in the body. */
   seat: Seat;
   /** `text`: the earlier covers the later; `covers`: over everything in its clause; `commutes`: with every frame. */
@@ -1011,6 +1016,13 @@ export type DerivedFamilyRow = FamilyRow & {
   escapes?: { holder: AnchorCite };
   /** It changes what a question asks. */
   asks?: true;
+  /**
+   * The discourse slot that carries the family's frame on to later sentences, and the members it carries (omit
+   * `members` for all of them).
+   */
+  carries?: { slot: "carriedFrame" | "supposition"; members?: string[]; cite: AnchorCite };
+  /** Whether the family's frame carries into a short reply or drops from it (a form may state its own); read-reply.ts decides it today. */
+  inShortReply: "carried" | "dropped";
 };
 
 // ---- one file ----

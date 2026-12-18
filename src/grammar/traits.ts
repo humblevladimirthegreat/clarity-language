@@ -3,9 +3,11 @@
 // (layer), whose it is (owner), who reads it later (carry), and what a second one of it does (doubling). The values are
 // the glossary's (`clause.md#which-covers-which`). {@link deriveFamilyRow} derives the family profile's fields from them:
 // `seat` from `reach`, `order` from `order`, `remark` and `asks` from `layer`, `escapes.holder` from `owner`, and a
-// `ground` member's cases from its own `layer`; each derived field's cite is on the row beside the traits (`orderCite`,
-// `layerCite`, `ownerCite`, `caseCites`). `carries` stays written, and traits.test.ts holds it to the traits. Box is a
-// trait of the nested kinds (src/parse/boundaries.ts), not a row field.
+// `ground` member's cases from its own `layer`, `carries` from `layer` and `carry`, and `inShortReply` from `layer`; each
+// derived field's cite is on the row beside the traits (`orderCite`, `layerCite`, `ownerCite`, `caseCites`,
+// `carryCite`), and a row the rule does not fit states its override with its cite (`carrySlot`, `shortReply`). Box is a
+// trait of the nested kinds (src/parse/boundaries.ts), and carry a trait of the discourse slots too
+// (src/parse/discourse-slots.ts), not a row field there.
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { AnchorCite, DerivedFamilyRow, FamilyRow, FrameFamily, FrameReach, MemberRow, Scope } from "./types.js";
 
@@ -109,13 +111,35 @@ function needCite(cite: AnchorCite | undefined, row: string, field: string, why:
 }
 
 /**
+ * The carried frame a family's traits derive: `layer: ground` with `carry: frame` carries the frame in `carriedFrame`,
+ * on the family, or on the members that state it where only members do (the channel in `stance`). The family's
+ * `carrySlot` names another slot (NOTIONAL's `supposition`) with its cite; else `carryCite` cites it.
+ */
+export function carriesOf(row: FamilyRow): DerivedFamilyRow["carries"] {
+  const carried = (t: Partial<Traits>): boolean => t.layer === "ground" && t.carry === "frame";
+  const members = carried(row.traits) ? undefined : row.members?.filter((m) => carried(effectiveTraits(row, m))).map((m) => m.id);
+  if (!carried(row.traits) && !members?.length) return undefined;
+  const cite = row.carrySlot?.cite ?? needCite(row.carryCite, row.family, "carryCite", "layer ground with carry frame derives carries");
+  return { slot: row.carrySlot?.slot ?? "carriedFrame", ...(members && { members }), cite };
+}
+
+/** Whether a family's layer carries its frame into a short reply: a `claim` frame carries, any other drops. */
+export const shortReplyOfLayer = (layer: TraitLayer): "carried" | "dropped" => (layer === "claim" ? "carried" : "dropped");
+
+/** Whether a family's frame carries into a short reply: its `shortReply` override, else its layer's ({@link shortReplyOfLayer}). */
+export const shortReplyOf = (row: FamilyRow): "carried" | "dropped" => row.shortReply?.value ?? shortReplyOfLayer(row.traits.layer);
+
+/**
  * The family row with the fields its traits derive, as the rows wrote them before: `seat` (`reach: sentence` ⇒ edge),
  * `order` ({@link ORDER_OF_TRAIT}), `remark` (`layer: remark`, cited by `layerCite`), `escapes.holder` (`owner:
  * speaker` in the body, cited by `ownerCite`), `asks` (`layer: ground`) and each member's {@link groundCases}, cited by
- * its `caseCites`, after its written cases. `families` are every family row, for the remark families a case is against.
+ * its `caseCites`, after its written cases; `carries` ({@link carriesOf}) and `inShortReply` ({@link shortReplyOf}), with
+ * the overrides they read left out. `families` are every family row, for the remark families a case is against.
  */
-export function deriveFamilyRow(row: FamilyRow, families: readonly FamilyRow[]): DerivedFamilyRow {
+export function deriveFamilyRow(source: FamilyRow, families: readonly FamilyRow[]): DerivedFamilyRow {
+  const { carrySlot: _carrySlot, shortReply: _shortReply, ...row } = source;
   const { traits } = row;
+  const carries = carriesOf(source);
   const seat = seatOf(traits);
   const order = ORDER_OF_TRAIT[traits.order];
   if (order !== "text") needCite(row.orderCite, row.family, "orderCite", `order ${traits.order} gives order ${order}`);
@@ -137,5 +161,7 @@ export function deriveFamilyRow(row: FamilyRow, families: readonly FamilyRow[]):
     ...(traits.owner === "speaker" && seat === "body" && { escapes: { holder: needCite(row.ownerCite, row.family, "ownerCite", "owner speaker in the body derives escapes.holder") } }),
     ...(traits.layer === "ground" && { asks: true as const }),
     ...(members && { members }),
+    ...(carries && { carries }),
+    inShortReply: shortReplyOf(source),
   };
 }
