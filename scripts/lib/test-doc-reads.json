@@ -7346,7 +7346,7 @@
     "tracked": true
   },
   "src/round-trip/trip-cache.test.ts": {
-    "hash": "11a49e6a63c6",
+    "hash": "6acbca9ef467",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
