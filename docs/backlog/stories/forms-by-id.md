@@ -18,22 +18,18 @@
 ---
 Engine code names a closed form by its set and job, and the engines run on an inventory given to them, as designed in `forms-from-rows.md#by-id` and `forms-from-rows.md#injectable`.
 
-The work list is the drill's report from story `forms-drill`: a set fails the drill where some code still reads a spelling. Measured 2026-12-17, 151 string literals in 41 engine files spell a form of the two data files (88 in `src/parse/`, 37 in `src/interpret/`), and the series and letter literals of the form tables are on top of that. Work one engine at a time, the parser first, and rerun the drill for the sets that engine reads after each; the drill, not a grep, says when a set is done.
+**Split on 2026-12-18**, when the story reached the runner's phase cap after 8 phases. This story lands what its run branch holds: the lookups module (`src/forms/inventory.ts`), the inventory carried on `ClassifyTables`, the tables each engine reads per inventory, act, stance and polar words read as their job's code, and the form-literal lint script (`scripts/lint-form-literals.ts`) with its measured length. The rest went to two stories: `forms-word-codes` (overlay words, hooks and pronouns by job, the drill's verdict, the two-inventory test) and `forms-literal-lint` (the remaining literals, the lint in the build, the docs).
 
-For the inventory given to the engines, an explicit argument through the tables each engine already takes is the default choice: `createClassifyTables` already works this way. A value swapped in a module-level variable can leak between two runs when the solver's calls interleave, which the test below is there to catch.
+**Every item below held on 2026-12-18**, measured on `run/forms-by-id` at `b8bbbf80e` (rebased on `main`): the drill on the three act sets row-driven, `npm run verify -- --since main` PASS, and engine-diff with only the difference the engine-diff item accepts. The phase that takes this story up checks the items, deletes the handoff and reports `DONE`; it changes no engine code.
 
-It waits on stories `rulings-realizer-doc-residue` and `engine-follow-ups-2026-12-16` because they edit eight of the same engine files (three under `src/realize/`, five under `src/interpret/` and `src/realize/`), and each replaces lines this story also replaces. `rulings-realizer-variants-claims-frames` and `rulings-realizer-labels`, which edit the same files, wait on this one instead.
+The accepted difference: the speller now spells `y-question` as `yel` where it spelled `yen`, which no parse accepts, so the realizer's own gap shows instead: it writes the standalone join as `th-something-else` where the parse reads `th-why-else`, since `standaloneJoinGloss` passes no `fillAsk`. One gap replaces another, and the realizer fix is `forms-word-codes`'s.
 
 ## Definition of Done
 
 - One module gives the lookups (the form of a set's job, the job of a set's form, a set's members by job), each throwing on a miss, and it uses no Node API.
-- No engine file compares a word part with a closed spelling or holds a list of closed spellings: each is a job or a list of jobs.
-- The build fails a string literal in engine code that equals a member of a spelling set, outside the inventories, generated files and tests, unless its line carries `// form: <reason>`.
+- An act, stance or polar word is read as its job's code, and the realizer spells that code in the given inventory.
+- `npm run forms -- --drill closed.turn closed.stance closed.polar` reports each of the three sets as row-driven.
 - The lint's shortest checked length is set from a measured count of false matches, and the count and the length are in the handoff.
-- The parser, the reader, the solver and the realizer each run on an inventory given to them, and on the default when given none.
 - No module computes a value from the default inventory when it is imported.
-- A test runs two inventories in one process, one after the other and interleaved, the solver's calls included, and each gives what it gives alone.
-- `npm run forms -- --drill` reports every set of the two data files as row-driven.
-- [Grammar tables](../../meta/grammar-tables.md) states the by-id rule and the lint, and [what the build checks](../../meta/doc-style.md#what-the-build-checks) names the lint.
-- `npm run engine-diff -- --diff` gives zero differences.
+- `npm run engine-diff -- --diff` gives no difference but `realize: gap changed | yel thur zazozon vowurol. | gap noParse edge:force -> gap noSpell edge:force`, accepted as a fix.
 - `npm run verify -- --changed` passes.

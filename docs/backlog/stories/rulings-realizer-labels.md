@@ -3,7 +3,8 @@
   "epic": "idea-rulings.md",
   "after": [
     "rulings-realizer-doc-residue",
-    "forms-by-id"
+    "forms-by-id",
+    "forms-literal-lint"
   ],
   "related": [],
   "effort": "xhigh",

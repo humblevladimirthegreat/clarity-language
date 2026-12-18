@@ -2,7 +2,8 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-by-id"
+    "forms-word-codes",
+    "forms-literal-lint"
   ],
   "related": [],
   "effort": "high",
