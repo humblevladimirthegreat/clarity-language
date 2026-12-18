@@ -127,8 +127,8 @@ export const grammar = {
       id: "resolve.tag.bound",
       shape: "reach",
       summary: "tag pronoun: assigned to a phrase, or recalling or sharing an assigned one",
-      dependsOn: "antecedent",
-      reads: { class: "link", classKey: "anaphor:tag" },
+      anaphor: { kind: "tag", side: "bound" },
+      reads: { class: "link" },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`zwar` resumes `zwal`, so it picks the latest `zwal`, which is the one that assigned the tag." },
@@ -165,9 +165,8 @@ export const grammar = {
     {
       id: "tagUnbound",
       shape: "reach",
-      rejection: "tagUnbound",
+      anaphor: { kind: "tag", side: "unbound" },
       dependsOn: "antecedent",
-      bind: { kind: "tag", state: "unbound" },
       slots: [{ notEndings: ["l"] }],
       status: "allowed",
       message: "a tag -r, -m or a bare -n needs that tag assigned earlier in the conversation (`zodozel zwal`, `zwal` alone, or `zeyel zwan` for a pseudonym); -m also needs an earlier event it took part in (for a pair, one event both took part in)",

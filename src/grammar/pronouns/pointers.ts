@@ -39,8 +39,9 @@ export const grammar = {
       id: "resolve.pointer.bound",
       shape: "word",
       summary: "role pointer binds a participant of an earlier or this predicate",
+      anaphor: { kind: "pointer", side: "bound" },
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
-      reads: { class: "link", classKey: "anaphor:pointer" },
+      reads: { class: "link" },
       // The realizer writes a pointer on `-r` as the pointer (`z-←episode-agent.same`), not the resume of the one it
       // names, and a chain of `-r` resumes as the first mention (`pronounLeaf`, `referent`, src/realize/terms-pronoun.ts).
       prefer: { realize: "pronounLeaf" },
@@ -303,8 +304,7 @@ export const grammar = {
     {
       id: "pointerUnbound",
       shape: "predicate",
-      rejection: "pointerUnbound",
-      bind: { kind: "pointer", state: "unbound" },
+      anaphor: { kind: "pointer", side: "unbound" },
       dependsOn: "antecedent",
       status: "allowed",
       message: "a role pointer needs an earlier predicate with that role filled, and a `y` pointer an earlier turn (a: with someone else in it; u: with that role unsaid)",

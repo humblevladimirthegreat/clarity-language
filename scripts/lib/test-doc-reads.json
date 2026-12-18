@@ -1156,7 +1156,7 @@
     "tracked": true
   },
   "scripts/lib/class-row.test.ts": {
-    "hash": "ba1e8f13b7ef",
+    "hash": "9c19a3a71e9f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4765,7 +4765,7 @@
     "tracked": true
   },
   "src/grammar/add-verdicts.test.ts": {
-    "hash": "c1070b9278d8",
+    "hash": "4f07b58ea6d5",
     "reads": [
       "tsconfig.json"
     ],
@@ -4783,7 +4783,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "2bc17a794e46",
+    "hash": "964d51c7ba3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4809,7 +4809,7 @@
     "tracked": true
   },
   "src/grammar/expand.test.ts": {
-    "hash": "5164c4241bd2",
+    "hash": "4609b78c094b",
     "reads": [
       "tsconfig.json"
     ],
@@ -4823,7 +4823,7 @@
     "tracked": true
   },
   "src/grammar/mark-teaching.test.ts": {
-    "hash": "7b79c0eb828e",
+    "hash": "57a138000c1d",
     "reads": [
       "tsconfig.json"
     ],

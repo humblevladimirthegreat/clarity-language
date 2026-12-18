@@ -1,13 +1,14 @@
 // The bulk writer of judged verdicts (grammar-tables.md#verdicts), `grammar-rows --add-verdicts --from TSV`: in a
 // grammar file's source, a cite appended to a row's `cite` array literal, a page added to `summaries.judged`, and an
 // entry appended to `summaries.noise` or `summaries.pending`, the `summaries` object written just after the file's
-// `prose` object when it has none. A row is an object literal with an `id` string and a `cite` array literal. The
+// `prose` object when it has none. A row is an object literal with an `id` string, or a member's entry in a row's
+// `members` object (`rowId`, mark-teaching.ts), and a `cite` array literal. The
 // edits touch no other text, and a cite, page or entry the source already holds is left. Which file a line goes to is
 // the caller's (scripts/grammar-rows.ts); this module only rewrites one source.
 import ts from "typescript";
 
 import { invariant } from "../assert.js";
-import { isText, lineIndent, property } from "./mark-teaching.js";
+import { isText, lineIndent, property, rowId } from "./mark-teaching.js";
 import type { ProseVerdict } from "./types.js";
 
 /** A cite to append to a row. */
@@ -102,7 +103,7 @@ export function addVerdicts(file: string, text: string, verdicts: Verdicts): Ver
   const wantsSummaries = verdicts.judged.length > 0 || verdicts.noise.length > 0 || verdicts.pending.length > 0;
   const visit = (node: ts.Node): void => {
     if (ts.isObjectLiteralExpression(node)) {
-      const id = textOf(property(node, "id"));
+      const id = rowId(node);
       const wanted = id === undefined ? undefined : verdicts.cites.get(id);
       if (id !== undefined && wanted) {
         const cite = property(node, "cite");

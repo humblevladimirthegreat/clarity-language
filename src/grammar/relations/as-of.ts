@@ -375,8 +375,7 @@ export const grammar = {
     {
       id: "asOfResumeUnbound",
       shape: "predicate",
-      rejection: "asOfResumeUnbound",
-      bind: { kind: "asOf", state: "unbound" },
+      anaphor: { kind: "asOf", side: "unbound" },
       status: "allowed",
       message: "an as-of resume (-r) takes the snapshot of an earlier as-of pair of its letter, and there is none: start with the pair (henam + /b/)",
       cite: [
@@ -406,11 +405,11 @@ export const grammar = {
       id: "resolve.asOf.bound",
       shape: "reach",
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
-      dependsOn: "antecedent",
+      anaphor: { kind: "asOf", side: "bound" },
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],
       // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
       // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.
-      reads: { class: "link", classKey: "anaphor:asOf", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
+      reads: { class: "link", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
       status: "allowed",
       cite: [
         { anchor: "as-of.md#as-of", quote: "A resume takes the latest pair of its letter, `henam` or `hunom`, in any earlier sentence, by either speaker, until a new pair of that letter replaces it or a goodbye ends the conversation." },
@@ -479,7 +478,7 @@ export const grammar = {
         need: "forbidden",
         adjacent: true,
         slot: { family: ["number"], body: { sign: ["+", "-"] } },
-        amount: { family: ["number"], body: { sign: ["+", "-"] } },
+        offset: true,
       },
       status: "allowed",
       message: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event, noun or adjective past needs a channel",

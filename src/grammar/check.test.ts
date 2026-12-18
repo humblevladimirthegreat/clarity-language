@@ -465,6 +465,77 @@ describe("grammar row word-kind traits", () => {
   });
 });
 
+describe("grammar row shared-table traits", () => {
+  const run = (...rows: ConstructionRow[]) => checkTraitRows([fileWith(...rows)]).map((f) => `${f.row}: ${f.message}`);
+  const link = (kind: string) => ({ class: "link", classKey: `anaphor:${kind}` });
+  const shared: Partner = { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } };
+  const number = { family: ["number" as const] };
+  const overlay = (member: string, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
+    ...base,
+    id: `overlay.${member}.h`,
+    slots: [{ letters: ["h"], set: "overlay.phasal", root: member }],
+    accept: [`h${member} zazozon.`],
+    ...extra,
+  });
+
+  it("reports a row each shared trait would write field for field", () => {
+    assert.deepEqual(
+      run(
+        { ...base, id: "resolve.tag.bound", shape: "reach", dependsOn: "antecedent", reads: link("tag") },
+        { ...base, id: "resolve.pointer.bound", reads: link("pointer") },
+        { ...base, id: "resolve.role.unbound", shape: "reach", dependsOn: "none", reads: link("role") },
+        { ...base, id: "topicUnbound", shape: "predicate", rejection: "topicUnbound", bind: { kind: "topic", state: "unbound" } },
+      ),
+      [
+        'resolve.tag.bound: the fields of an anaphor row, kind tag and side bound, are its kind\'s (ANAPHORS): write `anaphor: { kind: "tag", side: "bound" }`, not its classKey and dependsOn',
+        'resolve.pointer.bound: the fields of an anaphor row, kind pointer and side bound, are its kind\'s (ANAPHORS): write `anaphor: { kind: "pointer", side: "bound" }`, not its classKey',
+        'resolve.role.unbound: the fields of an anaphor row, kind role and side unbound, are its kind\'s (ANAPHORS): write `anaphor: { kind: "role", side: "unbound" }`, not its classKey and dependsOn',
+        'topicUnbound: a rejected unbound topic anaphor\'s rejection and bind are its kind\'s (ANAPHORS): write `anaphor: { kind: "topic", side: "unbound" }`, not its rejection and bind',
+      ],
+    );
+    assert.deepEqual(run({ ...base, id: "shared.distribute", shape: "partner", partner: shared, at: ["afterListJoin"] }), [
+      'shared.distribute: an item shared after a list join: write `sharedAfter: { series: "parser.JOIN_SERIES", root: "a" }`, not its partner and at',
+    ]);
+    assert.deepEqual(
+      run({
+        ...base,
+        id: "offsetRow",
+        shape: "partner",
+        partner: { side: "after", need: "required", adjacent: true, slot: number, amount: number, except: [{ host: { letters: ["b"] }, partner: number, amount: number }] },
+      }),
+      ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount", "offsetRow: except entry 1's amount is its partner, an offset: write `offset: true`, not its amount"],
+    );
+    assert.deepEqual(run(overlay("avel"), overlay("aver"), overlay("awul", { summary: "s" })), [
+      'overlay.avel.h: overlay.avel.h, overlay.aver.h, overlay.awul.h differ only in their member: fold them in one row with `memberId: "overlay.{member}.h"` and `members`',
+    ]);
+    const folded: ConstructionRow = { ...overlay("avel"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ letters: ["h"], set: "overlay.phasal" }] };
+    assert.deepEqual(run({ ...folded, members: { avel: {}, zezel: {} } }, { ...folded, members: { avel: {} } }), [
+      "overlay.phasal.h: members key zezel is no member of overlay.phasal",
+      "overlay.phasal.h: a folded group names two or more members: write a lone member's row as written, not `members`",
+    ]);
+  });
+
+  it("passes rows that differ from what the trait writes, and rows that use it", () => {
+    assert.deepEqual(
+      run(
+        { ...base, id: "resolve.tag.each", shape: "reach", dependsOn: "fence", reads: link("tag") },
+        { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound" },
+        { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound", bind: { kind: "landmark", state: "unbound" } },
+        { ...base, id: "resolve.tag.bound", shape: "reach", anaphor: { kind: "tag", side: "bound" }, reads: { class: "link" } },
+        { ...base, id: "sharedSkip", shape: "partner", partner: { ...shared, skip: ["z"] }, at: ["afterListJoin"] },
+        { ...base, id: "sharedAlso", shape: "partner", partner: shared, at: ["afterListJoin", "afterJoin"] },
+        { ...base, id: "standIn", shape: "partner", partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] }, amount: number } },
+        overlay("avel"),
+        { ...base, id: "between" },
+        overlay("aver"),
+        overlay("awul", { reads: { class: "structure" } }),
+        { ...overlay("elol"), id: "overlay.elol.th" },
+      ),
+      [],
+    );
+  });
+});
+
 describe("grammar row translation table", () => {
   const table = (row: number, title = `Row ${row}`): TranslationRow => ({ row, title, keys: "`unit:vp`", anchors: "`clause.md#who-acts`", program: "`holds(T) :- on(Id).`" });
   const solved = (id: string, ...rows: TranslationRow[]): ConstructionRow => ({ ...base, id, solve: rows.map((t) => ({ takes: ["unit:vp"], rules: [], noRule: true as const, table: t })) });
@@ -629,7 +700,8 @@ describe("grammar row fields", () => {
   it("reads a row's bind: a kind and state from the lists, the state on its kind, on a reach or predicate row with a rejection and no predicate", () => {
     const bound: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", bind: { kind: "tag", state: "rebind" }, status: "open", note: "no reading", accept: [], reject: [] };
     assert.deepEqual(fieldsOf(bound), []);
-    assert.deepEqual(fieldsOf({ ...bound, shape: "predicate", bind: { kind: "number", state: "unbound" } }), []);
+    // Its id is not its rejection, so it is no rejected unbound anaphor row (that row writes `anaphor`).
+    assert.deepEqual(fieldsOf({ ...bound, id: "numberUnbound.fixture", shape: "predicate", bind: { kind: "number", state: "unbound" } }), []);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "topic", state: "ownSlot" } }), ["bind state ownSlot is a pointer binding's, not a topic binding's"]);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "tag", state: "lost" } } as unknown as ConstructionRow), ["bind state lost is not in BIND_STATES"]);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "noun" } } as unknown as ConstructionRow), ["bind kind noun is not in BIND_KINDS"]);

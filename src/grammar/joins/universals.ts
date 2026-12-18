@@ -11,8 +11,7 @@ export const grammar = {
       id: "shared.kind",
       shape: "partner",
       slots: [{ letters: ["g"] }],
-      at: ["afterListJoin"],
-      partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
+      sharedAfter: { series: "parser.KIND_SERIES" },
       reads: { class: "link", classKey: "shared:kind", classNote: "The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:u:kind`)" },
       status: "allowed",
       cite: [

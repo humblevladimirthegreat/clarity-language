@@ -2,10 +2,11 @@
 // into its member rows, a row's cites as a list, and a pair exception's sides as frame refs. Pure, with no Node API:
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
+import { ANAPHORS } from "./anaphors.js";
 import type { RejectionId } from "./ids.generated.js";
 import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
-import type { Accept, AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, PairSide, RetiredRoot, SetName, SolverField } from "./types.js";
+import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -58,8 +59,113 @@ const RETIRED: Readonly<Record<string, RetiredRoot | undefined>> = RETIRED_ROOTS
 /** The ten role letters, in the order a complement's letters are written. */
 const LETTERS: readonly Letter[] = ["z", "d", "b", "v", "g", "h", "w", "th", "x", "y"];
 
-/** Whether a row states one of the word-kind traits that `writeTraitRows` writes out. */
-const hasTrait = (row: ConstructionRow): boolean => row.seats !== undefined || row.endings !== undefined || row.complementOf !== undefined || row.retired !== undefined;
+/** Whether a row's partner, or one of its `except` entries, is an offset (`Partner.offset`). */
+const hasOffset = (partner: Partner | undefined): boolean => partner !== undefined && (partner.offset !== undefined || (partner.except ?? []).some((pair) => pair.offset !== undefined));
+
+/** Whether a row states one of the traits that `writeTraitRows` writes out: a word-kind trait or a shared table's. */
+const hasTrait = (row: ConstructionRow): boolean =>
+  row.seats !== undefined ||
+  row.endings !== undefined ||
+  row.complementOf !== undefined ||
+  row.retired !== undefined ||
+  row.members !== undefined ||
+  row.anaphor !== undefined ||
+  row.sharedAfter !== undefined ||
+  hasOffset(row.partner);
+
+/** A cite field as a list. */
+const citeList = <C>(cite: C | C[] | undefined): C[] => (cite === undefined ? [] : Array.isArray(cite) ? cite : [cite]);
+
+/**
+ * The rows a folded group (`members`) stands for: one per key, in key order, the key as the root of the row's first
+ * slot that names a set and no root, `{member}` filled in `memberId`, `idKey` and the row's witnesses; a list field of
+ * the member's follows the row's, any other replaces it.
+ */
+function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: string) => never): ConstructionRow[] {
+  if (row.eachMember || !row.memberId) fail(row, "members needs a memberId and no eachMember");
+  const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);
+  if (at < 0) fail(row, "members, but no slot names a set with no root");
+  return Object.entries(row.members!).map(([member, own]) => {
+    const fill = (text: string): string => text.split(MEMBER).join(member);
+    const accept = (list: readonly Accept[]): Accept[] => list.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) }));
+    const reject = (list: readonly Reject[]): Reject[] => list.map((r) => (typeof r === "string" ? fill(r) : { ...r, text: fill(r.text) }));
+    const pairs = (list: readonly [string, string][] | undefined): [string, string][] => (list ?? []).map(([a, b]): [string, string] => [fill(a), fill(b)]);
+    const out: ConstructionRow = {
+      ...row,
+      ...own,
+      id: fill(row.memberId!),
+      slots: row.slots!.map((slot, i) => (i === at ? { ...slot, root: member } : slot)),
+      accept: [...accept(row.accept), ...(own.accept ?? [])],
+      reject: [...reject(row.reject), ...(own.reject ?? [])],
+    };
+    delete out.members;
+    delete out.memberId;
+    if (row.idKey) out.idKey = fill(row.idKey);
+    if (row.same || own.same) out.same = [...pairs(row.same), ...(own.same ?? [])];
+    if (row.differ || own.differ) out.differ = [...pairs(row.differ), ...(own.differ ?? [])];
+    if (row.cite !== undefined && own.cite !== undefined) out.cite = [...citeList(row.cite), ...citeList(own.cite)] as Cites;
+    if (row.noTeaching && own.noTeaching) out.noTeaching = { ...row.noTeaching, ...own.noTeaching };
+    return out;
+  });
+}
+
+/** A partner with its offsets written out: `amount` as the partner's `slot`, and on an `except` entry as its `partner`. */
+function writeOffset(partner: Partner): Partner {
+  const out: Partner = { ...partner };
+  if (partner.offset) {
+    if (partner.amount) throw new Error("an offset partner states its own amount");
+    out.amount = partner.slot;
+    delete out.offset;
+  }
+  if (partner.except?.some((pair) => pair.offset))
+    out.except = partner.except.map((pair) => {
+      if (!pair.offset) return pair;
+      if (pair.amount) throw new Error("an offset except entry states its own amount");
+      const { offset: _offset, ...rest } = pair;
+      return { ...rest, amount: pair.partner };
+    });
+  return out;
+}
+
+/** A row with its shared-table traits written out: `anaphor` from `ANAPHORS` (its classKey, dependsOn, or rejection and bind), `sharedAfter`, and a partner's `offset`. */
+function writeShared(row: ConstructionRow, fail: (row: ConstructionRow, what: string) => never): ConstructionRow {
+  const out: ConstructionRow = { ...row };
+  if (row.anaphor) {
+    const { kind, side } = row.anaphor;
+    const entry: AnaphorEntry = ANAPHORS[kind];
+    const reading = side === "bound" || entry.unbound === "open";
+    if (side === "unbound" && !entry.unbound) fail(row, `anaphor ${kind} unbound, but ANAPHORS gives the kind no unbound row`);
+    if (reading) {
+      if (!row.reads || row.reads.classKey !== undefined) fail(row, "an anaphor reading states its reads with no classKey of its own");
+      const dependsOn = side === "bound" ? entry.dependsOn : "none";
+      if (dependsOn !== undefined) {
+        if (row.dependsOn !== undefined) fail(row, "an anaphor row states the dependsOn its kind gives");
+        out.dependsOn = dependsOn;
+      }
+      out.reads = { ...row.reads!, classKey: `anaphor:${kind}` };
+    } else {
+      if (row.rejection !== undefined || row.bind !== undefined) fail(row, "a rejected unbound anaphor row states its own rejection or bind");
+      out.rejection = row.id as RejectionId;
+      out.bind = { kind, state: "unbound" };
+    }
+    delete out.anaphor;
+  }
+  if (row.sharedAfter) {
+    if (row.partner || row.at) fail(row, "sharedAfter with a partner or at of its own");
+    const { series, root } = row.sharedAfter;
+    out.partner = { side: "before", need: "required", adjacent: true, slot: root === undefined ? { set: series } : { set: series, root } };
+    out.at = ["afterListJoin"];
+    delete out.sharedAfter;
+  }
+  if (hasOffset(row.partner)) {
+    try {
+      out.partner = writeOffset(row.partner!);
+    } catch (error) {
+      fail(row, (error as Error).message);
+    }
+  }
+  return out;
+}
 
 /** The letters a row's slots name, each slot's letters. */
 const slotLetters = (row: ConstructionRow): Letter[] => (row.slots ?? []).flatMap((slot) => slot.letters ?? []);
@@ -68,15 +174,19 @@ const slotLetters = (row: ConstructionRow): Letter[] => (row.slots ?? []).flatMa
  * The rows with the word-kind traits written out (grammar-tables.md#rows), each in its row's place: `seats`
  * and `endings` as the row's `slots` and `slotsList: "allowed"`; a `complementOf` row's rejection id from its twin, and
  * its slots, where it states none, as the letters left over (a twin whose slots list what is allowed) or the twin's own;
- * a `retired` row's rejection id, slots and message from `RETIRED_ROOTS`. A list with no trait comes back unchanged.
+ * a `retired` row's rejection id, slots and message from `RETIRED_ROOTS`. Before those, the shared tables' traits: a
+ * `members` row as its member rows, an `anaphor` row's fields from `ANAPHORS`, a `sharedAfter` row's partner and
+ * position, and an `offset` partner's amount. A list with no trait comes back unchanged.
  * Throws on a twin that is not in the list, a complement that states its rejection, two complements of one twin that
- * leave out their slots, no letter left over, and a retired row with no entry.
+ * leave out their slots, no letter left over, a retired row with no entry, and a row that states a field its shared
+ * trait writes.
  */
-export function writeTraitRows(rows: readonly ConstructionRow[]): ConstructionRow[] {
-  if (!rows.some(hasTrait)) return [...rows];
+export function writeTraitRows(source: readonly ConstructionRow[]): ConstructionRow[] {
+  if (!source.some(hasTrait)) return [...source];
   const fail = (row: ConstructionRow, what: string): never => {
     throw new Error(`grammar row ${row.id}: ${what}`);
   };
+  const rows = source.flatMap((row) => (row.members ? writeMembers(row, fail) : [row])).map((row) => writeShared(row, fail));
   const own = (row: ConstructionRow): ConstructionRow => {
     const out: ConstructionRow = { ...row };
     if (row.seats || row.endings) {

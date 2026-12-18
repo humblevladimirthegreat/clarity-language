@@ -213,8 +213,8 @@ export const grammar = {
         adjacent: true,
         slot: {},
         except: [
-          { host: { letters: ["th"], set: "overlay.want" }, partner: { family: ["number"] }, amount: { family: ["number"] } },
-          { host: { letters: ["th"], set: "overlay.plan" }, partner: { family: ["number"] }, amount: { family: ["number"] } },
+          { host: { letters: ["th"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true },
+          { host: { letters: ["th"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true },
         ],
       },
       status: "closed",

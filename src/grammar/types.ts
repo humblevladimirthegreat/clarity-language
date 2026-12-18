@@ -262,6 +262,25 @@ export type BindState = (typeof BIND_STATES)[number];
 export type BindCondition = { kind: AnaphorKind; state?: BindState };
 
 /**
+ * Which row of its anaphor kind a row is (`ConstructionRow.anaphor`): `bound`, the reading where the anaphor finds its
+ * antecedent; `unbound`, what happens with none (an open reading or a rejection, as `ANAPHORS` gives for the kind).
+ */
+export type AnaphorSide = "bound" | "unbound";
+
+/**
+ * What every row of one anaphor kind shares (`ANAPHORS`, src/grammar/anaphors.ts; grammar-tables.md#rows): the bound
+ * row's `dependsOn`, where it states one, and what the kind does with no antecedent: `open`, a reading with
+ * `dependsOn: "none"`; `rejected`, the row raises its own id with `bind: { kind, state: "unbound" }`.
+ */
+export type AnaphorEntry = { dependsOn?: DependsOn; unbound?: "open" | "rejected" };
+
+/** The fields a folded overlay group states per member (`ConstructionRow.members`); every other field is the row's. */
+export type MemberFields = Partial<Pick<ConstructionRow, "summary" | "reader" | "taughtAt" | "cite" | "noTeaching" | "accept" | "reject" | "same" | "differ">>;
+
+/** The shared item after a list join (`ConstructionRow.sharedAfter`): the series the list's join word comes from, and its one member where the row names one. */
+export type SharedAfter = { series: SetName; root?: string };
+
+/**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
  * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold of the
  * body, wherever a row states one: a slot, a `wordShape` or a template's position. Each fails on a word that carries
@@ -376,7 +395,7 @@ export type Partner = {
    * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
    * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out.
    */
-  except?: { host: Slot; partner: Slot; amount?: Slot }[];
+  except?: { host: Slot; partner: Slot; amount?: Slot; offset?: true }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
   /**
@@ -385,6 +404,11 @@ export type Partner = {
    * offset is the first number of the two, as `offsetSign` reads it; a `/b/` with no amount after it is read alone.
    */
   amount?: Slot;
+  /**
+   * The partner is an offset from now (design-decisions D-10; grammar-tables.md#rows): `writeTraitRows` writes `amount`
+   * as the partner's `slot`, so the offset is the number partner itself. On an `except` entry, its `amount` as its `partner`.
+   */
+  offset?: true;
 };
 
 /** What a rule depends on beyond the word and its neighbor. */
@@ -645,6 +669,25 @@ export type ConstructionRow = {
   taughtAt?: string;
   /** On a set row (`eachMember`): the registry entry of each member row that has one, by member. */
   memberEntries?: Partial<Record<string, RegistryEntry>>;
+  /**
+   * A folded group of rows that differ only in their member (grammar-tables.md#rows), on a row with a `memberId` and no
+   * `eachMember`: `writeTraitRows` writes one row per key, in key order and in this row's place, the key as the root of
+   * the first slot that names a set and no root, `{member}` filled in `memberId`, `idKey` and the witnesses. A list field
+   * of the member's (`cite`, `accept`, `reject`, `same`, `differ`) follows the row's; any other replaces it.
+   */
+  members?: Readonly<Record<string, MemberFields>>;
+  /**
+   * Which row of an anaphor kind this is (grammar-tables.md#rows): `writeTraitRows` writes what `ANAPHORS`
+   * (src/grammar/anaphors.ts) gives the kind: on the bound row, or an `open` unbound one, whose `reads` states no key,
+   * `reads.classKey: "anaphor:<kind>"` and the `dependsOn` (`"none"` when unbound); on a `rejected` unbound row, its id
+   * as `rejection` and `bind: { kind, state: "unbound" }`.
+   */
+  anaphor?: { kind: AnaphorKind; side: AnaphorSide };
+  /**
+   * The row's word is the shared item after a list join (grammar-tables.md#rows): `writeTraitRows` writes `partner`, a
+   * required adjacent word before it from the series (`slot: { set: series, root }`), and `at: ["afterListJoin"]`.
+   */
+  sharedAfter?: SharedAfter;
   /** The rejection id the parser raises when the row's rule fails. */
   rejection?: RejectionId;
   /** The word or words the row is about. */

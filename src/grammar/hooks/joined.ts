@@ -608,9 +608,9 @@ export const grammar = {
       id: "resolve.landmark.bound",
       shape: "reach",
       summary: "a hooked join's point-back binds the landmark already in play",
-      dependsOn: "antecedent",
+      anaphor: { kind: "landmark", side: "bound" },
       slots: [{ seam: "rx" }],
-      reads: { class: "link", classKey: "anaphor:landmark", classNote: "A hooked join's landmark pointing back" },
+      reads: { class: "link", classNote: "A hooked join's landmark pointing back" },
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m`, a looser relation, or its `-r` point back" },

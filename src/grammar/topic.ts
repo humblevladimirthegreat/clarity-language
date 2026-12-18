@@ -15,11 +15,10 @@ export const grammar = {
       id: "resolve.topic.bound",
       shape: "reach",
       summary: "topic pronoun: the one the talk is about now",
-      dependsOn: "antecedent",
+      anaphor: { kind: "topic", side: "bound" },
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
       reads: {
         class: "link",
-        classKey: "anaphor:topic",
         classNote: "A person topic word (`xuwen`, `xawan`, `xayan`) binds the topic to the person its role names in the turn that sets it, whoever speaks the pronoun later",
       },
       status: "allowed",
@@ -84,8 +83,7 @@ export const grammar = {
       // skips the row in a cite, where it is the quoted speaker's unshown topic. A taught rule, so allowed.
       id: "topicUnbound",
       shape: "predicate",
-      rejection: "topicUnbound",
-      bind: { kind: "topic", state: "unbound" },
+      anaphor: { kind: "topic", side: "unbound" },
       status: "allowed",
       message: "the topic pronoun needs a topic set by an /x/ word in the current talk",
       cite: [
