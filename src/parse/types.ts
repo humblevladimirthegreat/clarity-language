@@ -707,7 +707,8 @@ export type ToneRecord = {
    */
   words: LexWord[];
   /**
-   * A free-standing mark before the first word of its sentence that colors the whole sentence (no later free-standing
+   * A free-standing mark before the first word of its sentence, or after only its `/y/` turn words (an act word, a
+   * call), that colors the whole sentence (no later free-standing
    * mark cuts it short, and no word after it has a mark of its own), so the resolve stage emits it as a whole-clause
    * frame. Any other free-standing mark colors only its words.
    */

@@ -883,6 +883,12 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     assert.deepEqual([families(reading), tone(reading.frames).values, orders(reading)], [["attitude", "force"], { mark: "!", names: "strong", scope: "rest" }, ["attitude>force rule"]]);
   });
 
+  it("tone-marks.md#showing-your-tone: a mark after only the act word colors the whole body, so it is a whole-clause frame too", () => {
+    const reading = toned("y-statement | ? | z-Azozon | v-walk").readings[0]!;
+    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    assert.deepEqual([families(reading), tone(reading.frames).values, orders(reading), azozon.frames ?? []], [["force", "attitude"], { mark: "?", names: "unsure", scope: "rest" }, ["attitude>force rule"], []]);
+  });
+
   it("tone-marks.md:72: a stack is one mark with both names, in one order however it is written", () => {
     const values = ["?! | z-Alazun | d-dog | v-see", "!? | z-Alazun | d-dog | v-see"].map((gloss) => tone(toned(gloss).readings[0]!.frames).values);
     assert.deepEqual(values, [
