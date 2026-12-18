@@ -155,6 +155,8 @@ const LINES: [string, string][] = [
   ["yel zayan vowurol herulal hanurul hor.", "y-question | z-interlocutors | v-walk | h-rain | h-night | h-when-best"],
   // a /w/ restrictor is listed after a /w/ word, not after an /h/ word (restrictors.md)
   ["zazozon huvum wal guzemel.", "z-Azozon | h-no-longer | [w-never | g-sleepy]"],
+  // an /h/ restrictor after a /th/ word has no occasion list: *always*, not *always except* (for-a-sake.md#sake-preference)
+  ["zuwen vezuyol thawethom hual.", "z-speaker | v-tell | th-relatedness-motive-for-a-while | h-always"],
   // every polar particle keeps its reading (polar-inventory.md#the-six-polar-words)
   ["yoem", "y-decline-to-answer-soft"],
   ["yoer", "y-decline-to-answer-for-now"],
