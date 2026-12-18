@@ -55,6 +55,7 @@ row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
+  also cites: collectives.md#associate-set-resolution
   accept: xazozonx zazozon vowurol.
   reject: zazozon vowurol hurolx.
 -->
@@ -110,6 +111,7 @@ rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
   slot: v {parser.JOIN_SERIES}
+  also cites: collectives.md#verbs-v
   accept: zayan varx.
   teach: zayan varx. ; zayan valx.
 -->
@@ -240,7 +242,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one
+  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
@@ -325,7 +327,7 @@ row link.addressees | predicate | allowed
   slot: root awanx {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 -->
@@ -375,6 +377,7 @@ row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
+  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yogozenx.
   teach: yogozenx.
   reject: yogozelx.
@@ -423,11 +426,11 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 ### Every word that takes `-x` {#where-x-sits}
 <!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #where-x-sits | rows ac15769f36a7 | prose 04f3a1efa6fc | confirmed by agent 2026-12-17, prose changed
+stamp: #where-x-sits | rows d2607a22fa64 | prose 04f3a1efa6fc | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
-  also cites: collectives.md#where-x-sits
+  also cites: collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: yogozenx.
   reject: zazozon vowurol hurolx.

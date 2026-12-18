@@ -32,14 +32,14 @@ English *they* and *the Smiths* often mean a named person plus people around the
 ### Associative group (`-x`) {#associative}
 <!-- Agent summary: no `-x` → one person or thing; `-x` after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx` / `-mx`) = some of the kind. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` = that group as anchor + the people around it. Resume `-rx` = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x` the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x` over a part that held a joined list = the whole list as one group. Kind `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associative | rows fc84e51a1f68 | prose 8a7ba0b16892 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #associative | rows 7b66b91d5734 | prose 8a7ba0b16892 | confirmed by agent 2026-12-18, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
 row word.plural.z | word | allowed
   slot: z
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x
+  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits
   accept: zazozonx vowurol.
-  teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol.
+  teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol. ; zanalx gerulol. ; zogozelx gragel
 row word.plural.d | word | allowed
   slot: d
   reads: label | key word:plural
@@ -55,25 +55,25 @@ row word.plural.b | word | allowed
 row word.plural.v | word | allowed
   slot: v
   reads: label | key word:plural
-  also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it
+  also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, universals-domains.md#universals-domains-generics
   accept: zazozonx vozuyelx.
-  teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx. ; zahelan vozuyelx.
+  teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx. ; zahelan vozuyelx. ; zazozon zalazun zal dogozelx gragel vayebel. ; zazozon zalazun zal dogozelx gragel vayebelx. ; zual gogozel vehohelx.
 row word.plural.g | word | allowed
   slot: g
   reads: label | key word:plural
-  also cites: collectives.md#adjectives-g, collectives.md#adjectives-g
+  also cites: collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonalx garolemx.
   teach: zavonalx garolemx.
 row word.plural.y | word | allowed
   slot: y
   reads: label | key word:plural
-  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
+  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yazozonx.
   teach: yazozonx. ; yogozenx. ; yawanx. ; yazozon. yazozorx.
 row word.plural.x | word | allowed
   slot: x
   reads: label | key word:plural
-  also cites: topic.md#topic-groups, collectives.md#where-x-sits
+  also cites: topic.md#topic-groups, collectives.md#where-x-sits, topic.md#topic-groups
   accept: xazozonx zazozon vowurol.
   teach: xodozelx zazozon dalen vayebel.
 row word.plural.th | word | allowed

@@ -49,7 +49,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
+  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, sentence-linkers.md#continue-x-overview, stand-in-vowels.md#stand-in
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
   reject: zazozon vowurol. xel zalazun veruvol.
@@ -101,7 +101,7 @@ row linkerNoSentence | predicate | closed | rejects linkerNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.
-  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period
+  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zalazun veruvol. yaol.
   reject: yaol.
 -->
@@ -185,35 +185,35 @@ A [stand-in](/dependents#dependent-clauses) is the word that holds the place of 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l` / `-m` / `-n` keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 0d0c470e7332 | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #sentence-linkers | rows 63a98db39dd2 | prose d58d2b1e1acc | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
   prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
-  also cites: speech-moves.md#continue-x
+  also cites: speech-moves.md#continue-x, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, phonotactics.md#phonotactics
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 6cc6e00e350e | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #sentence-linkers | rows 7ba4daab16e8 | prose d58d2b1e1acc | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
-  teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol.
+  teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.
 row linkerAlone | predicate | open | rejects linkerAlone
   slot: linker

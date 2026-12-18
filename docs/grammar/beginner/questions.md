@@ -128,14 +128,14 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r` in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows 2d6e21ce7ee6 | prose 6ffc65f87081 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #fill-ask | rows 9672659a3ad4 | prose 6ffc65f87081 | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
   predicate: resolveVisitor (kept as code)
-  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all
+  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, polar-inventory.md#yes-no-with-single-item-standalone, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity
   accept: yel dar zazozon vayebel.
-  teach: yel dar zazozon vayebel. ; yel bar zazozon vezuyol. ; yel zazozon dar vayebel. ; yel dodozel dar zazozon vayebel. ; yel zar vowurol. ; yel var zazozon. ; yel hewem blar zazozon vowurol. ; yel zur vezuvel. ; yel zarx vowurol. ; yel zeyel zarx vowurol. ; yel zar dodozel vayebel.
+  teach: yel dar zazozon vayebel. ; yel bar zazozon vezuyol. ; yel zazozon dar vayebel. ; yel dodozel dar zazozon vayebel. ; yel zar vowurol. ; yel var zazozon. ; yel hewem blar zazozon vowurol. ; yel zur vezuvel. ; yel zarx vowurol. ; yel zeyel zarx vowurol. ; yel zar dodozel vayebel. ; yel dodozel dogozel dar zazozon vayebel. ; yel der zazozon vayebel. ; zazozon dodozel vayebel. yel dodozel dar. ; zazozon dodozel vayebel. yel dodozel der. ; zazozon dodozel vayebel. yel dodozel dor. ; zazozon dodozel vayebel. yel dodozel dur. ; zazozon dodozel dogozel dal vayebel. yel dodozel dogozel dor. ; yel har zazozon vowurol.
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)
@@ -321,7 +321,7 @@ row tone.mark.unsure | word | allowed
   teach: yel ? zazozon vowurol. ; yel ?zar vowurol.
 row tone.scope.word | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: polar-inventory.md#answer-command, questions.md#question-tone
+  also cites: polar-inventory.md#answer-command, questions.md#question-tone, polar-inventory.md#the-six-polar-words
   accept: yel ?zar vowurol.
   teach: yel ?zar vowurol. ; yom vowurol zawan. !!yael. ; yom vowurol zawan. !!yuel.
 row tone.scope.rest | word | allowed
@@ -391,7 +391,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows ad82237361be | prose cc3172b6fd29 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #polar-particle | rows 9f40b19f2f9e | prose cc3172b6fd29 | confirmed by agent 2026-12-18, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
@@ -399,16 +399,16 @@ row sentence.leftEdge.Polar | placement | allowed
   at: turn
   reads: link | key edge:polar
   prefer: slot polar
-  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs, questions.md#polar-particle
+  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs, questions.md#polar-particle, polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative
   accept: zazozon vowurol. yaol.
-  teach: zazozon vowurol. yaol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol yuol. ; yom vowurol zawan. yuel yuel.
+  teach: zazozon vowurol. yaol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol yuol. ; yom vowurol zawan. yuel yuel. ; yel zazozon veruvol vul. yaol veruvol vul.
 row reading.checkBack | placement | allowed
   template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
   at: turn
   reads: frame:force | key edge:force
-  also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, questions.md#polar-particle
+  also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs
   accept: zazozon vowurol. yel yaol.
-  teach: zazozon vowurol. yel yaol. ; zazozon vowurol. yal yaol. ; yom vowurol zayan. yol yael. ; yom vowurol zayan. yul yuel. ; zazozon vowurol. yel yaol yuol.
+  teach: zazozon vowurol. yel yaol. ; zazozon vowurol. yal yaol. ; yom vowurol zayan. yol yael. ; yom vowurol zayan. yul yuel. ; zazozon vowurol. yel yaol yuol. ; zazozon vowurol. yel yuol. ; zazozon vowurol. yel yaor. ; yom vowurol zayan. yel yael. ; yom vowurol zawan. yel yuel. ; yel zalazun vezuvel. yel yoem. ; yom vowurol zayan. yem yael. ; yol yem vowurol zawan. yel yael.
 row polar.doubled | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   also cites: polar-inventory.md#polar-pairs, questions.md#polar-particle
@@ -416,7 +416,7 @@ row polar.doubled | word | allowed
   teach: yel zazozon vowurol. yuol yuol. ; yom vowurol zawan. yuel yuel.
 row polar.pair | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
-  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#polar-pairs, polar-inventory.md#check-backs, questions.md#polar-particle
+  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#polar-pairs, polar-inventory.md#check-backs, questions.md#polar-particle, polar-inventory.md#check-backs
   accept: yel zazozon vowurol. yaol yuol.
   teach: yel zazozon vowurol. yaol yuol. ; yel zawan venumul huvum. yuol yual. ; yel zazozon vowurol. yaol yuom. ; zazozon vowurol. yel yaol yuol.
 row token.polar | word | allowed
@@ -424,12 +424,13 @@ row token.polar | word | allowed
   reads: link | key edge:polar
   solve: fn talkRules | [positive] holds(T) :- on(Id). [negative] holds(neg(T)) :- on(Id).
   solve: takes edge:polar | no rule of its own
-  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle
+  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#the-six-polar-words, polar-inventory.md#the-six-polar-words, polar-inventory.md#the-six-polar-words, polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative, polar-inventory.md#confirming-a-negative
   accept: zazozon vowurol. yaol.
-  teach: zazozon vowurol. yaol. ; zazozon vowurol. yaom. ; yel zazozon vowurol. yuom.
+  teach: zazozon vowurol. yaol. ; zazozon vowurol. yaom. ; yel zazozon vowurol. yuom. ; yel zalazun vezuvel. yuol. ; yel zalazun vezuvel. yuor. ; yel zazozon veruvol vul. yaol. ; yel zazozon veruvol vul. yuol.
+  reject: yel zazozon vowurol. yaal.
 row polar.starter | word | allowed
   slot: root starter {parser.POLAR_CONSTRUCTIONS}
-  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, questions.md#polar-particle, firm-soft.md#firm-or-soft-act
+  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, questions.md#polar-particle, firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words
   accept: zazozon vowurol. yaol.
   teach: zazozon vowurol. yaol. ; yol vowurol zawan. yuol. ; yom vowurol zayan. yael. ; yem zayan vowurol. yaem.
 row polarOrder | predicate | closed | rejects polarOrder
@@ -437,7 +438,7 @@ row polarOrder | predicate | closed | rejects polarOrder
   predicate: enforceForcePair (kept as code)
   decision: D-31
   advice: An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).
-  also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs, questions.md#polar-particle, questions.md#polar-particle
+  also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#the-six-polar-words, polar-inventory.md#the-six-polar-words
   accept: zahelan veruvol. yaol. yel zazozon vowurol.
   teach: yel zazozon vowurol. yaol yuol.
   reject: yael yal.

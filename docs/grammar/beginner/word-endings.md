@@ -33,14 +33,14 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-endings | rows d67e75fce304 | prose 94f4ad1ae122 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #word-endings | rows 237c845801a5 | prose 94f4ad1ae122 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
   reads: structure | key wordFamily:content
-  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits
+  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots
   accept: azozol
-  teach: azozol ; azozom ; azozon
+  teach: azozol ; azozom ; azozon ; zazozon ; zazozon dazabanal vayebel. ; zazozon gavranzam.
   reject: zazozob vowurol.
 row word.reading.ordinary | word | allowed
   slot: *
@@ -77,12 +77,12 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #abstract-m | rows 79a7627c5866 | prose 9fd70640ff25 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #abstract-m | rows 85f078aae3d8 | prose 9fd70640ff25 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.m | word | allowed
   slot: -m
   reads: label | key ending:m
-  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj
+  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions, proper-names.md#countries-traditions
   accept: azozom
   teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
@@ -112,13 +112,13 @@ A root with no published abstract has no `-m` word at all. `oveme`, the face roo
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #named-n-beginner | rows 73ae3e857ca4 | prose a0742e88ee69 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #named-n-beginner | rows 040c0ceb778e | prose a0742e88ee69 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.n | word | allowed
   slot: -n
-  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns
+  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns, proper-names.md#proper-name--n, proper-names.md#proper-name--n, proper-names.md#titled-phrases, proper-names.md#multipart-names
   accept: azozon
-  teach: azozon ; zuwen vowurol.
+  teach: azozon ; zahelan vozuyen. ; zuwen vowurol. ; zalon golowon vowurol.
 -->
 
 A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
@@ -158,7 +158,7 @@ row sentence.sentence.bodyClause | placement | allowed
 row sentence.sentence.fragment | placement | allowed
   template: [sentence] (citation:* | details:w+)
   reads: structure | key body:fragment
-  also cites: proper-names.md#multipart-names
+  also cites: proper-names.md#multipart-names, proper-names.md#multipart-names
   accept: azozon.
   teach: azozon. ; alon golowon. ; alon golowon
 row sentence.bodyClause.clause | placement | allowed
@@ -186,7 +186,7 @@ row reading.greeting | predicate | allowed
 row word.reading.greeting | word | allowed
   slot: -n
   reads: frame:force | key lexReading:greeting
-  also cites: conversation-length.md#conversation-length
+  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length
   accept: azozon.
   teach: azozon. ; aloxon golowon.
 -->

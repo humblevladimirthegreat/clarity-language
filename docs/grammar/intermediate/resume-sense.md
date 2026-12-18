@@ -141,11 +141,11 @@ With the same subject, give the resumed verb a new object:
 ### Referring back to one sense of a root {#resume-sense}
 <!-- Agent summary: a root with two senses (concrete on `-l`, abstract on `-m`: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r` = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl` = the concrete sense, `-rm` = the abstract sense (this `m` = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`'s: the whole conversation, either speaker, until a goodbye; a quote starts over. Pinning is optional: plain `-r` when one sense has come up, or when the latest one is the one meant. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-sense | rows befc5faca06f | prose e67d5079191d | confirmed by agent 2026-12-17, prose changed
+stamp: #resume-sense | rows f8419c5a3dc5 | prose e67d5079191d | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
-  also cites: resume-sense.md#resume-sense
+  also cites: resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
   teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.

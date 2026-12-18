@@ -62,6 +62,7 @@ row landmarkListDenial | word | allowed
   slot: b root u {parser.JOIN_SERIES} bl
   reads: structure | key wordFamily:joinMarker
   predicate: enforceLocks (kept as code)
+  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon el blohahal blezahol bal blul.
   teach: zazozon el blohahal blezahol bal blul.
 -->
@@ -133,13 +134,13 @@ A lone `vul` reply after a landmark list ([short replies](/fill-ask-jobs#short-r
 ### Set joins with one item or none {#set-joins-with-one-item-or-none}
 <!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings: the four of joins#join-endings (link, not restated), `-n` here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m` exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #set-joins-with-one-item-or-none | rows 936688cf113c | prose 25ebde1156f0 | first stamp by agent 2026-12-12
+stamp: #set-joins-with-one-item-or-none | rows 473d24eaa584 | prose 25ebde1156f0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ae | set parser.JOIN_SERIES
 row joinSeries.ae | word | allowed
   slot: root ae {parser.JOIN_SERIES}
   reads: structure | key joinSeries:ae
-  also cites: set-joins.md#and-or-and-denying-a-whole-list
+  also cites: set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#set-joins-with-one-item-or-none
   accept: zazozon vowurol veruvol vael.
   teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem
 -->
