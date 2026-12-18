@@ -153,6 +153,7 @@ export const grammar = {
         { anchor: "hooks.md#since", quote: "a hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time" },
         { anchor: "hooks.md#since", quote: "as a short answer, the pair and the event can stand alone" },
         { anchor: "hooks.md#since", quote: "`ol` has no time reading and takes no `blarl`" },
+        { anchor: "hooked-joins.md#hooked-joins-time", quote: "every other hook and every other stand-in takes no sentence" },
       ],
       accept: [
         { text: "zazozon vowurol ul blarl zalazun vezuvel.", teach: true },
