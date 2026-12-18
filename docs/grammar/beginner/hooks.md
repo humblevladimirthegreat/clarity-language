@@ -277,7 +277,7 @@ row sentence.leftEdge.Hook | placement | allowed
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: al zalazun vowurol
   teach: al zalazun vowurol ; al ; al yal zalazun vowurol ; yal al zalazun vowurol ; zahelan vowurol. yazozon al zalazun vowurol. ; al yazozon zalazun vowurol ; zazozon vezuvel. er al zalazun vowurol. ; al xahom zalazun vezuvel
   reject: yaol yal zalazun vowurol.
@@ -288,7 +288,7 @@ row sentence.hookUnit.Hook | placement | allowed
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
   solve: fn clauseList
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
   teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel ; al blohahal zazozon vowurol.
 row sentence.hookUnit.SecondHook | placement | allowed
@@ -296,7 +296,7 @@ row sentence.hookUnit.SecondHook | placement | allowed
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
-  also cites: discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al el zalazun vezuvel.
   teach: zazozon vowurol xam al el zalazun vezuvel.
 row hook | word | allowed | each member of closed.discourseHook
@@ -305,7 +305,7 @@ row hook | word | allowed | each member of closed.discourseHook
   reads: link | edge edge:hook | job from the word's row | to by member ar:sentenceBefore, or:sentenceBefore, er:sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own
-  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, hooks.md#discourse-hooks, hooks.md#discourse-hooks
+  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, hooks.md#discourse-hooks, hooks.md#discourse-hooks, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse
   accept: zahelan veruvol. {member} zalazun vowurol.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
 row hook.el | word | allowed
@@ -314,7 +314,7 @@ row hook.el | word | allowed
   reads: link | edge edge:hook | job:replace | to sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
-  also cites: discourse-hooks.md#discourse
+  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: zalazun vezuvel. el zazozon vowurol.
   teach: zalazun vezuvel. el zazozon vowurol. ; zazozon vowurol. el zalazun vezuvel.
 row hook.em | word | allowed
