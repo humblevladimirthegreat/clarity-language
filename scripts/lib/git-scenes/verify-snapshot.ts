@@ -57,7 +57,7 @@ type Step = (cwd: string, env: NodeJS.ProcessEnv) => number | undefined;
 
 /**
  * The fake `sys` of one in-process run: `steps` are the commands, named by VERIFY_SNAPSHOT_BUILD,
- * VERIFY_SNAPSHOT_SAVE and VERIFY_SNAPSHOT_SWEEP in `env`. `calls` records the locks taken and the commands run, in order; `ran` the
+ * and VERIFY_SNAPSHOT_SAVE in `env`. `calls` records the locks taken and the commands run, in order; `ran` the
  * commands' environments and `cwds` their folders; `started` resolves when a command starts.
  */
 function fakeSys(steps: Record<string, Step>) {
@@ -65,7 +65,7 @@ function fakeSys(steps: Record<string, Step>) {
   const ran: Record<string, NodeJS.ProcessEnv> = {};
   const cwds: Record<string, string> = {};
   const signals = new EventEmitter();
-  const env: NodeJS.ProcessEnv = { VERIFY_SNAPSHOT_BUILD: "build", VERIFY_SNAPSHOT_SAVE: "save", VERIFY_SNAPSHOT_SWEEP: "sweep", HEAVY_CHECKOUT_HELD: "1" };
+  const env: NodeJS.ProcessEnv = { VERIFY_SNAPSHOT_BUILD: "build", VERIFY_SNAPSHOT_SAVE: "save", HEAVY_CHECKOUT_HELD: "1" };
   let onStart = (_command: string) => {};
   const started = (command: string) => new Promise<void>((resolve) => (onStart = (c) => c === command && resolve()));
   const sys: Partial<SnapshotSys> = {
@@ -103,10 +103,6 @@ const writeBaselineAndLogs: Step = (cwd, env) => {
   writeFileSync(join(cwd, "tmp/logs/test-times-1.json"), "{}");
   return writeBaseline(cwd, env);
 };
-const writeCounts: Step = (cwd) => {
-  writeFileSync(join(cwd, "tmp/state/sweep-accounting.json"), JSON.stringify({ kept: 1 }));
-  return 0;
-};
 const writeRecord: Step = (cwd, env) => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });
   writeFileSync(join(cwd, "tmp/state/engine-diff.json"), JSON.stringify({ version: 1, head: "x", clean: false, kinds: {} }));
@@ -127,7 +123,6 @@ function leftBy(root: string, unit: string, calls: string[]) {
   return {
     baseline: readAt(unit, "tmp/state/verify-baseline.json"),
     record: readAt(unit, "tmp/state/engine-diff.json"),
-    counts: readAt(unit, "tmp/state/sweep-accounting.json"),
     path,
     gone: !existsSync(path),
     added: calls.filter((call) => call.startsWith("worktree add")),
@@ -295,7 +290,7 @@ export const SCENES = defineScenes("verify-snapshot", {
   /** `--harness`: the save and then the build, each writing its record. */
   harness: fromUnit(async (c, unit) => {
     const { git, calls } = snapshotGit(c);
-    const fake = fakeSys({ save: writeRecord, sweep: writeCounts, build: writeBaseline });
+    const fake = fakeSys({ save: writeRecord, build: writeBaseline });
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), BOTH), git, fake.sys);
     return { code, decided, calls: fake.calls, runPath: fake.ran["save"]!["ENGINE_DIFF_RUN_PATH"], ...leftBy(c.root, unit, calls) };
@@ -307,7 +302,7 @@ export const SCENES = defineScenes("verify-snapshot", {
   harnessAtFork: fromUnit(async (c, unit) => {
     const fork = c.clean.git(c.root, "rev-parse", "main").out;
     const { git, calls } = snapshotGit(c);
-    const fake = fakeSys({ save: writeRecord, sweep: writeCounts, build: writeBaseline });
+    const fake = fakeSys({ save: writeRecord, build: writeBaseline });
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), { ...BOTH, saveAt: fork }), git, fake.sys);
     return { fork, code, decided, calls: fake.calls, ...leftBy(c.root, unit, calls) };

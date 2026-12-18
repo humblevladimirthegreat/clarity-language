@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildLog } from "../../src/interpret/log.js";
 import { checkSelfAnswer, denialOf, questionOf, type WholeExample } from "../../src/interpret/self-answer.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, sweepSaveFile, textsFor } from "./sweep.ts";
+import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, textsFor } from "./sweep.ts";
 
 const left = (reason: string, key: string, unused: string[] = [], text = "t") => ({ file: "f.md", text, reading: "t:0.0", reason, key, unused });
 
@@ -118,21 +118,5 @@ describe("sweep --wait", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
-});
-
-describe("sweepSaveFile", () => {
-  const has = (...paths: string[]) => (path: string) => paths.includes(path);
-
-  it("reads the checkout's own save, else in a unit worktree its parent's, else names its own path", () => {
-    const own = "/u/tmp/state/sweep-accounting.json";
-    assert.deepEqual(
-      [sweepSaveFile("/u", has(own), "/p"), sweepSaveFile("/u", has(), "/p"), sweepSaveFile("/c", has(), null)],
-      [
-        { path: own, parent: false },
-        { path: "/p/tmp/state/sweep-accounting.json", parent: true },
-        { path: "/c/tmp/state/sweep-accounting.json", parent: false },
-      ],
-    );
   });
 });
