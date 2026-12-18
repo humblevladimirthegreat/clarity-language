@@ -28,6 +28,7 @@ export type RejectionId =
   | "citationTurn"
   | "clauseJoinSeries"
   | "clauseSingleItem"
+  | "closeMarkOrder"
   | "closedSpanBracket"
   | "dateFields"
   | "degreeNumber"
@@ -203,19 +204,19 @@ export const REJECTION_IDS = [
   "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem", "blNoHost", "boundOnG",
   "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
   "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseJoinSeries", "clauseSingleItem",
-  "closedSpanBracket", "dateFields", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel",
-  "directiveMay", "directiveMirative", "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount",
-  "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel",
-  "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
-  "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
-  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
-  "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
-  "intentionHost", "islandBinder", "islandClauseNested", "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter",
-  "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail",
-  "joinNameInstance", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem",
-  "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone",
-  "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot", "numberPlural",
-  "numberResumeUnbound", "odaSlot", "offsetHost", "percentExponent", "percentGroups", "percentMarker",
+  "closeMarkOrder", "closedSpanBracket", "dateFields", "degreeNumber", "degreePlaceShape", "dependentStanceOnly",
+  "directiveChannel", "directiveMay", "directiveMirative", "discourseAmountLandmark", "discourseHookCall",
+  "discourseZeroAmount", "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun",
+  "groundsChannel", "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost",
+  "holderSeamSpeaker", "holderSeamW", "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark",
+  "hookPrefixSlot", "hookResumeNoun", "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause",
+  "hookedJoinLandmark", "hookedJoinPointBack", "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot",
+  "hookedJoinTime", "hookedJoinUnbound", "intentionHost", "islandBinder", "islandClauseNested", "islandClauseStandIn",
+  "islandClauseWhole", "islandEdgeLetter", "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose",
+  "islandUnclosed", "joinDetail", "joinNameInstance", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot",
+  "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel",
+  "linkerAlone", "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot",
+  "numberPlural", "numberResumeUnbound", "odaSlot", "offsetHost", "percentExponent", "percentGroups", "percentMarker",
   "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial",
   "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural",
   "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun",
