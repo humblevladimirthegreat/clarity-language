@@ -7,6 +7,8 @@ import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
+import type { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
+import type { ParserWordEndingConstructionsMember } from "../grammar/sets.generated.js";
 
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
@@ -24,14 +26,14 @@ export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue
 /** Part-of-speech prefix letters (role stamps). */
 export type Pos = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "x" | "y";
 
-/** Word endings, plus the name instance `-ln` and stand-in clusters `-rl` / `-rm` / lexicalized `-rn`. */
-export type Ending = "l" | "m" | "n" | "ln" | "r" | "rl" | "rm" | "rn" | "rth";
+/** Word endings, plus the name instance `-ln` and the stand-in clusters: the members of `parser.WORD_ENDING_CONSTRUCTIONS`. */
+export type Ending = ParserWordEndingConstructionsMember;
 
 /** Writing-style number marker symbols. */
 export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "_-";
 
-/** Speech-style number marker (r + V, including digraphs). */
-export type SpeechMarker = "ra" | "ru" | "re" | "rue" | "ro" | "roe" | "rua" | "ruo";
+/** Speech-style number marker: a member of `form.numberMarker` (r + V, including digraphs). */
+export type SpeechMarker = (typeof NUMBER_MARKER_FORMS.members)[number]["form"];
 
 /** A number's marker, in its written or its spoken form. */
 export type NumberMarker = WritingMarker | SpeechMarker;

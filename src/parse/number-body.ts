@@ -4,12 +4,11 @@
 import type { NumberBody } from "../grammar/types.js";
 import { NUMBER_SYLLABLES } from "../tts/numbers.js";
 import type { LexWord, NumberStem } from "./types.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { markerJob, spokenMarker } from "./number-marker.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
 export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "percentGroups", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
-
-/** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
-const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "_-": "rue", "+-": "rua" };
 
 /** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
 export function bodyStem(word: LexWord): NumberStem | undefined {
@@ -18,10 +17,15 @@ export function bodyStem(word: LexWord): NumberStem | undefined {
   return family.kind === "x" && family.xFamily === "numeric" ? family.numberStem : undefined;
 }
 
-/** A word's number marker, spelled, when it carries a number body with one (`bodyStem`). */
-export function bodyMarker(word: LexWord): string | undefined {
+/**
+ * A word's number marker as a body's `markers` spell it, when it carries a number body with one (`bodyStem`): a written
+ * marker by its spoken form (`#` is `ro`, `#-` is `ruo`).
+ */
+export function bodyMarker(word: LexWord, inventory: FormInventory = defaultFormInventory()): string | undefined {
   const marker = bodyStem(word)?.marker;
-  return marker === undefined ? undefined : (SPOKEN_MARKER[marker] ?? marker);
+  if (marker === undefined) return undefined;
+  const job = markerJob(marker, inventory);
+  return job ? spokenMarker(job, inventory) : marker;
 }
 
 /** The one plain-digit group of a stem (`#2`), else undefined: no exponent, decimal, percent or digitless exponent. */
@@ -125,11 +129,12 @@ function exponentMatches(want: NonNullable<NumberBody["exponent"]>, stem: Number
  * Whether a word carries a number body (`bodyStem`: a number, or a numeric prefix's body) that a slot's `body` picks
  * out: every field given holds, and `{}` is any such word.
  */
-export function bodyMatches(body: NumberBody, word: LexWord): boolean {
+export function bodyMatches(body: NumberBody, word: LexWord, inventory: FormInventory = defaultFormInventory()): boolean {
   const stem = bodyStem(word);
   if (!stem) return false;
   // A date is a label with the calendar ordinal, so `re` picks it out as it does any label, and `roe` it alone.
-  if (body.markers && !body.markers.includes(bodyMarker(word) ?? "") && !(stem.calendarOrdinal && body.markers.includes("roe"))) return false;
+  const dated = stem.calendarOrdinal && body.markers?.includes(spokenMarker("labelRank", inventory));
+  if (body.markers && !body.markers.includes(bodyMarker(word, inventory) ?? "") && !dated) return false;
   if (body.digits) {
     const count = bodyDigits(stem);
     if (count < body.digits.min || (body.digits.max !== undefined && count > body.digits.max)) return false;

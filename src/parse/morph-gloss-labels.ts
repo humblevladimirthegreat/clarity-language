@@ -10,7 +10,8 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { formOfJob, jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { markerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
@@ -222,7 +223,7 @@ function fenceJoinLabel(
     throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === "rth" && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
+  if (ending === formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack") && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
 
   if (ending === "r") {
     if (ctx.fillAsk) {
@@ -355,7 +356,7 @@ function numericBodyLabel(stem: NumberStem): string | undefined {
  * digit or an exponent by its kind ({@link numericBodyLabel}), else the free number's label on no role letter, so the
  * prefix reads the same on every role letter (`three`, `1st`, `_1`).
  */
-function numericKindLabel(stem: NumberStem): string {
+function numericKindLabel(stem: NumberStem, inventory: FormInventory): string {
   const exp = stem.digitlessExp;
   const noMantissa = stem.groups.every((g) => !g.mantissa && !g.exponentDigits);
   if (noMantissa) {
@@ -368,7 +369,7 @@ function numericKindLabel(stem: NumberStem): string {
     if ((stem.marker === "+" || stem.marker === "ra") && !exp) return "poly";
     if ((stem.marker === "-" || stem.marker === "ru") && !exp) return "de";
   }
-  return numericBodyLabel(stem) ?? numberLabel(stem, undefined);
+  return numericBodyLabel(stem) ?? numberLabel(stem, undefined, inventory);
 }
 
 /** Stance `/th/` numbers (numbers.md § Number as stance): likelihood, virtually, source. */
@@ -429,7 +430,7 @@ function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined):
 }
 
 /** A number with neither digits nor exponent: an offset, some amount, rank or label; null for a calendar ordinal that fits none. */
-function digitlessLabel(stem: NumberStem, pos: Pos | undefined): string | null {
+function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory): string | null {
   // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
   if (pos === "b" && stem.marker === "+") return "later";
   if (pos === "b" && stem.marker === "-") return "earlier";
@@ -437,8 +438,9 @@ function digitlessLabel(stem: NumberStem, pos: Pos | undefined): string | null {
   if (stem.marker === "-") return "negative-unspecified";
   if (stem.marker === "#") return "some-rank";
   // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
-  if ((stem.marker === "_" || stem.marker === "re") && !stem.calendarOrdinal) return "some-label";
-  if (stem.marker === "#-" || stem.marker === "ruo") return "some-rank-from-end";
+  const job = markerJob(stem.marker, inventory);
+  if (job === "label" && !stem.calendarOrdinal) return "some-label";
+  if (job === "rankFromEnd") return "some-rank-from-end";
   if (!stem.calendarOrdinal) return String(stem.marker);
   return null;
 }
@@ -464,20 +466,21 @@ function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos
 }
 
 /** The digit groups after their marker's label, else marker, exponent and digits joined. */
-function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined): string {
+function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined, inventory: FormInventory): string {
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
-  if ((stem.marker === "_-" || stem.marker === "rue") && (body || !exp)) {
+  const job = markerJob(stem.marker, inventory);
+  if (job === "negativeLabel" && (body || !exp)) {
     return body ? `negative-label-${body}` : "negative-label";
   }
-  if ((stem.marker === "+-" || stem.marker === "rua") && (body || !exp)) {
+  if (job === "errorBound" && (body || !exp)) {
     return body ? `plus-minus-${body}` : "plus-minus-bound";
   }
-  if (stem.marker === "_" || stem.marker === "re") {
+  if (job === "label") {
     return body ? `_${body}` : "_";
   }
-  if ((stem.marker === "+" || stem.marker === "ra") && !exp) return body;
-  if ((stem.marker === "-" || stem.marker === "ru") && !exp) {
+  if (job === "plus" && !exp) return body;
+  if (job === "minus" && !exp) {
     if (pos === "h") return body ? `divided-by-${body}` : "divided-by";
     return body ? `minus-${body}` : "minus";
   }
@@ -485,7 +488,7 @@ function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | u
 }
 
 /** A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else marker, exponent and digits (glosses.md § Round trip). */
-export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
+export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory): string {
   const exp = stem.digitlessExp;
   if (pos === "th") {
     const stance = stanceNumberLabel(stem);
@@ -497,14 +500,14 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   }
 
   if (stem.groups.length === 0 && !exp) {
-    const label = digitlessLabel(stem, pos);
+    const label = digitlessLabel(stem, pos, inventory);
     if (label !== null) return label;
   }
 
   // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
   if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
 
-  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos);
+  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos, inventory);
 }
 
 type XFamily = Extract<LexWord["family"], { kind: "x" }>;
@@ -666,7 +669,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
       rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }),
     );
     invariant(family.numberStem, () => `numeric prefix with no number stem: ${word.raw}`);
-    const num = numericKindLabel(family.numberStem);
+    const num = numericKindLabel(family.numberStem, tables.inventory);
     return [`${num}${family.approx ? ".about" : ""}`, ...stem];
   }
 

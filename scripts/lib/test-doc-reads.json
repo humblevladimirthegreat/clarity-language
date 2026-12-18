@@ -6486,7 +6486,7 @@
     "tracked": true
   },
   "src/realize/body-stand-in.test.ts": {
-    "hash": "1ae474fc1471",
+    "hash": "071cde0bfa1c",
     "reads": [
       "tsconfig.json"
     ],
@@ -6731,7 +6731,7 @@
     "tracked": true
   },
   "src/realize/link-stand-in.test.ts": {
-    "hash": "ff6816e13bf1",
+    "hash": "444788d7b376",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

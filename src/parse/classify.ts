@@ -25,7 +25,7 @@ import {
 } from "./hook-compounds.js";
 import type { LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
 import { actWordCode } from "./word-codes.js";
@@ -59,37 +59,11 @@ function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>): string
   return null;
 }
 
-/** Defined restrictor core spellings under `/h/` / `/w/` (not `-n`). */
-const RESTRICTOR_CORE = new Set<string>([
-  // starter bare core
-  "al",
-  "am",
-  "ual",
-  "uam",
-  "ar",
-  "er",
-  "ur",
-  // unspecified first-ranked occasion (*at the preferred time*; under a question *when's best?*)
-  "or",
-  // set / invert / inclusive
-  "el",
-  "em",
-  "ael",
-  "aem",
-  "ul",
-  "um",
-  "uel",
-  "uem",
-  // ranked (with conjuncts; bare `ael` allowed; `uel` ranks the occasions last-first)
-  "ol",
-  "om",
-  "aol",
-  "aom",
-  "oel",
-  "oem",
-  "uol",
-  "uom",
-]);
+/**
+ * The one-vowel join series a restrictor takes on `-r` (restrictors.md: `ar`, `er`, `ur`, `or`); every series takes
+ * one on `-l` and `-m`.
+ */
+const RESUME_RESTRICTOR_SERIES: ReadonlySet<string> = new Set(["and", "or-exactly-one", "not", "rank/more"]);
 
 /**
  * The lexicon tables classification reads, keyed for lookup: published roots, overlay rows by role letter and sense
@@ -161,13 +135,15 @@ export function isAsOfOverlay(word: { overlay?: { kind: string; gloss: string } 
   return word.overlay?.kind === "clause_hinge" && word.overlay.gloss.startsWith("as-of.");
 }
 
-function isRestrictor(word: MorphWord): boolean {
+/** A restrictor (restrictors.md): an `/h/` or `/w/` join word of a join series on `-l` or `-m`, or of a one-vowel series on `-r`. */
+function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInventory()): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== "h" && pos !== "w") return false;
-  if (ending === "n") return false;
-
-  return RESTRICTOR_CORE.has(family.series + ending);
+  const series = jobOfFormIn(inventory, "parser.JOIN_SERIES", family.series);
+  if (series === undefined) return false;
+  const close = jobOfFormIn(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(series));
 }
 
 const JOIN_ENDING_GLOSS: Record<string, string> = {
@@ -198,13 +174,13 @@ const STAND_IN_SERIES = new Set(["a", "o", "e", "u"]);
  * back (`darth` / `durth` / …, that same content already said), or a lexicalized name
  * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/` or a noun letter, `vaorn` / `daorn`).
  */
-export function standInKind(word: MorphWord): StandInKind | undefined {
+export function standInKind(word: MorphWord, inventory: FormInventory = defaultFormInventory()): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
   if (word.pos === "x" || word.pos === "y" || !word.pos) return undefined;
   const { series } = word.family;
   if (word.pos !== "v" && STAND_IN_SERIES.has(series)) {
     if (word.ending === "rl" || word.ending === "rm") return "forward";
-    if (word.ending === "rth") return "back";
+    if (word.ending === formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
@@ -778,7 +754,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
       return { ...word, ...hostOverlay(word, tables), reading: "ability" };
     },
   },
-  { source: "restrictor", match: (word) => (isRestrictor(word) ? { ...word, reading: "restrictor" } : undefined) },
+  { source: "restrictor", match: (word, tables) => (isRestrictor(word, tables.inventory) ? { ...word, reading: "restrictor" } : undefined) },
   { source: "standIn", match: (word) => (isStandIn(word) ? { ...word, reading: "standIn" } : undefined) },
   {
     source: "standInNamed",
