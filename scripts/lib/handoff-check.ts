@@ -8,6 +8,11 @@
  *   hold* or *Clusters left*.
  * - Every repo path named in backticks under *Closed files* and *Open files* exists in the checkout, and no path is
  *   under both. A file the story deletes is named under *Facts*, not as closed.
+ * - The preamble (the text before the first `##` heading) holds a `**Landable cut:**` line, after its `**Status:**`
+ *   line when it has one: `none` with its reason, or the id of a cluster *Work map* marks `landable`
+ *   (docs/meta/procedures/conducting.md#consolidate).
+ * - Every cluster id (`C1`, `C2`, …) named under *Work map* or *Clusters left* has a line under *Work map* that starts
+ *   with it and says `landable` or `not landable (<reason>)`.
  */
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -84,6 +89,84 @@ export function sectionPaths(lines: readonly string[]): string[] {
   return out;
 }
 
+/** The lines of `text` before its first `##` heading, outside fenced code. */
+export function preambleLines(text: string): string[] {
+  const out: string[] = [];
+  let fence: string | null = null;
+  for (const line of text.split("\n")) {
+    const mark = /^\s*(```|~~~)/.exec(line);
+    if (mark) fence = fence === null ? mark[1]! : mark[1] === fence ? null : fence;
+    else if (fence === null) {
+      if (/^##\s/.test(line)) break;
+      out.push(line);
+    }
+  }
+  return out;
+}
+
+const LANDABLE_CUT = /^\s*\*\*Landable cut:\*\*(.*)$/;
+const STATUS_LINE = /^\s*\*\*Status:\*\*/;
+
+/** The value of the handoff's `**Landable cut:**` preamble line, trimmed; null when it has none. */
+export function landableCut(handoffText: string): string | null {
+  for (const line of preambleLines(handoffText)) {
+    const m = LANDABLE_CUT.exec(line);
+    if (m) return m[1]!.trim();
+  }
+  return null;
+}
+
+/**
+ * Each cluster's landable field under *Work map*: the first line that starts (after a list marker and an optional `**`
+ * or backtick) with the cluster's id and says `not landable` or `landable`; `reason` is whether a `not landable` gives
+ * its reason in parentheses.
+ */
+export function landableFields(workMap: readonly string[]): Map<string, { landable: boolean; reason: boolean }> {
+  const out = new Map<string, { landable: boolean; reason: boolean }>();
+  for (const line of workMap) {
+    const m = /^\s*(?:[-*]|\d+\.)\s+(?:\*\*|`)?(C\d+)\b(.*)$/.exec(line);
+    if (!m || out.has(m[1]!)) continue;
+    const rest = m[2]!;
+    if (/\bnot landable\b/i.test(rest)) out.set(m[1]!, { landable: false, reason: /\bnot landable\s*\(\s*[^)\s][^)]*\)/i.test(rest) });
+    else if (/\blandable\b/i.test(rest)) out.set(m[1]!, { landable: true, reason: true });
+  }
+  return out;
+}
+
+const CONSOLIDATE = "(conducting.md#consolidate)";
+
+/** The issues of the handoff's landable cut and its clusters' landable fields. */
+function landableIssues(handoffText: string, sections: Map<string, string[]>): string[] {
+  const issues: string[] = [];
+  const workMap = sections.get("Work map") ?? [];
+  const fields = landableFields(workMap);
+  const clusters = new Set<string>();
+  for (const line of [...workMap, ...(sections.get("Clusters left") ?? [])]) for (const m of line.matchAll(/\bC\d+\b/g)) clusters.add(m[0]);
+  for (const id of clusters) {
+    const field = fields.get(id);
+    if (!field) issues.push(`cluster ${id} has no line under *Work map* that starts with its id and says \`landable\` or \`not landable (<reason>)\` ${CONSOLIDATE}`);
+    else if (!field.reason) issues.push(`cluster ${id} is \`not landable\` under *Work map* with no reason in parentheses ${CONSOLIDATE}`);
+  }
+  const preamble = preambleLines(handoffText);
+  const at = preamble.findIndex((l) => LANDABLE_CUT.test(l));
+  if (at < 0) {
+    issues.push(`no \`**Landable cut:**\` line before the first \`##\` heading ${CONSOLIDATE}`);
+    return issues;
+  }
+  const status = preamble.findIndex((l) => STATUS_LINE.test(l));
+  if (status > at) issues.push(`the \`**Landable cut:**\` line comes before the \`**Status:**\` line, not after it ${CONSOLIDATE}`);
+  const value = LANDABLE_CUT.exec(preamble[at]!)![1]!.trim();
+  const cluster = /^(?:\*\*|`)?(C\d+)\b/.exec(value);
+  if (/^none\.?$/i.test(value)) issues.push(`the \`**Landable cut:**\` line says \`none\` with no reason: say why no cut is reached, as \`none (<reason>)\` ${CONSOLIDATE}`);
+  else if (cluster) {
+    const field = fields.get(cluster[1]!);
+    if (!field) issues.push(`the \`**Landable cut:**\` line names ${cluster[1]}, which no line under *Work map* marks \`landable\` ${CONSOLIDATE}`);
+    else if (!field.landable) issues.push(`the \`**Landable cut:**\` line names ${cluster[1]}, which *Work map* marks \`not landable\` ${CONSOLIDATE}`);
+  } else if (!/^none\s*[(:,;\-–—]\s*\S/i.test(value))
+    issues.push(`the \`**Landable cut:**\` value \`${value}\` is neither \`none\` with its reason nor a cluster id \`C<n>\` ${CONSOLIDATE}`);
+  return issues;
+}
+
 /** What the check finds in the handoff `handoffText` of the story `storyText`, in the checkout `root`; empty when it passes. */
 export function handoffIssues(root: string, handoffText: string, storyText: string): string[] {
   const sections = h2Sections(handoffText);
@@ -99,13 +182,16 @@ export function handoffIssues(root: string, handoffText: string, storyText: stri
   for (const [where, paths] of [["Closed files", closed], ["Open files", open]] as const)
     for (const path of paths) if (!existsSync(join(root, path))) issues.push(`\`${path}\` under *${where}* is not in the checkout`);
   for (const path of closed) if (open.includes(path)) issues.push(`\`${path}\` is under both *Closed files* and *Open files*`);
+  issues.push(...landableIssues(handoffText, sections));
   return issues;
 }
 
 const cli = defineCli({
   summary:
     "Checks a phase owner's handoff against its story with no model: every section there, every Definition of\n" +
-    "Done item held or left, every closed or open file in the checkout and none under both. Prints each issue, or `ok`.",
+    "Done item held or left, every closed or open file in the checkout and none under both, a `**Landable cut:**` line\n" +
+    "(`none` with its reason, or a landable cluster) after any `**Status:**` line, and a landable field under *Work map*\n" +
+    "for every cluster named. Prints each issue, or `ok`.",
   args: [
     { name: "handoff", path: true, help: "the handoff, such as docs/plans/active/<id>.md" },
     { name: "story", path: true, help: "the story file, such as docs/backlog/stories/<id>.md; its id is the file name" },

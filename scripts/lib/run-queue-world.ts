@@ -25,10 +25,13 @@ import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./ru
 import { runOf, sendCommand } from "./run-queue-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
-/** A handoff that passes the handoff check against a world story (one Definition of Done item, D1): every section, no path, D1 left. */
+/**
+ * A handoff that passes the handoff check against a world story (one Definition of Done item, D1): every section, no
+ * path, D1 left, no cluster named and so no landable cut.
+ */
 export function handoffWith(id: string, phase: string): string {
   const body = (title: string): string => (title === "Clusters left" ? "1. D1, the rest" : "- none");
-  return `# ${id}: handoff\n\nPhase ${phase} handed off.\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
+  return `# ${id}: handoff\n\nPhase ${phase} handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
 }
 
 /** The standing settings a test world's store holds. */
@@ -155,6 +158,8 @@ export type World = {
   gate(id: string, phase: string): () => void;
   /** Answers the handoff a phase that does not end the story writes, by story, phase and whether it is a fix; null for the default (`handoffWith`). */
   handoffHook: ((id: string, phase: string, fix: boolean) => string | null) | null;
+  /** Called by each fake phase before it writes its report: may write files into the run worktree `cwd`; a string it returns is appended to that phase's report. */
+  onPhase?: ((cwd: string, id: string, phase: string, outcome: string) => string | undefined) | null;
   /** Appended to each phase report the fake owner writes, as its `## Open decisions` section. */
   reportBody: string;
   /** The `Incidents:` field each phase report the fake owner writes holds (`none` for a quiet run); null for no such line. */
@@ -283,6 +288,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     started: [],
     owners: [],
     handoffHook: null,
+    onPhase: null,
     agents: [],
     commits: [],
     git: [],
@@ -500,10 +506,11 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, w.handoffHook?.(id, phase, fix) ?? handoffWith(id, phase));
       }
+      const extra = w.onPhase?.(cwd, id, phase, outcome);
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       const incidents = w.incidents === null ? "" : `- Incidents: ${w.incidents}\n`;
-      writeFileSync(report, `${outcome}\n\n${incidents}- Inefficient: none\n${w.reportBody}`);
+      writeFileSync(report, `${outcome}\n\n${incidents}- Inefficient: none\n${w.reportBody}${typeof extra === "string" ? extra : ""}`);
       // On a scene's repo the phase commits its work and its handoff (or the handoff's deletion), so its branch is
       // ahead of main and its worktree clean, as a phase owner's are.
       if (repo) {
