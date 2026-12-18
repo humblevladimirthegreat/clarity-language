@@ -42,6 +42,8 @@ Some choices stay code:
 - **No field.** A choice no row states, a gloss label, the order of the positions and the order of the words within one position stay code.
 - **A gated site.** Where the callers write a word on one side of its host only, a row that names the other side is a `noRule` gap, not a misplaced word.
 
+**The placement check.** A word goes first where its row's `preferSlot` puts it, and `realize` checks the line as it checks every line: the spelled line must gloss back to the realized gloss (`spellGloss`), else the parser attaches some word to another part. Then the realizer moves one word at a time to the next position `PLACEMENT_FALLBACKS` (`src/realize/body-order.ts`) allows for the word's position, each fallback citing the page that allows the word there, and keeps the first line that reads back (`src/realize/placement.ts`). A word with no fallback that reads back leaves the line a `noSpell` gap. A row whose preferred place reads back otherwise in some clause keeps it as its default, with a comment naming the page that says why.
+
 ## Round trip
 
 `realize` in `src/realize/realize.ts` takes one reading of the meaning view and returns its morph gloss with the Ageben that `spell` writes for it, or a **gap**: a kind, the key it is filed under and a detail. The kinds:

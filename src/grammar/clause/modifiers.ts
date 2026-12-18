@@ -182,6 +182,9 @@ export const grammar = {
       summary: "/h/ or stance /th/ unit",
       placement: { scope: "clause", positions: [{ name: "adverbs", slot: { letters: ["h", "th"] }, min: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
+      // Right before the verb, but after a join word, where a word is the list's SHARED word (list-structure.md,
+      // rank-joins.md#rank-joins: a SHARED scale), the realizer moves an `/h/` word after the verb and a `/th/` word last
+      // (`PLACEMENT_FALLBACKS`, body-order.ts).
       prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [

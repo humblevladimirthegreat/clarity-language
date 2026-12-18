@@ -211,7 +211,9 @@ export const grammar = {
       },
       // The realizer writes an extra-noun hook and its landmark after the verb, after any plain extra noun; a from-to
       // pair as one bracket; on `-n` the hook, its landmark and the unit before it as one name. Of two hooks the first
-      // goes after the subject and object, and a titled `-n` hook right after its unit: second places (run-state R2).
+      // goes after the subject and object, and a titled `-n` hook right after its unit: second places (run-state R2). A
+      // titled hook with nothing before it titles whatever unit comes before it (proper-names.md#titled-phrases), so it
+      // goes first in the body (`PLACEMENT_FALLBACKS`, body-order.ts: `aon blohahal zazozon vowurol`).
       prefer: { preferSlot: "detailsAfter", realize: "extraNounDetail" },
       status: "allowed",
       cite: [
