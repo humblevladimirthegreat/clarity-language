@@ -4656,6 +4656,14 @@
     ],
     "tracked": true
   },
+  "src/grammar/expand-rows.test.ts": {
+    "hash": "c8c44aa2dd5f",
+    "reads": [
+      "src/grammar/fixtures/expand-rows.jsonl",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/expand.test.ts": {
     "hash": "cc43bd670d80",
     "reads": [
