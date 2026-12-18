@@ -454,6 +454,7 @@ describe("run-queue loop", () => {
     assert.match(r.stop!, /the report of phase 1 has no outcome/);
     assert.ok(r.w.lines.includes("run-queue: alpha main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase"));
     assert.deepEqual(r.w.phases, ["alpha:1", "alpha:1:rest", "alpha:2"]);
+    assert.deepEqual(r.w.phaseMarks, ["alpha new", "alpha keep", "alpha new"], "a phase records its start, and its rest keeps it");
     // Deferred before phase 1, none before its rest, then one before phase 2, which leaves the merge none to do.
     assert.deepEqual(r.rebases, [2]);
   });

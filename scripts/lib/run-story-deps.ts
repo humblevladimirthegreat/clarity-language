@@ -55,7 +55,7 @@ export function catchSigterm(): void {
  */
 export function cloudDeps(clone: string, id: string, settings: RunnerSettings, git?: GitRun, cap: number = unitCap()): Deps {
   const { main: root, run } = cloneCheckouts(clone);
-  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: cap });
+  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, phaseStart: () => {}, mergeWait: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: cap });
   const runGit = git ?? deps.git;
   return {
     ...deps,
@@ -67,6 +67,8 @@ export function cloudDeps(clone: string, id: string, settings: RunnerSettings, g
     stories: () => {},
     step: () => {},
     staleCode: () => {},
+    phaseStart: () => {},
+    mergeWait: () => {},
     stopAfter: () => {},
     runnerCode: () => [],
     stopRequested: () => sigterm,

@@ -17,11 +17,13 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
  * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the step a story under way
  * is in (`RunStep`: an in-phase step or an end step) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
- * such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
+ * such story; `phase-at <id> <ISO time>`, when story `id`'s current phase began (`phaseAt`; a rest phase keeps its
+ * phase's), one line per such story; `merge-wait <id> <ISO time>`, since when story `id` has waited for the merge lock
+ * (`mergeWait`), one line per waiting story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (`queues.md#stop-keys`): the
  * settings' `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
- * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
- * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
+ * and `merged` and `stories` empty in a lock that has no such line; `steps`, `phaseAt`, `mergeWait`, `stale` and `stopAfter` are left
+ * out when there is no `step`, `phase-at`, `merge-wait`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
  * left out where /proc gives no start. The file stays
  * text; the object built from its lines goes through `runnerLockSchema`.
  */
@@ -43,6 +45,8 @@ const runnerLockSchema = z.object({
   stories: z.array(z.string()),
   steps: z.record(z.string(), z.enum(RUN_STEPS)).optional(),
   stepAt: z.record(z.string(), z.iso.datetime()).optional(),
+  phaseAt: z.record(z.string(), z.iso.datetime()).optional(),
+  mergeWait: z.record(z.string(), z.iso.datetime()).optional(),
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
   stopAfter: z.string().nullable().optional(),
   hold: z.string().optional(),
@@ -227,9 +231,10 @@ function takeoverGuard(file: string): "taken" | "held" | "crashed" {
  * reused since the lock's last write) is logged and taken over, under the takeover guard (`takeoverGuard`), so of two
  * waiters only one removes it; `onTakeover`, a test hook, runs between the guard's re-read and the removal. The lock
  * is removed after `fn` only while it still names `pid`. `fn` is given how long the call waited before it took the
- * lock, in ms: from the call to the take when it waited at least once, else 0.
+ * lock, in ms: from the call to the take when it waited at least once, else 0. `onWait` is called once, with the time,
+ * when the call first waits on a live holder.
  */
-export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number; onTakeover?: () => void }): Promise<T> {
+export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number; onTakeover?: () => void; onWait?(since: Date): void }): Promise<T> {
   const file = mergeLockPath(root);
   const pid = opts.pid ?? process.pid;
   const called = Date.now();
@@ -253,7 +258,10 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
     const stat = statSync(file, { throwIfNoEntry: false });
     const writing = holder === 0 && Date.now() - (stat?.mtimeMs ?? 0) < MERGE_LOCK_WRITING_MS;
     if (writing || (holder > 0 && alive(holder, stat?.mtimeMs))) {
-      if (!waiting && holder > 0) opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
+      if (!waiting && holder > 0) {
+        opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
+        opts.onWait?.(new Date());
+      }
       waiting ||= holder > 0;
       waited = true;
       await mergeLockWait(opts.pollMs ?? mergeLockPoll.ms);
@@ -291,7 +299,7 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
  * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
  * instead of naming them, and gives no ids; a `step` line naming no known step is passed over, and its time is kept only
- * when it is an ISO time. A lock with no
+ * when it is an ISO time; a `phase-at` or `merge-wait` line with no ISO time is passed over. A lock with no
  * `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
  */
 export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
@@ -314,7 +322,9 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
       (lock.steps ??= {})[values[0]] = values[1]!;
       const at = values[2];
       if (at && z.iso.datetime().safeParse(at).success) (lock.stepAt ??= {})[values[0]] = at;
-    } else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
+    } else if ((key === "phase-at" || key === "merge-wait") && values[0] && z.iso.datetime().safeParse(values[1] ?? "").success)
+      (key === "phase-at" ? (lock.phaseAt ??= {}) : (lock.mergeWait ??= {}))[values[0]] = values[1]!;
+    else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
     else if (key === "stop-after" && values[0]) lock.stopAfter = values[0];
     else if (key === "hold" && values.length) lock.hold = values.join(" ");
   }
@@ -336,6 +346,8 @@ export function lockText(lock: RunnerLock): string {
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
   for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}${lock.stepAt?.[id] ? ` ${lock.stepAt[id]}` : ""}`);
+  for (const [id, at] of Object.entries(lock.phaseAt ?? {})) lines.push(`phase-at ${id} ${at}`);
+  for (const [id, at] of Object.entries(lock.mergeWait ?? {})) lines.push(`merge-wait ${id} ${at}`);
   if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
   if (lock.stopAfter) lines.push(`stop-after ${lock.stopAfter}`);
   if (lock.hold) lines.push(`hold ${lock.hold.replace(/\s+/g, " ")}`);
@@ -348,6 +360,15 @@ function clearStep(lock: RunnerLock, id: string): void {
   if (lock.stepAt) delete lock.stepAt[id];
   if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
   if (lock.stepAt && Object.keys(lock.stepAt).length === 0) delete lock.stepAt;
+}
+
+/** Drops all story `id` has in `lock` as a story under way (its step, phase start and merge wait), and the maps once empty. */
+function clearStory(lock: RunnerLock, id: string): void {
+  clearStep(lock, id);
+  if (lock.phaseAt) delete lock.phaseAt[id];
+  if (lock.mergeWait) delete lock.mergeWait[id];
+  if (lock.phaseAt && Object.keys(lock.phaseAt).length === 0) delete lock.phaseAt;
+  if (lock.mergeWait && Object.keys(lock.mergeWait).length === 0) delete lock.mergeWait;
 }
 
 /** Writes the lock under `root`, through its schema: a lock a read would refuse throws, naming the issues. */
@@ -364,7 +385,7 @@ export type HeldLock = {
   lock: RunnerLock;
   /** Adds story `id` to the merged ids. */
   merged(id: string): void;
-  /** Records the stories under way, one per slot; empty for none. A story no longer under way loses its step. */
+  /** Records the stories under way, one per slot; empty for none. A story no longer under way loses its step, phase start and merge wait. */
   stories(ids: string[]): void;
   /** Records the step story `id` is in (`RunStep`), and the time it entered a step it was not in already; null clears both. */
   step(id: string, step: RunStep | null): void;
@@ -373,6 +394,10 @@ export type HeldLock = {
    * the merge, and each call adds its files. A reload's child takes a fresh lock, which clears the note.
    */
   staleCode(id: string, files: string[]): void;
+  /** Records now as the start of story `id`'s current phase (`phase-at`); with `keep`, an existing start stands (a rest phase goes on with its phase). */
+  phaseStart(id: string, keep: boolean): void;
+  /** Records since when story `id` waits for the merge lock (`merge-wait`); null clears it. */
+  mergeWait(id: string, since: Date | null): void;
   /** Records the fired mark (the lock's `stop-after` line): the `stopAfter` story seen under way; null clears it. */
   stopAfter(id: string | null): void;
   /** Records why a free slot starts no story (the lock's `hold` line); null clears it. */
@@ -404,7 +429,8 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     },
     stories: (ids) => {
       lock.stories = [...ids];
-      for (const id of Object.keys(lock.steps ?? {})) if (!ids.includes(id)) clearStep(lock, id);
+      const known = new Set([...Object.keys(lock.steps ?? {}), ...Object.keys(lock.phaseAt ?? {}), ...Object.keys(lock.mergeWait ?? {})]);
+      for (const id of known) if (!ids.includes(id)) clearStory(lock, id);
       writeLock(root, lock);
     },
     step: (id, step) => {
@@ -418,6 +444,19 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     staleCode: (id, files) => {
       lock.stale ??= { by: id, files: [] };
       lock.stale.files = [...new Set([...lock.stale.files, ...files])].sort();
+      writeLock(root, lock);
+    },
+    phaseStart: (id, keep) => {
+      if (keep && lock.phaseAt?.[id]) return;
+      (lock.phaseAt ??= {})[id] = new Date().toISOString();
+      writeLock(root, lock);
+    },
+    mergeWait: (id, since) => {
+      if (since === null) {
+        if (!lock.mergeWait?.[id]) return;
+        delete lock.mergeWait[id];
+        if (Object.keys(lock.mergeWait).length === 0) delete lock.mergeWait;
+      } else (lock.mergeWait ??= {})[id] = since.toISOString();
       writeLock(root, lock);
     },
     stopAfter: (id) => {

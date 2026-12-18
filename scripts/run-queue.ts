@@ -170,6 +170,10 @@ export type Deps = {
   step(id: string, step: RunStep | null): void;
   /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
   staleCode(id: string, files: string[]): void;
+  /** Told that story `id`'s phase starts (the lock's `phase-at` line); with `keep` (a rest phase), a start already recorded stands. */
+  phaseStart(id: string, keep: boolean): void;
+  /** Told since when story `id` waits for the merge lock (the lock's `merge-wait` line); null once it holds it. */
+  mergeWait(id: string, since: Date | null): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's fired mark, `stop-after`); null clears it. */
   stopAfter(id: string | null): void;
   /** Told why a free slot starts no story (`logHold`), for the lock's `hold` line; null once a slot may take one again. */
@@ -1353,7 +1357,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, hold: held.hold, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

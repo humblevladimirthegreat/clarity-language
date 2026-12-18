@@ -222,6 +222,10 @@ export type World = {
   stepMarks: string[];
   /** Each stale-code note the run reported, `<id> <files joined by ,>`. */
   staleMarks: string[];
+  /** Each phase start the run reported, `<id> new`, or `<id> keep` for a rest phase. */
+  phaseMarks: string[];
+  /** Each merge-lock wait the run reported, `<id> wait`, `-` for a cleared one. */
+  mergeWaitMarks: string[];
   /** Each fired `stopAfter` mark the run recorded in the lock, `-` for a cleared one. */
   firedMarks: string[];
   lines: string[];
@@ -349,6 +353,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     storiesMarks: [],
     stepMarks: [],
     staleMarks: [],
+    phaseMarks: [],
+    mergeWaitMarks: [],
     firedMarks: [],
     lines: [],
     story: read,
@@ -555,6 +561,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     stories: (ids) => w.storiesMarks.push([...ids]),
     step: (id, step) => w.stepMarks.push(`${id} ${step ?? "-"}`),
     staleCode: (id, files) => w.staleMarks.push(`${id} ${files.join(",")}`),
+    phaseStart: (id, keep) => w.phaseMarks.push(`${id} ${keep ? "keep" : "new"}`),
+    mergeWait: (id, since) => w.mergeWaitMarks.push(`${id} ${since ? "wait" : "-"}`),
     hold: () => {},
     stopAfter: (id) => w.firedMarks.push(id ?? "-"),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],

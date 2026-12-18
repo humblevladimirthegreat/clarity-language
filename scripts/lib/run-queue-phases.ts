@@ -95,6 +95,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const s = tr.settings;
     const model = story.spec.model ?? ownerModel(s);
     tr.begin(id, cwd, phaseStep(phase), before);
+    // The phase's start, for the runner UI's waits so far: a rest goes on with its phase's.
+    tr.deps.phaseStart(id, rest);
     // The owner runs at the story's own `effort`; a story with none stopped above. The phase at the cap, its rest and
     // its fix are told they are the last, so the owner cuts the story where the branch would merge (conducting.md#cap-cut).
     const final = phaseNumber(phase) === phaseCap;
@@ -392,36 +394,52 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
   if (!mergeLanded(tr, id)) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
   // One held section from the rebase to the story's end: no other slot writes anything on main in between, and a
-  // write made inside it (a stop) runs as part of it (`onMain`).
-  await withMergeLock(root, (waitedMs) => tr.onMain(async () => {
-    // First, so a pass stopped later in the lock still counts its wait in the sum `done` records.
-    if (waitedMs > 0) tr.apply({ kind: "merge-waited", id, ms: waitedMs });
-    if (!mergeLanded(tr, id)) {
-      await closeOnBranch(tr, id, cwd);
-      await mergeCommit(tr, id, cwd);
-    } else if (!past(tr, id, "merge")) {
-      // A crash between the merge commit and the next step's record leaves a branch main already holds: it counts as merged.
-      tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
-    }
-    if (!past(tr, id, "fold")) {
-      const at = relative(root, cwd);
-      beginEnd(tr, id, "fold");
-      // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-      if (!(await tr.deps.npm(root, "fold-run-state", at))) return tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
-    }
-    if (!past(tr, id, "cleanup")) {
-      beginEnd(tr, id, "cleanup");
-      // A worktree or a branch an earlier, stopped pass removed is passed over: git confirms what is left to remove.
-      const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ...(tr.deps.git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-d", branch]] : [])];
-      for (const args of steps) {
-        const r = tr.deps.git(root, ...args);
-        if (!r.ok) return tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`, "runner");
-      }
-    }
-    tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
-    // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
-    tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
-  }), { log: (line) => tr.deps.log(line) });
+  // write made inside it (a stop) runs as part of it (`onMain`). A wait for the lock is recorded in the runner lock
+  // (`onWait`) until the lock is held, or the call throws before it is.
+  let waiting = false;
+  const waitEnds = () => {
+    if (waiting) tr.deps.mergeWait(id, null);
+    waiting = false;
+  };
+  try {
+    await withMergeLock(root, (waitedMs) => {
+      waitEnds();
+      return tr.onMain(async () => {
+        // First, so a pass stopped later in the lock still counts its wait in the sum `done` records.
+        if (waitedMs > 0) tr.apply({ kind: "merge-waited", id, ms: waitedMs });
+        if (!mergeLanded(tr, id)) {
+          await closeOnBranch(tr, id, cwd);
+          await mergeCommit(tr, id, cwd);
+        } else if (!past(tr, id, "merge")) {
+          // A crash between the merge commit and the next step's record leaves a branch main already holds: it counts as merged.
+          tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
+        }
+        if (!past(tr, id, "fold")) {
+          const at = relative(root, cwd);
+          beginEnd(tr, id, "fold");
+          // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
+          if (!(await tr.deps.npm(root, "fold-run-state", at))) return tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
+        }
+        if (!past(tr, id, "cleanup")) {
+          beginEnd(tr, id, "cleanup");
+          // A worktree or a branch an earlier, stopped pass removed is passed over: git confirms what is left to remove.
+          const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ...(tr.deps.git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-d", branch]] : [])];
+          for (const args of steps) {
+            const r = tr.deps.git(root, ...args);
+            if (!r.ok) return tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`, "runner");
+          }
+        }
+        tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
+        // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
+        tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
+      });
+    }, { log: (line) => tr.deps.log(line), onWait: (since) => {
+      waiting = true;
+      tr.deps.mergeWait(id, since);
+    } });
+  } finally {
+    waitEnds();
+  }
   tr.deps.log(`run-queue: ${id} merged into main`);
   if (!push) {
     tr.deps.log(`run-queue: ${id} main not pushed (--no-push)`);

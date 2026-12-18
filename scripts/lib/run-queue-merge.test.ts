@@ -96,6 +96,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     const { result: { w, held, lock } } = await replayAsync(SCENES, "lockLive");
     assert.deepEqual(held, { settled: false, status: "finishing" });
     assert.deepEqual(w.lines.filter((l) => l.includes("merge lock held")), [`run-queue: merge lock held by pid ${process.ppid}; waiting`]);
+    assert.deepEqual(w.mergeWaitMarks, ["alpha wait", "alpha -"], "the wait is recorded, then cleared once the merge holds the lock");
     assert.equal(w.story("alpha").status, "done");
     assert.equal(lock, false);
   });

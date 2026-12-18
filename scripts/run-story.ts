@@ -277,7 +277,7 @@ export function launchDeps(root: string, run: GitRun = git): LaunchDeps {
  */
 function watchDeps(root: MainCheckout, push = true): WatchDeps {
   const settings = LANDING_SETTINGS;
-  const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
+  const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, phaseStart: () => {}, mergeWait: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
   const queueRun = (writer: "watcher" | "session") => new QueueRun({ ...base, ...ownSettings(settings), runnerCode: () => [] }, { resume: false, writer });
   return {
     git,
