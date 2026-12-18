@@ -87,6 +87,33 @@ describe("forms drill", () => {
     }
   });
 
+  it("drills a sample of the parser's hook sets: a named or stacked hook by its code, a hooked join's hook, a bare restrictor after h", async () => {
+    const ctx = drillContext([
+      // Hooked joins whose hooks the trades move onto other endings (`doxar` for, `domxar` used by, `zemxar` near).
+      { kind: "doc", text: "doxar bluwen vuzuvem.", page: "p.md", line: 1 },
+      { kind: "doc", text: "domxar bluwen vuzuvem.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zemxar bledohel vehohel.", page: "p.md", line: 3 },
+      // Stacked hooks in a range (`oel`, `uel`, `oer`, `uor`), and a named hook between phrases (`en`).
+      { kind: "doc", text: "zrazal oel zrawal", page: "p.md", line: 4 },
+      { kind: "doc", text: "zruwal uel zrazal", page: "p.md", line: 5 },
+      { kind: "doc", text: "dedudal en dogudal", page: "p.md", line: 6 },
+      { kind: "doc", text: "zazozon dogozelx gragel oer grazal vayebel.", page: "p.md", line: 11 },
+      { kind: "doc", text: "zazozon uor zahelan vezuvel.", page: "p.md", line: 12 },
+      // Bare restrictors on /h/, asked and in a time's hooked join, beside the hook `al` they share letters with.
+      { kind: "doc", text: "zazozon vazuvol har.", page: "p.md", line: 7 },
+      { kind: "doc", text: "zazozon vazuvol hal.", page: "p.md", line: 13 },
+      { kind: "doc", text: "zazozon vozuyel hemxar blozulul.", page: "p.md", line: 14 },
+      { kind: "doc", text: "yel har zodozel veruvol.", page: "p.md", line: 8 },
+      { kind: "doc", text: "zazozon vozuyel hamxual blozulul.", page: "p.md", line: 9 },
+      { kind: "doc", text: "zodozel vezuvel al blohahal.", page: "p.md", line: 10 },
+    ]);
+    for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE", "parser.RANGE_MEMBER_CONSTRUCTIONS", "parser.TIME_JOINS"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
   it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },
