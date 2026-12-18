@@ -140,7 +140,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`)" }],
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`)" }, { anchor: "locative-relations.md#locative-relations", quote: "`hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-`" }, { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark" }],
       accept: [
         { text: "zazozon han blalazun blahelan bal vowurol.", teach: true },
         "zazozon hewem blalazun blahelan bal vozuyel.",
@@ -186,7 +186,7 @@ export const grammar = {
       at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
-      cite: { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" },
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" }, { anchor: "locative-relations.md#locative-relations", quote: "both landmarks as one join, each item in `bl-`" }],
       accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
       reject: [{ text: "zazozon han blalazun bahelan bal vowurol.", rejection: "blListItem" }],
     },

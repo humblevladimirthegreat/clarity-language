@@ -266,6 +266,8 @@ export const grammar = {
         { anchor: "relations.md#like-nothing-else", quote: "the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's)." },
         { anchor: "relations.md#like-nothing-else", quote: "`hewem` leaves other models open." },
         { anchor: "relations.md#like-nothing-else", quote: "Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like)." },
+        { anchor: "same-role-words.md#same-role-like", quote: "`hewel` + a `bl-` model has the same closed `-l` but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else)." },
+        { anchor: "same-role-words.md#same-role-like", quote: "Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like)." },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md cites only the relation that needs a second noun, which hewem shows; hewel (like nothing else) is taught at relations.md#like-nothing-else, so no example at clause.md#extra-nouns can use it.",

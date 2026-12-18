@@ -21,6 +21,12 @@ export const grammar = {
       cite: [
         { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/ɡ/` and put it right after the noun." },
         { anchor: "of-relations.md#of-relations", quote: "They do it as SHARED words, written right after the join word so they describe every item ([every and none, by set](universals-domains.md#kind-domains))." },
+        { anchor: "of-relations.md#of-relations", quote: "six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-` word, the hosted pair of *like*" },
+        { anchor: "of-relations.md#of-relations", quote: "*A piece of* = substance + `gozowum`, no `/b/` → the whole is left open" },
+        { anchor: "of-relations.md#of-relations", quote: "`gadam`: the noun before it = the vessel, the `bl-` word = the filling" },
+        { anchor: "of-relations.md#of-relations", quote: "Both on one work → one before the noun with `gl-` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`)." },
+        { anchor: "of-relations.md#of-relations", quote: "the person shown or written about is a `bl-` word in the work's phrase" },
+        { anchor: "of-relations.md#of-relations", quote: "After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`)" },
       ],
       accept: [
         { text: "zazozon dahebal gobom blalazun vayebel.", teach: true },
@@ -32,6 +38,8 @@ export const grammar = {
         { text: "zual gobom bluvayal vezuvel.", teach: true },
         { text: "zual gaham blanaham vowurol.", teach: true },
         { text: "zazozon dobodel gozowum vayebel.", teach: true },
+        "zazozon glehugom blezahem dugewel guvam blodozel vayebel.",
+        "zuwen dugewel guvam blayan vobohal hwevam blalazun.",
       ],
       reject: [],
     },
@@ -109,6 +117,17 @@ export const grammar = {
         { anchor: "locative-relations.md#locative-relations", quote: "A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it." },
         // The house form (settling rule 9): the page names the place `preferSlot` states.
         { anchor: "locative-relations.md#locative-relations", quote: "Like any [adverb](/clause#adverbs-h), it may go anywhere in the sentence with its landmark right after it, and the usual place is right before the verb" },
+        { anchor: "locative-relations.md#locative-relations", quote: "*Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun." },
+        { anchor: "locative-relations.md#locative-relations", quote: "The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`)." },
+        { anchor: "locative-relations.md#locative-relations", quote: "a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun)" },
+        { anchor: "locative-relations.md#locative-relations", quote: "`hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel)" },
+        { anchor: "locative-relations.md#locative-relations", quote: "`hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`)" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "four more relation roots, each + one landmark in a `bl-` word right after it; `/h/` form on the verb, `/ɡ/` form on a noun." },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "`hegalom` / `gegalom` past: the path comes near the landmark and goes on, no stop, no going in (`zazozon vowurol hegalom blohahal.`)" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "`herahom` / `gerahom` along: the path, or a row of things, follows the long side of the landmark, on it or beside it (`zalazun veruvol herahom bledavol.`, `zohahalx gerahom bledavol`)" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "`havunam` / `gavunam` opposite: faces the landmark with a gap between" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "name the gap with `hohom` + the gap as its landmark (`zahelan vehohel havunam blazozon hohom blezahol.`)" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "`huzurum` / `guzurum` beyond: on the far side of the landmark from where the speaker stands, no path" },
       ],
       accept: [
         { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true },
@@ -117,6 +136,7 @@ export const grammar = {
         { text: "zazozon vowurol hegalom blohahal.", teach: true },
         { text: "zalazun veruvol herahom bledavol.", teach: true },
         { text: "zahelan vehohel havunam blazozon.", teach: true },
+        "zahelan vehohel havunam blazozon hohom blezahol.",
         { text: "zalazun vehohel huzurum blezahol.", teach: true },
         { text: "zalazun hedam bledavol blezahol bal vehohel.", teach: true },
       ],
@@ -135,6 +155,10 @@ export const grammar = {
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:" },
         { anchor: "locative-relations.md#path-and-far-side", quote: "Here are the four, each with its verb form and its noun form:" },
+        { anchor: "locative-relations.md#locative-relations", quote: "*Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun." },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "four more relation roots, each + one landmark in a `bl-` word right after it; `/h/` form on the verb, `/ɡ/` form on a noun." },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "`gegalom` on a noun = what you reach by going past the landmark (`zohahal gegalom blezahol`)" },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "beyond = only the far side, no route (`zohahal guzurum blezahol`)" },
       ],
       accept: [
         { text: "zazozon gedam bledavol blezahol bal vehohel.", teach: true },
@@ -165,5 +189,22 @@ export const grammar = {
       { anchor: "locative-relations.md#intermediate-pick-one", quote: "**`gegalom`** would say where Ahelan is, and leave the walk with no route.", why: "a practice answer's meaning, not a rule of form" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["locative-relations.md", "of-relations.md"],
+    noise: [
+      { anchor: "locative-relations.md#locative-relations", quote: "The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading.", why: "glosses what `el`, `al` and `oel` mean after a verb of motion; each hook reads as it does anywhere, so no form is ruled out" },
+      { anchor: "locative-relations.md#locative-relations", quote: "Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel.", why: "glosses of the plain nouns; no form is ruled out" },
+      { anchor: "locative-relations.md#locative-relations", quote: "Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*.", why: "a memory aid; it states no rule" },
+      { anchor: "locative-relations.md#path-and-far-side", quote: "Plain nouns: `zegalol` comet, `zerahol` railway, `zavunal` volleyball, `zuzurul` sunset.", why: "glosses of the plain nouns; no form is ruled out" },
+      { anchor: "locative-relations.md#path-and-far-side", quote: "Cues: same roots as `egalol` *comet*, `erahol` *railway*, `avunal` *volleyball*, `uzurul` *sunset*.", why: "a memory aid; it states no rule" },
+      { anchor: "of-relations.md#of-relations", quote: "`guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`.", why: "advice on choosing `guvam`, `gehugom` or `gaham` by what a work conveys; each parses on any noun, so no form is ruled out" },
+      { anchor: "of-relations.md#of-relations", quote: "Plain *Azozon's*, no particular tie = hook `om`.", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
+      { anchor: "of-relations.md#of-relations", quote: "Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`.", why: "names the plain nouns of the roots; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "locative-relations.md#locative-relations", quote: "From and to = one hook per landmark, source before goal", why: "the engine accepts the goal first: `zazozon oel bledavol vowurol ul blezahol.` reads as two extras of the clause, as source first does; only when both follow the verb does the order change the reading (`ul` right after the goal's landmark describes that landmark)" },
+      { anchor: "locative-relations.md#locative-relations", quote: "Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al blabahal vehohel.`).", why: "the engine reads a hook and its `bl-` word right after the subject as an extra of the clause (where the guard sits), not as a detail of the guard's term, as it does after a `/b/` landmark" },
+    ],
   },
 } satisfies GrammarFile;
