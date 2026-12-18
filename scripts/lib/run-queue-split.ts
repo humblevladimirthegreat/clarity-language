@@ -1,0 +1,107 @@
+/**
+ * The runner's side of the cut at the phase cap (docs/meta/procedures/conducting.md#cap-cut): a final phase's `DONE`
+ * with a `- Split:` field taken or refused, the split's story marked `capSplit` and its priority staged, the split
+ * added to the `after` of each story that waits on its parent before the merge, and the merge's note.
+ * `scripts/lib/run-queue-phases.ts` calls them, with its `QueueRun` passed as `tr`.
+ */
+import type { QueueRun } from "../run-queue.ts";
+import { loadFiles, type StoryFile, storyFileText } from "./backlog-files.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import type { Checkout, RunCheckout } from "./checkouts.ts";
+import { type PhaseName, runBranch, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
+import type { Outcome } from "./run-queue-state.ts";
+
+/** A phase report's `- Split:` field as the runner checks it: the phase, its outcome, whether it was the final phase (`PhaseLaunch.final`), and the story it names. */
+export type SplitClaim = { phase: PhaseName; outcome: Outcome; final: boolean; split: string };
+
+/**
+ * The priority the runner stages for a split's story: its parent's plus 0.001, so it ranks right after its parent's
+ * place; null, none, when the parent has none.
+ */
+export function splitPriority(parent: number | null): number | null {
+  return parent === null ? null : Number((parent + 0.001).toFixed(9));
+}
+
+/** The story files of the checkout at `root` that are not done, or the problems of those that do not read. */
+function openStoryFiles(root: Checkout, now: Date): { stories: StoryFile[]; problems: string[] } {
+  const files = loadFiles(root, now);
+  return { stories: files.stories.filter((s) => !s.done), problems: files.problems };
+}
+
+/**
+ * Takes or refuses the `- Split:` field of story `id`'s phase report (`claim`), read in its run worktree `cwd`. It is
+ * taken only on a `DONE` from the final phase, naming a story file on the run branch, not done, whose `from` names `id`.
+ * A split taken gets `"capSplit": true` in its file, committed on the run branch, and its priority staged on `id`'s
+ * record (`priority-staged`, as the runner), which becomes its own once `id` is done: `splitPriority` of `id`'s, none
+ * when `id` has none. Returns why a split is refused, which stops the story; null when it is taken.
+ */
+export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: SplitClaim): string | null {
+  const { phase, outcome, final, split } = claim;
+  const field = split === "" ? "a `- Split:` field that names no story" : `a \`- Split: ${split}\` field`;
+  if (outcome !== "DONE") return `phase ${phase} reports ${outcome} with ${field}: a split comes only with DONE (conducting.md#cap-cut)`;
+  if (!final) return `phase ${phase} is not the last the phaseCap allows, but its report has ${field}: only the phase cap cuts a story (conducting.md#cap-cut)`;
+  if (split === "") return `phase ${phase}'s report has ${field}`;
+  if (split === id) return `phase ${phase}'s report has ${field}, which names the story itself`;
+  const rel = `${STORIES_DIR}/${split}.md`;
+  const { stories, problems } = openStoryFiles(cwd, tr.deps.now());
+  const file = stories.find((s) => s.id === split);
+  if (file === undefined) {
+    const problem = problems.find((p) => p.startsWith(`story \`${split}\`:`));
+    return `phase ${phase}'s report has ${field}, but ${problem ?? `the run branch has no story file \`${rel}\``}`;
+  }
+  if (file.from !== id) return `phase ${phase}'s report has ${field}, but that story's \`from\` is ${file.from ? `\`${file.from}\`` : "unset"}, not \`${id}\``;
+  const marked: BranchChange = { kind: "write", path: rel, content: storyFileText({ ...file, capSplit: true }) };
+  const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [marked], `${split}: split from ${id} at the phase cap, marked capSplit by the runner`);
+  if (failed !== null) return `committing the capSplit mark on ${rel} on ${runBranch(id)} failed: ${failed}`;
+  const value = splitPriority(tr.get(id).spec.priority);
+  if (value !== null) tr.apply({ kind: "priority-staged", id, story: split, value });
+  const priority = value === null ? `with no priority, since ${id} has none` : `at priority ${value} once ${id} is done`;
+  tr.deps.log(`run-queue: ${id} phase ${phase} DONE, split at the phase cap: ${split} takes the rest, ${priority}`);
+  return null;
+}
+
+/**
+ * Before story `id`'s merge, after its last rebase onto `main`: each story split from it at the phase cap (`capSplit`,
+ * `from` naming `id`) joins the `after` of every story not done whose `after` names `id`, in `id`'s epic or not, in one
+ * commit on the run branch, so a story that waited on the whole of `id` still waits on the whole of it. Commits nothing
+ * when there is no split or each dependent names it already, so a resumed merge can run it again. A story file that
+ * does not read, or a commit git refuses, stops the story.
+ */
+export async function addSplitDependents(tr: QueueRun, id: string): Promise<void> {
+  const cwd = tr.deps.worktree(id);
+  const { stories, problems } = openStoryFiles(cwd, tr.deps.now());
+  const splits = stories.filter((s) => s.capSplit === true && s.from === id).map((s) => s.id);
+  if (!splits.length) return;
+  if (problems.length) return tr.stop(id, `${splits.join(", ")}, split from ${id} at the phase cap, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
+  const changes: BranchChange[] = [];
+  const dependents: string[] = [];
+  for (const story of stories) {
+    if (splits.includes(story.id) || !story.after.includes(id)) continue;
+    const missing = splits.filter((split) => !story.after.includes(split));
+    if (!missing.length) continue;
+    changes.push({ kind: "write", path: `${STORIES_DIR}/${story.id}.md`, content: storyFileText({ ...story, after: [...story.after, ...missing] }) });
+    dependents.push(story.id);
+  }
+  if (!changes.length) return;
+  const message = `${id}: ${splits.join(", ")}, split from it at the phase cap, added to the after of ${dependents.join(", ")}`;
+  const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, changes, message);
+  if (failed !== null) return tr.stop(id, `committing the after of ${dependents.join(", ")} on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
+  tr.deps.log(`run-queue: ${message}`);
+}
+
+/**
+ * After story `id`'s merge, a `note` line for each story split from it at the phase cap, read on `main`: the priority
+ * staged for it, which becomes its own once `id` is done, or that it has none and waits on one. It stops nothing.
+ */
+export function logSplitNotes(tr: QueueRun, id: string): void {
+  const { stories } = openStoryFiles(tr.deps.root, tr.deps.now());
+  const splits = stories.filter((s) => s.capSplit === true && s.from === id);
+  if (!splits.length) return;
+  const staged = storeFor(tr.deps.root).story(storyId(id))?.staged ?? {};
+  for (const split of splits) {
+    const value = staged[split.id]?.value;
+    const priority = value === undefined ? "with no priority, so it waits on one" : `at priority ${value}, the runner's, once ${id} is done`;
+    tr.deps.log(`run-queue: note: ${id} was split at the phase cap: ${split.id} takes the rest, ${priority}`);
+  }
+}

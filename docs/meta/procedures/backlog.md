@@ -52,6 +52,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](cloud-runs.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its phases and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
 - **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
 - **`areas`**: the story's [areas](#areas); left out, its epic's **Areas:** line gives them.
+- **`capSplit`** is `true` on a story that a final phase cut from another at the phase cap ([the cut at the phase cap](conducting.md#cap-cut)), written by the runner when it takes the split, and left out otherwise; no one else writes it. With `from` naming the parent, it tells `--status`, the runner UI and the merge a cap split from any other story that carries on from one. While it has no priority, `--status` and the runner UI list it as waiting on one, as `no priority: split from <parent> at the phase cap, it waits on one`.
 - **`kind`**, **`audit`**, **`opportunity`**, **`standing`** and **`scope`** are a standing epic's story fields ([standing epics](standing-epics.md)). A refill story has `epic: null` and names the epic it refills in `standing`; `scope` is `"urgent"` on an urgent refill and left out on a full one and on every other story.
 
 ### The record
@@ -95,6 +96,8 @@ A story's `areas` name the sides of the repo it changes in substance, of five: `
 - **`after`** lists the stories that must be `done` before this one is ready. It may name a story of any epic, or a lone story.
 - **`related`** and **`supersedes`** record a tie for refinement and never block.
 - **`from`** names the story this one carries on from; among stories tied on priority it goes first ([ready and next](#ready-and-next)).
+
+A story cut at the phase cap ([`capSplit`](#frontmatter-fields)) copies its parent into its dependents' `after`: before the parent's merge, the runner adds the new story to the `after` of each story not done whose `after` names the parent, in its epic or not, with no judgment of which items it needs, so a story that waited on the whole of the parent still waits on the whole of it ([the merge](queues.md#the-merge)).
 
 A story in an epic also waits on each epic named on its epic's **Depends on:** line. That block lifts when the epic it names is deleted, which is when its last story has landed ([done](#definition-of-done)).
 
@@ -155,13 +158,14 @@ An epic or a story with no priority is not ready to run yet. That is never an er
 A story is ready only with a priority, and the priority is the user's word that the story is to be built. It stands in for the user asking for the story ([Definition of Ready](planning.md#definition-of-ready)), so its phase owners build it with no one there to ask. Only these set one:
 
 - **the user**, in refinement or in [the runner UI](queues.md#the-runner-ui); a [refill](standing-epics.md#refill) story gets its priority this way, as any lone story;
-- **the [auditor](standing-epics.md#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`).
+- **the [auditor](standing-epics.md#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`);
+- **the runner**, for a story cut at the phase cap ([`capSplit`](#frontmatter-fields)), the one priority the agent side of a run sets: its parent's plus 0.001, staged when it takes the split and the new story's own once the parent is done, so the rest ranks right after its parent's place (the user's priority on the parent covers the work it moved). A parent with no priority gives it none, and it waits on one ([the cut at the phase cap](conducting.md#cap-cut)).
 
 `npm run backlog -- priority <id|epic file> <n|none>` is the one way to set a story's or an epic's priority, and `new --priority` sets it the same way. The record keeps who set it, from `--by`. With none, a Claude Code session (`CLAUDECODE` set) writes as `agent` and any other shell as `user`, and such a session is refused `--by user` and `--by ui`. `skip-retro <id> on|off` sets `skipRetro` under the same rule.
 
 A story whose file is not on `main` yet (a refill's story on its run branch) has no record: its priority, set from that run branch, is **staged** on the record of the branch's story until that story is done.
 
-Every other story an agent writes, with `backlog new` in a split or as a refinement suggestion, gets no priority. The refinement report lists each story not done whose priority was set by `agent` ([refinement](#refinement)), so a slip shows at the next refinement.
+Every other story an agent writes, with `backlog new` in a split or as a refinement suggestion, gets no priority; a final phase's owner writes its cap split with none too, and the runner gives it one. The refinement report lists each story not done whose priority was set by `agent` ([refinement](#refinement)), so a slip shows at the next refinement.
 
 ## Ready and next
 <a id="ready-and-next"></a>

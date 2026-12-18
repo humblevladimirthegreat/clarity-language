@@ -25,14 +25,15 @@ import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, checkerAgent, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, storySpentLine } from "./run-queue-state.ts";
+import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
-import { handoffIssues } from "./handoff-check.ts";
+import { handoffIssues, landableCut } from "./handoff-check.ts";
+import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
@@ -93,8 +94,10 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const s = tr.settings;
     const model = story.spec.model ?? ownerModel(s);
     tr.begin(id, cwd, phaseStep(phase), before);
-    // The owner runs at the story's own `effort`; a story with none stopped above.
-    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...transport };
+    // The owner runs at the story's own `effort`; a story with none stopped above. The phase at the cap, its rest and
+    // its fix are told they are the last, so the owner cuts the story where the branch would merge (conducting.md#cap-cut).
+    const final = phaseNumber(phase) === phaseCap;
+    const launch: PhaseLaunch = { rest, final, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);
@@ -138,6 +141,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     };
     await dirtyCheck();
     if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
+    // A `- Split:` is taken only on a `DONE` from the final phase, naming a story file on the run branch whose `from`
+    // names this story; any other stops the story (conducting.md#cap-cut).
+    const split = reportSplit(run.report);
+    if (split !== null) {
+      const refused = acceptSplit(tr, id, cwd, { phase, outcome, final, split });
+      if (refused !== null) return stopEnded(refused);
+    }
     if (outcome === "PARKED" || outcome === "BLOCKED") {
       record({ next: null });
       return blocked(tr, id, cwd, phase);
@@ -193,6 +203,8 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
+  /** The phase is the last the `phaseCap` allows (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
+  final: boolean;
   model: string;
   effort: string;
   fableOverride: boolean;
@@ -249,11 +261,15 @@ async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<st
 }
 
 /**
- * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held. It
- * parks with its handoff for the user, one decision naming what to do.
+ * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held and
+ * no landable cut reached (`conducting.md#cap-cut`). It parks with its handoff for the user, one decision naming what
+ * to do; the text quotes the handoff's **Landable cut:** line, which says why no cut was made.
  */
 async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
-  const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
+  const handoff = planText(tr.deps.worktree(id), id);
+  const cut = handoff === null ? null : landableCut(handoff);
+  const why = cut === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${cut}`;
+  const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. No landable cut was reached, so nothing merged (\`conducting.md#cap-cut\`): ${why}. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
@@ -533,6 +549,9 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     tr.spend(id);
   }
+  // After the last rebase, so the worktree holds every story main has: a story split at the phase cap joins the
+  // `after` of each dependent of this one. Backlog files reach no build, so the verify above still holds.
+  await addSplitDependents(tr, id);
   // Before the wait for main's dirty files, so a stop there goes on at the merge, with no verify run again.
   beginEnd(tr, id, "merge");
   // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); the loop above left main an
@@ -546,6 +565,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
   if (!merge.ok) return tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
   logAreaNotes(tr, id);
+  logSplitNotes(tr, id);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
 }

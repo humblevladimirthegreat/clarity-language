@@ -340,11 +340,21 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string; driver?: boolean };
 
 /**
- * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it; `report` is the report's text
- * when it was written. `launch` gives the owner's model and effort, `--rest`, `--fable-override` (which turns its
- * subagents' `opus` into `fable`), the context threshold, `--transport session` under the session transport, and
- * `--fix-handoff` for the one fix of a failed handoff, or `--fix-gate` for the one fix of a failed gate, whose issues it
- * first writes where `conduct` reads them (`gateRel`).
+ * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
+ * threshold, `--rest`, `--fable-override` (which turns its subagents' `opus` into `fable`), `--transport session` under
+ * the session transport, `--final` for the last phase the `phaseCap` allows, and `--fix-handoff` for the one fix of a
+ * failed handoff, or `--fix-gate` for the one fix of a failed gate.
+ */
+export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
+  const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...fixes];
+  return ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
+}
+
+/**
+ * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it, with the arguments `launch` gives
+ * (`phaseArgs`); `report` is the report's text when it was written. For the one fix of a failed gate it first writes
+ * the gate's issues where `conduct` reads them (`gateRel`).
  */
 export async function runPhase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun> {
   if (launch.gate?.length) {
@@ -352,9 +362,7 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
     mkdirSync(dirname(gate), { recursive: true });
     writeFileSync(gate, `${launch.gate.join("\n")}\n`);
   }
-  const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...fixes];
-  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
+  const args = phaseArgs(id, phase, launch);
   const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));

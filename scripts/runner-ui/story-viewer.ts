@@ -61,7 +61,7 @@ function renderStory(story: StoryView): void {
 }
 
 /**
- * The shown story's actions: its `reload` and `global` marks, its cloud button, its **Skip retro** button and its **Stop after**
+ * The shown story's actions: its `reload`, `global` and `split` marks, its cloud button, its **Skip retro** button and its **Stop after**
  * button; drawn again
  * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
  */

@@ -181,7 +181,8 @@ export type CloudState = z.infer<typeof cloudStateSchema>;
  * open decisions of its file's own **Open decisions** when it has no park of its own, else empty; `cloudSafe`
  * whether the cloud launch may take it, `cloudReady` whether it is ready but for its priority or its epic's;
  * `cloudBlock` the slot check's reason a
- * cloud launch would hold on now, or null when it would fire at once.
+ * cloud launch would hold on now, or null when it would fire at once; `capSplitFrom` the story it was split from at the
+ * phase cap, else null.
  */
 export const backlogStorySchema = z.object({
   id: z.string(),
@@ -206,6 +207,7 @@ export const backlogStorySchema = z.object({
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
   cloudBlock: z.string().nullable(),
+  capSplitFrom: z.string().nullable(),
 });
 export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
 

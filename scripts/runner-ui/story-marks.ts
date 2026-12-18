@@ -35,9 +35,25 @@ export function areasMark(story: { areas: readonly string[]; global: boolean; st
   return { text: story.areas.join(" · "), title: `Areas of the repo it changes: ${story.areas.join(", ")}; the runner prefers a story whose areas are free` };
 }
 
-/** A story's marks in the order its badges show: `reload`, then `global`, then its areas. */
-export function storyMarkList(story: { reload: boolean; global: boolean; areas: readonly string[]; status: string | null }): StoryMark[] {
-  return [reloadMark(story), globalMark(story), areasMark(story)].filter((m): m is StoryMark => m !== null);
+/**
+ * What the `split` mark reads of a story: the backlog's `capSplitFrom` and `priority`, which a slot's story leaves out
+ * (a story the runner runs has a priority, so it carries no such mark).
+ */
+type CapSplitStory = { capSplitFrom?: string | null; priority?: number | null; status: string | null };
+
+/**
+ * The `split` mark for a story split from another at the phase cap whose parent had no priority, so it has none of its
+ * own and waits on one (its `priority` block, which the backlog row hides); null for a story not split there, one with
+ * a priority, or one already `done`.
+ */
+export function capSplitMark(story: CapSplitStory): StoryMark | null {
+  if (!story.capSplitFrom || story.priority != null || story.status === "done") return null;
+  return { text: "split, no priority", title: `Split from ${story.capSplitFrom} at the phase cap; its parent had no priority, so it waits on one` };
+}
+
+/** A story's marks in the order its badges show: `reload`, then `global`, then `split`, then its areas. */
+export function storyMarkList(story: { reload: boolean; global: boolean; areas: readonly string[] } & CapSplitStory): StoryMark[] {
+  return [reloadMark(story), globalMark(story), capSplitMark(story), areasMark(story)].filter((m): m is StoryMark => m !== null);
 }
 
 /**

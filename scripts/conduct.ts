@@ -77,7 +77,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
  * story's own then, `launchEffort` and `launchModel`).
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
+export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -118,6 +118,12 @@ export const cli = defineCli({
       help:
         "the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing report,\n" +
         "a stop, or a park the user has answered)",
+    },
+    final: {
+      type: "boolean",
+      help:
+        "the last phase the runner's `phaseCap` allows: the owner ends it with the Definition of Done holding or at a\n" +
+        "landable cut (`conducting.md#cap-cut`); it combines with --rest, --fix-handoff and --fix-gate",
     },
     "fix-handoff": {
       type: "boolean",
@@ -184,6 +190,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     name: storyName(args.story),
     phase: args.phase,
     rest: flags.rest,
+    final: flags.final,
     fixHandoff: flags["fix-handoff"],
     fixGate: flags["fix-gate"],
     model: flags.model ?? null,
@@ -214,7 +221,8 @@ export function handoffRel(name: string): string {
 
 /**
  * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
- * its first edit; a later phase starts from it), a rest's note, a fix's issues, its session id, and its report's path.
+ * its first edit; a later phase starts from it), a rest's note, a fix's issues, the last phase's note (`--final`, for a
+ * fresh phase, a rest and either fix alike), its session id, and its report's path.
  * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
  * `reportPath` is where the launcher looks for the report: a session launch passes its absolute path, since the driver
  * session's own checkout is not the run worktree the launcher checks.
@@ -222,14 +230,17 @@ export function handoffRel(name: string): string {
 export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = [], reportPath: string = reportRel(args.name, args.phase)): string {
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
+  const final = args.final
+    ? " This is the last phase the runner's `phaseCap` allows: plan it so that it ends either with the Definition of Done holding or at a landable cut, and keep enough context for the cut. The cut is taught in `conducting.md#cap-cut` (`npm run -s procedure -- conducting cap-cut --no-core`)."
+    : "";
   const report = `Your session id is \`${session}\`; write your report to \`${reportPath}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
   if (args.fixHandoff) {
     const check = `npm run -s handoff-check -- ${handoff} ${story}`;
-    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`. ${report}`;
+    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`.${final} ${report}`;
   }
   if (args.fixGate) {
     const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; rerun the full \`npm test\` and \`npm run verify -- --since main\` to see them`;
-    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`. ${report}`;
+    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`.${final} ${report}`;
   }
   const start =
     args.phase === "1" && !args.rest
@@ -238,7 +249,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
   const rest = args.rest
     ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.`
     : "";
-  return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest} ${report}`;
+  return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest}${final} ${report}`;
 }
 
 /**

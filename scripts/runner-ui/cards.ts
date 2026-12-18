@@ -18,7 +18,7 @@ import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
 import { storyFactRows, storyCardView, stageAge } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
-import { type StoryMark, reloadMark, globalMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
+import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
 
 /**
  * A card for one story in the cloud, drawn as a slot's card (`storyCardOf`) under a `cloud` badge: its stage from its
@@ -52,7 +52,7 @@ type CardParts = { head: HTMLElement; id: string; stage: Stage; story: RunnerSlo
 
 /**
  * Every story card, in a slot, off one, with none, in the cloud or claimed by a session build: `head` (a slot's label, or the
- * `cloud` or `session` badge) and its id, which opens it, on one line; under them its buttons, its `reload` and `global`
+ * `cloud` or `session` badge) and its id, which opens it, on one line; under them its buttons, its `reload`, `global` and `split`
  * marks and its areas; then its epic and Done items (`storyFactRows`), its stage badge as the `status` row with how
  * long it has been at that stage, and its own rows. Its edge takes its stage's tone, so a card reads the same wherever
  * its story runs.
@@ -306,9 +306,11 @@ export function nextBadge(cases: readonly NextCase[]): HTMLSpanElement {
   return badge("next", "next-up", nextTitle(cases));
 }
 
-/** A story's `reload` and `global` marks as badges; none for a story without either. Its areas go in `areaBadge`. */
-export function storyMarks(story: { reload: boolean; status: string | null; global: boolean }): HTMLSpanElement[] {
-  return [reloadMark(story), globalMark(story)].filter((mark): mark is StoryMark => mark !== null).map(markBadge);
+/**
+ * A story's `reload`, `global` and `split` marks as badges; none for a story without any. Its areas go in `areaBadge`.
+ */
+export function storyMarks(story: Parameters<typeof capSplitMark>[0] & { reload: boolean; global: boolean }): HTMLSpanElement[] {
+  return [reloadMark(story), globalMark(story), capSplitMark(story)].filter((mark): mark is StoryMark => mark !== null).map(markBadge);
 }
 
 /** A story's areas mark as a badge (`areasMark`), set at the right end of its line; none for a story without one. */

@@ -190,6 +190,7 @@ describe("backlog: readiness", () => {
       [
         story("planned", { status: "planned" }),
         story("nop", { priority: null }),
+        story("nop-rest", { priority: null, from: "nop", capSplit: true }),
         story("after", { after: ["planned", "gone", "done"] }),
         story("done", { status: "done" }),
         story("later", { defer_until: "2026-12-06" }),
@@ -222,6 +223,7 @@ describe("backlog: readiness", () => {
     );
     assert.deepEqual(blocksOf(b, "planned"), ["status planned"]);
     assert.deepEqual(blocksOf(b, "nop"), ["no priority"]);
+    assert.deepEqual(blocksOf(b, "nop-rest"), ["no priority: split from nop at the phase cap, it waits on one"], "a cap split whose parent had no priority");
     assert.deepEqual(blocksOf(b, "after"), ["after planned (planned)", "after gone (no such story)"]);
     assert.deepEqual(blocksOf(b, "later"), ["deferred until 2026-12-06"]);
     assert.deepEqual(blocksOf(b, "past"), []);

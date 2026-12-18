@@ -35,7 +35,7 @@ export type StoryAudit = "auto" | "review";
 export const STORY_AUDITS: readonly StoryAudit[] = ["auto", "review"];
 
 /** A story's links: `after` blocks (a story of any epic); `related` and `supersedes` never block; `from` names the story a carryover came from. */
-export type StoryLinks = { after: string[]; related: string[]; supersedes?: string[]; from?: string | null };
+export type StoryLinks = { after: string[]; related: string[]; supersedes?: string[]; from?: string | null; capSplit?: boolean };
 
 /** The frontmatter of a story file, with its status and priority: the model's keys, and no other. */
 export type StoryFront = StoryLinks & {
@@ -185,8 +185,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "model", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "model", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "capSplit", "effort", "model", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "capSplit", "effort", "model", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.
@@ -293,6 +293,10 @@ export type Readiness = { ready: true } | { ready: false; blocks: Block[] };
 /** The texts of the `priority` blocks: a missing priority, the story's own or its epic's. */
 export const NO_PRIORITY = "no priority";
 export const EPIC_NO_PRIORITY = "epic has no priority";
+/** The `priority` block of a story split off `parent` at the phase cap with no priority, its parent having had none. */
+export function capSplitWaiting(parent: string): string {
+  return `no priority: split from ${parent} at the phase cap, it waits on one`;
+}
 /** Each block's kind, most urgent first (`block-kinds.ts`). */
 export { type Block, block, BLOCK_KINDS, type BlockKind } from "./block-kinds.ts";
 
@@ -354,7 +358,8 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: Block[] = [];
   const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(block("status", `status ${story.status}`));
-  if (story.priority === null) blocks.push(block("priority", NO_PRIORITY));
+  // A cap split's story whose parent had no priority waits on the user's (`conducting.md#cap-cut`): the block says so.
+  if (story.priority === null) blocks.push(block("priority", story.capSplit && story.from ? capSplitWaiting(story.from) : NO_PRIORITY));
   if (!hasDone(backlog.root, story)) blocks.push(block("incomplete", NO_DONE));
   for (const id of story.after) {
     const other = byId.get(id);
