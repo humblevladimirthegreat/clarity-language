@@ -33,4 +33,9 @@ export const grammar = {
     ],
     pending: [],
   },
+  summaries: {
+    judged: ["review-advanced.md"],
+    noise: [],
+    pending: [],
+  },
 } satisfies GrammarFile;

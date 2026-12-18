@@ -15,8 +15,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 3 grammar row cites (src/grammar/)
-- #stacked-markers: 2 construction homes, 2 rejections, 16 grammar row cites (src/grammar/)
+- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 11 grammar row cites (src/grammar/)
+- #stacked-markers: 2 construction homes, 2 rejections, 27 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
 
@@ -30,12 +30,21 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="negative-ordinal"></a>
 <!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Counts back among peers at one level, so no digitless exponent on `#-` and no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 0dcbe20ca258 | prose 979172cbd68c | confirmed by agent 2026-12-15, prose changed
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows e6434e349e42 | prose 979172cbd68c | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMarker
+  slot: family x body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
+  note: The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it
+  accept: zruobaxezuyol vayebel.
+  reject: zruowaxobewom vayebel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 43c12e9cf293 | prose 979172cbd68c | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zanal gruodol vuzuvem.
   teach: zanal gruodol vuzuvem. ; zazozon hruodol vowurol. ; yruodol.
 -->
@@ -103,23 +112,25 @@ rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: stacked-markers.md#stacked-markers
   accept: zazozon al blurahal gruebal vehohel.
   teach: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel. ; zazozon bozerom wruabal gradol vowurol. ; zogozelx wruadoyul g+40% vehohel.
 row number.errorBoundHost | partner | allowed | rejects degreeNumber
   slot: w family number body(markers rua)
   partner: after g|h family number body(markers ra|ru, digits 1..) [required, adjacent]
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon zol wruabal gelazem.
 row number.errorBoundPoints | partner | allowed | rejects boundPointsHost
   slot: w family number body(markers rua, percentPoints)
   partner: after family number body(percent) [required, adjacent, except w family number body(markers rua, percentPoints) + family number body(percentPoints)]
+  also cites: stacked-markers.md#stacked-markers
   accept: zogozelx wruadoyul g+40% vehohel.
   teach: zogozelx wruadoyul g+40% vehohel.
   reject: zazozon dogozelx w+-2%* g+5 vayebel.
@@ -127,6 +138,7 @@ row number.reserved.boundOnG | word | closed | rejects boundOnG
   slot: g family number body(markers rua)
   decision: D-99
   advice: Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).
+  also cites: stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon dogozelx grazal gruabal vayebel.
@@ -135,14 +147,14 @@ row number.reserved.stackRao | word | open
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity
+  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
   slot: family number body(markers rae)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:rae body:…+
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -153,6 +165,7 @@ row number.reserved.labelStackReversed | word | closed
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:#_ body:…*
   decision: D-92
   advice: The label below zero is written `_-` (`g_-1`).
+  also cites: stacked-markers.md#stacked-markers
   accept: zazozon debebul g_-1 vozedal.
   reject: zazozon debebul g#_1 vozedal.
 -->

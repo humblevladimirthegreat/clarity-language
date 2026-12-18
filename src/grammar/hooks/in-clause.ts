@@ -290,6 +290,12 @@ export const grammar = {
         { anchor: "ranges.md#number-ranges", quote: "Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk)" },
         { anchor: "ranges.md#number-ranges", quote: "A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al blurahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5)" },
         { anchor: "ranges.md#number-ranges", quote: "Other hooks and endings as on any range: `uel` leaves out the end said second (`zrazal uel zragel` = more than 3, up to 5); `oem` = roughly 3 to 5, both ends in; `uem` = soft exclusion, 5 still out (`-m` keeps the vowel's claim on each end, only blurs where it falls); `-m` on one number = that end alone fuzzy (`zragel oel zrazam` = 3 to about 5)." },
+        { anchor: "open-ranges.md#rays", quote: "written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞)" },
+        { anchor: "open-ranges.md#rays", quote: "`oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second." },
+        { anchor: "open-ranges.md#rays", quote: "under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray" },
+        { anchor: "open-ranges.md#rays", quote: "On a count: `zazozon dogozelx grazal oel grawal vayebel.`" },
+        { anchor: "open-ranges.md#named-ranges", quote: "the range hook takes the other hook endings." },
+        { anchor: "open-ranges.md#named-ranges", quote: "`-n` names the band as a whole (`z+13 oen z+19`, spoken `zrabagel oen zrabanal`, *the teens*)." },
       ],
       accept: [
         { text: "zazozon oel zahelan vowurol.", teach: true },
@@ -308,6 +314,14 @@ export const grammar = {
         { text: "zazozon oel zahelan vehohel.", teach: true },
         { text: "zalazun varal bazozon oel bahelan.", teach: true },
         "zragel oel zrazam vezuvel.",
+        // A ray: a range whose other end is ±∞ (open-ranges.md#rays), on a count too.
+        "zrazal oel zrawal vezuvel.",
+        "zruwal uel zrazal vezuvel.",
+        { text: "zazozon dogozelx grazal oel grawal vayebel.", teach: true },
+        "zogozelx gruwal oel grazal vehohel.",
+        // `-n` on the range hook names the band (open-ranges.md#named-ranges).
+        { text: "z+13 oen z+19", teach: true },
+        "zrabagel oen zrabanal vezuvel.",
       ],
       reject: [],
       same: [
@@ -317,6 +331,8 @@ export const grammar = {
         ["zragel oel zrazal vezuvel.", "zrazal oel zragel vezuvel."],
         ["zazozon al blurahal g_3 oel g_5 vowurol.", "zazozon al blurahal g_5 oel g_3 vowurol."],
         ["zragel oem zrazal vezuvel.", "zrazal oem zragel vezuvel."],
+        ["zrazal oel zrawal vezuvel.", "zrawal oel zrazal vezuvel."],
+        ["z+13 oen z+19 vezuvel.", "zrabagel oen zrabanal vezuvel."],
       ],
       differ: [
         ["zazozon uel zahelan vowurol.", "zahelan uel zazozon vowurol."],
@@ -324,6 +340,8 @@ export const grammar = {
         ["zragel oem zrazal vezuvel.", "zragel uem zrazal vezuvel."],
         ["zragel oem zrazal vezuvel.", "zragel oel zrazal vezuvel."],
         ["zragel uel zrazal vezuvel.", "zrazal uel zragel vezuvel."],
+        ["zrawal uel zrazal vezuvel.", "zrazal uel zrawal vezuvel."],
+        ["z+13 oen z+19 vezuvel.", "z+13 oel z+19 vezuvel."],
       ],
     },
     // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<form>` in the parser's trace).
@@ -335,9 +353,17 @@ export const grammar = {
       eachMember: true,
       reads: { class: "detail:range", classKey: "word:rangeMember" },
       status: "allowed",
-      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming" }, { anchor: "ranges.md#ranges", quote: "`-r` = one member not named (`uor`, `uer`), the set case of hook `-r` (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r` = whoever's turn it is now (`aor`)." }, { anchor: "ranges.md#ranges", quote: "Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`)." }],
-      accept: ["zazozon {member} zahelan vezuvel.", { text: "zazozon uor zahelan vezuvel.", teach: true }, { text: "yel zazozon oer zahelan varuyol.", teach: true }, { text: "yel zazozon aor zahelan varuyol.", teach: true }],
+      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming" }, { anchor: "ranges.md#ranges", quote: "`-r` = one member not named (`uor`, `uer`), the set case of hook `-r` (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r` = whoever's turn it is now (`aor`)." }, { anchor: "ranges.md#ranges", quote: "Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`)." }, { anchor: "open-ranges.md#named-ranges", quote: "`-r` stands for one value in the band that you do not name: `zragel oer zrazal` some value from 3 to 5; `zragel uer zrazal` the same with 5 left out; `zazozon dogozelx gragel oer grazal vayebel.` = sees some number of cats from 3 to 5." }, { anchor: "open-ranges.md#named-ranges", quote: "Under a question `-r` asks for that value, as `zar` asks *who?*: the range is the fill-ask blank → it goes first, together with the noun it counts (`yel dogozelx gragel oer grazal zazozon vayebel.`)" }, { anchor: "open-ranges.md#named-ranges", quote: "The other range hooks take `-r` the same way: `zragel uor zrazal` some value strictly between 3 and 5, `zragel uar zrazal` some value outside 3–5." }],
+      accept: [
+        "zazozon {member} zahelan vezuvel.", { text: "zazozon uor zahelan vezuvel.", teach: true }, { text: "yel zazozon oer zahelan varuyol.", teach: true }, { text: "yel zazozon aor zahelan varuyol.", teach: true },
+        // On numbers and a count (open-ranges.md#named-ranges), and the range as the fill-ask blank, first.
+        "zragel oer zrazal vezuvel.", "zragel uer zrazal vezuvel.", "zragel uor zrazal vezuvel.", "zragel uar zrazal vezuvel.",
+        { text: "zazozon dogozelx gragel oer grazal vayebel.", teach: true },
+        { text: "yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.", teach: true },
+        "yel dogozelx gragel oer grazal zazozon vayebel. yal ogozelx gragel.",
+      ],
       reject: [],
+      differ: [["zragel oer zrazal vezuvel.", "zragel uer zrazal vezuvel."]],
     },
     // A stacked hook on `-r` needs a word on each side with the same letter (`/w/` passed over before the hook only),
     // but for `ao`, `ae` and `ue` (`parser.STACKED_R_EXEMPT_VOWELS`), whose `-r` also points back. The parser checks it
@@ -378,9 +404,16 @@ export const grammar = {
         { anchor: "open-ranges.md#rays", quote: "Both ends of a range are the same kind of number." },
         { anchor: "open-ranges.md#rays", quote: "A number with no digits is still an end, and it is still an amount or a rank." },
         { anchor: "ranges.md#number-ranges", quote: "Both ends the same kind of number, on one line: amounts, ordinals, or labels and times; an amount through an ordinal has no reading; a name pairs with any number (`zazozon oel zrogel`)." },
+        { anchor: "open-ranges.md#rays", quote: "Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last)." },
+        { anchor: "open-ranges.md#rays", quote: "Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end, of its marker's kind (`zral oel zrazal` = from some amount, more than one, up to 5: the lower end is left unsaid, so not a ray)." },
       ],
-      accept: ["zragel oel zrazal vezuvel.", "zrogel oel zrozal vezuvel.", "zazozon oel zrogel vezuvel."],
-      reject: ["zragel oel zrogel vezuvel.", "zragel oel zrodol vowurol.", "zragel oel zrodol", "zrodol oel zrawal"],
+      // A rank runs to the last or first place (`growal`, `growul`), and a digitless end keeps its marker's kind
+      // (open-ranges.md#rays).
+      accept: [
+        "zragel oel zrazal vezuvel.", "zrogel oel zrozal vezuvel.", "zazozon oel zrogel vezuvel.", "zrodol oel zrowal vezuvel.", "zrowul oel zrodol vezuvel.",
+        "zral oel zrazal vezuvel.",
+      ],
+      reject: ["zragel oel zrogel vezuvel.", "zragel oel zrodol vowurol.", "zragel oel zrodol", "zrodol oel zrawal", "zral oel zrogel vezuvel."],
     },
     // *From X to Y*: an extra-noun hook that closes a from-to pair (hook-jobs.ts `closesFromTo`) gets the value `fromTo`.
     // A hook and a `/b/` right after a landmark describe that landmark: the job order puts the extra noun first.

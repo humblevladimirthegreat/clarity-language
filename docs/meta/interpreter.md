@@ -222,7 +222,7 @@ A tool that needs what a sentence says reads readings; a tool that needs how it 
 The rules, each pinned by `src/interpret/equal.test.ts`:
 
 - **Form dropped:** no word, position, construction id or anchor is compared.
-- **Numbers by value, not writing.**
+- **Numbers by value, not writing.** A numeric prefix's count compares by its value as a free count does, so the bodies `+3e3` and `+3,000` name "the same part count its plain digits give" ([part count with an exponent](../grammar/advanced/numeric-derivation.md#part-count-with-exponent)). A bare magnitude (`+e3`) and a zero count with an exponent (`+0e-1`, [measured as zero](../grammar/advanced/numeric-derivation.md#zero-exponent-derivation)) keep their writing, and a prefixed word still differs from one with another marker or root.
 - **A join word by the values it is read with.**
 - **Roles by letter,** not by text order.
 - **Details and links as multisets;** opening hooks keep text order.

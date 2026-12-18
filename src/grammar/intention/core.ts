@@ -234,6 +234,8 @@ export const grammar = {
         { anchor: "want-and-decide.md#whose-intention", quote: "bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is." },
         { anchor: "want-and-decide.md#whose-intention", quote: "Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk)." },
         { anchor: "want-and-decide.md#whose-intention", quote: "*We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`)" },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` person" },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in WANT's `/b/` says when, not whose, and is allowed: it dates the bar" },
       ],
       accept: [
         "zazozon thalom blugorum grugel vowurol.",

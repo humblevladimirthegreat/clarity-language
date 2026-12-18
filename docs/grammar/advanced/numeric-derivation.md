@@ -35,26 +35,26 @@ Page shape read by code:
 Sections named by data:
 - (page): 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
-- #numeric-derivation: 1 construction home, 7 grammar row cites (src/grammar/)
-- #limit-polarity-stage: 11 grammar row cites (src/grammar/)
-- #quasi-the-shape-of-a-kind: 2 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 18 grammar row cites (src/grammar/)
+- #limit-polarity-stage: 25 grammar row cites (src/grammar/)
+- #quasi-the-shape-of-a-kind: 9 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
-- #scalar-digit-morphs-n-n: 1 grammar row cite (src/grammar/)
+- #scalar-digit-morphs-n-n: 9 grammar row cites (src/grammar/)
 - #null-anti-null-by-pos-0-0: 4 grammar row cites (src/grammar/)
-- #longer-part-count: 7 grammar row cites (src/grammar/)
-- #part-count-with-exponent: 2 grammar row cites (src/grammar/)
-- #thousands-of-a-kind: 5 grammar row cites (src/grammar/)
-- #portion-of-a-kind: 3 grammar row cites (src/grammar/)
-- #a-kind-wiped-out-or-left-as-a-residue: 3 grammar row cites (src/grammar/)
+- #longer-part-count: 14 grammar row cites (src/grammar/)
+- #part-count-with-exponent: 9 grammar row cites (src/grammar/)
+- #thousands-of-a-kind: 10 grammar row cites (src/grammar/)
+- #portion-of-a-kind: 8 grammar row cites (src/grammar/)
+- #a-kind-wiped-out-or-left-as-a-residue: 12 grammar row cites (src/grammar/)
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
 - #zero-exp-prefix-by-pos: 1 grammar row cite (src/grammar/)
 - #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
-- #ordinal-digit-morphs-n: 3 grammar row cites (src/grammar/)
-- #rank-from-the-end: 1 grammar row cite (src/grammar/)
-- #label-code-sense: 6 grammar row cites (src/grammar/)
-- #label-below-zero: 2 grammar row cites (src/grammar/)
-- #hyperbole-sense: 8 grammar row cites (src/grammar/)
+- #ordinal-digit-morphs-n: 12 grammar row cites (src/grammar/)
+- #rank-from-the-end: 5 grammar row cites (src/grammar/)
+- #label-code-sense: 13 grammar row cites (src/grammar/)
+- #label-below-zero: 6 grammar row cites (src/grammar/)
+- #hyperbole-sense: 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- numeric-derivation.md
 -->
 
@@ -74,13 +74,14 @@ row word.xFamily.numeric | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ra|ru|ro|re|rue|ruo, digits 0.., tails mowa|mowu|bawa|bawu|wa|wu) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   reads: label | key xFamily:numeric
   solve: fn prefixedKind
+  also cites: numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation
   accept: zrawaxolamal vayebel.
   teach: zazozon dragemxezuyol vayebel.
   reject: zragexal vayebel.
 row numeric.approx | word | allowed
   slot: +mx
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#numeric-derivation
+  also cites: numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   teach: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
@@ -143,50 +144,55 @@ The sections below take the bodies in turn. A few get a table of their own, beca
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
 <!-- Agent summary: Digitless body + `x` + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` (far end) or `wu` (near end), as on a special value; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #limit-polarity-stage | rows c654f5f17857 | prose 9d4227c38678 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #limit-polarity-stage | rows 91784fc15f5b | prose 9d4227c38678 | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
   slot: family x body(markers ra, digits 0, tails wa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
   teach: zazozon drawaxolamal vayebel. ; zazozon drawaxazulam vayebel.
 row numeric.body.grain | word | allowed
   slot: family x body(markers ra, digits 0, tails wu)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrawuxolamal vayebel.
   teach: zazozon drawuxolamal vayebel.
 row numeric.body.void | word | allowed
   slot: family x body(markers ru, digits 0, tails wa)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zruwaxevemul vayebel.
   teach: zruwaxevemul
 row numeric.body.quasi | word | allowed
   slot: family x body(markers ru, digits 0, tails wu)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwuxahuyayel vayebel.
-  teach: zruwuxahuyayel
+  teach: zruwuxahuyayel ; zahelan gruwuxahuyayel.
 row numeric.body.origin | word | allowed
   slot: family x body(markers ro, digits 0, tails wu)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrowuxolamal vayebel.
   teach: zalazun drowuxonom varuyol.
 row numeric.body.telos | word | allowed
   slot: family x body(markers ro, digits 0, tails wa)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrowaxonom vayebel.
   teach: zalazun drowaxonom varuyol.
   reject: zrowoxolamal vayebel.
 row numeric.body.poly | word | allowed
   slot: family x body(markers ra, digits 0, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
   teach: zraxehaham
 row numeric.body.de | word | allowed
   slot: family x body(markers ru, digits 0, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
   teach: vruxonom
 -->
@@ -247,9 +253,19 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#quasi-with-a-number-of-parts
+  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwudoxewum vayebel.
   teach: zazozon druwudoxabewom vayebel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #quasi-the-shape-of-a-kind | rows f1ea7c162cc9 | prose 18f0e8933ce1 | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.reserved.quasiZero | word | open
+  slot: family x body(markers ru, tails wu)
+  shape: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
+  note: Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)
+  accept: zrumoxaram vayebel.
+  reject: zruwumoxaram vayebel.
 -->
 
 English *quasi-* says something has the shape or role of a kind without counting as the real thing (*quasi-friend*, *quasi-official*). Spell that as `-e-xROOT`, which is `ruwu` and then `x` before the root. The word gives the kind's shape without fully claiming that the thing is that kind.
@@ -315,14 +331,14 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 <a id="scalar-digit-morphs"></a>
 <!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #scalar-digit-morphs-n-n | rows c337ff57f0ba | prose b1134fe66d12 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #scalar-digit-morphs-n-n | rows 9f9fecceb192 | prose b1134fe66d12 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
   slot: family x body(markers ra|ru, digits 1, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
+  also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n
   accept: zragexezuyol vayebel.
-  teach: zazozon dramoxaram vayebel. ; zazozon dradoxabewom vayebel.
+  teach: zazozon dramoxaram vayebel. ; zazozon dradoxabewom vayebel. ; zazozon drumoxaram vayebel.
 -->
 
 English *a pair of…*, *three-part…*, *primary…* can say how many parts the kind has, not how many things the sentence is about. Write a one-digit plus body `+N` before the `x`: spoken, the marker then the digit (`ra` + `ba` for `+1`, spelled as in `zrabaxadowem`). By [the rule](#numeric-derivation), `+N` reads *has N parts*. A minus body `-N` (including `-0`, spoken `ru` + digit) is the **privative**: the kind lacks that N-part structure, or undoes it (*one-sided* instead of *mutual*).
@@ -403,23 +419,26 @@ rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: family x body(markers ra, digits 2.., tails none)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#longer-part-count, numeric-derivation.md#longer-part-count
   accept: zragegexezuyol vayebel.
   teach: zazozon drabadoxezuyol vayebel.
 row numeric.body.decimal | word | allowed
   slot: family x body(markers ra, decimal)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#longer-part-count
   accept: zrabayebaxezuyol vayebel.
   teach: zalazun dradoyezaxonom varuyol.
 row numeric.body.groups | word | allowed
   slot: family x body(groups)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#longer-part-count
   accept: zragethemomomoxezuyol vayebel.
   teach: zalazun dragethemomomoxobeval vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
   slot: family x body(markers ru, digits 2.., tails none) ; family x body(markers ru, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
+  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
   teach: zazozon drubadoxezuyol vayebel. ; zruwageyagexobeval
 -->
@@ -486,11 +505,12 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 #### A part count with an exponent {#part-count-with-exponent}
 <!-- Agent summary: Example of the prefix rule: a free number with an exponent is a body too; before `x` = the same part count its plain digits give, spelled as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. Negative exponent as on a free number: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #part-count-with-exponent | rows a6f8701c6e74 | prose becd2990966a | confirmed by agent 2026-12-17, prose unchanged
+stamp: #part-count-with-exponent | rows e090fd3e991e | prose becd2990966a | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
   slot: family x body(markers ra, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent
   accept: zrawubayazaxaram vayebel.
   teach: zalazun drawageyagexobeval vayebel.
 -->
@@ -517,7 +537,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
   slot: family x body(markers ra, groups ..0, exponent sign + value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
+  also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
   teach: zazozon drawagexadowem vebal.
   reject: zrawamoxolamal vayebel.
@@ -542,13 +562,15 @@ Three bodies start `ra` `wa`, and what follows the `wa` tells them apart. With n
 #### A portion of the kind (percent) {#portion-of-a-kind}
 <!-- Agent summary: Example of the prefix rule: a free percent (a count closed by `yo`) is a body too; before `x` = a portion of the kind: the thing is that kind to that percent, not fully. `yo` is last in the body, right before `x`: `+50%` = `ra` `za` `mo` `yo` (`grazamoyoxunugem` a half-truth), `+25%` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #portion-of-a-kind | rows b9b949abb60a | prose 510070d9068a | confirmed by agent 2026-12-17, prose unchanged
+stamp: #portion-of-a-kind | rows 86cc65d5e5db | prose 510070d9068a | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.percent | word | allowed
   slot: family x body(markers ra, percent)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind
   accept: zrageyoxezuyol vayebel.
   teach: zemunam grazamoyoxunugem.
+  reject: zrazayomoxunugem vayebel.
 -->
 
 English *half-truth* names something that is a kind only in part. A free [percent](/measures-and-percent#percent-and-percentage-points), a count number closed by `yo`, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
@@ -583,6 +605,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
   slot: family x body(markers ra|ru, !plain, digit ..0)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zazozon vramowaxodoram.
   teach: zazozon dramowaxaram vayebel.
   reject: zrumowadoxaram vayebel.
@@ -657,6 +680,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
   slot: family x body(markers ro, tails mowa)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zromowaxamahum vayebel.
   teach: zromowaxamahum
 -->
@@ -680,11 +704,13 @@ rows: 3 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: family x body(markers ro, digits 1, tails none)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n
   accept: zazozon drobaxobewom vayebel.
   teach: zalazun drobaxobewom varuyol.
 row numeric.body.rankLong | word | allowed
   slot: family x body(markers ro, digits 2.., tails none)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#ordinal-digit-morphs-n
   accept: zrobadoxobewom vayebel.
   teach: zrobadoxobewom
 row numeric.body.rankGroups | word | allowed
@@ -760,6 +786,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankFromEnd | word | allowed
   slot: family x body(markers ruo, digits 1.., tails none)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#rank-from-the-end, numeric-derivation.md#rank-from-the-end
   accept: zruobaxezuyol vayebel.
   teach: zalazun druobaxobewom varuyol.
 -->
@@ -792,12 +819,13 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: family x body(markers re, digits 0..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
+  also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
   teach: zazozon drebaxubewal vayebel.
 row numeric.body.codeLetters | word | allowed
   slot: family x body(markers re)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#label-code-sense
   accept: zrebawaxazulam vayebel.
   teach: zrebubadoxurahal
 -->
@@ -847,6 +875,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
   slot: family x body(markers rue, digits 1.., tails none)
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#label-below-zero, numeric-derivation.md#label-below-zero
   accept: zruebaxezuyol vayebel.
   teach: zazozon druebaxurahal vayebel.
 -->
@@ -877,13 +906,13 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: family x body(markers ra|ro, tails bawa|bawu) ; family x body(markers ra|ro, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
   teach: zazozon drabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
   slot: family x body(markers ru, tails bawa|bawu) ; family x body(markers ru, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.
   teach: zrubawaxazulam
 -->

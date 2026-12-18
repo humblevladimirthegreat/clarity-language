@@ -25,11 +25,20 @@ export const grammar = {
         { anchor: "digitless-exponents.md#group-separator", quote: "`g+5e3,860` = `grawageyazatheluvomol` (5860)." },
         { anchor: "digitless-exponents.md#exponents", quote: "No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3)." },
         { anchor: "digitless-exponents.md#group-separator", quote: "A group with an exponent adds as written: `g+5e3,860` = 5860." },
+        { anchor: "generations.md#generation-counting", quote: "an exponent with digits on a rank number (`#` / `ro` from the start, `#-` / `ruo` from the end) = a generation, not a power of ten (`g+3e2` = 300; `g#3e2` = 3rd of generation +2)" },
+        { anchor: "generations.md#generation-counting", quote: "Spoken like any exponent: `wa` / `wu` + exponent digits, then `ya` + mantissa (`g#3e2` = `growadoyagel`, `g#3e-2` = `growudoyagel`, `g#-1e2` = `gruowadoyabal`); no mantissa → no `ya` (`growadol`, `growubal`)." },
+        { anchor: "generations.md#generation-counting", quote: "in a kin term, where the exponent names the relation (`e-1` a parent, `e0` a sibling, `e1` a child: `g#1e0 blazozon` = the eldest in Azozon's generation; plain `grobal blazozon` is not)" },
+        { anchor: "generations.md#generation-counting", quote: "`/x/`: levels of an outline (`x#3e2` 3rd sub-sub-point under the current point; `xrowamol` the point or points on the current level, the current point among them)." },
+        { anchor: "generations.md#generation-counting", quote: "`/h/`, `/v/`, `/y/` the same when the series comes in levels" },
+        { anchor: "generations.md#generation-counting", quote: "Comma vs exponent on a rank: a comma = an absolute address, a place within a place (`g#2,3` seat 2 in row 3; digitless-exponents.md#nested-rank); an exponent = steps from the point in focus." },
       ],
       accept: [
         "zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true },
         "zogozelx g+27e12 vuzuvem.", "zogozelx g+5e-6 vuzuvem.", "zogozelx grawuvoyazal vuzuvem.", { text: "zogozelx g+4e3 vuzuvem.", teach: true },
         { text: "g+5e3,860", teach: true },
+        // On a rank the exponent counts generations (generations.md#generation-counting), on any letter a number takes.
+        "zeyel g#3e-2 vowurol.", "zeyel g#-1e2 vowurol.", "zalazun g#1e0 blazozon vowurol.",
+        "x#3e2 zalazun veruvol.", "h#3e2 zazozon vowurol.", "zazozon v#3e2.", "y#3e2.",
       ],
       // `ya` with no mantissa after it, and a spoken mantissa before its exponent: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol.", "zogozelx gradorewabadol vuzuvem."],
@@ -38,6 +47,15 @@ export const grammar = {
       same: [
         ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawageyazatheluvomol vuzuvem."], ["zogozelx g+3e0 vuzuvem.", "zogozelx gragel vuzuvem."],
         ["zogozelx g+5e3,860 vuzuvem.", "zogozelx g+5,860 vuzuvem."],
+        ["zogozelx g+3e2 vuzuvem.", "zogozelx g+300 vuzuvem."],
+        ["zeyel g#3e2 vowurol.", "zeyel growadoyagel vowurol."], ["zeyel g#3e-2 vowurol.", "zeyel growudoyagel vowurol."],
+        ["zeyel g#-1e2 vowurol.", "zeyel gruowadoyabal vowurol."],
+      ],
+      // A rank's exponent is a generation, not a power of ten; `e0` in a kin term is no plain rank; a comma on a rank
+      // is a place within a place, not a step from the focus.
+      differ: [
+        ["zeyel g#3e2 vowurol.", "zeyel g#300 vowurol."],
+        ["zalazun g#1e0 blazozon vowurol.", "zalazun grobal blazozon vowurol."], ["zuzohel g#2,3 vuzuvem.", "zuzohel g#2e3 vuzuvem."],
       ],
     },
     {
@@ -66,14 +84,18 @@ export const grammar = {
         { anchor: "digitless-exponents.md#bare-oom", quote: "`g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`)." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "`zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`)." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "`-m`: `grawagem` = about in the thousands band." },
+        { anchor: "generations.md#generation-counting", quote: "with no mantissa (`g#e0` = `growamol`, the current generation as a whole; bare `grol` = only *some rank*)" },
       ],
       accept: [
         { text: "zogozelx grawagel vuzuvem.", teach: true }, { text: "zazozon drawagel vayebel.", teach: true }, "zogozelx g+e3 vuzuvem.", "zogozelx g+e0 vuzuvem.",
         "zogozelx g+e6 vuzuvem.", "zogozelx g-e3 vuzuvem.", "zogozelx gruwagel vuzuvem.", "zogozelx grawagem vuzuvem.", "zrawagel vowurol.", "zazozon vezuyol brawagel.",
+        // On a rank, a whole generation (generations.md#generation-counting); `e0` written out, as bare `grol` is only some rank.
+        { text: "growamol", teach: true }, "zeyel growamol vowurol.", "xrowamol zalazun veruvol.",
       ],
       // `ya` with no mantissa after it: the word grammar gives no word.
-      reject: ["zazozon grawageyal vayebel."],
-      same: [["zogozelx g+e3 vuzuvem.", "zogozelx grawagel vuzuvem."]],
+      reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],
+      same: [["zogozelx g+e3 vuzuvem.", "zogozelx grawagel vuzuvem."], ["zeyel g#e2 vowurol.", "zeyel growadol vowurol."]],
+      differ: [["zeyel growamol vowurol.", "zeyel grol vowurol."]],
     },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms that a row now states ----
     {

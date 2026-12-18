@@ -37,7 +37,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
-        { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
+        { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." },
         { anchor: "dependents.md#dependent-clauses", quote: "Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content)" },
         // A bare `-rl` stand-in before a period stands for the next sentence through its link, as a hinge's `blarl` does
         // (read-terms.ts `headTerm`); with no next sentence it points nowhere.
@@ -126,6 +126,12 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "with no `/z/` word it says nothing about who does it, like any sentence" },
         { anchor: "dependents.md#dependent-clauses", quote: "Main sentence's act word and `/th/` stance words are about the main claim only" },
         { anchor: "dependents.md#dependent-clauses", quote: "never `darl` on a noun" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`)" },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "`/z/` stand-in `zarl` = the whole following sentence is the subject." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk)." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "a clause has at most one stand-in, since a stand-in ends its clause (dependents.md#dependent-clauses)" },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "Any stand-in chains the same way (`… darl … darl …`)." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`." },
       ],
       // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
       // A stance word in the main sentence is a frame of the main reading; in the dependent it is the nested reading's.
@@ -136,9 +142,19 @@ export const grammar = {
         "zazozon vezuyol balazun darl vehohel.",
         { text: "thevemem zazozon vezuyol balazun darl zodozel veruvol.", teach: true },
         "zazozon vezuyol balazun darl thevemem zodozel veruvol.",
+        // A dependent ends in its own stand-in (nested-dependents.md), and `zarl` is the subject of a verbless claim.
+        { text: "zazozon vezuyol darl zalazun vayebel darl zahelan vehohel.", teach: true },
+        { text: "zazozon vezuyol balazun darl zalazun vehohel.", teach: true },
+        { text: "gamahum zarl zazozon vowurol.", teach: true },
+        { text: "gagugom zarl zalazun vehohel.", teach: true },
+        // A plain `/ɡ/` right after the stand-in describes it, as after any noun, and stays in the main sentence.
+        { text: "zarl gamahum zazozon vowurol.", teach: true },
       ],
       reject: [{ text: "zazozon vayebel dodozel darl zodozel veruvol.", rejection: "joinlessRun" }],
-      same: [["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."]],
+      same: [
+        ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."],
+        ["gamahum zarl zazozon vowurol.", "zarl gamahum zazozon vowurol."],
+      ],
       differ: [["thevemem zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vezuyol balazun darl thevemem zodozel veruvol."]],
     },
     // The stand-in hosted on an `/h/` or `/th/` hinge (`thahum blarl`); the engine also reads the grounds after a
@@ -160,12 +176,25 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "`blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it)." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks)." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "Every hinge in the chain needs its own `blarl`." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy)." },
       ],
       noTeaching: {
         "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",
       },
-      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", { text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, "zodozel vezuvel hewem blarl zalazun vowurol.", "zazozon vowurol thahum blarl vehohel."],
-      reject: [],
+      // The dependent may end in its own hinge and `blarl`, and a clause joined on after it stays in it
+      // (nested-dependents.md); a hinge with no `blarl` starts no sentence.
+      accept: [
+        "zazozon vowurol thahum blarl zalazun veruvol.",
+        { text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true },
+        "zodozel vezuvel hewem blarl zalazun vowurol.",
+        "zazozon vowurol thahum blarl vehohel.",
+        { text: "zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.", teach: true },
+        { text: "zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.", teach: true },
+      ],
+      reject: [{ text: "zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel.", rejection: "joinlessRun" }],
     },
     // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
     // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,
@@ -234,7 +263,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["dependents.md"],
+    judged: ["dependents.md", "nested-dependents.md"],
     noise: [
       { anchor: "dependents.md#which-noun", quote: "English relative clause (*the guard who sits*): Ageben has no *who / that / which* word.", why: "says English *who / that / which* has no one-word match in Ageben; no form is ruled out" },
       { anchor: "dependents.md#which-noun", quote: "A description that is a clause needs a sentence of its own; saying which one with a clause (*the guard who sits*) is taught later, once the next sentence can pick the noun up (pronouns#resume-r, not linked).", why: "advice on translating an English clause description, with a pointer to the later lesson (pronouns.md#resume-r); no form is ruled out" },

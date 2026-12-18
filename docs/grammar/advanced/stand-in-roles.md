@@ -19,7 +19,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #speech-act-verbs: 3 construction homes, 2 rejections, 2 interpreter classes, 14 grammar row cites (src/grammar/)
+- #speech-act-verbs: 3 construction homes, 2 rejections, 2 interpreter classes, 28 grammar row cites (src/grammar/)
+- #sentence-as-subject: 4 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-roles.md
 -->
@@ -31,7 +32,7 @@ English verbs such as *confirm* and *deny* name a speech act. Ageben builds them
 ### Verbs that name a speech act {#speech-act-verbs}
 <!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Subject `zuwen` → `varn` / `vaorn` also claim the sentence and `vuorn` claims it is false (`zuwen vuorn zalazun vehohel.` = I deny that Alazun sits, so a later `zalazun vehohel.` from you clashes); another subject, or none (`varn zalazun vehohel.` = it is stated that Alazun sits) → a reported act, nothing claimed about the sentence; the other six verbs claim nothing about it. The sentence starts right after the verb and opens with any word a sentence opens with, with or without a `/z/` (`zazozon varn varal balazun.` = Azozon states that Alazun is paid). That sentence is the verb's `/d/` → a second `/d/` beside the verb is rejected. The person told = a plain `/b/` before the verb (`zazozon balazun varn zalazun vehohel.` = Azozon states to Alazun that Alazun sits); a `/b/` right after the verb with a sentence following is rejected. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-verbs | rows 027f83ba16d3 | prose 7891d2be805b | confirmed by agent 2026-12-17, prose unchanged
+stamp: #speech-act-verbs | rows 4ca0f5f84a06 | prose 7891d2be805b | confirmed by agent 2026-12-18, prose unchanged
 rows: 5 (src/grammar/dependents/stand-in-vowels.ts)
 form oe / a / ae / ao / e / o / u / ua / ue / uo | set parser.JOIN_SERIES
 row reserved.standInNamed.oe | word | open | rejects standInNamedSeries
@@ -46,22 +47,22 @@ row word.reading.standInNamed | word | allowed
   reads: link | key lexReading:standInNamed
   prefer: slot standInClause | realizer speechActGloss
   solve: fn Translator.term
-  also cites: stand-in-roles.md#speech-act-verbs
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject
   accept: zazozon varn zalazun vehohel.
-  teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth.
+  teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth. ; zazozon vayebel daorn zahelan vehohel. ; gagugom zarn zalazun vehohel.
 row word.ending.rn | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key ending:rn
   solve: fn sentenceTerm
   solve: fn ownActOf | [claim] holds(T) :- on(Id). % trace Id [deny] holds(neg(T)) :- on(Id). % trace Id
-  also cites: review-advanced.md#advanced-pick-one, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs
+  also cites: review-advanced.md#advanced-pick-one, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs
   accept: zazozon varn zalazun vehohel.
-  teach: zazozon varn zalazun vehohel. ; zazozon vurn zalazun vehohel. ; zazozon varn varal balazun. ; zuwen vuorn zalazun vehohel. ; zazozon vorn zalazun vuguyol.
+  teach: zazozon varn zalazun vehohel. ; zazozon vurn zalazun vehohel. ; zazozon varn varal balazun. ; zuwen vuorn zalazun vehohel. ; zazozon vorn zalazun vuguyol. ; zazozon vaern zazozon vehohel. ; zazozon vuern zazozon vehohel. ; zazozon vuarn zalazun vehohel.
   reject: zazozon dodozel varn zalazun vehohel. (joinlessRun)
 row sentence.vpStandIn.V | placement | allowed
   template: [clause] standIn:(v {parser.JOIN_SERIES} -rn)
   reads: structure | key slot:dependent
-  also cites: stand-in-roles.md#speech-act-verbs
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon varn varal balazun.
 row standInVerbRecipient | partner | closed | rejects standInVerbRecipient
@@ -70,7 +71,7 @@ row standInVerbRecipient | partner | closed | rejects standInVerbRecipient
   predicate: enforceVerbContent (kept as code)
   decision: D-100
   advice: Put the person told before the verb (`zazozon balazun varn zalazun vehohel.`).
-  also cites: stand-in-roles.md#speech-act-verbs
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs
   accept: zazozon balazun varn zalazun vehohel.
   teach: zazozon balazun varn zalazun vehohel.
   reject: zazozon varn balazun zalazun vehohel.
@@ -216,7 +217,7 @@ The five two-vowel words move to a role letter in the same way. As objects:
 > "Azozon tells Alazun that Alazun sits."
 
 ### A whole sentence as the subject {#sentence-as-subject}
-<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses); the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
+<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
 
 English *it is … that* and *it is … to* say something about a whole sentence. You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have the English pattern:
 
@@ -226,7 +227,7 @@ English *it is … that* and *it is … to* say something about a whole sentence
 >
 > "It is hard for Azozon to walk."
 
-English opens with *it* and puts the sentence at the end. Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses). The sentence after `zarl` names who walks with its own `/z/` word, where English says *for Azozon*.
+English opens with *it* and puts the sentence at the end. Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses), or right after it, as after any noun: `zarl gamahum zazozon vowurol.` says the same thing. The sentence after `zarl` names who walks with its own `/z/` word, where English says *for Azozon*.
 
 Change the `/ɡ/` word to say something else about the same sentence:
 

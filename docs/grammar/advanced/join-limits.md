@@ -21,10 +21,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #join-limits: 1 grammar row cite (src/grammar/)
-- #allowed-joins-by-pos: 1 rejection, 7 grammar row cites (src/grammar/)
-- #constraints: 12 grammar row cites (src/grammar/)
+- #allowed-joins-by-pos: 1 rejection, 14 grammar row cites (src/grammar/)
+- #constraints: 18 grammar row cites (src/grammar/)
 - #advanced-fix-it: 1 grammar row cite (src/grammar/)
-- #rare-arities-and-edge-readings: 1 grammar row cite (src/grammar/)
+- #rare-arities-and-edge-readings: 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- join-limits.md
 -->
 
@@ -43,6 +43,7 @@ row stanceJoinNamed | word | open | rejects stanceJoinNamed
   slot: th {parser.JOIN_SERIES} -n
   note: Join-relations frame a noun or an event, and a stance is neither, so no reading composes.
   advice: Close a `/th/` join with `-l`, `-m` or `-r` (`thal`).
+  also cites: join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
   accept: zazozon vowurol thomam thelom thal.
   reject: zazozon vowurol thomam thelom than.
 -->

@@ -148,11 +148,17 @@ export const grammar = {
           quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`.",
         },
         { anchor: "phonotactics.md#number-word-exception", quote: "Count from the end: `#-` before the digits, spelled and spoken `ruo`" },
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending" },
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank." },
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point." },
       ],
       noTeaching: {
         "phonotactics.md#number-word-exception": "The section names the from-the-end marker by its spelling (`#-`, `ruo`) only; its one example is a count.",
       },
-      accept: [{ text: "zanal gruodol vuzuvem.", teach: true }, { text: "zazozon hruodol vowurol.", teach: true }, { text: "yruodol.", teach: true }, "zanal gruol vuzuvem.", "zanal g#-2e3 vuzuvem."],
+      accept: [
+        { text: "zanal gruodol vuzuvem.", teach: true }, { text: "zazozon hruodol vowurol.", teach: true }, { text: "yruodol.", teach: true }, "zanal gruol vuzuvem.", "zanal g#-2e3 vuzuvem.",
+        "zanal g~#-2 vuzuvem.", "zanal g@#-2 vuzuvem.", "zanal gruodol vuzuvem. zanal g=#-2 vuzuvem.", "zazozon vruodol.", "x#-1 zazozon vowurol.",
+      ],
       reject: [],
       differ: [["zanal grodol vuzuvem.", "zanal gruodol vuzuvem."]],
     },
@@ -163,10 +169,10 @@ export const grammar = {
       summary: "_- negative label",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
       status: "allowed",
-      cite: {
+      cite: [{
         anchor: "stacked-markers.md#stacked-markers",
         quote: "So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`).",
-      },
+      }, { anchor: "stacked-markers.md#stacked-markers", quote: "`_-` = `rue`, a digit-string label whose value is negative" }],
       accept: [{ text: "zazozon al blurahal gruebal vehohel.", teach: true }],
       reject: [],
       differ: [["zazozon al blurahal grebal vehohel.", "zazozon al blurahal gruebal vehohel."]],
@@ -182,6 +188,8 @@ export const grammar = {
         { anchor: "stacked-markers.md#stacked-markers", quote: "An error bound is a `/w/` word." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "Without `wruabal`, the sentence says *Azozon sees five cats* and gives no bound." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "A plain bound is in the units of its figure, so `wruabal grazal` is five, give or take one." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "`+-` = `rua`, a symmetric error bound ±N" },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "Word = role letter, symbol stack, digits, ordinary number ending." },
       ],
       accept: [
         { text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }, { text: "zazozon bozerom wruabal gradol vowurol.", teach: true },
@@ -209,6 +217,7 @@ export const grammar = {
         { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "The number after the bound is a count or an amount with digits, on `/ɡ/` or on `/h/`." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "a `/w/` word right before the number word it bounds, a `ra` / `ru` number with digits on `/ɡ/` or `/h/`" },
       ],
       accept: [{ text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }, "zazozon wruabal hragel vowurol.", "zazozon dogozelx wruabal g+3e vayebel."],
       reject: [
@@ -233,7 +242,7 @@ export const grammar = {
       },
       status: "allowed",
       message: "a bound in percentage points (`w+-2%*`) goes right before a figure in percent or points (`g+40%`); before any other figure, write the bound in the figure's units (`w+-2`) or in percent of it (`w+-2%`)",
-      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "With `yu` (`%*`) the bound is in percentage points, so the figure after it must itself be in percent or in points." },
+      cite: [{ anchor: "stacked-markers.md#stacked-markers", quote: "With `yu` (`%*`) the bound is in percentage points, so the figure after it must itself be in percent or in points." }, { anchor: "stacked-markers.md#stacked-markers", quote: "`yu` (`%*`) percentage points before a figure in percent or points" }],
       accept: [{ text: "zogozelx wruadoyul g+40% vehohel.", teach: true }, "zogozelx w+-2%* g+40%* vehohel.", "zazozon dogozelx w+-5% g+100 vayebel."],
       reject: ["zazozon dogozelx w+-2%* g+5 vayebel.", "zazozon dogozelx wruadoyul grazal vayebel.", "zazozon bozerom wruadoyul gradol vowurol."],
     },
@@ -249,7 +258,7 @@ export const grammar = {
       decision: "D-99",
       advice: "Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).",
       message: "a plus-or-minus bound is a /w/ word right before the number it bounds (`wruabal grazal`, `w+-2% g+40`); `rua` (`+-`) on /ɡ/ is not used",
-      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it." },
+      cite: [{ anchor: "stacked-markers.md#stacked-markers", quote: "On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it." }, { anchor: "stacked-markers.md#stacked-markers", quote: "`rua` on `/ɡ/` is not used" }],
       accept: [{ text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }],
       reject: [
         "zazozon dogozelx grazal gruabal vayebel.", "zogozelx gruabal grazal vehohel.", "zogozelx grazal gruabal gruabal vehohel.", "zogozelx gruabal vehohel.",
@@ -292,6 +301,7 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-degree", quote: "Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest." },
         { anchor: "number-roles.md#number-as-degree", quote: "Count or fraction on `/w/` (`w+3`) not used." },
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "a factor (*twice as big*) goes on `/h/`" },
+        { anchor: "special-values.md#special-values", quote: "`/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*." },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
@@ -366,6 +376,8 @@ export const grammar = {
       cite: [
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "The digits are already a percent, from 0 to 100, so don't add `%`." },
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%)." },
+        { anchor: "special-values.md#special-number-as-stance", quote: "Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance." },
+        { anchor: "special-values.md#special-number-as-stance", quote: "`thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*" },
       ],
       accept: [
         { text: "zalazun vowurol th+70.", teach: true }, "zalazun vowurol th+100.", "zalazun vowurol th+0.", "zalazun vowurol th+99.5.", "zalazun vowurol th+e.",
@@ -426,6 +438,8 @@ export const grammar = {
           quote: "A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.",
         },
         { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "One marker per word → one kind of number." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "These four are the whole set; `rao` and `rae` are not used." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words." },
       ],
       accept: [],
       reject: ["zazozon dogozelx grazal graobal vayebel."],
@@ -453,6 +467,8 @@ export const grammar = {
           anchor: "stacked-markers.md#stacked-markers",
           quote: "A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.",
         },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "These four are the whole set; `rao` and `rae` are not used." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words." },
       ],
       accept: [],
       reject: ["zazozon dogozelx grazal graebal vayebel."],
@@ -480,7 +496,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["number-roles.md"],
+    judged: ["number-roles.md", "stacked-markers.md"],
     noise: [
       { anchor: "number-roles.md#number-as-verb-by-marker", quote: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
       { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
@@ -488,6 +504,7 @@ export const grammar = {
       { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`).", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
       { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
       { anchor: "number-roles.md#number-as-degree", quote: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
+      { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "`g#-1` = the last one, framed as counting from the end.", why: "a gloss of what `g#-1` names; no form is ruled out" },
     ],
     pending: [],
   },

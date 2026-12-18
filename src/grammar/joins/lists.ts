@@ -264,6 +264,8 @@ export const grammar = {
         { anchor: "list-structure.md#fence-nesting", quote: "One list inside another: inner items, their join, the outer item, the outer join." },
         { anchor: "list-structure.md#fence-nesting", quote: "each join sits after only the stretch it closes, so the order of the joins shows the grouping" },
         { anchor: "rank-joins.md#rank-single-standalone", quote: "a rank join closes a list of one item, or of none, like the set joins." },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "any join can close a list of one item, or of none" },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional))." },
       ],
       accept: ["zodozel zogozel zal vowurol.", "zazozon zal zalazun zal vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zedudal zogudal zel zowulal zal", teach: true }, { text: "zedudal zogudal zal zowulal zel", teach: true }, { text: "zazozon zol", teach: true }, { text: "zol", teach: true }],
       reject: [],
@@ -745,6 +747,8 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "More items go before the join, not after it." },
         { anchor: "try.md#trying", quote: "The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after it still needs its join (`zazozon vowurol veruvol val er.`)." },
+        { anchor: "singability.md#speech-edges", quote: "a second word with the same role letter already signals it" },
+        { anchor: "join-limits.md#constraints", quote: "role-filling `/z/` `/d/` `/b/` `/v/` (one list per role, join required, every item starts with the join's letter, an `/h/` or `/th/` word between items doesn't end the list, `zazozon hadurom zalazun zal vowurol.`)" },
       ],
       accept: [
         { text: "zazozon zalazun zal vowurol.", teach: true },
@@ -761,6 +765,7 @@ export const grammar = {
         { text: "zazozon zalazun zol gamahum.", teach: true },
         { text: "zodozel zogozel zebezel zal gamahum.", teach: true },
         { text: "zazozon howam varuyol.", teach: true },
+        { text: "zedudal zogudal zul", teach: true },
       ],
       reject: [
         { text: "zazozon zalazun vowurol.", rejection: "joinlessRun" },

@@ -288,7 +288,7 @@ row intentionHost | partner | closed | rejects intentionHost
   partner: after * [forbidden, adjacent, except th {overlay.want} + family number or amount family number, except th {overlay.plan} + family number or amount family number]
   decision: D-46
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
-  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention
+  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar
   accept: zazozon thalom blugorum grugel vowurol.
   teach: zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon thalom blalazun vowurol. (intentionHost)

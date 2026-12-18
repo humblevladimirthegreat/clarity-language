@@ -63,6 +63,10 @@ export const grammar = {
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thohem` *if* = enough, not claimed." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Several conditions → a join in `/b/` (`thohem blugalal blozulal baem`)." },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "*unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u` = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*)." },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "cause or condition on a general claim = how things work; it holds for each member or occasion." },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "Shape: general claim + hinge + `blarl`, condition in the next sentence; a `-r` resume of the kind there = that same one, each member in turn." },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "`thohem` there → one way only (`zual geyel gwozeduyol thohem blarl zeyer veduyol.`)." },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "first, before the fence and the hinge → the whole generalization (`thubol zual gogozel vezuvel thohem blarl zogozer guzemel.`)" },
       ],
       accept: [
         { text: "zazozon vowurol thohem blerulal.", teach: true },
@@ -77,6 +81,8 @@ export const grammar = {
         { text: "zazozon vowurol thohem blarl zalazun vezuvel.", teach: true },
         { text: "zazozon vowurol thohem blurl zalazun vezuvel.", teach: true },
         "zazozon vowurol thohem blugalal blozulal baem.",
+        { text: "zual geyel gwozeduyol thohem blarl zeyer veduyol.", teach: true },
+        { text: "thubol zual gogozel vezuvel thohem blarl zogozer guzemel.", teach: true },
       ],
       reject: [],
       differ: [
@@ -85,6 +91,10 @@ export const grammar = {
         ["zazozon vowurol thohem blerulal.", "zazozon vowurol thahum blerulal."],
         ["thomam zalazun vehohel thohem blarl zazozon vowurol.", "zalazun vehohel thohem blarl zazozon thomam vowurol."],
         ["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."],
+        // On a definition `thohem` runs one way only, `thewum` both ways (usually-vs-must.md#how-things-work).
+        ["zual geyel gwozeduyol thohem blarl zeyer veduyol.", "zual geyel gwozeduyol thewum blarl zeyer veduyol."],
+        // A channel first covers the whole generalization, the condition included; after the fence, each case.
+        ["thubol zual gogozel vezuvel thohem blarl zogozer guzemel.", "zual gogozel vezuvel thubol thohem blarl zogozer guzemel."],
       ],
     },
     {
@@ -173,8 +183,8 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "causation.md#only-if", quote: "*If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }],
-      accept: [{ text: "zazozon vowurol thewum blerulal.", teach: true }, { text: "zazozon vowurol thewum blarl zalazun vezuvel.", teach: true }],
+      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "causation.md#only-if", quote: "*If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }, { anchor: "usually-vs-must.md#how-things-work", quote: "Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`)" }],
+      accept: [{ text: "zazozon vowurol thewum blerulal.", teach: true }, { text: "zazozon vowurol thewum blarl zalazun vezuvel.", teach: true }, { text: "zual geyel gwozeduyol thewum blarl zeyer veduyol.", teach: true }],
       reject: [],
       differ: [["zazozon vowurol thewum blerulal.", "zazozon vowurol thebem blerulal."]],
     },
@@ -219,6 +229,7 @@ export const grammar = {
         { anchor: "cause.md#make", quote: "A hinge after `thewom` → the `/b/` belongs to the hinge and names the condition (`thewom thahum blavulul`); no hinge for *make*: with no hinge the `bl-` word is CAUSE's own `/b/` job, naming the causer (the person who makes someone act), while a noun after a because hinge names an act or a thing." },
         { anchor: "cause.md#make", quote: "The same holds after `thohem`: *if Azozon speaks, that is what makes Alazun speak* = what Azozon does after `blarl` (`zalazun vezuyol thewom thohem blarl zazozon vezuyol.`)." },
         { anchor: "cause.md#mechanism", quote: "the hinge still names the condition (its `bl-` word)" },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "`thewom` right before the hinge → the condition is how the result is produced: `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`; without it the mechanism is unstated" },
       ],
       accept: [
         { text: "zalazun vobuvul thewom thahum blavulul.", teach: true },
@@ -228,10 +239,12 @@ export const grammar = {
         { text: "zuwovol vezohul thewom thahum blalazun.", teach: true },
         { text: "zazozon vowurol thewom thahum blerulal.", teach: true },
         { text: "zalazun vezuyol thewom thohem blarl zazozon vezuyol.", teach: true },
+        { text: "zual gogozel vezuvel thewom thohem blarl zogozer guzemel.", teach: true },
       ],
       reject: [],
       differ: [
         ["zalazun vobuvul thewom thahum blavulul.", "zalazun vobuvul thahum blavulul."],
+        ["zual gogozel vezuvel thewom thohem blarl zogozer guzemel.", "zual gogozel vezuvel thohem blarl zogozer guzemel."],
         ["zalazun vezuyol thewom blazozon.", "zazozon vezuyol thewom blalazun."],
         ["zazozon vowurol thewom thahum blerulal.", "zazozon vowurol thewom thohem blerulal."],
         ["zalazun vezuyol thewom blazozon.", "zalazun vezuyol thewom thahum blazozon."],

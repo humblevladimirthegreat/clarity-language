@@ -248,7 +248,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows f484f263ca1b | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #speech-act-statement-question-command | rows 02c9352ef3a7 | prose 9b029b383f23 | confirmed by agent 2026-12-18, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -277,9 +277,9 @@ row force.a | word | allowed
   reads: frame:force | key edge:force
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start
   accept: yal zodozel vowurol.
-  teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol.
+  teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol. ; zazozon vowurol. yal zalazun veruvol.
 row force.e | word | allowed
   slot: root e {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
@@ -300,7 +300,7 @@ row force.u | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped

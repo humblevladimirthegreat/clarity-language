@@ -45,6 +45,7 @@ export const grammar = {
         { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol." },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters)" },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "Shorthand `bugorum g+3` = spelled `bugorum gragel`." },
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Role letter + `r` → a number, not the join word `uo`." },
       ],
       accept: [
         { text: "zazozon bozerom gradom vowurol.", teach: true },

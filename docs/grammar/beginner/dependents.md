@@ -59,9 +59,9 @@ You need a second sentence only when the description is a clause. A later lesson
 **Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
-<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); a `/ɡ/` word right after it still describes it, as after any noun; the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 92d4b7f88493 | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
+stamp: #dependent-clauses | rows e344b719fceb | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -99,16 +99,17 @@ row standIn.e | word | allowed
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
-  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses
+  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, stand-in-roles.md#sentence-as-subject
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon balazun vezuyol darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; thevemem zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon balazun vezuyol darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; thevemem zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vezuyol darl zalazun vayebel darl zahelan vehohel. ; zazozon vezuyol balazun darl zalazun vehohel. ; gamahum zarl zazozon vowurol. ; gagugom zarl zalazun vehohel. ; zarl gamahum zazozon vowurol.
   reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
   template: [word] host:h|th standIn:(b -rl|rm)
   reads: structure | key slot:dependent
-  also cites: dependents.md#hinges, dependents.md#hinges
+  also cites: dependents.md#hinges, dependents.md#hinges, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
   accept: zazozon vowurol thahum blarl zalazun veruvol.
-  teach: zazozon vozuyel herom blarl zalazun vowurol.
+  teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel. ; zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.
+  reject: zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel. (joinlessRun)
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
@@ -118,7 +119,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 9d8a7cf7b9fa | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
+stamp: #dependent-clauses | rows 9d8a7cf7b9fa | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
@@ -135,7 +136,7 @@ row standIn.u | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 11c0ba3a8660 | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
+stamp: #dependent-clauses | rows 11c0ba3a8660 | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
@@ -147,7 +148,7 @@ row standIn.e.blank | word | allowed
   teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vanam derl zer vowurol. ; zalazun vanam derl dogozelx grar zazozon vayebel.
 -->
 
-Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
+Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for.
 
 > `zazozon vezuyol balazun darl zodozel veruvol.`
 >

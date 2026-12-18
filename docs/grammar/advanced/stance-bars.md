@@ -22,9 +22,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #which-bar: 2 grammar row cites (src/grammar/)
-- #who-sets-the-bar: 6 grammar row cites (src/grammar/)
-- #limits-and-hopes: 4 grammar row cites (src/grammar/)
+- #which-bar: 8 grammar row cites (src/grammar/)
+- #who-sets-the-bar: 15 grammar row cites (src/grammar/)
+- #ranking-a-kind: 5 grammar row cites (src/grammar/)
+- #limits-and-hopes: 10 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stance-bars.md
 -->
 

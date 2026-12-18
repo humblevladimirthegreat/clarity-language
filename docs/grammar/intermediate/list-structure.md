@@ -262,7 +262,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   partner: after root a {parser.JOIN_SERIES} -l|m [required, adjacent]
   at: listLast
   predicate: enforceRespectively (kept as code)
-  also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively
+  also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zal vowurol veruvol wubam val.
   reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.

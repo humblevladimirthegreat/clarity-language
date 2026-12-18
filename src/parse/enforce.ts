@@ -100,13 +100,20 @@ export class ConstructionError extends SentenceParseError {
  * A closing bracket closes one open span, and a close-all `|` every span still open, so a closing bracket that opens
  * a word has no span to close: none was open (`d[ azozon ] ]`), or a close-all before it closed them all
  * (span-nesting.md#close-forms-complete-editorial-close-all). A span's own closer ends its word and never opens one.
+ * With both close marks, `#` goes first (`d[…#|]`), so `|#` just inside a cite's or aside's closing bracket is
+ * rejected here, before the cite's inside could be kept as unread wording; an opaque payload (`<…>`) keeps its spelling.
  * Runs on the text, before its words are read.
  */
 export function enforceSpanClosers(text: string): void {
   for (const segment of segmentUtterance(text)) {
-    if (segment.kind === "word" && /^[\])>]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
+    if (segment.kind !== "word") continue;
+    if (REVERSED_CLOSE_MARKS.test(segment.text.replace(/<[^>]*>/g, "<>"))) throw new ConstructionError("closeMarkOrder", `"${segment.text}"`);
+    if (/^[\])>]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
   }
 }
+
+/** A close-all `|` written before the editorial `#` just inside a closing bracket (`d[…|#]`), as the whole mark. */
+const REVERSED_CLOSE_MARKS = /(?<![#|])\|#[\])]/;
 
 /** Word- and slot-level checks over the token stream, before the sentence grammar runs. */
 export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {

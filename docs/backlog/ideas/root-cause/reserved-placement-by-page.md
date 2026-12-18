@@ -10,7 +10,8 @@
 
 - `7bcef453f` placed `hookPlainLandmark` under *Hooks — in-clause* (site `design-decisions.md#D-22`);
 - `d9495fd5b` placed `likenessDegreeClosed` under *Hosted relations*;
-- `0edd3180e` placed `hookPlainLandmark` again, under the same heading, once it gained a cite under `hooks.md#extra-noun` while its summaries were judged.
+- `0edd3180e` placed `hookPlainLandmark` again, under the same heading, once it gained a cite under `hooks.md#extra-noun` while its summaries were judged;
+- *prose-in-step-judge-advanced C10: place reserved.hookedJoin.lx under Hooked joins by its new first cite* placed `reserved.hookedJoin.lx` (2026-12-18), whose first cite, under `hooked-joins.md#hooked-joins-hooks`, moved it off its `site` key `hooks|hooked-joins.md#hooked-joins`; a page key `hooks|hooked-joins.md` would have held it.
 
 The judging stories for the Intermediate and Advanced bands add cites to many rows, so this will recur.
 

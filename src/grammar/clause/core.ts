@@ -248,6 +248,7 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "`bl` + span = an extra noun that completes the host right before it, as a `bl-` word does" },
         { anchor: "phonotactics.md#syllabic-l", quote: "a hosted extra noun writes `l` after its `b`." },
         { anchor: "spans-as-words.md#span-noun", quote: "As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list" },
+        { anchor: "generations.md#kin-generations", quote: "Whose family → that person in a `bl-` word right after the number" },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",
@@ -271,6 +272,7 @@ export const grammar = {
         "zazozon vowurol el bl@<Sam> bl@<Ann> bal.",
         "zazozon vowurol el blohahal bl@<Ann> bal.",
         { text: "yel hewem blar zazozon vowurol.", teach: true },
+        { text: "zalazun growamol blazozon vowurol.", teach: true },
       ],
       reject: [],
       differ: [["yel hewem bar zazozon vowurol.", "yel hewem blar zazozon vowurol."]],
