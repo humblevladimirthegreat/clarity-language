@@ -269,6 +269,7 @@ describe("run-queue status", () => {
       global: false,
       areas: [],
       skipRetro: false,
+      last: false,
       cloudReady: true,
       cloud: null,
       cloudBlock: null,
@@ -335,13 +336,14 @@ describe("run-queue status", () => {
     assert.deepEqual(view().get("d")!.decisions, [], "its park holds the decisions");
   });
 
-  it("marks a story whose front matter sets `reload`, or whose record sets `skipRetro` (in the view and on its `--status` line), and no other", () => {
+  it("marks a story whose front matter sets `reload`, or whose record sets `skipRetro` or `last` (in the view and on its `--status` line), and no other", () => {
     checkout();
-    put(story("c", { skipRetro: true, reload: true }));
+    put(story("c", { skipRetro: true, reload: true, last: true }));
     const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    assert.deepEqual([stories.get("c")!.skipRetro, stories.get("c")!.reload, stories.get("a")!.skipRetro, stories.get("a")!.reload], [true, true, false, false]);
-    assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l)), ["  a: todo; ready", "  c: todo; ready (no retro)"]);
+    const marks = (id: string) => [stories.get(id)!.skipRetro, stories.get(id)!.reload, stories.get(id)!.last];
+    assert.deepEqual([marks("c"), marks("a")], [[true, true, true], [false, false, false]]);
+    assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l)), ["  a: todo; ready", "  c: todo; ready (no retro) (last)"]);
   });
 
   it("names the parent of a story split at the phase cap, and shows one with no priority as waiting on one on its `--status` line", () => {
