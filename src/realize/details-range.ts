@@ -5,6 +5,7 @@
  * same-role word (same-role-words.md#same-role-words) stands in the same place, labelled by its own sense.
  */
 import type { MeaningDetail } from "./meaning.js";
+import { codeInventory, hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, hookWord, hostedOf, inClauseLabels, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
@@ -31,7 +32,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
   const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === "n" && !detail.values["gloss"];
   if (named) out.named.add(part);
-  const table = detail.key === "hookJob:span" ? spanLabels(context.inventory) : inClauseLabels(context.inventory);
+  const table = detail.key === "hookJob:span" ? spanLabels(codeInventory()) : hookCodeKeyed(inClauseLabels(context.inventory), context.inventory);
   const word = (named ? titledHookWord : hookWord)(detail, table, context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));
   return true;

@@ -124,8 +124,8 @@ function isIntentionStance(token: IToken): boolean {
 
 /** `uom` *contrary to*: a `/th/` stance right after it is its opposing zone (contrary-to.md#contrary-to-stance). */
 function isZoneHook(token: IToken, inventory: FormInventory): boolean {
-  const family = (token.payload as LexWord | undefined)?.family;
-  return tokenIs(token, Hook) && family?.kind === "hook" && jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", family.form) === "contraryTo";
+  const word = token.payload as LexWord | undefined;
+  return tokenIs(token, Hook) && word?.family.kind === "hook" && jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", word.raw) === "contraryTo";
 }
 
 

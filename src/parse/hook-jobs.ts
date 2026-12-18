@@ -17,6 +17,7 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
+import { codeInventory } from "./word-codes.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
@@ -68,9 +69,11 @@ export function spanEndpointKind(word: LexWord | undefined, inventory: FormInven
 export const spanVowels = formSet("parser.SPAN_VOWELS");
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
-export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
+export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  return spanVowels(inventory).has(word.family.form.slice(0, -1));
+  // A hook's form is its code (`hookShape`, classify.ts): a member that spells a range hook in the default inventory is
+  // one wherever a trade puts it.
+  return spanVowels(codeInventory()).has(word.family.form.slice(0, -1));
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
@@ -167,7 +170,7 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
  * before a `bl-` landmark is the noun's owner.
  */
 export function isGenitiveHookWord(word: LexWord, inventory: FormInventory): boolean {
-  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.family.form) === "rewordOpen";
+  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.raw) === "rewordOpen";
 }
 
 /**
@@ -191,7 +194,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
     return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
   // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
-  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord, inventory)) return "span";
+  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
   // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
   // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
   if (word.ending === "r" && (!afterJoin || landmark)) return "resume";

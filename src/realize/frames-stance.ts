@@ -295,10 +295,16 @@ export function isStandaloneJoin(frame: MeaningFrame): boolean {
 /**
  * A standalone stance join, written last in the body as the page writes it (`zazozon vowurol thul`), after the verb,
  * so no stance word stands right before it (verb-and-stance-joins.md#stance-join-reach); first in the body when it
- * covers another frame (`thul zual godozel vowurol`, frames-order.ts).
+ * covers another frame (`thul zual godozel vowurol`, frames-order.ts). Under a fill-ask question a standalone join on
+ * **-r** is the member asked for (`yel thur zazozon vowurol.`, `th-why-else`), as the force frame says.
  */
 export function standaloneJoinGloss(view: MeaningReading, index: number, tables: ClassifyTables): string {
-  return joinLeaf(view.frames[index]!.values, "th", false, tables);
+  return joinLeaf(view.frames[index]!.values, "th", false, tables, isFillAskView(view));
+}
+
+/** True when the reading's force frame asks a fill-ask question (questions.md#fill-ask). */
+function isFillAskView(view: MeaningReading): boolean {
+  return view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk");
 }
 
 // ── Frame realizers (frames.ts) ──
@@ -340,7 +346,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const framedNouns = new Set(slots.framed.keys());
   const verbFirst = actOrder(slots.acts, tables) !== "statement";
   // In a fill-ask question every digitless -r number is a blank (digitless-exponents.md#how-many), as the force frame says.
-  const asked = view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk");
+  const asked = isFillAskView(view);
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
       const grounds = offsetGroundsOf(view, view.frames[index]!);

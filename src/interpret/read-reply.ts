@@ -555,7 +555,7 @@ export function userReply(reply: Reading, tables: ClassifyTables | undefined): D
   const hook = only.words[0];
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
   if (only.key !== "hookJob:extraNoun" || !only.hosted || hook?.family.kind !== "hook" || !tables) return undefined;
-  return jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook.family.form) === "usedBy" ? only : undefined;
+  return jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook.raw) === "usedBy" ? only : undefined;
 }
 
 /**

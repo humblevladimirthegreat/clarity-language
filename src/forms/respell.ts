@@ -42,17 +42,24 @@ function requireDefault(from: Inventory): void {
   }
 }
 
-/** A part's letters under `to`: its value traded by the slot's map, a short-written hook kept short. */
-function spellPart(part: WordPart, to: Inventory): string {
+/**
+ * A part's letters under `to`: its value traded by the slot's map. A hook before an `x` seam (a hooked join's or a hook
+ * prefix's, `seamHook`) is written as such a hook is, an `-l` hook without its `l`, whatever the hook it replaces; a
+ * hook word's and a hook compound's are written whole. A hooked join's hook (`joinHook`) is a hook word, so the
+ * whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`).
+ */
+function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
-  const next = to.slots[part.slot as TradeSlot]?.get(part.value);
+  const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
+  const next = hookWord ?? to.slots[part.slot as TradeSlot]?.get(part.value);
   if (next === undefined || next === part.value) return part.letters;
-  return part.slot === "hook" && part.letters !== part.value ? writtenHookForm(next) : next;
+  return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
 }
 
 /**
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
- * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule.
+ * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
+ * the whole-word rule.
  */
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
@@ -64,7 +71,10 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
     const sense = to.senses.get(pos + word.raw.slice(prefix.length));
     if (sense !== undefined) return prefix + sense;
   }
-  return parts.map((part) => spellPart(part, to)).join("");
+  const family = word.family;
+  const joinHook = family.kind === "joinMarker" && family.hook !== undefined;
+  const seamHook = joinHook || (family.kind === "x" && family.xFamily === "hookPrefix");
+  return parts.map((part) => spellPart(part, to, { seamHook, joinHook })).join("");
 }
 
 /**
@@ -118,19 +128,118 @@ export function textWords(text: string): TextWord[] {
   return words;
 }
 
+/** The slots that open a word (its role letter, a `gl-` / `bl-` `l`) and those that close it (ending, resume sense, plural). */
+const PREFIX_SLOTS: ReadonlySet<PartSlot> = new Set<PartSlot>(["pos", "bound"]);
+const TAIL_SLOTS: ReadonlySet<PartSlot> = new Set<PartSlot>(["ending", "resumeSense", "plural"]);
+
+/** A word's prefix, stem and tail letters: the role letter (and `l`), what lies between, and the ending with what follows it. */
+function splitWord(parts: readonly WordPart[]): { prefix: string; stem: string; tail: string; ending: string | undefined } {
+  const join = (list: readonly WordPart[]) => list.map((part) => part.letters).join("");
+  let open = 0;
+  while (open < parts.length && PREFIX_SLOTS.has(parts[open]!.slot)) open += 1;
+  let close = parts.length;
+  while (close > open && TAIL_SLOTS.has(parts[close - 1]!.slot)) close -= 1;
+  const ending = parts.slice(close).find((part) => part.slot === "ending")?.value;
+  return { prefix: join(parts.slice(0, open)), stem: join(parts.slice(open, close)), tail: join(parts.slice(close)), ending };
+}
+
+/** The stem of a spelled word as the parser reads it, or undefined when the spelling is no word. */
+function stemOf(raw: string): string | undefined {
+  const parsed = tryParseWord(raw);
+  return parsed ? splitWord(wordParts(parsed)).stem : undefined;
+}
+
 /**
- * The text as `to` spells it, parsed under `from` (the default inventory): each word respelled, everything between
- * words kept as written. A word that does not parse (a fragment, a letter named in prose) is kept as written.
+ * A holder compound (holder.md#naming-whose-view-a-sentence-gives) as `to` spells it: a host the inventory trades
+ * (role letter + sense form, by the sense or whole-word rule) whose own last letter is followed by the holder as its
+ * noun would be written without a role letter (`theyom` + `azozon`). Undefined for a word that opens with no traded host.
  */
-export function respellText(text: string, from: Inventory, to: Inventory): string {
+function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
+  // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
+  if (prefix !== "th") return undefined;
+  for (let k = raw.length - 1; k > prefix.length; k--) {
+    const host = raw.slice(0, k);
+    if (!/[lmr]$/.test(host) || !/^[aeou]/.test(raw.slice(k))) continue;
+    const sense = to.senses.get(host);
+    const next = sense !== undefined ? prefix + sense : undefined;
+    if (next === undefined || next === host) continue;
+    if (tryParseWord(`z${raw.slice(k)}`)) return next + raw.slice(k);
+  }
+  return undefined;
+}
+
+/**
+ * A holder or a viewpoint lateral whose anchor, written as its noun would be without a role letter (`theyom` + `ayan`,
+ * holder.md#naming-a-holder; `hewuhoth` + `awan`, viewpoint.md#a-side-of-a-facing-person), the inventory spells
+ * otherwise: the word with the anchor as `to` spells that noun (`theyomayanx` when `zayan` is `zayanx`). A lateral's
+ * anchor is what follows its `th` seam; a holder's, a noun after a `/th/` word's `-l`, `-m` or `-r`, as `spellHolder`
+ * finds it. Undefined for any other word, or an anchor the inventory leaves as it is.
+ */
+function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string, to: Inventory): string | undefined {
+  const raw = word.raw;
+  const anchors: string[] = [];
+  if (word.family.kind === "x" && word.family.xFamily === "lateral") {
+    const seam = parts.findIndex((part) => part.slot === "seam" && part.letters === "th");
+    if (seam >= 0) anchors.push(parts.slice(seam + 1).map((part) => part.letters).join(""));
+  } else if (prefix === "th") {
+    for (let k = raw.length - 1; k > prefix.length; k--) {
+      if (/[lmr]$/.test(raw.slice(0, k)) && /^[aeou]/.test(raw.slice(k))) anchors.push(raw.slice(k));
+    }
+  }
+  for (const anchor of anchors) {
+    // An anchor is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`).
+    const noun = tryParseWord(`z${anchor}`);
+    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(wordParts(noun), noun, to) : undefined;
+    if (next && next !== `z${anchor}`) return raw.slice(0, raw.length - anchor.length) + next.slice(1);
+  }
+  return undefined;
+}
+
+/** One word of a text and its spelling under `to`. */
+export type RespelledWord = TextWord & { next: string };
+
+/**
+ * The words of a text that parse, each with its spelling under `to`, parsed under `from` (the default inventory). A
+ * word is spelled by the inventory's rules (`spellParts`); one they leave as it is takes, when it is a holder compound
+ * whose host is traded, the host's spelling (`spellHolder`), when it is a holder or a lateral whose anchor is traded,
+ * the anchor's spelling (`spellAnchor`), and when it is a resume (`-r`, pronouns.md#resume-with-r),
+ * the stem of the latest word before it with the same stem, as that word is spelled (`xezem … xezer` → `xugohul …
+ * xugohur`), whatever its role letter. Only a content word resumes a stem: a join word's vowels are its series, and a
+ * join on **-r** is its unspecified member, not a resume (`gan blar` → `gaon blar`, joins.md#unspecified-member-r-phrase).
+ */
+export function respelledWords(text: string, from: Inventory, to: Inventory): RespelledWord[] {
   requireDefault(from);
-  let out = "";
-  let at = 0;
+  const out: RespelledWord[] = [];
+  const latest = new Map<string, string>(); // a stem as written to that stem as the trade spells it, latest word first
   for (const { word, start } of textWords(text)) {
     const parsed = tryParseWord(word);
     if (!parsed) continue;
-    const next = spellParts(wordParts(parsed), parsed, to);
-    if (next === parsed.raw) continue;
+    const parts = wordParts(parsed);
+    const { prefix, stem, tail, ending } = splitWord(parts);
+    const content = parsed.family.kind === "content";
+    let next = spellParts(parts, parsed, to);
+    if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
+    if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
+    if (next === parsed.raw && ending === "r" && stem && content) {
+      const resumed = latest.get(stem);
+      if (resumed !== undefined) next = prefix + resumed + tail;
+    }
+    if (stem && content) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
+    out.push({ word, start, next });
+  }
+  return out;
+}
+
+/**
+ * The text as `to` spells it, parsed under `from` (the default inventory): each word respelled (`respelledWords`),
+ * everything between words kept as written. A word that does not parse (a fragment, a letter named in prose) is kept
+ * as written.
+ */
+export function respellText(text: string, from: Inventory, to: Inventory): string {
+  let out = "";
+  let at = 0;
+  for (const { word, start, next } of respelledWords(text, from, to)) {
+    if (next === word) continue;
     out += text.slice(at, start) + next;
     at = start + word.length;
   }

@@ -127,6 +127,7 @@ export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = [
   indexSayForms(index, tables);
   indexSameRoleForms(index, tables);
   indexOverlayForms(index, tables);
+  indexPronounForms(index, tables);
   indexLineForms(index, extraLines, tables);
   return index;
 }
@@ -154,6 +155,24 @@ export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
 /** Each sake root under its sake label (lexicon-overlays.csv, sakes.md#word-shape): `competence` → `uwa`. */
 function sakeRoots(tables: ClassifyTables): Map<string, string> {
   return new Map([...tables.sakeGloss].map(([root, label]) => [label, root]));
+}
+
+/**
+ * Every pronoun (`closed.pronoun`) as the tables' inventory spells it, under each role letter (and `gl-` / hosted
+ * `bl-`): the root forms cover **-l/-m/-n** with no `-x`, and a trade may spell a pronoun with or without its plural
+ * `-x` (`uwen` → `uwenx`, which reads as *speaker*). A resume is written on the letters before its written ending and
+ * `-x` (`zawanx … dawar`), so those letters are the root its sense label resumes.
+ */
+function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
+  for (const form of Object.values(membersByJob(tables.inventory, "closed.pronoun"))) {
+    for (const prefix of [...POS, "gl", "bl"]) {
+      const surface = `${prefix}${form}`;
+      const gloss = glossOne(surface, tables, {});
+      if (!gloss) continue;
+      add(index.forms, gloss, surface);
+      add(index.roots, gloss.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, ""), form.replace(/[mn]x?$/, ""));
+    }
+  }
 }
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */

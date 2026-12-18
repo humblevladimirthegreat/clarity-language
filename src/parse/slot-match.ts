@@ -4,6 +4,7 @@ import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventor
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
+import { hookCodeSpelling, pronounCodeSpelling } from "./word-codes.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -45,13 +46,28 @@ const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !
  */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm ?? word.hostOverlay?.senseForm;
 
-/** A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form. */
-const hookForm = (word: LexWord): string | undefined =>
+/**
+ * A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form: its code (`hookShape`,
+ * classify.ts), which a slot's `vowels` read.
+ */
+const hookCode = (word: LexWord): string | undefined =>
   word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
 
-/** A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`): what a closed pronoun's members spell. */
-const pronounForm = (word: LexWord): string | undefined =>
-  word.family.kind === "content" && word.family.roots.length === 1 ? `${word.family.roots[0]}${word.ending ?? ""}${word.plural ? "x" : ""}` : undefined;
+/** A hook's code as the tables' inventory spells it (`hookCodeSpelling`): what a hook set's members spell. */
+const hookForm = (word: LexWord, tables?: SlotTables): string | undefined => {
+  const code = hookCode(word);
+  return code === undefined || !tables?.inventory ? code : hookCodeSpelling(code, tables.inventory);
+};
+
+/**
+ * A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`), its code (`pronounShape`, classify.ts)
+ * as the tables' inventory spells it: what a closed pronoun's members spell.
+ */
+const pronounForm = (word: LexWord, tables?: SlotTables): string | undefined => {
+  if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
+  const code = `${word.family.roots[0]}${word.ending ?? ""}${word.plural ? "x" : ""}`;
+  return (tables?.inventory ? pronounCodeSpelling(code, tables.inventory) : undefined) ?? code;
+};
 
 /**
  * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
@@ -240,7 +256,7 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.bracket && !(word.family.kind === "writingSpan" && slot.bracket.includes(word.family.bracket))) return false;
   if (slot.set !== undefined && !setMembers(slot.set, tables).includes(setPart(slot.set, word, tables) ?? "")) return false;
   // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
-  if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
+  if (slot.vowels && !slot.vowels.includes(hookCode(word)?.slice(0, -1) ?? "")) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
   // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).

@@ -5,6 +5,7 @@
  * `liftRanges` before writing it, and the count is then written without them (`withoutLifted`).
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
+import { codeInventory } from "../parse/word-codes.js";
 import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { numberTermLeaf } from "./numbers.js";
@@ -40,7 +41,7 @@ export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory:
     const hosted = hostedOf(span);
     // The range's far end is a count like the near one: a number on `/ɡ/`, written as a role number is, on its letter.
     if (hosted.kind !== "number") throw new Unrealized("noRule", `a count's range to a ${hosted.kind}`);
-    const hook = (titled ? titledHookWord : hookWord)(span, spanLabels(inventory), writers);
+    const hook = (titled ? titledHookWord : hookWord)(span, spanLabels(codeInventory()), writers);
     const written = [hook, numberTermLeaf(hosted, "z").replace(/^z-/, "g-")];
     lifted.add(span);
     return written;

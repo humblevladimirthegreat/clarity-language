@@ -30,6 +30,7 @@
  */
 
 import { isKindReference, isScaleShared, visitResult } from "./ast-walk.js";
+import { codeInventory, hookCodeSpelling } from "./word-codes.js";
 import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
 import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
@@ -551,10 +552,12 @@ export function sensePieces(
   }
   switch (family.kind) {
     case "hook":
-      return [hookLabel(family.form, ctx, tables.inventory)];
+      // A hook's form is its code (`hookShape`, classify.ts): a range reads it as the code inventory spells it, as the
+      // range is found (`isSpanHook`); any other job reads the word as written in the tables' inventory.
+      return [ctx.hookJob === "span" ? hookLabel(family.form, ctx, codeInventory()) : hookLabel(word.raw, ctx, tables.inventory)];
     case "joinMarker": {
       const label = joinMarkerLabel(word, ctx, tables.inventory);
-      return [family.hook ? `${hookedJoinHookLabel(family.hook, word.pos, tables.inventory)}-x-${label}` : label];
+      return [family.hook ? `${hookedJoinHookLabel(hookCodeSpelling(family.hook, tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {

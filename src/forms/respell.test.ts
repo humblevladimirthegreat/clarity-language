@@ -68,10 +68,50 @@ describe("respell", () => {
     assert.equal(respellWord("zual", DEFAULT_INVENTORY, SERIES_UE), "zuel");
     assert.equal(respellWord("zexual", DEFAULT_INVENTORY, SERIES_UE), "zexuel");
     assert.equal(respellWord("zexual", DEFAULT_INVENTORY, HOOK_OM), "zomxual");
+    // A hook before an `x` seam takes the written form of the hook it becomes: `em`, written whole, as `el` goes short.
+    const hookEmEl: Inventory = { name: "hook em:el", words: new Map(), senses: new Map(), slots: { hook: new Map([["em", "el"]]) } };
+    assert.equal(respellWord("zemxuam", DEFAULT_INVENTORY, hookEmEl), "zexuam");
   });
 
   it("trades a sense form at word level", () => {
     assert.equal(respellWord("habal", DEFAULT_INVENTORY, SENSE_ABAM), "habam");
+  });
+
+  it("trades a hooked join's hook with the hook word, written as a hooked join writes it", () => {
+    const hooks: Inventory = { name: "al:am um:ael", words: new Map([["al", "am"], ["um", "ael"]]), senses: new Map(), slots: {} };
+    assert.equal(respellWord("zaxual", DEFAULT_INVENTORY, hooks), "zamxual");
+    assert.equal(respellWord("humxal", DEFAULT_INVENTORY, hooks), "haexal");
+    assert.equal(respellWord("al", DEFAULT_INVENTORY, hooks), "am");
+  });
+
+  it("spells a holder's or a lateral's anchor as its noun is spelled", () => {
+    const pronoun: Inventory = { name: "zayan:ayanx", words: new Map(), senses: new Map([["zayan", "ayanx"], ["zawan", "awanx"]]), slots: {} };
+    assert.equal(respellText("zayan theyomayan thagom vowurol.", DEFAULT_INVENTORY, pronoun), "zayanx theyomayanx thagom vowurol.");
+    assert.equal(respellText("yol vowurol hewuhothawan.", DEFAULT_INVENTORY, pronoun), "yol vowurol hewuhothawanx.");
+  });
+
+  it("spells a resume as its antecedent is spelled, whatever its role letter", () => {
+    const linker: Inventory = { name: "xezem:xugohul", words: new Map([["xezem", "xugohul"]]), senses: new Map(), slots: {} };
+    const text = "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.";
+    assert.equal(respellText(text, DEFAULT_INVENTORY, linker), "zalazun veruvol. xugohul zazozon vehohel. xugohur zahelan vowurol.");
+    const hinge: Inventory = { name: "thohem:oval", words: new Map(), senses: new Map([["thohem", "oval"]]), slots: {} };
+    assert.equal(respellText("thohem blerulal. dohel. hoher.", DEFAULT_INVENTORY, hinge), "thoval blerulal. dohel. hoher.");
+    assert.equal(respellText("thohem blerulal. doher.", DEFAULT_INVENTORY, hinge), "thoval blerulal. dovar.");
+    // A resume with no earlier word of its stem, and a word the trade spells itself, keep their own spelling.
+    assert.equal(respellText("xezer zahelan vowurol.", DEFAULT_INVENTORY, linker), "xezer zahelan vowurol.");
+    // A join on -r is its unspecified member, no resume of the join word before it.
+    const relation: Inventory = { name: "gan:aon", words: new Map(), senses: new Map([["gan", "aon"]]), slots: {} };
+    assert.equal(respellText("zugedal gan blar.", DEFAULT_INVENTORY, relation), "zugedal gaon blar.");
+  });
+
+  it("spells a holder compound's traded host", () => {
+    const evidential: Inventory = { name: "theyom:eyor", words: new Map(), senses: new Map([["theyom", "eyor"]]), slots: {} };
+    assert.equal(respellText("zalazun theyomazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyorazozon vudurul.");
+    assert.equal(respellText("zalazun theyomeyel vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyoreyel vudurul.");
+    assert.equal(respellText("zalazun thebamazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun thebamazozon vudurul.");
+    // Only a `/th/` overlay hosts a holder: a word on another letter that opens with a traded form is no holder compound.
+    const mood: Inventory = { name: "gadam:aham", words: new Map(), senses: new Map([["gadam", "aham"]]), slots: {} };
+    assert.equal(respellText("zazozon waram gadamul vowurol.", DEFAULT_INVENTORY, mood), "zazozon waram gadamul vowurol.");
   });
 
   it("keeps what lies between words, and a word that does not parse", () => {

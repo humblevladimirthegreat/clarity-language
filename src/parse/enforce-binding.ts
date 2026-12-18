@@ -5,7 +5,7 @@ import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
 import { enforceRecastPlace } from "./enforce-recast.js";
-import type { AnaphorBind } from "./types.js";
+import type { AnaphorBind, LexWord } from "./types.js";
 
 /**
  * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an
@@ -17,6 +17,10 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     enforceBindRow("tagBoundRebind", bind, tables);
     // A place recast on `/h/`: the row `recastPlaceOnH` (pronouns/resume.ts).
     enforceRecastPlace(bind, tables);
+    // A resume of a pronoun read as its job's code (`pronounShape`, classify.ts) is a resume of that code, which its own
+    // letters do not show where a trade gives two pronouns one stem (`awan`, `awanx`): the row `topicOfTopic` reads it
+    // on its antecedent's code root, after binding.
+    if (bind.kind === "content" && bind.antecedent) enforceWordRow("topicOfTopic", resumeOnCode(bind.pronoun, bind.antecedent), tables);
     if (bind.antecedent) continue;
     enforceBindRow("tagBoundExpired", bind, tables);
     enforceBindRow("numberResumeUnbound", bind, tables);
@@ -29,6 +33,13 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     enforceBindRow("resumeSenseName", bind, tables);
     // A content -r with no earlier match, a name's included, is the one you both already know (pronouns.md#resume-r).
   }
+}
+
+/** A one-root resume on its one-root antecedent's root, where the two differ (a pronoun read as its code); else itself. */
+function resumeOnCode(resume: LexWord, antecedent: LexWord): LexWord {
+  const [own, code] = [resume.family, antecedent.family];
+  if (own.kind !== "content" || code.kind !== "content" || own.roots.length !== 1 || code.roots.length !== 1) return resume;
+  return own.roots[0] === code.roots[0] ? resume : { ...resume, family: { ...own, roots: [code.roots[0]!] } };
 }
 
 /**

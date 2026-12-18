@@ -7,6 +7,7 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { hookCodeKeyed } from "../parse/word-codes.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
@@ -116,7 +117,10 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
   return `${gloss}${suffix}`;
 }
 
-/** A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). */
+/**
+ * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
+ * `series` and `ending` as its code (`hookShape`, src/parse/classify.ts), so `table` is keyed by code (`hookCodeKeyed`).
+ */
 export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
@@ -203,7 +207,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = extraNoun(tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
+  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;
