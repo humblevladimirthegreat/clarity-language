@@ -6789,7 +6789,7 @@
     "tracked": true
   },
   "src/realize/numbers-and-literals.test.ts": {
-    "hash": "8a3831ade809",
+    "hash": "90316096de3f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
