@@ -223,8 +223,10 @@ export const grammar = {
         { text: "zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel.", teach: true },
         "zazozon vowurol. zwuzel veruvol.",
         "zazozon zalazun zal vowurol. zwuzel veruvol.",
+        { text: "zazozon d<kimchi> vayebel. zalazun dwudel vayebel.", teach: true },
       ],
       reject: [],
+      differ: [["zazozon d<kimchi> vayebel. zalazun dwudel vayebel.", "zazozon d<kimchi> vayebel. zalazun dwuder vayebel."]],
       // A new one reads as the noun it copies (the realizer's preferred form, which holds no pointer); the reach vowel of
       // a new one changes nothing, whichever it is: the pointer copies only the noun. For a common noun, the pointer says
       // what the noun written out says, and without the words that described it.
@@ -321,9 +323,13 @@ export const grammar = {
         { text: "zazozon vowurol. zwuzer vehohel.", teach: true },
         "zazozon vowurol. xodozel. zwuzer vehohel.",
         { text: "xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.", teach: true },
+        { text: "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", teach: true },
+        "zazozon d[zalazun dodozel vayebel] vezuyol. zahelan dwuder vayebel.",
       ],
       // A goodbye (the same speaker's second greeting) ends the window, and a noun that names an event is no sentence to read.
       reject: [
+        "zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.",
+        "zazozon d[zalazun bahelan dodozel vezuyol] vezuyol. zalazun dwuber vayebel.",
         "zwuzer vehohel.",
         "zalazun vowurol. zwuzar vehohel.",
         "zalazun vowurol. zwuzur vehohel.",

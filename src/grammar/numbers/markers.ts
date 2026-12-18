@@ -135,6 +135,9 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Repeat a number already given → keep a digit (`drager`)." },
       ],
+      noTeaching: {
+        "digitless-exponents.md#a-number-with-no-digits": "The section names the resume only in passing (`drager`) and sends the reader to number-markers.md#number-endings, where its examples stand.",
+      },
       accept: [
         { text: "zalazun dragel vayebel. zazozon drager vayebel.", teach: true },
         { text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true },

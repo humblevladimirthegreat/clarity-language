@@ -193,6 +193,7 @@ export const grammar = {
         "zahelan wur guzemel.",
         "zalazun wer guzemel.",
         { text: "yel har zahelan vowurol.", teach: true },
+        { text: "yel har zodozel veruvol.", teach: true },
       ],
       reject: [],
       differ: [

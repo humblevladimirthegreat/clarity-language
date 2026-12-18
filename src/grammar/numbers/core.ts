@@ -55,6 +55,12 @@ export const grammar = {
         "zazozon dreren vayebel.",
         "hrebazathegemom zazozon vowurol.",
         "hroedodotheren zazozon vowurol.",
+        { text: "+12", teach: true },
+        { text: "zahelan dodoralx gragel vayebel.", teach: true },
+        { text: "gradomol", teach: true },
+        "zalazun dragel vayebel. zazozon drager vayebel.",
+        "#2",
+        "=+",
       ],
       reject: [],
     },
@@ -91,7 +97,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "digitless" }],
       status: "allowed",
       cite: [{ anchor: "numbers.md#more-than-one", quote: "To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**." }, { anchor: "numbers.md#more-than-one", quote: "`gral` = count marker `ra` with no digits = more than one, count not named." }, { anchor: "numbers.md#more-than-one", quote: "both may sit on one noun (`zogozelx gral`)" }, { anchor: "number-markers.md#word-shape", quote: "No groups → digitless: kind of number, no value (`gral`)." }, { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "`ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "`gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`)." }, { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "both may sit on one noun (`zogozelx gral`)" }, { anchor: "digitless-exponents.md#how-many", quote: "ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*." }, { anchor: "digitless-exponents.md#how-many", quote: "Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?*" }, { anchor: "digitless-exponents.md#how-many", quote: "`grer` (`g=_`) *what number?*" }, { anchor: "digitless-exponents.md#how-many", quote: "Outside a question the same word = *some number* (`zazozon drar vayebel.`)." }, { anchor: "digitless-exponents.md#how-big", quote: "how much of a quality = the same blank on `/w/`, `wrar`" }, { anchor: "digitless-exponents.md#how-big", quote: "Other role letters take the same blank (marker, no digits, `-r`): `hrar` *how many times?*" }],
-      accept: [{ text: "zogozelx gral vuzuvem.", teach: true }, "zalazun dral vayebel."],
+      accept: [{ text: "zogozelx gral vuzuvem.", teach: true }, "zalazun dral vayebel.", { text: "yel hrar zodozel veruvol.", teach: true }, { text: "yel dogozelx grar zazozon vayebel.", teach: true }, { text: "zogozelx gral vehohel.", teach: true }, { text: "gral", teach: true }, "zrul", "grol", "drel", "zazozon drar vayebel.", "yel drar zazozon vayebel.", "zogozelx gram vehohel.", "zedudal gral vehohel.", "zalazun drul vayebel.", "zazozon grol vehohel.", "zalazun drel vayebel.", "yel el blror zalazun vehohel.", "yel drer zazozon vayebel.", "yel dogozelx g=+ zazozon vayebel.", "yel wrar gelazem zodozel."],
       reject: [],
     },
     {
@@ -122,9 +128,12 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "groups" }],
       status: "allowed",
       cite: [{ anchor: "digit-strings.md#digit-strings", quote: "Each comma is said as `the`." }, { anchor: "digit-strings.md#digit-strings", quote: "a comma is spoken `the`" }, { anchor: "digit-strings.md#digit-strings", quote: "comma between fields, part of the code (`d_15,30` ≠ `d_1530`)" }, { anchor: "digitless-exponents.md#group-separator", quote: "a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`)." }, { anchor: "digitless-exponents.md#group-separator", quote: "A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma." }, { anchor: "digitless-exponents.md#group-separator", quote: "A separator exactly where a comma is written, nowhere else (`g+860` none)." }, { anchor: "digitless-exponents.md#group-separator", quote: "Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004)." }, { anchor: "digitless-exponents.md#group-separator", quote: "Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`)." }],
-      accept: [{ text: "zazozon d_555,123,4567 vayebel.", teach: true }, "h_15,30 zazozon vowurol.", "zazozon drezazazathebadogethehuzavorel vayebel."],
-      reject: [],
+      accept: [{ text: "zazozon d_555,123,4567 vayebel.", teach: true }, "h_15,30 zazozon vowurol.", "zazozon drezazazathebadogethehuzavorel vayebel.", { text: "zuzohel g#2,3 vuzuvem.", teach: true }, "zuzohel grodothegel vuzuvem.", "zogozelx g+5,860 vuzuvem.", "zogozelx grazatheluvomol vuzuvem.", "zalazun vayebel d-1e9,265e3,4.", "zalazun vayebel druwanayabathewageyadovozathehul."],
+      // A spoken comma with no group before it, and a sign inside the word: the word grammar gives no word.
+      reject: ["zogozelx gratheluvomol vuzuvem.", "zalazun vayebel d-1e9,-265e3,4.", "zalazun vayebel druwanayabatheruwageyadovozathehul."],
       differ: [["zazozon d_15,30 vayebel.", "zazozon d_1530 vayebel."]],
+      // A written comma and its spoken `the` (as number.exponent's written/spoken pair).
+      same: [["zuzohel g#2,3 vuzuvem.", "zuzohel grodothegel vuzuvem."]],
     },
     {
       id: "number.calendar",

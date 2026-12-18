@@ -759,9 +759,11 @@ export const grammar = {
         { text: "zuwen thagom vowurol.", teach: true },
         { text: "zazozon zalazun zol gamahum.", teach: true },
         { text: "zodozel zogozel zebezel zal gamahum.", teach: true },
+        { text: "zazozon howam varuyol.", teach: true },
       ],
       reject: [
         { text: "zazozon zalazun vowurol.", rejection: "joinlessRun" },
+        { text: "zazozon vowal varuyol.", rejection: "joinlessRun" },
         { text: "zodozel zogozel zal zebezel vowurol.", rejection: "joinlessRun" },
         { text: "zazozon zol zalazun gamahum.", rejection: "joinlessRun" },
         { text: "zalazun gorel zazozon.", rejection: "joinlessRun" },

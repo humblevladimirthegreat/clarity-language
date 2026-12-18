@@ -186,7 +186,10 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#what-kind", quote: "Reply = the adjective alone, keeping its letter; only a one-noun answer to a blank that asks for a noun may drop its letter." },
         { anchor: "digitless-exponents.md#how-many", quote: "Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence." },
       ],
-      accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }, { text: "yel var zazozon. vowurol.", teach: true }],
+      noTeaching: {
+        "digitless-exponents.md#how-many": "The section shows its answers only inline (`yal ragel.`), with no question before them in one example; a question and its reply stand together at questions.md#fill-ask.",
+      },
+      accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }, { text: "yel var zazozon. vowurol.", teach: true }, "yel dogozelx grar zazozon vayebel. yal ogozelx gragel.", "yel dogozelx grar zazozon vayebel. yal ragel."],
       reject: [],
       // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies).
       same: [

@@ -102,6 +102,7 @@ export const grammar = {
         { text: "zagayul welazem gorel blazozon", teach: true },
         // A softening `/w/` before a kind word on `/ɡ/` (label-reach.md#how-firmly-a-kind-holds).
         { text: "zazozon waburom godozel.", teach: true },
+        { text: "zewal welazem gawethal.", teach: true },
       ],
       reject: [],
       differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."], ["zodozel welazem gonumul hadurom vowurol.", "zodozel gonumul welazem hadurom vowurol."]],
@@ -280,12 +281,20 @@ export const grammar = {
         { text: "zodozel hevemem vowurol.", teach: true },
         { text: "thagebem zazozon vowurol.", teach: true },
         { text: "zazozon vowurol hagebem.", teach: true },
+        // A speaker attitude: a feeling root on `/th/` (feelings.md#speaker-attitude).
+        { text: "zazozon theguyom vowurol.", teach: true },
+        { text: "zazozon tholezem vowurol.", teach: true },
+        { text: "zazozon thewemum vowurol.", teach: true },
+        { text: "zazozon thonumum vowurol.", teach: true },
+        "zazozon thodebem vowurol.",
+        { text: "zazozon heguyom vowurol.", teach: true },
       ],
       reject: [],
       differ: [
         ["zodozel hadurom vowurol.", "zodozel gadurom vowurol."],
         ["zodozel hevemem vowurol.", "zodozel thevemem vowurol."],
         ["thagebem zazozon vowurol.", "zazozon vowurol hagebem."],
+        ["zazozon theguyom vowurol.", "zazozon heguyom vowurol."],
       ],
     },
 
@@ -316,6 +325,9 @@ export const grammar = {
         { text: "zodozel glonumul dogozel vayebel.", teach: true },
         "welazem glonumul zodozel vowurol.",
         { text: "glonumul glelazem zodozel vowurol.", teach: true },
+        { text: "gl<rouge> zodozel vowurol.", teach: true },
+        "gl[odoze] zodozel vowurol.",
+        { text: "gl(gerulol) zodozel gamezem vowurol.", teach: true },
       ],
       reject: [],
       same: [["glonumul zodozel vowurol.", "zodozel gonumul vowurol."], ["glonumul glelazem zodozel vowurol.", "zodozel gonumul gelazem vowurol."]],
@@ -400,7 +412,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#gl-spans", quote: "It describes the next noun, so a noun must follow it." },
       ],
       accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", { text: "glonumul zodozel vowurol.", teach: true }],
-      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul."],
+      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>."],
     },
 
     // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `gPackageRule`, modifier-rules.ts

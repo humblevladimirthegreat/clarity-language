@@ -53,9 +53,16 @@ export const grammar = {
         "yal zodozel om blar vowurol.",
         "zar vowurol xam zazozon vezuvel.",
         { text: "zodozel thevemem vowurol.", teach: true },
+        // A speaker attitude beside a first-mention noun: the earlier covers the later (feelings.md#speaker-attitude).
+        { text: "dadal thevemem vumewel.", teach: true },
+        { text: "thevemem dadal vumewel.", teach: true },
       ],
       reject: [],
-      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."]],
+      differ: [
+        ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
+        ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."],
+        ["dadal thevemem vumewel.", "thevemem dadal vumewel."],
+      ],
     },
     // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
     {
@@ -278,6 +285,7 @@ export const grammar = {
         { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
         { text: "zazozon vehohel xan zazozor vowurol.", teach: true },
         { text: "zazozon vowurol xan zalazun veruvol.", teach: true },
+        { text: "zazozon howar vowurol xen zazozor vozuyel.", teach: true },
       ],
       reject: [],
       // The act word's frame is the sentence's and no member holds a copy, so a statement word said or left out reads the same.

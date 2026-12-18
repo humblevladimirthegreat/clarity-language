@@ -32,7 +32,7 @@ export const grammar = {
       noTeaching: {
         "dependents.md#dependent-clauses": "the vowel is taught later (stand-in-vowels.md#stand-in); dependents.md#dependent-clauses introduces stand-ins with darl and derl only",
       },
-      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }],
+      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorl vezuyol.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."],
