@@ -1,7 +1,8 @@
 /**
  * The clone's shared stores of tool records: a folder in the common git directory, one JSON file per inputs key
  * (`inputsKey` of engine-diff-record.ts), so a record one checkout made serves every checkout and branch of the
- * clone whose commit has the same key. `engine-diff/` holds `engine-diff` saves, `verify-full/` full verifies.
+ * clone whose commit has the same key. `engine-diff/` holds `engine-diff` saves, `verify-full/` full verifies,
+ * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -23,6 +24,9 @@ export const ENGINE_DIFF_STORE: SharedStore = { name: "engine-diff", keep: 6 };
 
 /** Full verifies of a tree with no tracked change outside `REUSABLE_ROOTS` (verify-reuse.ts). */
 export const VERIFY_STORE: SharedStore = { name: "verify-full", keep: 20 };
+
+/** `sweep` counts of a commit, the base a `sweep --diff` compares against (sweep-base.ts). */
+export const SWEEP_STORE: SharedStore = { name: "sweep-accounting", keep: 12 };
 
 /** The folder of `store` for the clone `root` belongs to, in its common git directory; undefined outside git. */
 export function sharedStoreDir(root: string, store: SharedStore, git: GitRun = STORE_GIT): string | undefined {

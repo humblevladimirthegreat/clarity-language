@@ -36,11 +36,10 @@ const LINKED = ["node_modules", ".venv"];
 /** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
 export const UNIT_FORK_FILE = "unit-fork.json";
 /**
- * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save, with the `sweep`
- * counts saved beside it, may still be running, so a unit reads them from its parent checkout when its first check
- * needs them.
+ * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save may still be running,
+ * so a unit reads them from its parent checkout when its first check needs them.
  */
-const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json", "sweep-accounting.json"]);
+const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json"]);
 
 export class UnitWorktreeError extends Error {}
 

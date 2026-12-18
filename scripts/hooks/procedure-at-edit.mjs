@@ -157,10 +157,8 @@ export const WARNINGS = [
     id: "sweep",
     runs: (name) => name === "sweep" || name === "class-row",
     text:
-      "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. The phase's start baseline with `--harness` saves " +
-      "the counts `npm run sweep -- --diff` compares against, beside the engine-diff record, and a unit worktree with no save of its own reads its " +
-      "parent checkout's. With no such start, run `npm run sweep -- --save` before your first edit: the saved counts carry no commit, so a " +
-      "`--diff` against an older save shows moves you did not make.",
+      "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. `npm run sweep -- --diff` needs no save first: " +
+      "it compares against the fork from main (or `--base REF`), whose counts come from the clone's shared store or are computed once on a miss.",
   },
   {
     id: "engine-diff",

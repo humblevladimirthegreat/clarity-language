@@ -235,5 +235,5 @@ The rules, each pinned by `src/interpret/equal.test.ts`:
 ## How to change it
 
 - A new construction's grammar row states its classification key ([classification table](#classification-table)).
-- `npm run sweep -- --save` before an edit to the reader and `npm run sweep -- --diff` after it show which readings moved.
+- `npm run sweep -- --diff` after an edit to the reader shows which readings moved since the fork from `main`, or since `--base REF` (`--base HEAD`: the uncommitted edits); it needs no save first.
 - A new host follows [writing a host](#writing-a-host).

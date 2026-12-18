@@ -132,4 +132,4 @@ The [loop](interpreter.md#the-host) may await a job through a host's verdict: `H
 
 `node scripts/reading.mjs` runs the jobs over a log file; its `--help` lists the commands.
 
-`npm run sweep` is the translation accounting sweep, with the [self-answer counts](#jobs), and `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`. A part key's classification row: [classification table](interpreter.md#classification-table).
+`npm run sweep` is the translation accounting sweep, with the [self-answer counts](#jobs), `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`, and `npm run sweep -- --diff` compares the tree's counts with a base commit's (the fork from `main`, or `--base REF`), taken from the clone's shared store or computed once on a miss. A part key's classification row: [classification table](interpreter.md#classification-table).

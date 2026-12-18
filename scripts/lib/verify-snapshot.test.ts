@@ -26,7 +26,7 @@ describe("verify --snapshot in process", () => {
     assert.equal(r.cwd, r.path);
     assert.deepEqual(r.calls, ["heavy lock", "run build"]);
     assert.deepEqual(r.baseline, { saved: "s", fast: false, keys: [], head });
-    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, VERIFY_SNAPSHOT_SWEEP, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = r.ran;
+    const { VERIFY_SNAPSHOT_BUILD, VERIFY_SNAPSHOT_SAVE, HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, ...rest } = r.ran;
     assert.deepEqual({ HEAVY_LOCK_HELD, HARNESS_LOCK_HELD, VERIFY_SNAPSHOT_OF, rest }, { HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", VERIFY_SNAPSHOT_OF: unit, rest: {} });
     assert.deepEqual(r.passed, [head, JSON.stringify(BUILD_ONLY)], "the head and needs pass to the re-runs");
     assert.ok(r.gone, "the snapshot is removed after a passing build");
@@ -60,14 +60,13 @@ describe("verify --snapshot in process", () => {
     assert.deepEqual([r.listeners, r.gone], [0, true]);
   });
 
-  it("--harness: runs the save and then the sweep save, under the harness lock and then the heavy lock, and writes the checkout's record, counts and baseline", async () => {
+  it("--harness: runs the save and then the build, under the harness lock and then the heavy lock, and writes the checkout's record and baseline, and no sweep counts", async () => {
     const { result: r, root } = await replayAsync(SCENES, "harness");
     const [head] = r.decided;
     assert.equal(r.code, 0);
-    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run sweep", "run build"]);
+    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run build"]);
     assert.equal(r.runPath, join(root, "wt", "unit", "tmp/state/engine-diff-run.json"));
     assert.deepEqual(r.record, { version: 1, head, clean: true, kinds: {} });
-    assert.deepEqual(r.counts, { kept: 1 });
     assert.equal((r.baseline as { head: string }).head, head);
     assert.ok(r.gone);
   });
@@ -76,7 +75,7 @@ describe("verify --snapshot in process", () => {
     const { result: r, root } = await replayAsync(SCENES, "harnessAtFork");
     const [head] = r.decided;
     assert.equal(r.code, 0);
-    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run sweep", "run build"]);
+    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run build"]);
     assert.deepEqual(r.added, [...added(root, r.fork), ...added(root, head!)]);
     assert.deepEqual(r.record, { version: 1, head: r.fork, clean: true, kinds: {} });
     assert.equal((r.baseline as { head: string }).head, head);
