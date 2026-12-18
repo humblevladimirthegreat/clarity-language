@@ -96,28 +96,24 @@ clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)).
 clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)).
 clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)).
 clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able.
-holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A).
-fired(able, able(V, A)) :- holds(able(V, Q)), asact(Q, A).
-used(able, able(V, A), able(V, Q)) :- holds(able(V, Q)), asact(Q, A).
-holds(able(V, Q)) :- holds(able(V, A)), asact(Q, A).
-fired(able, able(V, Q)) :- holds(able(V, A)), asact(Q, A).
-used(able, able(V, Q), able(V, A)) :- holds(able(V, A)), asact(Q, A).
-abl(isa(azozo,ozuye)).
+holds(able(a, A)) :- holds(Q), asact(Q, A).
+fired(able, able(a, A)) :- holds(Q), asact(Q, A).
+used(able, able(a, A), Q) :- holds(Q), asact(Q, A).
 abl(ozuye(z(azozo))).
-abl(isa(azozo,ayebe)).
 abl(ayebe(z(azozo))).
 abl(ozuye(z(alazu))).
 asact(isa(azozo,ozuye),ozuye(z(azozo))).
 asact(isa(azozo,ayebe),ayebe(z(azozo))).
+asact(isa(alazu,ozuye),ozuye(z(alazu))).
 
 % t:0.0
 on("t:0.0").
-holds(able(a,isa(azozo,ozuye))) :- on("t:0.0").
-fired("t:0.0",able(a,isa(azozo,ozuye))) :- on("t:0.0").
+holds(able(a,ozuye(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",able(a,ozuye(z(azozo)))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
-holds(able(u,isa(azozo,ayebe))) :- on("t:0.1").
-fired("t:0.1",able(u,isa(azozo,ayebe))) :- on("t:0.1").
+holds(able(u,ayebe(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",able(u,ayebe(z(azozo)))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(able(a,ozuye(z(alazu)))) :- on("t:0.2").

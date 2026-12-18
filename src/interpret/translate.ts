@@ -23,12 +23,13 @@ import { match, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, type ListTerm } from "./steps.js";
+import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
@@ -38,7 +39,7 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, plainAdjective, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
@@ -371,8 +372,9 @@ export class Translator {
     if (ctx.asserted !== true && !view) return;
     for (const d of t.details) {
       if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1) continue;
-      // Row 72: an adjective that is not yet or no longer so (`welom`, `wuvum`) is no property of the name.
-      if (lapsed(detailPhase(d))) continue;
+      // Row 72: an adjective that is not yet or no longer so (`welom`, `wuvum`) is no property of the name, nor (row 61)
+      // one the name only can or can't be (`dalazun wodaxul guzemel`, `dalazun guzemexul`).
+      if (lapsed(detailPhase(d)) || detailAbility(d)) continue;
       // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
@@ -388,8 +390,8 @@ export class Translator {
 
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
-    const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(raws(detail.words)));
-    // Row 61: `oda` on `/w/` grades the adjective, `able(V, Adj)`.
+    const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(plainAdjective(detail)));
+    // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`.
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
@@ -528,12 +530,11 @@ export class Translator {
     const terms = claimTerms(reading.claim);
     for (const t of terms) {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
-      // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective. Row 69: FORMER as the bar.
+      // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
+      // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-    // Row 61 again: the ability on a verbless claim's one predicate word, built into it or `oda` on `/w/` before it.
-    const able = predicateAbility(reading.claim);
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(able && d.frames[0] === able) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -836,12 +837,13 @@ export class Translator {
     }
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
-    // Row 61: the act an ability names joins the `abl(T)` domain.
+    // Row 61: the act an ability names joins the `abl(T)` domain, and a stated quality gives *can* of it (`asact(Q, A)`):
+    // `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` are.
     if (wrapped?.kind === "ability") {
-      // A quality's ability and its verb form's are one (`asact(Q, A)`): `zazozon gozuyexal.` and `zazozon vozuyexal.`.
-      const verbForm = qualityAsVerb(reading.claim);
-      if (verbForm) noteQuality(this, this.claim(reading.claim, ctx), this.claim(verbForm, ctx));
-      else noteAct(this, this.claim(reading.claim, ctx));
+      const act = this.claim(reading.claim, ctx);
+      const quality = qualityForm(reading.claim);
+      noteAct(this, act);
+      if (quality) noteQuality(this, this.claim(quality, ctx), act);
     }
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
@@ -1459,8 +1461,13 @@ export class Translator {
 
 // ── The entry ───────────────────────────────────────────────────────────────
 
-/** Translate a log's readings (top level; nested readings are reached through their frames) to a Clingo program. */
+/**
+ * Translate a log's readings (top level; nested readings are reached through their frames) to a Clingo program. The
+ * translator reads their normal form (normalize.ts), so a claim the pages give two spellings has one encoding; a log's
+ * readings are normal already and pass through.
+ */
 export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogEntry[] | undefined }, options: TranslateOptions = {}): Translation {
+  const readings = normalize(log.readings);
   const t = new Translator(options);
   // The turn's speaker (a say word's `-m` on `v`, `uwen` in a role), from the log's entries when given.
   (log.entries ?? []).forEach((entry, turn) => {
@@ -1468,15 +1475,15 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
       t.turnOf.set(r.id, { entry, turn });
     }
   });
-  for (const reading of allReadings(log.readings)) {
+  for (const reading of allReadings(readings)) {
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
   }
   // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
-  const dropped = dropAsides(log.readings);
+  const dropped = dropAsides(readings);
   let program: string;
   try {
-    for (const reading of log.readings) {
+    for (const reading of readings) {
       t.top = reading.id;
       t.reading(reading);
     }

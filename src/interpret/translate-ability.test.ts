@@ -46,10 +46,30 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon vowuroxal. zalazun vowuroxar."], "zalazun vowuroxal."), "yes");
   });
 
-  it("`oda` on /w/ grades the adjective's detail", async () => {
+  it("`oda` on /w/ grades the adjective's detail, as the vowel built into the adjective does", async () => {
     const t = tr("zazozon dogozel wodaxam guzemel vayebel.");
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^detail\(nm\("t:0\.0",d\),dt\("slot:adj",able\(a,"guzemel"\)\)\) :- on\("t:0\.0"\)\.$/m);
+    // The normal reading: the built vowel is the same term, by the plain word, for a role word too.
+    for (const [built, oda] of [
+      ["zazozon dogozel guzemexal vayebel.", "zazozon dogozel wodaxal guzemel vayebel."],
+      ["zazozon dogozel gwuzaruyoxam vayebel.", "zazozon dogozel wodaxam gwuzaruyom vayebel."],
+    ] as const) {
+      const a = tr(built);
+      assert.deepEqual(a.left, [], built);
+      assert.equal(a.program, tr(oda).program, built);
+    }
+    assert.match(tr("zazozon dogozel gwuzaruyoxam vayebel.").program, /dt\("slot:adj",able\(a,"gwuzaruyom"\)\)/);
+  });
+
+  it("an adjective a name can or can't be is no property of it", () => {
+    for (const text of ["zazozon dalazun wodaxul guzemel vayebel.", "zazozon dalazun guzemexul vayebel.", "zazozon dalazun wodaxal guzemel vayebel."]) {
+      const t = tr(text);
+      assert.deepEqual(t.left, [], text);
+      assert.doesNotMatch(t.program, /isa\(alazu,uzeme\)/, text);
+    }
+    // The plain adjective is (row 1).
+    assert.match(tr("zazozon dalazun guzemel vayebel.").program, /^holds\(isa\(alazu,uzeme\)\) :- on\("t:0\.0"\)\.$/m);
   });
 
   it("a stated act gives can", async () => {
@@ -79,12 +99,19 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     }
   });
 
-  it("the vowel on a /ɡ/ quality is the classification's, one ability with its verb form's", async () => {
+  it("the vowel on a verbless claim's one /ɡ/ quality is its verb form's ability", async () => {
     const t = tr("zazozon gozuyexal.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(able\(a,isa\(azozo,ozuye\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(t.program, /^asact\(isa\(azozo,ozuye\),ozuye\(z\(azozo\)\)\)\.$/m);
+    assert.match(t.program, /^holds\(able\(a,ozuye\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(isa\(azozo,ozuye\)\)/m);
+    // The normal reading: the quality, `oda` on /w/ before it, and the verb form are one program, and a stated quality
+    // gives *can* of it (`asact(Q, A)`).
+    assert.equal(t.program, tr("zazozon vozuyexal.").program);
+    assert.equal(tr("zazozon wodaxal gozuyel.").program, t.program);
+    assert.match(t.program, /^asact\(isa\(azozo,ozuye\),ozuye\(z\(azozo\)\)\)\.$/m);
+    assert.equal(await ask(["zazozon gozuyel."], "zazozon vozuyexal."), "yes");
+    // A verb with more than its doer has no quality form.
+    assert.doesNotMatch(tr("zazozon dodozel vowuroxal.").program, /asact/);
     // Either form answers the other, whatever the vowel, and `oda` on /w/ before the plain quality is the same claim.
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon vozuyexal."), "yes");
     assert.equal(await ask(["zazozon vozuyexal."], "zazozon gozuyexal."), "yes");
@@ -110,10 +137,9 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon wodaxal gozuyel."], "zazozon gozuyel."), "unknown");
     assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "no");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon wodaxal gayebel."), "unknown");
-    // A program with no quality has no `asact` rule.
-    assert.doesNotMatch(tr("zalazun vozuyexol.").program, /asact/);
-    // A role word has no verb form.
-    assert.doesNotMatch(tr("zalazun gwuzaruyoxam.").program, /asact/);
+    // A role word has no verb form: *can* covers the classification.
+    assert.match(tr("zalazun gwuzaruyoxam.").program, /^holds\(able\(a,isa\(alazu,aruyo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(tr("zalazun wodaxam gwuzaruyom.").program, tr("zalazun gwuzaruyoxam.").program);
   });
 
   it("a quality's ability clashes as its verb form does", async () => {
@@ -147,10 +173,6 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     ] as const) {
       assert.equal(await ask(log, `yel ${question}`), verdict, question);
     }
-  });
-
-  it("the vowel on a quality before a noun stays left", () => {
-    assert.deepEqual(tr("zazozon dogozel guzemexal vayebel.").left.map((l) => l.key), ["xFamily:ability"]);
   });
 
   it("an ability beside another frame stays left", () => {

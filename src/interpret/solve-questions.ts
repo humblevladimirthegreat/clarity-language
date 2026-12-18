@@ -2,6 +2,7 @@
 // and the `follows` and `couldBe` jobs.
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
+import { normalize } from "./normalize.js";
 import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { detailRange, inRange, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
@@ -11,6 +12,17 @@ import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
 
 // ── Questions ───────────────────────────────────────────────────────────────
+
+/**
+ * The question in its normal form (normalize.ts), as the log's readings and the program read it, so a question in one
+ * spelling of a claim fits the other's (`zazozon wodaxal gozuyel?` after `zazozon gozuyexal.`). A normal reading is
+ * itself; a claim is read as one reading's.
+ */
+export function normalQuestion<Q extends Reading | Claim>(question: Q): Q {
+  if ("claim" in question) return normalize([question])[0] as Q;
+  const holder: Reading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
+  return normalize([holder])[0]!.claim as Q;
+}
 
 export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
 
@@ -89,16 +101,17 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   const switches = { widen: !!options.widen, defaults: !!options.defaults, closed: !!options.closedWorld };
   let qReading: Reading | undefined;
   let isQuestion = false;
-  if (question && "claim" in question) {
-    if (question.unread.length) {
-      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction: question.unread[0]!.construction, key: undefined, reason: "noRow" }] } };
+  const normal = question && normalQuestion(question);
+  if (normal && "claim" in normal) {
+    if (normal.unread.length) {
+      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: normal.id, construction: normal.unread[0]!.construction, key: undefined, reason: "noRow" }] } };
     }
-    qReading = { ...question, id: `?${question.id}`, frames: framesBesideAsk(question) };
-    isQuestion = question.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined);
-  } else if (question) {
-    qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
+    qReading = { ...normal, id: `?${normal.id}`, frames: framesBesideAsk(normal) };
+    isQuestion = normal.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined);
+  } else if (normal) {
+    qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: normal, links: [], unread: [] };
   }
-  const readings = qReading ? [...log.readings.filter((r) => r !== question), qReading] : log.readings;
+  const readings = qReading ? [...log.readings.filter((r) => r !== question && r !== normal), qReading] : log.readings;
   const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id });
   const left = translation.left.filter((l) => l.reading !== qReading?.id);
   if (qReading && translation.left.length !== left.length) {

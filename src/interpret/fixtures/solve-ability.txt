@@ -1,5 +1,5 @@
-# Row 61 on a /g/ quality (can-and-cant.md#can-xa): the ability vowel on a verbless claim's one quality is
-# able(V, isa(X, K)), and asact(Q, A) makes it one ability with its verb form's, so either form answers the other.
+# Row 61 on a /g/ quality (can-and-cant.md#can-xa): the solver reads the normal reading, where the ability vowel on a
+# verbless claim's one quality is its verb form's (able(V, A)), so either form answers the other.
 # The questions (src/interpret/translate-ability.test.ts):
 #   ab1  yel zazozon gozuyexal. -> yes; yel zazozon vozuyexal. (can Azozon sing?) -> yes; yel zazozon vozuyel. -> unknown
 #   ab2  yel zazozon gayebexul. -> yes; yel zazozon vayebexul. -> yes; yel zazozon vayebexal. -> unknown

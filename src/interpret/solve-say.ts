@@ -7,7 +7,7 @@
 import { invariant } from "../assert.js";
 import type { Log } from "./log.js";
 import { consequences, splitAtom, tooLarge, unquote } from "./solve-clingo.js";
-import { fitsQuestion, prepare } from "./solve-questions.js";
+import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
@@ -89,7 +89,7 @@ export function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
  * the verdict and the readings behind it. A say word held in a holder's view is the holder's, never ranked here.
  */
 export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim, options: SolveOptions = {}): Promise<SayStanding> {
-  const claim = "claim" in act ? act.claim : act;
+  const claim = normalQuestion("claim" in act ? act.claim : act);
   const empty = (left: LeftOut[], refused?: string, verdict: SayVerdict = "none"): SayStanding => ({ act: claim, fitting: [], withdrawn: [], holds: [], verdict, readings: [], left, refused });
   const p = prepare(log, claim, options);
   // `prepare` fails only as `beyond` (a frame with no row) or `unknown` (NOTIONAL with no supposition): either way the act is not asked.

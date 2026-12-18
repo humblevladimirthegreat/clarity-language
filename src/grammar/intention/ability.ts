@@ -76,8 +76,8 @@ export const grammar = {
     },
     // A role compound takes ability only on `/ɡ/`: the word grammar gives no word on another letter (no rejection id).
     // The id → key map (`role.ability` → `xFamily:ability`) is code (classes.ts). The reader gives the role word's detail
-    // the ability frame (`adjDetail`), which compares as `oda` on `/w/` before the plain role word does (equal.ts), and
-    // row 61 encodes a verbless claim's one as `able(V, isa(X, K))` (`predicateAbility`, translate-ability.ts).
+    // the ability frame (`adjDetail`), which the normal reading gives `oda` on `/w/` before the plain role word too
+    // (normalize.ts), and row 61 encodes a verbless claim's one as `able(V, isa(X, K))` (`predicateAbility`, translate-ability.ts).
     {
       id: "role.ability",
       shape: "word",
@@ -138,7 +138,8 @@ export const grammar = {
       slots: [{ letters: ["h"], set: "overlay.ability", root: "odam" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       // Row 61 serves all four forms: this word, the vowel in the verb or in a `/ɡ/` quality (`word.xFamily.ability`) and
-      // `oda` on `/w/` (`overlay.odam.w`), whose detail takes the same term. The user's decisions of 2026-12-14
+      // `oda` on `/w/` (`overlay.odam.w`), which the normal reading (normalize.ts) gives the vowel built into its
+      // adjective, and a verbless claim's one plain quality the verb's. The user's decisions of 2026-12-14
       // (ability-solver-row); the quality is a ruling of story rulings-knowing-frames (agent-rulings.tsv).
       solve: {
         fn: "abilityOf",
@@ -150,16 +151,15 @@ export const grammar = {
           { head: "clash(able(u, T))", body: ["holds(able(e, T))", "holds(able(u, T))"], kind: "clash", when: "program" },
           // `e` meets only a stated *can*: the *can* a stated act gives (`able`) would make *can't yet* clash with the act.
           { head: "clash(able(e, T))", body: ["holds(able(a, T))", "holds(able(e, T))", "fired(R, able(a, T))", "R != able"], kind: "clash", when: "program" },
-          // A quality's ability and its verb form's are one: each gives the other, whatever the vowel.
-          { head: "holds(able(V, A))", body: ["holds(able(V, Q))", "asact(Q, A)"], kind: "holds", trace: "able", when: "quality" },
-          { head: "holds(able(V, Q))", body: ["holds(able(V, A))", "asact(Q, A)"], kind: "holds", trace: "able", when: "quality" },
+          // A stated quality gives *can* of its verb form, as a stated act does (`zazozon gozuyel.`, `zazozon vozuyexal.`).
+          { head: "holds(able(a, A))", body: ["holds(Q)", "asact(Q, A)"], kind: "holds", trace: "able", when: "quality" },
         ],
         table: {
           row: 61,
           title: "Can and can't: the ability vowel",
-          keys: "`xFamily:ability` on the claim's verb or on a verbless claim's one quality, `overlay:ability:h` (frame:ability) as the reading's only frame, `overlay:ability:w` on an adjective detail",
+          keys: "`xFamily:ability` on the claim's verb, on an adjective detail and on a verbless claim's one role word, which the normal reading gives `oda` on `/w/` (`overlay:ability:w`) too, and `overlay:ability:h` (frame:ability) as the reading's only frame",
           anchors: "`can-and-cant.md#ability`, `can-and-cant.md#ability-fallback`",
-          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`); `oda` on `/v/` alone (`zazozon vodaxol.`) reads as on `/h/` and is the same term. A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). So is one whose predicate is a `/ɡ/` quality with the vowel, or `oda` on `/w/` before a plain quality (`zazozon gozuyexal.`: `able(a,isa(azozo,ozuye))`), and the program then says it is one ability with the verb form's (`zazozon vozuyexal.`): `asact(Q, A).` per quality claim `Q` and its verb form's act `A` (`asact(isa(azozo,ozuye),ozuye(z(azozo))).`), `holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A).` and its converse, so either form answers the other and clashes as it does. The vowel on a quality before a noun (`dogozel guzemexal`), any other frame beside the ability, a carried frame and a list claim stay left",
+          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on an adjective the detail is `able(V, Adj)`, by the plain word (`zazozon dogozel guzemexal vayebel.` and `zazozon dogozel wodaxal guzemel vayebel.`: `dt(\"slot:adj\",able(a,\"guzemel\"))`), and on a name's adjective it gives no `isa(Name, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`); `oda` on `/v/` alone (`zazozon vodaxol.`) reads as on `/h/` and is the same term. A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). The row reads the normal reading (`interpreter.md#equal-readings`), so one whose predicate is a plain `/ɡ/` quality with the vowel, or `oda` on `/w/` before one, is its verb form (`zazozon gozuyexal.` and `zazozon wodaxal gozuyel.`: `able(a,ozuye(z(azozo)))`, as `zazozon vozuyexal.`), and the two spellings of an adjective's ability are one term. A stated quality gives *can* of its verb form, as a stated act does: `asact(Q, A).` per ability term on a verb with only a doer and its quality claim (`asact(isa(azozo,ozuye),ozuye(z(azozo))).`) and `holds(able(a, A)) :- holds(Q), asact(Q, A).`, so `zazozon gozuyel.` answers `zazozon vozuyexal?` in either spelling. Any other frame beside the ability, a carried frame and a list claim stay left",
         },
       },
       status: "allowed",
