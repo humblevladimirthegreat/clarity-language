@@ -1,6 +1,6 @@
 {
   "ceiling": 70,
-  "contextThreshold": 250000,
+  "contextThreshold": 300000,
   "fableOverride": false,
   "forceNext": null,
   "haltOnPark": false,

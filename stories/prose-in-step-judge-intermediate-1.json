@@ -33,10 +33,6 @@
       }
     ],
     "status": "running",
-    "stop": {
-      "at": "2026-12-18T02:06:17.793Z",
-      "reason": "the run worktree is dirty after phase 1: docs/plans/run-state/prose-in-step-judge-intermediate-1/judge/C9/"
-    },
     "stops": 1,
     "takenUp": "2026-12-18T01:20:06.289Z"
   },
