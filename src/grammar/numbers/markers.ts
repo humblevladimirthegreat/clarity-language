@@ -15,10 +15,10 @@ export const grammar = {
       summary: "- negative",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarNeg" }],
       status: "allowed",
-      cite: {
+      cite: [{
         anchor: "number-markers.md#marker-vowel-referential-identity",
         quote: "The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.",
-      },
+      }, { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "`a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`)." }, { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "on a scalar V is the sign, one sign for the whole word, multi-group words too" }],
       accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel.", { text: "zahelan drugel vayebel.", teach: true }],
       reject: [],
     },
@@ -39,6 +39,12 @@ export const grammar = {
         },
         { anchor: "phonotactics.md#number-word-exception", quote: "Code (marker `re`): may hold letters as well as digits" },
         { anchor: "letter-names.md#letter-names", quote: "there the pause before a vowel is required (`zre'ebal`)." },
+        { anchor: "number-markers.md#letter-codes", quote: "a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`)." },
+        { anchor: "number-markers.md#letter-codes", quote: "Spoken: `re`, then one syllable per character." },
+        { anchor: "number-markers.md#letter-codes", quote: "Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`)." },
+        { anchor: "number-markers.md#letter-codes", quote: "`grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`." },
+        { anchor: "number-markers.md#letter-codes", quote: "`th` is one letter (`z_thw`)." },
+        { anchor: "number-markers.md#letter-codes", quote: "a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`)" },
       ],
       accept: [
         // A final letter is a character, and the ending is the mark's: none is `-l`.
@@ -55,6 +61,7 @@ export const grammar = {
         "zazozon debebul g_0e0 vozedal.",
         { text: "zre'ebal", teach: true },
         { text: "zre'e'el", teach: true },
+        { text: "zrethowal", teach: true },
       ],
       // A vowel letter in a code needs `'` before it, so the word grammar refuses the bare vowel.
       reject: ["zreebal vowurol."],
@@ -72,6 +79,9 @@ export const grammar = {
           anchor: "number-markers.md#writing-preferred-shorthand",
           quote: "Both writings name the same word, so the choice changes only how the page looks, never what you say aloud.",
         },
+        { anchor: "number-markers.md#number-endings", quote: "Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near)." },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`." },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Both writings name the same word; speech is always spelled." },
       ],
       accept: ["zalazun d~+3 vayebel.", { text: "zahelan dodoralx g~+12 vayebel.", teach: true }, { text: "g~+3", teach: true }],
       reject: [],
@@ -84,7 +94,7 @@ export const grammar = {
       summary: "@ = -n in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.@" }],
       status: "allowed",
-      cite: { anchor: "number-markers.md#number-endings", quote: "Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans))." },
+      cite: [{ anchor: "number-markers.md#number-endings", quote: "Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans))." }, { anchor: "number-markers.md#number-endings", quote: "Designated `-n`: a title or official label (`grodon`, `g@#2`)." }, { anchor: "number-markers.md#number-endings", quote: "Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans." }],
       accept: ["zazozon d@_7 vayebel.", "zalazun d@+3 vayebel.", { text: "g@#2", teach: true }],
       reject: [],
     },
@@ -101,6 +111,7 @@ export const grammar = {
           anchor: "number-markers.md#ending-marks-second-slot-after-pos",
           quote: "In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*).",
         },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` with a digit = resume (`g=+3`), with none = blank (`g=+`)" },
       ],
       accept: [{ text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }, { text: "g=+", teach: true }],
       reject: [],
@@ -120,6 +131,8 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "A number in `-r` with no earlier number to match is not a word." },
         { anchor: "number-markers.md#number-endings", quote: "Use the same marker and the same digits as the number you repeat" },
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
+        { anchor: "number-markers.md#number-endings", quote: "Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word." },
+        { anchor: "number-markers.md#number-endings", quote: "Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`)." },
       ],
       accept: [
         { text: "zalazun dragel vayebel. zazozon drager vayebel.", teach: true },
@@ -154,12 +167,13 @@ export const grammar = {
       },
       status: "allowed",
       noWord: true,
-      cite: {
+      cite: [{
         anchor: "number-markers.md#ending-marks-second-slot-after-pos",
         quote: "A hedged named number (both `@` and `~`) is written with `@` only, as on spans.",
-      },
+      }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "hedged named number → `@` only" }],
       noTeaching: {
         "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids writing `@` and `~` together: a hedged named number is written as the plain `@` form, so no sentence shows the hedge apart from it.",
+        "number-markers.md#writing-preferred-shorthand": "It only forbids writing `@` and `~` together: a hedged named number is written as the plain `@` form, so no sentence shows the hedge apart from it.",
       },
       accept: ["zalazun d@+3 vayebel."],
       reject: ["zalazun d@~+3 vayebel.", "zalazun d~@+3 vayebel."],
@@ -185,9 +199,10 @@ export const grammar = {
       },
       status: "allowed",
       noWord: true,
-      cite: { anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." },
+      cite: [{ anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` never with another mark" }],
       noTeaching: {
         "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids `=` beside another mark; the lone `=` it allows is the written resume that number.writingMark.= shows.",
+        "number-markers.md#writing-preferred-shorthand": "It only forbids `=` beside another mark; the lone `=` it allows is the written resume that number.writingMark.= shows.",
       },
       accept: ["zazozon d_7 vayebel. zalazun d=_7 vayebel."],
       reject: ["zazozon d_7 vayebel. zalazun d=~_7 vayebel.", "zazozon d_7 vayebel. zalazun d=@_7 vayebel.", "zazozon d_7 vayebel. zalazun d@=_7 vayebel."],
@@ -211,12 +226,13 @@ export const grammar = {
       cite: [
         { anchor: "number-markers.md#marker-not-written-as-r-v", quote: "A `_` label never takes a sign ([Sign](#sign))." },
         { anchor: "number-markers.md#sign", quote: "Labels are unsigned." },
+        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "a label is unsigned" },
       ],
       noTeaching: {
         "number-markers.md#marker-not-written-as-r-v": "It only forbids a sign on a `_` label, which gives no word; an unsigned label is any `_` form the page shows, so no sentence of its own shows the rule.",
         "number-markers.md#sign": "It only forbids a sign on a `_` label, which gives no word; an unsigned label is any `_` form the page shows, so no sentence of its own shows the rule.",
       },
-      accept: ["zazozon debebul g_3 vozedal."],
+      accept: ["zazozon debebul g_3 vozedal.", { text: "zazozon dodoral g_3 vayebel.", teach: true }],
       reject: ["zazozon debebul g_+3 vozedal.", "zazozon debebul g-_3 vozedal."],
     },
     {
@@ -243,6 +259,7 @@ export const grammar = {
       cite: [
         { anchor: "number-markers.md#body", quote: "A word with no digits stops at the marker symbol." },
         { anchor: "number-markers.md#body", quote: "It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`." },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`)." },
       ],
       accept: ["zalazun g+ vayebel.", "zalazun g~+ vayebel.", { text: "g~+", teach: true }],
       reject: ["zalazun g+l vayebel.", "zalazun g+m vayebel.", "zalazun g#r vayebel."],
@@ -303,10 +320,10 @@ export const grammar = {
       decision: "D-60",
       advice: "Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.",
       noWord: true,
-      cite: {
+      cite: [{
         anchor: "number-markers.md#letter-codes",
         quote: "`x` is never a character, so a code before `x` is always a numeric prefix or plural `-x` (`z_b0x` covers B0 to B9, as in [plural labels](/digit-strings#plural-labels)).",
-      },
+      }, { anchor: "number-markers.md#letter-codes", quote: "`x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9)" }],
       accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }],
       reject: ["zazozon debebul g_1xzy vozedal."],
     },
@@ -356,10 +373,10 @@ export const grammar = {
       },
       status: "allowed",
       noWord: true,
-      cite: {
+      cite: [{
         anchor: "number-markers.md#letter-codes",
         quote: "No comma between a letter and a digit, in either order: the switch is audible, so *B12* is `z_b12`.",
-      },
+      }, { anchor: "number-markers.md#letter-codes", quote: "no comma between a letter and a digit, in either order (`z_b12`)" }],
       accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }, "zazozon debebul g_b1,2 vozedal.", "zazozon debebul g_2,1 vozedal."],
       reject: ["zazozon debebul g_b,12 vozedal.", "zazozon debebul g_1,b vozedal.", "zazozon debebul grebuthebadol vozedal."],
     },
@@ -393,6 +410,7 @@ export const grammar = {
         { anchor: "number-markers.md#letter-codes", quote: "In a code, `e` is always the vowel letter, never an exponent." },
         { anchor: "digit-strings.md#digit-strings", quote: "A code takes no exponent (power of ten) and no percent." },
         { anchor: "digit-strings.md#digit-strings", quote: "No exponent, no percent." },
+        { anchor: "number-markers.md#letter-codes", quote: "in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*)" },
       ],
       accept: ["zazozon debebul g+5% vozedal.", "zazozon debebul g_1e vozedal."],
       reject: ["zazozon debebul g_e- vozedal.", "zazozon debebul g_5% vozedal.", "zazozon debebul g_5%* vozedal."],
@@ -462,7 +480,7 @@ export const grammar = {
       decision: "D-62",
       advice: "Only `_` takes letters: write the code with `_` (`g_b12`).",
       noWord: true,
-      cite: { anchor: "number-markers.md#letter-codes", quote: "Only the `_` marker takes letters: a count, a rank, a sign, or a date has none." },
+      cite: [{ anchor: "number-markers.md#letter-codes", quote: "Only the `_` marker takes letters: a count, a rank, a sign, or a date has none." }, { anchor: "number-markers.md#letter-codes", quote: "only `_` takes letters (no count, rank, sign, or date)" }],
       accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }],
       reject: [
         "zazozon debebul g+b12 vozedal.",
@@ -541,6 +559,23 @@ export const grammar = {
         quote: "Put the marker symbol right after the ending mark (or right after the role letter when there is no mark), before the digits (or last, when there are no digits):",
         why: "the word grammar's shorthand order (no rejection id); no slot field states it",
       },
+    ],
+  },
+  summaries: {
+    judged: ["number-markers.md"],
+    noise: [
+      { anchor: "number-markers.md#word-shape", quote: "Speech = always spelled; writing has a shorthand for an amount or rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or rank with one digit or none stays spelled (`gragel`, `gral`).", why: "advice on style: which writing a page shows; both writings are one word, and the parser reads either" },
+      { anchor: "number-markers.md#word-shape", quote: "A group of people or things → `-x` on an ordinary noun.", why: "a pointer to plural `-x` on nouns, which plurality.md teaches" },
+      { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "marker vowel V = the kind of number.", why: "a heading for the next sentence, which states each vowel's kind on its marker rows" },
+      { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3.", why: "an example triple glossing a count, a rank and a label; the sentence before states the markers" },
+      { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string).", why: "a memory aid; it states no rule" },
+      { anchor: "number-markers.md#letter-codes", quote: "A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*).", why: "translation advice: which Ageben letter stands for an English one, and a span for the rest; the letters a code can hold are the word grammar's alphabet" },
+    ],
+    pending: [
+      { anchor: "number-markers.md#word-shape", quote: "Marker = `r` + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r` is a number-only cluster.", why: "the word grammar's order of a word's parts (no rejection id); no slot field states the order" },
+      { anchor: "number-markers.md#word-shape", quote: "Group = optional exponent + optional mantissa digits, at least one of the two; no `x` between digits; each group after the first opens with `the` (`hrebazathegemol`); one sign for the whole word.", why: "the word grammar's shape of a digit group and its refusal of `x` between digits (no rejection id); no slot field states either" },
+      { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign.", why: "the word grammar's shorthand order (no rejection id); no slot field states it (the unsigned label is number.labelUnsigned's)" },
+      { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group.", why: "the parser accepts a first group of more than three mantissa digits, alone or before more groups (`d+1234567`, `d+1234,567`); number.reserved.shortGroup holds only the groups after the first to three digits" },
     ],
   },
 } satisfies GrammarFile;

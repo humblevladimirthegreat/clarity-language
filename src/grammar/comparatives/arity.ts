@@ -24,6 +24,7 @@ export const grammar = {
           quote: "With two names, the ordinal has no group to rank within, and outside a rank fence (the names and the rank join that closes them) an ordinal on `/w/` has no reading.",
         },
         { anchor: "number-roles.md#number-as-degree", quote: "`w#N` is used only in this shape, with one name before `zol` or `zuol`." },
+        { anchor: "number-roles.md#number-as-degree", quote: "`w#N` only in this shape, one name before `zol` or `zuol`." },
       ],
       accept: [{ text: "zazozon zol wrodol gelazem.", teach: true }, { text: "zazozon zuol wrodol gelazem.", teach: true }, "zazozon zol w#3 gelazem."],
       reject: [
