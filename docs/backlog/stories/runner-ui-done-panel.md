@@ -25,13 +25,14 @@ The runner UI gets a **Done** panel under the Story pane: the 20 stories most re
 - The runner computes them once its merge commit is made and records them with the command that sets the story done, so `toDone` takes them. A resumed end that is past the merge commit computes them from that commit in the same way. Every other path that merges a story's run branch into `main` and sets it done (a cloud run's landing, a session build's merge, wherever their code differs from the runner's) records them too. A story marked done with `npm run backlog -- done` has no merge of its own and records none.
 - When git fails to give them, the merge has already landed: the runner logs a `note:` naming the failure and sets the story done without `changes`. It never records a guess.
 - Nothing is backfilled, and `reload` is set so the runner records them from its next merge on.
+- **Store version.** `changes` here and `mergeWaitMs` (section 2) change the record's schema, so the story raises the store's version (`scripts/lib/backlog-store-version.json`) once for both, with an upgrade step that leaves every record as it is (`backlog.md#story-state-files`, *Versions*). The runner upgrades the store at the reload after this story merges.
 
 ## 2. Lock waits recorded
 
 A run line already keeps `heavy_wait_ms`, the heavy-lock wait of the session's checkout and its unit worktrees (`heavyWaitMs`, `scripts/lib/run-line-join.ts`). Two waits are recorded nowhere yet:
 
 - **Test slots.** A run of named test files that waits for a test slot (`scripts/lib/heavy-lock.mjs`) logs its run to the run log as a heavy run does, marked as a test run, so each kind's wait can be told apart. A run line gains `test_wait_ms`, joined as `heavy_wait_ms` is. Every reader of the run log that means heavy runs only (`heavy_wait_ms`, and any other the owner finds) leaves the test runs out.
-- **The merge lock.** A done story's life gains `mergeWaitMs`, optional: how long the runner waited for the merge lock (`withMergeLock`, `scripts/lib/runner-lock.ts`) before its merge, summed over its rounds when there are several. It is recorded with `changes`.
+- **The merge lock.** A done story's life gains `mergeWaitMs`, optional (the store version of section 1 covers it): how long the runner waited for the merge lock (`withMergeLock`, `scripts/lib/runner-lock.ts`) before its merge, summed over its rounds when there are several. It is recorded with `changes`.
 
 ## 3. Peak context recorded
 
@@ -100,6 +101,7 @@ A step with only one source shows what that source keeps. The merge is a line of
 - The runner UI shows a **Done** panel under the Story pane listing the 20 done stories most recently done, newest first, by the time of their last `done` event in the store, a story with none left out; a test covers the order, the story with no event, and the limit.
 - Each row shows the cells of section 6 in that order, with `—` for a figure no source keeps; a test renders a row from a story with `changes`, `spent` and run lines, and one from a story with none of the three.
 - A row expands into the per-step lines of section 7 and collapses again, an open row stays open across a poll, and its **Open** button loads the story into the Story pane; a test covers each.
+- The store's version is raised once, with an upgrade step that leaves existing records unchanged, and `npm run backlog -- migrate`, the dry run, passes before the story lands; a test upgrades a store of the old version.
 - The Done panel's route runs no git or other process; a test serves it from a checkout with no git.
 - `docs/meta/procedures/queues.md#the-runner-ui` names the Done panel and what it reads, the merge step in `queues.md` names the `changes` and `mergeWaitMs` it records, and `planning.md#the-unit-cap` says test-slot waits are logged, each in the same commit as the code.
 - `npm run typecheck` passes, and `npm run verify -- --changed` passes.
