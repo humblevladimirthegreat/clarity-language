@@ -28,8 +28,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
-- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)
-- #former-climate: 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 13 grammar row cites (src/grammar/)
+- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
+- #former-climate: 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 22 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 3 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)
@@ -55,7 +55,7 @@ row overlay.aram.h | word | allowed
   slot: h root aram {overlay.residue}
   reads: frame:residue | family residue | reach clause | key overlay:residue:h
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
-  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
   teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul. ; zalazun vudurul haram.
   reject: zazozon vowurol uom haram. (zoneKind)
@@ -103,7 +103,7 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 ### A pattern that used to hold {#former-climate}
 <!-- Agent summary: FORMER = `helam` (`h` + root `ela` + `-m`): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). `helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #former-climate | rows 311a90bfccc1 | prose 7ccdd23a2ee0 | confirmed by agent 2026-12-17, prose changed
+stamp: #former-climate | rows 7916f1f7b131 | prose 1bec8dcdb152 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/residue/core.ts)
 form helam = FORMER | job former | set overlay.formerClimate
 row overlay.elam.h | word | allowed
@@ -111,7 +111,7 @@ row overlay.elam.h | word | allowed
   reads: frame:residue | family residue | reach clause | key overlay:former_climate:h
   solve: fn climateOf | holds(former(T)) :- on(Id). % trace Id
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
-  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zazozon hual vozuyel helam.
   teach: zazozon hual vozuyel helam. ; zazozon helam hual vozuyel. ; thevum zazozon hual vozuyel helam. ; thubom blral zazozon hual vozuyel helam. ; zazozon helam zol guzemel.
   reject: zazozon vowurol uom helam. (zoneKind)

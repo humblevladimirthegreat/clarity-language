@@ -378,7 +378,7 @@ row tagBoundExpired | reach | closed | rejects tagBoundExpired
   bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags
+  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#past-the-period
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.

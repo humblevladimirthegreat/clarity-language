@@ -112,7 +112,7 @@ row sentence.hUnitRule.Odo | placement | allowed
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
-  also cites: dependents.md#hinges, dependents.md#hinges, dependents.md#beginner-fix-it, more-occasions.md#occasions-vs-a-dependent-when, dependents.md#hinges
+  also cites: dependents.md#hinges, dependents.md#hinges, dependents.md#beginner-fix-it, more-occasions.md#occasions-vs-a-dependent-when, dependents.md#hinges, more-occasions.md#occasions-vs-a-dependent-when, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vebumol thezem blarl zagayul veruvol. ; zahelan vozuyel thohem blarl zazozon vowurol.
   reject: zazozon vowurol thahum darl zalazun veruvol.
@@ -203,7 +203,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 6292159114d6 | prose 7723166ab877 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #hinges | rows 8335cff080ba | prose 7723166ab877 | confirmed by agent 2026-12-18, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -226,9 +226,9 @@ row overlay.ezem.th | word | allowed
   slot: th root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn although
-  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, because-and-iff.md#unless-and-even-if
+  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
-  teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel.
+  teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal.
 row overlay.ovam.th | word | allowed
   slot: th root ovam {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -269,7 +269,7 @@ row overlay.abam.h | word | allowed
 row overlay.alam.h | word | allowed
   slot: h root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
-  also cites: dependents.md#time-hinges, dependents.md#time-hinges
+  also cites: dependents.md#time-hinges, dependents.md#time-hinges, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vehohel halam blozulul.
   teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel. ; halam blarl
 row overlay.erom.g | word | allowed

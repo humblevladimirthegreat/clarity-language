@@ -32,7 +32,7 @@ rows: 13 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
   prefer: slot detailsBefore | realizer islandGloss
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, scope-islands.md#scope-islands, review-intermediate.md#intermediate-pick-one, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, scope-islands.md#scope-islands, review-intermediate.md#intermediate-pick-one, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes
   accept: zazozon { hogugem zodozel gerulol } vayebel.
   teach: zazozon { hogugem zodozel gerulol } vayebel. ; zazozon { hogugem dodozel } vayebel. ; zazozon { zalazun zal } zam vowurol. ; zazozon { hogugem balazun } vezuyol. ; zazozon { hogugem dedal } vayebel.
 row sentence.islandUnit.IslandOpen | placement | allowed

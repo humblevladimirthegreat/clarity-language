@@ -39,6 +39,8 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it." },
         { anchor: "scope-islands.md#scope-islands", quote: "`/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`)." },
         { anchor: "scope-islands.md#scope-islands", quote: "Prefer the scope-taking word first in the island, and spaces inside the braces." },
+        { anchor: "word-reach.md#reach-sizes", quote: "**span**: what its braces or brackets hold: an island's binder (`zazozon { hogugem zodozel gerulol } vayebel.`: `hogugem` reaches only the red dog)" },
+        { anchor: "word-reach.md#boxes", quote: "its binder reaches only the island (`zazozon { hogugem zodozel gerulol } vayebel.`)" },
       ],
       accept: [
         { text: "zazozon { hogugem zodozel gerulol } vayebel.", teach: true },

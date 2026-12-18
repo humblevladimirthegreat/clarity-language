@@ -100,6 +100,8 @@ export const grammar = {
         { anchor: "sentence-linkers.md#past-a-period", quote: "After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves)." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "In a quote: the sentence before = a quoted sentence; the first quoted sentence has none." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read, so a sentence that opens with a linker, a discourse hook or a polar word there = not a sentence, as a short reply there is not: a conversation can't open with *yes* or *however*." },
+        { anchor: "word-reach.md#past-the-period", quote: "the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r`: `alazuxan. yel zazozon vowurol. yaol alazuxun.`" },
+        { anchor: "word-reach.md#past-the-period", quote: "no sentence before → a sentence that opens with a linker, a discourse hook or a polar word is not a sentence" },
       ],
       accept: [
         "zalazun veruvol. yaol.",

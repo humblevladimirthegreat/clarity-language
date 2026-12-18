@@ -281,7 +281,7 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
-  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying
+  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying, in-clause-hooks.md#hook-resume
   accept: zazozon zalazun zal vowurol.
   teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol. ; zazozon vowurol veruvol val er. ; zazozon vezuyol balazun darl zodozel veruvol. ; zazozon daral varal balazun. ; zagayul gorel blebayol. ; zuwen thagom vowurol. ; zazozon zalazun zol gamahum. ; zodozel zogozel zebezel zal gamahum. ; zazozon howam varuyol.
   reject: zazozon zalazun vowurol. (joinlessRun)
@@ -587,7 +587,7 @@ row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
   solve: fn Translator.firstMention
-  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude
+  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later
   accept: zalazun dogozel vayebel.
   teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel. ; zazozon dur vayebel. ; zodozel thevemem vowurol. ; dadal thevemem vumewel. ; thevemem dadal vumewel.
 row joinSeries.ua | word | allowed

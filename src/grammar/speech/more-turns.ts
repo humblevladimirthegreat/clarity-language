@@ -63,6 +63,8 @@ export const grammar = {
         { anchor: "more-turn-words.md#stacked-acts", quote: "`yol yel` request (*Could you…?*)" },
         { anchor: "more-turn-words.md#stacked-acts", quote: "(forbids; no answer owed), `yul yol` sarcastic (don't)." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "`yom yel` soft request that sounds like a question" },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "of two act words the first is the act really done (`yol yel vabuvul dubogal zawan.` = a request)" },
+        { anchor: "word-reach.md#doubling", quote: "Two different act words are not doubling: text order, the first is the act really done." },
       ],
       accept: [
         { text: "yol yel vabuvul dubogal zawan.", teach: true },
@@ -74,6 +76,7 @@ export const grammar = {
         { text: "yul yel ? zawan vudurul.", teach: true },
       ],
       reject: [],
+      noTeaching: { "word-reach.md#doubling": "The section states that two different act words are no doubling but shows no stacked pair; its example, yol yel vabuvul dubogal zawan., stands in word-reach.md#earlier-covers-later." },
     },
     {
       id: "sentence.leftEdge.ForceAnswer",

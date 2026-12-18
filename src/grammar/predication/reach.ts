@@ -20,8 +20,10 @@ export const grammar = {
         { anchor: "label-seams.md#reach-vowels", quote: "reach vowel = how much of a person's scenes a label covers." },
         { anchor: "label-seams.md#reach-vowels", quote: "Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter." },
         { anchor: "label-seams.md#reach-vowels", quote: "The label-reach slot = the `th` seam on most words" },
+        { anchor: "compound-families.md#families-by-shape", quote: "any other root + a vowel or a stacked pair → label reach (`gonumuthul`)" },
+        { anchor: "compound-families.md#which-family-is-this", quote: "after any other root a vowel or stacked pair → label reach (`gonumuthul`)" },
       ],
-      accept: [{ text: "zalazun gonumuthul.", teach: true }, { text: "zazozon venumuthul.", teach: true }, { text: "zazozon hadurothul vowurol.", teach: true }, { text: "zodozethul vowurol.", teach: true }],
+      accept: [{ text: "gonumuthul", teach: true }, { text: "zalazun gonumuthul.", teach: true }, { text: "zazozon venumuthul.", teach: true }, { text: "zazozon hadurothul vowurol.", teach: true }, { text: "zodozethul vowurol.", teach: true }],
       reject: [],
     },
 
@@ -195,6 +197,8 @@ export const grammar = {
       cite: [
         { anchor: "label-seams.md#reach-type", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
+        { anchor: "role-parts.md#reach", quote: "a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`, read as in the `th` seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun." },
+        { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included." },
       ],
       accept: [{ text: "zwazeduyol veruvol.", teach: true }, { text: "zwazeduyol", teach: true }],
       reject: [],
@@ -209,8 +213,9 @@ export const grammar = {
       cite: [
         { anchor: "label-seams.md#reach-relative", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
+        { anchor: "role-parts.md#reach", quote: "a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`, read as in the `th` seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun." },
       ],
-      accept: ["zazozon gwezeduyol blalazun.", { text: "gwezeduyol blalazun", teach: true }],
+      accept: [{ text: "zazozon gwezeduyol blalazun.", teach: true }, { text: "gwezeduyol blalazun", teach: true }],
       reject: [],
     },
     {

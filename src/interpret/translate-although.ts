@@ -4,7 +4,10 @@
  * the event; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem`
  * (its frame marked `values.reach: "expectation"` when the reading copies its scope) takes only the marker,
  * `view(H, although(Cond, Out))`, and the event and the obstacle stay your claim (holder.md#what-the-holder-covers); a
- * holder elsewhere in the clause wraps all three. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
+ * holder elsewhere in the clause wraps all three. MAY right before `thezem` (marked the same way) hedges only the marker,
+ * as MAY right before *because* hedges only the link (contrary-to.md#contrary-to-holder): the event and the obstacle stay
+ * your claim, the marker waits on the gate `maybe(Id)`, and `may(although(Cond, Out))` holds; MAY elsewhere in the clause
+ * stays left, as does MAY with *even if*. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
  * the named one: the event and the marker are claimed, and nothing says the name is there, which no row claims of a name.
  * *Even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if) claims the event and the marker, not the condition.
  */
@@ -26,15 +29,24 @@ export function evenIf(reading: Reading, frames: Frames): boolean {
   return pair.over === a && pair.rule === "rules";
 }
 
-/** Whether the reading's other frames leave *although* a row: only a holder with its seam channel beside it, or *even if*'s hinge. */
+/**
+ * Whether the reading's other frames leave *although* a row: only a holder with its seam channel beside it, MAY right
+ * before `thezem`, or *even if*'s hinge.
+ */
 export function althoughAlone(reading: Reading, frames: Frames): boolean {
-  const others = [evenIf(reading, frames) ? undefined : frames.hinge, frames.universal, frames.restrictor, frames.may, frames.mayHost, frames.likely, frames.because, frames.zone, frames.say, frames.notional, frames.intention, frames.motive, frames.attitude, frames.heldChannel];
+  const even = evenIf(reading, frames);
+  const others = [even ? undefined : frames.hinge, frames.universal, frames.restrictor, expectationMay(frames) && !even ? undefined : frames.may, frames.mayHost, frames.likely, frames.because, frames.zone, frames.say, frames.notional, frames.intention, frames.motive, frames.attitude, frames.heldChannel];
   return !others.some(Boolean) && !frames.standalone.length && (!frames.holder || !!frames.channel);
 }
 
 /** A holder whose seam word is right before `thezem`: it takes only the hinge's expectation. */
 export function expectationHolder(frames: Frames): boolean {
   return !!frames.although && frames.holder?.values["reach"] === "expectation";
+}
+
+/** MAY as its own word right before `thezem`: it hedges only the hinge's expectation. */
+export function expectationMay(frames: Frames): boolean {
+  return !!frames.although && frames.may?.values["reach"] === "expectation";
 }
 
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */
@@ -55,7 +67,8 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;
   const w = (t: string): string => tr.w(ctx, t);
-  const own = expectationHolder(frames) ? (t: string): string => t : w;
+  const may = expectationMay(frames);
+  const own = expectationHolder(frames) || may ? (t: string): string => t : w;
   tr.use(frame);
   if (even) {
     if (cond) condition(tr, reading, frames.hinge!);
@@ -65,6 +78,13 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   pool(tr, reading, h.text, h.claim, h.sign);
   tr.rule(ctx, own(h.text), []);
   if (!named && !even) tr.rule(ctx, own(condText), []);
-  tr.rule(ctx, w(`although(${condText},${h.text})`), []);
+  const marker = `although(${condText},${h.text})`;
+  if (may) {
+    // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
+    tr.rule(ctx, `may(${marker})`, []);
+    tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
+    ctx.gate = `maybe(${ctx.id})`;
+  }
+  tr.rule(ctx, w(marker), []);
   return true;
 }

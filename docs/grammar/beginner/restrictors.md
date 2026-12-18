@@ -47,7 +47,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h` i
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows e61c5b158d80 | prose 95a0a9310930 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #only-when-never-hal | rows a5c8fd8febcb | prose 95a0a9310930 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
@@ -63,9 +63,9 @@ row word.reading.restrictor | word | allowed
   teach: zazozon vowurol herulal hal. ; zahelan vozuyel hual. ; zalazun veruvol har. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zalazun wanurul wal gwozeduyol. ; yel war guzemel zahelan. ; hual zazozon vowurol thomam.
 row restrictor.onlyWhen | word | allowed
   slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one, restrictors.md#only-when-never-hal, restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open
+  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one, restrictors.md#only-when-never-hal, restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, more-occasions.md#occasions-vs-a-dependent-when, more-occasions.md#more-occasions
   accept: zazozon vowurol herulal hal.
-  teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zahelan vazuvol hanurul hal.
+  teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zahelan vazuvol hanurul hal. ; zahelan vozuyel herulal hal. ; zazozon vowurol herulal hanurul hal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
@@ -117,7 +117,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form always | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, label-reach.md#how-firmly-a-kind-holds
+  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, label-reach.md#how-firmly-a-kind-holds, more-occasions.md#more-occasions
   accept: zahelan vozuyel hual.
   teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual. ; zalazun vowurol hanurul huam. ; zazozon godozel hual.
 -->
@@ -182,7 +182,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form sometimes | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, fill-ask-jobs.md#when, fill-ask-jobs.md#when, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#again, digitless-exponents.md#how-big
+  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, fill-ask-jobs.md#when, fill-ask-jobs.md#when, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#again, digitless-exponents.md#how-big, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r
   accept: zalazun veruvol har.
   teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yel zahelan vowurol herulal. yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur. ; zodozel hur veruvol. ; yel har zahelan vowurol. ; yel har zodozel veruvol.
 -->

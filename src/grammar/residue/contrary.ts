@@ -65,6 +65,19 @@ export const grammar = {
           anchor: "contrary-to.md#contrary-to-say",
           quote: "A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`).",
         },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "`uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim" },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "a stance or plan anywhere else in the clause still applies to the claim on its own, and neither it nor the `uom` pair covers the other" },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` must say something the event can go against" },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Not a sake word → an unmet sake word on the clause" },
+        { anchor: "contrary-to.md#contrary-to-say", quote: "`uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim" },
+        { anchor: "contrary-to.md#contrary-to-say", quote: "No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`." },
+        { anchor: "contrary-to.md#contrary-to-say", quote: "Answer `e` (their call) sets nothing to go against either." },
+        { anchor: "contrary-to.md#channel-zone", quote: "and the channel then says nothing about how you know the claim" },
+        { anchor: "contrary-to.md#channel-zone", quote: "After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut." },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel that takes grounds keeps them after `uom`" },
+        { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: not something the event could go against." },
       ],
       accept: [
         { text: "zazozon vowurol uom thagom.", teach: true },
@@ -86,9 +99,18 @@ export const grammar = {
         { text: "zazozon vowurol uom theyom blarl zalazun vezuvel.", teach: true },
         "zazozon vowurol uom thubom blarl zalazun vezuvel.",
         "zazozon vowurol uom thanam blarl zalazun vezuvel.",
+        // The plan's third ending, the other channels after `uom`, and a refusal after it.
+        "zazozon vowurol uom thagol.",
+        "zazozon vowurol uom thugem.",
+        "zazozon vowurol uom thevum.",
+        "zazozon vowurol uom theyom.",
+        "zazozon vowurol uom thanam.",
+        { text: "zazozon vezuyol balazun uom hwubum.", teach: true },
       ],
       reject: [
         { text: "zazozon vowurol uom thomam.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom hwuvem.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom thudathum blalazun.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom tholezem.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom themem.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwuvam.", rejection: "zoneKind" },
@@ -99,7 +121,11 @@ export const grammar = {
         { text: "zazozon vowurol uom hwuvul blarl zalazun vezuvel.", rejection: "standInHost" },
         { text: "zazozon vowurol uom theyom blurl zalazun vezuvel.", rejection: "standInHost" },
       ],
-      differ: [["zazozon vowurol thagom.", "zazozon vowurol uom thagom."]],
+      differ: [
+        ["zazozon vowurol thagom.", "zazozon vowurol uom thagom."],
+        ["zazozon vowurol uom thagor.", "zazozon vowurol uom thagom."],
+        ["zazozon vowurol thebam.", "zazozon vowurol uom thebam."],
+      ],
     },
     // A holder word in the zone followed by WANT, PLAN or DECISION (`HZoneHeld`, mark-context.ts): the plan the event goes
     // against is the holder's. The solver writes `against(E, plan(H))`; a holder on the zone's own channel is the zone row.
@@ -122,10 +148,17 @@ export const grammar = {
         { anchor: "contrary-to.md#contrary-to-holder", quote: "For someone else's plan, after `uom`, write the holder word, then the plan:" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's." },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers): the event is still your claim." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "a plan or a channel after `uom` is yours unless a holder word names someone else's." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "Someone else's plan = `uom` + holder word + plan" },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "A holder on a channel after `uom` = whose view the event goes against" },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "The holder owns only that expectation and the event is still your claim" },
       ],
       accept: [{ text: "zazozon vowurol uom theyomalazun thagom.", teach: true }, { text: "zazozon vowurol uom thebamalazun.", teach: true }],
       reject: [],
-      differ: [["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thagom."]],
+      differ: [
+        ["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thagom."],
+        ["zazozon vowurol uom thebamalazun.", "zazozon vowurol uom thebam."],
+      ],
     },
     // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame, which solver row 71 writes to the
     // notes as row 54 does an attitude: the surprise is a remark of yours on the claim, and the claim is still yours.
@@ -158,12 +191,33 @@ export const grammar = {
           anchor: "mirative.md#mirative",
           quote: "MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against.",
         },
+        { anchor: "mirative.md#mirative", quote: "MIRATIVE = `/th/` stance word `themem` on the clause" },
+        { anchor: "mirative.md#mirative", quote: "Not a channel: says nothing about how you know, so add a channel beside it (`zalazun thugem themel vowurol.`)." },
+        { anchor: "mirative.md#mirative", quote: "In a question the surprise stays the speaker's and the question asks only about the claim" },
+        { anchor: "mirative.md#mirative", quote: "Does not end a carried channel: the news is still what you heard, and the surprise is yours" },
+        { anchor: "mirative.md#mirative", quote: "MIRATIVE after `goyom` = the stimulus was unexpected" },
+        { anchor: "mirative.md#mirative", quote: "With a holder the surprise is the holder's" },
+        { anchor: "mirative.md#mirative", quote: "Never a comparison bar" },
       ],
-      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon.", "zazozon theguyom th{member} vowurol.", "zazozon th{member} vowurol thudathum blalazun.", { text: "zalazun themem vudurul.", teach: true }],
+      accept: [
+        "zalazun th{member} vudurul.",
+        "zalazun thugem th{member} vowurol.",
+        "yel th{member} vowurol zazozon.",
+        "zazozon theguyom th{member} vowurol.",
+        "zazozon th{member} vowurol thudathum blalazun.",
+        { text: "zalazun themem vudurul.", teach: true },
+        // a channel carried through it, a holder over it, and MIRATIVE after `goyom`
+        { text: "zalazun thebam vudurul. zazozon themem vowurol.", teach: true },
+        "zalazun th{member} theyomazozon vudurul.",
+        { text: "zewal wawethamar goyom themem.", teach: true },
+      ],
       // not a bar: `isBarStance` (classify.ts), enforced in enforce-structure.ts
       reject: [{ text: "zazozon th{member} zol bral vavurol.", rejection: "barKind" }],
-      // each ending against every other
-      differ: [["zalazun th{member} vudurul.", "zalazun th{other} vudurul."]],
+      // each ending against every other, and against the plain claim
+      differ: [
+        ["zalazun th{member} vudurul.", "zalazun th{other} vudurul."],
+        ["zalazun th{member} vudurul.", "zalazun vudurul."],
+      ],
     },
     // MIRATIVE on a command, request or prohibition: a walk over the clause's scope frames keyed on its act word
     // (`enforceDirectiveRemarks`, enforce-structure.ts), which no partner field states. A taught rule, so ruled.
@@ -174,7 +228,7 @@ export const grammar = {
       predicate: "enforceDirectiveRemarks",
       status: "allowed",
       message: "a command, request or prohibition is not news, so MIRATIVE has nothing to overturn on it",
-      cite: { anchor: "mirative.md#mirative", quote: "an order is not news, so it cannot run against what you expected." },
+      cite: [{ anchor: "mirative.md#mirative", quote: "an order is not news, so it cannot run against what you expected." }, { anchor: "mirative.md#mirative", quote: "never on a command, request or prohibition" }],
       accept: [{ text: "yel themem vowurol zazozon.", teach: true }, { text: "zalazun themem vudurul.", teach: true }],
       reject: ["yol themem vowurol.", "yum themem vowurol."],
     },
@@ -259,11 +313,6 @@ export const grammar = {
       },
       {
         anchor: "contrary-to.md#contrary-to-holder",
-        quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way.",
-        why: "a reading claim about the hinge `thezem`, whose rows are not this file's",
-      },
-      {
-        anchor: "contrary-to.md#contrary-to-holder",
         quote: "Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.",
         why: "a reading of an example",
       },
@@ -297,6 +346,15 @@ export const grammar = {
         quote: "*The card left, I see it, and I never expected that.*",
         why: "an exercise answer",
       },
+    ],
+    pending: [],
+  },
+  summaries: {
+    judged: ["contrary-to.md", "mirative.md"],
+    noise: [
+      { anchor: "contrary-to.md#contrary-to-say", quote: "A yes taken back = a no → the refusal", why: "advice on what to write for a yes taken back or a broken promise; the form rule is `zoneKind`'s, which the sentences before state" },
+      { anchor: "contrary-to.md#channel-zone", quote: "*Off schedule* goes against a plan: `uom thagom`.", why: "an English phrase's rendering; the form `uom thagom` is the plan zone the first section states" },
+      { anchor: "mirative.md#mirative", quote: "Against expectation, one table of three", why: "a comparison of three forms, each backed in its own section; it states no rule of its own" },
     ],
     pending: [],
   },

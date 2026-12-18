@@ -70,9 +70,9 @@ export const grammar = {
         table: {
           row: 59,
           title: "*Although*",
-          keys: "`overlay:clause_hinge:th` with gloss `although` (`thezem`, frame:hinge, member `although`), alone or under a holder whose seam word is a channel, or right before `thohem` (*even if*)",
-          anchors: "`dependents.md#hinges`, `holder.md#what-the-holder-covers`, `because-and-iff.md#unless-and-even-if`",
-          program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A `bl-` name is the named one as `Cond` (`zazozon vowurol thezem blalazun.`: `although(alazu, owuro(z(azozo)))`), with no `holds(Cond)`, since no row claims that a name is there. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. *Even if*, `thezem` right before `thohem` on one condition (the `hinge.although` over `hinge.if` pair in hinge.ts), claims `Out` and the marker and not `Cond` (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(although(ezuve(z(alazu)), owuro(z(azozo))))`); under a holder it stays left. MAY right before `thezem`, a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
+          keys: "`overlay:clause_hinge:th` with gloss `although` (`thezem`, frame:hinge, member `although`), alone, under a holder whose seam word is a channel, under MAY right before it, or right before `thohem` (*even if*)",
+          anchors: "`dependents.md#hinges`, `holder.md#what-the-holder-covers`, `contrary-to.md#contrary-to-holder`, `because-and-iff.md#unless-and-even-if`",
+          program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A `bl-` name is the named one as `Cond` (`zazozon vowurol thezem blalazun.`: `although(alazu, owuro(z(azozo)))`), with no `holds(Cond)`, since no row claims that a name is there. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. MAY right before `thezem` (marked the same way; the `stance.may` × `hinge.although` pair exception) hedges only the marker, as MAY right before *because* hedges only the link: `holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).`, the gate `{ maybe(Id) } :- on(Id).`, `holds(although(Cond, Out)) :- maybe(Id), on(Id).` and `holds(may(although(Cond, Out))) :- on(Id).`. *Even if*, `thezem` right before `thohem` on one condition (the `hinge.although` over `hinge.if` pair in hinge.ts), claims `Out` and the marker and not `Cond` (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(although(ezuve(z(alazu)), owuro(z(azozo))))`); under a holder or MAY it stays left. MAY elsewhere in the clause, a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
         },
       },
       status: "allowed",
@@ -81,11 +81,13 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "As with *although*, the obstacle is taken as fact, and you add no second word for it." },
         { anchor: "dependents.md#hinges", quote: "*Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word." },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "`thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`)." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.`" },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way." },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`)." },
       ],
-      accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul.", { text: "zazozon vowurol thezem blarl zalazun vezuvel.", teach: true }, "zazozon vowurol thezem thohem blarl zalazun vezuvel."],
+      accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul.", { text: "zazozon vowurol thezem blarl zalazun vezuvel.", teach: true }, "zazozon vowurol thezem thohem blarl zalazun vezuvel.", { text: "zazozon vowurol thomam thezem blerulal.", teach: true }],
       reject: [],
-      differ: [["zalazun vehohel thezem blarl zagayul veruvol.", "zalazun vehohel hezem blarl zagayul veruvol."], ["zazozon vowurol thezem thohem blarl zalazun vezuvel.", "zazozon vowurol thezem blarl zalazun vezuvel."]],
+      differ: [["zalazun vehohel thezem blarl zagayul veruvol.", "zalazun vehohel hezem blarl zagayul veruvol."], ["zazozon vowurol thezem thohem blarl zalazun vezuvel.", "zazozon vowurol thezem blarl zalazun vezuvel."], ["zazozon vowurol thomam thezem blerulal.", "thomam zazozon vowurol thezem blerulal."]],
     },
     {
       // Taught in *So that*, anchored on #hinges.
@@ -204,6 +206,7 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it." },
         { anchor: "dependents.md#time-hinges", quote: "*As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`)" },
       ],
       accept: [
         { text: "zazozon vehohel halam blozulul.", teach: true },

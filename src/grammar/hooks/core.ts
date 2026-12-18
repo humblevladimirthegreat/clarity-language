@@ -187,8 +187,8 @@ export const grammar = {
       accept: [],
       reject: ["zazozon vowurol al bohahal.", "zazozon al bohahal vowurol.", "zazozon vowurol al blohahal em buwen.", "zodozel om blazozon vezuvel ol bohahal."],
     },
-    // The extra-noun job: a hook with a `bl-` landmark right after it, on the clause or, right after a noun, on that
-    // noun. `hookJob` (hook-jobs.ts) picks the job, first match wins; the order has no field, so the predicate names
+    // The extra-noun job: a hook with a `bl-` landmark right after it, on the clause or, right after a `/b/` noun, on
+    // that noun. `hookJob` (hook-jobs.ts) picks the job, first match wins; the order has no field, so the predicate names
     // the code.
     {
       id: "sentence.hookUnit.ExtraNoun",
@@ -261,8 +261,17 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#how", quote: "Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`)." },
         { anchor: "proper-names.md#titled-phrases", quote: "a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bledudal.`)" },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`)" },
+        { anchor: "locative-relations.md#locative-relations", quote: "*in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word)." },
+        { anchor: "locative-relations.md#locative-relations", quote: "Plain `/b/` = the recipient, never a landmark" },
+        { anchor: "locative-relations.md#locative-relations", quote: "The goal may come first too, when a word such as the verb stands between the two hooks" },
+        { anchor: "locative-relations.md#locative-relations", quote: "From and to = one hook per landmark, usually source before goal" },
+        { anchor: "locative-relations.md#locative-relations", quote: "Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark." },
+        { anchor: "locative-relations.md#locative-relations", quote: "A hook right after the subject is an extra of the clause as well." },
+        { anchor: "locative-relations.md#locative-relations", quote: "A hook right after the subject = an extra of the clause, where the act happens (`zagayul al blabahal vehohel.` = a guard sits in a bank); right after a `/b/` noun (another landmark, the recipient) it describes that noun." },
       ],
       accept: [
+        { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
+        { text: "zagayul al blabahal vehohel.", teach: true },
         { text: "zodozel vezuvel al blohahal.", teach: true },
         { text: "zazozon vowurol oel blohahal.", teach: true },
         { text: "zodozel al blohahal.", teach: true },
@@ -301,7 +310,9 @@ export const grammar = {
         { text: "zual gogozel el blohahal vehohel.", teach: true },
       ],
       reject: [],
-      same: [["zodozel vehohel em bluwen.", "zodozel em bluwen vehohel."]],
+      // The goal first says the same as the source first when a word stands between the two hooks
+      // (locative-relations.md#locative-relations); the realizer keeps the order it is given.
+      same: [["zodozel vehohel em bluwen.", "zodozel em bluwen vehohel."], ["zazozon ul blezahol vowurol oel bledavol.", "zazozon oel bledavol vowurol ul blezahol."]],
       differ: [
         ["zahelan veruvol. al blohahal zazozon vowurol.", "zahelan veruvol. al zazozon vowurol."],
         ["zazozon vowurol al blohahal em bluwen.", "zazozon al blohahal vowurol em bluwen."],

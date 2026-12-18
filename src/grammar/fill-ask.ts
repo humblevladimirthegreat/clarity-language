@@ -82,6 +82,7 @@ export const grammar = {
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask." },
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "Single-item `-l` = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*)" },
         { anchor: "holder.md#what-the-holder-covers", quote: "A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`)." },
+        { anchor: "word-reach.md#past-the-period", quote: "the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`)" },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
@@ -216,6 +217,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word." },
         { anchor: "predication.md#identity", quote: "a second label on `z` or `d` is not a sentence" },
+        { anchor: "word-reach.md#past-the-period", quote: "no sentence before → a sentence that opens with a linker, a discourse hook or a polar word is not a sentence, and neither is a short reply" },
       ],
       accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul."],
       reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],

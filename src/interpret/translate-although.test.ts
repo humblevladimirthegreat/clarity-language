@@ -52,8 +52,23 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.deepEqual(translate(logOf("zazozon vowurol thezem blalazuln."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
   });
 
-  it("MAY right before `thezem` stays left", () => {
-    const t = translate(logOf("zazozon vowurol thomam thezem blerulal."), { lexicon: tables });
+  it("MAY right before `thezem` hedges only the marker; the event and the obstacle stay claimed", async () => {
+    const text = "zazozon vowurol thomam thezem blerulal.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["owuro(z(azozo))", "erula", "may(although(erula,owuro(z(azozo))))"]) assert.match(t.program, rule(head));
+    assert.match(t.program, /^\{ maybe\("t:0\.0"\) \} :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(although\(erula,owuro\(z\(azozo\)\)\)\) :- maybe\("t:0\.0"\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
+  });
+
+  it("MAY elsewhere in the clause beside `thezem` stays left", () => {
+    const t = translate(logOf("thomam zazozon vowurol thezem blerulal."), { lexicon: tables });
+    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+  });
+
+  it("MAY right before `thezem` with *even if* stays left", () => {
+    const t = translate(logOf("zazozon vowurol thomam thezem thohem blarl zalazun vezuvel."), { lexicon: tables });
     assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
   });
 });

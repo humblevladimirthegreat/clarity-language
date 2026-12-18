@@ -97,7 +97,7 @@ form uo / ue | set parser.JOIN_SERIES
 row joinSeries.uo | word | allowed
   slot: root uo {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:uo
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity
   accept: zazozon zalazun zahelan zuol
   teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum. ; zazozon zuol gamahum. ; zazozon zuom
 row joinSeries.ue | word | allowed

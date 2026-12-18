@@ -101,7 +101,7 @@ row linkerNoSentence | predicate | closed | rejects linkerNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.
-  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
+  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, word-reach.md#past-the-period
   accept: zalazun veruvol. yaol.
   reject: yaol.
 -->

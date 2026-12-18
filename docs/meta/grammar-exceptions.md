@@ -61,7 +61,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (38)
+### Frame pairs (39)
 
 Frame pairs: two frames that do not compose by their wraps.
 
@@ -69,6 +69,7 @@ Frame pairs: two frames that do not compose by their wraps.
 |-------|-----|-----------|
 | [because-and-iff.md#unless-and-even-if](../grammar/intermediate/because-and-iff.md#unless-and-even-if) | `pair` | hinge.although over hinge.if: 2 rules of its own |
 | [causation.md#if](../grammar/beginner/causation.md#if) | `pair` | hinge.if over stance.may (in the condition): 3 rules of its own |
+| [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although: 5 rules of its own |
 | [contrary-to.md#contrary-to-say](../grammar/intermediate/contrary-to.md#contrary-to-say) | `pair` | say over contrary: data-driven |
 | [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: data-driven |
 | [holder.md#holder-plans-and-motives](../grammar/intermediate/holder.md#holder-plans-and-motives) | `pair` | holder over intention: 1 rule of its own |

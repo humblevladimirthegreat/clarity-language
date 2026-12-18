@@ -25,9 +25,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #discourse: 1 rejection, 8 closed words, 12 grammar row cites (src/grammar/)
-- #stacked-discourse: 1 rejection, 4 closed words, 5 grammar row cites (src/grammar/)
-- #discourse-placements: 1 rejection, 8 grammar row cites (src/grammar/)
+- #discourse: 1 rejection, 8 closed words, 19 grammar row cites (src/grammar/)
+- #stacked-discourse: 1 rejection, 4 closed words, 9 grammar row cites (src/grammar/)
+- #discourse-placements: 1 rejection, 17 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- discourse-hooks.md
 -->
@@ -45,7 +45,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   slot: hook -n job discourse
   at: leftEdge, afterJoin, afterLinker
   note: A discourse hook takes `-l`, `-m` or `-r` (*in fact* and *for example* take `-l` or `-m`); on `-n` it gives no guessable sentence-to-sentence glue.
-  also cites: discourse-hooks.md#stacked-discourse
+  also cites: discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse
   reject: an zalazun vezuvel.
 -->
 
@@ -206,7 +206,7 @@ row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   slot: !-r job clause
   template: [clause] body:…+ hook:{closed.discourseHook} join:x
   at: beforeJoin, clauseEnd
-  also cites: hooks.md#including
+  also cites: hooks.md#including, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
   teach: zazozon vowurol xam al zalazun vezuvel.
   reject: zazozon vowurol al xam zalazun vezuvel.

@@ -32,6 +32,11 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", quote: "Put RESIDUE and FORMER on `/h/`, anywhere in the sentence." },
         // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+        { anchor: "residue-and-former.md#residue", quote: "the outcome of the event is still in effect now" },
+        { anchor: "residue-and-former.md#residue", quote: "No `haram` → no claim that anything is left over." },
+        { anchor: "residue-and-former.md#residue", quote: "It does not say when or how you know, so a channel goes beside it" },
+        { anchor: "residue-and-former.md#former-climate", quote: "Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause" },
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows `uom`." },
       ],
       accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, { text: "zalazun vudurul haram.", teach: true }],
       reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
@@ -79,6 +84,12 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", quote: "`helam` works with LIVE and in a forecast too." },
         { anchor: "residue-and-former.md#former-climate", quote: "`helam` right before the rank word ranks against how it used to be, *than it used to be*." },
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+        { anchor: "residue-and-former.md#former-climate", quote: "a usual pattern held, and you are not claiming it holds now." },
+        { anchor: "residue-and-former.md#former-climate", quote: "`zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now." },
+        { anchor: "residue-and-former.md#former-climate", quote: "Not a past tense and not how you know: a channel goes beside it" },
+        { anchor: "residue-and-former.md#former-climate", quote: "`helam` before `hual` also works, FORMER over *always* by text order" },
+        { anchor: "residue-and-former.md#former-climate", quote: "As a comparison bar: `helam` right before the rank word = than it used to be" },
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows `uom`." },
       ],
       accept: [
         { text: "zazozon hual vozuyel helam.", teach: true },
@@ -86,6 +97,8 @@ export const grammar = {
         { text: "thevum zazozon hual vozuyel helam.", teach: true },
         { text: "thubom blral zazozon hual vozuyel helam.", teach: true },
         { text: "zazozon helam zol guzemel.", teach: true },
+        // with LIVE
+        "thugem zazozon hual vozuyel helam.",
       ],
       reject: [{ text: "zazozon vowurol uom helam.", rejection: "zoneKind" }],
       differ: [["zazozon hual vozuyel helam.", "zazozon hual vozuyel."]],
@@ -123,13 +136,30 @@ export const grammar = {
         // The `uom` zone takes no NOTIONAL: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking." },
+        { anchor: "notional.md#notional-as-if-framing", quote: "NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "ending on NOTIONAL = what the imagining is for" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "`-n` → an ordinary name." },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "As a comparison bar NOTIONAL ranks against the imagined case" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "never after `uom`" },
       ],
-      accept: ["zahelan th{member} vozuyel.", { text: "zalazun theyum vowurol.", teach: true }, { text: "zazozon theyum vowurol.", teach: true }, { text: "zahelan theyul vozuyel.", teach: true }],
+      accept: [
+        "zahelan th{member} vozuyel.",
+        { text: "zalazun theyum vowurol.", teach: true },
+        { text: "zazozon theyum vowurol.", teach: true },
+        { text: "zahelan theyul vozuyel.", teach: true },
+        // beside a holder word (solver row 70), and as a comparison bar
+        { text: "zalazun theyomazozon theyum vudurul.", teach: true },
+        "zazozon theyum zol guzemel.",
+      ],
       reject: [{ text: "zazozon vowurol uom th{member}.", rejection: "zoneKind" }],
-      // each member against every other, and against the plain claim
+      // a holder word before or after it
+      same: [["zalazun theyomazozon theyum vudurul.", "zalazun theyum theyomazozon vudurul."]],
+      // each member against every other, and against the plain claim; with `-n` the word is a name
       differ: [
         ["zahelan th{member} vozuyel.", "zahelan th{other} vozuyel."],
         ["zahelan th{member} vozuyel.", "zahelan vozuyel."],
+        ["zazozon theyum vowurol.", "zazozon theyun vowurol."],
       ],
     },
     {
@@ -143,8 +173,14 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.notional" }],
       reads: { class: "link", classKey: "carry:notional", classNote: "A later bare statement keeps an earlier NOTIONAL: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
-      cite: { anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." },
-      accept: [{ text: "zazozon theyum vowurol. zazozon vehohel.", teach: true }, { text: "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.", teach: true }],
+      cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." }, { anchor: "notional.md#notional-as-if-framing", quote: "so a made-up story or a supposition runs over several sentences" }, { anchor: "notional.md#follow-up-endings-notional", quote: "the supposition carries, so every later step stays supposed" }],
+      accept: [
+        { text: "zazozon theyum vowurol. zazozon vehohel.", teach: true },
+        { text: "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.", teach: true },
+        // NOTIONAL ends a carried channel; a channel of its own ends the supposition
+        "zalazun thebam vudurul. zazozon theyum vowurol. zazozon vehohel.",
+        { text: "zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.", teach: true },
+      ],
       reject: [],
     },
     {
@@ -158,7 +194,7 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.notional" }],
       reads: { class: "link", classKey: "link:supposition", classNote: "A NOTIONAL question: a link `to` the latest stated NOTIONAL reading still in force (see [links](#links))" },
       status: "allowed",
-      cite: { anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends." },
+      cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends." }, { anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends" }],
       accept: [{ text: "zazozon theyum vowurol. yel theyum vozuyel zazozon.", teach: true }, "zazozon theyum vowurol. yel zazozon theyum vehohel."],
       reject: [],
     },
@@ -265,6 +301,17 @@ export const grammar = {
       { anchor: "notional.md#notional-as-if-framing", quote: "makes no claim that the walk is real", why: "a reading claim" },
       { anchor: "notional.md#follow-up-endings-notional", quote: "The supposition carries, so every step after it stays supposed.", why: "describes carry forward, which the family's `carries` states" },
       { anchor: "notional.md#intermediate-pick-one", quote: "only imagines the singing", why: "an exercise answer" },
+    ],
+    pending: [],
+  },
+  summaries: {
+    judged: ["residue-and-former.md", "notional.md"],
+    noise: [
+      { anchor: "residue-and-former.md#residue", quote: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", why: "advice on what to write for a result as a property; no form is ruled out" },
+      { anchor: "residue-and-former.md#residue", quote: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out" },
+      { anchor: "residue-and-former.md#former-climate", quote: "Both always end in `-m`.", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "*Could be* → MAY, a guess (`zazozon thomam vowurol.`).", why: "advice on what to write for *could be*; MAY's own rows state its form" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL.", why: "advice on which word fits a legend, and contrasts with likeness and proxy, whose own pages teach them; no form is ruled out" },
     ],
     pending: [],
   },

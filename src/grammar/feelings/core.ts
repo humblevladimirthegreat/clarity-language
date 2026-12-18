@@ -49,6 +49,7 @@ export const grammar = {
         { anchor: "feelings.md#feeling-strength", quote: "A `/th/` feeling word takes the degree word the same way (`wohalal thawethumoem.`)." },
         { anchor: "feelings.md#feeling-strength", quote: "Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.`" },
         { anchor: "feelings.md#feeling-suggests", quote: "MAY → the cost is predicted, not real" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "Beside a feeling word on the clause, the earlier covers the later" },
       ],
       accept: [
         { text: "thudathumum.", teach: true },

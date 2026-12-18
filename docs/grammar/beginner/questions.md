@@ -321,7 +321,7 @@ row tone.mark.unsure | word | allowed
   teach: yel ? zazozon vowurol. ; yel ?zar vowurol.
 row tone.scope.word | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: polar-inventory.md#answer-command, questions.md#question-tone, polar-inventory.md#the-six-polar-words, tone-marks.md#showing-your-tone
+  also cites: polar-inventory.md#answer-command, questions.md#question-tone, polar-inventory.md#the-six-polar-words, tone-marks.md#showing-your-tone, word-reach.md#reach-sizes, word-reach.md#reach-sizes
   accept: yel ?zar vowurol.
   teach: yel ?zar vowurol. ; yom vowurol zawan. !!yael. ; yom vowurol zawan. !!yuel. ; ! zazozon ?vowurol.
 row tone.scope.rest | word | allowed

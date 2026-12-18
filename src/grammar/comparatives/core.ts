@@ -62,6 +62,8 @@ export const grammar = {
         },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie has no gap to size, so no `/w/` word goes between it and the adjective." },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "*both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie" },
+        { anchor: "comparative-arity.md#sizing", quote: "a vague gap = a degree word on `/w/` right before the shared adjective, after `zol` or `zuol`" },
+        { anchor: "comparative-arity.md#sizing", quote: "Why a tie takes no `/w/` word (D-83): the `/w/` slot in a rank fence is about the comparison, and a tie has no gap to size" },
       ],
       accept: [
         { text: "zazozon zalazun zoel gamahum.", teach: true },
@@ -173,7 +175,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["comparatives.md"],
+    judged: ["comparatives.md", "vague-amounts.md"],
     noise: [
       { anchor: "comparatives.md#comparatives", quote: "Says only who ranks higher: both may have the quality.", why: "It glosses what a ranking claims; it states no rule on forms." },
       { anchor: "comparatives.md#comparatives", quote: "Cue: `o` ≈ rank; the shared `/ɡ/` is the ladder.", why: "It is a mnemonic for the vowel and the scale word; it states no rule on forms." },
@@ -181,6 +183,8 @@ export const grammar = {
       { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Unsure whether exact → `zoem` (#when-unsure).", why: "It advises which ending to pick when unsure, and both endings are accepted, so it rules out no form." },
       { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie says only that the two match, not that either has the quality.", why: "It glosses what a tie claims; it states no rule on forms." },
       { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Cue: `oe` ≈ rank then choice (one shared rank).", why: "It is a mnemonic for the two vowels; it states no rule on forms." },
+      { anchor: "vague-amounts.md#vague-amounts", quote: "Bar rule and owner rule: bars.md#bars.", why: "It points to the bar and owner rules on bars.md; it states no rule on forms." },
+      { anchor: "vague-amounts.md#vague-amounts", quote: "The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative).", why: "It advises keeping the bar: a sentence with no bar is accepted and read as the superlative the comparatives rows state (`zogozelx zol gral vuzuvem.`), so no form is ruled out." },
     ],
     pending: [],
   },

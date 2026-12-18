@@ -112,6 +112,8 @@ export const grammar = {
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs)." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`)." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`)." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`)." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`)." },
       ],
       accept: [
         { text: "zazozon vowurol herulal hal.", teach: true },
@@ -122,6 +124,8 @@ export const grammar = {
         { text: "zazozon wal guzemel.", teach: true },
         { text: "zazozon werulal wal guzemel.", teach: true },
         { text: "zahelan vazuvol hanurul hal.", teach: true },
+        { text: "zahelan vozuyel herulal hal.", teach: true },
+        { text: "zazozon vowurol herulal hanurul hal.", teach: true },
       ],
       reject: [],
       differ: [
@@ -152,6 +156,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`)." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "Same ending choice on `hual` / `huam`." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog)." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`)." },
       ],
       accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }, { text: "zalazun vowurol hanurul huam.", teach: true }, { text: "zazozon godozel hual.", teach: true }],
       reject: [],
@@ -182,6 +187,9 @@ export const grammar = {
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`)." },
         { anchor: "restrictors.md#again", quote: "Near miss: `hur` *some other time* = an occasion outside the times under discussion, with nothing about a repeat (`zodozel hur veruvol.`)." },
         { anchor: "digitless-exponents.md#how-big", quote: "a restrictor, not a number, *sometimes*, or *when?* in a question" },
+        { anchor: "more-occasions.md#unspecified-member-r", quote: "`-r` on a restrictor = the claim holds at some time, without saying which; bare or with occasions before it." },
+        { anchor: "more-occasions.md#unspecified-member-r", quote: "The vowel keeps its reading: `har` *sometimes* (with occasions: *sometimes among these*), `her` *anytime* (*anytime among these*), `hur` *some other time* (*some time other than these*)" },
+        { anchor: "more-occasions.md#unspecified-member-r", quote: "These are statement readings; under a question bare `har` asks *when?*" },
       ],
       accept: [
         { text: "zalazun veruvol har.", teach: true },

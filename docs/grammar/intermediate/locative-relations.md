@@ -17,8 +17,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #locative-relations: 6 overlay rows, 3 interpreter classes, 15 grammar row cites (src/grammar/)
-- #path-and-far-side: 8 overlay rows, 6 grammar row cites (src/grammar/)
+- #locative-relations: 6 overlay rows, 3 interpreter classes, 34 grammar row cites (src/grammar/)
+- #path-and-far-side: 8 overlay rows, 17 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- locative-relations.md
 -->
@@ -28,15 +28,15 @@ Inbound links: npm run page-refs -- locative-relations.md
 Hooks already give you *in*, *from*, and *toward*; the other places on this page each need a relation root with the landmark right after it. The first section teaches *between* two landmarks, *across* one from edge to edge, and *around* one on all sides. The second adds *past*, *along*, *opposite*, and *beyond*: a path that goes by a landmark, a path along its long side, a place facing it, and a place on its far side.
 
 ### Between, across, around {#locative-relations}
-<!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word). From and to = one hook per landmark, source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al blabahal vehohel.`). *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-` word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (on a noun, after the verb, right after another landmark). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-` word. Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
+<!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word). From and to = one hook per landmark, usually source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark. The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. A hook right after the subject = an extra of the clause, where the act happens (`zagayul al blabahal vehohel.` = a guard sits in a bank); right after a `/b/` noun (another landmark, the recipient) it describes that noun. *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-` word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (right after a `/b/` noun that noun, elsewhere the act). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-` word. Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 4 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
-  also cites: join-relations.md#join-relations
+  also cites: join-relations.md#join-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations
   accept: zazozon han blalazun blahelan bal vowurol.
   teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
@@ -50,6 +50,7 @@ row sentence.gPackage.boundJoinTail | placement | allowed
 row sentence.boundJoinTail.B | placement | allowed
   template: [list] members:b*
   at: hosted
+  also cites: locative-relations.md#locative-relations
   accept: zugedal gan bluwedal blugedam bal.
   teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
@@ -61,7 +62,7 @@ row sentence.boundJoinTail.JoinB | placement | allowed
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 31c7d59235ec | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows 31c7d59235ec | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
@@ -72,7 +73,7 @@ row slot.boundJoin | word | allowed
   teach: zazozon vowurol hewem blal. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 311befb2ae20 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #locative-relations | rows c2e926ff9d60 | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative
@@ -85,27 +86,29 @@ row overlay.locative.h | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:h
   prefer: slot detailsBefore | realizer landmark
-  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations
+  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zalazun vehohel hedam bledavol blezahol bal.
   teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol. ; zalazun hedam bledavol blezahol bal vehohel.
 row overlay.locative.g | word | allowed | each member of overlay.locative
   slot: g {overlay.locative}
   reads: detail:place | key overlay:locative:g
   prefer: slot afterHost | realizer relationWord
-  also cites: locative-relations.md#path-and-far-side
+  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.
   teach: zazozon gedam bledavol blezahol bal vehohel. ; zogozelx gevam bledavol ; zohahalx gerahom bledavol ; zohahal gavunam blezahol ; zohahal guzurum blezahol
 -->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `bl-` word. *Between*, *across*, and *around* each need a root instead, with the landmark in a `bl-` word after it too.
 
-Start with the hooks. To say where someone moves from and to, use one hook for each landmark (*from* one, *toward* another), and write the source before the goal:
+Start with the hooks. To say where someone moves from and to, use one hook for each landmark (*from* one, *toward* another). The usual order is the source before the goal:
 
 > `zazozon ul blezahol vowurol oel bledavol.`
 >
 > z-Azozon | [from | bl-station] | v-walk | [toward | bl-train]
 >
 > "Azozon walks from a station toward a train."
+
+The goal may come first too, when a word such as the verb stands between the two hooks: `zazozon oel bledavol vowurol ul blezahol.` says the same. After the verb, keep the source first, because a hook right after the goal's landmark would describe that landmark (*a train from the station*).
 
 A hook keeps its place meaning, and the verb says whether anything moves. After a verb of motion, `el` is the point the walk reaches and `al` is the place it ends up inside, so English says *to* and *into*. `oel` *toward* gives only the heading.
 
@@ -123,13 +126,13 @@ In the next two sentences the goal hook is `el` *at* and then `al` *in*, where E
 >
 > "Alazun runs out of a house into a train."
 
-*The guard in a bank* is the same hook on a noun. You don't need a [*who*-clause](/pronouns#resume-r) for it, the two-sentence form you use for *the guard who sits*:
+A hook right after the subject is an extra of the clause as well. It says where the act happens, and so where the person doing it is:
 
 > `zagayul al blabahal vehohel.`
 >
 > z-guard | [in | bl-bank] | v-sit
 >
-> "A guard in a bank sits."
+> "A guard sits in a bank."
 
 <a id="spatial-path"></a>
 
@@ -156,7 +159,7 @@ Everything in `bl-` after the relation word counts as one landmark. A join (`bal
 As a plain noun, `zedal` is *a sandwich*.
 
 <a id="host-rule"></a>
-A hook and a relation root take their landmark the same way, in a `bl-` word right after them. They differ in how they say what they describe. A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it. A hook has no role letter, so its position says it instead: right after a noun it describes that noun (*the guard in a bank*), and right after another landmark it describes that landmark (*in the house near me*). Both follow the attachment rule of [role letters](/clause#role-letters): a role letter says what its word attaches to, and the `l` of `bl-` binds the landmark to the word right before it.
+A hook and a relation root take their landmark the same way, in a `bl-` word right after them. They differ in how they say what they describe. A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it. A hook has no role letter, so its position says it instead: right after a [`/b/` noun](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) (another landmark, or the recipient) it describes that noun (*in the house near me*), and anywhere else in the clause it describes the act, even right after the subject (*a guard sits in a bank*). Both follow the attachment rule of [role letters](/clause#role-letters): a role letter says what its word attaches to, and the `l` of `bl-` binds the landmark to the word right before it.
 
 <a id="across"></a>
 

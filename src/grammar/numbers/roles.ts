@@ -291,6 +291,7 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-degree", quote: "number on `/w/` = degree position right before an adjective or adverb." },
         { anchor: "number-roles.md#number-as-degree", quote: "Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest." },
         { anchor: "number-roles.md#number-as-degree", quote: "Count or fraction on `/w/` (`w+3`) not used." },
+        { anchor: "comparative-arity.md#place-on-a-scale", quote: "a factor (*twice as big*) goes on `/h/`" },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
@@ -326,7 +327,7 @@ export const grammar = {
         anchor: "number-roles.md#number-as-degree",
         quote:
           "Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.",
-      }, { anchor: "number-roles.md#number-as-degree", quote: "Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number)." }],
+      }, { anchor: "number-roles.md#number-as-degree", quote: "Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number)." }, { anchor: "comparative-arity.md#place-on-a-scale", quote: "From second on; first place = the plain superlative." }],
       accept: [{ text: "zazozon zol wrodol gelazem.", teach: true }, { text: "zazozon zol gelazem.", teach: true }],
       reject: [
         "zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem.", "zazozon zol w#2,3 gelazem.", "zazozon zol wrol gelazem.",
