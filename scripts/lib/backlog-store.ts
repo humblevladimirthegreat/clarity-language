@@ -125,6 +125,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   8: sessionBuildNames,
   9: noAgentSettings,
   10: sizeHistory,
+  11: mergeFigures,
 };
 
 /**
@@ -140,6 +141,14 @@ function stepReadingsAndPhaseUsd(): void {}
  * refusing a record that holds them.
  */
 function sizeHistory(): void {}
+
+/**
+ * The step from version 11: a done story's record may hold `changes`, what its merge changed on `main`, and
+ * `mergeWaitMs`, its waits for the merge lock, and a finishing one `mergeWaitMs` so far. Every version-11 record is
+ * already valid, so the step changes nothing; the raise keeps code that knows only version 11 from refusing a record
+ * that holds them.
+ */
+function mergeFigures(): void {}
 
 /**
  * The step from version 4: no table or record changes. The raise is for the checkout step of the same version

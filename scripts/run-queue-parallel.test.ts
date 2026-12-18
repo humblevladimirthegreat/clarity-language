@@ -32,7 +32,8 @@ function parallelWorld(ids: string[], opts: WorldOptions = {}): World {
 /**
  * Asserts that story `id` merged with none of `others` writing on `main` meanwhile: from its merge to its branch's
  * removal no git call there names another. The merge is the one commit `main` gets: the story file's move is committed
- * on the run branch before it, and the store takes the merge's steps and then *done*.
+ * on the run branch before it, and the store takes the merge's steps and then *done*, with a wait for the merge lock
+ * (`merge-waited`) when another slot's merge held it.
  */
 function mergedAlone(w: World, id: string, others: string[]): void {
   const calls = w.mainGit.map((a) => a.join(" "));
@@ -47,7 +48,7 @@ function mergedAlone(w: World, id: string, others: string[]): void {
   const own = w.store.events().flatMap((e) => (e.subject.id === id ? [e.command] : []));
   const from_ = own.findIndex((c) => c.kind === "step-begun" && c.step === "rebase");
   const steps = own.slice(from_).map((c) => (c.kind === "step-begun" ? c.step : c.kind));
-  assert.deepEqual(steps, ["rebase", "merge", "fold", "cleanup", "done"]);
+  assert.deepEqual(steps.filter((s) => s !== "merge-waited"), ["rebase", "merge", "fold", "cleanup", "done"]);
 }
 
 /** Puts story `id` in the cloud in the world's store, as a launch that fired would. */

@@ -103,9 +103,11 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       const history = { ...afterOne, finished: [phaseName("1"), phaseName("2")], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
       step({ kind: "phase-ended", id: "s", spent: spent2, finished: phaseName("2"), next: phaseName("2") }, { status: "running", ...history, phase: phaseName("2"), rest: false });
       step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: phaseName("2"), rest: false });
-      step({ kind: "done", id: "s" }, { status: "done", ...history });
+      step({ kind: "merge-waited", id: "s", ms: 800 }, { status: "finishing", ...history, phase: phaseName("2"), rest: false, mergeWaitMs: 800 });
+      const changes = { files_changed: 3, lines_added: 12, lines_removed: 4, lines_modified: 4, commits: 2, lines: { code: { added: 9, removed: 4, moved: 2 }, test: { added: 3, removed: 0, moved: 0 } } };
+      step({ kind: "done", id: "s", changes }, { status: "done", ...history, changes, mergeWaitMs: 800 });
 
-      assert.equal(sent.length, 8);
+      assert.equal(sent.length, 9);
       assert.deepEqual(store.events().map((e) => e.command), sent, "the log is the commands sent, in order");
       assert.equal(created, given[0], "`created` stays the first write's time");
     });

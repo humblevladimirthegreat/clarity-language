@@ -253,4 +253,15 @@ describe("runner lock", () => {
     assert.equal(existsSync(`${file}.takeover`), false);
   });
 
+  it("gives its function the wait before the take: 0 for a free lock, the time a live holder kept it otherwise", async () => {
+    const root = tempRoot();
+    const logs: string[] = [];
+    assert.equal(await withMergeLock(root, async (waitedMs) => waitedMs, { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), 0);
+    const file = mergeLockPath(root);
+    writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n`);
+    setTimeout(() => rmSync(file), 40);
+    const waitedMs = await withMergeLock(root, async (ms) => ms, { log: (l) => logs.push(l), pid: 7, pollMs: 1 });
+    assert.ok(waitedMs >= 30, `waited ${waitedMs} ms`);
+    assert.deepEqual(logs, [`run-queue: merge lock held by pid ${process.pid}; waiting`]);
+  });
 });

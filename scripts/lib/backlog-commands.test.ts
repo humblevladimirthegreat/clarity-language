@@ -23,6 +23,8 @@ const planned: Life = { status: "planned", phases: [phaseName("1"), phaseName("2
 const running: Life = { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] };
 const finishing: Life = { status: "finishing", phases: [phaseName("1"), phaseName("2")], phase: phaseName("2"), rest: false, finished: [phaseName("1"), phaseName("2")] };
 const done: Life = { status: "done", phases: [phaseName("1"), phaseName("2")], finished: [phaseName("1"), phaseName("2")] };
+/** `done` as the runner's merge leaves it: no `changes`, as when git could not say, and no wait for the merge lock. */
+const merged: Life = { ...done, mergeWaitMs: 0 };
 
 /** `records` after `command`, which must apply; checks the subject it reports. */
 function apply(records: BacklogRecords, command: Command, by = "runner", at = AT): BacklogRecords {
@@ -75,7 +77,7 @@ describe("a story's walk through the commands", () => {
     assert.deepEqual(at, record({ status: "finishing", ...history, phase: phaseName("2"), rest: false }));
 
     at = apply(at, { kind: "done", id: "s" });
-    assert.deepEqual(at, record({ status: "done", ...history }));
+    assert.deepEqual(at, record({ status: "done", ...history, mergeWaitMs: 0 }));
   });
 });
 
@@ -199,7 +201,7 @@ describe("staged priorities", () => {
     assert.deepEqual(at, of({ run: rec(finishing, { staged }), known }), "no record is made for a file main does not have");
 
     at = apply(at, { kind: "done", id: "run" }, "runner", LATER);
-    assert.deepEqual(at, of({ run: rec(done), carry: rec(todo, { created: LATER, priority: staged.carry }), known: { ...known, priority: staged.known } }));
+    assert.deepEqual(at, of({ run: rec(merged), carry: rec(todo, { created: LATER, priority: staged.carry }), known: { ...known, priority: staged.known } }));
     assert.match(refusal(of({ run: rec(done) }), { kind: "priority-staged", id: "run", story: "carry", value: 3 }), /^story run: priority-staged refused: staged: a done story stages no priority/);
     assert.equal(refusal(of({ run: rec(running) }), { kind: "priority-staged", id: "run", story: "run", value: 3 }), "story run: priority-staged refused: staged.run: run stages its own priority");
   });
@@ -380,7 +382,30 @@ describe("the end's journal", () => {
     assert.deepEqual(lifeOf(apply(at, begun("verify", LATER)), "s"), { ...finishing, end: entry("verify", LATER) });
     assert.equal(refusal(of({ s: rec(running) }), begun("audit")), "story s: step-begun refused: s is running, not finishing");
     const ended = apply(apply(of({ s: rec(finishing) }), begun("cleanup")), { kind: "done", id: "s" });
-    assert.deepEqual(lifeOf(ended, "s"), done);
+    assert.deepEqual(lifeOf(ended, "s"), merged);
+  });
+});
+
+describe("what a merge records", () => {
+  const changes = { files_changed: 2, lines_added: 7, lines_removed: 3, lines_modified: 2, commits: 2, lines: { code: { added: 5, removed: 3, moved: 1 }, test: { added: 2, removed: 0, moved: 0 } } };
+
+  it("sums the passes' waits for the merge lock, and keeps them with the merge's changes once done", () => {
+    let at = apply(of({ s: rec(finishing) }), { kind: "merge-waited", id: "s", ms: 1200 });
+    at = apply(at, { kind: "merge-waited", id: "s", ms: 300 });
+    assert.deepEqual(lifeOf(at, "s"), { ...finishing, mergeWaitMs: 1500 });
+    assert.deepEqual(lifeOf(apply(at, { kind: "done", id: "s", changes }), "s"), { ...done, changes, mergeWaitMs: 1500 });
+  });
+
+  it("refuses a wait on a story not finishing, a wait below zero, and changes missing a field", () => {
+    assert.equal(refusal(of({ s: rec(running) }), { kind: "merge-waited", id: "s", ms: 5 }), "story s: merge-waited refused: s is running, not finishing");
+    assert.match(refusal(of({ s: rec(finishing) }), { kind: "merge-waited", id: "s", ms: -1 }), /^story s: not a command: ms: /);
+    const { commits: _commits, ...partial } = changes;
+    assert.match(refusal(of({ s: rec(finishing) }), { kind: "done", id: "s", changes: partial } as unknown as Command), /^story s: not a command: changes\.commits: /);
+  });
+
+  it("records neither on a story marked done, which had no merge of its own", () => {
+    const waited = apply(of({ s: rec(finishing) }), { kind: "merge-waited", id: "s", ms: 40 });
+    assert.deepEqual(apply(waited, { kind: "marked-done", id: "s", reason: "built by hand" }, "user"), of({ s: rec(done) }));
   });
 });
 
@@ -405,6 +430,7 @@ const samples: Sample = (() => {
     "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") } },
     finishing: { from: story(running), command: { kind: "finishing", id: "s" } },
     "step-begun": { from: story(finishing), command: { kind: "step-begun", id: "s", step: "audit", main: "m1", tip: "t1", at: AT } },
+    "merge-waited": { from: story(finishing), command: { kind: "merge-waited", id: "s", ms: 1500 } },
     done: { from: story(finishing), command: { kind: "done", id: "s" } },
     "marked-done": { from: story(todo), command: { kind: "marked-done", id: "s", reason: "built by hand" }, by: "user" },
     "spend-recorded": { from: story(todo), command: { kind: "spend-recorded", id: "s", spent } },
@@ -458,6 +484,7 @@ const RUN_KINDS = [
   "phase-skipped",
   "finishing",
   "step-begun",
+  "merge-waited",
   "done",
   "marked-done",
   "spend-recorded",

@@ -226,13 +226,16 @@ function takeoverGuard(file: string): "taken" | "held" | "crashed" {
  * pid, so each other slot waits too, and is woken as soon as the holder releases it. A lock whose pid is dead (or
  * reused since the lock's last write) is logged and taken over, under the takeover guard (`takeoverGuard`), so of two
  * waiters only one removes it; `onTakeover`, a test hook, runs between the guard's re-read and the removal. The lock
- * is removed after `fn` only while it still names `pid`.
+ * is removed after `fn` only while it still names `pid`. `fn` is given how long the call waited before it took the
+ * lock, in ms: from the call to the take when it waited at least once, else 0.
  */
-export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number; onTakeover?: () => void }): Promise<T> {
+export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number; onTakeover?: () => void }): Promise<T> {
   const file = mergeLockPath(root);
   const pid = opts.pid ?? process.pid;
+  const called = Date.now();
   mkdirSync(dirname(file), { recursive: true });
   let waiting = false;
+  let waited = false;
   for (;;) {
     try {
       const fd = openSync(file, "wx");
@@ -252,6 +255,7 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
     if (writing || (holder > 0 && alive(holder, stat?.mtimeMs))) {
       if (!waiting && holder > 0) opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
       waiting ||= holder > 0;
+      waited = true;
       await mergeLockWait(opts.pollMs ?? mergeLockPoll.ms);
       continue;
     }
@@ -260,6 +264,7 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
     const guard = takeoverGuard(file);
     if (guard === "crashed") continue;
     if (guard === "held") {
+      waited = true;
       await mergeLockWait(opts.pollMs ?? mergeLockPoll.ms);
       continue;
     }
@@ -273,8 +278,9 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
       rmSync(`${file}.takeover`, { force: true });
     }
   }
+  const waitedMs = waited ? Date.now() - called : 0;
   try {
-    return await fn();
+    return await fn(waitedMs);
   } finally {
     if (mergeLockHolder(file) === pid) rmSync(file, { force: true });
     for (const wake of [...mergeLockWakers]) wake();

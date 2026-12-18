@@ -17,7 +17,8 @@ import { z } from "zod";
 
 import { assertNever } from "../../src/assert.ts";
 import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
-import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
+import { JOURNAL_STEPS, type JournalStep, type MergeChanges, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
+import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
@@ -380,7 +381,8 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 /**
  * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
- * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`).
+ * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). The story's
+ * record keeps each pass's wait for the lock (`merge-waited`) and, once done, what the merge changed (`mergeRecord`).
  */
 export async function merge(tr: QueueRun, id: string, push = true): Promise<void> {
   const { root } = tr.deps;
@@ -391,7 +393,9 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
   tr.deps.step(id, "merge");
   // One held section from the rebase to the story's end: no other slot writes anything on main in between, and a
   // write made inside it (a stop) runs as part of it (`onMain`).
-  await withMergeLock(root, () => tr.onMain(async () => {
+  await withMergeLock(root, (waitedMs) => tr.onMain(async () => {
+    // First, so a pass stopped later in the lock still counts its wait in the sum `done` records.
+    if (waitedMs > 0) tr.apply({ kind: "merge-waited", id, ms: waitedMs });
     if (!mergeLanded(tr, id)) {
       await closeOnBranch(tr, id, cwd);
       await mergeCommit(tr, id, cwd);
@@ -415,8 +419,8 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
       }
     }
     tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
-    // The story's end drops the phase, the merge step, the stop and the hold.
-    tr.apply({ kind: "done", id });
+    // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
+    tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
   if (!push) {
@@ -427,6 +431,25 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
   const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });
   tr.deps.log(refused === null ? `run-queue: ${id} main pushed` : `run-queue: ${id} main not pushed (${refused}); the next merge pushes it`);
+}
+
+/**
+ * What story `id`'s merge changed on `main` (`mergeChanges`), read from its merge commit, the newest on `main`'s
+ * first-parent line with the subject `<id>: merge run/<id>`, so a pass resumed past that commit reads it the same way.
+ * A read git refuses records nothing: a `note` line says why, and the story is done without them.
+ */
+function mergeRecord(tr: QueueRun, id: string): { changes?: MergeChanges } {
+  const note = (why: string): { changes?: MergeChanges } => {
+    tr.deps.log(`run-queue: note: ${id}'s change stats were not recorded: ${why}`);
+    return {};
+  };
+  const subject = `${id}: merge ${runBranch(id)}`;
+  const log = tr.deps.git(tr.deps.root, "log", "main", "--first-parent", "--merges", "--fixed-strings", `--grep=${subject}`, "--format=%H %s");
+  if (!log.ok) return note(`git log main failed: ${log.out}`);
+  const merge = log.out.split("\n").find((line) => line.slice(line.indexOf(" ") + 1) === subject)?.split(" ")[0];
+  if (merge === undefined) return note(`main's first-parent line holds no merge commit "${subject}"`);
+  const read = mergeChanges(tr.deps.root, merge, tr.deps.gitRaw);
+  return read.ok ? { changes: read.changes } : note(read.why);
 }
 
 /**

@@ -64,6 +64,16 @@ describe("git line stats", () => {
     assert.equal(second.mock.callCount(), 2);
   });
 
+  it("counts what a merge commit changed against its first parent, leaving out the lines the rebase brought in from main", () => {
+    // The branch replaced a code line and added one, and added a two-line test; main's two meta lines came in by the rebase.
+    const { merged, noMerge, noCommit } = replay(SCENES, "merge").result;
+    const none = { added: 0, removed: 0, moved: 0 };
+    const lines = { code: { added: 2, removed: 1, moved: 0 }, test: { added: 2, removed: 0, moved: 0 }, grammar: none, meta: none, backlog: none, data: none, generated: none, other: none };
+    assert.deepEqual(merged, { ok: true, changes: { files_changed: 2, lines_added: 4, lines_removed: 1, lines_modified: 1, commits: 2, lines } });
+    assert.match(noMerge.ok ? "" : noMerge.why, /^git rev-list --count main\^1\^1\.\.main\^1\^2 failed: /);
+    assert.match(noCommit.ok ? "" : noCommit.why, /^git diff nosuch\^1 nosuch failed: /);
+  });
+
   it("reads a session's start head back from the run log", () => {
     const f = join(mkdtempSync(join(tmpdir(), "git-line-stats-")), "full-runs.jsonl");
     recordStart(f, { proposal: "a.md", session: "s1", head_start: "abc" });

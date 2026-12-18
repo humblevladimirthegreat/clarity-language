@@ -1,8 +1,8 @@
 /**
  * The git scenes of the runner's merge (`merge` and `runPhases`, `run-queue-phases.ts`; `run-queue-merge.test.ts`)
  * (`git-scene.ts`): a world on a clone whose stories are at `finishing`, each run worktree made from main with a commit
- * of its own. The merge lock and a recorded retro; a stop or a crash after `git merge` lands, resumed; a finished epic;
- * and finishing only on evidence. A refusal is git's own, staged for one call: a lock file git finds, an untracked
+ * of its own. The merge lock and a recorded retro; what a merge records; a stop or a crash after `git merge` lands,
+ * resumed; a finished epic; and finishing only on evidence. A refusal is git's own, staged for one call: a lock file git finds, an untracked
  * file in the worktree, a hook.
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -248,6 +248,41 @@ export const SCENES = defineScenes("run-queue-merge", {
       }
     },
   },
+  /**
+   * Alpha's merge in two passes, each waiting on a lock that names `process.ppid`, a live pid, until 20 ms after the
+   * merge logs its wait: the first pass's fold fails, and the second goes on from the fold.
+   */
+  lockTwice: {
+    ...crashSetup,
+    run: async (c) => {
+      const poll = mergeLockPoll.ms;
+      mergeLockPoll.ms = 5;
+      try {
+        const w = worldOn(c);
+        finish(w, "alpha", { spent: RECORDED });
+        let fail = true;
+        w.npmHook = (_cwd, script) => {
+          if (script !== "fold-run-state" || !fail) return null;
+          fail = false;
+          return false;
+        };
+        const heldLines = (): number => w.lines.filter((l) => l.includes("merge lock held")).length;
+        const pass = async (): Promise<Error | null> => {
+          const file = lockNaming(w, process.ppid);
+          const before = heldLines();
+          const run = errorOf(merging(w, "alpha", true));
+          while (heldLines() === before) await sleep(1);
+          await sleep(20);
+          rmSync(file);
+          return run;
+        };
+        const first = await pass();
+        return { w, first, second: await pass() };
+      } finally {
+        mergeLockPoll.ms = poll;
+      }
+    },
+  },
   /** Alpha's merge while the lock names a dead pid. */
   lockDead: {
     ...crashSetup,
@@ -291,6 +326,34 @@ export const SCENES = defineScenes("run-queue-merge", {
         by[id] = pushes().slice(before);
       }
       return { w, pushes: by };
+    },
+  },
+  /**
+   * Alpha's branch adds a three-line `src/alpha.ts`, and main gains a five-line `src/main-only.ts` after the branch
+   * forked, so the merge's rebase brings main's commit onto the branch before the merge.
+   */
+  rebased: {
+    ...crashSetup,
+    run: async (c) => {
+      const w = worldOn(c);
+      const wt = finish(w, "alpha", { spent: SPENT });
+      w.commitFiles(wt, { "src/alpha.ts": "a1\na2\na3\n" }, "alpha adds its code");
+      mkdirSync(join(c.root, "src"), { recursive: true });
+      writeFileSync(join(c.root, "src/main-only.ts"), "m1\nm2\nm3\nm4\nm5\n");
+      commitMain(c, "main gains its own code");
+      await merging(w);
+      return w;
+    },
+  },
+  /** Alpha merged while git refuses the diff of its merge commit against its first parent. */
+  changesUnread: {
+    ...crashSetup,
+    run: async (c) => {
+      const w = worldOn(c);
+      finish(w, "alpha", { spent: SPENT });
+      wrapGit(w, (cwd, args, call) => (cwd === w.root && args[0] === "diff" && args.at(-2)?.endsWith("^1") ? { ok: false, out: "fatal: the disk went away", reason: "other" } : call()));
+      await merging(w);
+      return w;
     },
   },
   /** Alpha's merge crashes at its first `rev-parse HEAD`, before anything is recorded, and is resumed. */
