@@ -16,7 +16,7 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
-import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
+import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
@@ -28,7 +28,7 @@ import { guardJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
-import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
+import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels } from "./lib/build-jobs.ts";
@@ -158,10 +158,14 @@ export const cli = defineCli({
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
         "full verify, so four checks fit beside it. No site build, `lint game`, eslint,\n" +
         "flashcards or full test suite, and no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
-        "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A stale\n" +
-        "generated block whose inputs the change touches counts as expected (a cheat-sheet block, a grammar page's\n" +
-        "read-by block, or its grammar-rows blocks, with the job's frame lines): the orchestrator refreshes the blocks\n" +
-        "after the merge. Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count\n" +
+        "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A change to a\n" +
+        "grammar row file (one src/grammar/index.ts imports) also runs the tests that import src/grammar/index.ts, which\n" +
+        "read every row file (in a wave, a hub's importers). In a unit worktree a stale generated block whose inputs the\n" +
+        "change touches counts as expected (a cheat-sheet block, a grammar page's read-by block, or its grammar-rows\n" +
+        "blocks, with the job's frame lines): the orchestrator refreshes the blocks after the merge. In any other checkout\n" +
+        "(an owner's, a run's) it fails, as the full verify does, and a `fix:` line names each `--write` that refreshes\n" +
+        "the blocks, and for a stale section stamp the `grammar-rows -- --render <pages>` that names its sections.\n" +
+        "Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count\n" +
         "as not checked. It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank\n" +
         "padding of the changed pages, as the build's own step would",
     },
@@ -411,7 +415,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
   // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
   const jobs = scopedJobs(scope);
@@ -698,8 +702,10 @@ async function main(options: VerifyOptions): Promise<void> {
   // A whole run that stopped before some of its jobs checked less than it says, whatever its keys match.
   const missed = changed ? [] : jobsNotRun(ran, jobLabels(), options.fast);
   const missedNote = missed.length ? `did not run: ${missed.join(", ")}` : "";
-  // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
-  const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
+  // --changed: in a unit worktree, stale generated blocks the change explains are the orchestrator's to refresh after
+  // the merge; in any other checkout they fail, as the full verify fails on them, and the failure names each --write.
+  const unit = inUnitWorktree(REPO_ROOT);
+  const regenerated = changed ? passedBlockKeys(whole.keys, changed.paths, unit) : new Set<ErrorKey>();
   const keys = whole.keys.filter((k) => !regenerated.has(k));
   const jobs = whole.jobs.map((j) => (!j.ok && jobKeys(j).length > 0 && jobKeys(j).every((k) => regenerated.has(k)) ? { ...j, ok: true } : j));
   const staleBlocks = [...regenerated].filter((k) => /\| [\w.-]+\.md: /.test(k)).length;
@@ -770,9 +776,11 @@ async function main(options: VerifyOptions): Promise<void> {
   if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; all of them: npm run verify -- --last`);
   const reruns = [rerunLine(ordered, testFiles), metaDocsRerunLine(ordered, locations)].filter((line): line is string => line !== null);
   for (const line of reruns) console.log(`  ${line}`);
+  const fixes = changed && !unit ? staleBlockFixes(result.fresh) : [];
+  for (const line of fixes) console.log(`  ${line}`);
   // The whole list, uncapped, closes the log; --last prints it again.
   const all = keyLines(ordered, assertions, locations, Infinity).lines;
-  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...reruns, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...reruns, ...fixes, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
   for (const line of unbaselinedNotes) console.log(`  ${line}`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);

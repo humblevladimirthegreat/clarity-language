@@ -525,6 +525,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, no Bash call ran to its timeout; the probe matched only a `for n in …` loop (P1 call 14) and the `${…}` template literals inside two heredoc edit scripts (calls 37, 38); the owner ended right after its report (call 57)
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the probe matched owner loops over `$p` and `$i`, but no phase-owner Bash call ran to its timeout and both owners exited right after their reports
   - runner-ui-done-panel 2026-12-18: not exercised, the probe matched the owner's `for u in C1 C2` loop (call 61), which set its variable in the same command and ran in seconds; no Bash call ran to its timeout
+  - verify-changed-owner-gaps 2026-12-18: not exercised, no Bash call ran to its timeout and nothing was killed; the probe matched `f=` variables and heredoc edit scripts that set their variables in the same command
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -954,6 +955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: helped, C11c ran `npm test -- src/closed-words.test.ts` right after each of its two `data/closed-words.csv` edits (calls 139, 142)
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1039,6 +1041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, C7 and C8 grepped `verify-last.log` to filter out the expected no-verdict lines; no leaf searched for a no-verdict sentence
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1127,6 +1130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1210,6 +1214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1544,6 +1549,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1610,6 +1616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1675,6 +1682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: no effect, C11e ran `sweep --diff` with no `--save`, and the diff computed the fork's counts itself (about 2 minutes); its one rerun came from a shell `timeout 170`, not from a save
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1808,6 +1816,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1869,6 +1878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no verify output in the 22 leaves named an unbaselined job
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1994,6 +2004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: helped, diagnose-background fired once (P1 call 3, the start baseline `verify` moved to the background, 5.2 min); the owner went on mapping and read the saved output's tail (call 21), with no kill, rerun or poll; 0 deny-stdin-read fires; none of the nine heredoc calls (8, 13, 29, 37, 38, 39, 50, 55, 56) ran to a timeout
   - prose-in-step-judge-intermediate-1 2026-12-17: helped, 26 `diagnose-background` fires (24 in leaves, 2 in owners); the calls after them were `until grep` waits or `engine-diff -- --wait`, and no backgrounded check was started again; no heredoc ran to its timeout
   - runner-ui-done-panel 2026-12-18: helped, diagnose-background fired once (owner call 4, the start baseline moved to the background) and the owner went on mapping without killing, rerunning or polling it; 0 deny-stdin-read fires; none of the 40+ worker heredoc calls ran to a timeout
+  - verify-changed-owner-gaps 2026-12-18: helped, diagnose-background fired once (P1, call 5, the start baseline `verify --baseline --reuse --snapshot` moved to the background); the owner went on with calls 6-12 and checked the output once (call 13), with no kill, rerun or poll; 0 deny-stdin-read fires; no heredoc call ran to a timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2096,6 +2107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: helped, C1's three edits of `backlog-schemas.ts` got the `store` warning and the raise to 12 went in with its step; the owner had already settled the raise by hand in preflight (calls 34-35, about 32k)
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2200,6 +2212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2256,6 +2269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2342,6 +2356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2462,6 +2477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: helped, lookup-chain fired once (P1 15:17, near call 7); the lookups after it came as parallel reads (calls 10 and 11, 12 and 13) or several commands in one call (15 to 19, 22, 28 to 32); one later one-lookup chain (calls 47 to 49, 44k)
   - prose-in-step-judge-intermediate-1 2026-12-17: no effect, 2 `lookup-chain` fires: `aad391b9` made no later chain, but `afa3a88d` chained again at calls 27-32 (105k) and 88-91 (97k)
   - runner-ui-done-panel 2026-12-18: no effect, lookup-chain fired once on the owner at about call 11; its one-lookup chains after the fire still cost 107k (calls 39-43, 69k; calls 45-47, 38k)
+  - verify-changed-owner-gaps 2026-12-18: no effect, lookup-chain fired once on the owner after call 11; the next four turns (calls 12-15) each still made one lookup, about 63k weighted, before batching resumed at calls 19-20 and 30-32
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2513,6 +2529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2585,6 +2602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: helped, 26 wait loops in 16 leaves; those whose line came ended within a poll (C7 87 s, C11j 29 s, C11d 15 s), and the full 170 s loops were waiting on a check still queued on the heavy lock
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2634,6 +2652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2706,6 +2725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: no effect, the one one-lookup chain of three turns after the fire (P1 calls 47 to 49) cost 44k weighted, under the 50k trigger
   - prose-in-step-judge-intermediate-1 2026-12-17: promote, `afa3a88d`'s one-lookup chains after its `lookup-chain` fire cost 202k (calls 27-32 and 88-91), past the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - runner-ui-done-panel 2026-12-18: promote, after the owner's lookup-chain fire (about call 11) its one-lookup chains of three or more turns cost 107k (calls 39-43 and 45-47), over the 50k trigger; not applied: a second fire per owner is outside the unattended envelope (an advisory nudge fires at most once per agent), so it stays deferred for the user
+  - verify-changed-owner-gaps 2026-12-18: promote, the one-lookup chain right after the fire (P1 owner, calls 12-15) cost about 63k weighted, over the trigger's 50k; a re-armed nudge after three more such turns would have fired at call 14; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2753,6 +2773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2800,6 +2821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2846,6 +2868,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2892,6 +2915,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3033,6 +3057,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3076,6 +3101,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3119,6 +3145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3162,6 +3189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3203,6 +3231,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3244,6 +3273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the owners started 8 leaves at a leaf cap of 8, and then 3 and 1 after the earlier wave ended; no start went past the cap
   - runner-ui-done-panel 2026-12-18: not exercised, the owner never ran more than two leaves at once (C1 and C2, then C3) under a leaf cap of 8
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3285,6 +3315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3325,6 +3356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3365,6 +3397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3405,6 +3438,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: helped, `unit-worktree merge` picked one commit for each leaf in both owners' merges with no `cherry-pick --abort` (C11g's import conflict in `read.ts` was resolved and continued); `remove` then wrongly refused C11e (see the follow-up), and the owner checked HEAD by grep before `--force`
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3444,6 +3478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3537,6 +3572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the owner read its run's phase report but ran no `token-report --story` or triage
   - runner-ui-done-panel 2026-12-18: not exercised, the probe matched greps and a follow-up line naming `full-runs.jsonl`; no `token-report --story` or triage ran from the run worktree
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3548,7 +3584,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** subagents the `guard-long-read` hook refused for a saved tool output: whether they go to their brief's inputs or a sliced Read, and whether any rereads the whole file with `limit`
 - **Harm:** a subagent that needed the whole saved answer spends extra turns, or reads it in many small slices costing more than the whole read
 - **Probe:** `hook guard-long-read`
-- **Status:** dormant (was trial)
+- **Status:** regressed
 - **Runs:**
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
   - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
@@ -3568,6 +3604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, its one fire was an advisory on the epic file for owner `aad391b9`, not a saved output; the owner then read all 158 lines with `limit`
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: harm, guard-long-read refused the owner's whole Read of its saved story-plus-`own-phase` output (call 3, about 6k). The owner, a subagent of the driver session, needed all of it and read it whole with `limit: 200` on the next turn (call 4, 9k result), so the refusal cost one extra turn and saved nothing; the same result as the retro of verify-records-and-move-decl-fixes; one harm reverts it, but its revert of `52fd79652` conflicted in `scripts/hooks/guard-long-read.mjs` and its test, so it stays, for the user
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3598,6 +3635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, the owner printed the `session-builds` procedure while mapping the merge paths (call 15); no session build ran
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3628,6 +3666,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3654,6 +3693,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no owner started more leaves than the cap of 8
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -3679,6 +3719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -3704,6 +3745,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -3740,6 +3782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no parked handoff; the owner's `git show` of the beginner story's handoff was for reusing its brief
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -3774,6 +3817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -3791,6 +3835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -3802,11 +3847,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** the *Cluster growth* section's mean ratio beside 3.25, and phase owners whose context passes the threshold inside a cluster `outline --cluster` sized as fitting
 - **Harm:** owners who hand off or split clusters that would have fit, so a run takes more phases or leaves than before, or a mean ratio well under 3.25 in most runs
 - **Probe:** `phase-owner: bash /outline -- --cluster/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - gap-classes-member-claims 2026-12-17: no effect, mean ratio 1.70 over 1 span in 1 phase, well under 3.25; context-threshold fired 3 times inside C1 and the owner finished the cluster with no split or handoff
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
   - runner-ui-done-panel 2026-12-18: helped, mean cluster ratio 2.94 over 3 spans in 1 phase beside 3.25, and the forecast of one phase held
+  - verify-changed-owner-gaps 2026-12-18: no effect, cluster growth mean ratio 1.01 over 2 spans in 1 phase (C1 1.8, C2 0.2) against 3.25; the owner did not hand off or split, and its context peaked at 126k
 
 ### OPT-106 A worker's check timeout goes in the Bash parameter, one engine-diff after the last edit
 
@@ -3821,6 +3867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-107 Provisional table numbers in a wave, numbered once at the merge
 
@@ -3835,6 +3882,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a phase owner renumbering translation-table rows after a wave of leaves
 - **Runs:**
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -3849,6 +3897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another leaf that wrote engine code and then stopped on fixtures or tests that `find.mjs` would have listed
 - **Runs:**
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -3862,6 +3911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook size-before-reading` or `phase-owner: bash /outline -- --cluster/`
 - **Status:** trial
 - **Runs:**
+  - verify-changed-owner-gaps 2026-12-18: not exercised, size-before-reading did not fire; the probe matched a `tail` of the baseline output in the same command as an `outline -- --cluster` (call 13)
 
 ### OPT-110 The store warning names record-git --all --check after a raise
 
@@ -3875,6 +3925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/backlog-store-version.json` or `bash /record-git -- --all/`
 - **Status:** trial
 - **Runs:**
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -3888,6 +3939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/runner-ui*.test.ts`
 - **Status:** deferred: a later retro finds a test that replaced a global and broke another test in its shard
 - **Runs:**
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -3901,6 +3953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /landable once/i`
 - **Status:** deferred: a later retro finds an owner idle for 10 min or more on leaves while a cluster that needed only their schemas waited
 - **Runs:**
+  - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -3914,3 +3967,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --changed/`
 - **Status:** trial
 - **Runs:**
+  - verify-changed-owner-gaps 2026-12-18: helped, the owner ran `test-doc-reads --write` (call 43) before `verify -- --changed` (call 44), which passed; the one full `verify` came after C2's doc edit (call 51) and passed first time (157 s)
