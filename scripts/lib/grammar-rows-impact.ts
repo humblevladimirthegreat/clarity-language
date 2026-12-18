@@ -54,7 +54,8 @@ export const NOT_SEARCHED = [
 export const ENGINE_TABLES = ["src/parse/scope-profiles.ts", "src/parse/boundaries.ts", "src/parse/discourse-slots.ts"] as const;
 
 /** The kinds of thing the report does not see, which the help names. */
-export const NOT_SEEN = "realizer and glosser code, which no row names (realizer-tables);";
+export const NOT_SEEN =
+  "engine code a rule runs through beyond the hand-written tables (the parser code that finds a list's items, say); the realizer's and glosser's code, which no row names (realizer-tables); and the Ageben text the example search does not walk (the wizard game's lines among it), which the report names.";
 
 /** The help's sentence on new forms. */
 export const NEW_FORMS =
@@ -363,8 +364,15 @@ export const STEPS: readonly Step[] = [
   },
   {
     command: "npm run cheat-sheet-blocks -- --write",
-    when: "a family row in view (its scope profile: order, remark, escapes, holderSeam, operand, textCites, members' claims, escapes, cases and anchors)",
-    rows: (view) => view.flatMap((r) => (r.kind === "family" ? [`${r.id}: scope profile`] : [])),
+    when:
+      "a family row in view (its scope profile: order, remark, escapes, holderSeam, operand, textCites, members' claims, escapes, cases and anchors); a construction row whose slot names the set parser.JOIN_SERIES (the join-arity blocks, from the arity grid of joins/arity.ts, which is no row)",
+    rows: (view) => {
+      const joins = new Set(view.flatMap((r) => (r.kind === "construction" && r.written.slots?.some((s) => s.set === "parser.JOIN_SERIES") ? [r.written.id] : [])));
+      return [
+        ...view.flatMap((r) => (r.kind === "family" ? [`${r.id}: scope profile`] : [])),
+        ...[...joins].map((id) => `${id}: slots name parser.JOIN_SERIES (join-arity blocks)`),
+      ];
+    },
   },
   {
     command: "npm run realizer-tables -- --write",
