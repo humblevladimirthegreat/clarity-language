@@ -169,14 +169,29 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 
 /**
  * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, with the
- * word parser that spells words as it does, and for an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
- * kinds) runs under the default tables.
+ * word parser that spells words as it does, and for an overlay set the overlay rows with its senses traded too. A
+ * construction group moves the set that spells its members (`hostSet`); a set none spells (construction ids, kinds)
+ * runs under the default tables.
  */
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
-  if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
-  const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
+  const host = hostSet(set, cycle, ctx.tables.inventory);
+  if (!host) return ctx.tables;
+  const inventory = movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/**
+ * The inventory set a set's trade moves: the set itself, or for a construction group the inventory does not hold
+ * (`parser.FORCE_CONSTRUCTIONS`, whose spelled members are `form.forceVowel`'s), the smallest set that holds every
+ * traded spelling; undefined when none does (construction ids, kinds).
+ */
+function hostSet(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): string | undefined {
+  if (Object.hasOwn(inventory.sets, set)) return set;
+  if (cycle.size === 0) return undefined;
+  const holders = Object.entries(inventory.sets).filter(([, forms]) => [...cycle.keys()].every((form) => Object.values(forms).includes(form)));
+  holders.sort((a, b) => Object.keys(a[1]).length - Object.keys(b[1]).length);
+  return holders[0]?.[0];
 }
 
 /**

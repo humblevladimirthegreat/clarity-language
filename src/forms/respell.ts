@@ -7,6 +7,7 @@ import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.j
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
+import { jobOfFormIn } from "./inventory.js";
 import { actWordJob, codeInventory } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 
@@ -67,6 +68,9 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
   const whole = to.words.get(word.raw);
   if (whole !== undefined) return whole;
   if (actWordJob(word.raw, codeInventory())) return word.raw;
+  // A bare restrictor on `/h/` that `parser.TIME_JOINS` spells (`hual`, and after a hooked join's hook, `huxam`) is
+  // spelled by that set, not by its series and ending, so only the sense rule above respells its join.
+  const timeJoin = word.pos === "h" && word.family.kind === "joinMarker" && jobOfFormIn(codeInventory(), "parser.TIME_JOINS", word.family.series + (word.ending ?? "")) !== undefined;
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
@@ -80,7 +84,12 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
   // A hooked join's join after the seam is spelled as the join word on its role letter is (`hamxual` as `hual`).
   const join = joinHook ? hookedJoinJoin(parts, to) : undefined;
   return parts
-    .map((part) => (join && part.slot === "series" ? join : join && part.slot === "ending" ? "" : spellPart(part, to, { seamHook, joinHook })))
+    .map((part) => {
+      if (join && part.slot === "series") return join;
+      if (join && part.slot === "ending") return "";
+      if (timeJoin && (part.slot === "series" || part.slot === "ending")) return part.letters;
+      return spellPart(part, to, { seamHook, joinHook });
+    })
     .join("");
 }
 
