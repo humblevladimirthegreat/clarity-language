@@ -9,7 +9,7 @@ const row: ConstructionRow = {
   id: "placement.fixture",
   shape: "placement",
   placement: { scope: "clause", positions: [{ name: "host", slot: { letters: ["h"] }, min: 1, max: 1 }, { name: "body", rest: true, min: 0 }] },
-  reach: "clause",
+  dependsOn: "clause",
   reads: { class: "detail:relation", edge: "edge:hook" },
   status: "allowed",
   cite: { anchor: "fixture.md#ends", quote: "A hook opens the clause." },
@@ -38,11 +38,11 @@ describe("rowsDump", () => {
     assert.equal(rowsHash(reformatted.content), rowsHash(block.content));
   });
 
-  it("changes with a template, a reach, a reading or a witness", () => {
+  it("changes with a template, a dependsOn, a reading or a witness", () => {
     const base = hashOf(row);
     const changed: ConstructionRow[] = [
       { ...row, placement: { ...row.placement!, scope: "sentence" } },
-      { ...row, reach: "fence" },
+      { ...row, dependsOn: "fence" },
       { ...row, reads: { ...row.reads!, edge: "edge:link" } },
       { ...row, accept: [...row.accept, "hazozon vowurol vowurol."] },
       { ...row, reject: [] },

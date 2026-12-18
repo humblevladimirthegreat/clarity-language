@@ -4657,7 +4657,7 @@
     "tracked": true
   },
   "src/grammar/expand-rows.test.ts": {
-    "hash": "c8c44aa2dd5f",
+    "hash": "147f45d40a22",
     "reads": [
       "src/grammar/fixtures/expand-rows.jsonl",
       "tsconfig.json"
@@ -4729,7 +4729,7 @@
     "tracked": true
   },
   "src/grammar/stamp.test.ts": {
-    "hash": "99bcebdad401",
+    "hash": "d5545c9680a0",
     "reads": [
       "tsconfig.json"
     ],

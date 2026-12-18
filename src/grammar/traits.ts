@@ -4,12 +4,40 @@
 // the glossary's (`clause.md#which-covers-which`). A row states them beside today's fields (`seat`, `order`, `remark`,
 // `escapes`, `carries`, `asks`); nothing derives from them yet, and traits.test.ts holds them to those fields. Box is a
 // trait of the glossary but not a row field.
-import type { FamilyRow, MemberRow } from "./types.js";
+import type { FamilyRow, FrameReach, MemberRow, Scope } from "./types.js";
 
 /** What stretch the word is about, smallest first: a newer `onward` or `talk` value of the same kind ends the old one. */
 export const TRAIT_REACHES = ["word", "operand", "span", "clause", "onward", "sentence", "talk"] as const;
 /** A reach value ({@link TRAIT_REACHES}). */
 export type TraitReach = (typeof TRAIT_REACHES)[number];
+
+/**
+ * Each frame form's reach on the scale (`grammar-tables.md#positions`): `adjective`, `noun` and `list` are `operand`,
+ * `nested` is `span`. `FrameReach` keeps its values, since the reader, the realizer and `find.mjs` branch on them.
+ */
+export const FRAME_REACH_LEVELS: Readonly<Record<FrameReach, TraitReach>> = {
+  clause: "clause",
+  adjective: "operand",
+  noun: "operand",
+  list: "operand",
+  word: "word",
+  nested: "span",
+};
+
+/**
+ * Each scope's level on the scale (`grammar-tables.md#positions`): `unitList` and `listPart` are `operand`, `island`
+ * is `span`, `clause` and `mainClause` are `clause`. `SCOPES` keeps its values, which name parser sites, and two pairs
+ * share a level.
+ */
+export const SCOPE_REACH_LEVELS: Readonly<Record<Scope, TraitReach>> = {
+  unitList: "operand",
+  listPart: "operand",
+  island: "span",
+  clause: "clause",
+  mainClause: "clause",
+  sentence: "sentence",
+  talk: "talk",
+};
 
 /** How it orders with the other frame words: the earlier covers the later; covers its whole clause; commutes; takes no part. */
 export const TRAIT_ORDERS = ["text", "covers", "free", "none"] as const;

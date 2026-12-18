@@ -375,7 +375,7 @@ export const grammar = {
       id: "resolve.asOf.bound",
       shape: "reach",
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
-      reach: "antecedent",
+      dependsOn: "antecedent",
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],
       // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
       // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.

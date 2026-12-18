@@ -120,7 +120,7 @@ export function auditReport(): string {
       if (row.partner?.agree) trait(fam, "partner.agree");
       if (row.partner?.skip) trait(fam, "partner.skip");
       if (row.count) { trait(fam, "count"); val("count.scope", row.count.scope); if (row.count.key) val("count.key", row.count.key); }
-      if (row.reach) { trait(fam, "reach (row)"); val("reach (row)", row.reach); }
+      if (row.dependsOn) { trait(fam, "dependsOn"); val("dependsOn", row.dependsOn); }
       if (row.bind) { trait(fam, "bind"); val("bind", `${row.bind.kind}${row.bind.state ? "/" + row.bind.state : ""}`); }
       if (row.onFailure) trait(fam, "onFailure");
       if (row.whenAct) trait(fam, "whenAct");
@@ -216,13 +216,13 @@ export function auditReport(): string {
       r.count ? `count(${r.count.scope},${r.count.key ?? "-"},max=${r.count.max ?? "-"},min=${r.count.min ?? "-"},slot:${slotKeys(r.count.slot)}${r.count.when ? ",when" : ""})` : "",
       r.at ? `at(${r.at.join(",")})` : "",
       r.bind ? `bind(${r.bind.kind}/${r.bind.state ?? "-"})` : "",
-      r.reach ? `reach(${r.reach})` : "",
+      r.dependsOn ? `dependsOn(${r.dependsOn})` : "",
     ].filter(Boolean).join(" ");
   };
   const groups = new Map<string, { fam: string; id: string }[]>();
   for (const { fam, row } of allRows) {
     if (row.eachMember) continue;
-    if (!row.partner && !row.count && !row.at && !row.bind && !row.reach) continue;
+    if (!row.partner && !row.count && !row.at && !row.bind && !row.dependsOn) continue;
     const k = skeleton(row);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push({ fam, id: row.id });

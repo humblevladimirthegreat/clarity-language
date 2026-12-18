@@ -1,7 +1,6 @@
 // The golden of the expanded rows: `expandRows` over every grammar file writes the rows `fixtures/expand-rows.jsonl`
-// holds, one row a line with its file, field for field (epic `trait-tables.md`, *Checks for every story*). A row a trait
-// or a table writes out must equal the row it replaces, and any other change to a row shows in the golden's diff, row
-// by row. Rewrite the golden with `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` when the change is meant.
+// holds, one row a line with its file, field for field (`docs/meta/grammar-tables.md#rows`). A row a trait or a table
+// writes out must equal the row it replaces, and any other change to a row shows in the golden's diff, row by row. Rewrite the golden with `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` when the change is meant.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

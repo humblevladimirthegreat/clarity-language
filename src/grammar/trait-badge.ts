@@ -15,8 +15,8 @@
 import { lessonPages, pageRelPath } from "../../docs/grammar/.vitepress/lib/reading-order.js";
 import { OVERLAY_MEMBER } from "../parse/scope.js";
 import { ANCHOR_LINE, BLOCK_END, BLOCK_START, SUMMARY_LINE, blockSite, headingLines } from "./render.js";
-import { effectiveTraits, type TraitReach, type Traits } from "./traits.js";
-import type { FamilyRow, FrameReach, GrammarFile, MemberRow } from "./types.js";
+import { effectiveTraits, FRAME_REACH_LEVELS, type Traits } from "./traits.js";
+import type { FamilyRow, GrammarFile, MemberRow } from "./types.js";
 
 export const BADGE_START = "<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->";
 export const BADGE_END = "<!-- /trait-badge -->";
@@ -80,15 +80,6 @@ export interface BadgeHeading {
   traits: Partial<Traits>;
 }
 
-/** A form's own reach where it is not `clause` (restatement 2); such a form takes no part in the order. */
-const FORM_REACH: Readonly<Record<Exclude<FrameReach, "clause">, TraitReach>> = {
-  adjective: "operand",
-  noun: "operand",
-  list: "operand",
-  word: "word",
-  nested: "span",
-};
-
 /** The member row a form ties to: by the member's overlay kind, or by its `keys`. */
 function formMember(family: FamilyRow, key: string): MemberRow | undefined {
   const kind = /^overlay:([^:]+):/.exec(key)?.[1];
@@ -126,7 +117,7 @@ export function badgeHeadings(files: readonly GrammarFile[]): BadgeHeading[] {
       const traits = effectiveTraits(family, member);
       // A member that states its own reach keeps it on its form (the bar: its form nests, its badge reaches the ranking).
       const own: Partial<Traits> =
-        form.reach === "clause" ? traits : { ...traits, reach: member?.traits?.reach ?? FORM_REACH[form.reach], order: "none" };
+        form.reach === "clause" ? traits : { ...traits, reach: member?.traits?.reach ?? FRAME_REACH_LEVELS[form.reach], order: "none" };
       add(form.anchor, { name: `${family.family}:${form.key}`, traits: own });
     }
   }

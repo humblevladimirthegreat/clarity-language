@@ -313,6 +313,11 @@ export const STEPS: readonly Step[] = [
     rows: (view) => (view.some((r) => r.kind === "construction") ? ["construction rows: what the parser accepts, rejects or reads"] : []),
   },
   {
+    command: "UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts",
+    when: "a construction row in view, any field (the golden of the expanded rows)",
+    rows: (view) => (view.some((r) => r.kind === "construction") ? ["construction rows: the expanded rows' golden, src/grammar/fixtures/expand-rows.jsonl"] : []),
+  },
+  {
     command: "npm run grammar-rows -- --render --write, then --confirm PAGE#ID",
     when: "a construction or family row in view, through its block at its first cite (any field but the stamp's words-only ones); a family row's traits, members or forms, through its trait badge",
     rows: (view) => {
