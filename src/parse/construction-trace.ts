@@ -7,7 +7,7 @@
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import type { FormInventory } from "../forms/inventory.js";
-import { classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
+import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
 import { POLAR_GROUP, RESTRICTOR_BLANK_GROUP, RESTRICTOR_GROUP } from "./construction-sets.js";
 import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
@@ -315,7 +315,7 @@ function firstHUnit(node: CstNode): CstNode | undefined {
  * (`joinAdverb` in verb-items.ts), so they trace as the join's shared slot (`vJoinClose.sharedAfterJoin`,
  * `sharedAfterJoin.hUnitRule`), not as a phrase of their own.
  */
-function joinAdverbUnits(root: CstNode): Set<CstNode> {
+function joinAdverbUnits(root: CstNode, inventory: FormInventory): Set<CstNode> {
   const joins = new Set<number>();
   const starts: { unit: CstNode; offset: number }[] = [];
   const tokens = cstTokens(root).sort((a, b) => a.startOffset - b.startOffset);
@@ -338,9 +338,8 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
   const moved = new Set<CstNode>();
   for (const { unit, offset } of starts) {
     const before = tokens[tokens.findIndex((token) => token.startOffset === offset) - 1];
-    // The token stage gave the adverb's word its token type (`classifyToTokenType`, tokens.ts).
-    const token = unit.children["H"]?.[0];
-    if (before && joins.has(before.startOffset) && token && !isCstNode(token) && token.tokenType === HPlain) moved.add(unit);
+    const word = tokenWord(unit.children["H"]?.[0]);
+    if (before && joins.has(before.startOffset) && word && classifyToTokenType(word, inventory) === HPlain) moved.add(unit);
   }
   return moved;
 }
@@ -373,7 +372,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
 
 /** Collect `sentence.*` / `token.*` / `word.*` IDs from one sentence CST. */
 export function addCstConstructions(node: CstNode, out: Set<string>, inventory: FormInventory): void {
-  addCstNode(node, out, node.name, { moved: joinAdverbUnits(node), closes: closingGJoins(node), inventory });
+  addCstNode(node, out, node.name, { moved: joinAdverbUnits(node, inventory), closes: closingGJoins(node), inventory });
 }
 
 /** What every node of one trace reads: the moved adverbs, the closing `/ɡ/` joins, and the inventory its words are spelled in. */
