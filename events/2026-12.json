@@ -84086,5 +84086,271 @@
       "id": "hygiene-refill-2026-12-18",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T23:29:00.735Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "merge-waited",
+      "ms": 65273
+    },
+    "seq": 4589,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:29:00.902Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:29:00.883Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "22cf2c9cb693c151b66fe3ce574fcefdec855d4a",
+      "step": "rebase",
+      "tip": "38dbae66021eb37a64de031f71c6d0aafcfc0c52"
+    },
+    "seq": 4590,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:29:04.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:29:04.469Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "22cf2c9cb693c151b66fe3ce574fcefdec855d4a",
+      "step": "verify",
+      "tip": "02512c83238082f4e49f8b06fa278a21d8ebbe9b"
+    },
+    "seq": 4591,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:29:04.662Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:29:04.650Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "taken-up"
+    },
+    "seq": 4592,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:29:04.692Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:29:04.650Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "taken-up"
+    },
+    "seq": 4593,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:30:01.380Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-code-engine",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4594,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:30:03.370Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-code-tooling",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4595,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:30:05.673Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-split-resolve-read-test",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 4596,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:38.010Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4597,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:38.064Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:31:38.054Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "22cf2c9cb693c151b66fe3ce574fcefdec855d4a",
+      "step": "merge",
+      "tip": "02512c83238082f4e49f8b06fa278a21d8ebbe9b"
+    },
+    "seq": 4598,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:38.240Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:31:38.227Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "b1bcb86213b5aee8d245a5c2bf7a82037f4e128c",
+      "step": "fold",
+      "tip": "02512c83238082f4e49f8b06fa278a21d8ebbe9b"
+    },
+    "seq": 4599,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:38.788Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:31:38.777Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "b1bcb86213b5aee8d245a5c2bf7a82037f4e128c",
+      "step": "cleanup",
+      "tip": "02512c83238082f4e49f8b06fa278a21d8ebbe9b"
+    },
+    "seq": 4600,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:39.140Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 61,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 90,
+            "moved": 0,
+            "removed": 77
+          }
+        },
+        "lines_added": 151,
+        "lines_modified": 74,
+        "lines_removed": 77
+      },
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "done"
+    },
+    "seq": 4601,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
   }
 ]
