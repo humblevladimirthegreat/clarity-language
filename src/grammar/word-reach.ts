@@ -22,9 +22,9 @@ export const grammar = {
       { anchor: "word-reach.md#boxes", quote: "Knowing the kind tells you, for example, that your doubt about a report is never a doubt about the reported words.", why: "an illustration of the quote box (boundaries.ts), a reading; no form is ruled out" },
       { anchor: "word-reach.md#boxes", quote: "the inner sentence only fills a role in the main sentence, so your act word and your stance words in the main sentence are about the main claim", why: "the scope of the main sentence's act and stance words, a reading; no form is ruled out" },
       { anchor: "word-reach.md#boxes", quote: "That includes every clause of a join and the dependents and islands inside it, but never a quote ([carrying a channel forward](evidentiality.md#carry-forward)).", why: "a reading claim about what a carried frame covers; no form is ruled out" },
-      { anchor: "word-reach.md#whose-it-is", quote: "A word that is yours stays yours wherever it sits; only the words of the claim go to a holder or into the question.", why: "it sums up the owner table; each rule is its family's `remark` or `escapes.holder`, a reading" },
+      { anchor: "word-reach.md#whose-it-is", quote: "A word that is yours stays yours wherever it sits; only the words of the claim go to a holder or into the question.", why: "it sums up the owner table; each rule is its family's `layer: remark` or `owner: speaker` trait (traits.ts), a reading" },
       { anchor: "word-reach.md#whose-it-is", quote: "It covers every word the holder owns, whether that word comes before it or after it.", why: "restates the `holder` family's `holderSeam`, a reading; no form is ruled out" },
-      { anchor: "word-reach.md#whose-it-is", quote: "In a question, your remarks stay outside what is asked, so the listener answers only the claim.", why: "restates the families' `remark`; a reading claim" },
+      { anchor: "word-reach.md#whose-it-is", quote: "In a question, your remarks stay outside what is asked, so the listener answers only the claim.", why: "restates the families' `layer: remark` trait; a reading claim" },
       { anchor: "word-reach.md#past-the-period", quote: "A call closed by a period reaches only its own turn, so in `yalazun. zazozon veruvol.` the call doesn't make the statement one that's said to Alazun ([what carries past a period](sentence-linkers.md#past-a-period)).", why: "a reading of a call closed by a period; no form is ruled out" },
       { anchor: "word-reach.md#past-the-period", quote: "It applies only to statements.", why: "a reading claim about which sentences take the carried frame; no form is ruled out" },
       { anchor: "word-reach.md#past-the-period", quote: "After the `yal` in `zalazun thebam vudurul. yal zalazun vezuvel.`, Alazun sleeping no longer rests on the report.", why: "the reading of a written-out statement word; no form is ruled out" },
@@ -39,7 +39,7 @@ export const grammar = {
       {
         anchor: "word-reach.md#reach-sizes",
         quote: "Such a word stays in its clause even when another clause is joined to it, while the act word at the start of the turn reaches every clause of the join.",
-        why: "no field states it: a `boundaryCells` cell holds one `cite`, so the force family's join-member cell (boundaries.ts `member`, scope.ts `edgeFrames`) has no room for this quote",
+        why: "no field states it: the derived join-member cell keeps one anchor in the cite map (boundaries.ts `BOUNDARY_CITES`, `member` × `outerFrames`; scope.ts `edgeFrames`), `joins.md#clause-joins`, and a family's `boundaryCells` cell holds one `cite`, so the force family's cell has no room for this quote",
       },
       {
         anchor: "word-reach.md#boxes",
