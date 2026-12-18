@@ -16,9 +16,6 @@ export const grammar = {
         { key: "overlay:phasal:th", reach: "clause", anchor: "already-still-yet.md#stage-of-change", inShortReply: "dropped" },
       ],
       boundaryColumn: "outerFrames",
-      // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`): ALREADY, STILL and NO LONGER
-      // carry, NOT YET drops.
-      inShortReply: "carried",
       // The members the solver's pair rows tell apart, by gloss (the first whose id is the gloss or its first part):
       // *no longer* (`huvum`, `huvul` *never again*) and *paused* (`huvur`, gloss `no-longer.for-now`).
       members: [

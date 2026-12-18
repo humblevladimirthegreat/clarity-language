@@ -1,11 +1,12 @@
-// The scope traits (traits.ts): the profile fields they derive equal the fields the rows wrote by hand, family for
-// family, and the channel's derived cases equal its written ones; each derivation rule has a fixture, a real family row
-// with one trait changed; and the fields still written (`carries`, a member's `escapes`) agree with the traits.
+// The scope traits (traits.ts): the profile fields, `carries` and `inShortReply` they derive equal the fields the rows
+// wrote by hand, family for family, and the channel's derived cases equal its written ones; each derivation rule has a
+// fixture, a real family row with one trait changed; each override is one the rule does not give; and the field still
+// written (a member's `escapes`) agrees with the traits.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "./index.js";
-import { deriveFamilyRow, effectiveTraits, groundCases, type Traits } from "./traits.js";
+import { carriesOf, deriveFamilyRow, effectiveTraits, groundCases, shortReplyOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import type { FamilyRow, MemberRow } from "./types.js";
 
 const ALL_FAMILIES = GRAMMAR_FILES.flatMap((file) => file.families ?? []);
@@ -105,6 +106,62 @@ describe("scope traits derive the profile fields", () => {
   });
 });
 
+/** A family's derived carry and short-reply fields as one line. */
+function carryLine(row: FamilyRow): string {
+  const d = deriveFamilyRow(row, ALL_FAMILIES);
+  const carries = d.carries && `carries ${[d.carries.slot, ...(d.carries.members ?? [])].join(" ")} ${d.carries.cite.anchor}`;
+  return [`${d.family}: ${d.inShortReply}`, ...(carries ? [carries] : [])].join(", ");
+}
+
+describe("scope traits derive carries and inShortReply", () => {
+  it("gives every family the fields its row wrote by hand", () => {
+    assert.deepEqual(ALL_FAMILIES.map(carryLine).sort(), [
+      "ability: carried",
+      "attitude: dropped",
+      "bar: dropped",
+      "binder: carried",
+      "call: dropped",
+      "contrary: carried",
+      "force: dropped",
+      "hinge: dropped",
+      "holder: dropped, carries carriedFrame holder.md#naming-a-holder",
+      "intention: carried",
+      "mirative: dropped",
+      "notional: dropped, carries supposition notional.md#notional-as-if-framing",
+      "occasion: carried",
+      "phase: carried",
+      "polarity: carried",
+      "quote: carried",
+      "residue: carried",
+      "sake: carried",
+      "say: carried",
+      "stance: dropped, carries carriedFrame channel dated-channel.md#counting-from-now",
+      "unknown: carried",
+    ]);
+  });
+
+  it("carries a layer ground with carry frame in carriedFrame, on the family or its members, with its cite", () => {
+    assert.equal(carryLine(withTraits("holder", { carry: "thread" })), "holder: dropped");
+    assert.equal(carryLine(withTraits("holder", { layer: "claim" })), "holder: carried");
+    const { carryCite: _cite, ...uncited } = familyRow("holder");
+    assert.throws(() => carriesOf(uncited), /family holder: layer ground with carry frame derives carries, so the row states `carryCite`/);
+    // NOTIONAL's traits are the holder's: its override names the supposition.
+    const { carrySlot: _slot, ...plain } = familyRow("notional");
+    assert.throws(() => carriesOf(plain), /family notional: .* states `carryCite`/);
+  });
+
+  it("drops a frame from a short reply unless its layer is claim, and keeps each override the rule does not give", () => {
+    assert.deepEqual(
+      (["act", "remark", "ground", "claim"] as const).map(shortReplyOfLayer),
+      ["dropped", "dropped", "dropped", "carried"],
+    );
+    const overridden = ALL_FAMILIES.filter((f) => f.shortReply).map((f) => `${f.family} ${f.traits.layer} ${shortReplyOf(f)}`);
+    assert.deepEqual(overridden.sort(), ["bar claim dropped", "contrary remark carried", "hinge claim dropped", "sake remark carried", "stance claim dropped"]);
+    const redundant = ALL_FAMILIES.filter((f) => f.shortReply && f.shortReply.value === shortReplyOfLayer(f.traits.layer)).map((f) => f.family);
+    assert.deepEqual(redundant, []);
+  });
+});
+
 /** Every row with its effective traits: each family, and each member with its family's traits under its own. */
 type Row = { name: string; family: FamilyRow; member?: MemberRow; traits: Partial<Traits> };
 const rows: Row[] = ALL_FAMILIES.flatMap((family): Row[] => [
@@ -112,17 +169,7 @@ const rows: Row[] = ALL_FAMILIES.flatMap((family): Row[] => [
   ...(family.members ?? []).map((member) => ({ name: `${family.family}.${member.id}`, family, member, traits: effectiveTraits(family, member) })),
 ]);
 
-describe("the fields still written agree with the traits", () => {
-  it("layer ground and carry frame iff the row is carried", () => {
-    const carried = ({ family, member }: Row): boolean =>
-      family.carries !== undefined && (family.carries.members === undefined ? true : member !== undefined && family.carries.members.includes(member.id));
-    const wrong = rows.filter((row) => (row.traits.layer === "ground") !== carried(row) || (row.traits.carry === "frame") !== carried(row));
-    assert.deepEqual(
-      wrong.map((row) => `${row.name}: layer ${row.traits.layer}, carry ${row.traits.carry ?? "unset"}, carries ${row.family.carries?.slot ?? "unset"}`),
-      [],
-    );
-  });
-
+describe("the field still written agrees with the traits", () => {
   it("a member that lists escapes is owned by the speaker, and one owned by the speaker in a family of the view lists them", () => {
     const wrong = rows.filter(({ family, member, traits }) => {
       if (!member) return false;

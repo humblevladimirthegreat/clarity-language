@@ -316,7 +316,6 @@ export const grammar = {
         { key: "joinSeries:uo", reach: "clause", anchor: "rank-joins.md#invert-u-stacks", note: "Ranked counterpart of `ua`; frame by default. On `/th/` after stance words, it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`)" },
       ],
       boundaryColumn: "binder",
-      inShortReply: "carried",
     },
   ],
   prose: {

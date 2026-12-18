@@ -323,16 +323,11 @@ export const grammar = {
         { nested: "quote", verdict: "blocks", cite: { anchor: "quote-contents.md#quote-acts" } },
         { nested: "aside", verdict: "blocks", cite: { anchor: "spans.md#asides-th" } },
       ],
-      carries: {
-        slot: "carriedFrame",
-        cite: {
-          anchor: "holder.md#naming-a-holder",
-          quote: "After a holder, your bare claims go on giving that person's view, until a new frame",
-        },
+      // Its traits (`layer: ground`, `carry: frame`) carry it in `carriedFrame` (traits.ts `carriesOf`).
+      carryCite: {
+        anchor: "holder.md#naming-a-holder",
+        quote: "After a holder, your bare claims go on giving that person's view, until a new frame",
       },
-      // The seam word is the speaker's own, so a short reply drops it with the act word; a reply that keeps the holder's
-      // view says a seam word of its own (holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies).
-      inShortReply: "dropped",
       wrap: [{ kind: "view", premises: "wrapped" }],
       // Another channel is how the holder knows, and an attitude is still yours (holder.md#what-the-holder-covers): each
       // goes to the notes.

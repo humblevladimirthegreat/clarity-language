@@ -458,8 +458,6 @@ export const grammar = {
       never: true,
       forms: [{ key: "unit:writingSpan", reach: "nested", anchor: "spans.md#writing", note: "A cite fills one role; its words are a nested reading that keeps its own act word and frames (`quote-contents.md#quote-acts`, `evidentiality.md#carry-forward`). Loan, opaque and mention spans are `literal` terms (`spans.md#loans`); an aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`) is an `aside` detail whose content is the aside's own readings, a nested reading of kind `aside` that keeps its own act word, a statement when it has none (`spans.md#asides-th`). The span's frame, `literal` term or `aside` detail carries in `values` its `bracket` (`[`, `<`, `(`), its `marks` (`~`, `@`, `^@`), an editorial `close` just inside a cite's or aside's bracket (`#`, `|`; `span-nesting.md#close-forms-complete-editorial-close-all`), its ending and its letter as `pos` (for an aside, what it comments on), and `side: \"gl\"` for a `/ɡ/` span before its noun (`gl(…)`, `gl<…>`; `spans-as-words.md#gl-spans`), absent after it; a span with no readings to hold its words (an opaque reaction `y<…>`, a loan on a describing letter `h<…>`) carries them as `values.payload` on its frame, and a topic span (`x[odoze]`) on its `linker` link (`spans.md#exact-approximate-proper`, `spans.md#pos`, `spans.md#y-spans`)" }],
       boundaryColumn: "outerFrames",
-      // A span not on `/th/` carries into a short reply (read-reply.ts `carries`; read from the code, not probed).
-      inShortReply: "carried",
     },
     {
       family: "unknown",
@@ -472,7 +470,6 @@ export const grammar = {
       // The key's page has no section for it: its anchor stays empty, as in the classification table.
       forms: [{ key: "lexReading:unknown", reach: "nested", anchor: "", note: "Also an `unread` entry" }],
       boundaryColumn: "outerFrames",
-      inShortReply: "carried",
     },
   ],
   prose: {

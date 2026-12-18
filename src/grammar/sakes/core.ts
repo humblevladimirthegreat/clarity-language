@@ -32,8 +32,8 @@ export const grammar = {
         { key: "overlay:stimulus:g", reach: "noun", anchor: "sakes.md#personal-possession", note: "a sake about a noun you do not possess; nests under its noun" },
       ],
       boundaryColumn: "outerFrames",
-      // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`).
-      inShortReply: "carried",
+      // Its layer gives the other value; its word is no `/th/` word, so it carries (read-reply.ts `carries`).
+      shortReply: { value: "carried", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Everything else carries over: the verb, the nouns, the `/h/` words, and a denial with `vul`." } },
       // No wrap and no composesWith: the solver's sake rows (`sakeRow`, `motiveRow`, translate-sake.ts) stay code.
     },
   ],

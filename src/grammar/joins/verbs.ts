@@ -487,9 +487,6 @@ export const grammar = {
         { key: "joinSeries:ue", reach: "list", anchor: "rank-joins.md#invert-u-stacks", note: "List reach, as `u`; frame by default. Row 2 on each item; nothing for the outside item (D7). With no verb, a fragment" },
       ],
       boundaryColumn: "outerFrames",
-      // A frame of a `/th/` word drops from a short reply (read-reply.ts `carries`): the standalone `thul`, and a `u`
-      // list on stance words; a `u` list on any other role carries.
-      inShortReply: "carried",
     },
   ],
   prose: {

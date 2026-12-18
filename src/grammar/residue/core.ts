@@ -235,8 +235,6 @@ export const grammar = {
         { key: "overlay:former_climate:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
-      // An `/h/` word, so a short reply keeps it (read-reply.ts `carries`).
-      inShortReply: "carried",
     },
     {
       // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It is no seam host: the parser
@@ -255,13 +253,12 @@ export const grammar = {
         { key: "overlay:notional:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", inShortReply: "carried", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
-      // The supposition carries to later claims with no channel (carry.ts), and a NOTIONAL question asks inside it.
-      carries: {
+      // The supposition carries to later claims with no channel (carry.ts), and a NOTIONAL question asks inside it: its
+      // traits are the holder's (`ground`, `frame`), which carry in `carriedFrame`, so the slot is an override.
+      carrySlot: {
         slot: "supposition",
         cite: { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`" },
       },
-      // A `/th/` word, so a short reply drops it (read-reply.ts `carries`).
-      inShortReply: "dropped",
       wrap: [{ kind: "view", premises: "wrapped", term: "view(notional(Id), T)" }],
     },
   ],

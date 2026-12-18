@@ -4822,7 +4822,7 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "2d024009bafc",
+    "hash": "8392bd17e357",
     "reads": [
       "tsconfig.json"
     ],

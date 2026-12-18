@@ -161,7 +161,8 @@ export function auditReport(): string {
       }
       if (fr.textCites) trait(fam, "family.textCites");
       if (fr.boundaryCells) trait(fam, "family.boundaryCells", fr.boundaryCells.length);
-      if (fr.carries) trait(fam, "family.carries");
+      if (fr.carrySlot) trait(fam, "family.carrySlot");
+      if (fr.shortReply) trait(fam, "family.shortReply");
       for (const [key, value] of Object.entries(fr.traits)) val(`family.traits.${key}`, JSON.stringify(value));
     }
   }

@@ -26,9 +26,6 @@ export const grammar = {
       ],
       // A free-standing tone mark crosses by the `tone` column instead (scope.ts `copied`: `frame.tone`).
       boundaryColumn: "outerFrames",
-      // A short reply drops an `edge:` frame and a `/th/` word's frame (read-reply.ts `carries`); a lone `/w/` reply keeps
-      // the `/th/` frame it grades (`keep`).
-      inShortReply: "dropped",
     },
   ],
   constructions: [

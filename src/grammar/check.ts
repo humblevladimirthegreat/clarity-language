@@ -30,7 +30,7 @@ import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
-import { groundCases, seatOf } from "./traits.js";
+import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
@@ -598,8 +598,9 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
 
 /**
  * The cites beside a family row's traits each cite a field the traits derive (traits.ts `deriveFamilyRow`): `layerCite`
- * a remark, `ownerCite` a body word that stays yours, a member's `caseCites` one case its `groundCases` give. A derived
- * field with no cite fails where the profiles load; this fails a cite with no derived field.
+ * a remark, `ownerCite` a body word that stays yours, a member's `caseCites` one case its `groundCases` give, `carryCite`
+ * and `carrySlot` the carried frame of `layer: ground` with `carry: frame`. A derived field with no cite fails where the
+ * profiles load; this fails a cite with no derived field, and a `shortReply` override that its layer already gives.
  */
 function checkTraitCites(f: FamilyRow, families: readonly FamilyRow[], add: Add): void {
   if (!f.traits) return;
@@ -613,6 +614,12 @@ function checkTraitCites(f: FamilyRow, families: readonly FamilyRow[], add: Add)
     }
     for (const c of m.cases ?? []) if (derived.has(c.with)) add(`${row} member ${m.id}`, "field", `cases states a case with ${c.with}, which its traits derive; cite it in caseCites instead`);
   }
+  const carried = (t: Partial<Traits>): boolean => t.layer === "ground" && t.carry === "frame";
+  const carries = carried(f.traits) || (f.members ?? []).some((m) => carried(effectiveTraits(f, m)));
+  if (f.carryCite && !carries) add(row, "field", "carryCite cites a carried frame, but neither the family nor a member has layer ground with carry frame");
+  if (f.carryCite && f.carrySlot) add(row, "field", "carrySlot cites the slot it names, so carryCite cites nothing");
+  if (f.carrySlot && !carries) add(row, "field", "carrySlot names the slot of a carried frame, but neither the family nor a member has layer ground with carry frame");
+  if (f.shortReply && f.shortReply.value === shortReplyOfLayer(f.traits.layer)) add(row, "field", `shortReply states ${f.shortReply.value}, which traits.layer ${f.traits.layer} gives; drop it`);
 }
 
 /** A family row states its scope traits (traits.ts): the four every family has, reach, order, layer and owner. */

@@ -398,13 +398,10 @@ export const grammar = {
       ],
       boundaryColumn: "outerFrames",
       // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:th` → `channel`); MAY does not.
-      carries: {
-        slot: "carriedFrame",
-        members: ["channel"],
-        cite: { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too" },
-      },
-      // A `/th/` frame drops from a short reply (read-reply.ts `carries`).
-      inShortReply: "dropped",
+      // The channel's own traits (`layer: ground`, `carry: frame`) carry it in `carriedFrame` (traits.ts `carriesOf`).
+      carryCite: { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too" },
+      // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
     },
   ],
   prose: {
