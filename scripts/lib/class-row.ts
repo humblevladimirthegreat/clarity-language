@@ -28,11 +28,13 @@ export const BY_HAND = "classes.ts";
 
 /**
  * The 1-based line of `text` that states `key`: a family form's `key: "…"` when `form`, else a construction row's
- * `classKey: "…"`. Undefined when no line does.
+ * `classKey: "…"`, or for an `anaphor:<kind>` key the `anaphor: { kind: "<kind>"` of a row whose anaphor trait writes
+ * it (grammar-tables.md#rows). Undefined when no line does.
  */
 export function statedAt(text: string, key: string, form: boolean): number | undefined {
-  const literal = `${form ? "key" : "classKey"}: ${JSON.stringify(key)}`;
-  const i = text.split("\n").findIndex((l) => l.includes(literal));
+  const literals = [`${form ? "key" : "classKey"}: ${JSON.stringify(key)}`];
+  if (!form && key.startsWith("anaphor:")) literals.push(`anaphor: { kind: ${JSON.stringify(key.slice("anaphor:".length))}`);
+  const i = text.split("\n").findIndex((l) => literals.some((literal) => l.includes(literal)));
   return i < 0 ? undefined : i + 1;
 }
 

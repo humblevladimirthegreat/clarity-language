@@ -1156,7 +1156,7 @@
     "tracked": true
   },
   "scripts/lib/class-row.test.ts": {
-    "hash": "ba1e8f13b7ef",
+    "hash": "9c19a3a71e9f",
     "reads": [
       "package.json",
       "tsconfig.json"

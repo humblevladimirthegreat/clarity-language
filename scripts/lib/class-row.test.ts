@@ -70,6 +70,7 @@ describe("class-row", () => {
     assert.equal(statedAt(TEXT, "joinSeries:ue", true), 17);
     assert.equal(statedAt(TEXT, "joinSeries:ue", false), 10);
     assert.equal(statedAt(TEXT, "unit:np", true), undefined);
+    assert.equal(statedAt('{\n  id: "resolve.tag.bound",\n  anaphor: { kind: "tag", side: "bound" },\n', "anaphor:tag", false), 3);
     assert.throws(() => keySources([FILE], () => "nothing"), /no line holds it/);
   });
 
