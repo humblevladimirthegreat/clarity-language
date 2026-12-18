@@ -154,7 +154,7 @@ Examples:
       name: "paths",
       variadic: true,
       optional: true,
-      help: "files or folders; default the grammar pages; pass src, scripts or a .tsv to walk\nstring literals and TSV cells (src/retie, src/generated and src/find/fixtures are skipped)",
+      help: "files or folders; default the grammar pages; pass src, scripts, a .tsv or\nsrc/spec/fixtures to walk string literals, TSV cells and *.spec.ab sentences (src/retie, src/generated and src/find/fixtures are skipped)",
     },
   ],
   exits: {

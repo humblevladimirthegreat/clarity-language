@@ -38,6 +38,12 @@ describe("isFindTestFile", () => {
 });
 
 describe("source and TSV spans", () => {
+  it("reads a spec file's sentences, not its comments, labels or English lines", () => {
+    const text = "# a comment\n\n@ c1\nzahelan vowurol.\n= Ahelan walks.\n";
+    const { examples } = collectFileSpans("src/spec/fixtures/x.spec.ab", text, tables);
+    assert.deepEqual(examples.map((e) => [e.text, e.index]), [["zahelan vowurol.", text.indexOf("zahelan")]]);
+  });
+
   it("rewrites a parse-test literal the same way as a docs span", () => {
     const source = readFileSync(fixtureTs, "utf8");
     const { examples } = collectFileSpans(fixtureTs, source, tables);

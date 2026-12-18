@@ -127,7 +127,7 @@ export function refLines(refs: readonly PageRef[], what: string, id: string | un
 }
 
 /** The references to grammar page key `page`, by link-rewrite.ts's scan. */
-function grammarRefs(page: string): PageRef[] {
+export function grammarRefs(page: string): PageRef[] {
   const pagePath = pageKeyFile(page);
   if (!existsSync(pagePath)) throw new Error(`missing ${relative(REPO_ROOT, pagePath)}`);
   const files = rewriteTargets();
