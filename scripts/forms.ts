@@ -26,8 +26,9 @@ const cli = defineCli({
   summary:
     "The forms drill: for each set, every member takes the next member's spelling; the doc examples and row\n" +
     "witnesses that use the set are respelled, and the parser, reader, realizer and solver run on them, under the\n" +
-    "traded inventory (an overlay set's traded rows; every other set has no engine input yet that takes one) and on\n" +
-    "the originals under the default. Modes:\n" +
+    "traded inventory, which every engine reads through its tables, and on the originals under the default. A word of\n" +
+    "a closed-word or overlay set is read as its job's code, so those sets are row-driven; a parser.* set's members\n" +
+    "are still read by their letters. Modes:\n" +
     "  --drill [SET…]   one line per set (all sets when none is named): row-driven, or how many texts differ with the\n" +
     "                   first three; the members held back and the row that says why; what the members are made of.\n" +
     "                   The full report, with each first difference's texts, goes to tmp/logs/forms-drill.log.\n" +
