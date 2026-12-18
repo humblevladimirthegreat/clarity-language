@@ -224,6 +224,11 @@ The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUC
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
 <!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #contrary-to-holder | rows bb416c8d5b25 | prose 7282ca5a6d74 | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/knowing/may.ts)
+pair stance.may over hinge.although: holds(Out) :- on(Id). holds(Cond) :- on(Id). { maybe(Id) } :- on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id). holds(may(although(Cond, Out))) :- on(Id).
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #contrary-to-holder | rows b743b62a018f | prose 7282ca5a6d74 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
