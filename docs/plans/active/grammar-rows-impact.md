@@ -1,42 +1,34 @@
-**Status:** IN PROGRESS, 2026-12-18, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-18, phase 1 (every Done item holds; landing).
 
 ## Work map
 
-- D1 `--impact NAME…` input and row selection: C1
-- D2 rows in view: C1
-- D3 teaching sections, marked when a block shows a row in view: C1
-- D4 doc example counts, `find.mjs` command, `--from REV` form, kinds not searched: C1
-- D5 `allowed` construction rows with no example: C1
-- D6 other rows reached through witnesses: C1
-- D7 links in, grouped, with the `page-refs` command: C1
-- D8 rejections and decisions: C1
-- D9 generated views, with the help's field rules: C1
-- D10 hand-written engine tables: C1
-- D11 never fails, long list to `tmp/logs/grammar-rows-impact.txt`: C1
-- D12 a test holding each section on one grammar file's rows: C1
-- D13 comparison with `simplify-joins-front-joins`' *Pages:* and *Code:*: C2
-- D14 follow-ups for each possible omission: C2
-- D15 comparison with one landed story's merge: C2
-- D16 misses and noise fixed, unrevealable misses named in the help: C2 (fixes land in C1's files)
-- D17 the help's sentence on new forms: C1
-- D18 `grammar-tables.md` *Tools* bullet: C3
-- D19 `grammar-tables.md` *Changing a family with rows* begins with `--impact`: C3
-- D20 `planning.md` *How a story is built*, by the comparisons' result: C3
-- D21 `npm run verify -- --changed` passes: every cluster
+- D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D17: C1, done
+- D13, D14, D15, D16: C2, done
+- D18, D19, D20: C3, done
+- D21: every cluster, done
 
 ## Done items that hold
 
-none yet.
+- D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D17: phase 1, C1 (`scripts/lib/grammar-rows-impact.test.ts`, on `topic.ts`'s rows).
+- D13, D15: phase 1, the comparisons below. D14: phase 1, the follow-up in `docs/backlog/follow-ups.md`. D16: phase 1, C2.
+- D18, D19, D20: phase 1, C3. D21: `npm run verify -- --changed` PASS after each cluster.
 
 ## Closed files
 
-none yet.
+- `scripts/lib/grammar-rows-impact.ts`
+- `scripts/lib/grammar-rows-impact.test.ts`
+- `scripts/grammar-rows.ts`
+- `scripts/page-refs.ts`
+- `scripts/page-readers.ts`
+- `src/find/walk.ts`
+- `src/find/walk.test.ts`
+- `src/find/cli-args.ts`
+- `docs/meta/grammar-tables.md`
+- `docs/meta/procedures/planning.md`
 
 ## Clusters left
 
-1. **C1, the mode (code).** D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D17 and D21. Files: `scripts/lib/grammar-rows-impact.ts` (new), `scripts/lib/grammar-rows-impact.test.ts` (new), `scripts/grammar-rows.ts` (flag `impact`, `Args.impact`, `parseArgs`, `run`, imports; lines 53-237, 968-987), `scripts/page-refs.ts` (export `grammarRefs`, line 130).
-2. **C2, the comparisons.** D13, D14, D15, D16 and D21. Runs `--impact` on `joins/*` files and on one landed story's rows; writes the sorted differences into this handoff, follow-ups into `docs/backlog/follow-ups.md`; each fix goes into C1's files.
-3. **C3, the docs.** D18, D19, D20 and D21. Files: `docs/meta/grammar-tables.md:113-157`, `docs/meta/procedures/planning.md:47-68`.
+none.
 
 ## Open files
 
@@ -44,18 +36,34 @@ none.
 
 ## Facts
 
-- Generators and the row fields they read (an `Explore` survey of their sources, phase 1):
-  - `grammar-rows --render --write`: page blocks from raw `GRAMMAR_FILES` (constructions, families, pairExceptions) at `rowSite`/family `anchor`; nearly every construction field shows; the stamp hashes every field but the words-only ones (cite, quote, anchor, note, decision, advice, summary, memberEntries, message, messageAt). Trait badge: a family row's `traits`, `members[]`, `forms[]`.
-  - `unassigned-rows --write`: rows with status `open` or `closed` (expanded), and every `wordRules[].exceptions[]`.
-  - `grammar-exceptions`: word-rule `exceptions`, a partner with `unlessEnding` or `except`, a template item with `except`, a family with `order !== "text"`, `remark` or `operand`, member `cases`, the file's `pairExceptions`; also `JOIN_ARITY` idioms (not rows).
-  - `grammar-sets`: `ids.generated.ts` from a row with `message` (id `rejection ?? id`) and `unruledMessages`; `sets.generated.ts` from form tables, never row fields.
-  - `realizer-tables`: reads no row; it scans `src/realize/*.ts` and `src/parse/gloss-leaf*.ts` for `*Entry(` exports. So no row field triggers it: a kind of thing the report does not see.
-  - `cheat-sheet-blocks`: family rows through `PROFILES` (`order`, `orderCite`, `remark`, `escapes`, `holderSeam`, `operand`, `textCites`, member `claims`, `escapes`, `cases`, `anchor`), plus `JOIN_ARITY`, `BOUNDARIES`, `DISCOURSE_SLOTS`.
-- Engine tables: `src/parse/scope-profiles.ts` `PROFILE_TABLE` entries are `{ fromRows: "<family>" }` or hand-written profiles; `boundaries.ts` rows are by nested kind, with a column per family's `boundaryColumn`; `discourse-slots.ts` slots, which a family reaches through `carries.slot`.
-- `page-refs.ts` `grammarRefs(page)` gives `PageRef { file, line, id, how, context }` for a grammar page key (`pageKeyArg`).
-- `find.mjs` takes `--batch FILE --json` (one JSON object keyed by label) and `--construction /regex/`; paths `docs/grammar src/spec/fixtures`.
+### Comparison with `simplify-joins-front-joins`' *Pages:* and *Code:*
+
+`--impact` on `joins/clauses.ts joins/list-verbs.ts joins/lists.ts joins/relations.ts joins/structure.ts joins/universals.ts joins/verbs.ts` (`arity.ts` holds no rows). Named by the report: `joins.md`, `list-structure.md`, `set-joins.md`, `rank-joins.md`, `universals-domains.md`, `verb-and-stance-joins.md`, `list-verbs.md`, `join-relations.md`, `word-reach.md`, `join-limits.md`, `restrictors.md`, `more-occasions.md`, `comparatives.md` (teaching sections); `left-bound-adjectives.md` (other rows reached, `clause/modifiers.ts`); `fill-ask-roles.md`, `scope-islands.md`, the level reviews, the recipe pages and every page with a list example (doc examples); the join rows, `find.mjs --from REV` and `realizer-tables` (rows, doc examples, generated views). Differences:
+
+- `phonotactics.md`: *new form*, the `-l-` spelling rule on standalone joins.
+- `*.spec.ab` fixtures: *miss*, fixed: `find.mjs` did not walk `*.spec.ab`; `src/find/walk.ts` now reads their sentences.
+- the wizard game's content: *miss* the rows cannot reveal (the search does not walk `src/game/`); the report names it under *not searched* and the help under what it does not see.
+- the cheat sheets' generated join blocks: *miss*, fixed: the `cheat-sheet-blocks` step now applies to a row whose slot names `parser.JOIN_SERIES` (the arity grid feeds the `join-arity` blocks).
+- the parser code that finds a list's items: *miss* the rows cannot reveal; named in the help.
+- a `reads.classKey` for each new construction: *new form*.
+- `design-decisions.md` *Left fences* and one entry per settled decision: *new form*; the report lists today's closed rows' decisions.
+- `unassigned-reserved.md` for the newly rejected spellings: *new form*; the report lists `unassigned-rows` for today's open rows.
+- teaching sections on `clause-sequence.md`, `clause.md`, `collectives.md`, `dependents.md`, `fill-ask-jobs.md`, `in-clause-hooks.md`, `intention.md`, `locative-relations.md`, `predication.md`, `stand-in-vowels.md`, `tag-pronouns.md`: *possible omission*, a join row cites a section there.
+- `scope-profiles.ts`, `boundaries.ts`, `discourse-slots.ts`: *possible omission*, hand-written cells for the binder, polarity and stance families and cites of join sections.
+- the other row files whose witnesses use a join id (`clause/modifiers.ts`, `comparatives/*`, `hooks/*`, …): *possible omission*, their witnesses may need the new spelling.
+- the links into the teaching sections: *possible omission* only where the story moves a section.
+
+### Comparison with one landed story: `plus-minus-bound-on-w` (merge `5c9dba05f`)
+
+`--impact` on `number.percentMarker number.marker.errorBound number.errorBoundHost number.errorBoundPoints number.reserved.boundOnG`. Its merge changed `stacked-markers.md` and `measures-and-percent.md` (teaching sections, blocks marked), `cheat-sheets/numbers.md` (doc examples), `number-roles.md`, `design-decisions.md` (`D-99`, rejections), `grammar-exceptions.md`, `unassigned-reserved.md` and `ids.generated.ts` (generated views). Differences:
+
+- `number-roles.md`: *drift* of the input, not a miss: the merge also changed the `#number-as-degree` row, which the five ids leave out; the report still names its page, through the other rows reached.
+- no *miss*, *noise* or *new form*: every page and file the merge changed is named.
+
+So no miss is left that was neither fixed nor named: `planning.md` says a story starts its list from `--impact`.
 
 ## Decisions settled
 
 1. **How the mode gets example hits.** Autonomous (Code shape): one `find.mjs --batch` pass, one query per construction id, over `docs/grammar` and `src/spec/fixtures`, read as JSON; the module takes the hits through a dependency so its test stubs them.
-2. **`realizer-tables` in section 8.** Autonomous (Code shape): it reads no row, so the report always lists it as *not from rows* and the help names it among what the report does not see.
+2. **`realizer-tables` in section 8.** Autonomous (Code shape): it reads no row, so the report always lists it as not from rows and the help names it among what the report does not see.
+3. **`find.mjs` walks `*.spec.ab`.** Autonomous (Code shape): the story counts examples over `src/spec/fixtures/`, which `find.mjs` did not walk.
