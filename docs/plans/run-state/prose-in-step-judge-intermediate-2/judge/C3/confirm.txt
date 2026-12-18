@@ -1,6 +1,0 @@
-try.md#trying
-intention.md#plan
-sakes.md#word-shape
-clause.md#adjective-detail-w
-joins.md#right-close
-joins.md#clause-joins

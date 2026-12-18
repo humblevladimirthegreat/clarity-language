@@ -1,2 +1,0 @@
-verb-and-stance-joins.md#stance-joins
-list-verbs.md#list-verbs

@@ -1,5 +1,0 @@
-causation.md#if
-dependents.md#hinges
-cause.md#mechanism
-because-and-iff.md#closed-hinges
-dependents.md#dependent-clauses

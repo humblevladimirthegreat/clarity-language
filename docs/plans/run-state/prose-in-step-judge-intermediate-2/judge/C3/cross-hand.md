@@ -1,5 +1,0 @@
-# Edits outside C3's files (each meets the teaching witness rule for a `cross.tsv` cite)
-
-- `src/grammar/clause/modifiers.ts`, row `sentence.gPackage.W`: add to `accept` `{ text: "zewal welazem gawethal.", teach: true }` (the inline span `zewal welazem gawethal` in `for-a-sake.md#attachment-sites`; parses as `z-present | [w-very | g-relatedness-met-lasting]`). New witness: confirm `clause.md#adjective-detail-w`.
-- `src/grammar/joins/lists.ts`, row `joinlessRun`: add to `reject` `{ text: "zazozon vowal varuyol.", rejection: "joinlessRun" }` (settling rule 4: the attempt root on `/v/` before the verb; the parser rejects it with joinlessRun's message), and to `accept` `{ text: "zazozon howam varuyol.", teach: true }` (the example block of `try.md#trying`). New witnesses: confirm `joins.md#right-close`.
-- `src/grammar/joins/clauses.ts`, row `sentence.clause.midJoin`: add to `accept` `{ text: "zazozon howar vowurol xen zazozor vozuyel.", teach: true }` (the example block of `try.md#fallback`). New witness: confirm `joins.md#clause-joins`.

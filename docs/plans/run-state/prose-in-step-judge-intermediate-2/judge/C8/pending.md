@@ -1,1 +1,0 @@
-- `evidentiality.md#carry-forward`: "The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it." The engine keeps the frame per speaker (`carriedFrame` is `kept: speaker` in `src/parse/discourse-slots.ts`), but a row witness is one speaker's text, so no field can state a rule across two speakers.

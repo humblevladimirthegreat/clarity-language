@@ -1,8 +1,0 @@
-cite	word.family.number	number-markers.md#word-shape	free number (a number word on its own, not built onto a content root) = PoS + `r` + V + digit groups + ending: `gradomol` = `g` + `ra` + `do` `mo` + `l`.
-cite	word.family.number	number-markers.md#word-shape	Ending `-l` / `-m` / `-n` / `-r`.
-cite	number.digitless	number-markers.md#word-shape	No groups → digitless: kind of number, no value (`gral`).
-cite	number.digitless	number-markers.md#marker-vowel-referential-identity	Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code.
-cite	word.family.number	number-markers.md#number-endings	a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number.
-cite	word.family.number	number-markers.md#number-endings	Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`).
-cite	word.family.number	number-markers.md#writing-preferred-shorthand	Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol.
-cite	handDepth	number-roles.md#number-as-stance-by-marker	Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree).

@@ -1,5 +1,0 @@
-- number-markers.md#word-shape: the marker comes straight after the role letter. The word grammar holds this order, with no rejection id, and no slot field states the order (the engine agrees).
-- number-markers.md#word-shape: a digit group has an exponent, mantissa digits or both, and no `x` between digits. The word grammar gives no word otherwise, with no rejection id, and no slot field states it (the engine agrees).
-- number-markers.md#writing-preferred-shorthand: the marker symbol goes right after the mark, before the digits. The word grammar holds this shorthand order, with no rejection id, and no slot field states it (the engine agrees).
-- number-markers.md#writing-preferred-shorthand: long values are split into groups of at most three mantissa digits. The parser accepts a first group of more than three digits, on its own (`d+1234567`) or before more groups (`d+1234,567`). number.reserved.shortGroup holds only the groups after the first.
-- number-roles.md#number-as-stance-by-marker: a `th+N` likelihood is 0–100, with no `%`. The parser accepts `th+70%` (glossed `th-70yo`) and `th+150` (*150% likely*).
