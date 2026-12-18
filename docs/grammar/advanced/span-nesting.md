@@ -16,8 +16,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #closing-and-nesting-spans: 1 grammar row cite (src/grammar/)
-- #close-forms-complete-editorial-close-all: 1 rejection, 3 grammar row cites (src/grammar/)
-- #nesting: 1 grammar row cite (src/grammar/)
+- #close-forms-complete-editorial-close-all: 1 rejection, 9 grammar row cites (src/grammar/)
+- #nesting: 5 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- span-nesting.md
