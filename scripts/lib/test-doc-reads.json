@@ -2585,7 +2585,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "2082457a7ce2",
+    "hash": "52fbe1245c95",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",

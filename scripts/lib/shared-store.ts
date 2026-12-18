@@ -2,13 +2,17 @@
  * The clone's shared stores of tool records: a folder in the common git directory, one JSON file per inputs key
  * (`inputsKey` of engine-diff-record.ts), so a record one checkout made serves every checkout and branch of the
  * clone whose commit has the same key. `engine-diff/` holds `engine-diff` saves, `verify-full/` full verifies,
- * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against.
+ * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against. A tool that computes a missing record holds
+ * the store's compute lock (`underFlock` on LOCK_NAME) and looks in the store again first, so checkouts that miss the
+ * same key at once compute it once.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
 import { inputsKey } from "./engine-diff-record.ts";
 import { cleanGit, type GitRun } from "./git-run.ts";
+import { hasFlock } from "./heavy-lock.mjs";
 
 /**
  * The runner each function here takes last, by default: git's untrimmed stdout, without the variables that would point
@@ -77,4 +81,30 @@ export function treeInputsKey(root: string, rev: string, skipped: readonly strin
     const listed = git(root, "ls-tree", `${rev}:${dir}`);
     return listed.ok ? listed.out.split("\n").filter((line) => line !== "") : null;
   }, skipped);
+}
+
+/** The clone-wide lock a store's compute holds, in the store's folder; not a `.json`, so the store never prunes it. */
+export const LOCK_NAME = "compute.lock";
+
+/**
+ * Runs `body` holding `lock` with `flock`: a child takes the lock, says so, and holds it until its stdin closes, which
+ * `body`'s end (or this process's) brings about. With no lock file or no flock, runs `body` bare. `who` opens its two
+ * messages (`sweep --diff`, `engine-diff --diff`).
+ */
+export async function underFlock<T>(lock: string | undefined, who: string, body: () => Promise<T>): Promise<T> {
+  if (!lock || !hasFlock()) return body(); // fallback: no flock (macOS) or no store, as the heavy lock does without one
+  mkdirSync(dirname(lock), { recursive: true });
+  closeSync(openSync(lock, "a"));
+  if (spawnSync("flock", ["-n", "-E", "75", lock, "true"]).status === 75) console.error(`${who}: waiting for another checkout's base compute (${lock})`);
+  const holder = spawn("flock", [lock, "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "inherit"] });
+  await new Promise<void>((resolve, reject) => {
+    holder.stdout.once("data", () => resolve());
+    holder.once("error", reject);
+    holder.once("close", (code) => reject(new Error(`${who}: flock on ${lock} exited ${code} before it held the lock`)));
+  });
+  try {
+    return await body();
+  } finally {
+    holder.stdin.end();
+  }
 }

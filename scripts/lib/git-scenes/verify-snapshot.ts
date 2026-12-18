@@ -3,10 +3,10 @@
  * linked worktree `wt/unit` (so its folder's name, which names the snapshot, is the same in every recording), and the
  * `engine-diff` record the shared store holds for a commit's engine-inputs key; and the whole `--snapshot` command
  * (`snapshotBaseline`) run in process from `wt/unit`, with fake locks, a fake signal source and, in every scene but
- * `realShell`, a fake spawn.
+ * `realShell`, a fake spawn, its save-only path with a suffix of its own included (`engine-diff --diff`'s base compute).
  */
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
@@ -110,16 +110,18 @@ const writeRecord: Step = (cwd, env) => {
 };
 export const BOTH = { build: true, save: true };
 export const BUILD_ONLY = { build: true, save: false };
+/** What `engine-diff --diff`'s base compute passes its child (engine-diff-base.ts): the save alone, in a snapshot of its own. */
+export const BASE_NEEDS = { build: false, save: true, suffix: ".engine-diff.baseline" };
 
 /** The JSON at `rel` in `dir`, or null when there is none. */
 const readAt = (dir: string, rel: string): unknown => (existsSync(join(dir, rel)) ? JSON.parse(readFileSync(join(dir, rel), "utf8")) : null);
 
 /**
  * What a `snapshotBaseline` run from `wt/unit` left: the checkout's baseline and `engine-diff` record (null when
- * none), the snapshot's folder, whether it is gone, and the `worktree add` call that made it.
+ * none), the snapshot's folder (of `suffix`), whether it is gone, and the `worktree add` call that made it.
  */
-function leftBy(root: string, unit: string, calls: string[]) {
-  const path = join(root, "tmp", "worktrees", "unit.baseline");
+function leftBy(root: string, unit: string, calls: string[], suffix = ".baseline") {
+  const path = join(root, "tmp", "worktrees", `unit${suffix}`);
   return {
     baseline: readAt(unit, "tmp/state/verify-baseline.json"),
     record: readAt(unit, "tmp/state/engine-diff.json"),
@@ -306,6 +308,30 @@ export const SCENES = defineScenes("verify-snapshot", {
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), { ...BOTH, saveAt: fork }), git, fake.sys);
     return { fork, code, decided, calls: fake.calls, ...leftBy(c.root, unit, calls) };
+  }),
+  /**
+   * `engine-diff --diff`'s base compute: a re-run given `main`'s commit and BASE_NEEDS in its environment, as the
+   * compute's child is; a save that passes, one that exits 3, and one a SIGTERM stops, each from no checkout record.
+   */
+  baseCompute: fromUnit(async (c, unit) => {
+    const base = c.clean.git(c.root, "rev-parse", "main").out;
+    const compute = async (save: Step, stop = false) => {
+      rmSync(join(unit, "tmp/state/engine-diff.json"), { force: true });
+      const { git, calls } = snapshotGit(c);
+      const fake = fakeSys({ save });
+      Object.assign(fake.env, { VERIFY_SNAPSHOT_HEAD: base, VERIFY_SNAPSHOT_NEEDS: JSON.stringify(BASE_NEEDS) });
+      const decide = () => {
+        throw new Error("a compute's child never decides");
+      };
+      const running = snapshotBaseline(unit, decide, git, fake.sys);
+      if (stop) {
+        await fake.started("save");
+        fake.signals.emit("SIGTERM", "SIGTERM");
+      }
+      const code = await running;
+      return { code, calls: fake.calls, cwd: fake.cwds["save"], ...leftBy(c.root, unit, calls, BASE_NEEDS.suffix) };
+    };
+    return { base, passed: await compute(writeRecord), failed: await compute(() => 3), stopped: await compute(() => undefined, true) };
   }),
   /**
    * The build as a real `sh -c`, the real spawn the fake stands in for: it writes its folder and the lock marks to
