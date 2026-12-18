@@ -134,6 +134,7 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word." },
         { anchor: "number-markers.md#number-endings", quote: "Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Repeat a number already given → keep a digit (`drager`)." },
+        { anchor: "special-values.md#special-values", quote: "`-r` resume (same marker + exponent polarity)" },
       ],
       noTeaching: {
         "digitless-exponents.md#a-number-with-no-digits": "The section names the resume only in passing (`drager`) and sends the reader to number-markers.md#number-endings, where its examples stand.",
@@ -145,6 +146,8 @@ export const grammar = {
         // The latest earlier number with the same digits, past a nearer one with others; a spoken resume of a written number.
         "zazozon d_7 vayebel. zahelan d_8 vayebel. zalazun d=_7 vayebel.",
         "zazozon d+12 vayebel. zalazun drabador vayebel.",
+        // A special value resumes the one with its marker and exponent mark (special-values.md#special-values).
+        { text: "yrawal. yrawar.", teach: true },
       ],
       reject: [
         "zalazun d=_7 vayebel.",
@@ -152,6 +155,8 @@ export const grammar = {
         "zazozon dragel vayebel. zalazun d=_3 vayebel.",
         "zazozon d_7 vayebel. zalazun d=_8 vayebel.",
         "zalazun dragel vayebel. zazozon drahur vayebel.",
+        "zogozelx gruwal vuzuvem. zogozelx grawar vuzuvem.",
+        "zogozelx grawul vuzuvem. zogozelx grawar vuzuvem.",
       ],
     },
     // ---- word-grammar rules the page states: the word grammar gives no word (word.peggy) ----
@@ -287,10 +292,10 @@ export const grammar = {
       decision: "D-92",
       advice: "The label below zero is written `_-` (`g_-1`).",
       noWord: true,
-      cite: {
+      cite: [{
         anchor: "stacked-markers.md#stacked-markers",
         quote: "A stack writes the symbols of its two vowels, and the vowels are spoken `u` first.",
-      },
+      }, { anchor: "stacked-markers.md#stacked-markers", quote: "a stack writes the symbols of its two vowels, and the vowels are spoken `u` first." }],
       accept: ["zazozon debebul g_-1 vozedal."],
       reject: ["zazozon debebul g#_1 vozedal."],
     },
