@@ -245,9 +245,12 @@ export function liveNotes(accepted: Readonly<Record<string, string>> = {}, keys:
  * each `gone` one, but keeps a `lost` one; each key only falls, no key is added. Each key in `accept` is raised to its
  * current count instead, or added at it when the file has never held it, with `reason` recorded under `accepted`; a key
  * that is lowered later loses its note, as does a note that no longer applies (`liveNotes`). Refuses an accepted key
- * stored at 0, one not above its stored count, and a new one with no failed trips.
+ * stored at 0, one not above its stored count, and a new one with no failed trips. With `zeroFromNew` (the variant
+ * ratchet, whose corpus gains texts), a key stored at 0 is accepted when no ok-listed trip failed, since its rise then
+ * comes from texts new to the corpus.
  */
-export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readonly string[] = [], reason = "", date = ""): Lowered {
+export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readonly string[] = [], reason = "", date = "", zeroFromNew = false): Lowered {
+  const diff = compareRatchet(stored, now);
   for (const key of accept) {
     const was = stored.keys[key];
     const count = now.keys[key] ?? 0;
@@ -255,10 +258,11 @@ export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readon
       if (count === 0) return { error: `Cannot accept ${key}: it has no failed trips; --lower alone handles it.` };
       continue;
     }
-    if (was === 0) return { error: `Cannot accept ${key}: it is stored at 0, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
+    if (was === 0 && !zeroFromNew) return { error: `Cannot accept ${key}: it is stored at 0, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
+    if (was === 0 && diff.ok.lost.length)
+      return { error: `Cannot accept ${key}: it is stored at 0 and ${diff.ok.lost.length} ok-listed trip(s) failed, so its rise may be theirs (npm run round-trip -- --texts ${key}).` };
     if (count <= was) return { error: `Cannot accept ${key}: ${count} is not above the stored ${was}; --lower alone handles it.` };
   }
-  const diff = compareRatchet(stored, now);
   const changes: string[] = [];
   const accepted = liveNotes(stored.accepted, stored.keys);
   const gone = new Set(diff.ok.gone.map(lineId));

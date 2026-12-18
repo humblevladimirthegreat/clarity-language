@@ -84,7 +84,8 @@ const cli = defineCli({
         "with --lower and --reason: also raise each KEY to its current count and record why in the notes file, so later\n" +
         "--lower runs stop naming the rise: for a key that already had failures, whose trips now get further and stop at a\n" +
         "later item, or a key the file has never held, added at its count (`lowerRatchet`; docs/meta/realizer.md, the\n" +
-        "ratchet's rules); refused for a key stored at 0, one not above its stored count, and a new one with no failed trips",
+        "ratchet's rules); refused for a key stored at 0 (under --variants, only when an ok-listed trip failed), one not\n" +
+        "above its stored count, and a new one with no failed trips",
     },
     reason: { type: "string", value: "TEXT", more: keyWord, help: "with --accept: why the rise is expected (its words are joined with spaces)" },
     texts: {
@@ -337,9 +338,12 @@ function printDetail(all: readonly Trip[], keys: readonly string[], max: number,
   console.log(`\n${hits.length} trip(s) for ${keys.join(", ")}; ${out.length} shown${perKey ? ` (at most ${perKey} per key)` : ""}, all in ${file}`);
 }
 
-/** Lower the stored ratchet to `now` (`lowerRatchet`), raising the `accept` keys with `reason`, and write the file. */
+/**
+ * Lower the stored ratchet to `now` (`lowerRatchet`), raising the `accept` keys with `reason`, and write the file; the
+ * variant ratchet accepts a key stored at 0 when no ok-listed trip failed (its corpus gains texts).
+ */
 function writeLowered(now: Ratchet, accept: readonly string[], reason: string): void {
-  const out = lowerRatchet(readRatchet(RATCHET), now, accept, reason, new Date().toISOString().slice(0, 10));
+  const out = lowerRatchet(readRatchet(RATCHET), now, accept, reason, new Date().toISOString().slice(0, 10), RATCHET === "variant");
   if ("error" in out) cli.refuse(out.error);
   const { next, changes, rose } = out as Exclude<Lowered, { error: string }>;
   writeRatchet(RATCHET, next);

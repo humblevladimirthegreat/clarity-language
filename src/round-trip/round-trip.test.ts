@@ -441,6 +441,15 @@ describe("round trip", () => {
         { error: "Cannot accept a: 3 is not above the stored 3; --lower alone handles it." },
       ],
     );
+    // The variant ratchet (`zeroFromNew`) takes a key stored at 0 whose rise comes from new texts, not from a lost ok trip.
+    assert.deepEqual(lowerRatchet(stored, { ok, seen: seen(...ok), keys: { ...stored.keys, z: 2 } }, ["z"], "new texts", "d3", true), {
+      next: { ok, keys: { a: 3, b: 2, z: 2 }, accepted: { b: "1 → 2 (d0): old", z: "0 → 2 (d3): new texts" } },
+      changes: ["z 0 → 2 accepted"],
+      rose: [],
+    });
+    assert.deepEqual(lowerRatchet(stored, { ok: ["p 2 two"], seen: seen(...ok), keys: { ...stored.keys, z: 1 } }, ["z"], "r", "d", true), {
+      error: "Cannot accept z: it is stored at 0 and 1 ok-listed trip(s) failed, so its rise may be theirs (npm run round-trip -- --texts z).",
+    });
     // A key the file never held is a new part key on trips that already failed: accepted at its count, with its note.
     assert.deepEqual(lowerRatchet(stored, { ok, seen: seen(...ok), keys: { a: 3, b: 2, new: 2 } }, ["new"], "new link kind", "d2"), {
       next: { ok, keys: { a: 3, b: 2, new: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old", new: "new → 2 (d2): new link kind" } },
