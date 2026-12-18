@@ -342,14 +342,14 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 ### Group separator {#group-separator}
 <!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #group-separator | rows 596e0e6a956c | prose ab2e03b879b0 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #group-separator | rows 8de0f0beef10 | prose ab2e03b879b0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/exponents.ts)
 row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   slot: family number body(markers ra|ru, groups)
   predicate: enforceThousandsGroups (kept as code)
   decision: D-91
   advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).
-  also cites: digitless-exponents.md#group-separator
+  also cites: digitless-exponents.md#group-separator, number-markers.md#writing-preferred-shorthand, number-markers.md#body
   accept: zogozelx g+5,860 vuzuvem.
   reject: zogozelx g+1,5 vuzuvem.
 -->

@@ -579,7 +579,6 @@ export const grammar = {
       { anchor: "number-markers.md#word-shape", quote: "Marker = `r` + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r` is a number-only cluster.", why: "the word grammar's order of a word's parts (no rejection id); no slot field states the order" },
       { anchor: "number-markers.md#word-shape", quote: "Group = optional exponent + optional mantissa digits, at least one of the two; no `x` between digits; each group after the first opens with `the` (`hrebazathegemol`); one sign for the whole word.", why: "the word grammar's shape of a digit group and its refusal of `x` between digits (no rejection id); no slot field states either" },
       { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign.", why: "the word grammar's shorthand order (no rejection id); no slot field states it (the unsigned label is number.labelUnsigned's)" },
-      { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group.", why: "the parser accepts a first group of more than three mantissa digits, alone or before more groups (`d+1234567`, `d+1234,567`); number.reserved.shortGroup holds only the groups after the first to three digits" },
     ],
   },
 } satisfies GrammarFile;
