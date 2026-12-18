@@ -153,6 +153,8 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/parse/gloss-inverse.ts": {},
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
   "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
+  // An act word's code, the default spelling of its job, and how the tables' inventory spells the job it names.
+  "src/parse/act-words.ts": { names: ["actCodeForm", "actCodeJob"] },
   // The extra-noun hook labels, one table with the glosser's (realizer.md#meaning-view).
   "src/parse/morph-gloss-tables.ts": { names: ["extraNoun"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },

@@ -39,22 +39,31 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
     const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
     return { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", new Map([[x, y], [y, x]]), `${a} and ${b} traded`) };
   };
-  /** The act frame the reader records for a written `/y/` word: its series and ending. */
+  /** The act frame the reader records for an act word: its code, the default spelling's series and ending. */
   const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });
+  /** Each reading of a text, read and realized under `under`. */
+  const realizedUnder = (text: string, under: ClassifyTables): string[] =>
+    realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));
 
-  it("reads the order off the job the tables' inventory gives the written word", () => {
+  it("reads the order off the job the act word's code names", () => {
     assert.equal(actOrder([act("o", "l")], tables), "command");
     assert.equal(actOrder([act("e", "l")], tables), "question");
+  });
+
+  it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
     const swapped = traded("question", "command");
-    assert.equal(actOrder([act("o", "l")], swapped), "question");
-    assert.equal(actOrder([act("e", "l")], swapped), "command");
+    // `yel` spells the command: the realizer writes a command's order and the word as written.
+    assert.deepEqual(realizedUnder("yel zazozon vabuvul dubogal.", swapped), ["yel vabuvul zazozon dubogal."]);
+    assert.deepEqual(realizedUnder("yol vabuvul dubogal.", swapped), ["yol dubogal vabuvul."]);
   });
 
   it("tells the statement act by its job, under a traded inventory too", () => {
     assert.ok(isStatementAct(act("a", "l"), tables));
+    assert.ok(!isStatementAct(act("u", "l"), tables));
+    // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
     const swapped = traded("statement", "prohibition");
-    assert.ok(!isStatementAct(act("a", "l"), swapped));
-    assert.ok(isStatementAct(act("u", "l"), swapped));
+    assert.deepEqual(realizedUnder("yul zalazun vezuvel.", swapped), ["zalazun vezuvel."]);
+    assert.deepEqual(realizedUnder("yal zalazun vezuvel.", swapped), ["yal zalazun vezuvel."]);
   });
 });
 

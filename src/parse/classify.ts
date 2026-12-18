@@ -28,6 +28,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
+import { actWordCode } from "./act-words.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -705,8 +706,21 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
 
 function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
   const shaped =
-    tailLateral(word, tables) ?? landmarkLateral(word) ?? labelReach(word, tables) ?? hookPrefixOnHookCompound(word, tables) ?? word;
+    actWordShape(word, tables) ?? tailLateral(word, tables) ?? landmarkLateral(word) ?? labelReach(word, tables) ?? hookPrefixOnHookCompound(word, tables) ?? word;
   return holderSeam(shaped, tables) ?? shaped;
+}
+
+/**
+ * An act, stance or polar word (`closed.turn`, `closed.stance`, `closed.polar` of the tables' inventory) takes the
+ * vowels and ending of its job's code, as the default inventory spells the job (`actWordCode`): every rule, enforce
+ * check and reader that reads an act word's letters reads its job so, and a trade that respells the word changes no
+ * reading. `raw` keeps the word as written; undefined for any other word, or one already written as its code.
+ */
+function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  if (word.pos !== "y" || word.family.kind !== "joinMarker") return undefined;
+  const code = actWordCode(word.raw, tables.inventory);
+  if (!code || (code.series === word.family.series && code.ending === word.ending)) return undefined;
+  return { ...word, family: { ...word.family, series: code.series }, ending: code.ending };
 }
 
 /** One reading a word can take. `match` builds the classified word, or returns `undefined` when the rule does not apply. */

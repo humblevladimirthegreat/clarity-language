@@ -3,7 +3,7 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { jobOfFormIn } from "../forms/inventory.js";
+import { actCodeForm, actCodeJob } from "../parse/act-words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
@@ -47,11 +47,12 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   void ask;
   // A written `yal` that ends a carried frame (evidentiality.md#carry-forward: "A written `yal` ends the frame without
   // starting a new one") is the plain act word: the reader marks it `endsCarry`, and writing it is what ends the frame.
-  if (endsCarry !== undefined && (endsCarry !== "yes" || !isStatementWord(frame.values, tables))) throw noRule(`an act word that ends a carried frame on y${series ?? "?"}${ending ?? "?"}`);
+  if (endsCarry !== undefined && (endsCarry !== "yes" || !isStatementWord(frame.values))) throw noRule(`an act word that ends a carried frame on y${series ?? "?"}${ending ?? "?"}`);
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
-  const gloss = series && ending ? actGlossOf(`y${series}${ending}`, tables) : undefined;
+  const form = series && ending ? actCodeForm(series, ending, tables.inventory) : undefined;
+  const gloss = form && actGlossOf(form, tables);
   if (!gloss) throw noRule(`an act word of series ${series ?? "?"} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
   return marked(frame.inner, gloss);
@@ -65,7 +66,8 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   const { series, ending, gloss, ...rest } = link.values ?? {};
   void gloss;
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
-  const found = series && ending ? actGlossOf(`y${series}${ending}`, tables) : undefined;
+  const form = series && ending ? actCodeForm(series, ending, tables.inventory) : undefined;
+  const found = form && actGlossOf(form, tables);
   if (!found) throw noRule(`a polar word of series ${series ?? "?"} on -${ending ?? "?"}`);
   return found;
 }
@@ -73,22 +75,15 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
 /** The first act word's default body order (speech-moves.md#act-word-order). */
 export type ActOrder = "statement" | "question" | "command";
 
-/** The sets an opening `/y/` word's spelling can be a member of: act words, stance words and polar words. */
-const Y_WORD_SETS = ["closed.turn", "closed.stance", "closed.polar"] as const;
-
 /**
- * An act word's set and job (`closed.turn.question`), from its spelling, the `/y/`, series and ending the reader
- * records, in the tables' inventory; undefined for a spelling no set holds.
+ * An act word's set and job (`closed.turn.question`), from the code the reader records, its series and ending as the
+ * default inventory spells the job (`actCodeJob`); undefined for a code no act word has.
  */
-function actJob(values: Readonly<Record<string, string>>, tables: ClassifyTables): string | undefined {
+function actJob(values: Readonly<Record<string, string>>): string | undefined {
   const { series, ending } = values;
   if (series === undefined || ending === undefined) return undefined;
-  const form = `y${series}${ending}`;
-  for (const set of Y_WORD_SETS) {
-    const job = jobOfFormIn(tables.inventory, set, form);
-    if (job !== undefined) return `${set}.${job}`;
-  }
-  return undefined;
+  const found = actCodeJob(series, ending);
+  return found && `${found.set}.${found.job}`;
 }
 
 /** The act words that set a body order other than a statement's, by set and job: those that ask and those that direct. */
@@ -103,7 +98,7 @@ const ACT_ORDER: Readonly<Record<string, ActOrder>> = {
 
 /** The body order the turn's first act word sets, by its job: an asking word a question, a directing one a command, else a statement. */
 export function actOrder(acts: readonly MeaningFrame[], tables: ClassifyTables): ActOrder {
-  const job = acts[0] ? actJob(acts[0].values, tables) : undefined;
+  const job = acts[0] ? actJob(acts[0].values) : undefined;
   return job !== undefined && Object.hasOwn(ACT_ORDER, job) ? ACT_ORDER[job]! : "statement";
 }
 
@@ -199,11 +194,11 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
 export const isActKey = (key: string): boolean => key === "edge:force" || key === "reading:bareQuestion";
 
 /** Whether an act word's series and ending spell the plain statement act (`closed.turn` `statement`). */
-const isStatementWord = (values: Readonly<Record<string, string>>, tables: ClassifyTables): boolean => actJob(values, tables) === "closed.turn.statement";
+const isStatementWord = (values: Readonly<Record<string, string>>): boolean => actJob(values) === "closed.turn.statement";
 
 /** The statement act `yal`, which an omitted act word stands for (speech-moves.md#speech-act-statement-question-command). */
 export const isStatementAct = (frame: MeaningFrame, tables: ClassifyTables): boolean =>
-  frame.key === "edge:force" && isStatementWord(frame.values, tables) && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
+  frame.key === "edge:force" && isStatementWord(frame.values) && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
 
 /** The acts an absent act word stands for, by the name a row's `implied` gives them. */
 const IMPLIED_ACTS: Readonly<Record<string, (frame: MeaningFrame, tables: ClassifyTables) => boolean>> = { statementAct: isStatementAct };
