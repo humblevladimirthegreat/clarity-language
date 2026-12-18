@@ -235,6 +235,9 @@ export function wholeStem(word: MorphWord): string {
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
   // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
   else if ("overlay" in word && word.overlay && /[lmnr]$/.test(body)) body = body.slice(0, -1);
+  // So does a pronoun read as its job's code (`pronounShape`, classify.ts): a written `-x` its code lacks comes off with
+  // its written ending (`zawanx` read as `awan`, `awa`).
+  else if (word.family.kind === "content" && /[mn]x$/.test(body)) body = body.slice(0, -2);
   return body;
 }
 
@@ -1110,7 +1113,7 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
     if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
-    const timeHook = unit.word.family.kind === "hook" && timeHooks(ctx.inventory).has(unit.word.family.form);
+    const timeHook = unit.word.family.kind === "hook" && timeHooks(ctx.inventory).has(unit.word.raw);
     for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });
 }

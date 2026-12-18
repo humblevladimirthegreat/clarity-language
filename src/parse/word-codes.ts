@@ -1,8 +1,9 @@
 /**
  * Closed words read by job: an act word (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words), a `/y/`
- * word of `closed.turn`, `closed.stance` or `closed.polar`, or an overlay word, is found by its spelling in the given
- * inventory, and its letters are read as the default inventory spells its job. The grammar rows and the reader's frames
- * name such a word by those default letters (its *code*), so a trade that respells it changes no reading.
+ * word of `closed.turn`, `closed.stance` or `closed.polar`, an overlay word, a pronoun (`closed.pronoun`) or a discourse
+ * or point-back hook, is found by its spelling in the given inventory, and its letters are read as the default inventory
+ * spells its job. The grammar rows and the reader's frames name such a word by those default letters (its *code*), so a
+ * trade that respells it changes no reading.
  */
 import { invariant } from "../assert.js";
 import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
@@ -104,3 +105,79 @@ const overlayRespellings = perInventory((inventory): ReadonlyMap<string, readonl
   }
   return out;
 });
+
+/** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
+export type PronounCode = { root: string; ending: Extract<Ending, "m" | "n">; plural: boolean };
+
+/**
+ * The code of a pronoun spelled `form` (a one-root content word less its role letter: root, ending and any plural
+ * `-x`) in `inventory`; undefined for a spelling `closed.pronoun` does not hold. A trade may give a job a spelling with
+ * or without the plural `-x` (`uwen` → `uwenx`), so the code says whether the word is plural.
+ */
+export function pronounWordCode(form: string, inventory: FormInventory): PronounCode | undefined {
+  const job = jobOfFormIn(inventory, "closed.pronoun", form);
+  if (job === undefined) return undefined;
+  const code = formOfJob(defaultFormInventory(), "closed.pronoun", job);
+  const split = /^(.*[aeiou])([mn])(x?)$/.exec(code);
+  invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${code}`);
+  return { root: split[1]!, ending: split[2] as PronounCode["ending"], plural: split[3] === "x" };
+}
+
+/**
+ * How `inventory` spells the pronoun whose code (its job's default spelling, root and ending and any `-x`) is `code`,
+ * when it spells it otherwise; undefined for a code no pronoun has, or one the inventory spells as it is. The realizer
+ * writes a pronoun the reader read as its code this way (`leaf`, src/realize/words.ts).
+ */
+export function pronounCodeSpelling(code: string, inventory: FormInventory): string | undefined {
+  const job = jobOfFormIn(defaultFormInventory(), "closed.pronoun", code);
+  const form = job === undefined ? undefined : formOfJob(inventory, "closed.pronoun", job);
+  return form === code ? undefined : form;
+}
+
+/** The sets a hook's spelling can be a member of: the discourse hooks and the point-back hooks. */
+export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook"] as const;
+
+/**
+ * The code of a hook spelled `form` in `inventory` (a hook word, or a hooked join's hook in its free form): its job's
+ * default spelling, for a spelling `HOOK_CODE_SETS` hold; any other hook spelling is its own code.
+ */
+export function hookWordCode(form: string, inventory: FormInventory): string {
+  for (const set of HOOK_CODE_SETS) {
+    const job = jobOfFormIn(inventory, set, form);
+    if (job !== undefined) return formOfJob(defaultFormInventory(), set, job);
+  }
+  return form;
+}
+
+/**
+ * How `inventory` spells the hook whose code is `code` (a hook word, or a hooked join's hook in its free form): the
+ * spelling of its job, for a code `HOOK_CODE_SETS` hold; any other code as it is. The realizer writes a hook the reader
+ * read as its code this way.
+ */
+export function hookCodeSpelling(code: string, inventory: FormInventory): string {
+  for (const set of HOOK_CODE_SETS) {
+    const job = jobOfFormIn(defaultFormInventory(), set, code);
+    if (job !== undefined) return formOfJob(inventory, set, job);
+  }
+  return code;
+}
+
+/** The inventory a code is read against: the default one, which spells every job as its code. */
+export function codeInventory(): FormInventory {
+  return defaultFormInventory();
+}
+
+/** Each spelling-keyed hook table, keyed by code, per inventory (`hookCodeKeyed`). */
+const codeKeyedTables = perInventory(() => new WeakMap<object, Readonly<Record<string, string>>>());
+
+/**
+ * A table keyed by hook spelling in `inventory` (`extraNoun`, `hookInClause`), keyed by each spelling's code instead
+ * (`hookWordCode`): the realizer reads a hook the reader gave as its code here, so a table a trade respells, and one an
+ * inventory moves itself, both read as the inventory says.
+ */
+export function hookCodeKeyed(table: Readonly<Record<string, string>>, inventory: FormInventory): Readonly<Record<string, string>> {
+  const tables = codeKeyedTables(inventory);
+  let keyed = tables.get(table);
+  if (!keyed) tables.set(table, (keyed = Object.fromEntries(Object.entries(table).map(([form, label]) => [hookWordCode(form, inventory), label]))));
+  return keyed;
+}

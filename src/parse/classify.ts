@@ -23,12 +23,12 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
-import type { LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
+import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode, overlayKey, overlayWordCode } from "./word-codes.js";
+import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode } from "./word-codes.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -699,8 +699,74 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
 
 function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
   const shaped =
-    actWordShape(word, tables) ?? tailLateral(word, tables) ?? landmarkLateral(word) ?? labelReach(word, tables) ?? hookPrefixOnHookCompound(word, tables) ?? word;
-  return holderSeam(shaped, tables) ?? shaped;
+    actWordShape(word, tables) ??
+    pronounShape(word, tables) ??
+    hookShape(word, tables) ??
+    tailLateral(word, tables) ??
+    landmarkLateral(word) ??
+    labelReach(word, tables) ??
+    hookPrefixOnHookCompound(word, tables) ??
+    word;
+  const held = holderSeam(shaped, tables) ?? shaped;
+  return anchorPronounShape(held, tables) ?? held;
+}
+
+/**
+ * A pronoun (`closed.pronoun` of the tables' inventory) takes the root, ending and plural `-x` of its job's code
+ * (`pronounWordCode`), so the gloss, the rows and the reader read its job, and a trade that gives the job a spelling
+ * with or without `-x` reads no plural. `raw` keeps the word as written; undefined for any other word, or one already
+ * written as its code.
+ */
+function pronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const family = word.family;
+  if (family.kind !== "content" || family.roots.length !== 1) return undefined;
+  const code = pronounCodeOf(word, family.roots[0]!, tables);
+  return code && withPronounCode(word, code, { kind: "content", roots: [code.root] });
+}
+
+/**
+ * A holder or a viewpoint lateral whose anchor, written as its noun would be (`theyom` + `ayan`, `hewuhoth` + `awan`;
+ * holder.md#naming-a-holder, viewpoint.md#a-side-of-a-facing-person), is a pronoun takes the pronoun's code as
+ * `pronounShape` does: the anchor's root, and the word's ending and plural `-x`, which are the anchor's.
+ */
+function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const family = word.family;
+  if (family.kind !== "x" || (family.xFamily !== "holder" && family.xFamily !== "lateral") || family.rightRoots?.length !== 1) return undefined;
+  const code = pronounCodeOf(word, family.rightRoots[0]!, tables);
+  return code && withPronounCode(word, code, { ...family, rightRoots: [code.root] });
+}
+
+/** The code of a pronoun on `root` with the word's ending and plural, where the code is not how the word is written. */
+function pronounCodeOf(word: MorphWord, root: string, tables: ClassifyTables): PronounCode | undefined {
+  if (word.resumeSense) return undefined;
+  const code = pronounWordCode(`${root}${word.ending ?? ""}${word.plural ? "x" : ""}`, tables.inventory);
+  return code && (code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural)) ? code : undefined;
+}
+
+/** The word with a pronoun code's ending and plural, and `family` built on the code's root. */
+function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["family"]): MorphWord {
+  const { plural: _, ...rest } = word;
+  return { ...rest, ...(code.plural ? { plural: true } : {}), family, ending: code.ending };
+}
+
+/**
+ * A discourse or point-back hook (`closed.discourseHook`, `closed.pointBackHook` of the tables' inventory), and a
+ * hooked join's hook, takes its job's code (`hookWordCode`): a hook word its form and ending, a hooked join its hook.
+ * Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so,
+ * against the default inventory, and a trade that respells it changes no reading. `raw` keeps the word as written;
+ * undefined for any other word, or one already written as its code.
+ */
+function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const family = word.family;
+  if (family.kind === "hook") {
+    const code = hookWordCode(family.form, tables.inventory);
+    return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
+  }
+  if (family.kind === "joinMarker" && family.hook !== undefined) {
+    const code = hookWordCode(family.hook, tables.inventory);
+    return code === family.hook ? undefined : { ...word, family: { ...family, hook: code } };
+  }
+  return undefined;
 }
 
 /**

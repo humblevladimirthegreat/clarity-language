@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { overlayCodeSpelling } from "../parse/word-codes.js";
+import { hookCodeSpelling, overlayCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -44,9 +44,13 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
 /**
  * The leaf gloss of `root` under role letter `pos` with `ending` (`z-dog`, `v-see`, `h-haste`), as the gloss index
  * glosses that form; undefined when the index has no such form. The form is only a key into the index: the line the
- * realizer writes is spelled from the gloss by `spell`.
+ * realizer writes is spelled from the gloss by `spell`. A pronoun's root and ending are its code, which the reader reads
+ * it as (`pronounWordCode`, src/parse/word-codes.ts): where the tables' inventory spells its job otherwise (`uwen`
+ * *speaker* as `uwenx`), that spelling is glossed whole.
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
+  const pronoun = pronounCodeSpelling(`${root}${ending}`, tables.inventory);
+  if (pronoun !== undefined) return wordLeaf(`${pos}${pronoun}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
   const surface = `${pos}${spelled.root}${spelled.ending}`;
   // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
@@ -107,11 +111,13 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
  * A restrictor's leaf under `pos` (`h` on the clause, `w` on the next adjective; restrictors.md#on-the-following-adjective-w):
  * `pos`, the series and the ending, a hooked one's hook before the seam (`hoexual`, hooked-joins.md#hooked-joins), read
  * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal); an
- * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`).
+ * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`). The
+ * hook is its code, as the reader read it (`hookShape`, src/parse/classify.ts), written as the tables' inventory spells it.
  */
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: string, listed: boolean, tables: ClassifyTables): string | undefined {
-  const { series, ending, hook } = values;
+  const { series, ending } = values;
   if (!series || !ending) return undefined;
+  const hook = values["hook"] === undefined ? undefined : hookCodeSpelling(values["hook"], tables.inventory);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
   const surface = `${front}${series}${ending}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);

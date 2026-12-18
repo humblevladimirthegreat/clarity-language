@@ -6,6 +6,7 @@
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { hookCodeKeyed } from "../parse/word-codes.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
@@ -87,7 +88,7 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
     },
     endingOf: () => undefined,
   };
-  const word = hookWord(hook, inClauseLabels(tables.inventory), writers);
+  const word = hookWord(hook, hookCodeKeyed(inClauseLabels(tables.inventory), tables.inventory), writers);
   const details = claim.details.filter((detail) => detail !== hook);
   return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [part]: hostedOf(hook) }, details } })];
 }

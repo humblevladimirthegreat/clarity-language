@@ -74,6 +74,19 @@ describe("respell", () => {
     assert.equal(respellWord("habal", DEFAULT_INVENTORY, SENSE_ABAM), "habam");
   });
 
+  it("trades a hooked join's hook with the hook word, written as a hooked join writes it", () => {
+    const hooks: Inventory = { name: "al:am um:ael", words: new Map([["al", "am"], ["um", "ael"]]), senses: new Map(), slots: {} };
+    assert.equal(respellWord("zaxual", DEFAULT_INVENTORY, hooks), "zamxual");
+    assert.equal(respellWord("humxal", DEFAULT_INVENTORY, hooks), "haexal");
+    assert.equal(respellWord("al", DEFAULT_INVENTORY, hooks), "am");
+  });
+
+  it("spells a holder's or a lateral's anchor as its noun is spelled", () => {
+    const pronoun: Inventory = { name: "zayan:ayanx", words: new Map(), senses: new Map([["zayan", "ayanx"], ["zawan", "awanx"]]), slots: {} };
+    assert.equal(respellText("zayan theyomayan thagom vowurol.", DEFAULT_INVENTORY, pronoun), "zayanx theyomayanx thagom vowurol.");
+    assert.equal(respellText("yol vowurol hewuhothawan.", DEFAULT_INVENTORY, pronoun), "yol vowurol hewuhothawanx.");
+  });
+
   it("spells a resume as its antecedent is spelled, whatever its role letter", () => {
     const linker: Inventory = { name: "xezem:xugohul", words: new Map([["xezem", "xugohul"]]), senses: new Map(), slots: {} };
     const text = "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.";

@@ -68,6 +68,39 @@ describe("forms drill", () => {
     }
   });
 
+  it("reads a traded hook as its job's code, in a hooked join and as a range too, and writes the code as the trade spells it", async () => {
+    const ctx = drillContext([
+      // A hooked join's hook, which the trade respells with its member (`al` → `aol` makes `zaxual` `zaoxual`).
+      { kind: "doc", text: "zaxual bluzahal vezuvel el blohahal.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zodozel vezuvel al blohahal.", page: "p.md", line: 2 },
+      // A range hook that is a member (`aol` → `el`), read as a range by its code.
+      { kind: "doc", text: "zazozon aol zahelan varuyol.", page: "p.md", line: 3 },
+      // The point-back hooks, a range among them (`uer`), and one that has no reading before the verb (`aer`).
+      { kind: "doc", text: "zazozon uer zahelan vezuvel.", page: "p.md", line: 4 },
+      { kind: "doc", text: "zazozon aor zahelan varuyol.", page: "p.md", line: 5 },
+      { kind: "doc", text: "zazozon aer gamezem.", page: "p.md", line: 6 },
+    ]);
+    for (const set of ["closed.discourseHook", "closed.pointBackHook"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 3, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
+  it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too", async () => {
+    const ctx = drillContext([
+      { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zuwenx vowurol.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zayan dayar vebal.", page: "p.md", line: 3 },
+      // A holder and a lateral whose anchor is a pronoun, which the trade respells with it.
+      { kind: "doc", text: "zawan vebal hal thevumayan.", page: "p.md", line: 4 },
+      { kind: "doc", text: "yol vowurol zawan hewuhothawan.", page: "p.md", line: 5 },
+    ]);
+    const result = await drillSet("closed.pronoun", ctx);
+    assert.ok(result.texts >= 4, "the trade respells the texts that use a pronoun");
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
   it("logs each first difference with the line where the two values part", () => {
     const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };

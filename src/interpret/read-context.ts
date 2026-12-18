@@ -511,8 +511,9 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   if (kind === "discourse" && word.family.kind === "hook") {
     // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
     if (!tables) return {};
-    const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.family.form);
-    if (!job) throw new Error(`discourse hook \`${word.family.form}\` has no row in inventory ${tables.inventory.name}`);
+    // A hook's form is its code (`hookShape`, src/parse/classify.ts): its job is the word as written in the inventory.
+    const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
+    if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
     return { job };
   }
   const values = wordValues(word, tables);
@@ -521,7 +522,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const inventory = tables?.inventory ?? defaultFormInventory();
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
-  if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);
+  if (family.kind === "hook") gloss = hookLabel(word.raw, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);
   else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, inventory);
   else gloss = linkerEnglish(word, inventory);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;

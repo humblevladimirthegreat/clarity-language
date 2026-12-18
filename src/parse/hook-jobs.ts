@@ -17,6 +17,7 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
+import { codeInventory } from "./word-codes.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
@@ -70,7 +71,9 @@ export const spanVowels = formSet("parser.SPAN_VOWELS");
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  return spanVowels(inventory).has(word.family.form.slice(0, -1));
+  // A hook's form is its code (`hookShape`, classify.ts): a member that spells a range hook in the default inventory is
+  // one wherever a trade puts it.
+  return spanVowels(codeInventory()).has(word.family.form.slice(0, -1));
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
@@ -167,7 +170,7 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
  * before a `bl-` landmark is the noun's owner.
  */
 export function isGenitiveHookWord(word: LexWord, inventory: FormInventory): boolean {
-  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.family.form) === "rewordOpen";
+  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.raw) === "rewordOpen";
 }
 
 /**

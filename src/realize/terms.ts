@@ -6,6 +6,7 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { hookCodeKeyed } from "../parse/word-codes.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -454,7 +455,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 
 /** A hook on a term: its label by series and ending (`extraNoun`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
-  const label = extraNoun(tables.inventory)[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
+  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables)]);
 }
