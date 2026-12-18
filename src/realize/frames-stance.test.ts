@@ -45,4 +45,9 @@ describe("stance word places", () => {
     // word can cover one (fill-ask-jobs.md#short-replies).
     assert.deepEqual(realized("yel war guzemel zazozon. yel wal."), ["yel zazozon war guzemel.", "yel wal."]);
   });
+
+  it("write a standalone join on -r under a fill-ask question as the member asked for", () => {
+    // `thur` under a fill-ask question is `th-why-else`, not `th-something-else` (joins.md#unspecified-member-r-phrase).
+    assert.deepEqual(realized("yel thur zazozon vowurol."), ["yel zazozon vowurol thur."]);
+  });
 });
