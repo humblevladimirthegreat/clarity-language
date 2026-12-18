@@ -1,6 +1,6 @@
 /**
  * Stance words (frames-stance.ts): a resume of a stance word on -r is `←` and its root's concrete sense; a channel
- * covered by the subject goes after it, before the words it covers.
+ * covered by the subject goes after it, before the words it covers; hosted content is written by the slots' writers.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -12,6 +12,7 @@ import type { MeaningFrame } from "./meaning.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { stanceWordGloss } from "./frames-stance.js";
+import { hostedWriters } from "./frames.js";
 
 const tables = { published: new Map([["ohe", { concrete: "door" }]]) } as unknown as ClassifyTables;
 const defaultTables = loadDefaultTables();
@@ -23,15 +24,16 @@ function realized(text: string): string[] {
     return "ageben" in out ? out.ageben : out.gap.detail;
   });
 }
+const writers = hostedWriters(() => undefined, tables);
 const frame = (values: Record<string, string>): MeaningFrame => ({ family: "attitude", key: "slot:th", values }) as unknown as MeaningFrame;
 
 describe("stance word resumes", () => {
   it("write a stance word on -r as its root's resume", () => {
-    assert.equal(stanceWordGloss(frame({ root: "ohe", ending: "r" }), tables), "th-←door");
+    assert.equal(stanceWordGloss(frame({ root: "ohe", ending: "r" }), tables, writers), "th-←door");
   });
 
   it("leave a root with no sense as a gap", () => {
-    assert.throws(() => stanceWordGloss(frame({ root: "ihi", ending: "r" }), tables), /no sense/);
+    assert.throws(() => stanceWordGloss(frame({ root: "ihi", ending: "r" }), tables, writers), /no sense/);
   });
 });
 
@@ -49,5 +51,16 @@ describe("stance word places", () => {
   it("write a standalone join on -r under a fill-ask question as the member asked for", () => {
     // `thur` under a fill-ask question is `th-why-else`, not `th-something-else` (joins.md#unspecified-member-r-phrase).
     assert.deepEqual(realized("yel thur zazozon vowurol."), ["yel zazozon vowurol thur."]);
+  });
+});
+
+describe("hosted content in a stance word", () => {
+  it("writes the grounds of a channel a zone holds as its stand-in word, and a told person before a speech-act verb in a question", () => {
+    // contrary-to.md#channel-zone: the zone's channel writes its `blarl` with the slots' writers.
+    assert.deepEqual(realized("zazozon vowurol uom theyom blarl zalazun vezuvel."), ["zazozon vowurol uom theyom blarl zalazun vezuvel."]);
+    // stand-in-roles.md#speech-act-verbs: the sentence starts right after the verb in the verb-first order too.
+    assert.deepEqual(realized("yel zazozon balazun varn zalazun vehohel."), ["yel zazozon balazun varn zalazun vehohel."]);
+    // A cite as a relation's `bl-` word is written by its detail, as an opaque span is.
+    assert.deepEqual(realized("zazozon vowurol hewem bl[zalazun vezuvel]."), ["zazozon hewem bl[zalazun vezuvel] vowurol."]);
   });
 });

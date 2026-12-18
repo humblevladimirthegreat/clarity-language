@@ -23,6 +23,15 @@ export const isSameRole = (detail: MeaningDetail): boolean => detail.key === "le
  */
 export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:span" && detail.key !== "hookJob:clause" && !isSameRole(detail)) return false;
+  // A span hook with no second end of its own (`zazozon gadamul aol guzemel`): the `/ɡ/` word after it is the clause's
+  // predicate (the row `hookJob.span`: "No second number is read as the clause's predicate"), so the hook goes right
+  // before it, with the adverbs before the verb, which a verbless clause's predicate stands for. On -n it names the
+  // whole clause (`NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`), which no body rule writes.
+  if (detail.key === "hookJob:span" && !detail.hosted && !detail.content && detail.values["part"] === undefined) {
+    if (detail.values["ending"] === "n") throw new Unrealized("noRule", "a span hook on -n that names a whole clause");
+    out.before.push(hookWord(detail, spanLabels(codeInventory()), context));
+    return true;
+  }
   const part = detail.values["part"];
   const hosted = hostedOf(detail);
   if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);

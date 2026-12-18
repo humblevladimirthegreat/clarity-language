@@ -20,6 +20,7 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isAsOfResume, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 import { holderLabel, stanceWordGloss } from "./frames-stance.js";
+import { hostedWriters } from "./frames.js";
 import { hostlessAbilityGloss, isHostlessAbility } from "./frames-ability.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
@@ -479,7 +480,8 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
   // word with the holder on its seam, then the bar's own word, flat, as the parser glosses them.
   const holder = frame.inner?.length === 1 ? frame.inner[0] : undefined;
   if (holder?.family === "holder" && holder.key === "xFamily:holder" && holder.party && holder.inner?.length === 1 && !frame.party && !frame.hosted && !frame.content && !frame.details?.length && !term.details.length) {
-    return `${stanceWordGloss(holder.inner[0]!, tables, holder)} | ${barWord(frame, term, tables)}`;
+    // The bar's term writes no stand-in clause, so a source or grounds on the stance word is the writers' gap.
+    return `${stanceWordGloss(holder.inner[0]!, tables, hostedWriters(() => undefined, tables), holder)} | ${barWord(frame, term, tables)}`;
   }
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || term.details.length) {
     throw noRule("a bar with a party or its own detail");

@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 7,
+  "claim": 4,
 
-  "edge:force": 29,
+  "edge:force": 28,
 
   "edge:polar": 0,
 
@@ -31,7 +31,7 @@
 
   "hookJob:resume": 0,
 
-  "hookJob:span": 6,
+  "hookJob:span": 1,
 
   "hookJob:zone": 0,
 
@@ -135,7 +135,7 @@
 
   "shared:scale": 0,
 
-  "slot:dependent": 2,
+  "slot:dependent": 1,
 
   "slot:grounds": 0,
 
