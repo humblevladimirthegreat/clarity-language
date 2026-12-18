@@ -40,6 +40,7 @@ import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
+import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
@@ -713,6 +714,7 @@ function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
  * topic word's root.
  */
 function linkerLink(word: LexWord, here: Here): Link {
+  personTopic(word, here);
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does

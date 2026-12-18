@@ -20,6 +20,7 @@ import { readParse, readDependent, holderFrame, holderParty, readIsland, readUni
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
+import { personTopicTerm } from "./read-topic-person.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -34,7 +35,9 @@ export function pronoun(word: LexWord, here: Here): Term {
   if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
   const at = bind?.antecedent;
   const outer = here.ctx.options.outerTerm;
-  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
+  const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
+  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? person ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === "m" && bound ? { of: bound } : undefined;

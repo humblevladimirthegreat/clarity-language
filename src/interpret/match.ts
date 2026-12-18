@@ -61,7 +61,8 @@ export type TermSite = {
   we?: string;
   /**
    * Who one *you* term is by its links (`youOf`, the `listener` and `addressees` discourse slots), where the reading's
-   * links name someone; undefined falls back to `listener`.
+   * links name someone, and who a turn person said in another turn is (`Reading.people`); undefined falls back to
+   * `speaker`, `listener` or `we`.
    */
   person?: (term: Term) => string | undefined;
 };
@@ -283,7 +284,7 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
  */
 function personText(term: Term, site: TermSite | undefined): string | undefined {
   if (term.kind === "listener") return site?.person?.(term) ?? site?.listener;
-  if (term.kind === "speaker" || term.kind === "we") return site?.[term.kind];
+  if (term.kind === "speaker" || term.kind === "we") return site?.person?.(term) ?? site?.[term.kind];
   if (term.kind !== "thing" || !term.named || termNumber(term)) return undefined;
   return /^[a-z][a-z0-9_]*$/.test(term.root) ? term.root : JSON.stringify(term.root);
 }

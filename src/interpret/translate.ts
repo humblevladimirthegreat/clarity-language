@@ -221,7 +221,14 @@ export class Translator {
     const at = this.turnOf.get(id.split("/")[0]!);
     const reading = this.byId.get(id);
     if (!at || !reading) return this.persons(id);
-    return { ...this.persons(id), person: youOf(reading, at.turn, (t) => this.consts.get(t)) };
+    const you = youOf(reading, at.turn, (t) => this.consts.get(t));
+    // A person term said in another turn (`Reading.people`: a short reply's, a person topic word's) is that turn's person,
+    // as `term` writes it.
+    const said = (t: Term): string | undefined => {
+      const from = this.people.get(t);
+      return from !== undefined && (t.kind === "speaker" || t.kind === "listener" || t.kind === "we") ? this.persons(from)[t.kind] : undefined;
+    };
+    return { ...this.persons(id), person: (t) => you(t) ?? said(t) };
   }
 
   // ── Terms ──

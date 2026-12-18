@@ -8,14 +8,20 @@ export const grammar = {
     // ---- the topic pronoun (`#topic-pronoun`) ----
     {
       // Resolve binds the topic pronoun to the `/x/` word that set the current topic (`bindTopic`, src/parse/resolve.ts;
-      // `isTopicPronoun`). No field states which word set it. The holder form (`theyomalen`) binds too, but no slot names
+      // `isTopicPronoun`). No field states which word set it. A person topic word (`xuwen`, `xawan`, `xayan`) is the
+      // speaker, listener or *we* of the turn that set it (`personTopicTerm`, src/interpret/read-topic-person.ts), so the
+      // other speaker's `zalen` is that person too; `xeyen` stays the generic one. The holder form (`theyomalen`) binds too, but no slot names
       // a holder's right root, so the slot covers `/z/ /d/ /b/` only.
       id: "resolve.topic.bound",
       shape: "reach",
       summary: "topic pronoun: the one the talk is about now",
       dependsOn: "antecedent",
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
-      reads: { class: "link", classKey: "anaphor:topic" },
+      reads: {
+        class: "link",
+        classKey: "anaphor:topic",
+        classNote: "A person topic word (`xuwen`, `xawan`, `xayan`) binds the topic to the person its role names in the turn that sets it, whoever speaks the pronoun later",
+      },
       status: "allowed",
       cite: [
         { anchor: "topic.md#topic-pronoun", quote: "Ageben has one topic pronoun: **`ale`** *star* with `-n`, in `/z/`, `/d/`, or `/b/`." },
@@ -40,6 +46,8 @@ export const grammar = {
         { anchor: "topic.md#topic-dependents", quote: "Reading the topic inside a dependent is fine: `zalen` there resolves to your current topic." },
         { anchor: "topic.md#topic-question", quote: "Natural answer = a lone `/x/` introduce or return (`xodozel`, `xazozor`), which sets the topic for both speakers." },
         { anchor: "universals-domains.md#generic-neighbors", quote: "`xeyen` as a topic makes the topic pronoun mean *one*." },
+        { anchor: "topic.md#topic", quote: "Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set." },
+        { anchor: "topic.md#topic-pronoun", quote: "After `xawan`, both speakers say `zalen` for the same person." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
@@ -60,6 +68,10 @@ export const grammar = {
         { text: "xalazun zazozon vezuyol darl zalen vowurol.", teach: true },
         "zazozon vezuyol. yel hehugom blar. xodozel. zalen veruvol.",
         "xeyen zalen vezuvel.",
+        // A person topic is the person its role names when it is set: here the one called (solve.test.ts, *a person topic*).
+        "yalazun. xawan zalen vowurol.",
+        "xuwen zalen vowurol.",
+        "yalazun. xayan zalen vowurol.",
       ],
       reject: [],
       differ: [
@@ -203,9 +215,6 @@ export const grammar = {
       { anchor: "topic.md#topic-resets", quote: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
       { anchor: "topic.md#topic-return", quote: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "topic.md#topic", quote: "Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set.", why: "the topic pronoun after a person topic word reads as that bare role, not the person: after `yalazun. xawan zalen vowurol.` the solver holds `owuro(z(awa))`, where `zawan` after the call gives `owuro(z(alazu))`, so nothing fixes the topic to the person when it is set" },
-      { anchor: "topic.md#topic-pronoun", quote: "After `xawan`, both speakers say `zalen` for the same person.", why: "the topic pronoun after `xawan` reads as the bare listener `awa` in each turn (the other speaker's `zalen veruvol.` gives `eruvo(z(awa))`), not the person addressed when the topic was set" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
