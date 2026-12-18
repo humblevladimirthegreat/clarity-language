@@ -111,8 +111,8 @@ export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): st
 }
 
 /**
- * A feeling's stimulus (how-you-feel.md#feeling-word, feelings.md#how-strong): `goyom` on `/ɡ/`, the `/w/` feeling
- * words that carry it right before it, each with the degree word that grades it right before it (feelings.md#how-strong:
+ * A feeling's stimulus (how-you-feel.md#feeling-word, feelings.md#feeling-strength): `goyom` on `/ɡ/`, the `/w/` feeling
+ * words that carry it right before it, each with the degree word that grades it right before it (feelings.md#feeling-strength:
  * "before a `/w/` feeling word it grades the feeling", the reader's `modifier`), and whose stake as the `bl-` word
  * after them (feelings.md#whose-stake).
  */
