@@ -1328,8 +1328,24 @@
     ],
     "tracked": true
   },
+  "scripts/lib/live-activity.test.ts": {
+    "hash": "94ca9441915f",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/live-log.test.ts": {
     "hash": "8994cda57214",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/live-stats.test.ts": {
+    "hash": "6ef329b15801",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1911,7 +1927,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "aff314e5afff",
+    "hash": "c03af61f68a9",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2229,7 +2245,7 @@
     "tracked": true
   },
   "scripts/lib/runner-lock.test.ts": {
-    "hash": "7a750355bf81",
+    "hash": "b813fa0b7b99",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3224,7 +3240,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "36957f8ccaf5",
+    "hash": "8b2f815378af",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3276,6 +3292,13 @@
       "scripts/runner-ui/story-menu.ts",
       "scripts/runner-ui/story-viewer.ts",
       "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/runner-ui-live.test.ts": {
+    "hash": "96d1be9c4dae",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true

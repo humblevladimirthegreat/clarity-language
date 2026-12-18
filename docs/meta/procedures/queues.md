@@ -84,7 +84,18 @@ The **Done** panel under the Story pane lists the 20 stories most recently done,
 
 A figure none of them keeps shows `—`, as on a story done before the runner recorded it.
 
-What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts` and `scripts/runner-ui-done.test.ts`.
+Each slot's card shows its phase **live**, refreshed on the status poll and read from files alone, never git or another process (`scripts/lib/live-stats.ts`, `scripts/lib/live-locks.ts`):
+
+- **now**: what the phase owner is doing and for how long, one word from the table of `scripts/lib/live-activity.ts` for its open call (`thinking` with none), with its subagent's beside `subagent`, or the lock it waits on in its place. `—` when no transcript is found.
+- **last check**: its latest finished scoped verify, full verify, tests or build, passed or failed (red), and how long ago, a subagent's marked with its type.
+- **quiet**: `quiet for 18m` in orange once none of the story's transcripts has been written for 15 minutes, unless one of its checkouts holds or waits on a lock.
+- **context**: its owner's context against the context hook's threshold (`142k / 180k`), orange once the hook has warned it.
+- **memory**: the memory of its run worktree and of each unit worktree whose `unit-owner.json` names it, in the load log's latest sample; `—` with no sample in the last two minutes.
+- **lock waits**: this phase's heavy-lock and test-slot waits so far, from the heavy-run log since the phase's start in the runner lock; none when both are zero.
+
+They read the owner's transcript, wherever the **Live log** fold finds its session (a `claude -p` session's own file, or under the `session` transport the driver's subagent transcript whose prompt names its launch request), and its subagents' beside it, each from its tail and again only once its size changes; the slots folders' ticket and holder files (`scripts/lib/heavy-lock.mjs`), a ticket whose pid is dead ignored; the runner lock's `merge-wait` line, which the runner writes while a story waits for the merge lock and clears once it has it, and its `phase-at` line; and the context hook's markers and the launch request's threshold.
+
+What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`, `scripts/runner-ui-done.test.ts` and `scripts/runner-ui-live.test.ts`.
 
 ### The stage
 <!-- when: task=start-runner, use-runner-ui; edits=scripts/lib/story-stage.ts -->

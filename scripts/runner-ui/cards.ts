@@ -13,6 +13,7 @@ import { cloudRows, cloudCardAction, cancelAction, cloudStep, cloudAction, type 
 import { type Child, cardText, el, toneClass, fields, stageBadge, badge, press } from "./dom.ts";
 import { sessionBuildRows, releaseAction, sessionBuildStage, buildInSessionShown, buildInSessionPrompt, BUILD_IN_SESSION, SESSION_BADGE } from "./session-build-view.ts";
 import { liveLogFor } from "./live-log-panel.ts";
+import { liveRows } from "./live-stats-view.ts";
 import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
@@ -153,7 +154,7 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 }
 
 /**
- * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, and last its
+ * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, its live readouts (`liveRows`), and last its
  * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free, with why the
  * runner starts nothing in it (`slotHold`, as the runner logged it: a reload, a raised store version, a stop) when it
  * gives one. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
@@ -185,8 +186,8 @@ export function slotCards(status: RunnerStatus): HTMLElement {
       box.append(free);
       continue;
     }
-    // A story in a slot has a session to follow: its card folds its live log.
-    const card = storyCard(slot, label, false, true);
+    // A story in a slot has a session to follow: its card shows its live readouts and folds its live log.
+    const card = storyCard(slot, label, false, true, liveRows(status.live?.[slot.id], new Date()));
     card.append(liveLogFor(slot.id));
     box.append(card);
   }
@@ -238,11 +239,12 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
 /**
  * A card for a story under way in the runner's care (`storyCardOf`): `label` before its id; its **Skip retro** and
  * **Stop after** buttons; its stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner
- * runs), then its park, stop and hold; last, the decisions of the park it waits on, its own or its epic's, to answer
+ * runs), then its park, stop and hold, and a slot's `live` rows (`liveRows`); last, the decisions of the park it waits on, its own or its epic's, to answer
  * there (`parkPanel`).
  */
-function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
+function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean, live: CardRow[] = []): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
+  rows.push(...live);
   // `next`'s case for this story: what the runner starts when it ends.
   const ends = lastBacklog?.next.find((c) => c.ends === slot.id);
   if (ends) rows.push(["next when this ends", ends.id === null ? { text: "none", tone: "muted" } : { text: ends.id }]);

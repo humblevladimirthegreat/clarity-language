@@ -1,0 +1,192 @@
+import assert from "node:assert/strict";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+
+import { checkoutsMemory, phaseWaits, slotWaits, storyCheckouts } from "./live-locks.ts";
+import { agentTranscript } from "./live-log.ts";
+import { slotLive, summarize, tailReads, transcriptReadouts } from "./live-stats.ts";
+import { worktreePath } from "./run-queue-procs.ts";
+import type { RunnerLock } from "./runner-lock.ts";
+
+const T0 = Date.parse("2026-12-18T10:00:00.000Z");
+const at = (min: number): string => new Date(T0 + min * 60_000).toISOString();
+const line = (o: unknown): string => `${JSON.stringify(o)}\n`;
+const call = (min: number, id: string, name: string, input: unknown, usage?: Record<string, number>): string =>
+  line({ type: "assistant", timestamp: at(min), message: { content: [{ type: "tool_use", id, name, input }], ...(usage ? { usage } : {}) } });
+const result = (min: number, id: string, isError = false): string => line({ type: "user", timestamp: at(min), message: { content: [{ type: "tool_result", tool_use_id: id, content: "x", is_error: isError }] } });
+const usage = { input_tokens: 10, cache_read_input_tokens: 140_000, cache_creation_input_tokens: 2_000 };
+
+/** A main checkout under a temp folder with story `id`'s open `claude -p` session `sess`, and its projects folder. */
+function fixture(id = "s1", sess = "sess"): { root: string; projects: string; owner: string; done(): void } {
+  const root = mkdtempSync(join(tmpdir(), "live-stats-"));
+  const state = join(worktreePath(id, root), "tmp", "state");
+  mkdirSync(state, { recursive: true });
+  writeFileSync(join(state, "full-runs.jsonl"), line({ role: "phase", story: id, phase: "1", session: sess, start: at(0) }));
+  const projects = join(root, "projects");
+  mkdirSync(join(projects, "p", sess, "subagents"), { recursive: true });
+  return { root, projects, owner: join(projects, "p", `${sess}.jsonl`), done: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+describe("live stats: transcripts", () => {
+  it("reads the open call, the last check passed or failed, and the context", () => {
+    const text = call(1, "a", "Bash", { command: "cd /wt && npm run verify -- --changed" }) + result(3, "a", true) + call(4, "b", "Bash", { command: "npm test -- x.ts" }) + result(5, "b") + call(6, "c", "Edit", { file_path: "/x" }, usage);
+    const s = summarize(text);
+    assert.deepEqual(s.open, { word: "editing", since: at(6), title: null, description: null });
+    assert.deepEqual(s.lastCheck, { word: "tests", passed: true, at: at(5) });
+    assert.equal(s.context, 142_010);
+    assert.deepEqual(summarize(call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a", true)).lastCheck, { word: "build", passed: false, at: at(2) });
+    assert.equal(summarize(call(1, "a", "Read", { file_path: "/x" }) + result(2, "a")).open, null, "no call open: thinking");
+  });
+
+  it("shows a subagent's activity beside the owner's, marks its check, and reads the context against the threshold", () => {
+    const f = fixture();
+    try {
+      writeFileSync(f.owner, call(1, "a", "Agent", { subagent_type: "worker", description: "C1 leaf" }, usage));
+      const subs = join(f.projects, "p", "sess", "subagents");
+      writeFileSync(join(subs, "agent-x1.meta.json"), JSON.stringify({ agentType: "worker", description: "C1 leaf" }));
+      writeFileSync(join(subs, "agent-x1.jsonl"), call(2, "s", "Bash", { command: "npm run verify -- --changed" }) + result(4, "s") + call(5, "t", "Bash", { command: "npm test" }));
+      const read = transcriptReadouts("s1", { mainRoot: f.root, projects: f.projects, threshold: 180_000 });
+      assert.deepEqual(read.activity, { word: "subagent", since: at(1), title: "worker: C1 leaf", sub: { type: "worker", word: "tests", since: at(5), title: null } });
+      assert.deepEqual(read.lastCheck, { word: "scoped verify", passed: true, at: at(4), agent: "worker" });
+      assert.deepEqual(read.context, { tokens: 142_010, limit: 180_000, warned: false });
+      const markers = join(worktreePath("s1", f.root), "tmp", "cache", "context-threshold");
+      mkdirSync(markers, { recursive: true });
+      writeFileSync(join(markers, "sess"), "warned\n");
+      assert.equal(transcriptReadouts("s1", { mainRoot: f.root, projects: f.projects, threshold: 180_000 }).context?.warned, true, "orange once warned");
+    } finally {
+      f.done();
+    }
+  });
+
+  it("reads a transcript's tail again only once its size changes", () => {
+    const f = fixture();
+    try {
+      writeFileSync(f.owner, call(1, "a", "Read", { file_path: "/x" }));
+      const env = { mainRoot: f.root, projects: f.projects };
+      transcriptReadouts("s1", env);
+      const before = tailReads.count;
+      assert.equal(transcriptReadouts("s1", env).activity?.word, "reading");
+      assert.equal(tailReads.count, before, "same size: the summary is reused");
+      appendFileSync(f.owner, result(2, "a"));
+      assert.equal(transcriptReadouts("s1", env).activity?.word, "thinking");
+      assert.equal(tailReads.count, before + 1);
+    } finally {
+      f.done();
+    }
+  });
+
+  it("finds a session-transport owner by its launch request, and takes its threshold from the request", () => {
+    const f = fixture("s2", "req-1");
+    try {
+      writeFileSync(join(worktreePath("s2", f.root), "tmp", "state", "full-runs.jsonl"), line({ role: "phase", story: "s2", session: "req-1", start: at(0), transport: "session" }));
+      const subs = join(f.projects, "p", "driver", "subagents");
+      mkdirSync(subs, { recursive: true });
+      writeFileSync(join(subs, "agent-other.jsonl"), line({ type: "user", message: { content: "Your launch request is `req-9`." } }));
+      writeFileSync(join(subs, "agent-own.jsonl"), line({ type: "user", message: { content: "Your launch request is `req-1`. Go." } }) + call(1, "a", "Bash", { command: "git commit -m x" }, usage));
+      const launches = join(f.root, "tmp", "state", "queues", "launches");
+      mkdirSync(launches, { recursive: true });
+      writeFileSync(join(launches, "req-1.request.json"), JSON.stringify({ contextThreshold: 300_000 }));
+      assert.equal(agentTranscript("req-1", at(0), f.projects), join(subs, "agent-own.jsonl"));
+      const read = transcriptReadouts("s2", { mainRoot: f.root, projects: f.projects, threshold: 180_000 });
+      assert.equal(read.activity?.word, "committing");
+      assert.deepEqual(read.context, { tokens: 142_010, limit: 300_000, warned: false });
+    } finally {
+      f.done();
+    }
+  });
+});
+
+describe("live stats: checkouts and locks", () => {
+  /** A unit worktree `key` under `root` whose owner record names `owner`. */
+  function unit(root: string, key: string, owner: string): string {
+    const wt = join(root, "tmp", "worktrees", key);
+    const gitDir = join(root, ".git", "worktrees", key);
+    mkdirSync(wt, { recursive: true });
+    mkdirSync(gitDir, { recursive: true });
+    writeFileSync(join(wt, ".git"), `gitdir: ${gitDir}\n`);
+    writeFileSync(join(gitDir, "unit-owner.json"), JSON.stringify({ owner, lock: "x" }));
+    return wt;
+  }
+
+  it("sums the memory of the run worktree and its units from the latest sample, and shows none with no recent sample", () => {
+    const f = fixture();
+    try {
+      unit(f.root, "s1.C1", worktreePath("s1", f.root));
+      unit(f.root, "s9.C1", worktreePath("s9", f.root));
+      const checkouts = storyCheckouts(f.root, "s1");
+      assert.deepEqual(checkouts.map((c) => c.label), ["run/s1", "unit/s1.C1"]);
+      mkdirSync(join(f.root, "tmp", "state"), { recursive: true });
+      const sample = { t: at(10), checkoutKb: { main: 9, "run/s1": 1000, "unit/s1.C1": 500, "unit/s9.C1": 7 }, overload: [] };
+      writeFileSync(join(f.root, "tmp", "state", "machine-load.jsonl"), line(sample));
+      assert.deepEqual(checkoutsMemory(f.root, checkouts, T0 + 11 * 60_000), { kb: 1500, at: at(10), parts: [{ checkout: "run/s1", kb: 1000 }, { checkout: "unit/s1.C1", kb: 500 }] });
+      assert.equal(checkoutsMemory(f.root, checkouts, T0 + 13 * 60_000), null, "older than two minutes");
+    } finally {
+      f.done();
+    }
+  });
+
+  it("shows a wait on the heavy lock or a test slot with its holders, and none for a dead ticket", () => {
+    const f = fixture();
+    try {
+      const wt = unit(f.root, "s1.C2", worktreePath("s1", f.root));
+      const checkouts = storyCheckouts(f.root, "s1");
+      const heavy = join(f.root, "slots", "heavy");
+      const test = join(f.root, "slots", "test");
+      mkdirSync(heavy, { recursive: true });
+      mkdirSync(test, { recursive: true });
+      writeFileSync(join(heavy, `wait-${T0}-101.json`), JSON.stringify({ pid: 101, asked: T0, checkout: worktreePath("s1", f.root), command: "scripts/verify.ts" }));
+      writeFileSync(join(heavy, "0.holder.json"), JSON.stringify({ pid: 200, checkout: "/other", command: "scripts/build.mjs", started: at(-5) }));
+      writeFileSync(join(test, `wait-${T0 + 1}-102.json`), JSON.stringify({ pid: 102, asked: T0 + 1, checkout: wt, command: "scripts/test.ts x" }));
+      writeFileSync(join(test, `wait-${T0}-103.json`), JSON.stringify({ pid: 103, asked: T0, checkout: "/other", command: "scripts/test.ts" }));
+      const alive = (pid: number): boolean => pid !== 102;
+      const { waits, holds } = slotWaits(checkouts, { heavy, test }, alive);
+      assert.deepEqual(waits, [{ lock: "heavy lock", since: at(0), checkout: worktreePath("s1", f.root), holders: [{ checkout: "/other", command: "scripts/build.mjs", since: at(-5), pid: 200 }] }]);
+      assert.equal(holds, false);
+      writeFileSync(join(test, "1.holder.json"), JSON.stringify({ pid: 300, checkout: wt, command: "scripts/test.ts", started: at(0) }));
+      assert.equal(slotWaits(checkouts, { heavy, test }, alive).holds, true);
+    } finally {
+      f.done();
+    }
+  });
+
+  it("sums the phase's heavy-lock and test-slot waits so far, and none when both are zero", () => {
+    const f = fixture();
+    try {
+      const checkouts = storyCheckouts(f.root, "s1");
+      const wt = worktreePath("s1", f.root);
+      const log = join(f.root, "heavy-runs.jsonl");
+      writeFileSync(log, [
+        { checkout: wt, asked: at(-10), waitedMs: 9_000 },
+        { checkout: wt, asked: at(1), waitedMs: 60_000 },
+        { kind: "test", checkout: wt, asked: at(2), waitedMs: 30_000 },
+        { checkout: "/other", asked: at(3), waitedMs: 5_000 },
+      ].map(line).join(""));
+      assert.deepEqual(phaseWaits(log, checkouts, at(0)), { heavyMs: 60_000, testMs: 30_000 });
+      assert.equal(phaseWaits(log, checkouts, at(5)), null);
+    } finally {
+      f.done();
+    }
+  });
+
+  it("goes quiet after 15 minutes unwritten, not while a checkout waits; and shows the merge-lock wait", () => {
+    const f = fixture();
+    try {
+      writeFileSync(f.owner, call(1, "a", "Bash", { command: "sleep 9" }));
+      utimesSync(f.owner, new Date(T0), new Date(T0));
+      const lock: RunnerLock = { pid: 1, started: null, merged: [], stories: ["s1"] };
+      const env = { mainRoot: f.root, projects: f.projects, procEnv: {}, alive: () => true };
+      assert.equal(slotLive("s1", lock, T0 + 14 * 60_000, env).quietSince, null);
+      assert.equal(slotLive("s1", lock, T0 + 15 * 60_000, env).quietSince, at(0));
+      const merging: RunnerLock = { ...lock, mergeWait: { s1: at(10) } };
+      mkdirSync(join(f.root, "tmp", "state", "queues"), { recursive: true });
+      writeFileSync(join(f.root, "tmp", "state", "queues", "merge.lock"), "4242\nsince x\n");
+      const live = slotLive("s1", merging, T0 + 20 * 60_000, env);
+      assert.equal(live.quietSince, null, "a lock wait is not quiet");
+      assert.deepEqual(live.waits, [{ lock: "merge lock", since: at(10), checkout: null, holders: [{ checkout: null, command: null, since: null, pid: 4242 }] }]);
+    } finally {
+      f.done();
+    }
+  });
+});

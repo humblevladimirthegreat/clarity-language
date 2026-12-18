@@ -23,6 +23,10 @@ export type QueueDepsOptions = {
   step(id: string, step: RunStep | null): void;
   /** Told the runner files a merge changed with no reload (the lock's `stale` line). */
   staleCode(id: string, files: string[]): void;
+  /** Told that a story's phase starts (the lock's `phase-at` lines). */
+  phaseStart(id: string, keep: boolean): void;
+  /** Told since when a story waits for the merge lock (the lock's `merge-wait` lines); null clears it. */
+  mergeWait(id: string, since: Date | null): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's `stop-after` line). */
   stopAfter(id: string | null): void;
   /** Told why a free slot starts no story (the lock's `hold` line); null clears it. Left out, nothing records it. */
@@ -70,6 +74,8 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     stories: opts.stories,
     step: opts.step,
     staleCode: opts.staleCode,
+    phaseStart: opts.phaseStart,
+    mergeWait: opts.mergeWait,
     stopAfter: opts.stopAfter,
     hold: opts.hold ?? (() => {}),
     runnerCode: () => runnerCode(root),

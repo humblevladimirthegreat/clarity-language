@@ -124,6 +124,29 @@ export type StatusSlot = z.infer<typeof statusSlotSchema>;
 export const doctorLineSchema = z.object({ check: z.string(), subject: z.string(), problem: z.string(), fix: z.string(), severity: z.enum(["stop", "note"]) });
 export type DoctorLine = z.infer<typeof doctorLineSchema>;
 
+const activitySchema = z.object({ word: z.string(), since: z.string().nullable(), title: z.string().nullable() });
+const holderSchema = z.object({ checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
+
+/**
+ * A slot's live readouts (scripts/lib/live-stats.ts's `SlotLive`): `activity` its owner's open call (`thinking` with
+ * none) and its open subagent's (`sub`), null when no transcript is found; `lastCheck` its latest finished check, a
+ * subagent's with its type in `agent`; `quietSince` the last write of its transcripts once it is 15 minutes old and no
+ * checkout holds or waits on a lock, else null; `context` its owner's latest context, threshold and whether the hook
+ * warned it; `memory` its checkouts' memory in kB in the latest load sample, null with none fresh; `waits` the lock
+ * waits under way, each with the lock's holders; `phaseWaits` the phase's heavy-lock and test-slot waits so far, null
+ * when both are zero or no phase start is recorded.
+ */
+export const slotLiveSchema = z.object({
+  activity: activitySchema.extend({ sub: activitySchema.extend({ type: z.string() }).nullable() }).nullable(),
+  lastCheck: z.object({ word: z.string(), passed: z.boolean(), at: z.string(), agent: z.string().nullable() }).nullable(),
+  quietSince: z.string().nullable(),
+  context: z.object({ tokens: z.number(), limit: z.number(), warned: z.boolean() }).nullable(),
+  memory: z.object({ kb: z.number(), at: z.string(), parts: z.array(z.object({ checkout: z.string(), kb: z.number() })) }).nullable(),
+  waits: z.array(z.object({ lock: z.enum(["heavy lock", "test slot", "merge lock"]), since: z.string(), checkout: z.string().nullable(), holders: z.array(holderSchema) })),
+  phaseWaits: z.object({ heavyMs: z.number(), testMs: z.number() }).nullable(),
+});
+export type SlotLiveView = z.infer<typeof slotLiveSchema>;
+
 /**
  * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
@@ -132,7 +155,7 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
- * `session` each story a session build has claimed. Each `cloud` and `session` entry carries its `story`: the facts a
+ * `session` each story a session build has claimed; `live` each slot story's live readouts. Each `cloud` and `session` entry carries its `story`: the facts a
  * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
  * its stop and hold are its record's or its claim's, so the story's own are left null.
  */
@@ -167,6 +190,8 @@ export const statusBodySchema = z.object({
   backupBehind: z.object({ events: z.number(), oldest: z.string() }).nullable(),
   reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
   doctor: z.array(doctorLineSchema),
+  /** Each slot story's live readouts by its id (`slotLiveSchema`), empty while the runner is not running. */
+  live: z.record(z.string(), slotLiveSchema),
 });
 export type StatusBody = z.infer<typeof statusBodySchema>;
 

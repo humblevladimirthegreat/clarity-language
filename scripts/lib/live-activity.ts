@@ -1,0 +1,59 @@
+// The runner UI's table of what a phase owner is doing now, read from its open tool call (the last tool call of its
+// transcript with no result yet). Browser-safe (no `node:` import), so the page may use it too. A new pattern is one row
+// of `BASH_ROWS`.
+
+/** The activity words, in the order the UI lists them. */
+export const ACTIVITIES = ["reading", "editing", "scoped verify", "full verify", "tests", "build", "parsing Ageben", "committing", "rebasing", "subagent", "shell", "thinking"] as const;
+
+/** One activity word. */
+export type Activity = (typeof ACTIVITIES)[number];
+
+/** A tool call: its tool name and its input. */
+export type ToolCall = { name: string; input?: unknown };
+
+/** The first command of a shell command line, after any `cd`, `git add` and `VAR=value` prefix; empty when none is left. */
+export function firstCommand(command: string): string {
+  const segments = command.split(/&&|\|\||[;|]/).map((s) => s.trim().replace(/^\(\s*/, ""));
+  const rest = segments.find((s) => s !== "" && !/^cd(\s|$)/.test(s) && !/^git add(\s|$)/.test(s));
+  if (rest === undefined) return "";
+  return rest.replace(/^(?:[A-Za-z_]\w*=\S*\s*)+/, "").trim();
+}
+
+/** The Bash rows, tried in order against the first command; the first match wins. */
+export const BASH_ROWS: readonly { activity: Activity; test: RegExp }[] = [
+  { activity: "scoped verify", test: /^npm run (-s )?verify(\s.*)?\s--(changed|since)(\s|=|$)/ },
+  { activity: "reading", test: /^npm run (-s )?verify(\s.*)?\s--last(\s|$)/ },
+  { activity: "full verify", test: /^npm run (-s )?verify(\s|$)/ },
+  { activity: "tests", test: /^npm (run (-s )?)?test(\s|$)/ },
+  { activity: "build", test: /^npm run (-s )?build(\s|$)/ },
+  { activity: "parsing Ageben", test: /^(node|npx --no-install tsx)\s+(\S*\/)?scripts\/(parse|reading|find)\.mjs(\s|$)/ },
+  { activity: "committing", test: /^git (-C \S+ )?commit(\s|$)/ },
+  { activity: "rebasing", test: /^git (-C \S+ )?rebase(\s|$)/ },
+  { activity: "reading", test: /^(cat|head|tail|grep|rg|ls|wc)(\s|$)/ },
+  { activity: "reading", test: /^sed -n(\s|$)/ },
+  { activity: "reading", test: /^npm run (-s )?(outline|procedure)(\s|$)/ },
+  { activity: "reading", test: /^git (-C \S+ )?(log|show|diff|status)(\s|$)/ },
+];
+
+/** The activity word of an open tool call; `thinking` when no call is open. */
+export function activityOf(call: ToolCall | null): Activity {
+  if (call === null) return "thinking";
+  if (["Read", "Grep", "Glob"].includes(call.name)) return "reading";
+  if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(call.name)) return "editing";
+  if (call.name === "Agent" || call.name === "Task") return "subagent";
+  if (call.name === "Bash") {
+    const command = (call.input as { command?: unknown } | null | undefined)?.command;
+    if (typeof command !== "string") return "shell";
+    const first = firstCommand(command);
+    return BASH_ROWS.find((row) => row.test.test(first))?.activity ?? "shell";
+  }
+  return "shell";
+}
+
+/** The activities that are a check run. */
+export const CHECKS: readonly Activity[] = ["scoped verify", "full verify", "tests", "build"];
+
+/** Whether an activity is a check run. */
+export function isCheck(a: Activity): boolean {
+  return CHECKS.includes(a);
+}

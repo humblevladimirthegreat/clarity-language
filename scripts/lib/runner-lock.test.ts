@@ -66,6 +66,36 @@ describe("runner lock", () => {
     assert.equal(readLock(root)?.stepAt, undefined, "a line with no ISO time has none");
   });
 
+  it("records a phase's start and a merge-lock wait as lines that read back, a rest keeping its phase's start, and drops both with the story", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stories(["s1", "s2"]);
+    held.phaseStart("s1", false);
+    held.lock.phaseAt!["s1"] = "2026-01-01T00:00:00.000Z";
+    writeLock(root, held.lock);
+    held.phaseStart("s1", true);
+    assert.equal(readLock(root)?.phaseAt?.["s1"], "2026-01-01T00:00:00.000Z", "a rest keeps its phase's start");
+    held.phaseStart("s1", false);
+    assert.notEqual(readLock(root)?.phaseAt?.["s1"], "2026-01-01T00:00:00.000Z", "a new phase starts again");
+    held.phaseStart("s2", true);
+    assert.ok(readLock(root)?.phaseAt?.["s2"], "a rest with no start recorded sets one");
+    held.mergeWait("s2", new Date("2026-01-02T00:00:00.000Z"));
+    assert.match(readFileSync(lockPath(root), "utf8"), /^merge-wait s2 2026-01-02T00:00:00\.000Z$/m);
+    assert.deepEqual(readLock(root)?.mergeWait, { s2: "2026-01-02T00:00:00.000Z" });
+    held.mergeWait("s2", null);
+    assert.equal(readLock(root)?.mergeWait, undefined);
+    held.mergeWait("s2", new Date("2026-01-02T00:00:00.000Z"));
+    held.stories(["s1"]);
+    assert.deepEqual(Object.keys(readLock(root)?.phaseAt ?? {}), ["s1"]);
+    assert.equal(readLock(root)?.mergeWait, undefined);
+    held.stories([]);
+    assert.equal(readLock(root)?.phaseAt, undefined);
+    const lock: RunnerLock = { pid: 42, started: null, merged: [], stories: ["s3"], phaseAt: { s3: "2026-01-01T00:00:00.000Z" }, mergeWait: { s3: "2026-01-01T01:00:00.000Z" } };
+    assert.match(lockText(lock), /^phase-at s3 2026-01-01T00:00:00\.000Z\nmerge-wait s3 2026-01-01T01:00:00\.000Z$/m);
+    writeLock(root, lock);
+    assert.deepEqual(readLock(root), lock);
+  });
+
   it("writes and clears the fired mark through the held lock", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);
@@ -253,15 +283,21 @@ describe("runner lock", () => {
     assert.equal(existsSync(`${file}.takeover`), false);
   });
 
-  it("gives its function the wait before the take: 0 for a free lock, the time a live holder kept it otherwise", async () => {
+  it("gives its function the wait before the take: 0 for a free lock, the time a live holder kept it otherwise, and tells onWait once", async () => {
     const root = tempRoot();
     const logs: string[] = [];
-    assert.equal(await withMergeLock(root, async (waitedMs) => waitedMs, { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), 0);
+    const waits: Date[] = [];
+    const onWait = (since: Date) => waits.push(since);
+    assert.equal(await withMergeLock(root, async (waitedMs) => waitedMs, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait }), 0);
+    assert.equal(waits.length, 0, "a free lock is no wait");
     const file = mergeLockPath(root);
     writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n`);
     setTimeout(() => rmSync(file), 40);
-    const waitedMs = await withMergeLock(root, async (ms) => ms, { log: (l) => logs.push(l), pid: 7, pollMs: 1 });
+    const called = Date.now();
+    const waitedMs = await withMergeLock(root, async (ms) => ms, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait });
     assert.ok(waitedMs >= 30, `waited ${waitedMs} ms`);
+    assert.equal(waits.length, 1, "one call over the wait's many polls");
+    assert.ok(waits[0]!.getTime() >= called);
     assert.deepEqual(logs, [`run-queue: merge lock held by pid ${process.pid}; waiting`]);
   });
 });
