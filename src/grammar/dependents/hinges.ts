@@ -341,34 +341,31 @@ export const grammar = {
       differ: [["zalazun dowurol galam blozulul vayebel.", "zalazun dowurol halam blozulul vayebel."]],
     },
     {
-      id: "overlay.ezem.g",
+      id: "overlay.clauseHinge.g.obstacleGoal",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ezem" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge" }],
+      memberId: "overlay.{member}.g",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
-      cite: [
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word" },
-      ],
-      accept: [{ text: "zalazun dowurol gezem blozulul vayebel.", teach: true }],
+      cite: [{ anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." }],
+      accept: [],
       reject: [],
-      differ: [["zalazun dowurol gezem blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
-    },
-    {
-      id: "overlay.ovam.g",
-      shape: "word",
-      reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ovam" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
-      status: "allowed",
-      cite: [
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "That is the difference from `thovam`, which names your own aim." },
-      ],
-      accept: [{ text: "zalazun dowurol govam bluvodal vayebel.", teach: true }],
-      reject: [],
-      differ: [["zalazun dowurol govam bluvodal vayebel.", "zalazun dowurol gezem bluvodal vayebel."]],
+      members: {
+        ezem: {
+          cite: [
+            { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
+            { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word" },
+          ],
+          accept: [{ text: "zalazun dowurol gezem blozulul vayebel.", teach: true }],
+          differ: [["zalazun dowurol gezem blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
+        },
+        ovam: {
+          reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
+          cite: [{ anchor: "more-hinges.md#time-hinge-on-noun", quote: "That is the difference from `thovam`, which names your own aim." }],
+          accept: [{ text: "zalazun dowurol govam bluvodal vayebel.", teach: true }],
+          differ: [["zalazun dowurol govam bluvodal vayebel.", "zalazun dowurol gezem bluvodal vayebel."]],
+        },
+      },
     },
     // ---- the retired hinge shapes ----
     {

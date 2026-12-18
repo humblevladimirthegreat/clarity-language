@@ -12,32 +12,35 @@ export const grammar = {
   constructions: [
     // ---- choosing the hinge (because-and-iff.md#choosing-a-hinge) ----
     {
-      id: "overlay.ahum.g",
+      id: "overlay.clauseHinge.g.because",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ahum" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge" }],
+      memberId: "overlay.{member}.g",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
-      cite: [
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "After a noun, the hinge takes `/ɡ/`." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "This sentence has no verb, so `gahum` and its condition are the claim about the rain:" },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "So with no verb, the pair is what the sentence says about the noun, as a single hinge is:" },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "All end `-m`, the open ending (knowing#ending-traits): `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`)." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`gebem gahum` is one hinge sharing the `bl-` word after `gahum`: with no verb the pair is the predicate (`zerulal gebem gahum blugalal.` = there is rain only because there are clouds)." },
-      ],
-      accept: [{ text: "zerulal gahum blugalal.", teach: true }, { text: "zerulal gebem gahum blugalal.", teach: true }],
+      accept: [],
       reject: [],
-      differ: [["zerulal gahum blugalal.", "zerulal gohem blugalal."]],
-    },
-    {
-      id: "overlay.ewum.g",
-      shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ewum" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
-      status: "allowed",
-      cite: [{ anchor: "because-and-iff.md#choosing-a-hinge", quote: "After a noun, the form is `gewum`:" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "All end `-m`, the open ending (knowing#ending-traits): `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`)." }],
-      accept: [{ text: "zerulal gewum blugalal.", teach: true }],
-      reject: [],
-      differ: [["zerulal gewum blugalal.", "zerulal gohem blugalal."]],
+      members: {
+        ahum: {
+          cite: [
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "After a noun, the hinge takes `/ɡ/`." },
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "This sentence has no verb, so `gahum` and its condition are the claim about the rain:" },
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "So with no verb, the pair is what the sentence says about the noun, as a single hinge is:" },
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "All end `-m`, the open ending (knowing#ending-traits): `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`)." },
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`gebem gahum` is one hinge sharing the `bl-` word after `gahum`: with no verb the pair is the predicate (`zerulal gebem gahum blugalal.` = there is rain only because there are clouds)." },
+          ],
+          accept: [{ text: "zerulal gahum blugalal.", teach: true }, { text: "zerulal gebem gahum blugalal.", teach: true }],
+          differ: [["zerulal gahum blugalal.", "zerulal gohem blugalal."]],
+        },
+        ewum: {
+          cite: [
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "After a noun, the form is `gewum`:" },
+            { anchor: "because-and-iff.md#choosing-a-hinge", quote: "All end `-m`, the open ending (knowing#ending-traits): `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`)." },
+          ],
+          accept: [{ text: "zerulal gewum blugalal.", teach: true }],
+          differ: [["zerulal gewum blugalal.", "zerulal gohem blugalal."]],
+        },
+      },
     },
     {
       // A hinge with no `/b/` right before another hinge, whatever the second one hosts (a noun, a stand-in, nothing),
@@ -212,55 +215,58 @@ export const grammar = {
     },
     // ---- fault (fault.md#fault) ----
     {
-      id: "overlay.ahul.th",
+      id: "overlay.clauseHinge.th.fault",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ahul" }],
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge" }],
+      memberId: "overlay.{member}.th",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "fault.md#fault", quote: "With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others." },
         { anchor: "fault.md#fault", quote: "In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending." },
-        { anchor: "because-and-iff.md#closed-hinges", quote: "You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`." },
-        { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
-        { anchor: "fault.md#fault", quote: "A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun." },
-        { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." },
-        { anchor: "fault.md#fault", quote: "the ending on the *because* hinge says how much you claim about the reason." },
-        { anchor: "fault.md#fault", quote: "`thahum` (`-m`): plain cause, no fault claimed, the ordinary case." },
-        { anchor: "fault.md#fault", quote: "`thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed)." },
-        { anchor: "fault.md#fault", quote: "Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.`" },
-        { anchor: "fault.md#fault", quote: "after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`." },
-        { anchor: "fault.md#fault", quote: "Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*)." },
-        { anchor: "because-and-iff.md#closed-hinges", quote: "Exception: on the *because* hinge the endings grade the claim about the reason, so `thahul` keeps its fault reading, so *only because* stays `thebem thahum`." },
       ],
-      // A name or a thing noun after `thahul` parses: what the noun means is not the parser's to tell (a person, a storm).
-      accept: [
-        { text: "zazozon vudurul thahul blarl zalazun vezuyol.", teach: true },
-        { text: "zazozon vudurul thomam thahul blarl zalazun vezuyol.", teach: true },
-        { text: "zazozon vudurul thahul blalazun.", teach: true },
-        { text: "zazozon vudurul thahul blerulal.", teach: true },
-      ],
+      accept: [],
       reject: [],
-      differ: [
-        ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."],
-        ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahur blarl zalazun vezuyol."],
-      ],
-    },
-    {
-      id: "overlay.ahur.th",
-      shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ahur" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
-      status: "allowed",
-      cite: [
-        { anchor: "fault.md#fault", quote: "With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others." },
-        { anchor: "fault.md#fault", quote: "In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending." },
-        { anchor: "fault.md#fault", quote: "The rain can be a noun there because there's no person in it to blame." },
-        { anchor: "fault.md#fault", quote: "`thahur` (`-r`): one share among others (*partly because*)." },
-        { anchor: "fault.md#fault", quote: "Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame" },
-      ],
-      accept: [{ text: "zazozon vudurul thahur blarl zalazun vezuyol.", teach: true }, { text: "zazozon vudurul thahur blerulal.", teach: true }],
-      reject: [],
-      differ: [["zazozon vudurul thahur blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."]],
+      members: {
+        ahul: {
+          cite: [
+            { anchor: "because-and-iff.md#closed-hinges", quote: "You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`." },
+            { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
+            { anchor: "fault.md#fault", quote: "A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun." },
+            { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." },
+            { anchor: "fault.md#fault", quote: "the ending on the *because* hinge says how much you claim about the reason." },
+            { anchor: "fault.md#fault", quote: "`thahum` (`-m`): plain cause, no fault claimed, the ordinary case." },
+            { anchor: "fault.md#fault", quote: "`thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed)." },
+            { anchor: "fault.md#fault", quote: "Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.`" },
+            { anchor: "fault.md#fault", quote: "after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`." },
+            { anchor: "fault.md#fault", quote: "Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*)." },
+            { anchor: "because-and-iff.md#closed-hinges", quote: "Exception: on the *because* hinge the endings grade the claim about the reason, so `thahul` keeps its fault reading, so *only because* stays `thebem thahum`." },
+          ],
+          // A name or a thing noun after `thahul` parses: what the noun means is not the parser's to tell (a person, a storm).
+          accept: [
+            { text: "zazozon vudurul thahul blarl zalazun vezuyol.", teach: true },
+            { text: "zazozon vudurul thomam thahul blarl zalazun vezuyol.", teach: true },
+            { text: "zazozon vudurul thahul blalazun.", teach: true },
+            { text: "zazozon vudurul thahul blerulal.", teach: true },
+          ],
+          differ: [
+            ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."],
+            ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahur blarl zalazun vezuyol."],
+          ],
+        },
+        ahur: {
+          cite: [
+            { anchor: "fault.md#fault", quote: "The rain can be a noun there because there's no person in it to blame." },
+            { anchor: "fault.md#fault", quote: "`thahur` (`-r`): one share among others (*partly because*)." },
+            { anchor: "fault.md#fault", quote: "Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame" },
+          ],
+          accept: [
+            { text: "zazozon vudurul thahur blarl zalazun vezuyol.", teach: true },
+            { text: "zazozon vudurul thahur blerulal.", teach: true },
+          ],
+          differ: [["zazozon vudurul thahur blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."]],
+        },
+      },
     },
   ],
   prose: {
