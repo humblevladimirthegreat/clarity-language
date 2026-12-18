@@ -22,8 +22,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
-- #counting-from-now: 4 rejections, 1 discourse slot cell, 20 grammar row cites (src/grammar/)
-- #now: 4 grammar row cites (src/grammar/)
+- #counting-from-now: 4 rejections, 1 discourse slot cell, 40 grammar row cites (src/grammar/)
+- #now: 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
