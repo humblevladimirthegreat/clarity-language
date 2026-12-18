@@ -42,6 +42,8 @@ export const storyFileSchema = z.strictObject({
   supersedes: z.array(z.string()).exactOptional(),
   /** The story a carryover came from. */
   from: z.string().nullable().exactOptional(),
+  /** `true` marks the story the runner split off its `from` at the phase cap (`conducting.md#cap-cut`), which writes it. */
+  capSplit: z.boolean().exactOptional(),
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); required on a story not done, which `validateFiles` checks. */
   effort: z.enum(EFFORTS).exactOptional(),
   /**
@@ -96,8 +98,8 @@ export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state a
 export const EPIC_MOVE_SUBJECT = "backlog: every epic in one folder, ready or refining by its Status keyword";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "effort", "model", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"] as const satisfies readonly FrontKey[];
-const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "effort", "model", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"];
+const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "capSplit", "effort", "model", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"] as const satisfies readonly FrontKey[];
+const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "capSplit", "effort", "model", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"];
 
 /** What is wrong with a key's value, in the words a story's author reads. */
 const KEY_PROBLEMS: Record<FrontKey, string> = {
@@ -106,6 +108,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   related: "`related` must be a list of story ids",
   supersedes: "`supersedes` must be a list of story ids",
   from: "`from` must be a story id or null",
+  capSplit: "`capSplit` must be true or false, or left out",
   effort: `\`effort\` must be one of ${EFFORTS.join(", ")}`,
   model: "`model` must be a model name such as opus, one word with no `/`, or left out",
   size: "`size` must be a number of units or null",

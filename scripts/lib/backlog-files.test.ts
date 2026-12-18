@@ -63,6 +63,7 @@ describe("backlog files: a story file", () => {
     related: ["c"],
     supersedes: ["d"],
     from: "b",
+    capSplit: true,
     effort: "medium",
     model: "fable",
     size: 2,
