@@ -44,16 +44,17 @@ export const grammar = {
       // on `/th/`, `/h/` or `/ɡ/`, except the gloss pairs only-if + because.* and although + if (enforceHingeStack,
       // enforce-structure.ts). `except` lists roots, not glosses, so the rule stays the named predicate. A hinge before
       // a grounds channel that hosts a stand-in raises the same id from enforceHostedStandIn. An as-of word is no hinge
-      // here, before or after one: its own rows count it (as-of.md#as-of).
+      // here, before or after one: its own rows count it (as-of.md#as-of). A clause hinge right before CAUSE `thewom` is
+      // a stack too, since CAUSE goes right before the hinge (cause.md#mechanism).
       id: "hingeStack",
       shape: "predicate",
       rejection: "hingeStack",
       predicate: "enforceHingeStack",
       status: "open",
-      note: "Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet.",
-      advice: "Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).",
-      message: "hinge stacks are `thebem thahum` (only because) and `thezem thohem` (even if)",
-      cite: [{ anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum`" }],
+      note: "Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second, and a hinge right before CAUSE: no page says what such a stack means yet.",
+      advice: "Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*), and put CAUSE before the hinge, `thewom` + hinge (`thewom thahum`).",
+      message: "hinge stacks are `thebem thahum` (only because) and `thezem thohem` (even if); CAUSE goes before the hinge, `thewom` + hinge",
+      cite: [{ anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum`" }, { anchor: "cause.md#mechanism", quote: "`thewom` right before a hinge" }],
       accept: [
         "zazozon vowurol thebem thahum blarl zalazun vezuvel.",
         "zazozon vowurol thebem thahul blarl zalazun vezuvel.",
@@ -78,6 +79,7 @@ export const grammar = {
         "zazozon vowurol herol thahum blerulal.",
         "zazozon vowurol thahum thebem.",
         "zerulal gahum gebem blugalal.",
+        "zalazun vobuvul thahum thewom blavulul.",
       ],
     },
     // ---- closed hinges (because-and-iff.md#closed-hinges) ----

@@ -45,7 +45,7 @@ English *if*, *only if*, *if and only if*, and *because* each tie an outcome to 
 ### Choosing the hinge {#choosing-a-hinge}
 <!-- Agent summary: choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact. `thohem` *if* = enough, not claimed. `thahum` *because* = enough, claimed as the reason. `thebem` *only if* = needed, not claimed. `thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum` (`zazozon vowurol thebem thahum blerulal.`; without `thahum`, `zazozon vowurol thebem blerulal.` leaves the rain open). `thewum` *if and only if* = both ways, not claimed. All end `-m`, the open ending (knowing#ending-traits): `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`). `gebem gahum` is one hinge sharing the `bl-` word after `gahum`: with no verb the pair is the predicate (`zerulal gebem gahum blugalal.` = there is rain only because there are clouds). Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason). Several conditions → a join in `/b/` (`thohem blugalal blozulal baem`). Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity). Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place. A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence (clause#which-covers-which): `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason. Fact as the reason, outcome only possible → a *because* clause stays last and MAY before it would cover the reason too (clause#which-covers-which), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`). *If and only if* also = the *if* or *only if* hinge closed with `-l` (see Closed hinges); `thewum` says both ways in one word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #choosing-a-hinge | rows 4976de0762bc | prose e44b8abb9378 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #choosing-a-hinge | rows e008dac82f8c | prose 0e901b77b420 | confirmed by agent 2026-12-18, prose changed
 rows: 3 (src/grammar/causation/because.ts)
 form gahum = because | job because | set overlay.clauseHinge
 form gewum = iff | job iff | set overlay.clauseHinge
@@ -63,9 +63,9 @@ row overlay.ewum.g | word | allowed
   teach: zerulal gewum blugalal.
 row hingeStack | predicate | open | rejects hingeStack
   predicate: enforceHingeStack (kept as code)
-  note: Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet.
-  advice: Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).
-  also cites: because-and-iff.md#choosing-a-hinge
+  note: Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second, and a hinge right before CAUSE: no page says what such a stack means yet.
+  advice: Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*), and put CAUSE before the hinge, `thewom` + hinge (`thewom thahum`).
+  also cites: because-and-iff.md#choosing-a-hinge, cause.md#mechanism
   accept: zazozon vowurol thebem thahum blarl zalazun vezuvel.
   teach: zazozon vowurol thebem thahum blerulal. ; zerulal gebem gahum blugalal.
   reject: zazozon vowurol thahum thebem blarl zalazun vezuvel.
@@ -177,6 +177,11 @@ Sometimes the reason is a fact and the outcome is the part that's only possible.
 
 ### Unless and even if {#unless-and-even-if}
 <!-- Agent summary: *unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u` = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*). *Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`). `thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #unless-and-even-if | rows e7d73b6ed2a3 | prose b8936d01a843 | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/hinge.ts)
+pair hinge.although over hinge.if: holds(Out) :- on(Id). holds(although(Cond, Out)) :- on(Id).
+-->
 
 English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun sleeps*. Here is the same sentence with `blurl`:
 

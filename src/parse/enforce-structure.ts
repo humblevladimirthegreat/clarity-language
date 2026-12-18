@@ -157,8 +157,10 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
  * because-and-iff.md#choosing-a-hinge) and *even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if). Throws
  * `hingeStack` for any other. An as-of word beside a hinge is no stack, since its resume has no `/b/` and its own rows
  * count it (`asOfPerHost`, `asOfResumeUnbound`, as-of.md#as-of), unless the second word opens a stand-in's dependent.
+ * CAUSE goes right before a hinge (cause.md#mechanism), so a hinge right before `thewom` is a stack too.
  */
 export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | undefined, hinge: { word: LexWord; hosted?: Hosted | undefined }): void {
+  if (lead && !lead.hosted && isHinge(lead.word) && !isAsOfOverlay(lead.word) && hinge.word.pos === "th" && hinge.word.overlay?.kind === "cause") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.word.raw}`);
   if (!lead || lead.hosted || !isHinge(lead.word) || !isHinge(hinge.word)) return;
   const dependent = hinge.hosted !== undefined && isStandIn(hinge.hosted.grounds ?? hinge.hosted.bound);
   if (!dependent && (isAsOfOverlay(lead.word) || isAsOfOverlay(hinge.word))) return;
