@@ -429,6 +429,23 @@ export const grammar = {
       // `#` keeps the wording as written but marks it cut off or faulty (span-nesting.md#close-forms-complete-editorial-close-all).
       differ: [["zazozon d[abezum#] vezuyol.", "zazozon d[abezum] vezuyol."]],
     },
+
+    // ---- both close marks in the wrong order, `|` before `#` just inside a closing bracket (`enforceSpanClosers`,
+    // enforce.ts: on the text, before a cite's inside could be kept as unread wording) ----
+    {
+      id: "closeMarkOrder",
+      shape: "predicate",
+      rejection: "closeMarkOrder",
+      predicate: "enforceSpanClosers",
+      status: "allowed",
+      message: "`#` goes before `|` just inside a closing bracket: write `d[…#|]`, not `d[…|#]`",
+      cite: [
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "To use both marks, write `#` first, then `|`:" },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Both: `#` first, then `|` (`d[…#|]`)." },
+      ],
+      accept: [{ text: "zazozon d[abezum#|] vezuyol.", teach: true }, "zazozon d[ azozon th(hugowul #|] vezuyol."],
+      reject: ["zazozon d[abezum|#] vezuyol.", "zazozon d[ azozon th(hugowul |#] vezuyol."],
+    },
   ],
   families: [
     {
@@ -499,7 +516,6 @@ export const grammar = {
       { anchor: "spans.md#asides-th", quote: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
       { anchor: "spans.md#asides-th", quote: "`g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does).", why: "the reader binds the noun as a new member, as with no aside (`zodozel g(gerulol) vowurol.`: `binder slot:newMember`), and the solver drops the aside (translation row 65); no row reads the noun as one the listener already has" },
       { anchor: "spans.md#asides-th", quote: "`w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says.", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
-      { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Both: `#` first, then `|` (`d[…#|]`).", why: "the reverse order parses: `zazozon d[abezum|#] vezuyol.` reads the cite's inside as unread wording (`d-CITE[\"abezum|#\"]`), and `zazozon d[ azozon th(hugowul |#] vezuyol.` the whole inside, aside and all, so `|#` is no error and closes nothing" },
       { anchor: "span-nesting.md#nesting", quote: "Each span keeps its own box (word-reach#boxes) when nested; an aside inside a cite is part of the quoted words, the quoted speaker's remark, and nothing from your sentence reaches it (the cite is closed).", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
     ],
   },
