@@ -4,7 +4,7 @@ import { invariant } from "../assert.js";
 import type { IToken } from "chevrotain";
 import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
 import { jobOfFormIn } from "../forms/inventory.js";
-import type { ClassifyTables } from "../parse/classify.js";
+import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { scanChunks, spanInside } from "../parse/span-scan.js";
@@ -20,6 +20,7 @@ import { readParse, readDependent, holderFrame, holderParty, readIsland, readUni
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
+import { personTopicTerm } from "./read-topic-person.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -34,7 +35,9 @@ export function pronoun(word: LexWord, here: Here): Term {
   if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
   const at = bind?.antecedent;
   const outer = here.ctx.options.outerTerm;
-  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
+  const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
+  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? person ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === "m" && bound ? { of: bound } : undefined;
@@ -53,8 +56,12 @@ export function pronoun(word: LexWord, here: Here): Term {
       ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
   // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
-  // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group").
-  const listGroup: Record<string, string> = bind?.kind === "pointer" && word.plural && antecedent?.kind === "list" ? { group: "list" } : {};
+  // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group"). So does a name's `-x`
+  // bound to a list already named that holds the name, which keeps its own root (collectives.md#associate-set-resolution).
+  const listGroup: Record<string, string> =
+    (bind?.kind === "pointer" || bind?.kind === "group") && word.plural && antecedent?.kind === "list"
+      ? { group: "list", ...(bind.kind === "group" && family.kind === "content" ? { root: family.roots.join("") } : {}) }
+      : {};
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
@@ -297,12 +304,17 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
     // `zayan`, the turn's *we* (R4a-7); `zayanx` stays a group thing.
     if (family.roots[0] === CLOSED.handshake && !word.plural) return { kind: "we", word };
   }
+  // Soft `zayam`: the turn's *we*, hedging whether the listener really shares the act (collectives.md#addressing-several-people).
+  if (isSoftWe(word)) return { kind: "we", word, values: { ...termValues(word), hedge: "share" } };
   // The generic pronoun (`zeyen`, pronouns.md#generic-pronoun) is a pronoun of its sort, as it is as a holder.
   if (isGenericPronoun(word)) return pronoun(word, here);
   switch (word.reading) {
     case "standIn": {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
-      here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : {}));
+      // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
+      // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
+      const next = !dependent && word.ending === "rl" && !here.reading.links.some((l) => l.words.includes(word)) ? nextSentence(here) : undefined;
+      here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
     case "standInNamed": {
@@ -677,12 +689,15 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
+  // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
+  // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
+  const title = join?.ending === "n" && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === "z" || join.pos === "d" || join.pos === "b") ? join.pos : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),
     members,
     shared: sharedOf(joins, here, noKind),
-    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)) } : {},
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)), ...(title ? { title } : {}) } : {},
     parts,
     ...(frames.length ? { frames } : {}),
     ...(bound ? { bound } : {}),

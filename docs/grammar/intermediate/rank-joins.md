@@ -26,10 +26,10 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #rank-joins: 1 interpreter class, 2 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 10 grammar row cites (src/grammar/)
-- #route-ao: 1 construction home, 1 interpreter class, 4 grammar row cites (src/grammar/)
-- #rank-single-standalone: 9 grammar row cites (src/grammar/)
+- #rank-joins: 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 18 grammar row cites (src/grammar/)
+- #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #rank-single-standalone: 15 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- rank-joins.md
 -->
@@ -49,7 +49,7 @@ row joinSeries.oe | word | allowed
   slot: root oe {parser.JOIN_SERIES}
   reads: structure | key joinSeries:oe
   solve: fn Translator.ranked | heads tie(S, A, B, E) over orderedPair; ratio(S, A, B, V) over one
-  also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale
+  also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-joins
   accept: zazozon zalazun zoel gamahum.
   teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zoem gamahum. ; zoel
 -->
@@ -91,20 +91,20 @@ Plain rank `zol` goes in the same place as the tie, and there the order of the n
 ### *Everything but*, *last first*, *anything but these* {#invert-u-stacks}
 <!-- Agent summary: a leading `u` inverts the vowel after it. `ua` (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue` (invert menu) = *anything but* the listed, a free choice outside the list (`zedudal zogudal zuel`); `uo` (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest). `zuol` + a SHARED adjective = *less … than* (`zazozon zalazun zuol gamahum.` = Azozon is less challenging than Alazun). What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind (`zual gogozel` = every cat). Endings: *optional* = plain `…em` only; on `ue`, `-m` leaves the list open (`zedudal zogudal zuem`). As two-vowel joins, the stacks take no `-r` (joins#join-endings). Near miss: plain `u` = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack. Cues: `u` ≈ undo + `a` ≈ add / `o` ≈ rank / `e` ≈ choice. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #invert-u-stacks | rows 45550d6f6a85 | prose 4b56cff68550 | first stamp by agent 2026-12-12
+stamp: #invert-u-stacks | rows adcd94e6653f | prose 9b2fb234ee1e | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/joins/structure.ts)
 form uo / ue | set parser.JOIN_SERIES
 row joinSeries.uo | word | allowed
   slot: root uo {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:uo
-  also cites: rank-joins.md#invert-u-stacks
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone
   accept: zazozon zalazun zahelan zuol
-  teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum.
+  teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum. ; zazozon zuol gamahum. ; zazozon zuom
 row joinSeries.ue | word | allowed
   slot: root ue {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:ue
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
   teach: zedudal zogudal zuel ; zedudal zogudal zuem
   reject: zedudal zogudal zuer (stackedJoinResume)
@@ -167,13 +167,13 @@ On `ue`, open `-m` leaves the list open, as it does on an and-list: `zedudal zog
 ### In order: *A, then B* {#route-ao}
 <!-- Agent summary: *A, then B* (an itinerary, a turn order, *from 3 to 5*) = the items in that order, closed with `ao` (`zazozon zalazun zahelan zaol`). First item = where the sequence starts, not the winner; rank `o` would put the first item at the top (`zazozon zalazun zahelan zol` = Azozon before Alazun before Ahelan). Open `zaom` = *roughly A, then B* (`zazozon zalazun zaom`); unsure whether the order is exact → `zaom`. One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*. Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*. A route does not say which item is better; with a SHARED quality it sorts the list from low to high (`zazozon zalazun zahelan zaol gamahum.`). Two numbers in a route = two values in order (`zragel zrazal zaol` = 3, then 5). Cue: `a` ≈ add, then `o` ≈ rank: *and then*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #route-ao | rows f67ebfa85404 | prose 4e94fa0f89f3 | first stamp by agent 2026-12-12
+stamp: #route-ao | rows 5a077cfac66b | prose 4e94fa0f89f3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ao | set parser.JOIN_SERIES
 row joinSeries.ao | word | allowed
   slot: root ao {parser.JOIN_SERIES}
   reads: structure | key joinSeries:ao
-  also cites: rank-joins.md#route-ao
+  also cites: rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao
   accept: zazozon zalazun zahelan zaol
   teach: zazozon zalazun zahelan zaol ; zazozon zalazun zaom ; zragel zrazal zaol ; zazozon zaol ; zaol ; zazozon zalazun zahelan zaol gamahum.
 -->

@@ -332,6 +332,22 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.equal(trailing.flatMap((r) => r.links).filter((l) => l.kind === "grounds").length, 0);
   });
 
+  it("sentence-linkers.md#past-a-period: a bare stand-in before a period stands for the next sentence, as a hinge's `blarl` does", () => {
+    const standIns = (reading: Reading) => reading.links.filter((l) => l.kind === "standIn").map((l) => [l.words[0]?.raw, l.to]);
+    for (const [text, word] of [
+      ["zazozon vezuyol balazun darl. zodozel veruvol.", "darl"],
+      ["zazozon vayebel derl. zalazun vowurol.", "derl"],
+    ] as const) {
+      const [first, next] = readText(text, tables);
+      assert.deepEqual(standIns(first!), [[word, next!.id]], text);
+    }
+    // A hinge's `blarl` keeps its grounds link; its stand-in link points nowhere of its own.
+    const [hinge] = readText("zazozon vowurol thahum blarl. zalazun veruvol.", tables);
+    assert.deepEqual(standIns(hinge!), [["blarl", undefined]]);
+    // No next sentence: the stand-in points nowhere (a speaker can trail off).
+    assert.deepEqual(standIns(readText("zazozon vezuyol balazun darl.", tables)[0]!), [["darl", undefined]]);
+  });
+
   it("because-and-iff.md#unless-and-even-if, cause.md#mechanism: `thezem` and `thewom` right before a hinge share its `/b/`", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     // CAUSE: "`thewom` right before the hinge, and the trigger in the hinge's `/b/`".
@@ -875,16 +891,25 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     ]);
   });
 
-  it("tone-marks.md:128: a second free-standing mark takes over from its place on; the pair is not unordered", () => {
+  it("tone-marks.md:128: a second free-standing mark cuts the first short: each colors only its words, with no clause frame", () => {
     const { readings } = toned("! | z-Azozon | % | d-dog | v-see");
     const reading = readings[0]!;
     assert.deepEqual(reading.unordered, []);
-    assert.equal(tone(reading.frames).values["mark"], "!");
+    assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
     const dog = reading.claim.roles.d as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "%", names: "joking", scope: "rest" });
     assert.equal(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values["mark"], "%");
     const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
-    assert.ok(!azozon.frames?.some((f) => f.key === "edge:tone"), "the earlier mark's word takes no later tone");
+    assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
+  });
+
+  it("tone-marks.md:131: a mark attached to a word replaces the free-standing mark on that word", () => {
+    const { readings } = toned("! | z-Azozon | ?v-walk");
+    const reading = readings[0]!;
+    assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
+    assert.deepEqual(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values, { mark: "?", names: "unsure", scope: "word" });
+    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
   });
 
   it("tone-marks.md:142: a free-standing mark mid-sentence colors only the words after it, with no clause frame", () => {
@@ -1416,6 +1441,18 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
     assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzerx vehohel."), ["list", "x", "list"]);
     assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzer vehohel."), ["list", undefined, undefined]);
     assert.deepEqual(pointer("zazozon vowurol. zwuzerx vehohel."), ["thing", "x", undefined]);
+  });
+
+  it("collectives.md#associate-set-resolution: a name's `-x` takes as its group a joined list already named that holds the name", () => {
+    const named = (text: string) => {
+      const term = readText(text, tables).at(-1)!.claim.roles["z"];
+      return term?.kind === "pronoun" ? [term.bind?.kind, term.antecedent?.kind, term.values?.["group"], term.values?.["root"]] : term?.kind;
+    };
+    assert.deepEqual(named("zazozon zalazun zal vowurol. zazozonx veruvol."), ["group", "list", "list", "azozo"]);
+    // An *or* list names no group, a list without the name is not its group, and with no list the associates stay open.
+    assert.equal(named("zazozon zalazun zol vowurol. zazozonx veruvol."), "thing");
+    assert.equal(named("zalazun zahelan zal vowurol. zazozonx veruvol."), "thing");
+    assert.equal(named("zazozon vowurol. zazozonx veruvol."), "thing");
   });
 
   it("here-there.md#deixis: after `darl` *I* is the turn's speaker, and inside a cite span the quoted person, the teller of the reading `to` names", () => {

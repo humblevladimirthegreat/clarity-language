@@ -138,11 +138,11 @@ Notified is none until the first notice.
 
 ### worker-lookup-chains
 
-- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k (waits on the user's call on the `regressed` OPT-065)
-- **Estimate:** about 80k weighted tokens per run, 1 retro, about 80k weighted tokens in total
+- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M (waits on the user's call on the `regressed` OPT-065)
+- **Estimate:** about 80k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 2 retros, about 1.88M weighted tokens in total
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
-- **Source:** `tips-from_decision-records.md`
-- **Notified:** none
+- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`
+- **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** open
 
 ### test-leaf-cap-serializes-waves
@@ -523,6 +523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, no Bash call of the 7 owners ran to its timeout; the probe matched `$f` and loop variables set in the same command, and heredoc edit scripts
   - rulings-pages-and-data 2026-12-17: not exercised, no Bash call ran to its timeout in the 7 owner sessions; the probe matched `$f` and heredoc scripts that set their variables in the same command, and each background run (baselines, P3's `engine-diff`) ended before its owner's report
   - gap-classes-member-claims 2026-12-17: not exercised, no Bash call ran to its timeout; the probe matched only a `for n in …` loop (P1 call 14) and the `${…}` template literals inside two heredoc edit scripts (calls 37, 38); the owner ended right after its report (call 57)
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the probe matched owner loops over `$p` and `$i`, but no phase-owner Bash call ran to its timeout and both owners exited right after their reports
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -878,7 +879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the leaf reported a pass
 - **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Probe:** `worker: edit data/**` or `worker: bash /format-json/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no worker edited `data/`
   - runner-hardening 2026-12-07: not exercised, no worker edited a file under `data/`
@@ -950,6 +951,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: helped, C11c ran `npm test -- src/closed-words.test.ts` right after each of its two `data/closed-words.csv` edits (calls 139, 142)
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1033,6 +1035,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, C7 and C8 grepped `verify-last.log` to filter out the expected no-verdict lines; no leaf searched for a no-verdict sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1119,6 +1122,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1200,6 +1204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1532,6 +1537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1596,6 +1602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1607,7 +1614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers whose checks name `sweep --diff`: whether they ran `sweep --save` before their first edit, and whether any reran `--diff`, read `scripts/sweep.ts` or set edits aside to resave
 - **Harm:** a worker that saves `sweep` after its first edit, so its `--diff` hides its own moves, or a sweep save that adds a long wait at the unit's start
 - **Probe:** `worker: bash /npm run (-s )?sweep -- --(diff|save)/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
@@ -1659,6 +1666,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: no effect, C11e ran `sweep --diff` with no `--save`, and the diff computed the fork's counts itself (about 2 minutes); its one rerun came from a shell `timeout 170`, not from a save
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1790,6 +1798,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1849,6 +1858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no verify output in the 22 leaves named an unbaselined job
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1972,6 +1982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: helped, diagnose-background fired 6 times, once per owner (P1-P6) on its backgrounded start baseline; no owner polled, killed or reran it, there were 0 deny-stdin-read fires, and no heredoc call ran to its timeout
   - rulings-pages-and-data 2026-12-17: helped, diagnose-background fired 8 times across the 6 owners, each on a run they moved to the background on purpose (`verify --baseline`, one `engine-diff --diff`), shown running and using CPU; each owner went on without killing, polling or rerunning it; 0 deny-stdin-read fires; no heredoc call ran to a timeout
   - gap-classes-member-claims 2026-12-17: helped, diagnose-background fired once (P1 call 3, the start baseline `verify` moved to the background, 5.2 min); the owner went on mapping and read the saved output's tail (call 21), with no kill, rerun or poll; 0 deny-stdin-read fires; none of the nine heredoc calls (8, 13, 29, 37, 38, 39, 50, 55, 56) ran to a timeout
+  - prose-in-step-judge-intermediate-1 2026-12-17: helped, 26 `diagnose-background` fires (24 in leaves, 2 in owners); the calls after them were `until grep` waits or `engine-diff -- --wait`, and no backgrounded check was started again; no heredoc ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2072,6 +2083,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2174,6 +2186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2228,6 +2241,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, no follow-ups refill ran; owners read `follow-ups.md` only to append an item (P4 call 63)
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2312,6 +2326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2430,6 +2445,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: no effect, lookup-chain fired once on each of the 7 owners within its first 2 minutes; 3 of them still chained one lookup a turn after it: P2 #55-57 (46k), P3 #23-25 (53k), P3 fix #17-19 (28k), about 127k
   - rulings-pages-and-data 2026-12-17: helped, lookup-chain fired once in each of the 7 owner sessions (P1 after about 33 calls, P2 about 45, P3 19, P3 fix 11, P4 33, P5 27, P6 27); no one-lookup chain was flagged after any fire; P2's two chains (calls 37-39 and 43-45, 107k) came before its fire
   - gap-classes-member-claims 2026-12-17: helped, lookup-chain fired once (P1 15:17, near call 7); the lookups after it came as parallel reads (calls 10 and 11, 12 and 13) or several commands in one call (15 to 19, 22, 28 to 32); one later one-lookup chain (calls 47 to 49, 44k)
+  - prose-in-step-judge-intermediate-1 2026-12-17: no effect, 2 `lookup-chain` fires: `aad391b9` made no later chain, but `afa3a88d` chained again at calls 27-32 (105k) and 88-91 (97k)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2479,6 +2495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2511,7 +2528,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that wait on a backgrounded scoped verify with the `until grep` loop: whether the loop ends within a poll of the verify's line, against running its full 270 s
 - **Harm:** a wait loop that ends before the verify line is written, or a worker that reads a partial result as the check's verdict
 - **Probe:** `worker: bash /until grep -qE? "verify/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
   - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
@@ -2549,6 +2566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: helped, 26 wait loops in 16 leaves; those whose line came ended within a poll (C7 87 s, C11j 29 s, C11d 15 s), and the full 170 s loops were waiting on a check still queued on the heavy lock
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2596,6 +2614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2666,6 +2685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: promote, P3's one-lookup chain at #23-25 (3 turns, 53k weighted) came after its lookup-chain fire at 03:09, which meets the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - rulings-pages-and-data 2026-12-17: not exercised, one-lookup chains after the 7 lookup-chain fires cost 0k, below the 50k trigger
   - gap-classes-member-claims 2026-12-17: no effect, the one one-lookup chain of three turns after the fire (P1 calls 47 to 49) cost 44k weighted, under the 50k trigger
+  - prose-in-step-judge-intermediate-1 2026-12-17: promote, `afa3a88d`'s one-lookup chains after its `lookup-chain` fire cost 202k (calls 27-32 and 88-91), past the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2711,6 +2731,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2756,6 +2777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2800,6 +2822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2844,6 +2867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2983,6 +3007,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3024,6 +3049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3065,6 +3091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3106,6 +3133,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3145,6 +3173,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3184,6 +3213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the owners started 8 leaves at a leaf cap of 8, and then 3 and 1 after the earlier wave ended; no start went past the cap
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3223,6 +3253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3261,6 +3292,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3299,6 +3331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3310,7 +3343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners that merge a leaf after rebasing the story's branch: whether `unit-worktree merge` picks only the leaf's commits, with no `cherry-pick --abort` and no hand-made cherry-pick
 - **Harm:** a leaf commit left unpicked (one made before the fork that the branch lacks), or `remove` dropping a unit whose branch held work nobody merged
 - **Probe:** `bash /cherry-pick --abort/` or `bash /unit-worktree -- remove .*--force/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
@@ -3337,6 +3370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: helped, `unit-worktree merge` picked one commit for each leaf in both owners' merges with no `cherry-pick --abort` (C11g's import conflict in `read.ts` was resolved and continued); `remove` then wrongly refused C11e (see the follow-up), and the owner checked HEAD by grep before `--force`
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3374,6 +3408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3427,6 +3462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, every `verify --changed` (P1, P2 #41, P3 #65, P4, P6, P3 fix #29) ran with uncommitted changes, none on a clean tree
   - rulings-pages-and-data 2026-12-17: not exercised, no `verify -- --changed` run in the 7 owner sessions met a clean tree (no "nothing uncommitted" line)
   - gap-classes-member-claims 2026-12-17: not exercised, both `verify --changed` runs (P1 calls 42, 44) ran on a dirty tree before the commit (call 51)
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, every leaf's `verify --changed` ran on a tree with edits
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -3463,6 +3499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, the owner read its run's phase report but ran no `token-report --story` or triage
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3492,6 +3529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, the one guard-long-read fire was the owner's long-doc nudge (P6 call 20, `notional.md`), not a refused read of a saved output
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, its one fire was an advisory on the epic file for owner `aad391b9`, not a saved output; the owner then read all 158 lines with `limit`
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3520,6 +3558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3548,6 +3587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3572,6 +3612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no owner started more leaves than the cap of 8
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -3595,6 +3636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, no owner started a leaf; the probe matched a report line about the context threshold
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -3618,6 +3660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -3652,6 +3695,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, no parked handoff; the owner's `git show` of the beginner story's handoff was for reusing its brief
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -3684,6 +3728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -3699,6 +3744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -3713,3 +3759,43 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - gap-classes-member-claims 2026-12-17: no effect, mean ratio 1.70 over 1 span in 1 phase, well under 3.25; context-threshold fired 3 times inside C1 and the owner finished the cluster with no split or handoff
+  - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, probe matched nothing
+
+### OPT-106 A worker's check timeout goes in the Bash parameter, one engine-diff after the last edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-17, `b8b7a0106`, `tips-from_prose-in-step-judge-intermediate-1.md` #3
+- **Cause:** in `prose-in-step-judge-intermediate-1` six C11 leaves read the worker file's "(Bash timeout 175000 ms)" and "calls of at most 170 s" as a shell `timeout 170` around `engine-diff`, `verify` or `sweep`, which killed the check while it queued on the heavy lock, so the rerun queued again; blocked calls past 5 minutes let the cache expire (about 610k weighted tokens and 10 critical-path minutes)
+- **Change:** `.claude/agents/worker.md` (the check bullet: the 175000 ms goes in the Bash tool's `timeout` parameter, never a shell `timeout` around `verify`, `engine-diff` or `sweep`; run `engine-diff -- --diff` once, after the last engine or row edit; the wait bullet: the 170 s limit is for the wait loop alone)
+- **Expected:** about 610k weighted tokens and 10 critical-path minutes per run with a wave of settling leaves
+- **Watch:** worker leaves that run `verify`, `engine-diff` or `sweep`: whether any wraps it in a shell `timeout`, and how many `engine-diff -- --diff` runs each leaf makes
+- **Harm:** a leaf that settles several differences without a diff between them and reports a wrong settle, or a check left to run past its Bash call with no wait
+- **Probe:** `worker: bash /\btimeout 1\d\d (npm run|node scripts\/find)/` or `worker: bash /engine-diff -- --diff/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-107 Provisional table numbers in a wave, numbered once at the merge
+
+- **Tier:** unattended
+- **Applied:** 2026-12-17, `ed7ef97e0`, `tips-from_prose-in-step-judge-intermediate-1.md` #2
+- **Cause:** in `prose-in-step-judge-intermediate-1` parallel C11 leaves each took "the next free number" in the translation table, leaving gaps that `solve-fns.test.ts` (`TABLE_ROWS`, rows 1 to N with none missing) refuses; the owner renumbered rows 78 to 81 and confirmed three stamps again at 190k to 200k context, about 120k weighted where one numbering step at the merge costs about 20k (medium confidence)
+- **Change:** `docs/meta/solver.md` *Table*: one sentence that the numbers run 1 to N with no gap (`solve-fns.test.ts`), leaves that add rows at the same time each take a provisional number, and the owner numbers them once at the merge
+- **Expected:** about 100k weighted tokens per run whose wave of leaves adds translation-table rows
+- **Watch:** phase owners after a wave of leaves that add translation-table rows: whether they renumber rows and raise `TABLE_ROWS` more than once
+- **Harm:** leaves that report rows by provisional numbers the owner then misnumbers, so a stamp or a test cites the wrong row
+- **Probe:** `phase-owner: bash /TABLE_ROWS/` or `phase-owner: edit src/interpret/solve-fns.test.ts`
+- **Status:** deferred: a later retro finds a phase owner renumbering translation-table rows after a wave of leaves
+- **Runs:**
+
+### OPT-108 Check fixtures with find.mjs before an engine-side change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-17, `ed7ef97e0`, `tips-from_prose-in-step-judge-intermediate-1.md` #4
+- **Cause:** in `prose-in-step-judge-intermediate-1` the first C11k leaf (778k) wrote parser code on the researcher's recommendation and stopped only when it found the change would alter what solver fixtures derive, which `find.mjs` over `src` would have shown first; a second leaf then settled it on the page side alone on the critical path, about 500k weighted and 11 critical-path minutes (low to medium confidence: one leaf)
+- **Change:** `.claude/agents/worker.md` (the `find.mjs` bullet: before writing engine code that changes a reading, run `node scripts/find.mjs` over `src` for the forms it touches, so the solver fixtures and tests that derive them show first)
+- **Expected:** about 500k weighted tokens and 11 critical-path minutes per run where a leaf takes the engine side of a settle
+- **Watch:** leaves that write engine code changing a reading: whether they ran `find.mjs` over `src` first, and whether any stopped on fixtures or tests it would have listed
+- **Harm:** leaves that run `find.mjs` over `src` before every engine edit when no reading changes, adding calls with no finding
+- **Probe:** `report /fixture/i`
+- **Status:** deferred: a later retro finds another leaf that wrote engine code and then stopped on fixtures or tests that `find.mjs` would have listed
+- **Runs:**

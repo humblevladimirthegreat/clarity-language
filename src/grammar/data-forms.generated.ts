@@ -62,6 +62,7 @@ export const DATA_FORMS = {
     generic: "eyen",
     listener: "awan",
     meAndMine: "uwenx",
+    softWe: "ayam",
     speaker: "uwen",
     topic: "alen",
     youAll: "awanx",

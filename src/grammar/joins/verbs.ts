@@ -223,6 +223,7 @@ export const grammar = {
         { anchor: "more-occasions.md#unspecified-member-r", quote: "`-r` goes only on a restrictor with one vowel, so a two-vowel restrictor such as `hael` or `hual` can't take it." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "displaced `-r` = one unnamed member, one-vowel joins only" },
+        { anchor: "rank-joins.md#rank-single-standalone", quote: "`-r` on `o` (`or`)" },
       ],
       accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
       reject: [
@@ -237,6 +238,7 @@ export const grammar = {
         "zazozon vowurol haer.",
         "zazozon vowurol huar.",
         "zazozon waer guzemel.",
+        "zazozon zoer",
       ],
     },
 

@@ -61,7 +61,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows f8da23c100a0 | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
+stamp: #dependent-clauses | rows 92d4b7f88493 | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -75,9 +75,9 @@ row word.reading.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
   prefer: realizer standInLeaf
-  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses
+  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
 row word.ending.rl | word | allowed
   slot: -rl
   reads: link | key ending:rl
@@ -118,13 +118,13 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 25f7e1287f07 | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
+stamp: #dependent-clauses | rows 496718bb9b10 | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
   slot: z|d|b root o {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorl vehohel.
   teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel.
 row standIn.u | word | allowed
@@ -135,16 +135,16 @@ row standIn.u | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 192c6290a562 | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
+stamp: #dependent-clauses | rows 11c0ba3a8660 | prose d869cb9687ca | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
   slot: root e {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   solve: fn reportedQuestion
-  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether, questions.md#embedded-whether
+  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether, questions.md#embedded-whether, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
   accept: zazozon vanam derl zar vowurol.
-  teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol.
+  teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vanam derl zer vowurol. ; zalazun vanam derl dogozelx grar zazozon vayebel.
 -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
@@ -275,7 +275,7 @@ row overlay.alam.h | word | allowed
 row overlay.erom.g | word | allowed
   slot: g root erom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
-  also cites: more-hinges.md#time-hinge-on-noun
+  also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gerom blozulul vayebel.
   teach: zalazun dowurol gerom blozulul vayebel.
 row overlay.arum.g | word | allowed
@@ -300,7 +300,7 @@ row overlay.alam.g | word | allowed
   slot: g root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   prefer: slot afterHost
-  also cites: more-hinges.md#time-hinge-on-noun
+  also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol galam blozulul vayebel.
   teach: zalazun dowurol galam blozulul vayebel.
 row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge

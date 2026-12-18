@@ -5041,6 +5041,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/read-never.test.ts": {
+    "hash": "a3a5bfcbe5e5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/read-reply.test.ts": {
     "hash": "8c5c374e286b",
     "reads": [
@@ -5060,7 +5071,7 @@
     "tracked": true
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "66bdc013f201",
+    "hash": "00ea2c907221",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5071,7 +5082,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "3e08e85d23d4",
+    "hash": "7b197d8df3ad",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5160,7 +5171,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "5c87692d3ad1",
+    "hash": "edad52975965",
     "reads": [
       "tsconfig.json"
     ],
@@ -5219,7 +5230,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "7d8d22ec3ff3",
+    "hash": "78f93726a401",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5344,6 +5355,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-bid.test.ts": {
+    "hash": "525d53815c40",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-clauses.test.ts": {
     "hash": "f35d68e32ebd",
     "reads": [
@@ -5410,6 +5432,39 @@
   },
   "src/interpret/translate-phase.test.ts": {
     "hash": "b0727b817d9b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-recast.test.ts": {
+    "hash": "85cf7ece7be1",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-reciprocal.test.ts": {
+    "hash": "7345a91b5c09",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-result.test.ts": {
+    "hash": "75792e0f6dbc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

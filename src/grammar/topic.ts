@@ -8,14 +8,20 @@ export const grammar = {
     // ---- the topic pronoun (`#topic-pronoun`) ----
     {
       // Resolve binds the topic pronoun to the `/x/` word that set the current topic (`bindTopic`, src/parse/resolve.ts;
-      // `isTopicPronoun`). No field states which word set it. The holder form (`theyomalen`) binds too, but no slot names
+      // `isTopicPronoun`). No field states which word set it. A person topic word (`xuwen`, `xawan`, `xayan`) is the
+      // speaker, listener or *we* of the turn that set it (`personTopicTerm`, src/interpret/read-topic-person.ts), so the
+      // other speaker's `zalen` is that person too; `xeyen` stays the generic one. The holder form (`theyomalen`) binds too, but no slot names
       // a holder's right root, so the slot covers `/z/ /d/ /b/` only.
       id: "resolve.topic.bound",
       shape: "reach",
       summary: "topic pronoun: the one the talk is about now",
       dependsOn: "antecedent",
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
-      reads: { class: "link", classKey: "anaphor:topic" },
+      reads: {
+        class: "link",
+        classKey: "anaphor:topic",
+        classNote: "A person topic word (`xuwen`, `xawan`, `xayan`) binds the topic to the person its role names in the turn that sets it, whoever speaks the pronoun later",
+      },
       status: "allowed",
       cite: [
         { anchor: "topic.md#topic-pronoun", quote: "Ageben has one topic pronoun: **`ale`** *star* with `-n`, in `/z/`, `/d/`, or `/b/`." },
@@ -30,10 +36,23 @@ export const grammar = {
         { anchor: "topic.md#topic", quote: "A topic word marks the change of topic by itself, and no other word is needed for that." },
         { anchor: "topic.md#topic-return", quote: "For kinds, only the return reaches the earlier thing." },
         { anchor: "topic.md#topic-question", quote: "Only `/x/` sets the topic:" },
+        { anchor: "topic.md#topic", quote: "Topic word needs no voice of its own; speech move unchanged." },
+        { anchor: "topic.md#topic-pronoun", quote: "topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; `-n` = designated, the topic as one unit; a thing topic works the same." },
+        { anchor: "topic.md#topic-pronoun", quote: "Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om blalen vowurol.`, always `blalen` after `om`, whatever role the owned thing has." },
+        { anchor: "topic.md#topic-pronoun", quote: "Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`)." },
+        { anchor: "topic.md#topic-return", quote: "both set the topic; they differ as displaced `-r` (already in play) vs a first mention (new)." },
+        { anchor: "topic.md#topic-return", quote: "Kinds: `xodozel` = a dog new to the talk, `xodozer` = the dog from before; only the return reaches the earlier thing (`zazozon dodozel vayebel. xodozer zalen veruvol.` = that dog runs; `zazozon dodozel vayebel. xodozel zalen veruvol.` = a new dog runs)." },
+        { anchor: "topic.md#topic-groups", quote: "On the pronoun (`zalenx`) that one word is a group, the topic stays the same (`xazozon zalenx vowurol.` = Azozon and associates walk, topic still Azozon)." },
+        { anchor: "topic.md#topic-dependents", quote: "Reading the topic inside a dependent is fine: `zalen` there resolves to your current topic." },
+        { anchor: "topic.md#topic-question", quote: "Natural answer = a lone `/x/` introduce or return (`xodozel`, `xazozor`), which sets the topic for both speakers." },
+        { anchor: "universals-domains.md#generic-neighbors", quote: "`xeyen` as a topic makes the topic pronoun mean *one*." },
+        { anchor: "topic.md#topic", quote: "Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set." },
+        { anchor: "topic.md#topic-pronoun", quote: "After `xawan`, both speakers say `zalen` for the same person." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
         "topic.md#topic-question": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
+        "universals-domains.md#generic-neighbors": "universals-domains.md#generic-neighbors names `xeyen` in one sentence with no example; the topic pronoun is taught at topic.md#topic-pronoun, whose examples are the row's witnesses.",
       },
       accept: [
         { text: "xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.", teach: true },
@@ -43,9 +62,16 @@ export const grammar = {
         { text: "xazozon zodozel om blalen vowurol.", teach: true },
         // Not *the topic's*: `om` between two `/z/` phrases is the same-role hook *or rather* (in-clause-hooks.md#in-clause).
         "xazozon zodozel om zalen vowurol.",
-        "xazozon zalenx vowurol.",
+        { text: "xazozon zalenx vowurol.", teach: true },
         "xazozonx zalen vowurol.",
         { text: "zazozon dodozel vayebel. xodozer zalen veruvol.", teach: true },
+        { text: "xalazun zazozon vezuyol darl zalen vowurol.", teach: true },
+        "zazozon vezuyol. yel hehugom blar. xodozel. zalen veruvol.",
+        "xeyen zalen vezuvel.",
+        // A person topic is the person its role names when it is set: here the one called (solve.test.ts, *a person topic*).
+        "yalazun. xawan zalen vowurol.",
+        "xuwen zalen vowurol.",
+        "yalazun. xayan zalen vowurol.",
       ],
       reject: [],
       differ: [
@@ -76,17 +102,47 @@ export const grammar = {
         { anchor: "topic.md#topic-return", quote: "On a linker's stem, `-r` is an ordinary resume of the latest earlier [sentence linker](sentence-linkers.md#sentence-linkers) with that stem (`xahor` after `xahom`) and sets no topic; the topic return is its fallback when there is no such linker." },
         { anchor: "topic.md#topic-return", quote: "A return makes no claim by itself, but it does set the topic, so leaving it out changes who `zalen` is, or leaves `zalen` with no topic, which is not a sentence." },
         { anchor: "topic.md#topic-return", quote: "In the next run no topic is set before the return, so without `xazozor` the `zalen` would have none:" },
+        { anchor: "topic.md#topic", quote: "topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon)." },
+        { anchor: "topic.md#topic", quote: "Conversation starts with none." },
+        { anchor: "topic.md#topic", quote: "Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`), with no question word (`yel`, `yem`) before it: a lone topic word announces and does not ask (*And Azozon?* → `zalazun vowurol. yel zazozon zam.`, topic unchanged)." },
+        { anchor: "topic.md#topic", quote: "Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`), the displaced `-r` of knowing.md#ending-traits (already in play); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk)." },
+        { anchor: "topic.md#topic", quote: "Clear: `xevewom` / `xavedam` → no topic until the next introduce or return." },
+        { anchor: "topic.md#topic", quote: "Persists through clause joins, other linkers, agenda numbering; a goodbye clears." },
+        { anchor: "topic.md#topic", quote: "One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`." },
+        { anchor: "topic.md#topic-pronoun", quote: "No topic set → `zalen` is not a sentence; a quote keeps its own topic, so in a cite with no `/x/` word inside it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes)." },
+        { anchor: "topic.md#topic-pronoun", quote: "One line: key = the topic, selector = the current one, window = the topic stretch, fallback = none." },
+        { anchor: "topic.md#topic-pronoun", quote: "Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`." },
+        { anchor: "topic.md#topic-return", quote: "`-r` on a linker stem = ordinary resume of the latest earlier linker of that stem (`xahor` after `xahom`), sets no topic; topic return only as its fallback with no such linker (sentence-linkers.md#sentence-linkers)." },
+        { anchor: "topic.md#topic-return", quote: "A return makes no claim but sets the topic: leave it out → `zalen` is someone else, or has no topic (not a sentence)." },
+        { anchor: "topic.md#topic-dependents", quote: "A quote keeps its own topic, which does not carry into yours." },
+        { anchor: "topic.md#topic-question", quote: "the discourse topic → `/x/` (only `/x/` sets the topic)" },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "`xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared)." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic states when no topic is set, before the topic pronoun is taught (#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
+        "topic.md#topic-dependents": "topic.md#topic-dependents states that a quote's topic does not carry into yours with no quote among its examples; quote-contents.md#topic-quotes shows quotes, and the row's witnesses stand in #topic-pronoun and #topic-return.",
+        "topic.md#topic-question": "topic.md#topic-question compares the forms English *topic* covers, and none of its examples holds the topic pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
+        "sentence-linkers.md#sentence-linkers": "sentence-linkers.md#sentence-linkers states which linkers clear the topic, before the topic pronoun is taught (topic.md#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
       },
       accept: [
         { text: "xazozon zalen vowurol.", teach: true },
         { text: "zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.", teach: true },
         "zalazun d[zalen gamezem] vezuyol.",
         "zalazun d[xodozel zalen gamezem] vezuyol.",
+        // Introduce on any ending and with any compound or hook, and a return to a verb, set the topic; clause joins, other
+        // linkers and agenda numbering leave it set.
+        "xazozoln zalen vowurol.",
+        "xwuzeduyol zalen vowurol.",
+        "xodozel om blazozon zalen vowurol.",
+        "zazozon vowurol. zalazun veruvol. xowuror zalen vehohel.",
+        "xazozon zalen vowurol xen zalen veruvol.",
+        "xazozon zalen vowurol. xezem zalen veruvol.",
+        "xazozon zalen vowurol. x#2 zalen veruvol.",
       ],
       reject: [
+        { text: "hehugom blazozon zalazun vowurol. zalen veruvol.", rejection: "topicUnbound" },
+        { text: "azozon. xazozon zalen vowurol. azozon. zalen veruvol.", rejection: "topicUnbound" },
+        { text: "zalazun d[xodozel zalen gamezem] vezuyol. zalen veruvol.", rejection: "topicUnbound" },
         { text: "zalen vowurol.", rejection: "topicUnbound" },
         { text: "zazozon vowurol. zalazun veruvol. zalen vehohel.", rejection: "topicUnbound" },
         { text: "xazozon zalen vowurol. xavedam zodozel veruvol. zalen vehohel.", rejection: "topicUnbound" },
@@ -110,7 +166,7 @@ export const grammar = {
       note: "The topic pronoun is the topic itself, so there is nothing to set or return to.",
       advice: "To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.",
       message: "the topic pronoun is the topic itself: it is never its own topic word or a resume (`zalen`, never `xalen` or `zaler`)",
-      cite: { anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." },
+      cite: [{ anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." }, { anchor: "topic.md#topic-pronoun", quote: "Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`." }, { anchor: "topic.md#topic-pronoun", quote: "`-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "takes `-x` (`zalenx`), no `-r`" }],
       accept: ["zalel vowurol.", "xazozon zalem gugowul.", "xalel zazozon dalen vayebel.", "xalem zazozon vowurol.", "xazozon zalenx vowurol."],
       reject: [
         { text: "xalen.", rejection: "topicOfTopic" },
@@ -134,6 +190,8 @@ export const grammar = {
         { anchor: "topic.md#topic-dependents", quote: "Change the topic before the outer sentence, or set the scene for one clause with *as for*:" },
         { anchor: "topic.md#topic-dependents", quote: "In the next run *as for* sets the scene for the clause Azozon reports." },
         { anchor: "topic.md#topic-question", quote: "With an act of saying, `hehugom` tells what the saying is about, so here it reads *about* rather than *as for*." },
+        { anchor: "topic.md#topic-dependents", quote: "Instead: content about X in one sentence → `hehugom` + `/b/` *as for* inside the dependent (scene for that clause only, no reset); change the topic, then report → the `/x/` word first (`xalazun zazozon vezuyol darl zalen vowurol.`); report someone's own topic change → quote their wording." },
+        { anchor: "topic.md#topic-question", quote: "ask *about what?* = `hehugom` + fill-ask blank `blar`: `zazozon vezuyol. yel hehugom blar.`; with a say act `hehugom` reads *about*, not *as for*." },
       ],
       accept: [{ text: "xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.", teach: true }, { text: "zazozon vezuyol. yel hehugom blar.", teach: true }, { text: "zazozon vezuyol hehugom blalazun bahelan.", teach: true }],
       reject: [],
@@ -148,7 +206,14 @@ export const grammar = {
     pending: [
       { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside.", why: "the rule is `linkerMidSentence` (dependents/linkers.ts), another family's row, which rejects both shapes (`zazozon vowurol xen xalazun zalen veruvol.`); a further cite on that row backs it" },
       { anchor: "topic.md#topic-resets", quote: "A topic change sets only the topic.", why: "a summary of the table under it; each row's rule is its own section's (pronouns.md#role-pointers, pronouns.md#resume-r)" },
-      { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic.", why: "the scope stage's aside cell (`asidePasses(ASIDE_TOPIC)`, discourse-slots.ts) runs it, and no row field states a slot's cells" },
     ],
+  },
+  summaries: {
+    judged: ["topic.md"],
+    noise: [
+      { anchor: "topic.md#topic-resets", quote: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
+      { anchor: "topic.md#topic-return", quote: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out" },
+    ],
+    pending: [],
   },
 } satisfies GrammarFile;

@@ -26,9 +26,9 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
-- #past-a-period: 1 rejection, 6 discourse slot cells, 16 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 13 grammar row cites (src/grammar/)
+- #continue-x-overview: 1 rejection, 8 grammar row cites (src/grammar/)
+- #past-a-period: 1 rejection, 6 discourse slot cells, 28 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 24 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -49,7 +49,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
+  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, sentence-linkers.md#continue-x-overview, stand-in-vowels.md#stand-in
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
   reject: zazozon vowurol. xel zalazun veruvol.
@@ -93,7 +93,7 @@ The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
 
 ### What carries past a period {#past-a-period}
-<!-- Agent summary: period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat. The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to. After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked). No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch. Call, yes / no, interjection closed by a period = a whole move, reaches only its own turn: in `yalazun. zazozon veruvol.` the statement is not said to Alazun because of the call (vs one turn: `yalazun zazozon veruvol.`); `zawan` in the next sentence = the one called, until the next call or a goodbye. Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it (`zalazun veruvol. xezem zazozon vehohel.`, `zalazun veruvol. yaol.`); a written statement word before a linker changes nothing; *by the way* is itself a linker and reads it too. After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves). In a quote: the sentence before = a quoted sentence; the first quoted sentence has none. No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read, so a sentence that opens with a linker, a discourse hook or a polar word there = not a sentence, as a short reply there is not: a conversation can't open with *yes* or *however*. `-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`. -->
+<!-- Agent summary: period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat. The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to. After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked). No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch; a stand-in's clause may instead be the next sentence, after a period right after the stand-in, and fills its role (`zual gogozel vezuvel thahum blarl. zogozer guzemel.`; with no hinge, `zazozon vezuyol balazun darl. zodozel veruvol.`). Call, yes / no, interjection closed by a period = a whole move, reaches only its own turn: in `yalazun. zazozon veruvol.` the statement is not said to Alazun because of the call (vs one turn: `yalazun zazozon veruvol.`); `zawan` in the next sentence = the one called, until the next call or a goodbye. Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it (`zalazun veruvol. xezem zazozon vehohel.`, `zalazun veruvol. yaol.`); a written statement word before a linker changes nothing; *by the way* is itself a linker and reads it too. After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves). In a quote: the sentence before = a quoted sentence; the first quoted sentence has none. No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read, so a sentence that opens with a linker, a discourse hook or a polar word there = not a sentence, as a short reply there is not: a conversation can't open with *yes* or *however*. `-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #past-a-period | rows 5be7f507651d | prose 5cc666ac4655 | first stamp by agent 2026-12-17
 rows: 1 (src/grammar/dependents/linkers.ts)
@@ -101,7 +101,7 @@ row linkerNoSentence | predicate | closed | rejects linkerNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.
-  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period
+  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zalazun veruvol. yaol.
   reject: yaol.
 -->
@@ -176,44 +176,52 @@ The table lists each case with what you write, what you say, and which act follo
 | Soft statement / soft *yes* / *no* `-m` | Nothing extra: the `-m` is heard | `yam` (implied or written) | `-m` leaves the hold open |
 | `/x/` continue (clause join) | No rest: the sentence goes on | Keep opener speech act; period after the whole joined stretch | No rest = still going |
 | `/x/` linker after `.` (`xahom …`) | The period's rest, then the linker | Keep prior speech act; may start a new written sentence under that speech act | Linker glues; still the same act |
-| Stand-in hang | No rest until the last dependent | Next sentence fills the stand-in's role; period after the whole stretch | Same hang as `/x/` continue |
+| Stand-in hang | No rest until the last dependent, or the period's rest right after the stand-in | The clause after it, or else the next sentence, fills the stand-in's role; period after the whole stretch | With no rest, the same hang as `/x/` continue |
 
 Two words in the table come from earlier pages. *Soft* is the `-m` form of an act word or of *yes* / *no*. On those words, `-l` or `-m` says how firmly you stand behind what you say: `-l` is firm and closed, and `-m` is soft and open. A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.
 
-A [stand-in](/dependents#dependent-clauses) is the word that holds the place of a dependent clause in the main sentence, as `darl` does for *that …* and `blarl` does after a hinge such as *because*. The clause comes right after the stand-in and fills its role, so there's no rest until the last dependent is finished, and the period goes after the whole stretch, as it does with a clause join.
+A [stand-in](/dependents#dependent-clauses) is the word that holds the place of a dependent clause in the main sentence, as `darl` does for *that …* and `blarl` does after a hinge such as *because*. The clause can come right after the stand-in with no rest, and then the period goes after the whole stretch, once the last dependent is finished, as it does with a clause join. The clause can also be the next sentence: a period closes the main sentence right after the stand-in, and the sentence after the rest fills the stand-in's role. Here `blarl` stands for the next sentence, which says why each cat sleeps:
+
+> `zual gogozel vezuvel thahum blarl. zogozer guzemel.`
+>
+> [z-everything | g-cat] | v-sleep | [th-because | bl-that-clause] . z-←cat | g-sleepy
+>
+> "Every cat sleeps because it is sleepy."
+
+A stand-in with no hinge works the same way: in `zazozon vezuyol balazun darl. zodozel veruvol.`, the next sentence, *the dog runs*, is what Azozon tells Alazun.
 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l` / `-m` / `-n` keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 0d0c470e7332 | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #sentence-linkers | rows 63a98db39dd2 | prose d58d2b1e1acc | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
   prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
-  also cites: speech-moves.md#continue-x
+  also cites: speech-moves.md#continue-x, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, phonotactics.md#phonotactics
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 6cc6e00e350e | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #sentence-linkers | rows 7ba4daab16e8 | prose d58d2b1e1acc | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
-  teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol.
+  teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.
 row linkerAlone | predicate | open | rejects linkerAlone
   slot: linker

@@ -240,6 +240,13 @@ export const isNamedNounStandIn = (word: LexWord): boolean => word.reading === "
 /** The word a dependent hangs on is a stand-in the dependent fills (`darl`, `varn`, `darn`), not a slot. */
 export const fillsStandIn = (word: LexWord): boolean => word.reading === "standIn" || isNamedNounStandIn(word);
 
+/**
+ * Soft *we*, `ayam` in a noun role (collectives.md#addressing-several-people): the handshake root on `-m` with no `-x`,
+ * the *we* term with a hedge on whether you really share the act, never a first mention of a kind.
+ */
+export const isSoftWe = (word: LexWord): boolean =>
+  isNounLetter(word.pos) && word.ending === "m" && !word.plural && word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.handshake;
+
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;
   if (!word.pos || word.pos === "y") return false;

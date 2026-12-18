@@ -117,7 +117,11 @@ export const grammar = {
           anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
           quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`.",
         },
+        { anchor: "phonotactics.md#number-word-exception", quote: "Count from the end: `#-` before the digits, spelled and spoken `ruo`" },
       ],
+      noTeaching: {
+        "phonotactics.md#number-word-exception": "The section names the from-the-end marker by its spelling (`#-`, `ruo`) only; its one example is a count.",
+      },
       accept: [{ text: "zanal gruodol vuzuvem.", teach: true }, { text: "zazozon hruodol vowurol.", teach: true }, { text: "yruodol.", teach: true }, "zanal gruol vuzuvem.", "zanal g#-2e3 vuzuvem."],
       reject: [],
       differ: [["zanal grodol vuzuvem.", "zanal gruodol vuzuvem."]],

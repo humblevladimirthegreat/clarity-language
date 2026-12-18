@@ -16,10 +16,18 @@ export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
-/** Follow a pronoun to the term it resumes, through a chain of pronouns (reader rule 6: the resolver's binding, never re-derived). */
+/**
+ * Follow a pronoun to the term it resumes, through a chain of pronouns (reader rule 6: the resolver's binding, never
+ * re-derived). A noun recast on `/v/` is "the same action again" (resume-sense.md#resuming-in-a-different-role), so it
+ * resumes the verb of the reading its event is (read-recast.ts).
+ */
 export function throughAntecedent(term: Term): Term {
   let out = term;
-  for (let i = 0; i < 32 && out.kind === "pronoun" && out.antecedent; i++) out = out.antecedent;
+  for (let i = 0; i < 32; i++) {
+    const next = out.kind === "pronoun" ? out.antecedent : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
+    if (!next) break;
+    out = next;
+  }
   return out;
 }
 

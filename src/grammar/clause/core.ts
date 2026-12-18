@@ -116,11 +116,22 @@ export const grammar = {
         { anchor: "clause.md#direct-object-d", quote: "The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog)." },
         { anchor: "clause.md#direct-object-d", quote: "Moving words keeps each role and adds no stress; keep the default order anyway." },
         { anchor: "speech-moves.md#act-word-order", quote: "the body can come in any order with the same meaning" },
+        { anchor: "tone-marks.md#emphasis-and-clefts", quote: "word order carries no emphasis: the speech act sets the default order, and any other order means the same." },
       ],
-      accept: [{ text: "zodozel dogozel vayebel.", teach: true }, { text: "dogozel zodozel vayebel.", teach: true }, { text: "zazozon dubogal vabuvul.", teach: true }],
+      accept: [
+        { text: "zodozel dogozel vayebel.", teach: true },
+        { text: "dogozel zodozel vayebel.", teach: true },
+        { text: "zazozon dubogal vabuvul.", teach: true },
+        { text: "zazozon dogozel vayebel.", teach: true },
+        { text: "dogozel zazozon vayebel.", teach: true },
+      ],
       reject: [],
       differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
-      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."], ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."]],
+      same: [
+        ["zazozon dalazun vayebel.", "dalazun zazozon vayebel."],
+        ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
+        ["zazozon dogozel vayebel.", "dogozel zazozon vayebel."],
+      ],
     },
     {
       id: "sentence.npPackage.D",
@@ -176,8 +187,15 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B)." },
         { anchor: "clause.md#extra-nouns", quote: "plain `b` may stand next to any word (`hadurom balazun` = still the one paid)." },
         { anchor: "no-subject.md#no-subject", quote: "the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid)." },
+        { anchor: "proper-names.md#multipart-names", quote: "A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`)" },
       ],
-      accept: [{ text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }, { text: "varal balazun.", teach: true }],
+      accept: [
+        { text: "zazozon daral varal balazun.", teach: true },
+        { text: "zazozon hadurom balazun varal.", teach: true },
+        { text: "varal balazun.", teach: true },
+        { text: "zalon golowon balazun vezuyol.", teach: true },
+        "zalon golowon vezuyol balazun.",
+      ],
       reject: [],
     },
     // The hosted `bl-` word right after its `/ɡ/`, `/h/` or `/th/` host (modifier-rules.ts); `classKeyOf` reads
@@ -228,7 +246,11 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "`bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon" },
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook's landmark is a `bl-` word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient." },
         { anchor: "spans.md#pos", quote: "`bl` + span = an extra noun that completes the host right before it, as a `bl-` word does" },
+        { anchor: "phonotactics.md#syllabic-l", quote: "a hosted extra noun writes `l` after its `b`." },
       ],
+      noTeaching: {
+        "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",
+      },
       accept: [
         { text: "zodozel vezuvel hewem blazozon.", teach: true },
         "zodozel gelazem blazozon vowurol.",

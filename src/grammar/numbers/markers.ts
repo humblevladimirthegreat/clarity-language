@@ -37,6 +37,8 @@ export const grammar = {
           anchor: "number-markers.md#letter-codes",
           quote: "A code with a letter always shows its ending by a mark, and no mark is `-l`: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.",
         },
+        { anchor: "phonotactics.md#number-word-exception", quote: "Code (marker `re`): may hold letters as well as digits" },
+        { anchor: "letter-names.md#letter-names", quote: "there the pause before a vowel is required (`zre'ebal`)." },
       ],
       accept: [
         // A final letter is a character, and the ending is the mark's: none is `-l`.
@@ -51,8 +53,11 @@ export const grammar = {
         "zazozon debebul g_5e3 vozedal.",
         "zazozon debebul g_0e vozedal.",
         "zazozon debebul g_0e0 vozedal.",
+        { text: "zre'ebal", teach: true },
+        { text: "zre'e'el", teach: true },
       ],
-      reject: [],
+      // A vowel letter in a code needs `'` before it, so the word grammar refuses the bare vowel.
+      reject: ["zreebal vowurol."],
     },
     {
       id: "number.writingMark.~",

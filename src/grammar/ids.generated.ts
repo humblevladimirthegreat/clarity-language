@@ -124,6 +124,7 @@ export type RejectionId =
   | "prescriptionSlot"
   | "rangeEndpointKind"
   | "rankJoinNumberManner"
+  | "recastPlaceOnH"
   | "replyLetterMismatch"
   | "respectivePartner"
   | "resumeSenseName"
@@ -217,16 +218,17 @@ export const REJECTION_IDS = [
   "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial",
   "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural",
   "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun",
-  "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner",
-  "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot",
-  "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding",
-  "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker",
-  "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker",
-  "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber",
-  "standInClause", "standInHost", "standInHostUndo", "standInNamedSeries", "standInRole", "standInSeries",
-  "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNegatedEvery",
-  "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack",
-  "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall",
-  "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin",
-  "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
+  "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "recastPlaceOnH", "replyLetterMismatch",
+  "respectivePartner", "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge",
+  "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot",
+  "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun",
+  "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost",
+  "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb",
+  "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo", "standInNamedSeries",
+  "standInRole", "standInSeries", "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind", "tagConstantBound",
+  "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup",
+  "tieDegree", "toneStack", "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence",
+  "turnSeriesCall", "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost",
+  "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType",
+  "zoneKind",
 ] as const satisfies readonly RejectionId[];

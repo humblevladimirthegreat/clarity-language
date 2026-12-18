@@ -311,8 +311,13 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "Only sentences count, not event nouns." },
         { anchor: "pronouns.md#role-pointers", quote: "No earlier sentence with someone in that part → not a sentence." },
         { anchor: "pronouns.md#role-pointers", quote: "Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find." },
+        { anchor: "topic.md#topic-resets", quote: "Carries on across it: role pointers (`zwuder` reaches across, only a goodbye ends it: `xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.` = Alazun sees the dog), whole-stem `-r`, agenda numbering (`x#N`, outline depth; one item may hold several topics), speech move and line of talk (a topic word after a period keeps the prior speech act: `yel zodozel vowurol. xazozon zazozon veruvol.` = both asked)." },
       ],
-      accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }, "zazozon vowurol. xodozel. zwuzer vehohel."],
+      accept: [
+        { text: "zazozon vowurol. zwuzer vehohel.", teach: true },
+        "zazozon vowurol. xodozel. zwuzer vehohel.",
+        { text: "xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.", teach: true },
+      ],
       // A goodbye (the same speaker's second greeting) ends the window, and a noun that names an event is no sentence to read.
       reject: [
         "zwuzer vehohel.",

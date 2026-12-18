@@ -69,12 +69,30 @@ describe("reader (C15): values the realizer reads", () => {
     assert.deepEqual(titled("zazozon vozuyel aol bledudal."), [undefined]);
   });
 
+  it("set-joins.md#named-phrase-n: a list on a join's -n is one name over its items, titled by its role letter", () => {
+    const title = (text: string, role: "z" | "d") => {
+      const term = read(text)[0]!.claim.roles[role];
+      return term?.kind === "list" ? term.values["title"] : term?.kind;
+    };
+    assert.deepEqual(
+      [title("zobodel zubudal zan vagedal.", "z"), title("zalazun dogudal dedudal dan vayebel.", "d"), title("zobodel zubudal zal vagedal.", "z")],
+      ["z", "d", undefined],
+    );
+  });
+
   it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {
     const [named] = read("alazuxen.");
     const greeting = named!.frames.find((f) => f.key === "reading:greeting");
     assert.deepEqual([greeting?.hosted?.kind, greeting?.hosted?.kind === "thing" && greeting.hosted.root], ["thing", "alazu"]);
     const [speaker] = read("uwexun.");
     assert.equal(speaker!.frames.find((f) => f.key === "reading:greeting")?.hosted?.kind, "speaker");
+  });
+
+  it("conversation-length.md: the same speaker's later bid is a departure on o, e and u; a has no departure reading", () => {
+    const bid = (text: string) => read(text).at(-1)!.frames.find((f) => f.key === "reading:greeting")?.values["bid"];
+    const later = ["o", "e", "u", "a"].map((v) => bid(`azozon. zazozon vowurol. azozox${v}n.`));
+    assert.deepEqual(later, ["departure", "departure", "departure", undefined]);
+    assert.deepEqual([bid("azozoxon."), bid("azozon. alazuxon."), bid("azozoxan. azozoxen.")], [undefined, undefined, "departure"]);
   });
 
   it("viewpoint.md: a lateral word keeps its arrow root and anchor; facing a landmark, its reach and the landmark", () => {

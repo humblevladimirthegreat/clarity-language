@@ -72,15 +72,23 @@ function respectivelyLists(view: MeaningReading): Set<MeaningTerm> {
   return out;
 }
 
+/** The `restMarks` entry of a piece whose word carries a mark of its own and no copied one. */
+const OWN_MARK = "";
+
 /**
  * The written pieces with each copied tone mark before the first piece that carries it (tone-marks.md#showing-your-tone).
- * Every piece after a copied mark must carry it, or a later one: a mark colors all the words after it.
+ * Every piece after a copied mark must carry it, or a later one: a mark colors all the words after it, but for a word
+ * with a mark of its own (`OWN_MARK`), which keeps the copied mark going after it.
  */
 function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, string>): string[] {
   const out: string[] = [];
   let current: string | undefined;
   for (const piece of pieces) {
     const mark = marks.get(piece);
+    if (mark === OWN_MARK) {
+      out.push(piece);
+      continue;
+    }
     if (mark && mark !== current) out.push(mark);
     else if (!mark && current) throw noRule("a word after a tone mark that the mark does not color");
     current = mark;
@@ -301,6 +309,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const mark = term && "frames" in term ? toneMark(term.frames, "rest") : undefined;
     if (mark && (restMarks.get(piece) ?? mark) !== mark) throw noRule("two words written alike under different tone marks");
     if (mark) restMarks.set(piece, mark);
+    // A word's own mark replaces a free-standing one on it, so the word may stand inside that mark's reach.
+    else if (term && "frames" in term && (toneMark(term.frames, "word") ?? toneMark(term.frames, "span"))) restMarks.set(piece, OWN_MARK);
     return piece;
   };
   const piece = (r: Role): string[] => {

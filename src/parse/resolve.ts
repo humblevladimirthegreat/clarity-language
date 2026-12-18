@@ -798,6 +798,28 @@ function bindContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
   if (part === "x") bindOutcomePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
 }
 
+/**
+ * A name's `-x` in a noun role (`zazozonx`): its associates are a group already named in the conversation that holds
+ * the name (collectives.md#associate-set-resolution), the latest earlier `a`-joined list with the name among its members,
+ * bound by its join word. With none it binds nothing, and who the associates are stays open.
+ */
+function bindNamedGroup(ctx: Ctx, word: LexWord): void {
+  if (!word.plural || !isNounSlot(word)) return;
+  const key = nameKey({ ...word, plural: false });
+  if (!key) return;
+  const open = ctx.clauses.at(-1);
+  const earlier = ctx.anchors.slice(0, open?.before ?? ctx.anchors.length).reverse();
+  for (const anchor of earlier) {
+    for (const filler of Object.values(anchor.fillers)) {
+      const join = filler.join;
+      if (join?.family.kind !== "joinMarker" || join.family.series !== "a" || join.family.hook) continue;
+      if (!filler.words.some((member) => nameKey({ ...member, plural: false }) === key)) continue;
+      ctx.anaphors.push({ pronoun: word, kind: "group", antecedent: join });
+      return;
+    }
+  }
+}
+
 function bindPointer(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
   if (family.kind !== "x") return;
@@ -1196,6 +1218,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
   else if (isPointer(word)) bindPointer(ctx, word);
   else if (isContentAnaphor(word)) bindContent(ctx, word);
   else if (isAsOfOverlay(word)) considerAsOf(ctx, word);
+  else if (word.plural && word.ending === "n" && isNounSlot(word)) bindNamedGroup(ctx, word);
   else bindLandmark(ctx, word);
   noteLandmark(ctx, word, slot);
 

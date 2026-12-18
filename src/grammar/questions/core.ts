@@ -58,6 +58,15 @@ export const grammar = {
         { anchor: "questions.md#fill-all", quote: "A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*)." },
         { anchor: "questions.md#fill-all", quote: "Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word." },
         { anchor: "questions.md#fill-all", quote: "A blank may also stay in its statement place, after a known word (`yel zazozon dar vayebel.` = `yel dar zazozon vayebel.`)." },
+        { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "*who* / *which* still uses join `-r` (fill-ask): a blank to fill, not a yes/no check." },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "fill-ask blank = a join in `-r`; its vowel says what you ask, and the number of items listed before it (0, 1, 2+) is the same count as on single-item / standalone joins." },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "`…ar`: 0 *who/what?*, 1 *what/which (unknown) X?*, 2+ *which of these?*" },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "`…er`: *anything?*, *any X?*, *any of these?*" },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "`…or`: *what's the priority?*, *which X is first?*, *which ranks highest?*" },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "`…ur`: *what else?*, *what else (besides X)?*, *what else?* / *other than these?*" },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "One item names the kind you ask within; several items are the ones you ask among." },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "Contrast: `zazozon dodozel vayebel. yel dodozel dar.` (*Which dog?*), and the same with `der` (*Any dog?*), `dor` (*Which dog is first?*), `dur` (*What else besides the dog?*)." },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "Nothing listed: `-r` in the asked-about role = open *who* / *what*; bare `var` / `xar` = *what did they do?* / *what happened?*; bare `har` = *when?*" },
       ],
       noTeaching: {
         "questions.md#question": "questions.md#question comes before the blank: it contrasts a question with no join `-r`, which asks yes or no, and the blank is taught in the next section.",
@@ -80,6 +89,14 @@ export const grammar = {
         { text: "yel zarx vowurol.", teach: true },
         { text: "yel zeyel zarx vowurol.", teach: true },
         { text: "yel zar dodozel vayebel.", teach: true },
+        { text: "yel dodozel dogozel dar zazozon vayebel.", teach: true },
+        { text: "yel der zazozon vayebel.", teach: true },
+        { text: "zazozon dodozel vayebel. yel dodozel dar.", teach: true },
+        { text: "zazozon dodozel vayebel. yel dodozel der.", teach: true },
+        { text: "zazozon dodozel vayebel. yel dodozel dor.", teach: true },
+        { text: "zazozon dodozel vayebel. yel dodozel dur.", teach: true },
+        { text: "zazozon dodozel dogozel dal vayebel. yel dodozel dogozel dor.", teach: true },
+        { text: "yel har zazozon vowurol.", teach: true },
       ],
       reject: [],
       same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."], ["yel hewem blar zazozon vowurol.", "yel zazozon vowurol hewem blar."]],
@@ -253,7 +270,8 @@ export const grammar = {
       reject: [],
     },
     // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts). On a word whose reading is a link (a
-    // polar word, a linker, an opening hook) the reader puts it on that link (`placeTones`, src/interpret/tones.ts).
+    // polar word, a linker, an opening hook) the reader puts it on that link (`placeTones`, src/interpret/tones.ts). It
+    // replaces a free-standing mark on that word (`enforceTones`).
     {
       id: "tone.scope.word",
       shape: "word",
@@ -264,11 +282,17 @@ export const grammar = {
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
         { anchor: "polar-inventory.md#answer-command", quote: "For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it." },
         { anchor: "questions.md#question-tone", quote: "Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`)." },
+        { anchor: "polar-inventory.md#the-six-polar-words", quote: "Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice." },
+        { anchor: "tone-marks.md#showing-your-tone", quote: "An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there." },
       ],
-      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol."],
+      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol.", { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],
+      // The attached mark replaces the outer one on its word, so the start `!` colors `zazozon` alone.
+      same: [["! zazozon ?vowurol.", "!zazozon ?vowurol."]],
+      differ: [["! zazozon ?vowurol.", "! zazozon ?!vowurol."]],
     },
-    // A free-standing mark colors the rest of the sentence (`enforceTones`, enforce-word.ts).
+    // A free-standing mark colors the words after it, up to the period or the next free-standing mark (`enforceTones`,
+    // enforce-word.ts); a start mark that reaches the whole sentence is a whole-clause frame (scope.ts).
     {
       id: "tone.scope.rest",
       shape: "word",
@@ -278,9 +302,12 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
         { anchor: "questions.md#question-tone", quote: "Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`)." },
+        { anchor: "tone-marks.md#showing-your-tone", quote: "Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`)." },
       ],
-      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol."],
+      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol.", { text: "! zazozon % dodozel vayebel.", teach: true }],
       reject: [],
+      // A later free-standing mark cuts the start mark short, so the start `!` colors `zazozon` alone.
+      same: [["! zazozon % dodozel vayebel.", "!zazozon % dodozel vayebel."]],
     },
 
     // ---- reservations: citations (`enforceCitationSentences` and `enforceResult`, enforce.ts) ----

@@ -227,23 +227,23 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z` or `d` is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows e61857e50a27 | prose a2ca4446ed67 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #identity | rows f50829bfdd8b | prose a2ca4446ed67 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every
   accept: zalazun gorel blazozon.
-  teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx.
+  teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx. ; zazozon zalazun zal danal gorel varuyol.
 row reserved.identityEnding | word | closed
   decision: D-33
   advice: Write `gorel` (or `gorem` for basically the same).

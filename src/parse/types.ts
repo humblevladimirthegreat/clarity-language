@@ -582,9 +582,11 @@ export type ParseResult = {
 
 /**
  * The kind of word that points back, which sets how its antecedent is found. `asOf`: an as-of resume (`henar`), bound
- * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of).
+ * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of). `group`: a name's `-x` (`zazozonx`), its
+ * associates bound to a group already named in the conversation that holds the name, the join word of an earlier
+ * `a`-joined list (collectives.md#associate-set-resolution).
  */
-export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf";
+export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf" | "group";
 
 /** A free point-back hook and the landmark it resumes, from the one store a hooked join's point-back reads too. */
 export type PointBack = { hook: LexWord; landmark: LexWord };
@@ -699,12 +701,13 @@ export type ToneRecord = {
   at: number;
   /**
    * The words it colors: the word or span; the island's words; for a free-standing mark, the words after it up to the
-   * period or the next free-standing mark (tone-marks.md#showing-your-tone).
+   * period or the next free-standing mark, less each word with a mark of its own (tone-marks.md#showing-your-tone).
    */
   words: LexWord[];
   /**
-   * A free-standing mark before the first word of its sentence: it colors the whole sentence, so the resolve stage
-   * emits it as a whole-clause frame. A free-standing mark later in the sentence colors only its words.
+   * A free-standing mark before the first word of its sentence that colors the whole sentence (no later free-standing
+   * mark cuts it short, and no word after it has a mark of its own), so the resolve stage emits it as a whole-clause
+   * frame. Any other free-standing mark colors only its words.
    */
   initial?: true;
 };

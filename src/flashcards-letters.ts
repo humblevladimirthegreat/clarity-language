@@ -186,6 +186,8 @@ function endingLine(ending: string, pos: string | undefined, host: Pick<Publishe
     return undefined;
   }
   if (!pos && ending === "n") return { letters: "n", text: "these pronouns end in `-n`, like a name" };
+  // Soft *we*, `ayam` (collectives.md#addressing-several-people).
+  if (!pos && ending === "m") return { letters: "m", text: "soft: hedges whether you really share the act" };
   return undefined;
 }
 

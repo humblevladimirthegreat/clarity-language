@@ -28,13 +28,13 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
-- #associate-set-resolution: 1 grammar row cite (src/grammar/)
-- #verbs-v: 1 construction home, 7 grammar row cites (src/grammar/)
-- #reciprocal: 4 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 5 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
-- #vocatives-y: 1 construction home, 1 rejection, 4 grammar row cites (src/grammar/)
-- #where-x-sits: 5 grammar row cites (src/grammar/)
+- #associate-set-resolution: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
+- #reciprocal: 1 interpreter class, 10 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 13 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 6 grammar row cites (src/grammar/)
+- #vocatives-y: 1 construction home, 1 rejection, 8 grammar row cites (src/grammar/)
+- #where-x-sits: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
@@ -48,13 +48,20 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associate-set-resolution | rows fb3da68ad4d9 | prose cac994093ff2 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/plurality.ts)
+stamp: #associate-set-resolution | rows b6cfa7655f88 | prose 6732a4b42254 | confirmed by agent 2026-12-18, prose changed
+rows: 2 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
+row resolve.group.bound | word | allowed
+  slot: z|d|b -n plural
+  reads: link | key anaphor:group
+  also cites: collectives.md#associate-set-resolution
+  accept: zazozon zalazun zal vowurol. zazozonx veruvol.
+  teach: zazozon zalazun zal vowurol. zazozonx veruvol.
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
+  also cites: collectives.md#associate-set-resolution
   accept: xazozonx zazozon vowurol.
   reject: zazozon vowurol hurolx.
 -->
@@ -76,6 +83,14 @@ When the list matters, name the members with a [join](/joins) such as `zal` *and
 > "Azozon and Alazun walk."
 
 When it doesn't matter, leave `-x` as it is, and the listener guesses in this order: a group already named in the conversation, then the obvious group in the scene (this meeting, this household). With neither cue the group stays open, and the listener may or may not be in it.
+
+A list you joined earlier is a group already named. Once Azozon and Alazun have walked together, Azozon's associates are Alazun:
+
+> `zazozon zalazun zal vowurol. zazozonx veruvol.`
+>
+> [z-Azozon | z-Alazun | z-and] | v-walk . z-Azozon-x | v-run
+>
+> "Azozon and Alazun walk. Azozon and associates run." (Azozon and Alazun)
 
 If the wrong reading would matter, say so. Use `aya` or a join for *you and I*. For *not you*, one way is `-x` on the speaker word, `uwenx`, which leaves the listener out:
 
@@ -110,6 +125,7 @@ rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
   slot: v {parser.JOIN_SERIES}
+  also cites: collectives.md#verbs-v
   accept: zayan varx.
   teach: zayan varx. ; zayan valx.
 -->
@@ -197,6 +213,18 @@ To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one
 
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #reciprocal | rows 1eff33490a9f | prose 08f8cf5dd8ab | confirmed by agent 2026-12-18, prose unchanged
+rows: 1 (src/grammar/plurality.ts)
+form ewu
+row reciprocal.each | word | allowed
+  slot: h root ewu -m|l !plural !bl
+  reads: detail:adverb | key reading:reciprocal
+  solve: fn reciprocalOf | holds(M) :- holds(T), on(Id).
+  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
+  accept: zazozon zalazun zal vayebel hewum.
+  teach: zazozon zalazun zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewul.
+-->
 
 For *each other*, join the people in `/z/` and add **`hewum`** after the verb. The root is `ewu` *reciprocity*: each one does it to the others.
 
@@ -240,7 +268,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one
+  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
@@ -318,16 +346,23 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 3ca11d419716 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
-rows: 1 (src/grammar/plurality.ts)
+stamp: #addressing-several-people | rows 17f5246dd8be | prose 579f1b82bfa7 | confirmed by agent 2026-12-18, prose changed
+rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
+form aya
 row link.addressees | predicate | allowed
   slot: root awanx {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
+row word.softWe | word | allowed
+  slot: z|d|b root aya -m !plural
+  reads: label | key word:softWe
+  also cites: collectives.md#addressing-several-people
+  accept: zayam vowurol.
+  teach: zayam vowurol.
 -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
@@ -364,6 +399,12 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 
 *Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act.
 
+> `zayam vowurol.`
+>
+> z-co-participation | v-walk
+>
+> "We walk, if you're coming along."
+
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 
 ### Vocatives (`/y/`)
@@ -375,6 +416,7 @@ row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
+  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yogozenx.
   teach: yogozenx.
   reject: yogozelx.
@@ -423,11 +465,11 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 ### Every word that takes `-x` {#where-x-sits}
 <!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #where-x-sits | rows ac15769f36a7 | prose 04f3a1efa6fc | confirmed by agent 2026-12-17, prose changed
+stamp: #where-x-sits | rows d2607a22fa64 | prose 04f3a1efa6fc | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
-  also cites: collectives.md#where-x-sits
+  also cites: collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: yogozenx.
   reject: zazozon vowurol hurolx.
@@ -547,12 +589,12 @@ z-family | v-sing-x
 *The family sings as one unit.*
 :::
 
-**2.** `zalazun zahelan zal dehorolx gradol vayebel.`
+**2.** `zalazun zahelan zal dehorolx gradol vayebel. zalazunx vozuyel.`
 
 ::: details Show answer
-[z-Alazun | z-Ahelan | z-and] | [d-sheet-music-x | g-two] | v-see
+[z-Alazun | z-Ahelan | z-and] | [d-sheet-music-x | g-two] | v-see . z-Alazun-x | v-sing
 
-*Alazun and Ahelan see two sheets of music.* (two each or two in all, not said which)
+*Alazun and Ahelan see two sheets of music. Alazun and associates sing.* (two each or two in all, not said which; Alazun's associates are Ahelan, the group already named)
 :::
 
 **3.** `zobonol zadorol zal garolemx.`

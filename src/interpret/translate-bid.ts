@@ -1,0 +1,55 @@
+/**
+ * Rows 80 and 81 (conversation-length.md#conversation-length): a bid, a greeting on your own name with a talk-length
+ * vowel (`azozoxan.`), offers how much time its greeter has, and the bids of a conversation set its limit.
+ *
+ * - Row 80: the bid is `holds(bid(Who, V, N)) :- on(Id).`, `Who` the name it greets with (`azozo`; the speaker word's
+ *   `sp("…")`), `V` the vowel, and `N` its place on the size series the token.greeting row orders in `reads.values.scale`
+ *   (`a` > `o` > `e` > `u`: `a` 4 down to `u` 1).
+ * - Row 81: the limit is the least bid said: `holds(narrowed(N))` for a level some bid lies below, and
+ *   `holds(limit(V))` for a bid's level that none does. So the other party's lesser bid sets the shared limit
+ *   (`azozoxan. alazuxen.`: `limit(e)`), and a later, lower bid narrows it while a higher one leaves it as it is.
+ *
+ * A departure (`bid: departure`) is a bid on the same scale. A bid with a frame, detail or claim of its own, and a call
+ * with a vowel (`yalazuxon.`, read with its call), are not this row's.
+ */
+import { grammar as compounds } from "../grammar/compounds.js";
+import { accountReading, isEmptyClaim, str } from "./translate-helpers.js";
+import type { Ctx } from "./translate-types.js";
+import { type Translator } from "./translate.js";
+import { readingParts } from "./translate-steps.js";
+import type { Frame, Reading } from "./types.js";
+
+/** The size series from the most time down (`a>o>e>u`), as the token.greeting row's `reads.values.scale` gives it. */
+const SCALE: readonly string[] = (() => {
+  const scale = compounds.constructions.find((r) => r.id === "token.greeting")?.reads?.values?.["scale"];
+  if (!scale) throw new Error("translate-bid: the token.greeting row gives no reads.values.scale");
+  return scale.split(">");
+})();
+
+/** The values a bid's frame carries: its ending, its vowel and a departure. */
+const BID_VALUES: ReadonlySet<string> = new Set(["ending", "stanceVowel", "bid"]);
+
+/** The bid frame of a reading that is one bid and nothing else, or undefined. */
+export function bidOf(reading: Reading): Frame | undefined {
+  const [f, ...rest] = reading.frames;
+  if (!f || rest.length || f.key !== "reading:greeting" || !SCALE.includes(f.values["stanceVowel"] ?? "")) return undefined;
+  if (!Object.keys(f.values).every((k) => BID_VALUES.has(k)) || f.party || f.content?.length || f.inner?.length || f.details?.length) return undefined;
+  if (f.hosted?.kind !== "speaker" && (f.hosted?.kind !== "thing" || !f.hosted.named)) return undefined;
+  if (reading.unread.length || reading.links.length || reading.stanceLists?.length || !isEmptyClaim(reading.claim)) return undefined;
+  return f;
+}
+
+/** Rows 80 and 81's rules for a bid {@link bidOf} took. */
+export function bidRow(tr: Translator, reading: Reading, f: Frame): void {
+  const id = str(reading.id);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
+  const vowel = f.values["stanceVowel"]!;
+  const who = tr.term(f.hosted!, "z", ctx);
+  tr.fromRow(ctx, 80, { values: { Who: who, V: vowel, N: String(SCALE.length - SCALE.indexOf(vowel)) } });
+  tr.fromRow(ctx, 81);
+  tr.use(f);
+  if (!accountReading(tr, reading, readingParts(reading))) return;
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}

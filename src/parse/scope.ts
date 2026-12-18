@@ -13,7 +13,7 @@
  */
 import { invariant } from "../assert.js";
 import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { fillsStandIn, isAsOfOverlay, overlayKey, type ClassifyTables } from "./classify.js";
+import { fillsStandIn, isAsOfOverlay, isSoftWe, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
@@ -365,7 +365,7 @@ function memberNoun(head: LexWord, landmark: boolean): boolean {
   const numeric = head.family.kind === "x" && head.family.xFamily === "numeric";
   const kind = head.family.kind === "content" || (head.family.kind === "x" && head.family.xFamily === "compound");
   const reading = kind ? head.reading === "ordinary" : numeric && head.reading === "number";
-  return reading && (landmark || !head.bl) && (head.ending === "l" || head.ending === "m");
+  return reading && (landmark || !head.bl) && (head.ending === "l" || head.ending === "m") && !isSoftWe(head);
 }
 
 /**

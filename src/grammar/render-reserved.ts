@@ -83,6 +83,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "pronouns|pronouns.md#share": "Role pointers",
   "pronouns|tag-pronouns.md#naming-with-a-tag": "Tag pronouns",
   "pronouns|tag-pronouns.md#tag-pairs": "Tag pronouns",
+  "pronouns|resume-sense.md#resuming-in-a-different-role": "Pronouns and plurality",
   "plurality|plurality.md#associative": "Pronouns and plurality",
   "plurality|collectives.md#vocatives-y": "Pronouns and plurality",
   "plurality|collectives.md#associate-set-resolution": "Pronouns and plurality",

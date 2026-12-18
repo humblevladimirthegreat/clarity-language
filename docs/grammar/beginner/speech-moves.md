@@ -47,7 +47,7 @@ rows: 1 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.
@@ -122,7 +122,7 @@ row link.listener | predicate | allowed
   slot: root awan {closed.pronoun}
   reads: link | key slot:listener
   predicate: buildHeadTerm (kept as code)
-  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, speech-moves.md#vocative
+  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, speech-moves.md#vocative, sentence-linkers.md#past-a-period
   accept: yalazun. zawan vowurol.
   teach: yalazun. zawan vowurol.
 -->

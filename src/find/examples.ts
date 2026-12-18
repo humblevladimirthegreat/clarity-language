@@ -145,8 +145,9 @@ export function parseExample(
   const readings = parser.read(result, tables);
   const boundResumes = new Set<LexWord>();
   for (const bind of result.resolve?.anaphors ?? []) {
-    // A topic pronoun spells its own root, not a cut of its antecedent's, so it counts as a use.
-    if (bind.antecedent && bind.kind !== "topic") boundResumes.add(bind.pronoun);
+    // A topic pronoun spells its own root, not a cut of its antecedent's, so it counts as a use; so does a name whose
+    // `-x` is bound to a group already named (`zazozonx`, collectives.md#associate-set-resolution).
+    if (bind.antecedent && bind.kind !== "topic" && bind.kind !== "group") boundResumes.add(bind.pronoun);
   }
   return {
     words: flattenWords(result, chunksOf(text), readings),

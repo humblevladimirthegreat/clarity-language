@@ -20,10 +20,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
-- #proper-name--n: 1 grammar row cite (src/grammar/)
-- #name-instance--ln: 1 construction home, 2 rejections, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #proper-name--n: 5 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 2 interpreter classes, 18 grammar row cites (src/grammar/)
+- #countries-traditions: 4 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
-- #multipart-names: 3 grammar row cites (src/grammar/)
+- #titled-phrases: 6 grammar row cites (src/grammar/)
+- #multipart-names: 14 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
@@ -105,7 +107,7 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 ### One of a name (`-ln`) {#name-instance--ln}
 <!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`, never on `/ɡ/`, `/v/`, `/h/`, `/w/`, `/th/`, a special pronoun (`zuweln` is not a word) or a `gl-` word (family name first: `glolowon zaloln`). A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `-x` after `-ln` = a set of them (`zalazun dazozolnx vayebel.` = Alazun sees some Azozons); on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #name-instance--ln | rows d012582776de | prose 58190ad37586 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #name-instance--ln | rows 47d3e7664554 | prose 58190ad37586 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/endings.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.npPackage.Citation | placement | allowed
@@ -117,13 +119,14 @@ row sentence.npPackage.Citation | placement | allowed
 row word.ending.ln | word | allowed
   slot: z|d|b|x|y -ln
   reads: label | key ending:ln
-  also cites: proper-names.md#name-instance--ln
+  also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln
   accept: zalazun dazozoln vayebel.
   teach: zalazun dazozoln vayebel. ; zalazun dozuyeln vayebel. ; zalazun dazozolnx vayebel. ; xazozoln zalazun dazozor vayebel. ; zazozoln vuzuvem. ; yazozoln.
 row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot
   slot: g|v|h|w|th -ln
   note: **-ln** names one thing that fills a role, and these slots take no participant
   advice: Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).
+  also cites: proper-names.md#name-instance--ln
   accept: zebahel gazozon vowurol.
   reject: gazozoln
 row reserved.joinNameInstance | word | open | rejects joinNameInstance

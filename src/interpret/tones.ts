@@ -1,8 +1,9 @@
 /**
  * Tone marks on a word, a span, or a scope island (tone-marks.md#showing-your-tone): the reader puts each one on the place
- * that holds what it colors. A free-standing mark at the start of a sentence is a whole-clause frame the resolve stage
- * already emitted (`src/parse/scope.ts`), copied with the other scope frames. A free-standing mark later in the
- * sentence colors only the words after it, so it sits on each of those words, with no clause reach.
+ * that holds what it colors. A free-standing mark at the start of a sentence that colors all of it is a whole-clause
+ * frame the resolve stage already emitted (`src/parse/scope.ts`), copied with the other scope frames. Any other
+ * free-standing mark (later in the sentence, or a start mark that a later one cuts short or a word's own mark
+ * interrupts) colors only its words, so it sits on each of those words, with no clause reach.
  *
  * A tone is voice only, so its frame holds no word (`words` is empty): word coverage is unchanged.
  */

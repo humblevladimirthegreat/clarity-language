@@ -35,10 +35,14 @@ import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { bidOf, bidRow } from "./translate-bid.js";
 import { although, expectationHolder } from "./translate-although.js";
+import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
+import { recastRows } from "./translate-recast.js";
+import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -219,7 +223,14 @@ export class Translator {
     const at = this.turnOf.get(id.split("/")[0]!);
     const reading = this.byId.get(id);
     if (!at || !reading) return this.persons(id);
-    return { ...this.persons(id), person: youOf(reading, at.turn, (t) => this.consts.get(t)) };
+    const you = youOf(reading, at.turn, (t) => this.consts.get(t));
+    // A person term said in another turn (`Reading.people`: a short reply's, a person topic word's) is that turn's person,
+    // as `term` writes it.
+    const said = (t: Term): string | undefined => {
+      const from = this.people.get(t);
+      return from !== undefined && (t.kind === "speaker" || t.kind === "listener" || t.kind === "we") ? this.persons(from)[t.kind] : undefined;
+    };
+    return { ...this.persons(id), person: (t) => you(t) ?? said(t) };
   }
 
   // ── Terms ──
@@ -553,6 +564,8 @@ export class Translator {
       else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
       // Row 59: *although* (dependents.md#hinges).
       else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
+      // Row 79: the result hinge `hahom` (more-hinges.md#result-hinge).
+      else if (resultHinge(f) && !out.result) out.result = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
@@ -628,6 +641,8 @@ export class Translator {
     if (sake) return sakeRow(this, reading, sake);
     const ought = prescriptionOf(reading);
     if (ought) return prescriptionRow(this, reading, ought);
+    const bid = bidOf(reading);
+    if (bid) return bidRow(this, reading, bid);
     if (clauseList(this, reading)) return;
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);
@@ -876,9 +891,16 @@ export class Translator {
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
     if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);
+    // Row 78: *each other* on a joined subject, each ordered pair of members (collectives.md#reciprocal).
+    const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
+    if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);
+    // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
+    const recast = recastRows(this, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
+    if (recast !== true) return recast;
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
+    if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
     const zone = bodyZone(this, reading, frames, ctx, open);
     if (zone && "reason" in zone) return zone;
     if (frames.hinge) {

@@ -104,6 +104,12 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   if (standIn) return standIn;
   if (!term.antecedent) throw noRule("a pronoun with no antecedent");
   if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
+  // A name's `-x` bound to a group already named (collectives.md#associate-set-resolution) is the name itself; its
+  // `-x` is the caller's (`withPlural`).
+  if (term.bind === "group") {
+    if (!values["root"]) throw new Unrealized("missingValue", "a name bound to a group with no root in the view");
+    return leafOf(pos, values["root"], "n", tables);
+  }
   // A resume pinned to one sense (resume-sense.md#resume-sense: `dodozerl`, `dodozerm`) is the antecedent's root in
   // the sense it pins, with the pin marked (`d-←dog.pinned`, `d-←loyalty.pinned`).
   if (values["sense"]) {

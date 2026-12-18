@@ -101,10 +101,26 @@ export function enforceTones(tokens: IToken[]): { tokens: IToken[]; construction
     const words = tonedWords(tokens, i + 1, scope);
     const at = words[0]?.at;
     const before = tokens[i - 1];
-    const initial = scope === "rest" && (!before || before.tokenType === Period || before.tokenType === QMark || before.tokenType === Bang);
+    const initial = scope === "rest" && (!before || before.tokenType === Period || before.tokenType === QMark || before.tokenType === Bang) && !cutShort(tokens, i + 1);
     if (at !== undefined) tones.push({ mark: stack.mark, names, scope, at, words, ...(initial ? { initial: true as const } : {}) });
   });
+  // A mark attached to a word or span replaces a free-standing mark on that word, so a start mark that loses a word colors
+  // only the words it keeps, as a later free-standing mark does (tone-marks.md#showing-your-tone).
+  const own = new Set(tones.filter((tone) => tone.scope === "word" || tone.scope === "span").map((tone) => tone.words[0]));
+  for (const tone of tones) {
+    if (tone.scope !== "rest" || !tone.words.some((word) => own.has(word))) continue;
+    tone.words = tone.words.filter((word) => !own.has(word));
+    delete tone.initial;
+  }
   return { tokens: kept, constructions: [...constructions], tones };
+}
+
+/** Does a free-standing mark come after this one before the period, cutting its reach short? */
+function cutShort(tokens: IToken[], from: number): boolean {
+  for (let i = from; i < tokens.length && tokens[i]!.tokenType !== Period; i++) {
+    if (tokens[i]!.tokenType === Tone && !(tokens[i]!.payload as { attached: boolean }).attached) return true;
+  }
+  return false;
 }
 
 /**

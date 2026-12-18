@@ -39,8 +39,19 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
         { anchor: "dependents.md#dependent-clauses", quote: "Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content)" },
+        // A bare `-rl` stand-in before a period stands for the next sentence through its link, as a hinge's `blarl` does
+        // (read-terms.ts `headTerm`); with no next sentence it points nowhere.
+        { anchor: "sentence-linkers.md#past-a-period", quote: "No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch; a stand-in's clause may instead be the next sentence, after a period right after the stand-in, and fills its role (`zual gogozel vezuvel thahum blarl. zogozer guzemel.`; with no hinge, `zazozon vezuyol balazun darl. zodozel veruvol.`)." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "The clause can also be the next sentence: a period closes the main sentence right after the stand-in, and the sentence after the rest fills the stand-in's role." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "A stand-in with no hinge works the same way: in `zazozon vezuyol balazun darl. zodozel veruvol.`, the next sentence, *the dog runs*, is what Azozon tells Alazun." },
       ],
-      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }, "zual gogozel vezuvel thahum blarl. zogozer guzemel."],
+      accept: [
+        { text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true },
+        { text: "zazozon vayebel derl zalazun vowurol.", teach: true },
+        { text: "zual gogozel vezuvel thahum blarl. zogozer guzemel.", teach: true },
+        "zazozon vezuyol balazun darl. zodozel veruvol.",
+        "zazozon vayebel derl. zalazun vowurol.",
+      ],
       reject: [],
     },
     {

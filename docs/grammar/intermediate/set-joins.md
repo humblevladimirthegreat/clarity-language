@@ -43,8 +43,9 @@ Page shape read by code:
 - generated tables (2): each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source (scripts/cheat-sheet-blocks.ts)
 - movedFrom entries (11): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #and-or-and-denying-a-whole-list: 1 construction home, 2 grammar row cites (src/grammar/)
-- #set-joins-with-one-item-or-none: 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #and-or-and-denying-a-whole-list: 1 construction home, 7 grammar row cites (src/grammar/)
+- #set-joins-with-one-item-or-none: 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #named-phrase-n: 1 interpreter class, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- set-joins.md
 -->
 
@@ -62,6 +63,7 @@ row landmarkListDenial | word | allowed
   slot: b root u {parser.JOIN_SERIES} bl
   reads: structure | key wordFamily:joinMarker
   predicate: enforceLocks (kept as code)
+  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon el blohahal blezahol bal blul.
   teach: zazozon el blohahal blezahol bal blul.
 -->
@@ -133,13 +135,13 @@ A lone `vul` reply after a landmark list ([short replies](/fill-ask-jobs#short-r
 ### Set joins with one item or none {#set-joins-with-one-item-or-none}
 <!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings: the four of joins#join-endings (link, not restated), `-n` here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m` exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #set-joins-with-one-item-or-none | rows 936688cf113c | prose 25ebde1156f0 | first stamp by agent 2026-12-12
+stamp: #set-joins-with-one-item-or-none | rows 473d24eaa584 | prose 25ebde1156f0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ae | set parser.JOIN_SERIES
 row joinSeries.ae | word | allowed
   slot: root ae {parser.JOIN_SERIES}
   reads: structure | key joinSeries:ae
-  also cites: set-joins.md#and-or-and-denying-a-whole-list
+  also cites: set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#set-joins-with-one-item-or-none
   accept: zazozon vowurol veruvol vael.
   teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem
 -->
@@ -265,6 +267,17 @@ Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone
 ### A set phrase as one name (`-n`) {#named-phrase-n}
 <a id="named-list"></a>
 <!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #named-phrase-n | rows 9add29b2f8da | prose 1d21080d37b9 | confirmed by agent 2026-12-18, prose unchanged
+rows: 1 (src/grammar/joins/structure.ts)
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
+row reading.namedList | word | allowed
+  slot: z|d|b {parser.JOIN_SERIES} -n
+  reads: structure | key reading:namedList
+  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases
+  accept: zobodel zubudal zan
+  teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
+-->
 
 Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). With items before it, the `-n` makes the whole list one name, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
 

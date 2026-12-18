@@ -37,8 +37,12 @@ import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
+import { alwaysNotAsNever } from "./read-never.js";
+import { resumedHinge } from "./read-resumed-frame.js";
+import { recastEvents, recastOf } from "./read-recast.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
+import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
@@ -158,6 +162,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   }
   if (row.cls.startsWith("frame:")) {
     const frame = placeFrame(key, word, here);
+    // A `/th/` resume of a hinge (`thoher`) is that hinge again, with its condition.
+    resumedHinge(frame, word, here);
     for (const w of unit.modifiers) {
       const holder: Detail = detailOf(key, word, "frame", here.ctx.options.tables);
       modifier(w, here, holder);
@@ -456,14 +462,23 @@ export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h
  * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
  * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
  * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
- * (`unit:h`), with the model of the pair it resumes.
+ * (`unit:h`), with the model of the pair it resumes. Root `ewu` on `/h/` (`hewum`, `hewul`) there is *each other*
+ * (collectives.md#reciprocal): the act runs between the members, `reciprocal`.
  */
 function eachOtherRelations(reading: Reading): void {
   const z = reading.claim.roles.z;
   if (z?.kind !== "list" || !z.join || z.values["series"] !== "a") return;
   for (const detail of reading.claim.details) {
     if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
+    if (isReciprocal(detail)) detail.values["role"] = "reciprocal";
   }
+}
+
+/** `hewum` / `hewul`, root `ewu` on `/h/` in `-m` or `-l` with no `bl-` word (collectives.md#reciprocal). */
+function isReciprocal(detail: Detail): boolean {
+  const word = detail.words.length === 1 ? detail.words[0]! : undefined;
+  if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== "h" || word.plural) return false;
+  return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === "m" || word.ending === "l");
 }
 
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
@@ -573,12 +588,13 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const ability = hostlessAbilityVerb(unit.coord);
       if (ability) placeFrame(wordKey(ability), ability, here);
       else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
-      else here.reading.claim.verb = vpTerm(unit.coord, here, clause);
+      else recastOf((here.reading.claim.verb = vpTerm(unit.coord, here, clause)), here);
       return;
     }
     case "predicate": {
       const term = thing(unit.adj.word);
       if (term.kind === "thing") resumedRelation(unit.adj.word, here, term.values);
+      recastOf(term, here);
       addDetails(term, [adjDetail(unit.adj, here, clause)]);
       here.reading.claim.predicate.push(term);
       return;
@@ -671,6 +687,7 @@ export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(claus
   const here: Here = { ...outer, reading };
   for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  alwaysNotAsNever(here, clauseFrames);
   overTermDenials(reading, clauseFrames);
   return reading;
 }
@@ -702,6 +719,7 @@ function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
  * topic word's root.
  */
 function linkerLink(word: LexWord, here: Here): Link {
+  personTopic(word, here);
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
@@ -834,6 +852,7 @@ function readClause(clause: Clause, utterance: number, body: number, id: Reading
   const here: Here = { ctx, reading, utterance, body };
   for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  alwaysNotAsNever(here, clauseFrames);
   overTermDenials(reading, clauseFrames);
   earlierMembers(reading, ctx);
   stackedHinge(reading);
@@ -904,8 +923,15 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
     if (root === CLOSED.microphone) frame.hosted = { kind: "speaker", word, values: termValues(word) };
     else if (root === CLOSED.headphones) frame.hosted = { kind: "listener", word, values: termValues(word) };
     else frame.hosted = thing(word);
+    // The same speaker's later bid, which the resolve stage reads as a goodbye, is a departure on `o`, `e` or `u`
+    // (`bid: departure`, the token.greeting row's `reads.values`); `a` has no departure reading.
+    const goodbye = here.ctx.sentences.some((s) => s.utterance === here.utterance && s.body === here.body && s.goodbye);
+    if (goodbye && DEPARTURE_VOWELS.has(frame.values["stanceVowel"] ?? "")) frame.values["bid"] = "departure";
   }
 }
+
+/** The bid vowels that say how soon a goodbye leaves (conversation-length.md#conversation-length). */
+const DEPARTURE_VOWELS: ReadonlySet<string> = new Set(["o", "e", "u"]);
 
 /**
  * A lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a plain sake word in a sentence with no claim of
@@ -1053,6 +1079,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
   shareEvents(ctx.shares, allReadings(out));
+  recastEvents(allReadings(out));
   coAgents(allReadings(out));
   return out;
 }

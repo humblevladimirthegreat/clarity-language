@@ -12,8 +12,12 @@ import { dropAsides } from "./translate-aside.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
+import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
+import { soResult } from "./translate-result.js";
 import { memberClaimsOf } from "./translate-members.js";
+import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
+import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
 import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
 import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
@@ -41,6 +45,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   "Translator.verbJoin": methods["verbJoin"],
   abilityOf,
   although,
+  bidRow,
   clauseList,
   climateOf,
   dropAsides,
@@ -58,10 +63,14 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   ownActOf,
   prefixedKind,
   prescriptionRow,
+  recastActionOf,
+  recastUnderwayOf,
+  reciprocalOf,
   reportedQuestion,
   resumedDetails,
   sakeRow,
   sentenceTerm,
+  soResult,
   talkRules,
   wrapOf,
   zoneOf,

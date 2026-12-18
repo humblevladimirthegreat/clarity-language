@@ -28,8 +28,13 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben you say the act word twice among the opening `/y/` words." },
         { anchor: "more-turn-words.md#doubled-act", quote: "The repeat never cancels it, so two prohibition words still forbid." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid)." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "`yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it." },
+        { anchor: "more-turn-words.md#insisting", quote: "act word said twice (#doubled-act, `yul yul vozuyul.`)" },
       ],
-      accept: [{ text: "yul yul vozuyul.", teach: true }, "yul yul zazozon vowurol.", { text: "yol yol vabuvul dubogal.", teach: true }, { text: "yel yel zazozon vowurol.", teach: true }, { text: "yal yal zazozon vowurol.", teach: true }, "yom yom vabuvul dubogal."],
+      accept: [{ text: "yul yul vozuyul.", teach: true }, "yul yul zazozon vowurol.", { text: "yol yol vabuvul dubogal.", teach: true }, { text: "yel yel zazozon vowurol.", teach: true }, { text: "yal yal zazozon vowurol.", teach: true }, "yom yom vabuvul dubogal.", "yur yur dubogal vabuvul."],
       reject: [],
     },
     {
@@ -52,6 +57,12 @@ export const grammar = {
         { anchor: "more-turn-words.md#stacked-acts", quote: "The listener always knows the real act from the first word, and answers that act." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "The second word only says how the turn sounds and never moves the verb." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "`yul yel` puts the prohibition first, so it forbids and only sounds like a question" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act)." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act)." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yol yel` request (*Could you…?*)" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "(forbids; no answer owed), `yul yol` sarcastic (don't)." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yom yel` soft request that sounds like a question" },
       ],
       accept: [
         { text: "yol yel vabuvul dubogal zawan.", teach: true },
@@ -82,6 +93,8 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#stacked-acts", quote: "The body is an ordinary yes/no question or fill-ask, in a statement's default order" },
         { anchor: "more-turn-words.md#stacked-acts", quote: "`yal yel ? zazozon vowurol.` is *Doesn't Azozon walk?*" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yal yel` rhetorical question" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yam yel` musing" },
       ],
       accept: [{ text: "yal yel ?zar vegemal.", teach: true }, { text: "yal yel ? zazozon vowurol.", teach: true }, { text: "yam yel ?zar vegemal.", teach: true }, "yal yel zar vegemal."],
       reject: [],
@@ -104,6 +117,7 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#stacked-acts", quote: "In `yel yal`, the **quiz**, you already hold the answer and want the other person to say it, and the body takes a question's default order" },
         { anchor: "more-turn-words.md#stacked-acts", quote: "Order picks the act: `yel yal ? zazozon vowurol.` asks *Does Azozon walk?*" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer)" },
       ],
       accept: [{ text: "yel yal ?zar dubogal vabuvul.", teach: true }, { text: "yel yal ? zazozon vowurol.", teach: true }],
       reject: [],
@@ -142,8 +156,11 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) right before it, to say how strongly it holds." },
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A degree word grades the word right after it, so here it grades the reaction." },
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing!" },
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together." },
+        { anchor: "more-turn-words.md#insisting", quote: "reaction a degree word before it, as a content word (`welazem yemem.`)" },
       ],
-      accept: [{ text: "welazem yemem.", teach: true }, { text: "yemem.", teach: true }, { text: "welazem glugomam yuburol.", teach: true }],
+      accept: [{ text: "welazem yemem.", teach: true }, { text: "yemem.", teach: true }, { text: "welazem glugomam yuburol.", teach: true }, "welazem !yemem."],
       reject: [],
       // A house-cast root on `-r` is written by the name (`thingLeaf`, src/realize/terms.ts).
       prefer: { preferSlot: "beforeHost", realize: "thingLeaf" },
@@ -167,6 +184,7 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does." },
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would." },
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective)." },
       ],
       accept: [{ text: "glugomam yuburol.", teach: true }, { text: "welazem glugomam yuburol.", teach: true }, "glonumul yodozel."],
       reject: [],
@@ -185,6 +203,8 @@ export const grammar = {
       message: "/w/ goes before a reaction, not a call",
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A call takes none: the person you call is not more or less called." },
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "A call takes no degree word." },
+        { anchor: "more-turn-words.md#insisting", quote: "call nothing more, the person called is not more or less called" },
       ],
       accept: ["welazem glolamam yalazun.", { text: "welazem yemem.", teach: true }],
       reject: ["welazem yalazun."],
@@ -231,7 +251,7 @@ export const grammar = {
       status: "closed",
       decision: "D-59",
       advice: "Put nothing between the two act words; a call, a reaction or a hook goes before the first.",
-      cite: { anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." },
+      cite: [{ anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." }, { anchor: "more-turn-words.md#stacked-acts", quote: "Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`)." }],
       accept: [],
       reject: ["yel al yol zazozon vowurol."],
     },
@@ -247,7 +267,7 @@ export const grammar = {
       decision: "D-59",
       advice: "Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).",
       message: "a stack has two act words at most: the first is the real act and the second how it sounds, so a third has nothing left to say",
-      cite: { anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." },
+      cite: [{ anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." }, { anchor: "more-turn-words.md#stacked-acts", quote: "Two act words at most, nothing between them (D-59)" }],
       accept: ["yul yul vowurol.", { text: "yol yel vabuvul dubogal zawan.", teach: true }],
       reject: ["yul yul yul vowurol.", "yel yol yal zazozon vowurol."],
     },
@@ -263,7 +283,7 @@ export const grammar = {
       status: "closed",
       decision: "D-43",
       advice: "Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`).",
-      cite: { anchor: "more-turn-words.md#describe-turn-word", quote: "A bare `/b/` there would start the body as the person who receives." },
+      cite: [{ anchor: "more-turn-words.md#describe-turn-word", quote: "A bare `/b/` there would start the body as the person who receives." }, { anchor: "more-turn-words.md#describe-turn-word", quote: "Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives." }],
       accept: [],
       reject: ["yohumal bazozon.", "yalazun bazozon."],
     },
@@ -284,9 +304,22 @@ export const grammar = {
       { anchor: "more-turn-words.md#intermediate-pick-one", quote: "(nobody does; no reply is owed)", why: "a practice answer's gloss" },
     ],
     pending: [
-      { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben, repeat only the opening act word.", why: "an act word after the body raises `turnMidSentence` (`yul vozuyul yul.`), whose row (speech-moves.md#turn-y, R1 of grammar-tables-speech-dependents) is written in parallel; a third opening act word fails with no rejection id (a hand entry)" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "The listener may still reply to a rhetorical question, but no reply is owed.", why: "no solver field says a reply is owed; the reading gives `values.ask` `rhetorical` and the solver reads it only in `answerable`" },
       { anchor: "more-turn-words.md#command-property", quote: "Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb.", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
+    ],
+  },
+  summaries: {
+    judged: ["more-turn-words.md"],
+    noise: [
+      { anchor: "more-turn-words.md#doubled-act", quote: "Use it most where a missed *don't* would be dangerous.", why: "advice on when to double the word; no form is ruled out" },
+      { anchor: "more-turn-words.md#doubled-act", quote: "`yal` alone is usually left out; `yal yal` is always written.", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
+      { anchor: "more-turn-words.md#doubled-act", quote: "A doubled act word = a more insistent act, also in a calm voice.", why: "restates the first sentence's reading; a calm voice is how it is said, and no written form is ruled out" },
+      { anchor: "more-turn-words.md#command-property", quote: "For the doing, use the verb root: `yol vuyulom` = take care.", why: "advice on choosing the verb root for the doing; `yol vuyulom` is an ordinary command, and no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "more-turn-words.md#command-property", quote: "`yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!).", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
+      { anchor: "more-turn-words.md#command-property", quote: "The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan`).", why: "the engine accepts `yol guyulom zawan.`, but the verbless command has no construction id of its own for a row to name" },
+      { anchor: "more-turn-words.md#command-property", quote: "`yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!).", why: "the verbless prohibition (`yul gonumul.`) is accepted and, like the verbless command, has no construction id of its own for a row to name" },
     ],
   },
 } satisfies GrammarFile;

@@ -1,12 +1,11 @@
 // The rows of list-structure.md, rank-joins.md and set-joins.md (JN3): what the engines do today.
-// set-joins.md#named-phrase-n has no row: a list on `-n` has no construction id and no name reading (`NAME[…]` is
-// the gloss's only, gloss-structure.ts).
 //
-// Four groups. The respectively rows: the `wubam` word, its slot before a `/v/` or `/ɡ/` join, and the three rules
+// Five groups. The respectively rows: the `wubam` word, its slot before a `/v/` or `/ɡ/` join, and the three rules
 // that hold it there (`joinDetail`, `unpickedJoin`, `respectivePartner`), none run by position yet (`listLast` has no
 // site). The item hook rows: a hook + `/b/` on the item right before the join. The SHARED rows: what a word right after
 // a join reads as, by the join's series (`classifySharedRole`, resolve.ts, a table in code). The join series rows: the
-// class or frame key of `ao`, `ae`, `oe`, `uo` and `ue`; the `join.<series>` word rows are the set row of lists.ts.
+// class or frame key of `ao`, `ae`, `oe`, `uo` and `ue`; the `join.<series>` word rows are the set row of lists.ts. The
+// named list row: a list on `-n` is one name over its items (`listTerm`, read-terms.ts); it has no construction id.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -34,6 +33,7 @@ export const grammar = {
         { anchor: "list-structure.md#respectively", quote: "put **`wubam`** right before the join word of one of the two lists" },
         { anchor: "list-structure.md#respectively", quote: "`wubam` can go on either list" },
         { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same" },
+        { anchor: "list-structure.md#respectively", quote: "two `a` lists in one clause don't say who goes with what" },
       ],
       accept: [
         { text: "zazozon zalazun zal dogozel dodozel wubam dal vayebel.", teach: true },
@@ -68,7 +68,7 @@ export const grammar = {
       },
       at: ["listLast"],
       status: "allowed",
-      cite: { anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." },
+      cite: [{ anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." }, { anchor: "list-structure.md#respectively", quote: "The lists can differ in role" }],
       accept: [{ text: "zazozon zalazun zal vowurol veruvol wubam val.", teach: true }],
       reject: [],
     },
@@ -91,10 +91,12 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." },
         { anchor: "list-structure.md#respectively", quote: "with a list of adjectives `wubam` goes on the adjective list, not on the subject list" },
+        { anchor: "list-structure.md#respectively", quote: "Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own." },
+        { anchor: "list-structure.md#respectively", quote: "Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item" },
       ],
       accept: [{ text: "zazozon zalazun zal gelazem gamezem wubam gal.", teach: true }, { text: "zazozon zalazun zal gewem blagayul guzemel wubam gal.", teach: true }],
       reject: [],
-      differ: [["zazozon zalazun zal gewem blagayul guzemel wubam gal.", "zazozon zalazun zal gewem blagayul guzemel."]],
+      differ: [["zazozon zalazun zal gewem blagayul guzemel wubam gal.", "zazozon zalazun zal gewem blagayul guzemel."], ["zazozon zalazun zal gelazem gamezem wubam gal.", "zazozon zalazun zal gelazem gamezem gal."]],
     },
     // `wubam` right before the `a` join (`-l` or `-m`) of a list of two or more: the token walk (enforce.ts, not before a
     // join token), the slot walk (enforce-structure.ts, slot not `joinModifier`) and `enforceRespectively` (a `/w/`
@@ -115,6 +117,8 @@ export const grammar = {
         { anchor: "list-structure.md#respectively", quote: "right before the `a` join word (`-l` or `-m`) of one of the two lists" },
         { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
         { anchor: "list-structure.md#respectively", quote: "Before a choice join such as `del`, `wubam` is an error." },
+        { anchor: "list-structure.md#respectively", quote: "*Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of either list" },
+        { anchor: "list-structure.md#respectively", quote: "two words fill it, each with its host's limits: `wubam` (an `a` join on `-l` / `-m`) and the unpicked `wohevem` (the tie `zoem`, or a hooked join on `-m`); no other `/w/` word goes there" },
       ],
       accept: [{ text: "zazozon zalazun zal dogozel dodozel wubam dal vayebel.", teach: true }, { text: "zazozon zalazun zal vowurol veruvol wubam val.", teach: true }],
       reject: [
@@ -158,9 +162,10 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#respectively", quote: "the two lists must have the same number of items" },
         { anchor: "list-structure.md#respectively", quote: "another `a` list in the same clause with the same number of items" },
+        { anchor: "list-structure.md#respectively", quote: "With a list of adjectives, `wubam` goes on the adjective list." },
       ],
       accept: [{ text: "zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.", teach: true }],
-      reject: ["zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun wubam zal vowurol."],
+      reject: ["zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun wubam zal vowurol.", "zazozon zalazun wubam zal gelazem gamezem gal."],
     },
 
     // ---- a hook + `/b/` on the last item ----
@@ -189,6 +194,7 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "Only the item just before the join word takes a hook this way." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook after an earlier item of the list is not a sentence." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook right after the join word is SHARED, like an adjective there, and belongs to every item." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last" },
       ],
       accept: [{ text: "zodozel zogozel om blahelan zal vowurol.", teach: true }, { text: "zazozon zodozel om blazozor zal vowurol.", teach: true }, { text: "zodozel om blahelan zal zogozel zol garolem.", teach: true }],
       reject: [{ text: "zodozel om blahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
@@ -256,8 +262,11 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After an `a` join it's a property, of each item or (with `-x`) of the list as one unit." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "SHARED = a word right after a join word; it describes each member of the list, written once" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A `/ɡ/` that hosts a `/b/` right after the join is SHARED too" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "(1) what can be SHARED = any word that could go with one item, written once after the join" },
       ],
-      accept: [{ text: "zodozel zogozel zal gamahum.", teach: true }, { text: "zodozel zogozel zal garolem.", teach: true }],
+      accept: [{ text: "zodozel zogozel zal gamahum.", teach: true }, { text: "zodozel zogozel zal garolem.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon guzemel", teach: true }],
       reject: [],
     },
     {
@@ -297,10 +306,10 @@ export const grammar = {
         },
       ],
       status: "allowed",
-      cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "*the most ADJ* / *the ADJ-est* = one name, then `zol`, then the adjective: that one ranks highest on the quality" }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "Count the names before `zol`: one = *the most*; two = *more than*" }],
-      accept: [{ text: "zodozel zogozel zol garolem.", teach: true }, "zodozel zogozel zuol garolem.", "zodozel zogozel zaol garolem.", { text: "zazozon zol gamahum.", teach: true }],
+      cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "*the most ADJ* / *the ADJ-est* = one name, then `zol`, then the adjective: that one ranks highest on the quality" }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "Count the names before `zol`: one = *the most*; two = *more than*" }, { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "`oe`, `o` / `uo`, `ao` = the scale" }, { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "an `/h/` after nouns is SHARED only as a scale (after `o` / `uo`, `oe`, `ao`)" }, { anchor: "rank-joins.md#rank-joins", quote: "Near miss: plain rank `zol` in the same place ranks the first name higher" }, { anchor: "rank-joins.md#rank-joins", quote: "*More* / *most* and *less* / *least* = `o` / `uo` + the same shared adjective" }, { anchor: "rank-joins.md#rank-single-standalone", quote: "+ SHARED scale: `zol` → superlative, `zuol` → *least*" }],
+      accept: [{ text: "zodozel zogozel zol garolem.", teach: true }, "zodozel zogozel zuol garolem.", "zodozel zogozel zaol garolem.", { text: "zazozon zol gamahum.", teach: true }, "zazozon zalazun zol hahunom vowurol.", { text: "zazozon zalazun zol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }],
       reject: [],
-      differ: [["zodozel zogozel zal garolem.", "zodozel zogozel zol garolem."]],
+      differ: [["zodozel zogozel zal garolem.", "zodozel zogozel zol garolem."], ["zazozon zalazun zol gamahum.", "zalazun zazozon zol gamahum."]],
     },
     {
       id: "shared.equative",
@@ -315,8 +324,8 @@ export const grammar = {
         classNote: "A tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17)",
       },
       status: "allowed",
-      cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With the tie `zoel`, `zodozel zogozel zoel garolem.` is *the dog is as heavy as the cat*." },
-      accept: [{ text: "zodozel zogozel zoel garolem.", teach: true }],
+      cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With the tie `zoel`, `zodozel zogozel zoel garolem.` is *the dog is as heavy as the cat*." }, { anchor: "rank-joins.md#rank-joins", quote: "*A is as ADJ as B* = the names, the tie, then the adjective right after it" }],
+      accept: [{ text: "zodozel zogozel zoel garolem.", teach: true }, { text: "zazozon zalazun zoel gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -343,10 +352,15 @@ export const grammar = {
       cite: [
         { anchor: "rank-joins.md#route-ao", quote: "write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner." },
         { anchor: "rank-joins.md#route-ao", quote: "A route does not say which item is better. With a SHARED quality it sorts the list from low to high" },
+        { anchor: "rank-joins.md#route-ao", quote: "the items in that order, closed with `ao`" },
+        { anchor: "rank-joins.md#route-ao", quote: "First item = where the sequence starts, not the winner" },
+        { anchor: "rank-joins.md#route-ao", quote: "Open `zaom` = *roughly A, then B*" },
+        { anchor: "rank-joins.md#route-ao", quote: "A route does not say which item is better; with a SHARED quality it sorts the list from low to high" },
+        { anchor: "rank-joins.md#route-ao", quote: "Two numbers in a route = two values in order" },
       ],
       accept: [{ text: "zazozon zalazun zahelan zaol", teach: true }, { text: "zazozon zalazun zaom", teach: true }, { text: "zragel zrazal zaol", teach: true }, { text: "zazozon zaol", teach: true }, { text: "zaol", teach: true }, { text: "zazozon zalazun zahelan zaol gamahum.", teach: true }],
       reject: [],
-      differ: [["zodozel zogozel zaol garolem.", "zodozel zogozel zol garolem."]],
+      differ: [["zodozel zogozel zaol garolem.", "zodozel zogozel zol garolem."], ["zazozon zalazun zaol", "zazozon zalazun zaom"]],
     },
     {
       id: "joinSeries.uo",
@@ -357,8 +371,11 @@ export const grammar = {
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`uo`** reverses a ranking" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "With plain `o` the first name ranks highest, and with `uo` it ranks last" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "a leading `u` inverts the vowel after it." },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "`zuol` + a SHARED adjective = *less … than*" },
+        { anchor: "rank-joins.md#rank-single-standalone", quote: "Vowels: `o` rank, `oe` tie, `ao` route, `uo` last place." },
       ],
-      accept: [{ text: "zazozon zalazun zahelan zuol", teach: true }, { text: "zazozon zalazun zuol gamahum.", teach: true }, "zazozon zuol gamahum.", "zazozon zuom"],
+      accept: [{ text: "zazozon zalazun zahelan zuol", teach: true }, { text: "zazozon zalazun zuol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }, { text: "zazozon zuom", teach: true }],
       reject: [],
       differ: [["zodozel zogozel zuol garolem.", "zodozel zogozel zol garolem."]],
     },
@@ -383,9 +400,13 @@ export const grammar = {
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`ue`** offers everything outside the list" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "As two-vowel joins, these three stacks don't take `-r` ([endings on a join](/joins#join-endings))." },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` (invert menu) = *anything but* the listed, a free choice outside the list" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "on `ue`, `-m` leaves the list open" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "As two-vowel joins, the stacks take no `-r`" },
       ],
       accept: [{ text: "zedudal zogudal zuel", teach: true }, { text: "zedudal zogudal zuem", teach: true }],
       reject: [{ text: "zedudal zogudal zuer", rejection: "stackedJoinResume" }],
+      differ: [["zedudal zogudal zuel", "zedudal zogudal zuem"]],
     },
     {
       id: "joinSeries.ae",
@@ -396,10 +417,13 @@ export const grammar = {
       cite: [
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item" },
         { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**)." },
+        { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "*and/or* (several listed items at once) = stack `a` then `e`: `ae`" },
+        { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "On `ae`, open `-m` leaves the list open, as on an and-list" },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny" },
       ],
       accept: [{ text: "zazozon vowurol veruvol vael.", teach: true }, { text: "zedudal zogudal zaem", teach: true }, { text: "zedudal zael", teach: true }, { text: "zedudal zaem", teach: true }],
       reject: [],
-      differ: [["zazozon vowurol veruvol vael.", "zazozon vowurol veruvol vel."]],
+      differ: [["zazozon vowurol veruvol vael.", "zazozon vowurol veruvol vel."], ["zazozon vowurol veruvol vael.", "zazozon vowurol veruvol vaem."]],
     },
     {
       id: "joinSeries.oe",
@@ -430,11 +454,43 @@ export const grammar = {
         { anchor: "rank-joins.md#rank-joins", quote: "In a tie, the order of the names doesn't matter." },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "*A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`" },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as*" },
+        { anchor: "rank-joins.md#rank-joins", quote: "tie = a rank join with two vowels, `o` then `e`: closed `zoel`, open `zoem`." },
+        { anchor: "rank-joins.md#rank-joins", quote: "In a tie the order of the names does not matter" },
+        { anchor: "rank-joins.md#rank-joins", quote: "Ending: `zoel` = exact match; `zoem` = *about as … as*" },
       ],
       accept: [{ text: "zazozon zalazun zoel gamahum.", teach: true }, { text: "zazozon zalazun zoem gamahum.", teach: true }, { text: "zoel", teach: true }, "zazozon zoen"],
       reject: [],
       same: [["zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."]],
       differ: [["zazozon zalazun zoel gamahum.", "zazozon zalazun zoem gamahum."]],
+    },
+
+    // ---- set-joins.md#named-phrase-n: a list named by its join's `-n` ----
+    {
+      id: "reading.namedList",
+      shape: "word",
+      slots: [{ letters: ["z", "d", "b"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      reads: {
+        class: "structure",
+        classKey: "reading:namedList",
+        classAnchor: "set-joins.md#named-phrase-n",
+        classNote: "A list closed by a `/z/`, `/d/` or `/b/` join on `-n` after its items is one name over them, as a proper name is: the list term keeps its members and carries `values.title`, its role letter, as a titled hook carries `values.titleLeft` (`proper-names.md#titled-phrases`)",
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "set-joins.md#named-phrase-n", quote: "the `-n` names the whole list as one title, as it names a person" },
+        { anchor: "set-joins.md#named-phrase-n", quote: "Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle." },
+        { anchor: "set-joins.md#named-phrase-n", quote: "Members keep their usual endings unless a member is itself a name" },
+        { anchor: "proper-names.md#titled-phrases", quote: "put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase." },
+        { anchor: "proper-names.md#titled-phrases", quote: "Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise." },
+      ],
+      accept: [
+        { text: "zobodel zubudal zan", teach: true },
+        { text: "zalazun zahelan zan", teach: true },
+        "zobodel zubudal zan vagedal.",
+        { text: "zalazun dogudal dedudal dan vayebel.", teach: true },
+      ],
+      reject: [],
+      differ: [["zobodel zubudal zal vagedal.", "zobodel zubudal zan vagedal."]],
     },
   ],
   prose: {
@@ -479,5 +535,25 @@ export const grammar = {
       { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "`zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase.", why: "the reading of the `-n` set joins; no form is ruled out" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["list-structure.md", "rank-joins.md", "set-joins.md"],
+    noise: [
+      { anchor: "list-structure.md#respectively", quote: "Cue: same root as `ubal` *socks*.", why: "a memory aid for the root; no form is ruled out" },
+      { anchor: "list-structure.md#fence-nesting", quote: "fence = a list together with the join word that closes it.", why: "defines the term fence; no form is ruled out" },
+      { anchor: "rank-joins.md#invert-u-stacks", quote: "Cues: `u` ≈ undo + `a` ≈ add / `o` ≈ rank / `e` ≈ choice.", why: "a memory aid for the vowels; no form is ruled out" },
+      { anchor: "rank-joins.md#route-ao", quote: "One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*.", why: "the readings of a single-item route; no form is ruled out" },
+      { anchor: "rank-joins.md#route-ao", quote: "Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*.", why: "the readings of a standalone route; no form is ruled out" },
+      { anchor: "rank-joins.md#route-ao", quote: "Cue: `a` ≈ add, then `o` ≈ rank: *and then*.", why: "a memory aid for the vowels; no form is ruled out" },
+      { anchor: "rank-joins.md#rank-single-standalone", quote: "Both tables hold the same eleven join words, generated from the arity rows; count the items before the join.", why: "a pointer to the page's tables and how to look a join up in them; no form is ruled out" },
+      { anchor: "rank-joins.md#rank-single-standalone", quote: "Standalone: `zol` = nothing on top", why: "the readings of standalone rank joins; no form is ruled out" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Both tables are generated from the arity rows.", why: "says where the page's tables come from; no form is ruled out" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "One item: `zal` *just X*, `zam` *X, for one*", why: "the readings of single-item set joins; no form is ruled out" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`.", why: "the reading of the open ending on these groups; no form is ruled out" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Standalone: `zal` *nothing* vs `zual` *everything*", why: "the readings of standalone set joins; no form is ruled out" },
+      { anchor: "set-joins.md#named-phrase-n", quote: "A list that is no set phrase keeps its usual join ending.", why: "advice on when to use `-n`; no form is ruled out" },
+    ],
+    pending: [
+    ],
   },
 } satisfies GrammarFile;

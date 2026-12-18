@@ -496,6 +496,19 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     assert.equal((await follows(two, q("zalazun vowurol."), base)).verdict, "yes");
   });
 
+  it("topic.md#topic: a person topic is fixed to the person its role names when it is set, whoever says the topic pronoun", async () => {
+    const turns = (list: [string, string][]) => logOf(list.map(([speaker, text], at) => ({ speaker, at, text })), tables);
+    const program = (list: [string, string][]): string => translate(turns(list), { lexicon: tables }).program;
+    // `xawan` after a call is the one called, in the other speaker's turn too (topic.md#topic-pronoun).
+    const called = program([["Bea", "yalazun. xawan zalen vowurol."], ["Cy", "zalen veruvol."]]);
+    assert.match(called, /^holds\(owuro\(z\(alazu\)\)\) :- on\("t:1\.0"\)\.$/m);
+    assert.match(called, /^holds\(eruvo\(z\(alazu\)\)\) :- on\("t:1\.1"\)\.$/m);
+    assert.equal((await follows(turns([["Bea", "yalazun. xawan zalen vowurol."], ["Cy", "zalen veruvol."]]), q("zalazun veruvol."), base)).verdict, "yes");
+    // `xuwen` is the speaker who set it, and `xayan` that turn's address set.
+    assert.match(program([["Bea", "xuwen zalen vowurol."], ["Cy", "zalen veruvol."]]), /^holds\(eruvo\(z\(sp\("Bea"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.match(program([["Bea", "yalazun. xayan zalen vowurol."], ["Cy", "zalen veruvol."]]), /^holds\(eruvo\(z\(we\(alazu,sp\("Bea"\)\)\)\)\) :- on\("t:1\.1"\)\.$/m);
+  });
+
   it("R4a-9: a hinge over a say word (blarth first) gives the say term; a ban then denies the condition, which clashes", async () => {
     assert.equal((await follows(p(["k53"]), allow, base)).verdict, "yes");
     assert.deepEqual((await clashes(p(["k53", "p2"]), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1", "t:0.2"]]);

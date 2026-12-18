@@ -153,8 +153,9 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains)." },
         { anchor: "restrictors.md#always-hual", quote: "Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`)." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "Same ending choice on `hual` / `huam`." },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog)." },
       ],
-      accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }, { text: "zalazun vowurol hanurul huam.", teach: true }],
+      accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }, { text: "zalazun vowurol hanurul huam.", teach: true }, { text: "zazozon godozel hual.", teach: true }],
       reject: [],
       differ: [
         ["zahelan vozuyel hual.", "zahelan vozuyel huam."],
