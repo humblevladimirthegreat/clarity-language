@@ -6619,7 +6619,7 @@
     "tracked": true
   },
   "src/realize/frames-number.test.ts": {
-    "hash": "b45b5c3e9bd4",
+    "hash": "773a4ec7b76f",
     "reads": [
       "tsconfig.json"
     ],
@@ -6772,6 +6772,18 @@
       "docs/grammar/",
       "package.json",
       "src/realize/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/realize/number-labels.test.ts": {
+    "hash": "1e52458f5ebe",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7051,6 +7063,18 @@
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/realize/titled-labels.test.ts": {
+    "hash": "3b25d1477c58",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
       "package.json",
       "tsconfig.json"
     ],
