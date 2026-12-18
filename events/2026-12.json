@@ -78189,5 +78189,490 @@
       "id": "trait-tables-carry-slots",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T18:18:16.186Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:18:16.178Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "taken-up"
+    },
+    "seq": 4303,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:18:16.908Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4304,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:18:16.947Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "run-started"
+    },
+    "seq": 4305,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:36:34.986Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "phase-started"
+    },
+    "seq": 4306,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:38:57.940Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 9.01
+      },
+      "finished": "1",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 9.01
+      }
+    },
+    "seq": 4307,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:39:04.806Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4308,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:49:37.999Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "phase-started"
+    },
+    "seq": 4309,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:49:39.857Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.31
+      },
+      "finished": "1",
+      "id": "trait-tables-word-kinds",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.31
+      }
+    },
+    "seq": 4310,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:49:40.007Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "finishing"
+    },
+    "seq": 4311,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:49:40.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:49:40.037Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "40913a5a6f5f6421a57b541bcf24a15ebb8ba147",
+      "step": "retro",
+      "tip": "f559f3c52941116fd91289c67cd11ba62fd1d7e4"
+    },
+    "seq": 4312,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:52:05.707Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-word-grammar",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 4313,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T18:53:42.690Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.04
+      }
+    },
+    "seq": 4314,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:53:42.720Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:53:42.710Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "40913a5a6f5f6421a57b541bcf24a15ebb8ba147",
+      "step": "rebase",
+      "tip": "fc6687e91164311f479d811c3b14baf2d6c62b49"
+    },
+    "seq": 4315,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:53:42.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:53:42.823Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "40913a5a6f5f6421a57b541bcf24a15ebb8ba147",
+      "step": "rebase",
+      "tip": "62cc81674591d9f75e248cad6bf86f51e13231d8"
+    },
+    "seq": 4316,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:53:44.398Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:53:44.390Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "40913a5a6f5f6421a57b541bcf24a15ebb8ba147",
+      "step": "verify",
+      "tip": "431fe75521e14aa5d9383907f065f3766764cfc2"
+    },
+    "seq": 4317,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:56:34.855Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "session-added",
+      "session": "a7e983e92c47b8153"
+    },
+    "seq": 4318,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:57:19.793Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.37
+      }
+    },
+    "seq": 4319,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:57:21.995Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:57:21.961Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "b041d37547b1e518b04fd026a31938f9d6bca8a3",
+      "step": "verify",
+      "tip": "158208c277188a141faa7389e5c55ec438fc4337"
+    },
+    "seq": 4320,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:26.949Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-word-kinds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4321,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:27.004Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:58:26.995Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "b041d37547b1e518b04fd026a31938f9d6bca8a3",
+      "step": "merge",
+      "tip": "158208c277188a141faa7389e5c55ec438fc4337"
+    },
+    "seq": 4322,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:27.237Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:58:27.225Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "f9fe42bb672e670254e2e9fb33b5c1d44d07c6d6",
+      "step": "fold",
+      "tip": "158208c277188a141faa7389e5c55ec438fc4337"
+    },
+    "seq": 4323,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:27.744Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:58:27.737Z",
+      "id": "trait-tables-word-kinds",
+      "kind": "step-begun",
+      "main": "f9fe42bb672e670254e2e9fb33b5c1d44d07c6d6",
+      "step": "cleanup",
+      "tip": "158208c277188a141faa7389e5c55ec438fc4337"
+    },
+    "seq": 4324,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:28.184Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 34,
+        "lines": {
+          "backlog": {
+            "added": 83,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 241,
+            "moved": 0,
+            "removed": 101
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 77,
+            "moved": 0,
+            "removed": 5
+          }
+        },
+        "lines_added": 414,
+        "lines_modified": 63,
+        "lines_removed": 109
+      },
+      "id": "trait-tables-word-kinds",
+      "kind": "done"
+    },
+    "seq": 4325,
+    "subject": {
+      "id": "trait-tables-word-kinds",
+      "kind": "story"
+    }
   }
 ]
