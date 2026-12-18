@@ -1,4 +1,4 @@
-**Status:** IN PROGRESS, 2026-12-18, phase 2 done (a fix to C1's lookahead cache); phase 3 starts at C2.
+**Status:** IN PROGRESS, 2026-12-18, phase 3 done (C2 and C3); phase 4 starts at C4.
 
 ## Work map
 
@@ -7,15 +7,15 @@
 - D3 (test: seeded parse equals cold): C1, holds.
 - D4 (test: other key, truncated or bad file ignored): C1, holds.
 - D5 (test: two saves at once leave a file that loads): C1, holds.
-- D6 (trip cache built, `--no-cache`, optional parameter in `src/round-trip/`): C2.
-- D7 (test: fingerprint changes with engine and data, not with pages or ratchets): C2.
-- D8 (test: served trip equals fresh, its own `source`; an edited text misses): C2.
-- D9 (after dump, cleared then warm, `cmp` against the before dump): C4.
-- D10 (`--variants --check` same cleared, warm and `--no-cache`): C4.
+- D6 (trip cache built, `--no-cache`, optional parameter in `src/round-trip/`): C2, holds.
+- D7 (test: fingerprint changes with engine and data, not with pages or ratchets): C2, holds.
+- D8 (test: served trip equals fresh, its own `source`; an edited text misses): C2, holds.
+- D9 (after dump, cleared then warm, `cmp` against the before dump): C4, holds.
+- D10 (`--variants --check` same cleared, warm and `--no-cache`): C4, holds.
 - D11 (one-word page edit in a scratch worktree, warm equals `--no-cache`): C4.
 - D12 (wall times again, cold, warm and after the page edit): C4.
 - D13a (the parser's engine page, `docs/meta/parser-pipeline.md`, names the lookahead cache, its key and how to clear it): C1, holds.
-- D13b (`docs/meta/realizer.md#round-trip` names the trip cache, what drops it and `--no-cache`): C3.
+- D13b (`docs/meta/realizer.md#round-trip` names the trip cache, what drops it and `--no-cache`): C3, holds.
 - D14 (`npm run engine-diff -- --diff`, no difference): C4.
 - D15 (`npm run round-trip -- --check`): C4.
 - D16 (`npm run round-trip -- --variants --check`): C4.
@@ -26,7 +26,13 @@
 - D1: phase 1, the measurements under **Facts**.
 - D2: phase 1, `src/parse/lookahead-cache.ts`; nothing the site bundles imports it (`verify` passed).
 - D3, D4, D5: `src/parse/lookahead-cache.test.ts`.
+- D6: phase 3, `src/round-trip/trip-cache.ts`, `scripts/lib/trip-cache-file.ts`, `scripts/round-trip.ts`.
+- D7: `scripts/lib/trip-cache-file.test.ts`.
+- D8: `src/round-trip/trip-cache.test.ts`.
+- D9: phase 3, `tmp/scratch/rt-dump-cached.ts` to `tmp/scratch/rt-after.json`, cleared then warm, each `cmp`-equal to `tmp/scratch/rt-before.json`.
+- D10: phase 3, `tmp/scratch/vc-cleared.txt`, `vc-warm.txt` and `vc-nocache.txt` are `cmp`-equal.
 - D13a: `docs/meta/parser-pipeline.md#lookahead-cache`.
+- D13b: `docs/meta/realizer.md#trip-cache`, and a sentence in `#variants`.
 
 ## Closed files
 
@@ -37,12 +43,22 @@
 - `src/parse/llm-examples.ts`
 - `docs/meta/parser-pipeline.md`
 - `scripts/lib/test-cost-allow.tsv`
+- `src/round-trip/trip-cache.ts`
+- `src/round-trip/trip-cache.test.ts`
+- `src/round-trip/corpus.ts`
+- `src/round-trip/round-trip.ts`
+- `src/round-trip/variants.ts`
+- `scripts/lib/trip-cache-file.ts`
+- `scripts/lib/trip-cache-file.test.ts`
+- `scripts/round-trip.ts`
+- `scripts/lib/build-jobs.ts`
+- `scripts/lib/build-job-reads.json`
+- `scripts/lib/test-doc-reads.json`
+- `docs/meta/realizer.md`
 
 ## Clusters left
 
-1. C2, the trip cache (D6, D7, D8): `scripts/round-trip.ts` (the cache files, `--no-cache`, and a `useLookaheadCache()` call before the first parse, which `docs/meta/parser-pipeline.md#lookahead-cache` already says it makes), `src/round-trip/round-trip.ts` (`tripEntry` 105, `roundTrip` 132), `src/round-trip/variants.ts` (`variantOf` 96, `exampleVariants` 116, `variantCorpus` 131, `variantTrips` 151, `sameAsOriginal` 159), `src/round-trip/corpus.ts` (`corpus` 100), perhaps a new `src/round-trip/trip-cache.ts` for the cache type (no file access), each function taking the cache as an optional parameter; the fingerprint beside `readTree` and `unitKeys` (`scripts/lib/test-cache.ts:112`, `:185`); `scripts/lib/build-jobs.ts:132` (the `round-trip variants` job's `caches`, as `lint ageben` at :128 lists its own) and its record (`npm run build-job-reads -- --write "round-trip variants"`, since editing `scripts/round-trip.ts` makes it stale); their tests. Size: about 25k read (`outline --cluster`), so about 75k with the work; phase 2 read every body of these files while mapping, and their facts are under **Facts**.
-2. C3, the trip cache's docs (D13b): `docs/meta/realizer.md#round-trip`.
-3. C4, the after measurements and the checks (D9, D10, D11, D12, D14, D15, D16, D17): `tmp/scratch/rt-dump.ts`, `tmp/scratch/parse-pass.ts`, no tracked file. For D9, add `(await import("../../src/parse/lookahead-cache.js")).useLookaheadCache();` at the top of `tmp/scratch/rt-dump.ts`, so the warm run seeds; it prints the same JSON.
+1. C4, the after measurements and the checks (D11, D12, D14, D15, D16, D17): `tmp/scratch/timed.sh`, `tmp/scratch/rt-dump-cached.ts`, `tmp/scratch/parse-pass.ts`, no tracked file. D11: `npm run unit-worktree -- add pageedit`, copy this worktree's `tmp/cache/lookahead.json` and `tmp/cache/round-trip-variants-trips.json` into its `tmp/cache/`, change one word of prose on a grammar page there, then in it `tmp/scratch/timed.sh` (copy it too) with `--variants --check` and with `--variants --check --no-cache`, `cmp` the outputs, and remove the worktree. D12: `timed.sh OUT --check` and `--variants --check`, each cleared (delete the three cache files) and warm, beside the page-edit run's time; one parse pass with `npx --no-install tsx tmp/scratch/parse-pass.ts`. D14 to D17: `npm run engine-diff -- --diff`, `npm run round-trip -- --check`, `npm run round-trip -- --variants --check`, and the gate's `npm test`.
 
 ## Open files
 
@@ -69,6 +85,10 @@ none
 - **Serving a trip:** a fresh trip's first field is `source` in every branch of `tripEntry` and `roundTrip`, so `{ source, ...stored }` gives the same key order for `JSON.stringify`; the `unsettled` branch can set `detail: undefined`, which JSON drops, so omit it there for a deep-equal served trip. `error` is non-enumerable (`keepError`) and not stored: `--detail`, `--all-gaps` and `--prefer` run with no cache.
 - **A design that fits the phase times:** one cache file per mode (`named()`, so a `--check` run does not drop the variant run's entries); sections by text: the turn (read, or the `TurnRejected` message), the trip less `source`, an original's gloss (or rejected), a candidate's verdict (kept with its gloss, or not), and `sameAsOriginal`'s verdict by original and variant; corpus and variant entries whose `readings` and `meanings` are computed only when read (a served trip never reads them), the per-process memo keyed by tables and cache. `buildExampleIndex` and the candidate texts (`placedWords`, `slotDomains`) still parse, about 5 s seeded; caching candidates by text and a hash of the slot domains would save most of it. `scripts/lib/page-cache.ts` (`PageCache`, `closureCode`, `treeKey`, used by `lint-ageben-docs.ts`) is a precedent for an atomic, keyed cache file.
 
+- **The trip cache (C2):** `src/round-trip/trip-cache.ts` exports `TripCache` (sections `turns`, `trips`, `glosses`, `slots`, `candidates`, `variants`, `same`, each a `TripSection` with `find`, `keep`, `get`, `hits`, `misses`, `used`; `changed`, `used()`, `counts()`, `candidateKey`), `TripCacheData`, `KeptTrip`, `keptTrip`, `servedTrip`, `memoByCache`. `corpus`, `roundTrip`, `tripEntry`, `slotDomains`, `variantOf`, `exampleVariants` (6th parameter), `variantCorpus`, `variantTrips` and `sameAsOriginal` take `cache?: TripCache` last; `corpus.ts` exports `lazyEntry`. `scripts/lib/trip-cache-file.ts` exports `TRIP_ENTRIES`, `TRIP_TREES`, `tripCacheFile`, `diskFile`, `tripFingerprint(root?, read?)` (a `FileKey`, no git, so the build job is not marked as reading git), `readTripCache` and `saveTripCache`. The files are `tmp/cache/round-trip-trips.json` and `tmp/cache/round-trip-variants-trips.json`; a run saves at exit only when it missed or left an entry unused. The default run's timing line ends `, N of M trips from the trip cache`.
+- **Measured in phase 3, load 1.5 to 2.4:** `--variants --check` warm 2.6 s wall (4.3 s user); `--no-cache` 19.9 s wall (29.5 s user); the cleared run was not timed. The variant trip file is 5.2 MB, the lookahead file 24.6 MB. The cached dump's counts: cleared, doc 0 hits and 4946 misses, variants 2219 hits and 36423 misses; warm, all hits.
+- The `round-trip variants` record now lists the `data/` files and paths the import scan probed that do not exist (`*.js`, `*/index.ts`): the preload logs the fingerprint's stats as reads. They hash as absent and cost no miss.
+
 ## Decisions settled
 
 - **The file, not a cheaper miss path** (autonomous, code shape): a warm pass is a tenth of a cold one (3.7 s against 0.34 s), and a cheaper config key would cut only the key strings of the miss path, not the closures, so the file gives most of the gain.
@@ -77,4 +97,5 @@ none
 - **When a process saves** (autonomous, code shape): at exit, synchronously, when it learned a state (`learnedStates() > 0`); through `writeAtomic` (`scripts/lib/write-atomic.ts`, a temporary file then a rename); no save past 64 MiB, three times the doc corpus's file.
 - **Lazy seed** (autonomous, code shape): a full rebuild of the 1.35 million saved configs took 2.2 s, most of a cold pass, so accept states are saved without configs (no prediction reads them), a seeded state builds its configs on its first miss, and a seeded DFA's states join its state map when the DFA first learns a state. Exports walk each DFA from its start.
 - **Test cost row** (autonomous, following `docs/meta/testing.md#test-cost`): `src/parse/lookahead-cache.test.ts` runs about 8 s, since D3 parses every doc example cold and seeded and D5 races two real processes; it has a row in `scripts/lib/test-cost-allow.tsv`.
+- **The trip cache's shape** (autonomous, code shape): one file per mode, sections by text, entries whose readings are read only when asked for (`lazyEntry`), candidates by a hash of the slot domains and the text; `--no-cache` turns off the lookahead cache too, so it is a fully fresh run to compare against; the fingerprint hashes from disk, not git, and its entries include `src/parse/lookahead-cache.ts`, so a fix to the seeded parser drops trips made with it.
 - **The lookahead fix** (autonomous, a bug in a closed file, fixed there): configs name ATN states by their place in `atn.states`, since state numbers repeat; the file's version went to 2 so a file of the old shape is ignored. The cold parser's own config key (`getATNConfigKey`, `src/parse/allstar/dfa.ts:75`) also uses the repeating numbers; that is upstream behaviour the story leaves as it is (a follow-up), and a seeded parser repeats what the parser that learned the file would predict.
