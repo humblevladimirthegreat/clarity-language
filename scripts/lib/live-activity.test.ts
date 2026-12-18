@@ -48,6 +48,9 @@ describe("live activity", () => {
   it("finds the first command", () => {
     assert.equal(firstCommand("cd /a && npm test | tail -3"), "npm test");
     assert.equal(firstCommand("FOO=1 BAR=x npm test"), "npm test");
+    assert.equal(firstCommand("cd /wt && timeout 90 npm test -- x.ts 2>&1 | tail -5"), "npm test -- x.ts 2>&1");
+    assert.equal(firstCommand("UPDATE_GOLDEN=1 timeout -k 5 120s npm test"), "npm test");
+    assert.equal(bash("(timeout 600 npm run -s verify -- --since main 2>&1 | tail -20)"), "scoped verify");
     assert.equal(firstCommand("(cd a; ls)"), "ls)");
     assert.equal(firstCommand("cd a && git add x; git commit -m y"), "git commit -m y");
     assert.equal(firstCommand("cd a || ls"), "ls");

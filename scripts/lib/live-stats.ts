@@ -13,7 +13,7 @@ import { contextTokens, DEFAULT_THRESHOLD } from "../hooks/count-calls.mjs";
 import { markerDir, markerPath } from "../hooks/context-threshold.mjs";
 import { parseJsonl } from "./jsonl.ts";
 import { activityOf, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
-import { openSession, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
+import { openSession, ownEntries, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
 import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCheckouts, type LockWait } from "./live-locks.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
@@ -49,8 +49,8 @@ export function summarize(text: string): TailSummary {
   const open = new Map<string, { call: ToolCall; at: string | null }>();
   let lastAt: string | null = null;
   let lastCheck: TailSummary["lastCheck"] = null;
-  for (const entry of parseJsonl<Entry>(text, "transcript")) {
-    if ((entry.type !== "assistant" && entry.type !== "user") || entry.isSidechain) continue;
+  // A subagent's own transcript marks every record `isSidechain`: `ownEntries` keeps them there.
+  for (const entry of ownEntries(parseJsonl<Entry>(text, "transcript"))) {
     const at = entry.timestamp ?? null;
     lastAt = at ?? lastAt;
     const content = entry.message?.content;

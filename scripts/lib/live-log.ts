@@ -55,11 +55,20 @@ function toolText(name: string, input: unknown): string {
 /** One parsed line of a transcript. */
 export type TranscriptEntry = { type?: string; timestamp?: string; isSidechain?: boolean; message?: { content?: unknown } };
 
-/** The turns of transcript records `entries`, oldest first. */
+/**
+ * The `assistant` and `user` records of transcript records `entries` that are its own agent's, oldest first: a file
+ * that holds records of its own leaves out those marked `isSidechain` (a subagent's, carried in its parent's file),
+ * while a subagent's own file, every record of which is marked so, keeps them all.
+ */
+export function ownEntries(entries: readonly TranscriptEntry[]): TranscriptEntry[] {
+  const turns = entries.filter((e) => e.type === "assistant" || e.type === "user");
+  return turns.some((e) => !e.isSidechain) ? turns.filter((e) => !e.isSidechain) : turns;
+}
+
+/** The turns of transcript records `entries`, oldest first, its own agent's only (`ownEntries`). */
 export function turnsOf(entries: TranscriptEntry[], max = CLIP): LiveTurn[] {
   const turns: LiveTurn[] = [];
-  for (const entry of entries) {
-    if ((entry.type !== "assistant" && entry.type !== "user") || entry.isSidechain) continue;
+  for (const entry of ownEntries(entries)) {
     const at = entry.timestamp ?? null;
     const content = entry.message?.content;
     // A user line with a string body (the prompt, a note the harness adds) is not a turn.

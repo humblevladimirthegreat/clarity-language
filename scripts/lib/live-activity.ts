@@ -11,12 +11,18 @@ export type Activity = (typeof ACTIVITIES)[number];
 /** A tool call: its tool name and its input. */
 export type ToolCall = { name: string; input?: unknown };
 
-/** The first command of a shell command line, after any `cd`, `git add` and `VAR=value` prefix; empty when none is left. */
+/** A command's prefixes that run the command after them: `VAR=value` and `timeout [flags] <duration>`, in any order. */
+const RUNNER_PREFIX = /^(?:[A-Za-z_]\w*=\S*\s+|timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\d+(?:\.\d+)?[smhd]?\s+)+/;
+
+/**
+ * The first command of a shell command line, after any `cd` and `git add`, and with its `VAR=value` and `timeout`
+ * prefixes taken off (`timeout 90 npm test -- FILE` is `npm test -- FILE`); empty when none is left.
+ */
 export function firstCommand(command: string): string {
   const segments = command.split(/&&|\|\||[;|]/).map((s) => s.trim().replace(/^\(\s*/, ""));
   const rest = segments.find((s) => s !== "" && !/^cd(\s|$)/.test(s) && !/^git add(\s|$)/.test(s));
   if (rest === undefined) return "";
-  return rest.replace(/^(?:[A-Za-z_]\w*=\S*\s*)+/, "").trim();
+  return rest.replace(RUNNER_PREFIX, "").trim();
 }
 
 /** The Bash rows, tried in order against the first command; the first match wins. */

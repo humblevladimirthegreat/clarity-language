@@ -91,17 +91,29 @@ export async function pollStory(): Promise<void> {
   else storyBox.replaceChildren(el("p", "error", `Cannot read story ${id}: ${got.problem}.`));
 }
 
+/** Where the right column was scrolled to when a story opened over the Done panel, so Close puts it back. */
+let doneScroll = 0;
+
+/**
+ * Shows story `id` in the Story pane, or none with null. While a story is open the pane takes the whole right column:
+ * the Done panel under it is hidden, and the column scrolls back to its top. Close shows the panel again where it was
+ * scrolled, its open cards still open.
+ */
 export function openStory(id: string | null): void {
+  const column = byId<HTMLElement>("right-column");
+  const done = byId<HTMLElement>("done-part");
+  if (shownStory === null && id !== null) doneScroll = column.scrollTop;
   shownStory = id;
   shownKey = null;
   storyClose.hidden = id === null;
+  done.hidden = id !== null;
   if (lastBacklog) renderBacklog(lastBacklog);
-  if (id === null) storyBox.replaceChildren(el("p", "muted", "Open a story from the backlog."));
-  else {
+  if (id === null) {
+    storyBox.replaceChildren(el("p", "muted", "Open a story from the backlog."));
+    column.scrollTop = doneScroll;
+  } else {
     storyBox.replaceChildren(el("p", "muted", "Loading…"));
-    byId<HTMLElement>("story-part").scrollTop = 0;
-    // The pane heads the right column: scroll the column back to it, as from the Done panel under it.
-    byId<HTMLElement>("right-column").scrollTop = 0;
+    column.scrollTop = 0;
     void pollStory();
   }
 }
