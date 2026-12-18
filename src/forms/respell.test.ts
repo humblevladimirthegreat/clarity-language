@@ -74,6 +74,24 @@ describe("respell", () => {
     assert.equal(respellWord("habal", DEFAULT_INVENTORY, SENSE_ABAM), "habam");
   });
 
+  it("spells a resume as its antecedent is spelled, whatever its role letter", () => {
+    const linker: Inventory = { name: "xezem:xugohul", words: new Map([["xezem", "xugohul"]]), senses: new Map(), slots: {} };
+    const text = "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.";
+    assert.equal(respellText(text, DEFAULT_INVENTORY, linker), "zalazun veruvol. xugohul zazozon vehohel. xugohur zahelan vowurol.");
+    const hinge: Inventory = { name: "thohem:oval", words: new Map(), senses: new Map([["thohem", "oval"]]), slots: {} };
+    assert.equal(respellText("thohem blerulal. dohel. hoher.", DEFAULT_INVENTORY, hinge), "thoval blerulal. dohel. hoher.");
+    assert.equal(respellText("thohem blerulal. doher.", DEFAULT_INVENTORY, hinge), "thoval blerulal. dovar.");
+    // A resume with no earlier word of its stem, and a word the trade spells itself, keep their own spelling.
+    assert.equal(respellText("xezer zahelan vowurol.", DEFAULT_INVENTORY, linker), "xezer zahelan vowurol.");
+  });
+
+  it("spells a holder compound's traded host", () => {
+    const evidential: Inventory = { name: "theyom:eyor", words: new Map(), senses: new Map([["theyom", "eyor"]]), slots: {} };
+    assert.equal(respellText("zalazun theyomazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyorazozon vudurul.");
+    assert.equal(respellText("zalazun theyomeyel vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyoreyel vudurul.");
+    assert.equal(respellText("zalazun thebamazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun thebamazozon vudurul.");
+  });
+
   it("keeps what lies between words, and a word that does not parse", () => {
     assert.equal(respellText("{ zual } habal. -l d[zual]", DEFAULT_INVENTORY, SERIES_UE), "{ zuel } habal. -l d[zual]");
   });

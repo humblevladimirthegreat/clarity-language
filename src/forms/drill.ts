@@ -33,7 +33,7 @@ import {
   type PartIndex,
 } from "./drill-sets.js";
 import { movedFormInventory } from "./inventory.js";
-import { DEFAULT_INVENTORY, respellText, textWords, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respelledWords, respellText, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -116,11 +116,10 @@ async function stageValue(stage: DrillStage, text: string, tables: ClassifyTable
   }
 }
 
-/** Each word of `text` that the trade respells, to its respelling. */
+/** Each word of `text` that the trade respells, to its respelling in the text (a resume as its antecedent is spelled). */
 function wordTrade(text: string, to: Inventory): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { word } of textWords(text)) {
-    const next = respellText(word, DEFAULT_INVENTORY, to);
+  for (const { word, next } of respelledWords(text, DEFAULT_INVENTORY, to)) {
     if (next !== word) out.set(word, next);
   }
   return out;
