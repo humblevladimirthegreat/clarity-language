@@ -3812,3 +3812,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook size-before-reading` or `phase-owner: bash /outline -- --cluster/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-110 The store warning names record-git --all --check after a raise
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `66736c187`, `tips-from_runner-ui-done-panel.md` #2
+- **Cause:** in `runner-ui-done-panel` C1 raised the store to version 12 and re-recorded the 8 scene modules it found by grep but missed `push-main`; the owner's full verify failed on it and the owner traced and re-recorded it at 223k-227k context, about 250k weighted where one `record-git -- --all --check` costs about 30k
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `store` warning: a raise also changes the recordings of every git scene that seeds a store; run `npm run record-git -- --all --check` and record each module it names)
+- **Expected:** about 220k weighted tokens per run that raises the store version
+- **Watch:** sessions that raise the store version: whether they run `record-git -- --all --check` before committing, and whether a later verify fails on a git recording
+- **Harm:** a session that re-records every module on a schema edit that needs no raise, or a `--check` run that costs more than the grep it replaces
+- **Probe:** `edit scripts/lib/backlog-store-version.json` or `bash /record-git -- --all/`
+- **Status:** trial
+- **Runs:**
