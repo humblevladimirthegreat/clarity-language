@@ -12,6 +12,7 @@ import { allGaps, firstKey, realize, type GapKind, type Line, type Realized } fr
 import { keepError, type FoundGap } from "../realize/gaps.js";
 import { invariant } from "../assert.js";
 import { corpus, isPhrase, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
+import { keptTrip, servedTrip, type TripCache } from "./trip-cache.js";
 
 /** Why an example is not judged: it does not parse, a reading has an `unread` entry, or its readings did not project. */
 export type SkipReason = "noParse" | "unread";
@@ -101,8 +102,19 @@ function diffPath(x: unknown, y: unknown): string[] | undefined {
 /**
  * One example's `Trip`: its readings realized and spelled, the text read back and judged, then realized again for idempotence.
  * A realized text that is the source text byte for byte is read once and not realized again: it reads back as the source did.
+ * With a trip cache, a text it holds is served (its `source` the entry's) and its readings are not asked for; a fresh
+ * trip is kept.
  */
-export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
+export function tripEntry(entry: CorpusEntry, tables: ClassifyTables, cache?: TripCache): Trip {
+  const kept = cache?.trips.find(entry.ageben);
+  if (kept) return servedTrip(entry.source, kept);
+  const trip = judgeEntry(entry, tables);
+  cache?.trips.keep(entry.ageben, keptTrip(trip));
+  return trip;
+}
+
+/** {@link tripEntry} with no cache. */
+function judgeEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   const base = { source: entry.source, ageben: entry.ageben, partKeys: [...new Set(entry.meanings.flatMap(partKeys))] };
   const keyAt = (index: number): string => (entry.meanings[index] ? firstKey(entry.meanings[index]) : NO_KEY);
   if (allReadings(entry.readings).some((r) => r.unread.length)) return { ...base, verdict: "skipped:unread", key: keyAt(0) };
@@ -110,7 +122,11 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   if ("gap" in out) return keepError({ ...base, verdict: `gap:${out.gap.kind}` as const, key: out.gap.key, detail: out.gap.detail }, out.gap.error);
   const done = { ...base, gloss: out.gloss, realized: out.ageben };
   const judged = out.ageben === entry.ageben ? sameText(entry.ageben, tables) : sameReadings(entry.ageben, out.ageben, tables);
-  if (judged.verdict === "unsettled") return { ...done, verdict: "unsettled", key: keyAt(0), detail: judged.pairs?.map((p) => p.join(" / ")).join("; ") };
+  if (judged.verdict === "unsettled") {
+    const detail = judged.pairs?.map((p) => p.join(" / ")).join("; ");
+    // No `detail: undefined`, which a kept trip, written as JSON, would not have.
+    return { ...done, verdict: "unsettled", key: keyAt(0), ...(detail !== undefined && { detail }) };
+  }
   if (judged.verdict === "different") {
     if (judged.error) return { ...done, verdict: "different", key: keyAt(0), path: "parse", detail: judged.error };
     const path = firstDifference(canonicalText(entry.ageben, tables).sentences, canonicalText(out.ageben, tables).sentences);
@@ -128,11 +144,11 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   return { ...done, verdict: "ok", key: keyAt(0) };
 }
 
-/** Every doc example's round trip, those that did not parse or project included as skipped. */
-export function roundTrip(tables: ClassifyTables): Trip[] {
-  const { entries, unparsed } = corpus(tables);
+/** Every doc example's round trip, those that did not parse or project included as skipped; with a trip cache, kept trips served. */
+export function roundTrip(tables: ClassifyTables, cache?: TripCache): Trip[] {
+  const { entries, unparsed } = corpus(tables, cache);
   return [
-    ...entries.map((entry) => tripEntry(entry, tables)),
+    ...entries.map((entry) => tripEntry(entry, tables, cache)),
     ...unparsed.map((u): Trip => ({ source: u.source, ageben: u.ageben, verdict: "skipped:noParse", key: NO_KEY, partKeys: [], detail: u.error })),
   ];
 }

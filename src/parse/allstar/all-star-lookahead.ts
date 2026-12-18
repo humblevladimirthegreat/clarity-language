@@ -4,7 +4,8 @@
  * terms of the MIT License, which is available in the project root.
  ******************************************************************************/
 // @ts-nocheck: vendored from chevrotain-allstar 0.5.0 (license in ./LICENSE). Local changes, marked "Ageben:",
-// swap the build-time first-token computations for the memoized ones in ./fast-first.ts.
+// swap the build-time first-token computations for the memoized ones in ./fast-first.ts, and save and seed the DFAs
+// for the lookahead cache.
 
 import {
     IToken,
@@ -58,13 +59,23 @@ import forEach from "lodash-es/forEach.js";
 import isEmpty from "lodash-es/isEmpty.js";
 import reduce from "lodash-es/reduce.js";
 
-type DFACache = (predicateSet: PredicateSet) => DFA
+// Ageben: the cache keeps its map in `byPredicates`, for `exportDFAs` and `seedDFAs`.
+type DFACache = ((predicateSet: PredicateSet) => DFA) & { byPredicates: Record<string, DFA | undefined> }
 
 export type AmbiguityReport = (message: string) => void;
 
+// Ageben: the learned DFAs as plain data, so the Node-only lookahead cache (src/parse/lookahead-cache.ts) can save them
+// and seed another parser's. A DFA is stored under its decision and its predicate string (`PredicateSet.toString`). A
+// state is [prediction, configs, edges]: its prediction, or -1 when it is not an accept state; each config as its alt,
+// its ATN state's place in `atn.states`, its stack's length, then the stack's states' places; each edge as a token type
+// index, then the target's index in `states`, or -1 for the error state. An ATN state is saved by its place, not its
+// `stateNumber`: `removeState` (./atn.ts) splices states out, so later states reuse numbers and a number can name two.
+export type SavedState = [number, number[], number[]]
+export type SavedDFA = { decision: number; predicates: string; start: number; states: SavedState[] }
+
 function createDFACache(startState: DecisionState, decision: number): DFACache {
     const map: Record<string, DFA | undefined> = {}
-    return (predicateSet) => {
+    const cache = (predicateSet) => {
         const key = predicateSet.toString()
         let existing = map[key]
         if (existing !== undefined) {
@@ -79,6 +90,8 @@ function createDFACache(startState: DecisionState, decision: number): DFACache {
             return existing
         }
     }
+    cache.byPredicates = map
+    return cache
 }
 
 class PredicateSet {
@@ -140,6 +153,88 @@ export class LLStarLookaheadStrategy extends LLkLookaheadStrategy {
         this.dfas = initATNSimulator(this.atn);
         this.callers = buildCallers(this.atn);
         this.reachable = new ReachableTokens(this.callers);
+    }
+
+    // Ageben: what the DFAs are built over, as one string the lookahead cache hashes for its key: each ATN state with
+    // its transitions, the decision states, and the token vocabulary (each type's index and categories), on which a
+    // DFA's edges and `tokenMatcher` turn. Gate code is left out: a DFA is stored under its predicate values. A state
+    // is named by its place in `atn.states`, as the saved configs name it (`SavedState`), then its number.
+    grammarKeyMaterial(tokens: readonly TokenType[]): string {
+        const place = statePlaces(this.atn)
+        const parts: string[] = []
+        for (const state of this.atn.states) {
+            let line = `${place.get(state)} ${state.stateNumber} ${state.type} ${state.rule.name} ${state.decision ?? ""} ${state.epsilonOnlyTransitions ? 1 : 0}`
+            for (const t of state.transitions) {
+                if (t instanceof AtomTransition) line += ` t${t.tokenType.tokenTypeIdx}>${place.get(t.target)}`
+                else if (t instanceof RuleTransition) line += ` r${t.rule.name}>${place.get(t.target)}/${place.get(t.followState)}`
+                else line += ` e>${place.get(t.target)}`
+            }
+            parts.push(line)
+        }
+        parts.push(`decisions ${this.atn.decisionStates.map((s) => place.get(s)).join(",")}`)
+        for (const type of [EOF, ...tokens].sort((a, b) => a.tokenTypeIdx - b.tokenTypeIdx)) {
+            parts.push(`token ${type.name} ${type.tokenTypeIdx} ${(type.categoryMatches ?? []).join(",")}`)
+        }
+        return parts.join("\n")
+    }
+
+    // Ageben: the number of DFA states this parser computed itself, not seeded.
+    learnedStates(): number {
+        let count = 0
+        for (const cache of this.dfas) {
+            for (const dfa of Object.values(cache.byPredicates)) count += dfa.learned ?? 0
+        }
+        return count
+    }
+
+    // Ageben: the DFAs as `SavedDFA` data, each state found from the start along the edges (a seeded state joins
+    // `dfa.states` only once its DFA learns). An accept state is saved without its configs, which no prediction reads.
+    exportDFAs(): SavedDFA[] {
+        const out: SavedDFA[] = []
+        const place = statePlaces(this.atn)
+        this.dfas.forEach((cache, decision) => {
+            for (const [predicates, dfa] of Object.entries(cache.byPredicates)) {
+                if (dfa?.start === undefined) continue
+                const states: DFAState[] = [dfa.start]
+                const index = new Map([[dfa.start, 0]])
+                for (let i = 0; i < states.length; i++) {
+                    for (const target of Object.values(states[i].edges)) {
+                        if (target !== DFA_ERROR && !index.has(target)) {
+                            index.set(target, states.length)
+                            states.push(target)
+                        }
+                    }
+                }
+                out.push({
+                    decision,
+                    predicates,
+                    start: 0,
+                    states: states.map((state) => [
+                        state.isAcceptState ? state.prediction : -1,
+                        state.isAcceptState ? [] : state.savedConfigs ?? state.configs.elements.flatMap((c) => [c.alt, place.get(c.state), c.stack.length, ...c.stack.map((s) => place.get(s))]),
+                        Object.entries(state.edges).flatMap(([token, target]) => [Number(token), target === DFA_ERROR ? -1 : index.get(target)]),
+                    ]),
+                })
+            }
+        })
+        return out
+    }
+
+    // Ageben: seeds the DFAs from `exportDFAs` data of a parser with the same `grammarKeyMaterial`, leaving a DFA this
+    // parser already started as it is. False, with nothing seeded, when the data does not fit this ATN.
+    seedDFAs(saved: readonly SavedDFA[]): boolean {
+        const built: [DFACache, string, DFA][] = []
+        for (const entry of saved) {
+            const cache = Number.isInteger(entry?.decision) ? this.dfas[entry.decision] : undefined
+            if (cache === undefined || typeof entry.predicates !== "string" || !/^[01]*$/.test(entry.predicates)) return false
+            const dfa = seededDFA(this.atn, entry)
+            if (dfa === undefined) return false
+            built.push([cache, entry.predicates, dfa])
+        }
+        for (const [cache, predicates, dfa] of built) {
+            if (cache.byPredicates[predicates] === undefined) cache.byPredicates[predicates] = dfa
+        }
+        return true
     }
 
     override validateAmbiguousAlternationAlternatives(): ILookaheadValidationError[] {
@@ -699,6 +794,74 @@ function newDFAState(closure: ATNConfigSet): DFAState {
     }
 }
 
+// Ageben: a DFA rebuilt from one `SavedDFA`, or undefined when the data does not fit the ATN. Each state's configs
+// are built only when a prediction reads them (a miss from that state), in their saved order and from the ATN states
+// at their saved places, so the key is the one a cold parser gave the state; the states join `dfa.states` only when
+// the DFA first learns a state (`addDFAState`).
+function seededDFA(atn: ATN, entry: SavedDFA): DFA | undefined {
+    if (!Array.isArray(entry.states)) return undefined
+    const states: DFAState[] = []
+    for (const saved of entry.states) {
+        if (!Array.isArray(saved) || saved.length !== 3 || !Number.isInteger(saved[0]) || !Array.isArray(saved[1]) || !Array.isArray(saved[2])) return undefined
+        if (!fitsATN(atn, saved[1])) return undefined
+        const state = newDFAState(undefined)
+        if (saved[0] >= 0) {
+            state.isAcceptState = true
+            state.prediction = saved[0]
+        } else {
+            state.savedConfigs = saved[1]
+            Object.defineProperty(state, "configs", {
+                configurable: true,
+                enumerable: true,
+                get() {
+                    const configs = new ATNConfigSet()
+                    for (let i = 0; i < this.savedConfigs.length; i += 3 + this.savedConfigs[i + 2]) {
+                        const flat = this.savedConfigs
+                        configs.add({ alt: flat[i], state: atn.states[flat[i + 1]], stack: flat.slice(i + 3, i + 3 + flat[i + 2]).map((n) => atn.states[n]) })
+                    }
+                    this.seedKey = configs.key
+                    configs.finalize()
+                    Object.defineProperty(this, "configs", { value: configs, writable: true, enumerable: true })
+                    return configs
+                },
+            })
+        }
+        states.push(state)
+    }
+    for (let n = 0; n < states.length; n++) {
+        const edges = entry.states[n][2]
+        if (edges.length % 2 !== 0) return undefined
+        for (let i = 0; i < edges.length; i += 2) {
+            const target = edges[i + 1] === -1 ? DFA_ERROR : Number.isInteger(edges[i + 1]) ? states[edges[i + 1]] : undefined
+            if (!Number.isInteger(edges[i]) || target === undefined) return undefined
+            states[n].edges[edges[i]] = target
+        }
+    }
+    const start = Number.isInteger(entry.start) ? states[entry.start] : undefined
+    if (start === undefined) return undefined
+    return { atnStartState: atn.decisionStates[entry.decision], decision: entry.decision, states: {}, start, seeded: states.filter((s) => !s.isAcceptState) }
+}
+
+// Ageben: each ATN state's place in `atn.states`, by which `SavedState` configs name it.
+function statePlaces(atn: ATN): Map<ATNState, number> {
+    return new Map(atn.states.map((state, place) => [state, place]))
+}
+
+// Ageben: whether a saved config list is whole: each config an alt, an ATN state's place and a stack length, then that
+// many places.
+function fitsATN(atn: ATN, flat: unknown[]): boolean {
+    const isState = (n: unknown): boolean => Number.isInteger(n) && n >= 0 && n < atn.states.length
+    for (let i = 0; i < flat.length; ) {
+        const depth = flat[i + 2]
+        if (!Number.isInteger(flat[i]) || !isState(flat[i + 1]) || !Number.isInteger(depth) || depth < 0 || i + 3 + depth > flat.length) return false
+        for (let j = i + 3; j < i + 3 + depth; j++) {
+            if (!isState(flat[j])) return false
+        }
+        i += 3 + depth
+    }
+    return true
+}
+
 function addDFAEdge(
     dfa: DFA,
     from: DFAState,
@@ -714,6 +877,14 @@ function addDFAState(dfa: DFA, state: DFAState): DFAState {
     if (state === DFA_ERROR) {
         return state
     }
+    // Ageben: a seeded DFA's states join the map the first time it learns, so a state it learns can loop back to one.
+    if (dfa.seeded !== undefined) {
+        for (const seeded of dfa.seeded) {
+            void seeded.configs
+            dfa.states[seeded.seedKey] ??= seeded
+        }
+        dfa.seeded = undefined
+    }
     // Repetitions have the same config set
     // Therefore, storing the key of the config in a map allows us to create a loop in our DFA
     const mapKey = state.configs.key
@@ -723,6 +894,8 @@ function addDFAState(dfa: DFA, state: DFAState): DFAState {
     }
     state.configs.finalize()
     dfa.states[mapKey] = state
+    // Ageben: counted, so the lookahead cache saves only what a process learned.
+    dfa.learned = (dfa.learned ?? 0) + 1
     return state
 }
 

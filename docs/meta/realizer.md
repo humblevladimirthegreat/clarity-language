@@ -75,6 +75,14 @@ Before opening a realizer file, run `npm run -s outline -- src/realize --exports
 
 `npm run reader-fields` lists, over the doc-example corpus, each word's typed fields that its reading part's meaning view does not carry, per part key and field, keyed as the round trip keys them. It is a report for planning a frame or detail family, not a test: a row is a field to triage before the unit starts.
 
+### Trip cache
+
+`npm run round-trip` keeps each trip by its text in a file under `tmp/cache/`, one per mode: `round-trip-trips.json`, and `round-trip-variants-trips.json` under `--variants`. The file also keeps each step of the variant corpus that parses: a doc text's turn, an original's gloss, a text's slot values, an example's candidates, a candidate's verdict and gloss, and whether a variant reads the same as its original. A trip depends on its text and the engine, never on the page around it, so after a page edit a run reads, realizes and judges only the texts that changed. A kept trip is served with the `source` of the entry it is served for. The functions of `src/round-trip/` take the cache as an optional parameter and do no file access for it (`src/round-trip/trip-cache.ts`); `npm test` calls them without one, so the ratchet test checks the uncached path.
+
+- **What drops it.** The file is kept under a fingerprint of everything a trip reads: the import closure of the trip's modules and of the lookahead cache, the `data/` folder, `package-lock.json` and Node's version, hashed by the build job cache's recipe (`scripts/lib/trip-cache-file.ts`). A change to any of them drops the whole file; a grammar page or a ratchet file does not (`scripts/lib/trip-cache-file.test.ts`). A run saves only the entries it used, so the texts no longer in the corpus drop out, and writes nothing when it used exactly what the file held.
+- **Modes.** `--detail` needs each gap trip's error for its `at:` frames, which the cache does not keep, so it runs with no trip cache, as `--all-gaps` and `--prefer` do.
+- **`--no-cache`** runs with neither the trip cache nor the [lookahead cache](parser-pipeline.md#lookahead-cache), for a run to compare against. Deleting `tmp/cache/round-trip-trips.json`, `tmp/cache/round-trip-variants-trips.json` and `tmp/cache/lookahead.json` clears both; it costs only the next run's time.
+
 ## Code
 
 The realizer's rules live in family files, one file per family, so the files that dispatch to a family do not grow when one is added. A family joins its table by exporting an entry, a constant built by the table's helper.
@@ -100,7 +108,7 @@ The family edits no shared file, unless it adds a body position.
 
 ## Variants
 
-The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts the docs do not hold. The round trip runs on the variants with a ratchet of their own, in the same format as the doc ratchet. That run is too slow for `npm test`, so the build runs it as its `round-trip variants` job (`npm run round-trip -- --variants --check`), which fails on a rise or a lost `ok` trip, each line of it a `verify` key. The [build job cache](testing.md#build-job-cache) skips it while its inputs (the parser and rows, the reader, the realizer and the corpus) are unchanged, and `npm run verify -- --since` runs it when they changed. A variant that reads the same as its original counts as `sameAsOriginal`: the two glosses differ, so it is a lost distinction or an unstated equivalence, triaged as a `different` trip is.
+The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts the docs do not hold. The round trip runs on the variants with a ratchet of their own, in the same format as the doc ratchet. That run is too slow for `npm test`, so the build runs it as its `round-trip variants` job (`npm run round-trip -- --variants --check`), which fails on a rise or a lost `ok` trip, each line of it a `verify` key. The [build job cache](testing.md#build-job-cache) skips it while its inputs (the parser and rows, the reader, the realizer and the corpus) are unchanged, and `npm run verify -- --since` runs it when they changed. When it runs after a page edit alone, the [trip cache](#trip-cache) serves every trip whose text is unchanged; its file and the lookahead cache's are caches of the job's own, outside its key. A variant that reads the same as its original counts as `sameAsOriginal`: the two glosses differ, so it is a lost distinction or an unstated equivalence, triaged as a `different` trip is.
 
 ## Gaps
 

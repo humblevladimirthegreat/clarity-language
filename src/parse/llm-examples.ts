@@ -89,8 +89,9 @@ export function examplePair(example: DocExample, source: string, tables: Classif
     source,
   };
 }
-
-function grammarPages(dir: string): { page: string; path: string }[] {
+/** The grammar pages under `dir`, each with its page name (its file name). */
+/** The grammar pages under `dir`, each with its page name (the path under `dir`, without `.md`). */
+export function grammarPages(dir: string): { page: string; path: string }[] {
   return listMarkdown(dir).map((path) => ({ page: basename(path), path }));
 }
 
