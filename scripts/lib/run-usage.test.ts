@@ -42,38 +42,38 @@ describe("run usage tracking", () => {
     assert.throws(() => loadTracking(root), /not a usage tracking record/);
   });
 
-  it("reports the run's figures and logs a story line with no points, and keeps tracking at -1.9 Unaccounted Points", () => {
+  it("reports the run's figures and logs a story line with no points, and keeps tracking at -9.9 Unaccounted Points", () => {
     startTracking(root, { used: 40, resets_at: RESETS }, T0);
-    addUsd(root, 100); // 8.1 points
-    const { lines } = storyReport(root, { story: "s1", runId: "r1", reading: { used: 46.2, resets_at: RESETS }, busy: 1, now: T1 });
-    assert.deepEqual(lines, ["usage after s1: 8.10 pts calculated since 2026-12-01T10:00:00.000Z ($100.00); reading 40 (resets 2026-12-05T00:00:00.000Z) then, 46.2 (resets 2026-12-05T00:00:00.000Z) now; Unaccounted Points -1.90"]);
+    addUsd(root, 300); // 12 points
+    const { lines } = storyReport(root, { story: "s1", runId: "r1", reading: { used: 42.1, resets_at: RESETS }, busy: 1, now: T1 });
+    assert.deepEqual(lines, ["usage after s1: 12.00 pts calculated since 2026-12-01T10:00:00.000Z ($300.00); reading 40 (resets 2026-12-05T00:00:00.000Z) then, 42.1 (resets 2026-12-05T00:00:00.000Z) now; Unaccounted Points -9.90"]);
     assert.deepEqual(logLines(root), [
       {
         at: T1.toISOString(),
         kind: "story",
         story: "s1",
         run_id: "r1",
-        usd: 100,
+        usd: 300,
         start: { used: 40, resets_at: RESETS, at: T0.toISOString() },
-        now: { used: 46.2, resets_at: RESETS },
+        now: { used: 42.1, resets_at: RESETS },
         busy: 1,
       },
     ]);
-    assert.deepEqual(loadTracking(root), { started: T0.toISOString(), start: { used: 40, resets_at: RESETS }, usd: 100 });
+    assert.deepEqual(loadTracking(root), { started: T0.toISOString(), start: { used: 40, resets_at: RESETS }, usd: 300 });
   });
 
-  it("at -2.1 Unaccounted Points writes the reset line and restarts from the current reading", () => {
+  it("at -10.1 Unaccounted Points writes the reset line and restarts from the current reading", () => {
     startTracking(root, { used: 40, resets_at: RESETS }, T0);
-    addUsd(root, 100);
-    const reading = { used: 46, resets_at: RESETS };
+    addUsd(root, 300);
+    const reading = { used: 41.9, resets_at: RESETS };
     const { lines } = storyReport(root, { story: "s1", runId: "r1", reading, busy: 1, now: T1 });
-    assert.match(lines[1]!, /Unaccounted Points -2\.10 is below -2: the window was reset/);
+    assert.match(lines[1]!, /Unaccounted Points -10\.10 is below -10: the window was reset/);
     const log = logLines(root);
     assert.deepEqual(
       log.map((l) => [l["kind"], l["usd"], l["now"]]),
       [
-        ["story", 100, reading],
-        ["reset", 100, reading],
+        ["story", 300, reading],
+        ["reset", 300, reading],
       ],
     );
     assert.deepEqual(loadTracking(root), { started: T1.toISOString(), start: reading, usd: 0 });

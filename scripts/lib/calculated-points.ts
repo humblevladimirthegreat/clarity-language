@@ -5,12 +5,13 @@
  */
 
 /**
- * Usage-window points per USD of runner sessions. Measured on 2026-12-09: 11 stories run back to back
- * moved the 7-day window from 39 to 60 (21 points) for $259.17 of runner sessions, 21 / 259.17 ≈ 0.081.
- * The window reads in whole points, so the rate is good to about ±5%; `npm run run-stats` reports
- * dollars per point, and that figure is how the rate is retuned.
+ * Usage-window points per USD of runner sessions. Measured from 2026-12-17T21:38Z to 2026-12-18T13:45Z,
+ * after the window dropped from 78 to 33 with no reset: the runner moved the 7-day window from 33 to 47
+ * (14 points) for $355 of runner sessions, 14 / 355 ≈ 0.039. The window reads in whole points, so the rate
+ * is good to about ±7%; `npm run run-stats` reports dollars per point, and that figure is how the rate is
+ * retuned.
  */
-export const POINTS_PER_USD = 0.081;
+export const POINTS_PER_USD = 0.04;
 
 /** The calculated points of `usd` dollars at `rate` points per dollar. */
 export function calculatedPoints(usd: number, rate = POINTS_PER_USD): number {
