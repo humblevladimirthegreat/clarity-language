@@ -182,6 +182,7 @@ collectives.md 456b99d0ac zazozonx ul zawan vowurol.
 collectives.md 4a9f2ebedb zalazun zazozon zal gorelx blagayulx.
 collectives.md 4fafbc1e41 yazozon.
 collectives.md 5d2072ad63 zazozon vozuyelx. zalazun vozuyerx.
+collectives.md 5e6538c347 zayam vowurol.
 collectives.md 5e6e350e71 zazozon gugowul hual.
 collectives.md 67232552cd zavonalx garolemx.
 collectives.md 69e8d09965 yazozon. zawan vowurol. yalazun. zawanx vehohel.
@@ -194,6 +195,7 @@ collectives.md 8395f2f5b2 zazozon vozuyelx.
 collectives.md 8b0c816547 zazozon zalazun zahelan zal vayebel hewum.
 collectives.md 8c5ce5e9ee yogozenx.
 collectives.md 9ca4fce04f yazozon yalazun zawanx vehohel.
+collectives.md 9cd8114f86 zazozon zalazun zal vowurol. zazozonx veruvol.
 collectives.md 9f06e0ce67 zavonal zuwal zal garolem.
 collectives.md c9b00c166f zuvayal vowurolx.
 collectives.md cc98cccc5b zazozon zalazun zahelan zal vayebel hewul.
