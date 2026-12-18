@@ -5,8 +5,11 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { jobOfFormIn } from "../forms/inventory.js";
+import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
+import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
+import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
+import { numberDetailLeaf } from "./numbers.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
 import type { Ending } from "./words.js";
@@ -14,87 +17,9 @@ import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
-/**
- * Each join series' job in a morph gloss (glosses.md#round-trip), and the standalone job where a join with no items has
- * its own (*none*, *no*, *everything*). The realizer writes the label itself, as it does a number's, so it imports no
- * glosser table; `spell` keeps only a line that glosses back to it, so a label that drifts fails the round trip.
- */
-const JOB: Record<string, string> = {
-  a: "and",
-  o: "rank/more",
-  ao: "in-order",
-  u: "not",
-  ua: "everything-but",
-  uo: "rank/less",
-  e: "or-exactly-one",
-  ae: "and/or",
-  oe: "equal-rank",
-  ue: "anything-but",
-};
-const STANDALONE_JOB: Record<string, string> = { a: "none", e: "no-options", u: "no", ua: "everything", ue: "anything-goes" };
-/**
- * A join on **-r** stands for one member of its list that the speaker does not name (joins.md#unspecified-member-r-phrase),
- * and its vowel keeps its meaning: *something*, *anything*, *whatever ranks highest*, *something else*. Only a
- * one-vowel join takes **-r**, so a two-vowel series has no row.
- */
-const UNSPECIFIED_JOB: Record<string, string> = { a: "something", e: "anything", o: "whatever-ranks", u: "something-else" };
-
-/**
- * A join on **-r** in a fill-ask question (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list) is the member asked for, by series; on
- * `/th/` it asks for grounds, each series its own question (verb-and-stance-joins.md#standalone-stance-joins), under
- * `any` for every other letter.
- */
-const FILL_ASK_JOB: Record<string, Record<string, string>> = {
-  th: {
-    a: "why",
-    u: "why-else",
-    ao: "what-settles-it",
-    ua: "what-overall-take",
-    uo: "what-objection",
-    ae: "how-to-take-it",
-    oe: "torn-between-what",
-    ue: "ruled-out-what",
-  },
-  any: { a: "wh", e: "any", o: "which-rank", u: "wh-else" },
-};
-
-/**
- * A hooked join's hook (hooked-joins.md#hooked-joins-hooks), by the job in `parser.HOOK_EXTRA_NOUN` of the free hook the
- * reader records in the join's `values.hook`: its extra-noun job, `-l` the exact relation and `-m` the zone. A hook on **-r** points back
- * (hooked-joins.md#hooked-joins-point-back): it takes no `bl-` word, and its bound is the landmark pronoun.
- */
-const HOOK: Record<string, string> = {
-  in: "in",
-  amid: "amid",
-  on: "on",
-  over: "over",
-  at: "at",
-  near: "near",
-  toward: "toward",
-  inTheDirectionOf: "in-the-direction-of",
-  from: "from",
-  awayFrom: "away-from",
-  outOf: "out-of",
-  outFromAmong: "out-from-among",
-  through: "through",
-  byWayOf: "by-way-of",
-  for: "for",
-  usedBy: "used-by",
-  using: "using",
-  by: "by",
-  against: "against",
-  contraryTo: "contrary-to",
-  inThere: "in.there",
-  there: "there",
-  onIt: "on.it",
-  fromThere: "from.there",
-  throughThere: "through.there",
-  forThat: "for.that",
-  withIt: "with.it",
-};
-
-/** On `/h/`, a point-back hook names a time (hooked-joins.md#hooked-joins-time). */
-const TIME_POINT_BACK: Record<string, string> = { inThere: "within.then", there: "at.then", fromThere: "since.then" };
+/** The glosser's ending and role letter, as its label functions take them. */
+type GlossEnding = Parameters<typeof fenceJoinLabel>[1];
+type GlossPos = Parameters<typeof fenceJoinLabel>[2];
 
 /**
  * How a realized list writes its parts: `standalone` false writes a join with no items by its listed job; a list in
@@ -139,42 +64,59 @@ export type ListStyle = {
 };
 
 /**
- * The join word's leaf under `pos`: its series' job, `.open` on **-m** (an open `e` is *or*), `.named` on **-n**; a
- * hooked join's hook before the seam (`z-at-x-everything`, hooked-joins.md#hooked-joins).
+ * A join word's label under `pos` by the glosser's own `fenceJoinLabel` (glosses.md#round-trip), so the realizer
+ * writes what the glosser writes; `ctx` says which of its readings applies (`standaloneJoin`, `fillAsk`,
+ * `kindReference`). A series no join has is a gap.
+ */
+function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossContext, tables: ClassifyTables): string {
+  const { series, ending } = values;
+  // A series the inventory has no join for is a gap; for any other, the glosser has a label.
+  if (!series || !Object.values(membersByJob(tables.inventory, "parser.JOIN_SERIES")).includes(series)) throw noRule(`a join of series ${series ?? "?"}`);
+  return fenceJoinLabel(series, ending as GlossEnding, pos as GlossPos, ctx, tables.inventory);
+}
+
+/**
+ * The join word's leaf under `pos`: its label (`joinLabel`), `.open` on **-m**; a hooked join's hook before the seam
+ * (`z-at-x-everything`, hooked-joins.md#hooked-joins). `standalone` writes a join with no items by its standalone job.
  */
 export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean, tables: ClassifyTables, fillAsk = false): string {
-  const { series, ending, hook } = values;
+  const { ending, hook } = values;
   if (ending === "r") return unspecifiedLeaf(values, pos, tables, fillAsk);
-  const job = (series && standalone ? STANDALONE_JOB[series] : undefined) ?? (series ? JOB[series] : undefined);
-  if (!job || !series) throw noRule(`a join of series ${series ?? "?"}`);
-  const front = hookFront(pos, hook, tables);
-  if (ending === "l") return `${front}-${job}`;
-  if (ending === "m") return standalone && series === "ue" ? `${front}-anything-offered` : `${front}-${series === "e" ? "or" : job}.open`;
-  throw noRule(`a join on -${ending ?? "?"}`);
+  if (ending !== "l" && ending !== "m") throw noRule(`a join on -${ending ?? "?"}`);
+  return `${hookFront(pos, hook, tables)}-${joinLabel(values, pos, standalone ? { standaloneJoin: true } : {}, tables)}`;
 }
 
 /**
- * A join on **-r** (joins.md#unspecified-member-r-phrase): the member it stands for, `-x` after it for a group of
- * members (`zarx`, *some of them*), behind a hooked join's hook (`z-at-x-something`).
+ * A join on **-n** right inside the `NAME[…]` its fence makes (proper-names.md#titled-phrases): its label with the
+ * package's `.named` dropped (`namedInPackage`), or the kind itself (universals-domains.md#kind-reference: `the-kind`).
+ */
+function namedJoinLeaf(values: Record<string, string>, pos: string, standalone: boolean, kind: boolean, tables: ClassifyTables): string {
+  const ctx: MorphGlossContext = kind ? { kindReference: true } : standalone ? { standaloneJoin: true } : {};
+  const label = joinLabel({ ...values, ending: "n" }, pos, ctx, tables);
+  return `${hookFront(pos, values["hook"], tables)}-${kind ? label : namedInPackage(label)}`;
+}
+
+/**
+ * A join on **-r** (joins.md#unspecified-member-r-phrase): the member it stands for, or under a fill-ask question the
+ * member asked for, `-x` after it for a group of members (`zarx`, *some of them*), behind a hooked join's hook
+ * (`z-at-x-something`).
  */
 function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: ClassifyTables, fillAsk: boolean): string {
-  const { series, hook, plural } = values;
-  const job = series ? ((fillAsk && FILL_ASK_JOB[pos]?.[series]) || (fillAsk ? FILL_ASK_JOB["any"]![series] : UNSPECIFIED_JOB[series])) : undefined;
-  if (!job) throw noRule(`a join of series ${series ?? "?"} on -r`);
+  const { hook, plural } = values;
+  const label = joinLabel(values, pos, fillAsk ? { fillAsk: true } : {}, tables);
   if (plural !== undefined && plural !== "x") throw noRule(`a join on -r with the plural ${plural}`);
-  return `${hookFront(pos, hook, tables)}-${job}${plural ? "-x" : ""}`;
+  return `${hookFront(pos, hook, tables)}-${label}${plural ? "-x" : ""}`;
 }
 
 /**
- * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by the
- * hook's job in the tables' inventory.
+ * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by
+ * the glosser's `hookedJoinHookLabel` in the tables' inventory.
  */
 export function hookFront(pos: string, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return pos;
-  const job = jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook);
-  if (job === undefined || !HOOK[job]) throw noRule(`a hooked join on the hook ${hook}`);
-  if (pos === "h" && TIME_POINT_BACK[job]) return `${pos}-${TIME_POINT_BACK[job]}-x`;
-  return `${pos}-${HOOK[job]}-x`;
+  // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
+  if (jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
+  return `${pos}-${hookedJoinHookLabel(hook, pos as GlossPos, tables.inventory)}-x`;
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */
@@ -237,6 +179,11 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
   if (!roles.includes(role ?? "")) throw noRule(`a shared ${role ?? detail.key}`);
   if ((detail.key === "slot:adj" || detail.key === "unit:h") && !detail.values["root"]) {
     throw new Unrealized("missingValue", `a shared ${detail.key} that is a built word: the view has no root for it`);
+  }
+  // A number with no scale that hosts a word (`zal gral blragel`, *more than one: three*) brackets the hosted word with
+  // it as a `bl-` word, as the glosser does (`[g-more-than-one | bl-three]`).
+  if (detail.key === "lexReading:number" && !detail.values["built"] && detail.hosted && detail.values["scale"] === undefined) {
+    return numberDetailLeaf(detail, writers.landmark);
   }
   return writers.shared(detail);
 }
@@ -328,7 +275,8 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
-    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, tables, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"], tables)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false, tables);
+    const standalone = style.standalone && i === 0 && !members.length;
+    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
     const join = `${tones[0]?.values["mark"] ?? ""}${plainJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).

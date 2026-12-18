@@ -39,6 +39,25 @@ export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
   _: { ask: "what-code", some: "some-code" },
 };
 
+/**
+ * The form suffix a number word's ending adds to its gloss (glosses.md § Round trip): none on **-l**, `.about` on
+ * **-m**, `.named` on **-n**, `.again` on **-r**; an ending a number word cannot take throws. The realizer writes a
+ * number's suffix with it, the glosser by {@link numberMarkSuffix}, which a written word's mark decides.
+ */
+export function numberEndingSuffix(ending: string): string {
+  if (ending === "l") return "";
+  return labelOf(NUMBER_MARK_SUFFIX, Object.hasOwn(SPELLED_ENDING_MARK, ending) ? SPELLED_ENDING_MARK[ending] : undefined, "number ending");
+}
+
+/**
+ * A digitless number on **-r** by its marker symbol (digitless-exponents.md#a-number-with-no-digits): the fill-ask blank
+ * under a question, else *some number*; undefined for a marker with no blank (`+-`, `_-`), which glosses as a number.
+ */
+export function numberBlankLabel(marker: string, fillAsk: boolean | undefined): string | undefined {
+  const blank = Object.hasOwn(NUMBER_BLANK, marker) ? NUMBER_BLANK[marker] : undefined;
+  return blank && (fillAsk ? blank.ask : blank.some);
+}
+
 /** The form suffix (`.about`, `.named`, `.again`) a number word's writing mark or spelled ending adds to its gloss; empty for a word that is not a number. */
 export function numberMarkSuffix(word: LexWord, ctx: MorphGlossContext): string {
   if (word.family.kind !== "number") return "";
@@ -484,4 +503,28 @@ export function ordinalEnglish(n: number): string {
   const mod10 = Math.abs(n) % 10;
   const suffix = mod100 >= 11 && mod100 <= 13 ? "th" : mod10 === 1 ? "st" : mod10 === 2 ? "nd" : mod10 === 3 ? "rd" : "th";
   return `${n}${suffix}`;
+}
+
+/** What each PoS's scale number ranks: how many, how often, how late. */
+export const SCALE_GLOSS: Record<string, string> = { g: "amount", h: "how-often", b: "later" };
+
+/** The parts a fraction names one of, by their English (measures-and-percent.md#fractions); others are `one-Nth`. */
+export const FRACTION_NAMES: Record<number, string> = { 2: "half", 3: "third", 4: "quarter" };
+
+/**
+ * A scale word's gloss (comparative-arity.md#amount-scale, #frequency-scale, #time-scale): its role letter and the scale
+ * that letter ranks on, `.about` when it is approximate (`g-amount`, `h-how-often.about`); undefined for a letter that
+ * ranks no scale. The glosser and the realizer both write it.
+ */
+export function scaleLabel(pos: string, about: boolean): string | undefined {
+  const scale = Object.hasOwn(SCALE_GLOSS, pos) ? SCALE_GLOSS[pos] : undefined;
+  return scale === undefined ? undefined : `${pos}-${scale}${about ? ".about" : ""}`;
+}
+
+/**
+ * A fraction's gloss, one part in `n` (n ≥ 2; measures-and-percent.md#fractions: `g-half-of`, `g-one-5th-of`). The
+ * glosser and the realizer both write it.
+ */
+export function fractionLabel(n: number): string {
+  return `g-${FRACTION_NAMES[n] ?? `one-${ordinalEnglish(n)}`}-of`;
 }

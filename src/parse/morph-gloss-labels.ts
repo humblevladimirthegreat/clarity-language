@@ -11,7 +11,7 @@ import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
 import { formOfJob, jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { markerJob } from "./number-marker.js";
+import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
@@ -206,7 +206,13 @@ function actWordLabel(word: LexWord, inventory: FormInventory): string | undefin
   return undefined;
 }
 
-function fenceJoinLabel(
+/**
+ * A plain join word's gloss by its series, ending and role letter (glosses.md § Underspecification and joins): a stand-in
+ * clause on **-rl** / **-rm**, the member a join on **-r** stands for (or asks for, under a fill-ask question), a clause
+ * sequence on `/x/`, the standalone job of a join with no items (`none`, `no-options`), else its series' job, `.open`
+ * on **-m** and `.named` on **-n**. The glosser and the realizer both write a join's label with it.
+ */
+export function fenceJoinLabel(
   series: string,
   ending: Ending | undefined,
   pos: Pos | undefined,
@@ -356,7 +362,7 @@ function numericBodyLabel(stem: NumberStem): string | undefined {
  * digit or an exponent by its kind ({@link numericBodyLabel}), else the free number's label on no role letter, so the
  * prefix reads the same on every role letter (`three`, `1st`, `_1`).
  */
-function numericKindLabel(stem: NumberStem, inventory: FormInventory): string {
+export function numericKindLabel(stem: NumberStem, inventory?: FormInventory): string {
   const exp = stem.digitlessExp;
   const noMantissa = stem.groups.every((g) => !g.mantissa && !g.exponentDigits);
   if (noMantissa) {
@@ -430,7 +436,7 @@ function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined):
 }
 
 /** A number with neither digits nor exponent: an offset, some amount, rank or label; null for a calendar ordinal that fits none. */
-function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory): string | null {
+function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory | undefined): string | null {
   // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
   if (pos === "b" && stem.marker === "+") return "later";
   if (pos === "b" && stem.marker === "-") return "earlier";
@@ -438,7 +444,7 @@ function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormI
   if (stem.marker === "-") return "negative-unspecified";
   if (stem.marker === "#") return "some-rank";
   // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
-  const job = markerJob(stem.marker, inventory);
+  const job = stemMarkerJob(stem.marker, inventory);
   if (job === "label" && !stem.calendarOrdinal) return "some-label";
   if (job === "rankFromEnd") return "some-rank-from-end";
   if (!stem.calendarOrdinal) return String(stem.marker);
@@ -466,10 +472,10 @@ function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos
 }
 
 /** The digit groups after their marker's label, else marker, exponent and digits joined. */
-function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined, inventory: FormInventory): string {
+function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined, inventory: FormInventory | undefined): string {
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
-  const job = markerJob(stem.marker, inventory);
+  const job = stemMarkerJob(stem.marker, inventory);
   if (job === "negativeLabel" && (body || !exp)) {
     return body ? `negative-label-${body}` : "negative-label";
   }
@@ -487,8 +493,23 @@ function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | u
   return [String(stem.marker), exp, body].filter(Boolean).join("-");
 }
 
-/** A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else marker, exponent and digits (glosses.md § Round trip). */
-export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory): string {
+/**
+ * A stem's marker job: in `inventory` when given, else a written marker's alone, which a caller with no inventory (the
+ * realizer, whose stems hold written markers) must give; a spoken marker with no inventory throws.
+ */
+function stemMarkerJob(marker: string, inventory: FormInventory | undefined): NumberMarkerJob | undefined {
+  if (inventory) return markerJob(marker, inventory);
+  const job = writtenMarkerJob(marker);
+  invariant(job !== undefined, () => `number marker ${marker} is not written, and no inventory names its job`);
+  return job;
+}
+
+/**
+ * A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else
+ * marker, exponent and digits (glosses.md § Round trip). The realizer writes a number leaf with it too, from a stem with
+ * written markers and no `inventory`.
+ */
+export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory?: FormInventory): string {
   const exp = stem.digitlessExp;
   if (pos === "th") {
     const stance = stanceNumberLabel(stem);
@@ -744,6 +765,14 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
 
 function overlayLabel(overlay: LexOverlay): string {
   return overlay.pos === SAME_ROLE_POS ? sameRoleLabel(overlay) : overlay.gloss;
+}
+
+/**
+ * A leaf right inside a `NAME[…]` package, whose `.named` the package carries (glosses.md § Round trip: `NAME[z-Azozon |
+ * through | z-Ahelan]`); a hook bracketed with its degree words keeps its own. The glosser and the realizer both use it.
+ */
+export function namedInPackage(gloss: string): string {
+  return gloss.replace(/\.named$/, "");
 }
 
 /** A same-role word glosses its ending like a hook's: open on **-m**, closed on **-l** (`before.open`, `like.closed`). */

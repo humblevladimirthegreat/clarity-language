@@ -4,7 +4,8 @@
  * numbers.ts), a number word as a linker (link-linker.ts) or as the action (terms.ts `verbWord`), a cite in the verb
  * slot (terms-quote.ts) with its marks and editorial close (frames-span.ts), a literal term in a role and a name mention on
  * it (terms-literal.ts), a loan word on `/h/` (frames-span.ts), a reaction span or number and a call by a span (acts.ts), a tone mark on a span
- * (terms.ts), and the statement act kept beside a cite (acts.ts).
+ * (terms.ts), the statement act kept beside a cite (acts.ts), and a fraction after a noun with a range or as the
+ * predicate (terms.ts, terms-thing.ts `endsBeforeFraction`, claim.ts).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -57,6 +58,13 @@ const CASES: readonly (readonly [string, string?])[] = [
   ["zodozel hrar veruvol."],
   ["zalazun thebam thror vudurul."],
   ["yel zalazun thebam thror vudurul.", "yel zalazun vudurul thebam thror."],
+  // A fraction right after a plain noun or a count (measures-and-percent.md#fractions): with a range after it, and as
+  // the predicate of a lone subject; after a name, a minus number.
+  ["zodozel grugel oel grazal vowurol."],
+  ["zazozon dogozelx gruzal oel grawal vayebel."],
+  ["zogozelx grugel."],
+  ["zodozel grazal grugel."],
+  ["zazozon grugel."],
 ];
 
 describe("numbers and literal spans", () => {

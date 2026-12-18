@@ -20,7 +20,8 @@ import { writeFrame, type FrameSlots } from "./frames.js";
 import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
-import { liftRanges } from "./terms-range.js";
+import { afterPhrase, liftRanges } from "./terms-range.js";
+import { endsBeforeFraction } from "./terms-thing.js";
 import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
 import { askedHNumberLeaf } from "./numbers.js";
@@ -313,11 +314,14 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     else if (term && "frames" in term && (toneMark(term.frames, "word") ?? toneMark(term.frames, "span"))) restMarks.set(piece, OWN_MARK);
     return piece;
   };
+  // Whether the lone subject's phrase ends in a plain noun or count, which makes a minus number predicate right after
+  // it a fraction (measures-and-percent.md#fractions: `zodozel grugel`).
+  let fractionNext = false;
   const piece = (r: Role): string[] => {
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
-    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), [PLACEHOLDER]) : [];
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), { pieces: [PLACEHOLDER], titled: false }) : { pieces: [], titled: false };
     // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
     // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
@@ -326,7 +330,9 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const lone = r === "z" && !claim.verb && Object.keys(claim.roles).length === 1;
     const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
-    return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
+    // Read before the term is written, which takes its tag.
+    if (lone && claim.predicate.length && standIn === undefined && !ranges.pieces.length) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
+    return afterPhrase(withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ranges);
   };
   // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.
   const frontRoles = placed.filter((_, i) => roles[i] !== "b");
@@ -397,7 +403,9 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const questionLead = order === "question" ? (groups.shift() ?? []) : [];
   const before = groups.flat();
   const after = [...barePieces, ...backGroups.flat()];
-  const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
+  // The predicate follows the subject when no word is written between them (body-order.ts: `framedEarly` to `verb`).
+  const nextToSubject = fractionNext && !blankFirst && !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length;
+  const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 && nextToSubject)));
   const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
   const blankPredicate = blankFirst && !blankRoles ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);

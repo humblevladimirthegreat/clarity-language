@@ -21,6 +21,11 @@ const WRITTEN_MARKER_JOB: Readonly<Record<string, NumberMarkerJob>> = {
   "+-": "errorBound",
 };
 
+/** A written marker's job (`#-` is `rankFromEnd`); undefined for a spoken marker or none. */
+export function writtenMarkerJob(marker: string): NumberMarkerJob | undefined {
+  return Object.hasOwn(WRITTEN_MARKER_JOB, marker) ? WRITTEN_MARKER_JOB[marker] : undefined;
+}
+
 /** A marker's job, written or spoken (`#-` and `ruo` are both `rankFromEnd`); undefined for no marker. */
 export function markerJob(marker: string, inventory: FormInventory): NumberMarkerJob | undefined {
   return WRITTEN_MARKER_JOB[marker] ?? (jobOfFormIn(inventory, "form.numberMarker", marker) as NumberMarkerJob | undefined);

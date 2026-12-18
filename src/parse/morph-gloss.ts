@@ -43,9 +43,9 @@ import { parseWords } from "./word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
-import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
-import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix } from "./morph-gloss-labels.js";
+import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -114,7 +114,7 @@ function morphGlossLineIn(text: string, tables: ClassifyTables, options: MorphGl
   markIslandTones(tree, islandTones);
   const leaf = (node: { i: number; named?: boolean }) => {
     const gloss = (tones.get(node.i) ?? "") + wordGloss(words[node.i]!, tables, ctxByIndex[node.i] ?? {});
-    return node.named ? gloss.replace(/\.named$/, "") : gloss;
+    return node.named ? namedInPackage(gloss) : gloss;
   };
   // Sentences: internal marks sit between them (` . `); a final `?` / `!` trails; a final `.` is implicit.
   const sentences: { nodes: GlossNode[]; mark?: string }[] = [{ nodes: [] }];
@@ -225,11 +225,6 @@ function scaleIndexes(parsed: ParseResult | undefined): Set<number> {
   return out;
 }
 
-/** What each PoS's scale number ranks: how many, how often, how late. */
-const SCALE_GLOSS: Record<string, string> = { g: "amount", h: "how-often", b: "later" };
-
-const FRACTION_NAMES: Record<number, string> = { 2: "half", 3: "third", 4: "quarter" };
-
 /** `/ɡ/` `g-N` (whole N ≥ 2) right after a plain **-l** noun ([numbers-applied § Fractions](../../docs/grammar/measures-and-percent.md#fractions)). */
 function isFraction(word: LexWord, prev: LexWord | undefined): boolean {
   const family = word.family;
@@ -260,15 +255,13 @@ function isCountBefore(prev: LexWord | undefined): boolean {
 function fractionGloss(word: LexWord): string {
   const family = word.family as Extract<LexWord["family"], { kind: "number" }>;
   const n = Number(family.stem.groups[0]!.mantissa);
-  return `g-${FRACTION_NAMES[n] ?? `one-${ordinalEnglish(n)}`}-of`;
+  return fractionLabel(n);
 }
 
 function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string {
   if (ctx.fraction) return fractionGloss(word);
-  if (ctx.scale && word.family.kind === "number" && word.pos && SCALE_GLOSS[word.pos]) {
-    const about = word.family.writingEndingMark === "~" || word.ending === "m" ? ".about" : "";
-    return `${word.pos}-${SCALE_GLOSS[word.pos]}${about}`;
-  }
+  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(word.pos, word.family.writingEndingMark === "~" || word.ending === "m") : undefined;
+  if (scale) return scale;
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
   // Written editorial `#]` / close-all `|]` / both `#|]`; a close-all closes the spans still open inside before the
@@ -565,8 +558,8 @@ export function sensePieces(
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {
-        const blank = NUMBER_BLANK[family.stem.marker];
-        if (blank) return [ctx.fillAsk ? blank.ask : blank.some];
+        const blank = numberBlankLabel(family.stem.marker, ctx.fillAsk);
+        if (blank) return [blank];
       }
       return [
         `${numberLabel(family.stem, word.pos, tables.inventory)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,

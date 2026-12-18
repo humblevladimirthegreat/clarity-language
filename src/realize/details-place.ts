@@ -5,10 +5,10 @@
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { extraNoun, hookWord, hostedOf, landmark, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { extraNoun, hookWord, hostedOf, landmark, titledHookWord, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
-import { liftRanges } from "./terms-range.js";
+import { afterPhrase, liftRanges } from "./terms-range.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -24,12 +24,12 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   if (detail.values["onLeft"]) throw noRule("an extra-noun hook on the left");
   // A hook on -n names the unit before it and its landmark together (proper-names.md#titled-phrases: `vozuyel aon
   // bedudal`, `NAME[v-sing | using | bl-tea]`): the hook's plain label and the landmark go right after that unit (the
-  // reader's `titleLeft`: a role letter, `v` the verb, `g` the predicate), which the claim writes as one name with them.
+  // reader's `titleLeft`: a role letter, `v` the verb, `g` the predicate), which the claim writes as one name with them;
+  // a hook bracketed with its degree words keeps its `.named` (`NAME[v-sleep | [w-never | using.named] | bl-house]`).
   if (detail.values["ending"] === "n" && !detail.values["gloss"] && !detail.values["fromTo"]) {
     const left = detail.values["titleLeft"];
     if (!left) throw noRule("a titled extra-noun hook with nothing before it");
-    const plain = { ...detail, values: { ...detail.values, ending: "l" } };
-    const pieces = [hookWord(plain, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
+    const pieces = [titledHookWord(detail, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
     out.named.add(left);
     return true;
@@ -41,9 +41,9 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   // (`[from | bl-_9 | toward | bl-_17]`): two brackets side by side read back as that one range anyway.
   const group = context.extraNouns.at(-1);
   const first = group?.at(-1);
-  if (detail.values["fromTo"] && ranges.length) throw noRule("a range on the second noun of from X to Y");
+  if (detail.values["fromTo"] && ranges.pieces.length) throw noRule("a range on the second noun of from X to Y");
   if (detail.values["fromTo"] && group && first?.startsWith("[") && first.endsWith("]")) group[group.length - 1] = `${first.slice(0, -1)} | ${pieces.join(" | ")}]`;
-  else context.extraNouns.push([unit(pieces), ...ranges]);
+  else context.extraNouns.push(afterPhrase([unit(pieces)], ranges));
   return true;
 }
 

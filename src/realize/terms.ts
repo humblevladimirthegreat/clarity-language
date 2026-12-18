@@ -410,8 +410,9 @@ function unitAmount(detail: MeaningDetail): MeaningDetail | undefined {
 
 /** One of a term's adjectives, after `prev`, the one before it. */
 function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plainNoun: boolean, tables: ClassifyTables): string {
-  // A minus number right after a plain noun, or after a count anywhere, is a fraction (measures-and-percent.md#fractions).
-  const fraction = (prev ? isPlainCount(prev) : plainNoun) ? fractionLeaf(detail) : undefined;
+  // A minus number right after a plain noun, or after a count anywhere, is a fraction (measures-and-percent.md#fractions);
+  // a range on it is written after the noun's phrase (terms-range.ts), so the fraction is the number without it.
+  const fraction = (prev ? isPlainCount(prev) : plainNoun) ? fractionLeaf(withoutLifted(detail)) : undefined;
   if (fraction) return fraction;
   // A numeric prefix (numeric-derivation.md) is a built word, written from its stem.
   if (detail.values["built"]) return plainWord(detail, "g", detail.values["root"], tables);
@@ -610,14 +611,15 @@ export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListS
 
 /**
  * A predicate adjective (predication.md#classification-property): a thing whose one detail is the `/ɡ/` word itself,
- * which holds its ending and degree words.
+ * which holds its ending and degree words. `fractionNext`: the word right before it is a plain noun or count, which
+ * makes a minus number predicate a fraction (measures-and-percent.md#fractions).
  */
-export function predicateTerm(term: MeaningTerm, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
-  return attempt(`term:${term.kind}`, () => predicateUnit(term, tables, style), PLACEHOLDER);
+export function predicateTerm(term: MeaningTerm, tables: ClassifyTables, style: ListStyle = STANDALONE, fractionNext = false): string {
+  return attempt(`term:${term.kind}`, () => predicateUnit(term, tables, style, fractionNext), PLACEHOLDER);
 }
 
 /** A predicate term's words. */
-function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
+function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListStyle, fractionNext: boolean): string {
   // A predicate list (joins.md#negation-u: `gamahum gul`): each predicate word, then the `/ɡ/` join. One with no items is
   // a reply's lone `vul` on the predicate before (fill-ask-jobs.md#short-replies, replies.ts), written as the verb's.
   if (term.kind === "list" && !term.members.length) return verbWord(term, tables, style);
@@ -627,7 +629,7 @@ function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListSty
   if (term.kind === "clause") return clausePredicate(term, tables, style);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} predicate`);
   for (const frame of ownFrames(term.frames)) skip(frame.key, noRule("a thing predicate"));
-  return marked(term.frames, predicateWord(term, tables));
+  return marked(term.frames, predicateWord(term, tables, fractionNext));
 }
 
 /** A detail with no words of its own on it. */
@@ -667,13 +669,14 @@ function stacksHinge(first: MeaningDetail, second: MeaningDetail): boolean {
 }
 
 /** A predicate thing's word, its word-scope tone mark aside. */
-function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
+function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables, fractionNext: boolean): string {
   const [self, ...rest] = term.details;
   // A built word (built.ts: a role word, a numeric prefix, a label seam) is its own detail, its stem as `root`.
   if (self?.values["built"] && !rest.length) return plainWord(self, "g", self.values["root"], tables);
   // A number predicate (numbers.md#counts: *there are three cats*): the number word is its own detail; a rank that hosts
-  // a party (generations.md: `growamol blazozon`) has its `bl-` word right after it.
-  if (self?.key === "lexReading:number" && !rest.length) return numberDetailLeaf(self, (party) => landmarkOf(party, tables));
+  // a party (generations.md: `growamol blazozon`) has its `bl-` word right after it. Right after a plain noun or count,
+  // a minus number is a fraction (measures-and-percent.md#fractions: `zodozel grugel`, `[z-dog | g-third-of]`).
+  if (self?.key === "lexReading:number" && !rest.length) return (fractionNext ? fractionLeaf(self) : undefined) ?? numberDetailLeaf(self, (party) => landmarkOf(party, tables));
   // A sake or feeling word as the predicate (sakes.md#word-shape, how-you-feel.md#feeling-word): the word itself.
   if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
   if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);
