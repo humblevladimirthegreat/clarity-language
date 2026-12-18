@@ -35,17 +35,17 @@ When English labels people *A* and *O* to keep them apart, Ageben gives each one
 ### Naming with a tag {#naming-with-a-tag}
 <!-- Agent summary: tag = role letter + `w` + tag vowel + ending, in `/z/`, `/d/`, `/b/` only, the role-pointer reason (pronouns#role-pointers: it points at a participant, and only those slots hold one). Endings read by their traits (knowing#ending-traits): `-l` pinned, fixes a new tag; `-r` displaced, the one tagged, already in play; `-n` designated, one real person; `-m` reads against its trait, a share, the same exception as on pointers (pronouns#share). Vowels `a` `o` `e` `u` = tags A O E U; assign in that order by default, skipping allowed; the vowel is only a label. `-l` right after a same-role phrase (noun + `/ɡ/` describers, name, resume, role pointer) assigns: `zodozel zwal`; a resume too (`dodozer dwol`). `-l` with no phrase = a placeholder, someone new, no one in particular: `zwal vezuyol bwol. zwor dugedel vozedal.` `-r` recalls = whole-stem resume of the latest `zwal`; it stays on its referent where a role pointer picks the latest: `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.` = the dog walks; `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwuzer vowurol.` = the cat walks. Tag = only vowels after `w` (`zwur`); role pointer = `wu` + consonant (`zwuzer`). A newer `zwal`, or a phrase + `zwan`, reassigns A. Tag `-r` / `-m` with no assignment earlier in the conversation = not a sentence (no "one you both know" reading). `-n` = pseudonym: one real person, name kept back; for people; on a thing it is odd, the thing treated as someone with a name to keep back (`zodozel zwan`), so company, town, dog → `zwal`. Assigned like `-l`, after a person phrase (`zeyel zwan` = a person, call her A); bare `zwan` only recalls, like `zwar` (no assignment earlier = not a sentence); `zwar` recalls a pseudonym too; `zwan` is never a name. `-x` as on a noun, on every ending but `-m`: `zwarx`, `zwanx` = A and associates (plurality#associative; then `zwan`, `zwar` = that one person); bare `zwalx` = some new ones, call them A; after a phrase the tag takes no `-x` → tag the plural phrase (`zodozelx zwal`). Lists: inside a join fence a tag names the item right before it (`zodozel zwal zogozel zwol zam`); after an ordinary list's join word, the whole group (`zodozel zogozel zam zwal`); after a `zual`, `zuam`, or `zul` fence, each member in turn, lasting to the end of its sentence and the sentences its stand-ins point to; a new tag in a list goes first (`zwal zodozel zam`). `-m` = share: A's part in the latest earlier sentence where A filled a part, any role; `zwam` picks the event by who, `zwuzem` by role: `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwam vayebel.` = what A did (the punch) vs `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwuzem vayebel.` = what Ahelan did. No tag on a special pronoun, the generic pronoun, a topic pronoun, or a tag; a resume and a role pointer take one. `-m` takes no `-x` (a share is a part, not a set). Topic pronoun `zalen` (topic#topic-pronoun) = the recall of a tag the `/x/` word assigns: a participant only, takes `-x` (`zalenx`), no `-r`, no tag. To call someone → their name (`yalazun`). A tag lasts until reassigned or a goodbye: distance, a topic change and a dependent don't end it; a quote keeps its own tags. Leave it out when a name does the job (`zazozor` resumes from anywhere); use it for something with no name, a long compound stem, two of the same kind, or where a role pointer would pick someone newer. Cue: `w` ≈ *we call it*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-with-a-tag | rows 287890f565a8 | prose ca452635cd8f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #naming-with-a-tag | rows 6a46018ffd99 | prose ca452635cd8f | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/universals.ts)
 row resolve.tag.each | reach | allowed
-  reach: fence
+  depends on: fence
   reads: link | key anaphor:tag
   also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zual gogozel zwal dual gogozel dwol vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-with-a-tag | rows 13d1a66473d2 | prose ca452635cd8f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #naming-with-a-tag | rows fc65ed409d4d | prose ca452635cd8f | confirmed by agent 2026-12-18, prose unchanged
 rows: 14 (src/grammar/pronouns/tags.ts)
 row word.family.tag | word | allowed
   reads: link | key wordFamily:tag
@@ -72,14 +72,14 @@ row sentence.npCoordPart.groupTag | placement | allowed
   accept: zodozel zogozel zam zwal vowurol.
   teach: zodozel zogozel zam zwal
 row resolve.tag.bound | reach | allowed
-  reach: antecedent
+  depends on: antecedent
   reads: link | key anaphor:tag
   also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs
   accept: zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.
   teach: zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel. ; zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel. ; zeyel zwan deyel dwon vezuyol. zwaon vowurol. ; zwalx vowurol. zwar veruvol. ; zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol. ; zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
 row tagUnbound | reach | allowed | rejects tagUnbound
   slot: !-l
-  reach: antecedent
+  depends on: antecedent
   bind: tag unbound
   also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
   accept: zwal vowurol. zwar veruvol.
