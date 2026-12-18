@@ -37,6 +37,13 @@ export const grammar = {
         { anchor: "how-you-feel.md#feeling-no-object", quote: "Feeling word on a clause → about the clause's event (`zalazun vowurol thawethamam.`; English *moved that …*, *glad that …*)." },
         { anchor: "how-you-feel.md#predicted-feeling", quote: "prediction (fear, worry, hope) → MAY `thomam` beside the feeling word; the sake word then says what the event may cost or pay off, not what it has." },
         { anchor: "how-you-feel.md#predicted-feeling", quote: "Contrast: `thomam thobathumum.` (may be in danger) vs `thobathumum.` (the danger is real)." },
+        { anchor: "feelings.md#emotion-compose", quote: "six two-vowel urges, each the vowel pair of a two-vowel hook, in the same place in the word as `a` `e` `o` `u`: `oe` TOWARD (turn to someone), `uo` RESISTING (push back), `ua` RELEASING (let go, yield), `ao` PLACATING (keep the peace), `ae` HELD (frozen, a lid on it), `ue` UNPLACED (can't tell which way it pulls)." },
+        { anchor: "feelings.md#emotion-compose", quote: "Staying put three ways: `a` nothing pulls; `ae` something pulls, holding still; `ue` something pulls, can't tell which way yet (`zonal wawethumam goyom.` vs `zonal wawethumaem goyom.`)." },
+        { anchor: "feelings.md#feeling-duration", quote: "last ending of a feeling word = how long the feeling itself lasts, the same *how long the effect lasts* scale as the sake word's own ending (sakes#time-horizon-endings-on-met), a gloss of the ending traits (knowing#ending-traits): `-l` pinned, SETTLED (settled in: hours, days, a mood), `-m` open, LINGERING (the middle: stays a while, then passes; the one to say when unsure, knowing#when-unsure), `-r` displaced, FLEETING (a flash or a wave that will pass)." },
+        { anchor: "feelings.md#feeling-duration", quote: "Contrast: `zonal wawethumel goyom blalazun.` vs `zonal wawethumer goyom blalazun.`" },
+        { anchor: "feelings.md#feeling-duration", quote: "The word uses the scale twice: the sake word's ending, mid-word = the situation (cost can be changed, is for good, or has passed); the last ending = the feeling; the two need not match: `thawethulual`, `thawethuluar`, `thawethurual`, `thawethumuar`." },
+        { anchor: "feelings.md#feeling-strength", quote: "Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.`" },
+        { anchor: "feelings.md#feeling-suggests", quote: "MAY → the cost is predicted, not real" },
       ],
       accept: [
         { text: "thudathumum.", teach: true },
@@ -52,10 +59,31 @@ export const grammar = {
         { text: "zalazun theyum vudurul thawethumam.", teach: true },
         { text: "thawethumam zalazun theyum vudurul.", teach: true },
         { text: "zalazun theyum wawethumam goyom.", teach: true },
+        // The six two-vowel urges (feelings.md#emotion-compose): `oe`, `uo`, `ua`, `ao`, `ae`, `ue`.
+        { text: "thawethumoem.", teach: true },
+        { text: "thunathumuom blalazun.", teach: true },
+        { text: "thunathumuam blalazun.", teach: true },
+        { text: "thomam thobathumaom blalazun.", teach: true },
+        { text: "zonal wawethumaem goyom.", teach: true },
+        { text: "thomam thuwathumuem.", teach: true },
+        { text: "zonal wawethumam goyom.", teach: true },
+        // The last ending, apart from the sake word's own ending and from a degree word (feelings.md#feeling-duration,
+        // feelings.md#feeling-strength).
+        { text: "zonal wawethumel goyom blalazun.", teach: true },
+        { text: "zonal wawethumer goyom blalazun.", teach: true },
+        { text: "thawethulual.", teach: true },
+        { text: "thawethuluar.", teach: true },
+        { text: "thawethurual.", teach: true },
+        { text: "thawethumuar.", teach: true },
+        { text: "zezuyol wohalal wuwathumael goyom.", teach: true },
+        { text: "zezuyol wohalal wuwathumaer goyom.", teach: true },
       ],
       reject: [],
       // The feeling word under NOTIONAL and over it read apart; after the verb it still covers a later NOTIONAL.
       differ: [
+        ["zonal wawethumam goyom.", "zonal wawethumaem goyom."],
+        ["zonal wawethumel goyom blalazun.", "zonal wawethumer goyom blalazun."],
+        ["zezuyol wohalal wuwathumael goyom.", "zezuyol wohalal wuwathumaer goyom."],
         ["thudathumum.", "thudathum."],
         ["zalazun theyum vudurul thawethumam.", "thawethumam zalazun theyum vudurul."],
         ["thudathumum.", "thudathumul."],
@@ -81,17 +109,18 @@ export const grammar = {
       cite: [
         { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge." },
         { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`." },
+        { anchor: "feelings.md#emotion-compose", quote: "A feeling word builds on met `tha`, motive `tho` or unmet `thu`; prescription `the` takes no urge." },
       ],
       noTeaching: {
         "sakes.md#word-shape": "Its sakes.md#word-shape cite states the sake ending; the emotion tail is taught later, at how-you-feel.md#feeling-word, so that section can show no feeling word.",
       },
-      accept: ["zobewom guwathamel.", "zobewom guwathamer.", "thudathumum.", { text: "zobewom guwathamoem.", teach: true }],
+      accept: ["zobewom guwathamel.", "zobewom guwathamer.", "thudathumum.", "thudathomum.", { text: "zobewom guwathamoem.", teach: true }],
       reject: ["zobewom guwathemol.", "zobewom guwathamon.", "thudathemem.", "thudathumun.", "thudathumen."],
     },
     // ---- reservation: a second `bl-` word after a feeling word (`enforceLocks`, enforce-word.ts: a `bl-` word with
     // no host). Beside `reserved.blNoHost` (clause/core.ts), which states the rule for every `bl-` word. ----
     {
-      id: "reserved.feelingSecondBl",
+      id: "reserved.feelingSecondBl", cite: [{ anchor: "feelings.md#feeling-whose-stake", quote: "A feeling word takes one `bl-` word" }, { anchor: "feelings.md#feeling-whose-stake", quote: "Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.`" }],
       shape: "predicate",
       rejection: "blNoHost",
       predicate: "enforceLocks",
