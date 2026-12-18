@@ -1,5 +1,0 @@
-cite	sentence.leftEdge.Force	questions.md#question	the default order puts the verb second, right after the subject
-cite	sentenceEndMark	questions.md#question	A written question ends in a period.
-cite	sentenceEndMark	questions.md#question-tone	The sentence still ends in a period.
-cite	standIn.e.blank	questions.md#embedded-whether	*whether* inside a statement = the stand-in `derl` as the object, with the inner question right after it (`zazozon vayebel derl zalazun vowurol.`).
-cite	standIn.e.blank	questions.md#embedded-whether	The whole sentence is a statement: no `yel` at its start.

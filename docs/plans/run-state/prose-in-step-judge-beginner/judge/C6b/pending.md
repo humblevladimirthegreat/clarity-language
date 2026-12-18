@@ -1,1 +1,0 @@
-knowing.md#may: "A later plain sentence settles the guess, never contradicts it." The solver lets a later plain claim stand beside MAY (no clash), but MAY's `mayChoice` wrap is solver code no row field states, and no witness field checks that two claims stand together.

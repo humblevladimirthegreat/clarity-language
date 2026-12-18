@@ -1,4 +1,0 @@
-restrictors.md#only-when-never-hal
-restrictors.md#sometimes-anytime-some-other-time
-clause.md#adjective-detail-w
-clause.md#adverbs-h

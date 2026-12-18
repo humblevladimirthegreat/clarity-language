@@ -1,2 +1,0 @@
-- predication.md#in-progress: "A thing root on `/ɡ/` stays a kind": the predicate reads every `/ɡ/` root alike (`isa`), and no field marks a root's sense as an event, so nothing reads an event root as under way and a thing root as a kind.
-- already-still-yet.md#stage-of-change: "The same act commanded again with `huvum` ends a standing order": the interpreter does end it (host.ts `COMPOSES`, `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal.

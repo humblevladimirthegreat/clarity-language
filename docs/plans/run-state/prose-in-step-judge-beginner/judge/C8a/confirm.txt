@@ -1,3 +1,0 @@
-spans.md#writing
-spans.md#pos
-spans.md#y-spans

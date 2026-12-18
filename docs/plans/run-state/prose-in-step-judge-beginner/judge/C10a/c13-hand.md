@@ -1,3 +1,0 @@
-# Edits outside C10a's files
-
-- `src/grammar/predication/core.ts`, row `sentence.unit.predicate`: the `c13.tsv` cite (anchor `numbers.md#counts`) is a new anchor on an `allowed` construction row, so it needs a teaching witness there. Append `{ text: "zogozelx gragel.", teach: true }` to the row's `accept` array (the `#counts` example block `zogozelx gragel.`; it parses as `z-cat-x | g-three` and reads `pred gragel`). Without it `grammar-rows --check` reports `sentence.unit.predicate [teach] quotes numbers.md#counts …`. The witness changes the row's hash, so confirm `predication.md#identity` (listed in `confirm.txt`).

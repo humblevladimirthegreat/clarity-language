@@ -1,1 +1,0 @@
-- plurality.md#associative: "Exception: a pointer `-x` over a part that held a joined list = the whole list as one group." The reader resolves `zwuzerx` after a joined list to the list, as it does plain `zwuzer`, and keeps `plural: "x"` on it as on any word (an anchor and its associates); no value says the list is taken as one group with no associates.

@@ -1,1 +1,0 @@
-pronouns.md#special-pronouns: `awa` = the person actually listening, never anyone at all: a closed word's reading (from the lexicon), which no row field states; the engine already reads `awan` as the listener and `eyen` as the generic pronoun, so nothing differs but the missing field.

@@ -1,4 +1,0 @@
-relations.md#likeness
-relations.md#proxy
-social-ties.md#genitive
-clause.md#extra-nouns

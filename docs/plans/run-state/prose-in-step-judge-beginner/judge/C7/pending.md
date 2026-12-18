@@ -1,3 +1,0 @@
-- joins.md#everything-ua: the engine runs a binder's reach into the stand-in's sentence, but no reach value states a reach past the period into a stand-in's sentence.
-- joins.md#unspecified-member-r-phrase: `zodozel gonumul gelazem gal vowurol.` (one `gCoord` list) and `zodozel gonumul gelazem vowurol.` (separate adjective details) read differently; the summary calls them the same claim.
-- joins.md#clause-joins: no field states where a stand-in's dependent ends (the rest of its sentence); same as the prose pending.

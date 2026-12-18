@@ -1,9 +1,0 @@
-# Differences
-
-## here-there.md#deixis: whose *speaker* `bluwen` names in reported and quoted speech
-
-- **Quote:** "Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em bluwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em bluwen] vezuyol.` = near Alazun)." (the summary sentence is one unit with the `vavobol` / `velobal` clauses before it; the pending quote is its reported-speech clause).
-- **Rule:** 6, a reading the page teaches and the engine leaves out.
-- **Forms** (both parse, `parse.mjs --check-lexicon`): `zalazun vezuyol darl zodozel vehohel em bluwen.` → `z-Alazun | v-tell | d-that-clause | z-dog | v-sit | [near | bl-speaker]`; `zalazun d[zodozel vehohel em bluwen] vezuyol.` → `z-Alazun | d-CITE[z-dog | v-sit | [near | bl-speaker]] | v-tell`.
-- **Engine now** (`reading.mjs`): both readings end in the same `detail place hookJob:extraNoun em of speaker bluwen`, with no link naming who the speaker is. The reader already resolves `zawan` in a quote to whoever the quoted person was talking to (`src/interpret/read.ts`, the point-back links comment), and `standing.ts` treats a quote's words as the quoted speaker's (`quote.words`), but nothing resolves the speaker term `uwen` to the quoted person inside a cite span, nor to the turn's speaker after `darl`.
-- **Change:** the row that reads the special pronoun `uwen` (pronouns.md#special-pronouns; not in the hooks files) states, in `reads`, a link from `uwen` to the turn's speaker, and inside a cite span to the quoted person (the cite's teller, `zalazun` here); the reader gains that link as it has for `zawan`. Witnesses: the two forms above, with a `differ` pair if the readings then differ by the link's `to`. The page needs no change: it already teaches the reading.

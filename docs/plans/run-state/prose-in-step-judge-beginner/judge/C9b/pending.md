@@ -1,4 +1,0 @@
-restrictors.md#always-hual: a command with `hual` is a standing order a later prohibition ends; the interpreter does it (standing-orders.ts `isStanding`, `withdraws`), but no grammar row field states a standing order or its withdrawal
-restrictors.md#sometimes-anytime-some-other-time: bare `hur` claims only that some other occasion exists; the solver leaves an `-r` restrictor unread (`noRow lexReading:restrictor`), so no row states what it claims
-restrictors.md#listed-occasions-open: an occasion is one simple content word with its restrictor's letter; the scope stage takes the run (`restrictorOccasions`, scope.ts), and no row field states what an occasion is or a run a frame word ends
-restrictors.md#listed-occasions-open: a command with listed occasions is a standing order fired at each occasion and ended by a later prohibition; the interpreter does it (`triggerOf`, `withdraws`), but no grammar row field states it

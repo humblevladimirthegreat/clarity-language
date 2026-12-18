@@ -1,5 +1,0 @@
-dependents.md#dependent-clauses
-dependents.md#hinges
-clause.md#adjectives-ɡ
-speech-moves.md#turn-y
-tone-marks.md#showing-your-tone

@@ -1,4 +1,0 @@
-speech-moves.md#turn-y
-speech-moves.md#speech-act-statement-question-command
-clause.md#direct-object-d
-clause.md#extra-nouns

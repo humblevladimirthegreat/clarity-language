@@ -1,6 +1,0 @@
-comparatives.md#equatives-oe-shared-scale
-joins.md#right-close
-joins.md#rank-o
-list-structure.md#a-word-for-the-whole-list
-clause.md#adjective-detail-w
-rank-joins.md#rank-joins
