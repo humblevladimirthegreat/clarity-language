@@ -1,7 +1,9 @@
 ---
 {
   "epic": null,
-  "after": [],
+  "after": [
+    "size-from-runs"
+  ],
   "related": [],
   "effort": "xhigh",
   "size": 2,
@@ -29,7 +31,7 @@ A story that reaches the runner's `phaseCap` with its Definition of Done not hol
 
 ## The design
 
-**Landable cluster ends.** The handoff's `Work map` gains a field for each cluster: `landable` when the branch, once that cluster's commits are in, holds no half-made change (the Goals' rule), else `not landable` with the reason in a few words (`D3's parser change without its page`). Phase 1 sets it when it maps the clusters, and each phase updates it when a cluster's scope changes. The handoff also gains a `Landable cut` line under its **Status:** line: the last landable cluster whose commits are on the branch and the Done items that hold through it, or `none`. `npm run -s handoff-check` requires both, the field on each cluster and the line, as it requires the other sections.
+**Landable cluster ends.** The handoff's `Work map` gains a field for each cluster: `landable` when the branch, once that cluster's commits are in, holds no half-made change (the Goals' rule), else `not landable` with the reason in a few words (`D3's parser change without its page`). Phase 1 sets it when it maps the clusters, and each phase updates it when a cluster's scope changes. The handoff also gains a `Landable cut` line under its **Status:** line: the last landable cluster whose commits are on the branch and the Done items that hold through it, or `none`. `npm run -s handoff-check` requires both, the field on each cluster and the line, as it requires the other sections. When phase 1's map forecast passes `phaseCap` and it parks at preflight with the split-or-raise decision (`size-from-runs`), the recommendation names the split at landable cluster ends, so each new story starts and ends where a branch would merge.
 
 **The final phase.** The runner already knows when a phase is the last the cap allows (`phaseNumber(phase) === phaseCap` in `scripts/lib/run-queue-phases.ts`). It passes `npm run conduct -- <id> <N> --final` for that phase, and for its rest, `--fix-handoff` and `--fix-gate` sessions; under the session transport the launch request carries the same flag. `conduct` adds a paragraph to the owner's prompt: this is the last phase the cap allows; plan the phase so that it ends either with the Definition of Done holding or at a landable cut, and keep context for the cut. The paragraph names the section of `conducting.md` that teaches the cut, not the steps.
 
