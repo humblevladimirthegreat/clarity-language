@@ -570,7 +570,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "7f13f2835862",
+    "hash": "6b02fc7c5bd9",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -587,6 +587,7 @@
       "docs/meta/claritish-editor-data.md",
       "docs/meta/claritish-style.md",
       "docs/meta/code-layout.md",
+      "docs/meta/design-search.md",
       "docs/meta/doc-style.md",
       "docs/meta/feature-criteria.md",
       "docs/meta/flashcards.md",
@@ -606,6 +607,7 @@
       "docs/meta/procedures/cheat-sheets.md",
       "docs/meta/procedures/cloud-runs.md",
       "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/design-search.md",
       "docs/meta/procedures/drill-generation.md",
       "docs/meta/procedures/english-helper-eval.md",
       "docs/meta/procedures/english-helper.md",

@@ -164,12 +164,12 @@ export const WARNINGS = [
     id: "engine-diff",
     runs: (name) => name === "engine-diff",
     text:
-      "engine-diff: a phase owner's start record comes from `--harness` on its start baseline (`npm run verify -- --baseline --reuse --snapshot " +
-      "--harness`), and `npm run engine-diff -- --wait` blocks until it is written. Without one, run `npm run engine-diff -- --save --reuse` " +
-      "before your first engine edit (in a unit worktree it returns at once on the record its phase owner saved in the parent checkout), and " +
-      "`--save` only before a second engine edit. For the check, run `npm run verify -- --changed`, " +
-      "then `npm run engine-diff -- --diff` in the foreground in its own call (Bash timeout 270000 ms), never in the background with a wait loop. If " +
-      "`--diff` refuses the record as a stale copy, copy the changed files aside under `tmp/scratch/`, restore them, run `--save`, and copy them back.",
+      "engine-diff: `npm run engine-diff -- --diff` needs no save first: it finds the record of its base commit (in a unit worktree its fork; " +
+      "the checkout's record, the parent checkout's, or the clone's store) or computes it once, and its last line names the base and where its " +
+      "record came from. Run `--save` only before a second engine edit, so the next diff shows that edit alone. For the check, run " +
+      "`npm run verify -- --changed`, then `npm run engine-diff -- --diff` in the foreground in its own call (Bash timeout 600000 ms, since a " +
+      "base it computes adds a few minutes), never in the background with a wait loop; when the call moves to the background, run " +
+      "`npm run engine-diff -- --wait` in the foreground.",
   },
 ];
 
