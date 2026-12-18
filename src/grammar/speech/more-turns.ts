@@ -304,7 +304,6 @@ export const grammar = {
       { anchor: "more-turn-words.md#intermediate-pick-one", quote: "(nobody does; no reply is owed)", why: "a practice answer's gloss" },
     ],
     pending: [
-      { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben, repeat only the opening act word.", why: "an act word after the body raises `turnMidSentence` (`yul vozuyul yul.`), whose row (speech-moves.md#turn-y, R1 of grammar-tables-speech-dependents) is written in parallel; a third opening act word fails with no rejection id (a hand entry)" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "The listener may still reply to a rhetorical question, but no reply is owed.", why: "no solver field says a reply is owed; the reading gives `values.ask` `rhetorical` and the solver reads it only in `answerable`" },
       { anchor: "more-turn-words.md#command-property", quote: "Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb.", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
     ],

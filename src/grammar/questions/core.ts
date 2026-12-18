@@ -270,7 +270,8 @@ export const grammar = {
       reject: [],
     },
     // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts). On a word whose reading is a link (a
-    // polar word, a linker, an opening hook) the reader puts it on that link (`placeTones`, src/interpret/tones.ts).
+    // polar word, a linker, an opening hook) the reader puts it on that link (`placeTones`, src/interpret/tones.ts). It
+    // replaces a free-standing mark on that word (`enforceTones`).
     {
       id: "tone.scope.word",
       shape: "word",
@@ -282,11 +283,16 @@ export const grammar = {
         { anchor: "polar-inventory.md#answer-command", quote: "For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it." },
         { anchor: "questions.md#question-tone", quote: "Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`)." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice." },
+        { anchor: "tone-marks.md#showing-your-tone", quote: "An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there." },
       ],
-      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol."],
+      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol.", { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],
+      // The attached mark replaces the outer one on its word, so the start `!` colors `zazozon` alone.
+      same: [["! zazozon ?vowurol.", "!zazozon ?vowurol."]],
+      differ: [["! zazozon ?vowurol.", "! zazozon ?!vowurol."]],
     },
-    // A free-standing mark colors the rest of the sentence (`enforceTones`, enforce-word.ts).
+    // A free-standing mark colors the words after it, up to the period or the next free-standing mark (`enforceTones`,
+    // enforce-word.ts); a start mark that reaches the whole sentence is a whole-clause frame (scope.ts).
     {
       id: "tone.scope.rest",
       shape: "word",
@@ -296,9 +302,12 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
         { anchor: "questions.md#question-tone", quote: "Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`)." },
+        { anchor: "tone-marks.md#showing-your-tone", quote: "Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`)." },
       ],
-      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol."],
+      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol.", { text: "! zazozon % dodozel vayebel.", teach: true }],
       reject: [],
+      // A later free-standing mark cuts the start mark short, so the start `!` colors `zazozon` alone.
+      same: [["! zazozon % dodozel vayebel.", "!zazozon % dodozel vayebel."]],
     },
 
     // ---- reservations: citations (`enforceCitationSentences` and `enforceResult`, enforce.ts) ----

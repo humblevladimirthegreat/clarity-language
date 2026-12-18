@@ -276,9 +276,6 @@ export const grammar = {
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "Ageben in an unusual order → a plain English sentence.", why: "advice on translating into English; no form is ruled out" },
       { anchor: "tone-marks.md#speech-manner", quote: "A tone mark changes only your voice.", why: "restates #showing-your-tone's rule that a mark is voice only, as the contrast for the stance word" },
     ],
-    pending: [
-      { anchor: "tone-marks.md#showing-your-tone", quote: "Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`).", why: "a mark at the start is a whole-clause frame (`tone.scope.rest`), so in `! zazozon % dodozel vayebel.` the `!` still covers `dodozel vayebel` beside the later `%`; the word and span reaches hold (`tone.scope.word`, `tone.scope.span`)" },
-      { anchor: "tone-marks.md#showing-your-tone", quote: "An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there.", why: "the reader keeps the free-standing `!` as a whole-clause frame over `vowurol` and puts the attached `?` on the word too, so both color it; no field says the attached mark replaces the outer one (a stack on one word is `tone.mark.stack`'s)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

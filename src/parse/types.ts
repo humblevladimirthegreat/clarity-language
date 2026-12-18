@@ -699,12 +699,13 @@ export type ToneRecord = {
   at: number;
   /**
    * The words it colors: the word or span; the island's words; for a free-standing mark, the words after it up to the
-   * period or the next free-standing mark (tone-marks.md#showing-your-tone).
+   * period or the next free-standing mark, less each word with a mark of its own (tone-marks.md#showing-your-tone).
    */
   words: LexWord[];
   /**
-   * A free-standing mark before the first word of its sentence: it colors the whole sentence, so the resolve stage
-   * emits it as a whole-clause frame. A free-standing mark later in the sentence colors only its words.
+   * A free-standing mark before the first word of its sentence that colors the whole sentence (no later free-standing
+   * mark cuts it short, and no word after it has a mark of its own), so the resolve stage emits it as a whole-clause
+   * frame. Any other free-standing mark colors only its words.
    */
   initial?: true;
 };

@@ -312,7 +312,7 @@ Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who 
 ### Question tone (`?`) {#question-tone}
 <!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); optional, and leaving it out gives the same question. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question-tone | rows 66c709612cd7 | prose ddf35d1ff18f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #question-tone | rows 0f5dec964eff | prose ddf35d1ff18f | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/questions/core.ts)
 row tone.mark.unsure | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
@@ -321,14 +321,14 @@ row tone.mark.unsure | word | allowed
   teach: yel ? zazozon vowurol. ; yel ?zar vowurol.
 row tone.scope.word | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: polar-inventory.md#answer-command, questions.md#question-tone, polar-inventory.md#the-six-polar-words
+  also cites: polar-inventory.md#answer-command, questions.md#question-tone, polar-inventory.md#the-six-polar-words, tone-marks.md#showing-your-tone
   accept: yel ?zar vowurol.
-  teach: yel ?zar vowurol. ; yom vowurol zawan. !!yael. ; yom vowurol zawan. !!yuel.
+  teach: yel ?zar vowurol. ; yom vowurol zawan. !!yael. ; yom vowurol zawan. !!yuel. ; ! zazozon ?vowurol.
 row tone.scope.rest | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: questions.md#question-tone
+  also cites: questions.md#question-tone, tone-marks.md#showing-your-tone
   accept: yel ? zazozon vowurol.
-  teach: yel ? zazozon vowurol.
+  teach: yel ? zazozon vowurol. ; ! zazozon % dodozel vayebel.
 -->
 
 The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. When you do write it, where it goes depends on the kind of question:

@@ -274,6 +274,13 @@ const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" 
 const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
 const iffValues = (values: Record<string, string | undefined>): Obj => (IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: "iff", ending: "m" } : { ...values });
 
+/**
+ * A tone mark compares by its mark alone, where its frame sits being its reach: a free-standing mark colors each word
+ * after it as an attached one colors its word (tone-marks.md#showing-your-tone), so `! zazozon % dodozel vayebel.` and
+ * `!zazozon % dodozel vayebel.` read alike.
+ */
+const toneValues = ({ scope: _scope, ...values }: Record<string, string | undefined>): Obj => ({ ...values });
+
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
   private readonly sentenceOf = new Map<object, number>();
@@ -418,7 +425,7 @@ class Canon {
     const value: Json = {
       family: frame.family,
       key: frame.key,
-      values: iffValues(frame.values),
+      values: frame.key === "edge:tone" ? toneValues(frame.values) : iffValues(frame.values),
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
       content: this.readings(frame.content, frame.family === "quote"),

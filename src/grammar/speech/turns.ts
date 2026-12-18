@@ -84,6 +84,7 @@ export const grammar = {
         { anchor: "speech-moves.md#vocative", quote: "Like every `/y/` word, the call goes before the clause, so it comes before the stance word too." },
         { anchor: "speech-moves.md#vocative", quote: "Like every `/y/` word, the call goes before the clause, so before a stance word too." },
         { anchor: "more-turn-words.md#doubled-act", quote: "Repeat only the opening act word: an act word after the body starts a new turn." },
+        { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben, repeat only the opening act word." },
       ],
       noTeaching: {
         "speech-moves.md#vocative": "The row only forbids a /y/ word after a turn's body; speech-moves.md#vocative applies it to a call and a stance word in prose, with no example of the pair.",

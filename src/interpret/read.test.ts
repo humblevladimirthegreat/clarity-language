@@ -875,16 +875,25 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     ]);
   });
 
-  it("tone-marks.md:128: a second free-standing mark takes over from its place on; the pair is not unordered", () => {
+  it("tone-marks.md:128: a second free-standing mark cuts the first short: each colors only its words, with no clause frame", () => {
     const { readings } = toned("! | z-Azozon | % | d-dog | v-see");
     const reading = readings[0]!;
     assert.deepEqual(reading.unordered, []);
-    assert.equal(tone(reading.frames).values["mark"], "!");
+    assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
     const dog = reading.claim.roles.d as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "%", names: "joking", scope: "rest" });
     assert.equal(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values["mark"], "%");
     const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
-    assert.ok(!azozon.frames?.some((f) => f.key === "edge:tone"), "the earlier mark's word takes no later tone");
+    assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
+  });
+
+  it("tone-marks.md:131: a mark attached to a word replaces the free-standing mark on that word", () => {
+    const { readings } = toned("! | z-Azozon | ?v-walk");
+    const reading = readings[0]!;
+    assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
+    assert.deepEqual(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values, { mark: "?", names: "unsure", scope: "word" });
+    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
   });
 
   it("tone-marks.md:142: a free-standing mark mid-sentence colors only the words after it, with no clause frame", () => {
