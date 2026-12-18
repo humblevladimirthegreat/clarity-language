@@ -43,7 +43,10 @@ export function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
 /** A card row's value as the page draws it: a session link, text in its tone's class, or plain text. */
 export function cardText(part: CardText): Child {
   if (part.link) return sessionLink(part.text);
-  return part.tone ? el("span", part.tone, part.text) : part.text;
+  if (!part.tone && !part.title) return part.text;
+  const span = el("span", part.tone, part.text);
+  if (part.title) span.title = part.title;
+  return span;
 }
 
 /** The class a card or text takes for a stage's tone: `live` (`ok`), `waiting` (`warn`), or none. */

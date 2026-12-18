@@ -5,9 +5,9 @@
 
 /**
  * A card row's value, on every card: its text, the class it shows in (`running` green, `warn` orange, `bad` red, `muted`
- * grey), if any, and whether it is a link (a cloud session's).
+ * grey), if any, whether it is a link (a cloud session's), and its hover title, if any.
  */
-export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true };
+export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true; title?: string };
 
 /** A card row: its name and its value. */
 export type CardRow = [string, CardText];
