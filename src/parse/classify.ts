@@ -769,23 +769,17 @@ function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["
 }
 
 /**
- * A discourse or point-back hook (`closed.discourseHook`, `closed.pointBackHook` of the tables' inventory), and a
- * hooked join's hook, takes its job's code (`hookWordCode`): a hook word its form and ending, a hooked join its hook.
- * Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so,
- * against the default inventory, and a trade that respells it changes no reading. `raw` keeps the word as written;
- * undefined for any other word, or one already written as its code.
+ * A hook word of a hook set (`HOOK_CODE_SETS` of the tables' inventory) takes its job's code (`hookWordCode`), its form
+ * and its ending. Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels)
+ * reads its job so, against the default inventory, and a trade that respells it changes no reading. A hooked join's
+ * hook needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw`
+ * keeps the word as written; undefined for any other word, or one already written as its code.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
-  if (family.kind === "hook") {
-    const code = hookWordCode(family.form, tables.inventory);
-    return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
-  }
-  if (family.kind === "joinMarker" && family.hook !== undefined) {
-    const code = hookWordCode(family.hook, tables.inventory);
-    return code === family.hook ? undefined : { ...word, family: { ...family, hook: code } };
-  }
-  return undefined;
+  if (family.kind !== "hook") return undefined;
+  const code = hookWordCode(family.form, tables.inventory);
+  return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
 }
 
 /**

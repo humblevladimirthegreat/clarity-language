@@ -919,13 +919,53 @@ HookCompoundCite
 // hook prefix has a root (vowel, consonant, vowel), and this has only vowels and an ending, so the two never meet.
 // The join's **-n** and stand-in codas have no reading here, nor `l` or `n` before the seam.
 hookedJoin
-  = vowels:HookPrefixVowels hookEnd:HookedJoinHookEnding? CompoundSeam series:JoinSeries ending:HookedJoinEnding plural:PluralSuffix? WordEnd {
+  = hook:HookedJoinHook CompoundSeam series:JoinSeries ending:HookedJoinEnding plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
-        family: { kind: "joinMarker", series, hook: vowels + (hookEnd || "l") },
+        family: { kind: "joinMarker", series, hook },
       };
     }
+
+// A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and ending,
+// which classify.ts rejects or reads as written.
+HookedJoinHook
+  = hook:GeneratedHookedJoinHook &CompoundSeam { return hook; }
+  / vowels:HookPrefixVowels hookEnd:HookedJoinHookEnding? { return vowels + (hookEnd || "l"); }
+
+// generated: forms HookedJoinHook
+GeneratedHookedJoinHook
+  = "aom" { return "aom"; }
+  / "aem" { return "aem"; }
+  / "aer" { return "aer"; }
+  / "uer" { return "uer"; }
+  / "aor" { return "aor"; }
+  / "oem" { return "oem"; }
+  / "uam" { return "uam"; }
+  / "uem" { return "uem"; }
+  / "uom" { return "uom"; }
+  / "oer" { return "oer"; }
+  / "uar" { return "uar"; }
+  / "uor" { return "uor"; }
+  / "ao" { return "aol"; }
+  / "ae" { return "ael"; }
+  / "am" { return "am"; }
+  / "ar" { return "ar"; }
+  / "er" { return "er"; }
+  / "ur" { return "ur"; }
+  / "um" { return "um"; }
+  / "em" { return "em"; }
+  / "or" { return "or"; }
+  / "om" { return "om"; }
+  / "oe" { return "oel"; }
+  / "ua" { return "ual"; }
+  / "ue" { return "uel"; }
+  / "uo" { return "uol"; }
+  / "a" { return "al"; }
+  / "u" { return "ul"; }
+  / "e" { return "el"; }
+  / "o" { return "ol"; }
+// /generated
 
 
 joinMarker

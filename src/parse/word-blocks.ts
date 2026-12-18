@@ -8,6 +8,7 @@
  * module uses no Node API.
  */
 import { defaultFormInventory, formOfJob, membersByJob, type FormInventory } from "../forms/inventory.js";
+import { HOOK_CODE_SETS } from "./word-codes.js";
 
 /** What a generated alternative returns for its member: the job's code (the default spelling), the job, or a value by job. */
 type Returns = "code" | "job" | { readonly codeOf: string } | { readonly byJob: Readonly<Record<string, string>> };
@@ -81,6 +82,30 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
         ({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(returned("parser.EXTRA_NOUN_HOOKS", job, "code"))}`,
       );
       return `  const EXTRA_NOUN_HOOKS = { ${hooks.join(", ")} };\n`;
+    },
+  },
+  {
+    // A hooked join's hook before the seam, each written form to its code, longest first: every hook the hook sets
+    // hold whose code or spelling ends in -l, -m or -r, an -l spelling written without its l (hooked-joins.md#hooked-joins),
+    // so a named hook an inventory spells on -l reads as its code, which no join takes. A hook no set holds falls
+    // through to the composed rule after the block.
+    name: "HookedJoinHook",
+    render: (inventory) => {
+      const hooks = new Map<string, string>();
+      for (const table of HOOK_CODE_SETS) {
+        for (const { spelling, job } of longestFirst(inventory, table)) {
+          const code = returned(table, job, "code");
+          if (!/[lmr]$/.test(code) && !/[lmr]$/.test(spelling)) continue;
+          const written = spelling.endsWith("l") ? spelling.slice(0, -1) : spelling;
+          const was = hooks.get(written);
+          if (was !== undefined && was !== code) throw new Error(`word grammar: the hooks ${was} and ${code} are both written ${written}`);
+          hooks.set(written, code);
+        }
+      }
+      const alternatives = [...hooks].map(([written, code], at) => ({ written, code, at }))
+        .sort((a, b) => b.written.length - a.written.length || a.at - b.at)
+        .map(({ written, code }) => `${JSON.stringify(written)} { return ${JSON.stringify(code)}; }`);
+      return `GeneratedHookedJoinHook\n  = ${alternatives.join("\n  / ")}\n`;
     },
   },
   {

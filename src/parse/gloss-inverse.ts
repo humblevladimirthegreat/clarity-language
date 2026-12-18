@@ -19,6 +19,7 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
+import { hookedJoinHookSpellings } from "./word-codes.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
@@ -247,9 +248,13 @@ const HOOK_VOWELS = ["a", "ao", "o", "oe", "u", "ua", "uo", "e", "ae", "ue"];
  * **-m**, **-r**, **-rx** under `/z/` `/d/` `/b/`; under `/h/`, the time hooks × the bare restrictors.
  */
 function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
-  const hooks = HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
-    (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
-  );
+  // Every vowel pattern's hooks, and the hooks the inventory spells otherwise (a trade's `er` for the hook `em`).
+  const hooks = [...new Set([
+    ...HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
+      (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
+    ),
+    ...hookedJoinHookSpellings(tables.inventory),
+  ])];
   const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [

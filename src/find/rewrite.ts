@@ -84,10 +84,12 @@ export function posPrefix(word: MorphWord): string {
   return word.gl || word.bl ? `${word.pos}l` : word.pos;
 }
 
-/** Written extra-noun hook: **-l** is the `x` seam; **-m** / **-r** are letters. */
+/**
+ * Written extra-noun hook: **-l** is the `x` seam; any other last letter is written (**-m**, **-r**, and under an
+ * inventory that spells a hook so, any other letter).
+ */
 export function writtenHookForm(hook: string): string {
-  const last = hook.at(-1);
-  return last === "m" || last === "r" ? hook : hook.slice(0, -1);
+  return hook.endsWith("l") ? hook.slice(0, -1) : hook;
 }
 
 function mapped(maps: FieldMaps, field: MapField, value: string | undefined): string | undefined {

@@ -134,8 +134,12 @@ export function pronounCodeSpelling(code: string, inventory: FormInventory): str
   return form === code ? undefined : form;
 }
 
-/** The sets a hook's spelling can be a member of: the discourse hooks and the point-back hooks. */
-export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook"] as const;
+/**
+ * The sets a hook's spelling can be a member of: the discourse hooks, the point-back hooks, the extra-noun grid (whose
+ * named and stacked hooks no closed set holds) and the range hooks on `-r` (`oer`, `uar`, `uor`). Every other hook set
+ * names these sets' members.
+ */
+export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook", "parser.HOOK_EXTRA_NOUN", "parser.RANGE_MEMBER_CONSTRUCTIONS"] as const;
 
 /**
  * The code of a hook spelled `form` in `inventory` (a hook word, or a hooked join's hook in its free form): its job's
@@ -160,6 +164,20 @@ export function hookCodeSpelling(code: string, inventory: FormInventory): string
     if (job !== undefined) return formOfJob(inventory, set, job);
   }
   return code;
+}
+
+/**
+ * The spellings in `inventory` of every hook a hooked join can be written with: each member of `HOOK_CODE_SETS` whose
+ * code or spelling ends in **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
+ */
+export function hookedJoinHookSpellings(inventory: FormInventory): string[] {
+  const out = new Set<string>();
+  for (const set of HOOK_CODE_SETS) {
+    for (const [job, spelling] of Object.entries(membersByJob(inventory, set))) {
+      if (/[lmr]$/.test(formOfJob(defaultFormInventory(), set, job)) || /[lmr]$/.test(spelling)) out.add(spelling);
+    }
+  }
+  return [...out];
 }
 
 /** The inventory a code is read against: the default one, which spells every job as its code. */
