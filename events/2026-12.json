@@ -70841,5 +70841,915 @@
       "id": "engine-diff-base-on-demand",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T00:55:03.561Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 3914,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T00:55:03.571Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:55:03.566Z",
+      "id": "round-trip-disk-caches",
+      "kind": "taken-up"
+    },
+    "seq": 3915,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:55:04.206Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3916,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:55:04.231Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "run-started"
+    },
+    "seq": 3917,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:58:58.824Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "phase-started"
+    },
+    "seq": 3918,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:59:20.737Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "7",
+        "units": 0,
+        "usd": 3.16
+      },
+      "finished": "7",
+      "id": "forms-by-id",
+      "kind": "phase-ended",
+      "next": "8",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 3.16
+      }
+    },
+    "seq": 3919,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:59:23.942Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 8",
+        "usd": 0
+      }
+    },
+    "seq": 3920,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:08:09.445Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 3921,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:11:57.213Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": false
+    },
+    "seq": 3922,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:12:12.511Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 3923,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:15:23.049Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "phase-started"
+    },
+    "seq": 3924,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:15:43.694Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.54
+      },
+      "finished": "1",
+      "id": "round-trip-disk-caches",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.54
+      }
+    },
+    "seq": 3925,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:16:36.592Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": false
+    },
+    "seq": 3926,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:16:51.226Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 3927,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:19:38.813Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "phase-started"
+    },
+    "seq": 3928,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:03.131Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "8",
+        "units": 0,
+        "usd": 3.9
+      },
+      "finished": "8",
+      "id": "forms-by-id",
+      "kind": "phase-ended",
+      "next": "9",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 3.9
+      }
+    },
+    "seq": 3929,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:03.286Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-18T01:20:03.249Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
+            "text": "**Phase cap reached.** Story `forms-by-id` ran 8 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/forms-by-id.md` on `run/forms-by-id` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
+          }
+        ],
+        "phase": "9"
+      },
+      "subject": {
+        "id": "forms-by-id",
+        "kind": "story"
+      }
+    },
+    "seq": 3930,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:05.566Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-18T01:20:05.552Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 84,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 3931,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:06.295Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T01:20:06.289Z",
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "taken-up"
+    },
+    "seq": 3932,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:08.519Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3933,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:20:08.538Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "run-started"
+    },
+    "seq": 3934,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:21:37.308Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 6
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3935,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:21:51.441Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 8
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3936,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:28:13.980Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "size-from-runs",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 3937,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:29:04.301Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-word-codes",
+        "kind": "story"
+      },
+      "value": 3.1
+    },
+    "seq": 3938,
+    "subject": {
+      "id": "forms-word-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:29:05.965Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-literal-lint",
+        "kind": "story"
+      },
+      "value": 3.2
+    },
+    "seq": 3939,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:29:43.503Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 12
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3940,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:29:54.939Z",
+    "by": "user",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-18T01:29:54.855Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-by-id",
+        "kind": "story"
+      },
+      "text": "Split: forms-word-codes and forms-literal-lint take the rest. The Definition of Done is now 7 items, all measured holding at b8bbbf80e; renumber the handoff's work map to them, check them, delete the handoff and report DONE."
+    },
+    "seq": 3941,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:40:08.468Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "phase-started"
+    },
+    "seq": 3942,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:41:10.267Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.36
+      },
+      "finished": "2",
+      "id": "round-trip-disk-caches",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.36
+      }
+    },
+    "seq": 3943,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:41:15.989Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 3944,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:49:50.121Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "phase-cap-cut",
+        "kind": "story"
+      },
+      "value": 10.5
+    },
+    "seq": 3945,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T01:56:28.701Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "contextThreshold": 250000
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3946,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T01:57:24.953Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "kind": "phase-started"
+    },
+    "seq": 3947,
+    "subject": {
+      "id": "round-trip-disk-caches",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:06:16.177Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "phase-started"
+    },
+    "seq": 3948,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:06:17.750Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 43.86
+      },
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 43.86
+      }
+    },
+    "seq": 3949,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:06:17.793Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "stopped",
+      "reason": "the run worktree is dirty after phase 1: docs/plans/run-state/prose-in-step-judge-intermediate-1/judge/C9/"
+    },
+    "seq": 3950,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:06:21.061Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "park-cleared"
+    },
+    "seq": 3951,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:06:22.432Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 9, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 3952,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:09:38.535Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "phase-started"
+    },
+    "seq": 3953,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:09:40.377Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "9",
+        "units": 0,
+        "usd": 0.87
+      },
+      "finished": "9",
+      "id": "forms-by-id",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 9",
+        "usd": 0.87
+      }
+    },
+    "seq": 3954,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:09:40.521Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "finishing"
+    },
+    "seq": 3955,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:09:40.558Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:09:40.547Z",
+      "id": "forms-by-id",
+      "kind": "step-begun",
+      "main": "d50eee5ceae1557c61d4d8dd1b0365dc3aa70a9f",
+      "step": "retro",
+      "tip": "10158ef4a7fbc180779d5067071335a7a0b2776d"
+    },
+    "seq": 3956,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:58.529Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.75
+      }
+    },
+    "seq": 3957,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:58.554Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:13:58.546Z",
+      "id": "forms-by-id",
+      "kind": "step-begun",
+      "main": "d50eee5ceae1557c61d4d8dd1b0365dc3aa70a9f",
+      "step": "rebase",
+      "tip": "4acf50ab67baad74b81362030aea9d85e76d202f"
+    },
+    "seq": 3958,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:58.638Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:13:58.628Z",
+      "id": "forms-by-id",
+      "kind": "step-begun",
+      "main": "d50eee5ceae1557c61d4d8dd1b0365dc3aa70a9f",
+      "step": "merge",
+      "tip": "0240a8c33a8be53a47eb38d86c3a6757a9108c30"
+    },
+    "seq": 3959,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:58.866Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:13:58.858Z",
+      "id": "forms-by-id",
+      "kind": "step-begun",
+      "main": "d939d3aae0a8c0b667805b706f7b3f6b9e50523a",
+      "step": "fold",
+      "tip": "0240a8c33a8be53a47eb38d86c3a6757a9108c30"
+    },
+    "seq": 3960,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:59.209Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:13:59.201Z",
+      "id": "forms-by-id",
+      "kind": "step-begun",
+      "main": "d939d3aae0a8c0b667805b706f7b3f6b9e50523a",
+      "step": "cleanup",
+      "tip": "0240a8c33a8be53a47eb38d86c3a6757a9108c30"
+    },
+    "seq": 3961,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:13:59.435Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "done"
+    },
+    "seq": 3962,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
   }
 ]
