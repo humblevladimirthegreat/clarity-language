@@ -158,7 +158,9 @@ In priority order. Each cites its section above.
 | `forms-by-id` | [Naming a form by its id](#by-id): the lookups, each literal replaced, the lint, [an inventory given to the engines](#injectable); the drill passes for the data-file sets |
 | `forms-word-grammar` | [The word grammar](#word-grammar): the generated blocks, the literal check, generation in memory; the drill passes for every set |
 | `forms-retie` | [Respelling closed forms everywhere](#retie): the map, the `retie-docs` mode, the fragment count, fragments respelled by their tags; areas `language`, `tooling` |
-| `forms-fragment-tags` | [Fragments](#fragments): the tag read by every tool, the tagger, the page migration, the build check; areas `language`, `tooling` |
+| `forms-fragment-tags` | [Fragments](#fragments): the tag read by every tool and the site, the tagger and its `--write`; areas `language`, `tooling` |
+| `forms-fragment-hand-tags` | [Fragments](#fragments): the hand tags on what the tagger leaves; area `language` |
+| `forms-fragment-check` | [Fragments](#fragments): the build check, the trial retie, the notes on the tag; areas `language`, `tooling` |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the shape rows, the generator, the differential test |
 
 ## Open decisions
