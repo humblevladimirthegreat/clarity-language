@@ -22,9 +22,12 @@ describe("waveActive", () => {
     assert.deepEqual(result, { active: false, folders: [root] });
   });
 
-  it("inUnitWorktree: a unit's folder, not a snapshot's", () => {
+  it("inUnitWorktree: a unit's folder, not a snapshot's nor a run's checkout", () => {
     assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.baseline"), false);
     assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.U1"), true);
+    // A run's checkout is the owner's, and a sweep's snapshot builds a baseline: neither is a unit worktree.
+    assert.equal(inUnitWorktree("/repo/.claude/worktrees/run-a"), false);
+    assert.equal(inUnitWorktree("/repo/tmp/worktrees/run-a.sweep.baseline"), false);
   });
 });
 

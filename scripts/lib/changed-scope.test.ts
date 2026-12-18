@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, scopedJobs, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { jobKeys } from "./verify.ts";
 
 /** The three fields the earlier tests compare. */
@@ -300,6 +303,66 @@ describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verif
     const moreKey = keys.find((k) => k.includes(" more; "))!;
     assert.ok(regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts"]).has(moreKey));
     assert.ok(!regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts", y]).has(moreKey));
+  });
+});
+
+describe("passedBlockKeys and staleBlockFixes: a unit worktree and an owner's checkout", () => {
+  const x = "docs/grammar/intermediate/x.md";
+  const readersFoot = "Fix: run `npm run page-readers -- --write` for a missing or stale block; fix a registry or anchor problem at its source.";
+  const keys = [
+    ...jobKeys({ label: "page readers", ok: false, lines: ["Read-by blocks (1):", `  ${x}: read-by block stale`, readersFoot] }),
+    ...jobKeys({ label: "grammar rows", ok: false, lines: ["Grammar row blocks (1):", `  ${x}: grammar-rows blocks or trait badges are stale`, "Run `npm run grammar-rows -- --render --write` to refresh."] }),
+  ];
+  const changed = ["src/grammar/dependents/hinges.ts"];
+
+  it("in a unit worktree passes every stale block the change explains, as regeneratedBlockKeys does", () => {
+    assert.deepEqual([...passedBlockKeys(keys, changed, true)].sort(), [...regeneratedBlockKeys(keys, changed)].sort());
+    assert.deepEqual(keys.filter((k) => !passedBlockKeys(keys, changed, true).has(k)), []);
+  });
+
+  it("elsewhere keeps the stale read-by and grammar-rows blocks, passing only the grammar-rows frame, and names each --write", () => {
+    const left = keys.filter((k) => !passedBlockKeys(keys, changed, false).has(k));
+    assert.ok(left.includes(`page readers | Read-by blocks (N) | ${x}: read-by block stale`));
+    assert.ok(left.includes(`grammar rows | Grammar row blocks (N) | ${x}: grammar-rows blocks or trait badges are stale`));
+    assert.ok(!left.some((k) => k.startsWith("grammar rows | Run ")));
+    assert.deepEqual(staleBlockFixes(left), ["fix: npm run grammar-rows -- --render --write", "fix: npm run page-readers -- --write"]);
+  });
+
+  it("names the cheat-sheet write, and for stale stamps the render of their pages", () => {
+    const sheet = "cheat sheet blocks | Stale blocks | closed-words.md: generated `closed-words` block is stale";
+    const stamps = jobKeys({
+      label: "grammar rows",
+      ok: false,
+      lines: [
+        "Section stamps the rows no longer match; read each section's prose and summary, then run `npm run grammar-rows -- --confirm PAGE#ID` (list in tmp/logs/grammar-rows-stamps.txt):",
+        "docs/grammar/intermediate/holder.md#holder (src/grammar/knowing/holder.ts): the rows changed since the stamp (confirmed by agent 2026-12-01)",
+        "  confirm: npm run grammar-rows -- --confirm holder.md#holder",
+        "docs/grammar/beginner/joins.md#lists (src/grammar/joins/lists.ts): the rows changed since the stamp (first stamp by user 2026-11-02)",
+      ],
+    });
+    const fixes = staleBlockFixes([sheet, ...stamps]);
+    assert.equal(fixes[0], "fix: npm run cheat-sheet-blocks -- --write");
+    assert.match(fixes[1]!, /^fix: npm run grammar-rows -- --render holder\.md joins\.md \(/);
+    assert.deepEqual(staleBlockFixes(["lint anchors | x"]), []);
+  });
+});
+
+describe("changedScope: row files and the registry's importers", () => {
+  const solveFns = "src/interpret/solve-fns.test.ts";
+  const row = "src/grammar/joins/clauses.ts";
+  const importers = (source: string) => (source === GRAMMAR_REGISTRY ? [solveFns] : []);
+  const rows = rowFilesOf('import { writeTraitFiles } from "./expand.js";\nimport { grammar as joinClauses } from "./joins/clauses.js";\n');
+
+  it("reads the row files off the registry's imports, and finds them in the real one", () => {
+    assert.deepEqual([...rows], [row]);
+    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const real = rowFilesOf(readFileSync(join(root, GRAMMAR_REGISTRY), "utf8"));
+    assert.ok(real.has(row) && real.size > 30 && [...real].every((file) => existsSync(join(root, file))));
+  });
+
+  it("selects the tests that import the registry for a change to one row file, and not for another src/grammar/ file", () => {
+    assert.ok(changedScope([row], tree(row, solveFns), undefined, undefined, importers, undefined, rows).tests.includes(solveFns));
+    assert.ok(!changedScope(["src/grammar/types.ts"], tree("src/grammar/types.ts", solveFns), undefined, undefined, importers, undefined, rows).tests.includes(solveFns));
   });
 });
 

@@ -138,6 +138,8 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.ts";
 /** What a trip's result depends on besides the corpus: the parser, the grammar rows, the reader, the realizer and the round trip. */
 const ROUND_TRIP_FOLDERS = ["src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
+/** The grammar row registry (`GRAMMAR_FILES`): its direct importers read every row file. */
+export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed files, and
@@ -145,7 +147,9 @@ const ROUND_TRIP_FOLDERS = ["src/parse/", "src/grammar/", "src/interpret/", "src
  * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests whose
  * recorded reads cover any changed path, a doc or not (a deleted one counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
- * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
+ * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`. A changed row file
+ * (one of `rowFiles`, from {@link rowFilesOf}) also selects the tests that import {@link GRAMMAR_REGISTRY} directly,
+ * which read every row file through it; in a wave the registry is a hub, so `importerTests` gives none.
  * `folderTests` gives the test files that list a folder, or with `recursive` only those whose listing
  * of it recurses into its subfolders; for each changed file that exists (a new one included) and is
  * neither a test nor Markdown, it is asked for the file's own folder, and recursively for each parent.
@@ -157,12 +161,15 @@ export function changedScope(
   docTestsFor: (paths: readonly string[]) => readonly string[] = () => [],
   importerTests: (source: string) => readonly string[] = () => [],
   folderTests: (dir: string, recursive: boolean) => readonly string[] = () => [],
+  rowFiles: ReadonlySet<string> = new Set(),
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
   const docs = new Set<string>();
   let corpus = false;
   let code = false;
+  // The tests that read every row through the registry (`GRAMMAR_FILES`), asked for once, as the registry's importers.
+  if (paths.some((path) => rowFiles.has(path))) for (const test of importerTests(GRAMMAR_REGISTRY)) if (exists(test)) tests.add(test);
   for (const path of paths) {
     if (isTrackedDoc(path)) docs.add(path);
     if (!/\.(?:md|txt)$/.test(path)) code = true;
@@ -317,4 +324,38 @@ function regeneratedRowBlockKeys(keys: readonly string[], changedPaths: readonly
     if (m && !changed.has(m[1]!)) explained.add(key);
   }
   return explained;
+}
+
+/**
+ * The keys a `--changed` run passes. In a unit worktree, every stale block the change explains
+ * ({@link regeneratedBlockKeys}): its leaf never runs `--write`, and `unit-worktree -- merge --generate` refreshes them
+ * after the merge. In any other checkout (an owner's, a run's) nothing refreshes them before the full verify, which
+ * fails on them, so the check fails too and passes only the grammar-rows job's frame lines, which are no finding.
+ */
+export function passedBlockKeys(keys: readonly string[], changedPaths: readonly string[], unitWorktree: boolean): Set<string> {
+  if (unitWorktree) return regeneratedBlockKeys(keys, changedPaths);
+  return new Set(keys.filter((k) => k.startsWith(`${ROWS_JOB} | `) && ROWS_FRAME_KEY.test(k)));
+}
+
+/** A stale section stamp's line (`stampReport` in src/grammar/stamp.ts): the page and section, then the row file. */
+const STAMP_KEY = /^grammar rows \| docs\/grammar\/(?:\S+\/)?([\w.-]+\.md)#[\w-]+ \(src\/grammar\/\S+\)$/;
+
+/**
+ * One `fix:` line for each generator whose stale blocks are among `keys`, in the order the post-merge generators run
+ * them, and for stale section stamps the render that names each section to confirm, with its pages.
+ */
+export function staleBlockFixes(keys: readonly string[]): string[] {
+  const stale = (re: RegExp) => keys.some((k) => re.test(k));
+  const fixes: string[] = [];
+  if (stale(ROWS_STALE_KEY)) fixes.push("fix: npm run grammar-rows -- --render --write");
+  if (stale(READERS_STALE_KEY)) fixes.push("fix: npm run page-readers -- --write");
+  if (stale(STALE_KEY)) fixes.push("fix: npm run cheat-sheet-blocks -- --write");
+  const stamped = [...new Set(keys.flatMap((k) => STAMP_KEY.exec(k)?.[1] ?? []))].sort();
+  if (stamped.length) fixes.push(`fix: npm run grammar-rows -- --render ${stamped.join(" ")} (names each section whose stamp is stale; then --confirm PAGE#ID once its prose is right)`);
+  return fixes;
+}
+
+/** The grammar row files: each file `src/grammar/index.ts` imports a `grammar` export from (`GRAMMAR_SOURCES`). */
+export function rowFilesOf(indexSource: string): Set<string> {
+  return new Set([...indexSource.matchAll(/^import \{ grammar as \w+ \} from "\.\/([\w/.-]+)\.js";$/gm)].map((m) => `src/grammar/${m[1]}.ts`));
 }
