@@ -505,12 +505,12 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 #### A part count with an exponent {#part-count-with-exponent}
 <!-- Agent summary: Example of the prefix rule: a free number with an exponent is a body too; before `x` = the same part count its plain digits give, spelled as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. Negative exponent as on a free number: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #part-count-with-exponent | rows a6f8701c6e74 | prose becd2990966a | confirmed by agent 2026-12-17, prose unchanged
+stamp: #part-count-with-exponent | rows e090fd3e991e | prose becd2990966a | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
   slot: family x body(markers ra, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent
+  also cites: numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent
   accept: zrawubayazaxaram vayebel.
   teach: zalazun drawageyagexobeval vayebel.
 -->
