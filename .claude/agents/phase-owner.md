@@ -23,7 +23,7 @@ Load `docs/meta/procedures/conducting.md` a stage at a time, when you reach it:
 - Before your first commit: `npm run -s procedure -- conducting commit --no-core`.
 - When an open decision comes up: `npm run -s procedure -- conducting settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
 - At the phase's end: `npm run -s procedure -- conducting hand-off --no-core`, or `land-story --no-core` when the Definition of Done holds.
-- **The final phase.** When your prompt says this is the last phase the runner's `phaseCap` allows, it ends with the Definition of Done holding or at a landable cut, never mid-cluster: load `npm run -s procedure -- conducting cap-cut --no-core` (`conducting.md#cap-cut`) at the start, and keep context for the cut.
+- **The final phase.** When your prompt says this is the last phase the runner's `phaseCap` allows, load `npm run -s procedure -- conducting cap-cut --no-core` (`conducting.md#cap-cut`) at the start: the phase closes with every Done item met or at a cut, never mid-cluster, so keep context for the cut.
 
 Those sections win over this file if they disagree; report the mismatch under **Incidents**.
 
