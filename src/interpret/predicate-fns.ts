@@ -138,6 +138,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   islandHasBinder: { fn: islandHasBinder, stays: "field", why: "a field for a binder at any depth of an island" },
   retiredChannelRoot: { fn: PREDICATES["retiredChannelRoot"]!, stays: "field", why: "a slot field that names a closed root" },
   retiredSomeone: { fn: PREDICATES["retiredSomeone"]!, stays: "field", why: "a slot field that names a closed root" },
+  stanceLikelihoodRange: { fn: PREDICATES["stanceLikelihoodRange"]!, stays: "field", why: "a slot field that bounds a number body's value, a point, an exponent and groups included" },
   structureVisitor: { fn: structureVisitor, stays: "field", why: "a `joinShared` scope, for the rank-marker `/w/` number and the one-name `zol` / `zuol` frame it needs" },
   wReplyHost: { fn: wReplyHost, stays: "field", why: "a count over the sentence before" },
 };
