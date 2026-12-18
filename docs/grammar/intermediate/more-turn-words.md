@@ -44,12 +44,12 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #turn-words-further: 1 grammar row cite (src/grammar/)
-- #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
-- #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 18 grammar row cites (src/grammar/)
+- #doubled-act: 1 construction home, 1 pair-table rule, 14 grammar row cites (src/grammar/)
+- #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 29 grammar row cites (src/grammar/)
 - #stacked-endings: 1 grammar row cite (src/grammar/)
-- #command-property: 2 grammar row cites (src/grammar/)
-- #describe-turn-word: 2 construction homes, 2 rejections, 8 grammar row cites (src/grammar/)
-- #insisting: 1 grammar row cite (src/grammar/)
+- #command-property: 6 grammar row cites (src/grammar/)
+- #describe-turn-word: 2 construction homes, 2 rejections, 13 grammar row cites (src/grammar/)
+- #insisting: 4 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->

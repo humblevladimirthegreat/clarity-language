@@ -25,8 +25,8 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #how-a-label-holds: 1 grammar row cite (src/grammar/)
-- #how-firmly-a-kind-holds: 6 grammar row cites (src/grammar/)
-- #identity-endings: 1 construction home, 3 grammar row cites (src/grammar/)
+- #how-firmly-a-kind-holds: 14 grammar row cites (src/grammar/)
+- #identity-endings: 1 construction home, 11 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-reach.md

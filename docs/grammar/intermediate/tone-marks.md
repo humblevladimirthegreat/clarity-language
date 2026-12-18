@@ -37,9 +37,9 @@ Page shape read by code:
 - movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 41 grammar row cites (src/grammar/)
-- #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
-- #speech-manner: 1 grammar row cite (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 54 grammar row cites (src/grammar/)
+- #emphasis-and-clefts: 5 grammar row cites (src/grammar/)
+- #speech-manner: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
