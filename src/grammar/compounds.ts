@@ -86,6 +86,7 @@ export const grammar = {
         { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` = one person." },
         { anchor: "compounds.md#one-thing-or-two", quote: "one thing → one word with `x` (`zuwedaxubudal`)" },
         { anchor: "compounds.md#one-thing-or-two", quote: "Contrast: `zazozon duwedaxubudal vumewel.` = Azozon finds peanut butter vs `zazozon duwedal dubudal dal vumewel.` = Azozon finds a peanut and butter; `zazozoxalazun vowurol.` = one person walks vs `zazozon zalazun zal vowurol.` = two people walk." },
+        { anchor: "proper-names.md#multipart-names", quote: "Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole" },
       ],
       accept: [
         { text: "zazozon dodozexohahal vayebel.", teach: true },
@@ -94,6 +95,7 @@ export const grammar = {
         "zazozoxalazun vowurol.",
         "zazozon dodozexohahaxanal vayebel.",
         "odozexohahal.",
+        { text: "zaloxolowon vowurol.", teach: true },
       ],
       reject: ["zuwedalxubudal"],
       differ: [
