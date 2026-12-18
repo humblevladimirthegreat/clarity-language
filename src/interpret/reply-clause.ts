@@ -51,6 +51,11 @@ export function carriedOf(reading: Reading): Carried | undefined {
   return CARRIED.get(reading);
 }
 
+/** Gives a reading's normal copy what the reading carries (`normalize`, normalize.ts), each part as its copy. */
+export function setCarried(reading: Reading, carried: Carried): void {
+  CARRIED.set(reading, carried);
+}
+
 /** Whether a part of a reading holds a word, and none of `own`, along its parts (never through a pointer field). */
 function allCarried(part: unknown, own: ReadonlySet<LexWord>): boolean {
   let words = 0;

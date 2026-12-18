@@ -452,7 +452,8 @@ export class Projector {
           : family.kind === "x" && [...family.leftRoots, ...(family.rightRoots ?? [])].join("x") === term.root
             ? [...family.leftRoots, ...(family.rightRoots ?? [])].map((root) => [root])
             : undefined;
-    if (!parts) return [[{ spelling: term.root }]];
+    // A root its head word does not spell (a closed *iff* hinge's normal root, normalize.ts) is still a root: its row's sense.
+    if (!parts) return [[this.root(term.root)]];
     return parts.map((roots) => {
       const compound = roots.length > 1 ? this.tables.compounds.get(roots.join(""))?.concrete : undefined;
       return compound ? [{ sense: compound }] : roots.map((root) => this.root(root));
