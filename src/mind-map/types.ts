@@ -6,7 +6,7 @@ import type { Link, LinkKind, Reading, ReadingId, Term } from "../interpret/type
 export type MapStretch = { topic: { link: Link; root?: string; label?: string } | null; readings: Reading[]; pronouns: Term[] };
 export type Badge = {
   family: string;
-  /** `frameLabel(frame)`, never the map's own wording. */
+  /** `frameLabel(frame, inventory)`, never the map's own wording. */
   text: string;
   /** The family's learner term (FAMILY_TERMS in src/interpret/inspect-notes.ts), for the hover. */
   term?: string;
