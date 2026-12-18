@@ -6,7 +6,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { checkLine, spell } from "../interpret/reply.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { claimGloss } from "./claim.js";
+import { claimGloss, movedGlosses } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
@@ -70,9 +70,16 @@ export function realize(full: MeaningReading, tables: ClassifyTables, options: R
   // A join with no items glosses by its standalone job (*none*, *everything*) in a clause, and by its listed job in a
   // bare fragment (`zual.`); when the first does not spell, the second is tried.
   const listed = claimGloss(view, tables, { standalone: false });
-  if (listed === gloss) return out;
-  const again = spellGloss(listed, key, tables, options);
-  return "gap" in again ? out : again;
+  const again = listed === gloss ? out : spellGloss(listed, key, tables, options);
+  if (!("gap" in again)) return again;
+  // The placement check (docs/meta/realizer.md#canonical-choices): a line that reads back otherwise puts a word where
+  // the parser attaches it to another part, so each word in turn takes the next position its own allows
+  // (`PLACEMENT_FALLBACKS`, body-order.ts), and the first line that reads back is kept.
+  for (const moved of movedGlosses(view, tables)) {
+    const placed = spellGloss(moved, key, tables, options);
+    if (!("gap" in placed)) return placed;
+  }
+  return out;
 }
 
 /** A reading's line with the lines its chain of replies reaches back to (`a. b. c.`), or undefined when one has a gap. */

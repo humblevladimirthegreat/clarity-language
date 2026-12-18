@@ -23,13 +23,13 @@
 
   "edge:vocative": 0,
 
-  "hookJob:clause": 12,
+  "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 32,
+  "hookJob:extraNoun": 2,
 
   "hookJob:genitive": 0,
 
-  "hookJob:resume": 2,
+  "hookJob:resume": 0,
 
   "hookJob:span": 6,
 
@@ -105,7 +105,7 @@
 
   "overlay:phasal:h": 0,
 
-  "overlay:plan:th": 3,
+  "overlay:plan:th": 0,
 
   "overlay:residue:h": 0,
 
@@ -121,25 +121,25 @@
 
   "shared:kind": 0,
 
-  "shared:ordinary": 4,
+  "shared:ordinary": 0,
 
-  "shared:scale": 8,
+  "shared:scale": 6,
 
   "slot:dependent": 0,
 
   "slot:grounds": 0,
 
-  "slot:listener": 1,
+  "slot:listener": 0,
 
-  "slot:newMember": 43,
+  "slot:newMember": 8,
 
-  "slot:speaker": 3,
+  "slot:speaker": 2,
 
   "slot:tag": 0,
 
   "slot:th": 0,
 
-  "unit:h": 12,
+  "unit:h": 0,
 
   "unit:linker": 3,
 

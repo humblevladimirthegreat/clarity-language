@@ -6622,7 +6622,7 @@
     "tracked": true
   },
   "src/realize/details-place.test.ts": {
-    "hash": "7b4189b1999d",
+    "hash": "1de12bd83267",
     "reads": [
       "tsconfig.json"
     ],
@@ -6869,6 +6869,17 @@
   },
   "src/realize/numbers-plural.test.ts": {
     "hash": "065807ebe30e",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/realize/placement.test.ts": {
+    "hash": "9dcbeba37672",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

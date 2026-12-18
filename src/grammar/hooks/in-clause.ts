@@ -109,7 +109,9 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.POINT_BACK_HOOKS", job: ["resume"] }],
       reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume", classNote: "`-r` hook: points back to a landmark (see [links](#links))" },
-      // The realizer writes a point-back hook after the verb, where an extra noun goes.
+      // The realizer writes a point-back hook after the verb, where an extra noun goes. In a body with no verb, last after
+      // the predicate, the parser rejects it (`zazozon guzemel ar.`, though in-clause-hooks.md#hook-resume puts it after
+      // the predicate), so the realizer moves it before the predicate (`PLACEMENT_FALLBACKS`, body-order.ts).
       prefer: { preferSlot: "resumes" },
       solve: {
         fn: "resumedDetails",

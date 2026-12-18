@@ -25,6 +25,8 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "unit:predicate", classNote: "Clause-level `/ɡ/`: fills `claim.predicate`" },
+      // With a verb, a `/ɡ/` word right after it has no reading (predication.md#property-is-adj), so the realizer moves
+      // the predicate before the verb (`PLACEMENT_FALLBACKS`, body-order.ts: `zalazun der godozer gubulel vayebel`).
       prefer: { preferSlot: "predicate" },
       status: "allowed",
       cite: [
