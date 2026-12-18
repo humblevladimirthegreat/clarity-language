@@ -78674,5 +78674,376 @@
       "id": "trait-tables-word-kinds",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T18:58:33.232Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 4326,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:33.245Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T18:58:33.238Z",
+      "id": "forms-word-grammar",
+      "kind": "taken-up"
+    },
+    "seq": 4327,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:34.277Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4328,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T18:58:34.302Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "run-started"
+    },
+    "seq": 4329,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:04:05.779Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-changed-owner-gaps",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 4330,
+    "subject": {
+      "id": "verify-changed-owner-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:12:23.403Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "phase-started"
+    },
+    "seq": 4331,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:12:25.125Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.42
+      },
+      "finished": "2",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.42
+      }
+    },
+    "seq": 4332,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:12:25.270Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "finishing"
+    },
+    "seq": 4333,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:12:25.304Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:12:25.296Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "1c9d9341605be950cc4beb1ec907667b594ee05f",
+      "step": "retro",
+      "tip": "88f6da7c2013509b047461de6974c3a38ee401a9"
+    },
+    "seq": 4334,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:17:15.042Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.14
+      }
+    },
+    "seq": 4335,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:17:15.094Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:17:15.069Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "1c9d9341605be950cc4beb1ec907667b594ee05f",
+      "step": "rebase",
+      "tip": "cb5fe01a8e51ced2006ec46764baf80b01c8e958"
+    },
+    "seq": 4336,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:17:15.252Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:17:15.232Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "1c9d9341605be950cc4beb1ec907667b594ee05f",
+      "step": "rebase",
+      "tip": "d6e5cd2d5c7093a171255514ab2f382a46df7f19"
+    },
+    "seq": 4337,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:17:17.202Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:17:17.189Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "1c9d9341605be950cc4beb1ec907667b594ee05f",
+      "step": "verify",
+      "tip": "5d54c756d09810869d531777dbdff18bbab06036"
+    },
+    "seq": 4338,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:32.654Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4339,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:32.735Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:19:32.720Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "1c9d9341605be950cc4beb1ec907667b594ee05f",
+      "step": "merge",
+      "tip": "5d54c756d09810869d531777dbdff18bbab06036"
+    },
+    "seq": 4340,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:33.053Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:19:33.042Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "3fcd0d65b9f50d9728f2622b8b9c8863e19e78d6",
+      "step": "fold",
+      "tip": "5d54c756d09810869d531777dbdff18bbab06036"
+    },
+    "seq": 4341,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:33.575Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:19:33.565Z",
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "step-begun",
+      "main": "3fcd0d65b9f50d9728f2622b8b9c8863e19e78d6",
+      "step": "cleanup",
+      "tip": "5d54c756d09810869d531777dbdff18bbab06036"
+    },
+    "seq": 4342,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:34.274Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 33,
+        "lines": {
+          "backlog": {
+            "added": 110,
+            "moved": 0,
+            "removed": 98
+          },
+          "code": {
+            "added": 145,
+            "moved": 0,
+            "removed": 26
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "meta": {
+            "added": 5,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 41,
+            "moved": 0,
+            "removed": 19
+          },
+          "test": {
+            "added": 57,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 359,
+        "lines_modified": 51,
+        "lines_removed": 150
+      },
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "done"
+    },
+    "seq": 4343,
+    "subject": {
+      "id": "rulings-realizer-variants-claims-frames",
+      "kind": "story"
+    }
   }
 ]

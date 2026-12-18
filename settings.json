@@ -2,7 +2,7 @@
   "ceiling": 80,
   "contextThreshold": 300000,
   "fableOverride": false,
-  "forceNext": "forms-word-grammar",
+  "forceNext": null,
   "haltOnPark": false,
   "parallel": 2,
   "phaseCap": 8,
