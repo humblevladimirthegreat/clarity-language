@@ -49,8 +49,12 @@ export function collect<V>(map: Map<string, V[]>, key: string, value: V): void {
 /** A family row with the grammar file it sits in. */
 export type FamilyRowIn = { row: FamilyRow; file: GrammarFile };
 
-// The files as every loader reads them, a set row as its member rows (expand.ts); a family row names no set.
-const FAMILY_ROWS: FamilyRowIn[] = expandFiles(GRAMMAR_FILES).flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+/** The family rows of the files as every loader reads them, a set row as its member rows (expand.ts); a family row names no set. */
+export function familyRowsOf(files: readonly GrammarFile[]): FamilyRowIn[] {
+  return expandFiles(files).flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+}
+
+const FAMILY_ROWS: FamilyRowIn[] = familyRowsOf(GRAMMAR_FILES);
 
 /**
  * The frame-key rows each family row's `forms` state, by key. A form's empty anchor stays empty: the one key whose page
@@ -114,12 +118,16 @@ export function familyProfile(source: FamilyRow, file: GrammarFile, families: re
 /** A place in the profile list whose profile comes from the family's row. */
 export type ProfileFromRows = { fromRows: FrameFamily };
 
-/** The profile list with each `{ fromRows }` place filled from its family row, in the list's order. */
-export function fillProfiles(list: readonly (FamilyProfile | ProfileFromRows)[]): FamilyProfile[] {
+/**
+ * The profile list with each `{ fromRows }` place filled from its family row, in the list's order: the grammar files'
+ * rows, or `families` (the impact report's rows with a trait set, grammar-rows-impact-cells.ts).
+ */
+export function fillProfiles(list: readonly (FamilyProfile | ProfileFromRows)[], families: readonly FamilyRowIn[] = FAMILY_ROWS): FamilyProfile[] {
+  const rows = families.map(({ row }) => row);
   return list.map((entry) => {
     if (!("fromRows" in entry)) return entry;
-    const found = FAMILY_ROWS.filter(({ row }) => row.family === entry.fromRows);
+    const found = families.filter(({ row }) => row.family === entry.fromRows);
     if (found.length !== 1) throw new Error(`profile ${entry.fromRows}: marked fromRows, but ${found.length} grammar family rows state it`);
-    return familyProfile(found[0]!.row, found[0]!.file);
+    return familyProfile(found[0]!.row, found[0]!.file, rows);
   });
 }
