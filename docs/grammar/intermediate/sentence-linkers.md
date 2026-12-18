@@ -176,7 +176,7 @@ The table lists each case with what you write, what you say, and which act follo
 | Soft statement / soft *yes* / *no* `-m` | Nothing extra: the `-m` is heard | `yam` (implied or written) | `-m` leaves the hold open |
 | `/x/` continue (clause join) | No rest: the sentence goes on | Keep opener speech act; period after the whole joined stretch | No rest = still going |
 | `/x/` linker after `.` (`xahom …`) | The period's rest, then the linker | Keep prior speech act; may start a new written sentence under that speech act | Linker glues; still the same act |
-| Stand-in hang | No rest until the last dependent, or the period's rest right after the stand-in | The clause after it, or else the next sentence, fills the stand-in's role; period after the whole stretch | Same hang as `/x/` continue |
+| Stand-in hang | No rest until the last dependent, or the period's rest right after the stand-in | The clause after it, or else the next sentence, fills the stand-in's role; period after the whole stretch | With no rest, the same hang as `/x/` continue |
 
 Two words in the table come from earlier pages. *Soft* is the `-m` form of an act word or of *yes* / *no*. On those words, `-l` or `-m` says how firmly you stand behind what you say: `-l` is firm and closed, and `-m` is soft and open. A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.
 
