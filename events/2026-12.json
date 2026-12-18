@@ -72162,5 +72162,173 @@
       "id": "round-trip-disk-caches",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T02:38:44.733Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-rows-impact",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.11
+      }
+    },
+    "seq": 3985,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:38:44.761Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:38:44.751Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "d7ceab88bfc547aee7ded1713d20a02753f80ffb",
+      "step": "rebase",
+      "tip": "5b19d90fada4b61ef8d6687146dda6d29e23d11e"
+    },
+    "seq": 3986,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:38:44.825Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:38:44.818Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "d7ceab88bfc547aee7ded1713d20a02753f80ffb",
+      "step": "rebase",
+      "tip": "de6f4c61495fd0c7af23bb9230bf8fbe36116b5a"
+    },
+    "seq": 3987,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:38:46.410Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:38:46.402Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "d7ceab88bfc547aee7ded1713d20a02753f80ffb",
+      "step": "verify",
+      "tip": "a4538011e5c15dabd247b18c5ec5feb813a24923"
+    },
+    "seq": 3988,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:49.579Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-rows-impact",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3989,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:49.630Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:40:49.615Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "d7ceab88bfc547aee7ded1713d20a02753f80ffb",
+      "step": "merge",
+      "tip": "a4538011e5c15dabd247b18c5ec5feb813a24923"
+    },
+    "seq": 3990,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:49.850Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:40:49.839Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "679d1be2fa27b2ba18f3834a9d07ecd84e827019",
+      "step": "fold",
+      "tip": "a4538011e5c15dabd247b18c5ec5feb813a24923"
+    },
+    "seq": 3991,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:50.311Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:40:50.296Z",
+      "id": "grammar-rows-impact",
+      "kind": "step-begun",
+      "main": "679d1be2fa27b2ba18f3834a9d07ecd84e827019",
+      "step": "cleanup",
+      "tip": "a4538011e5c15dabd247b18c5ec5feb813a24923"
+    },
+    "seq": 3992,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:50.986Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-rows-impact",
+      "kind": "done"
+    },
+    "seq": 3993,
+    "subject": {
+      "id": "grammar-rows-impact",
+      "kind": "story"
+    }
   }
 ]
