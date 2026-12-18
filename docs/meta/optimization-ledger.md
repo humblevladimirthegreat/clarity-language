@@ -3713,3 +3713,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - gap-classes-member-claims 2026-12-17: no effect, mean ratio 1.70 over 1 span in 1 phase, well under 3.25; context-threshold fired 3 times inside C1 and the owner finished the cluster with no split or handoff
+
+### OPT-106 A worker's check timeout goes in the Bash parameter, one engine-diff after the last edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-17, `b8b7a0106`, `tips-from_prose-in-step-judge-intermediate-1.md` #3
+- **Cause:** in `prose-in-step-judge-intermediate-1` six C11 leaves read the worker file's "(Bash timeout 175000 ms)" and "calls of at most 170 s" as a shell `timeout 170` around `engine-diff`, `verify` or `sweep`, which killed the check while it queued on the heavy lock, so the rerun queued again; blocked calls past 5 minutes let the cache expire (about 610k weighted tokens and 10 critical-path minutes)
+- **Change:** `.claude/agents/worker.md` (the check bullet: the 175000 ms goes in the Bash tool's `timeout` parameter, never a shell `timeout` around `verify`, `engine-diff` or `sweep`; run `engine-diff -- --diff` once, after the last engine or row edit; the wait bullet: the 170 s limit is for the wait loop alone)
+- **Expected:** about 610k weighted tokens and 10 critical-path minutes per run with a wave of settling leaves
+- **Watch:** worker leaves that run `verify`, `engine-diff` or `sweep`: whether any wraps it in a shell `timeout`, and how many `engine-diff -- --diff` runs each leaf makes
+- **Harm:** a leaf that settles several differences without a diff between them and reports a wrong settle, or a check left to run past its Bash call with no wait
+- **Probe:** `worker: bash /\btimeout 1\d\d (npm run|node scripts\/find)/` or `worker: bash /engine-diff -- --diff/`
+- **Status:** trial
+- **Runs:**
