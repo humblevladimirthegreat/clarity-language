@@ -2,7 +2,13 @@
   "created": "2026-12-17T12:07:39.939Z",
   "last": true,
   "life": {
-    "status": "todo",
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
     "takenUp": "2026-12-18T23:29:04.650Z"
   },
   "priority": {
@@ -10,6 +16,17 @@
     "by": "ui",
     "value": 13
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-18T23:35:55.961Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: 144 items over five checker areas (C1 29, C2 73 in three leaves, C3+C5 16, C4 26), all run as parallel leaves that write only run-state files and ideas, then one synthesizer leaf (C6) and the owner's clean-up (C7); the earlier refills of this epic (59 and fewer items) each took one phase",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

@@ -58,6 +58,9 @@
       "7"
     ],
     "rest": false,
+    "sessions": [
+      "a0523cb3fcdb38a71"
+    ],
     "spent": [
       {
         "after": {
@@ -204,6 +207,20 @@
         "shared": true,
         "step": "phase 6",
         "usd": 7.55
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "id": "runner-11",
+        "shared": true,
+        "step": "rebase before phase 7",
+        "usd": 0.93
       }
     ],
     "status": "running",

@@ -84352,5 +84352,379 @@
       "id": "expand-rows-golden-keeps-order",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T23:31:42.777Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4602,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:44.277Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "run-started"
+    },
+    "seq": 4603,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:44.366Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:31:44.358Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "taken-up"
+    },
+    "seq": 4604,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:47.206Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4605,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:31:47.217Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "run-started"
+    },
+    "seq": 4606,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:34:13.661Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 7
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4607,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T23:34:33.398Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "session-added",
+      "session": "a0523cb3fcdb38a71"
+    },
+    "seq": 4608,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:34:35.905Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "rebase before phase 7",
+        "usd": 0.93
+      }
+    },
+    "seq": 4609,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:35:55.961Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: 144 items over five checker areas (C1 29, C2 73 in three leaves, C3+C5 16, C4 26), all run as parallel leaves that write only run-state files and ideas, then one synthesizer leaf (C6) and the owner's clean-up (C7); the earlier refills of this epic (59 and fewer items) each took one phase",
+      "to": 1
+    },
+    "seq": 4610,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:26.542Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "phase-started"
+    },
+    "seq": 4611,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:29.466Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.86
+      },
+      "finished": "1",
+      "id": "hygiene-dead-code-engine",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 61
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.86
+      }
+    },
+    "seq": 4612,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:29.742Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "finishing"
+    },
+    "seq": 4613,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:29.810Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:29.799Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "step-begun",
+      "main": "b1bcb86213b5aee8d245a5c2bf7a82037f4e128c",
+      "step": "retro",
+      "tip": "bf156c5b54e667a0953b6710e9b6e7f179cb912e"
+    },
+    "seq": 4614,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:29.857Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 4615,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:29.925Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:29.902Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "step-begun",
+      "main": "b1bcb86213b5aee8d245a5c2bf7a82037f4e128c",
+      "step": "rebase",
+      "tip": "bf156c5b54e667a0953b6710e9b6e7f179cb912e"
+    },
+    "seq": 4616,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:30.103Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:30.092Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "step-begun",
+      "main": "b1bcb86213b5aee8d245a5c2bf7a82037f4e128c",
+      "step": "merge",
+      "tip": "4c11e72e88a7e78db71980101cbf57462b10641a"
+    },
+    "seq": 4617,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:30.375Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:30.362Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "step-begun",
+      "main": "b1864ab15baad154adbbadca1402f088988278bb",
+      "step": "fold",
+      "tip": "4c11e72e88a7e78db71980101cbf57462b10641a"
+    },
+    "seq": 4618,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:34.023Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:34.009Z",
+      "id": "hygiene-dead-code-engine",
+      "kind": "step-begun",
+      "main": "b1864ab15baad154adbbadca1402f088988278bb",
+      "step": "cleanup",
+      "tip": "4c11e72e88a7e78db71980101cbf57462b10641a"
+    },
+    "seq": 4619,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:34.490Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 9,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 3,
+            "moved": 0,
+            "removed": 41
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 3,
+        "lines_modified": 3,
+        "lines_removed": 41
+      },
+      "id": "hygiene-dead-code-engine",
+      "kind": "done"
+    },
+    "seq": 4620,
+    "subject": {
+      "id": "hygiene-dead-code-engine",
+      "kind": "story"
+    }
   }
 ]
