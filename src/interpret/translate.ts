@@ -34,7 +34,7 @@ import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zo
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
@@ -779,6 +779,8 @@ export class Translator {
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
     const motive = motiveOf(reading, frames, ctx, !!own);
     if (motive && "reason" in motive) return this.leave(reading, motive);
+    // Row 87: `hual` after the motive word marks the motive, not the act.
+    const usual = motive ? usualOf(reading, frames, motive, ctx) : undefined;
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
     const during = duringOf(this, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
     if (during && "reason" in during) return this.leave(reading, during);
@@ -788,7 +790,7 @@ export class Translator {
     if (during) reading.claim.details = details.filter((d) => d !== during.detail);
     let done: true | Why;
     try {
-      done = this.body(reading, frames, ctx, r.mayOver);
+      done = this.body(reading, withoutUsual(frames, usual), ctx, r.mayOver);
       // Rules 6 and 7: each further say word wraps the same claim with its own say term, as a lone say word does.
       for (const say of ctx.says ?? []) if (done === true) done = this.body(reading, frames, { ...ctx, wrap: say }, r.mayOver);
       if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
@@ -796,7 +798,7 @@ export class Translator {
       reading.claim.details = details;
     }
     if (done !== true) return this.leave(reading, done);
-    if (motive) motiveRow(this, reading, motive, ctx);
+    if (motive) motiveRow(this, reading, motive, ctx, usual);
     if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);

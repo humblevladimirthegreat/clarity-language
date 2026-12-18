@@ -14,7 +14,7 @@
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
-import { accountReading, claimTerms, isEmptyClaim, name, plainView, str, termFrames } from "./translate-helpers.js";
+import { accountReading, claimTerms, isEmptyClaim, name, over, plainView, str, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
@@ -157,8 +157,9 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
   // Rows 54 and 71: your attitude or MIRATIVE beside your own motive word goes to the notes (translate-holder.ts).
-  // Row 63: the `uom` pair beside it marks the claim, as it does alone.
-  if (ownChannel || !only(frames, frames.holder ? ["motive", "holder", "channel"] : ["motive", "attitude", "mirative", "zone"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
+  // Row 63: the `uom` pair beside it marks the claim, as it does alone. Row 87: `hual` after it, alone.
+  const keep: (keyof Frames)[] = frames.holder ? ["motive", "holder", "channel"] : usualOf(reading, frames, f, ctx) ? ["motive", "restrictor"] : ["motive", "attitude", "mirative", "zone"];
+  if (ownChannel || !only(frames, keep) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
   if (frames.zone && besidePair(frames, f, frames.zone) === "noRow") return bad;
   if (frames.holder) {
     const held = readingPair(reading, frames, frames.holder, f);
@@ -173,12 +174,37 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
 }
 
 /**
- * Row 58's term beside the claim's: `sake(T, Who, Sake, Stance, Ending)`, inside the holder's view when there is one.
- * `Who` is the `bl-` party, else the holder, else the turn's speaker.
+ * Row 87 (for-a-sake.md#sake-preference): `hual` after the motive word, the usual reason. The bare `hual` (no listed
+ * occasion) that a motive word `tho` covers, on a reading with no other frame and no wrap; undefined for any other.
  */
-export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx): void {
+export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): Frame | undefined {
+  const r = frames.restrictor;
+  if (!r || ctx.wrap || f.values["stanceVowel"] !== "o" || !only(frames, ["motive", "restrictor"])) return undefined;
+  const v = r.values;
+  if (v["series"] !== "ua" || v["ending"] !== "l" || r.occasions?.length || r.hosted || r.inner?.length || r.content?.length) return undefined;
+  return over(reading, f, r) ? r : undefined;
+}
+
+/** The frames the claim's body reads beside a usual motive: all but its `hual`, which marks the motive (row 87). */
+export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
+  if (!usual) return frames;
+  const rest: Frames = { ...frames };
+  delete rest.restrictor;
+  return rest;
+}
+
+/**
+ * Row 58's term beside the claim's: `sake(T, Who, Sake, Stance, Ending)`, inside the holder's view when there is one.
+ * `Who` is the `bl-` party, else the holder, else the turn's speaker. Row 87: with a usual `hual`, row 15's marker on
+ * that term too.
+ */
+export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, usual?: Frame): void {
   const { root, stanceVowel, ending } = f.values;
   const who = f.party ? tr.term(f.party, "b", ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
-  tr.rule(ctx, tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`), []);
+  const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`);
+  tr.rule(ctx, sake, []);
   tr.use(f);
+  if (!usual) return;
+  tr.fromRow(ctx, 87, { units: { "sake(T, Who, S, o, E)": sake } });
+  tr.use(usual);
 }

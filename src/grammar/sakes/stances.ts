@@ -96,15 +96,29 @@ export const grammar = {
       shape: "word",
       summary: "motive tho",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.o" }],
+      // The motive alone is row 58's (`word.reading.sake`, sakes/core.ts); `hual` after it is the usual reason.
+      solve: {
+        fn: "motiveRow",
+        rules: [{ head: "always(sake(T, Who, S, o, E))", body: ["on(Id)"], kind: "always" }],
+        table: {
+          row: 87,
+          title: "A usual motive: `hual` after the motive word",
+          keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, over a bare `lexReading:restrictor` `hual`",
+          anchors: "`for-a-sake.md#sake-preference`",
+          program: "Row 58 alone, and `hual` marks the motive and not the act: whenever the act happens, it is for that sake. Row 1's `holds(T)`, row 58's `holds(sake(T, Who, S, o, E)) :- on(Id).` and row 15's marker on the sake term, `always(sake(T, Who, S, o, E)) :- on(Id).`, with no `always(T)` (`zuwen vezuyol thawethom hual.`). The motive word covers a bare `hual` with no listed occasion; `hual` before it, the met or unmet vowel, a holder, a carried wrap or any other frame beside the two stays left",
+        },
+      },
       status: "allowed",
       cite: [
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Usual reason → add `hual` after the motive word." },
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To state one, put a `/th/` word on the clause: the sake root, mid-word `th`, `o`, then an ending." },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "On `/ɡ/` after a noun of yours, the same stance gives the noun's purpose:" },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th` + `o` + ending: `zuwen vezuyol thawethom.` (I talk to feel connected)." },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The reason is yours: on someone else's act the word names what the act serves for you" },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "On `/ɡ/` after a noun, `tho` = your noun's purpose: `zewal gawethom.` (my gift is for relatedness)." },
       ],
-      accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zazozon vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }, "zazozon vavurol thobathom.", "zazozon gobathom vavurol."],
+      accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zazozon vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }, "zazozon vavurol thobathom.", "zazozon gobathom vavurol.", "zuwen vezuyol thawethom hual."],
       reject: [],
     },
     {
@@ -190,7 +204,6 @@ export const grammar = {
     noise: [
       { anchor: "ought-for-a-sake.md#beginner-fix-it", quote: "A sake word with no `/b/` is about **your** sake; **`blwuzor`** names Ahelan's own.", why: "A practice answer; the rule it restates is on the section above." },
       { anchor: "for-a-sake.md#doing-it-for-a-sake", quote: "The third lists every place a sake word can attach, and the last shows how to name whose stake it is.", why: "A page overview; it states no rule on forms." },
-      { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`).", why: "Usage advice; no rule rejects another order of the two words." },
       { anchor: "for-a-sake.md#which-ending-table", quote: "With `a` the payoff is in, with `e` there is only the advice, and with `u` there is none of the sake.", why: "A memory aid for the stance readings; it states no rule on forms." },
       { anchor: "for-a-sake.md#attachment-sites", quote: "This table lists every place a sake word can attach:", why: "A table lead-in; the attachment letters are `sakeSlot`'s row (sakes.md)." },
       { anchor: "for-a-sake.md#whose-stake", quote: "This works on every stance and every placement: met, unmet and motive on a noun, and met, unmet, prescription and motive on the clause.", why: "It gives where the `bl-` host reading holds; no rule rejects a `bl-` word after a sake word." },
@@ -214,8 +227,6 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", quote: "That would be good for my health.)", why: "the second half of an example's English gloss, split off at its question mark; no rule" },
       { anchor: "for-a-sake.md#whose-stake", quote: "Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.` vs the *for* hook `ol` + a `/b/` word: who the act is for, no sake named.", why: "advice on asking whether an act serves a sake, which follows from the remark rule before it, and a pointer to the *for* hook `ol`; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Usual reason → add `hual` after the motive word.", why: "the engine reads `hual` after the motive word as an occasion restrictor the motive covers (`lexReading:sake > lexReading:restrictor`), glossed `h-always-except` as after any `/th/` word (after the verb it is `h-always`), and the solver leaves the pair (row 58); no row states the *usual reason* reading" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

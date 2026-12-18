@@ -57,8 +57,19 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await ask([text], "zazozon vezuyol theyomazozon."), "yes");
   });
 
-  it("`hual` after it, MAY beside it, or a list claim stays left", () => {
-    for (const text of ["zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom."]) {
+  it("row 87: `hual` after it marks the motive *always*, not the act (for-a-sake.md#sake-preference)", async () => {
+    const text = "zazozon vezuyol thawethom hual.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ezuyo\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^always\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^always\(ezuyo/m);
+    assert.equal(await ask([text], "zazozon vezuyol."), "yes");
+  });
+
+  it("`hual` before it, after a met word, MAY beside it, or a list claim stays left", () => {
+    for (const text of ["zazozon hual thawethom vezuyol.", "zazozon vezuyol thawetham hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
   });
