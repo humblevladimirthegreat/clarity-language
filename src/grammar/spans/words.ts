@@ -28,6 +28,11 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "The reason is its root: `ego` is *letters*, and a span is already a string of letters, so *lettered* on a span can only pick out its spelling." },
         { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." },
         { anchor: "spans-as-words.md#mention", quote: "A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun." },
+        { anchor: "spans-as-words.md#mention", quote: "mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote." },
+        { anchor: "spans-as-words.md#mention", quote: "`glegol` = word or phrase as spelling" },
+        { anchor: "spans-as-words.md#mention", quote: "Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word \"odoze\" is small, `zodozel gamezem.` = a dog is small." },
+        { anchor: "spans-as-words.md#mention", quote: "Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling." },
+        { anchor: "spans-as-words.md#mention", quote: "a `/w/` word is never a marker" },
       ],
       accept: [{ text: "glegol z[odoze] gamezem.", teach: true }, { text: "glegol z[zazozon vozuyel] gamezem.", teach: true }, { text: "glegol z<kimchi> gamezem.", teach: true }],
       // a `/w/` word before a span is no marker (word grammar, no rejection id)
@@ -52,6 +57,8 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "Use `glegon` when the spelling is a name." },
         { anchor: "spans-as-words.md#mention", quote: "`glegon d[onuren]` is only the name:" },
         { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." },
+        { anchor: "spans-as-words.md#mention", quote: "`glegon` = a name as spelling" },
+        { anchor: "spans-as-words.md#mention", quote: "`glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person)" },
       ],
       accept: [{ text: "zazozon glegon d[onuren] vegugum.", teach: true }],
       reject: [],
@@ -103,6 +110,7 @@ export const grammar = {
       cite: [
         { anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." },
         { anchor: "spans-as-words.md#mention", quote: "A marker before a topic span works the same way:" },
+        { anchor: "spans-as-words.md#mention", quote: "Before a topic span it works the same: `glegol x[odoze] zalen gamezem.`" },
       ],
       noTeaching: {
         "topic.md#topic": "The row is the mention marker before a topic span, taught at spans-as-words.md#mention, which shows its witness; topic.md#topic only states where the /x/ word goes, before that marker is taught.",
@@ -127,6 +135,11 @@ export const grammar = {
         { anchor: "spans-as-words.md#one-of-a-title", quote: "For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead." },
         { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" },
         { anchor: "proper-names.md#name-instance--ln", quote: "Foreign name in a span → fence mark `^@`." },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song)." },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation." },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "Two-row table: `-n` (`dazozon`) ↔ `@`, `-ln` (`dazozoln`) ↔ `^@`." },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "`d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that." },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "Same marks on an opaque span: the iPhone → an iPhone." },
       ],
       noTeaching: {
         "proper-names.md#name-instance--ln": "The section names the span mark `^@` in prose only, pointing to spans; its examples are `-ln` words.",
@@ -151,7 +164,7 @@ export const grammar = {
       predicate: "enforceAsideTopics",
       status: "allowed",
       message: "an aside starts with your topic and takes no topic word of its own: set a topic at the start of your own sentence",
-      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic." }],
+      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic." }, { anchor: "quote-contents.md#topic-quotes", quote: "Aside: starts with your topic, no topic words inside." }],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",
         "topic.md#topic-dependents": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",
@@ -180,7 +193,6 @@ export const grammar = {
     noise: [
       { anchor: "spans-as-words.md#spans-as-words", quote: "A span is written only, with no spoken form of its own.", why: "how a span is said aloud; no written form is ruled out" },
       { anchor: "spans-as-words.md#written-only", quote: "When you read a sentence aloud, a span has no spoken form of its own: there is no word for its open or close, and no spoken resume for it.", why: "how a span is said aloud; no written form is ruled out" },
-      { anchor: "spans-as-words.md#span-noun", quote: "A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.", why: "restates the reach of tags and pointers that tag-pronouns.md and the pronouns family teach; no rule of this page" },
     ],
     pending: [
       { anchor: "spans-as-words.md#span-noun", quote: "A span on `/v/` (`v[vezohul]`) has no resume pronoun.", why: "the spans hand entry with no spelling, which stays by hand (plan Open decision 3); no form to write as a witness" },
@@ -189,6 +201,22 @@ export const grammar = {
       { anchor: "quote-contents.md#topic-quotes", quote: "The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
       { anchor: "quote-contents.md#topic-quotes", quote: "A `zalen` in it, with no `/x/` word inside the brackets, is then that speaker's topic, which the cite doesn't show.", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
       { anchor: "quote-contents.md#topic-quotes", quote: "It is never your topic:", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
+    ],
+  },
+  summaries: {
+    judged: ["spans-as-words.md", "quote-contents.md"],
+    noise: [
+      { anchor: "spans-as-words.md#written-only", quote: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "spans-as-words.md#mention", quote: "English: *the word …* / *the phrase …*, keep the Ageben spelling.", why: "how to put a mention into English; no Ageben form is ruled out" },
+      { anchor: "spans-as-words.md#gl-spans", quote: "Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.egol.g); no rule of its own" },
+      { anchor: "spans-as-words.md#one-of-a-title", quote: "Cue: `^` points up to the name the thing falls under.", why: "a memory aid for the mark; it states no rule" },
+    ],
+    pending: [
+      { anchor: "spans-as-words.md#span-noun", quote: "A span on `/v/` (`v[vezohul]`) has no resume pronoun.", why: "the spans hand entry with no spelling, which stays by hand (plan Open decision 3); no form to write as a witness" },
+      { anchor: "quote-contents.md#quote-acts", quote: "The cite is a closed box (spans#writing), a speech act of its own; the rest of your sentence stays outside: your act word and stance words are about your claim that the words were said, never about the words themselves (`thevemem zazozon d[zalazun vowurol] vezuyol.` = you doubt the saying, not the walking; `zazozon d[thevemem zalazun vowurol] vezuyol.` = the doubt is in Azozon's words); the reach of an *every* phrase stops at the cite.", why: "the quote box's traits: the holder family's `quote` boundary cell (knowing/holder.ts) and `QUOTE_ACTS` (boundaries.ts) run it, but a boundary cell's cite holds no quote, and no row field states what a box lets in, such as an *every* phrase's reach (run-state R2, Fields)" },
+      { anchor: "quote-contents.md#topic-quotes", quote: "a cite is a closed box, so a topic never carries into it or out of it.", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
+      { anchor: "quote-contents.md#topic-quotes", quote: "Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, \"Now, about the dog: it is small.\"); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, \"It is small.\", never your topic); an `/x/` word in front of your sentence does not set the quoted topic.", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it, and a tag or pointer from outside leaves the cite's words unread (`quoteParse`) rather than rejected; no row field states where a topic reaches (run-state R2, Fields)" },
+      { anchor: "quote-contents.md#topic-quotes", quote: "When the cite ends, your own topic and tags are as they were.", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic or a tag reaches (run-state R2, Fields)" },
     ],
   },
 } satisfies GrammarFile;

@@ -180,7 +180,12 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag lasts until reassigned or a goodbye" },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "`-m` (`zwaom`) = their parts in the latest earlier event both took part in." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-r` and `-m` both tags must already be assigned." },
+        { anchor: "spans-as-words.md#span-noun", quote: "A tag assigned inside a cite or an aside does not hold outside it" },
+        { anchor: "spans-as-words.md#span-noun", quote: "does not hold outside a cite or an aside it was assigned in" },
       ],
+      noTeaching: {
+        "spans-as-words.md#span-noun": "The section states in prose that a tag assigned inside a cite or an aside does not hold outside it, with no tag among its examples; tag-pronouns.md#naming-with-a-tag shows the row's witnesses.",
+      },
       accept: [
         "zwal vowurol. zwar veruvol.",
         { text: "zazozon zwal dalazun vabuvul. zahelan dwam vayebel.", teach: true },
@@ -188,6 +193,8 @@ export const grammar = {
         "zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel.",
       ],
       reject: [
+        "zazozon d[zodozel zwal vowurol] vezuyol. zwar veruvol.",
+        "zazozon vowurol th(zodozel zwal vezuvel). zwar veruvol.",
         "zwar vowurol.",
         "zwam vowurol.",
         "zwan vowurol.",

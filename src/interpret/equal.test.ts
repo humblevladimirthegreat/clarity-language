@@ -60,11 +60,19 @@ describe("sameReadings: the practice-item cases", () => {
       ["zazozon vowurol el blalazun.", "el blalazun zazozon vowurol.", "same"],
       ["zazozon hehohel hayebel vowurol.", "hehohel zazozon hayebel vowurol.", "same"],
       // A number's spelled and shorthand writing match, not another value or ending
-      // (number-markers.md#writing-preferred-shorthand).
+      // (number-markers.md#writing-preferred-shorthand); a count matches by its value, however its exponent and groups
+      // write it (digitless-exponents.md#exponents, #group-separator), but a hyperbole or a bare magnitude is no count.
       ["zogozel gragel vezuvel.", "zogozel g+3 vezuvel.", "same"],
       ["zogozel grabadom vezuvel.", "zogozel g~+12 vezuvel.", "same"],
       ["zragel vezuvel.", "z+3 vezuvel.", "same"],
       ["zanal grodol.", "zanal g#2.", "same"],
+      ["zogozelx g+3e0 vuzuvem.", "zogozelx gragel vuzuvem.", "same"],
+      ["z+3e0 vezuvel.", "zragel vezuvel.", "same"],
+      ["zogozelx g+5e3,860 vuzuvem.", "zogozelx g+5860 vuzuvem.", "same"],
+      ["zogozelx g+4e3 vuzuvem.", "zogozelx g+4000 vuzuvem.", "same"],
+      ["zogozel g+3e0 vezuvel.", "zogozel gragem vezuvel.", "different"],
+      ["zogozel g+3e vezuvel.", "zogozel g+3 vezuvel.", "different"],
+      ["zogozel g+e3 vezuvel.", "zogozel g+1000 vezuvel.", "different"],
       ["zogozel gragel vezuvel.", "zogozel gragem vezuvel.", "different"],
       ["zogozel gragel vezuvel.", "zogozel grodol vezuvel.", "different"],
       ["zragel vezuvel.", "zrahul vezuvel.", "different"],
@@ -310,6 +318,10 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
     const result = diff("zogozel gragel vezuvel.", "zogozel g+3 vezuvel.");
     assert.equal(result.verdict, "same");
     none(result);
+    // A count written with an exponent and groups, against one run of its digits (digitless-exponents.md#group-separator).
+    const count = diff("zogozelx g+5e3,860 vuzuvem.", "zogozelx g+5860 vuzuvem.");
+    assert.equal(count.verdict, "same");
+    none(count);
   });
 
   it("an unsettled pair in two text orders is reported as compareCanonical reports it", () => {

@@ -66,8 +66,8 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 
 /**
  * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
- * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's stimulus (feelings.md#how-strong: "right
- * before the feeling word"); any other detail no frame holds is unread, not dropped.
+ * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
+ * "right before the feeling word"); any other detail no frame holds is unread, not dropped.
  */
 function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {

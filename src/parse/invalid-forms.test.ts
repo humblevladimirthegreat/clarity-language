@@ -281,6 +281,8 @@ const ROWS: Row[] = [
   // A hinge stack is rejected whatever the second hinge hosts, on `/ɡ/` too (because-and-iff.md#choosing-a-hinge).
   { invalid: "zazozon vowurol thahum thebem blerulal.", rejection: "hingeStack", valid: "zazozon vowurol thebem thahum blerulal." },
   { invalid: "zerulal gahum gebem blugalal.", rejection: "hingeStack", valid: "zerulal gebem gahum blugalal." },
+  // CAUSE goes right before the hinge (cause.md#mechanism).
+  { invalid: "zalazun vobuvul thahum thewom blavulul.", rejection: "hingeStack", valid: "zalazun vobuvul thewom thahum blavulul." },
   // An as-of word beside a hinge is no stack: its resume keeps its own id.
   {
     invalid: "zalazun vobuvul thenar thahum blegewam.",

@@ -24,13 +24,19 @@ export const grammar = {
         { anchor: "knowing.md#follow-up-endings-may", quote: "`thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it." },
         { anchor: "knowing.md#follow-up-endings-may", quote: "Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.`" },
         { anchor: "knowing.md#follow-up-endings-may", quote: "Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "MAY is part of the claim and keeps text order." },
       ],
+      noTeaching: {
+        "evidentiality.md#evidence-clause": "The section names MAY only to set it apart from a channel, with no example of MAY; MAY's examples stand at knowing.md#may.",
+      },
       accept: ["zahelan th{member} vagamul.", "yel zazozon vabuvul th{member} dalazun.", { text: "zahelan thomal vagamul.", teach: true }],
       reject: [],
       // each member against every other
       differ: [
         ["zahelan th{member} vagamul.", "zahelan th{other} vagamul."],
         ["yel zazozon vabuvul th{member} dalazun.", "yel zazozon vabuvul dalazun."],
+        // MAY keeps text order with a sake on the clause, where a channel commutes (evidentiality.md#evidence-clause)
+        ["zalazun vezuyol th{member} thawetham.", "zalazun vezuyol thawetham th{member}."],
       ],
     },
     {

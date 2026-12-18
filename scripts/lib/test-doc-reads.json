@@ -4862,7 +4862,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "ed2fd53a5a3c",
+    "hash": "dfc5f6e56d50",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5009,7 +5009,7 @@
     "tracked": true
   },
   "src/interpret/read-degree.test.ts": {
-    "hash": "fb00daf3b705",
+    "hash": "d5e9bb66f1ff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5334,7 +5334,7 @@
     "tracked": true
   },
   "src/interpret/translate-although.test.ts": {
-    "hash": "1e0bf78564c4",
+    "hash": "d53f7273e8b3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5357,6 +5357,17 @@
   },
   "src/interpret/translate-bid.test.ts": {
     "hash": "525d53815c40",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-cause.test.ts": {
+    "hash": "cf1eee819918",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5390,7 +5401,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "a24d57a7d7b4",
+    "hash": "35e5b71c0585",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5482,7 +5493,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "a2609acdd6a5",
+    "hash": "4904a7d44873",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6211,7 +6222,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "4bd151ced796",
+    "hash": "dec7c3df2e09",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6268,7 +6279,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "1b1fb50da034",
+    "hash": "ab9836ad49a3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

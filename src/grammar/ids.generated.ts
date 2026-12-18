@@ -155,6 +155,7 @@ export type RejectionId =
   | "stackedJoinResume"
   | "stackedPointBackBeforeVerb"
   | "stanceJoinNamed"
+  | "stanceLikelihoodRange"
   | "stanceNumber"
   | "standInClause"
   | "standInHost"
@@ -224,11 +225,11 @@ export const REJECTION_IDS = [
   "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun",
   "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost",
   "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb",
-  "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo", "standInNamedSeries",
-  "standInRole", "standInSeries", "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind", "tagConstantBound",
-  "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup",
-  "tieDegree", "toneStack", "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence",
-  "turnSeriesCall", "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost",
-  "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType",
-  "zoneKind",
+  "stanceJoinNamed", "stanceLikelihoodRange", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
+  "standInNamedSeries", "standInRole", "standInSeries", "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind",
+  "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot",
+  "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic", "topicOnlyQuestion",
+  "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordBare", "turnWordModifier", "unpickedContent",
+  "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost",
+  "wReplyHostless", "ySpanType", "zoneKind",
 ] as const satisfies readonly RejectionId[];

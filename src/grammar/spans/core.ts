@@ -30,9 +30,29 @@ export const grammar = {
         { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed." },
         { anchor: "spans.md#writing", quote: "The whole span fills one role: `d[azozon]` = direct object of *said*." },
         { anchor: "spans.md#writing", quote: "A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket" },
+        { anchor: "spans-as-words.md#span-noun", quote: "a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down." },
+        { anchor: "spans-as-words.md#span-noun", quote: "Same for a loan word or any other span." },
+        { anchor: "quote-contents.md#quote-acts", quote: "a quoted question or command keeps its own act word inside the cite (as it keeps a tone mark); the outer sentence is still your claim." },
+        { anchor: "quote-contents.md#quote-acts", quote: "`zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, \"Does Alazun walk?\"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, \"Walk!\"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it." },
+        { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite cannot point back to a word outside it." },
       ],
-      accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, "zazozon d<kimchi> vayebel.", { text: "zazozon d[zalazun vezuvel] vezuyol.", teach: true }, "xazozon zalazun d[zazozor vowurol] vezuyol.", { text: "zalazun d[xodozel zalen gamezem] vezuyol.", teach: true }],
+      accept: [
+        { text: "zazozon d[azozon] vezuyol.", teach: true },
+        "zazozon d<kimchi> vayebel.",
+        { text: "zazozon d[zalazun vezuvel] vezuyol.", teach: true },
+        "xazozon zalazun d[zazozor vowurol] vezuyol.",
+        { text: "zalazun d[xodozel zalen gamezem] vezuyol.", teach: true },
+        // A role pointer points back to a span as to any noun in that role (spans-as-words.md#span-noun).
+        { text: "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", teach: true },
+        "zazozon d<kimchi> vayebel. zalazun dwuder vayebel.",
+        // A quoted question or command keeps its own act word inside the cite (quote-contents.md#quote-acts).
+        { text: "zazozon d[yel zalazun vowurol] vezuyol.", teach: true },
+        { text: "zalazun d[yol vowurol] vezuyol.", teach: true },
+        { text: "yel zazozon d[zalazun vowurol] vezuyol.", teach: true },
+      ],
       reject: [],
+      // the act word inside the cite is the quoted speaker's; in front of the sentence it is yours
+      differ: [["zazozon d[yel zalazun vowurol] vezuyol.", "yel zazozon d[zalazun vowurol] vezuyol."]],
       prefer: { realize: "quoteRoleWord" },
     },
     // A cite `[…]` or an opaque `<…>` span is one token; an aside `(…)` is `token.writingSpanSlot`.
@@ -163,11 +183,18 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.`" },
         { anchor: "spans.md#exact-approximate-proper", quote: "One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title." },
         { anchor: "proper-names.md#titled-phrases", quote: "Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`)." },
+        { anchor: "spans-as-words.md#mention", quote: "`d@[onuren alazun]` = the work, a span for a title of several words" },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
       },
-      accept: [{ text: "zahelan d@[onuren alazun] vozuyel.", teach: true }, { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, { text: "zahelan d@[onuren] vozuyel.", teach: true }],
+      accept: [
+        { text: "zahelan d@[onuren alazun] vozuyel.", teach: true },
+        { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true },
+        { text: "zazozon d@<Sam> vayebel.", teach: true },
+        { text: "zahelan d@[onuren] vozuyel.", teach: true },
+        { text: "zazozon d@[onuren alazun] vegugum.", teach: true },
+      ],
       reject: [],
     },
 
@@ -187,12 +214,17 @@ export const grammar = {
         // Either bracket takes any words (`y[Wow].` reads `y-CITE["wow"]`, `y<azozon alazun>.` `y-OPAQUE`): the sentence
         // states what each bracket does and so which suits a word, never that the other is no form.
         { anchor: "spans.md#y-spans", quote: "an opaque span's inside is kept as spelled, unread" },
+        { anchor: "spans-as-words.md#written-only", quote: "Only difference: inside read as Ageben (cite) or not (opaque: foreign, code, a name not to be read as Ageben)." },
       ],
-      accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel.", { text: "y<Wow>.", teach: true }],
+      accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel.", { text: "y<Wow>.", teach: true }, { text: "zalazun d<kimchi> varuyol.", teach: true }],
       reject: [],
       same: [["zazozon D<kimchi> vayebel.", "zazozon d<kimchi> vayebel."]],
-      // the capitals inside the brackets are the spelling
-      differ: [["zazozon d<Kimchi> vayebel.", "zazozon d<kimchi> vayebel."]],
+      differ: [
+        // the capitals inside the brackets are the spelling
+        ["zazozon d<Kimchi> vayebel.", "zazozon d<kimchi> vayebel."],
+        // the same letters read as Ageben in a cite and unread in an opaque span (spans-as-words.md#written-only)
+        ["zazozon d[azozon] vezuyol.", "zazozon d<azozon> vezuyol."],
+      ],
     },
 
     // ---- which letter a span goes under (`enforceSpanSlot`, enforce-word.ts) ----
@@ -242,6 +274,8 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "a cite or opaque span fills a slot, as a word does, so it takes that slot's letter" },
         { anchor: "spans.md#pos", quote: "Cite as the verb = the action is saying those words" },
         { anchor: "spans.md#pos", quote: "Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits." },
+        { anchor: "spans-as-words.md#written-only", quote: "Cite `[…]` and opaque (angle brackets) work the same apart from what is inside: same role letters in the same places, same `~` / `@` marks, same topic and `/y/` rules." },
+        { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name." },
       ],
       accept: [
         "zazozon d[azozon] vezuyol.",
@@ -257,6 +291,12 @@ export const grammar = {
         { text: "zazozon h<allegro> vowurol.", teach: true },
         { text: "zazozon d[ zalazun d<README> varuyol ] vezuyol.", teach: true },
         { text: "zalazun dazozon v<google>.", teach: true },
+        // a cite and an opaque span take the same letters (spans-as-words.md#written-only)
+        { text: "zalazun d[odoze] varuyol.", teach: true },
+        "x<kimchi> zalen gamezem.",
+        // a titled work or a foreign name as the topic (quote-contents.md#topic-quotes)
+        { text: "x@[onuren alazun] dalen vozuyel.", teach: true },
+        { text: "x@<Sam> zalen vowurol.", teach: true },
       ],
       reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
       // a loan adverb says the same before the verb and after it; the realizer writes it before, where a native adverb goes
@@ -342,6 +382,7 @@ export const grammar = {
         { anchor: "spans.md#y-spans", quote: "Only an opaque span or a cite goes there" },
         { anchor: "spans.md#y-spans", quote: "`@` decides which" },
         { anchor: "spans.md#asides-th", quote: "Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb)." },
+        { anchor: "spans-as-words.md#mention", quote: "No marker under `/y/`" },
       ],
       accept: [{ text: "y<Wow>.", teach: true }, "y[odoze].", { text: "y@[azozon alazun].", teach: true }, { text: "y@<Sam>.", teach: true }, "y~@<Sam>.", "y~<Wow>."],
       // `@` makes a `/y/` span a call (`edge:vocative`); without it the span is a reaction (`edge:interjection`)

@@ -34,8 +34,8 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 24 grammar row cites (src/grammar/)
-- #stance-joins: 3 construction homes, 9 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 34 grammar row cites (src/grammar/)
+- #stance-joins: 3 construction homes, 20 grammar row cites (src/grammar/)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 31 grammar row cites (src/grammar/)
 - #stance-join-reach: 8 pair-table rules, 2 grammar row cites (src/grammar/)
@@ -59,7 +59,7 @@ row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
   prefer: realizer itemOrder
-  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
   teach: zazozon vowurol dahelan vayebel val. ; zazozon vowurol bahelan vezuyol val. ; zazozon vowurol al blahaham vezuvel val.
 row sentence.vpItemUnit.dCoord | placement | allowed
@@ -87,7 +87,7 @@ row sentence.vJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
   reads: structure | key unit:vp
-  also cites: verb-and-stance-joins.md#vp-clause-forms
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol veruvol val hahunom.
   teach: zazozon vowurol veruvol val hahunom. ; zazozon vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row sentence.sharedAfterJoin.hUnitRule | placement | allowed
@@ -102,7 +102,7 @@ row reading.verbFirstItem | placement | allowed
   at: listFirst
   reads: structure | key reading:verbFirstItem
   prefer: slot detailsFront | realizer bodyPieces
-  also cites: verb-and-stance-joins.md#vp-clause-forms
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon dabedal vugudol vehohel val.
   teach: zazozon dabedal vugudol vehohel val. ; zazozon hadurom vugudol veruvol val. ; dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
 row reading.verbSharedNoun | placement | allowed
@@ -110,6 +110,7 @@ row reading.verbSharedNoun | placement | allowed
   at: afterListJoin
   reads: link | key reading:verbSharedNoun
   prefer: slot afterHost
+  also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vugudol vozedal val dabedal.
   teach: zazozon vugudol vozedal val dabedal. ; vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row verbSharedOwn | placement | closed | rejects verbSharedOwn
@@ -117,7 +118,7 @@ row verbSharedOwn | placement | closed | rejects verbSharedOwn
   predicate: doubledVerbSlot (kept as code)
   decision: D-47
   advice: Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.
-  also cites: verb-and-stance-joins.md#vp-clause-forms
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: dabedal vugudol daledel vozedal val.
   teach: dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
   reject: dabedal vugudol vozedal val daledel.
@@ -288,14 +289,16 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 ### Stance joins {#stance-joins}
 <!-- Agent summary: a `/th/` join word after stance words is about that stance run only (the word or run it attaches to) and takes no part in which word covers which, as a `u` list join is about its list and a `/w/` word about the adjective after it: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). One rule: a join denies or weighs what it attaches to → after stance words the grounds, on the verb the event (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain), standalone the whole claim (how to take it). Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight. One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground. Nothing SHARED after an `/h/` or `/th/` join. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l` / `-m` / `-r`); `-m` = the open version of `-l`; one-vowel `-r` = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r` is a word only under a question. Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m` (`zazozon vowurol thum.`). No stance word = your stance is unsaid and the listener may guess one; `thul` says outright that you give none (no cause, likelihood or value to read into the claim); a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join attaches to the stance words right before it with nothing between (a hinge's `bl-` word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stance-joins | rows 5283c2db1a99 | prose b8549dbdc191 | first stamp by agent 2026-12-12
+stamp: #stance-joins | rows 33eafc50fae8 | prose ab01ed09c5ad | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/joins/verbs.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.hCoord.hCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
   reads: detail:adverb | key unit:h
+  also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thahum blerulal thohem blalazun thol. ; zazozon vowurol thahum blerulal thal.
+  reject: zazozon vowurol thahum thul blerulal. (blNoHost)
 row sentence.hJoinClose.JoinH | word | allowed
   slot: th {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
@@ -375,7 +378,7 @@ rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.hCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:h
-  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl
+  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
   teach: zazozon vowurol thahum thul blarl zalazun veruvol.
   reject: zazozon vowurol thahum blerulal thul blarl zalazun veruvol.
@@ -399,7 +402,7 @@ form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
 row sentence.hCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
-  also cites: verb-and-stance-joins.md#standalone-stance-joins
+  also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thul.
   teach: zazozon vowurol thul. ; zazozon vowurol thal. ; zazozon vowurol thual. ; zazozon vowurol thum.
 row joinSeries.u.standalone | word | allowed
@@ -553,6 +556,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   at: listLast
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
+  also cites: verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thomam thul.
 -->

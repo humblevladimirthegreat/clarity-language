@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`). Vowel cues: `e` pick the one (the latest), `a` add another (the other one), `o` own (this sentence), `u` not said (unsaid); `-r` = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows bf8c9f199394 | prose 8397db945052 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #role-pointers | rows 561d67ba30e7 | prose 8397db945052 | confirmed by agent 2026-12-18, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -225,10 +225,10 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun
   accept: zazozon vowurol. zwuzer vehohel.
-  teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.
-  reject: zwuzer vehohel.
+  teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
+  reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
   note: No participant in these slots; *does so* and *such* are whole-stem **-r**.
@@ -463,15 +463,15 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l` (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r` = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l` copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`, `a`, `o` and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-new-one | rows 350da4558d41 | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #a-new-one | rows 803db2a9253e | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
-  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel.
+  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel. ; zazozon d<kimchi> vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
   slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.

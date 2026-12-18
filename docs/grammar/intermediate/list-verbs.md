@@ -18,7 +18,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #list-verbs: 1 construction home, 10 overlay rows, 2 interpreter classes, 9 grammar row cites (src/grammar/)
+- #list-verbs: 1 construction home, 10 overlay rows, 2 interpreter classes, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- list-verbs.md
 -->
@@ -28,7 +28,7 @@ Inbound links: npm run page-refs -- list-verbs.md
 ### List verbs {#list-verbs}
 <!-- Agent summary: list verb = `v` + join vowel + `-n`: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`). `-n` = one fixed unit of the join (joins#join-endings), here a verb that performs the move, no name. Associative group → noun `-x` on the object (`zazozon dalazunx van`); `-x` on the verb = collective. Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes. Shape: one vowel `a` add, `e` choice, `u` undo, `o` rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`. Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order). Near misses: two acts joined = a verb join (`zazozon vowurol veruvol val`), not `van`; *and then* = clause sequence (`zazozon vehohel xan zazozor vowurol`): `/x/` forms connect clauses and keep one speech act, `/v/` forms take an object and name an act. Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only. Sentence-initial `xuon` = *before that*; `xaen` can't start a sentence, and neither can an `e` clause join such as `xen`. Ten different acts, so no fallback among them when unsure: pick by what was done. Ordinary content verbs with no `-r` resume: the stem is only the join vowel, and that vowel + `-r` is a join word (`var` = *does something*); refer back by saying the verb again in full (`zazozon daledel van. zalazun daleder van.` = Alazun adds it too). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #list-verbs | rows a35be12a3580 | prose 3e6ec510d389 | confirmed by agent 2026-12-17, prose changed
+stamp: #list-verbs | rows 6bd5f7a99cb1 | prose 3e6ec510d389 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/joins/list-verbs.ts)
 form van = includes | job includes | set overlay.listVerb
 form von = prioritizes | job prioritizes | set overlay.listVerb
@@ -42,16 +42,16 @@ form voen = equates | job equates | set overlay.listVerb
 form vuen = bars | job bars | set overlay.listVerb
 row token.listVerb | word | allowed
   slot: v {overlay.listVerb} -n
-  reads: structure | key lexReading:listVerb
+  reads: structure | key lexReading:listVerb | -n / -ln marks no name
   prefer: realizer verbWord
-  also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
+  also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
   accept: zazozon daledel van.
   teach: zazozon daledel van. ; zazozon dalazun dahelan dal voen. ; zazozon dalazunx van. ; zazozon daledel van. zalazun daleder van.
   reject: zazozon daledel vin.
 row overlay.listVerb.v | word | allowed | each member of overlay.listVerb
   slot: v {overlay.listVerb}
   reads: structure | key overlay:list_verb:v
-  also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs
+  also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
   accept: zazozon duwedal v{member}.
   teach: zazozon daledel van.
 -->

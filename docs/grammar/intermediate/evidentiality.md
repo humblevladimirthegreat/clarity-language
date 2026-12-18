@@ -20,13 +20,14 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #evidentiality: 1 rejection, 5 overlay rows, 6 grammar row cites (src/grammar/)
-- #evidence-strength: 14 overlay rows, 3 grammar row cites (src/grammar/)
-- #hand-depth: 2 rejections, 5 grammar row cites (src/grammar/)
-- #forecast: 6 grammar row cites (src/grammar/)
-- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 13 grammar row cites (src/grammar/)
-- #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 18 grammar row cites (src/grammar/)
-- #deduction: 7 grammar row cites (src/grammar/)
+- #evidentiality: 1 rejection, 5 overlay rows, 19 grammar row cites (src/grammar/)
+- #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/)
+- #hand-depth: 2 rejections, 17 grammar row cites (src/grammar/)
+- #source: 6 grammar row cites (src/grammar/)
+- #forecast: 12 grammar row cites (src/grammar/)
+- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 23 grammar row cites (src/grammar/)
+- #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 29 grammar row cites (src/grammar/)
+- #deduction: 13 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- evidentiality.md
@@ -41,7 +42,7 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <a id="content-readings"></a>
 <!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; can't name the channel → leave the channel word out (knowing.md#when-unsure); a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidentiality | rows df3138acd171 | prose d867ba3a5bcf | confirmed by agent 2026-12-18, prose unchanged
+stamp: #evidentiality | rows 14598b9b2486 | prose d867ba3a5bcf | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -71,14 +72,15 @@ row overlay.evidential.th | word | allowed | each member of overlay.evidential
   solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
   solve: fn groundsOf
   solve: takes overlay:evidential:th | no rule of its own
-  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory
+  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, evidentiality.md#deduction
   accept: zazozon th{member} vowurol.
-  teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol.
+  teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol. ; yel zalazun varuyol. thebam. ; verulal thubol th+50. ; zalazun thebar th+99 vudurul. ; zalazun thebam blazozon vudurul. ; zalazun thugem blugewel vezuvel. ; zalazun thebam blazozon vezuyol bahelan. ; zalazun thebam threbal vudurul. ; zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar. ; yel thubom blral verulal. ; zezuyol wawethumel goyom thevum blrul. ; zalazun thebam vudurul thahum blarl zazozon vowurol. ; zalazun thebam vudurul thahum blarl zazozon thugem vowurol. ; thahum blarth zalazun vabuvul theyom. ; zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zazozon veduyol thanam thewum blarl zazozon gwozeduyol. ; zazozon veduyol vul thanam thohem blarl zazozon vezuvel.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot
   slot: th !-n
   predicate: retiredChannelRoot (kept as code)
   decision: D-42
   advice: A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL.
+  also cites: evidentiality.md#evidentiality
   accept: zazozon thegen vowurol.
   reject: zazozon thegem vowurol.
 -->
@@ -247,7 +249,7 @@ Strength is also not distance from the event. That is `th#N`, a count of the han
 ### Second-hand and further (`th#N`) {#hand-depth}
 <!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hand-depth | rows 55525971149b | prose d18c9cf6f355 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #hand-depth | rows 9d81fafc5346 | prose d18c9cf6f355 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/knowing/channels.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
@@ -255,26 +257,33 @@ row handDepth | word | closed | rejects handDepth
   slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
+  also cites: evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, number-roles.md#number-as-stance-by-marker
   accept: zazozon thebam throdol vowurol.
+  teach: zalazun thebam throgel vudurul. ; zalazun thebal blunonal throdol vudurul.
   reject: zazozon throbal vowurol.
 row handDepth.digitless | word | open | rejects handDepth
   slot: th family number !-r body(markers ro, digits 0) ; th family number -r body(markers ro, digits 0, special)
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
+  also cites: evidentiality.md#hand-depth, evidentiality.md#hand-depth
   accept: zazozon thror vowurol.
+  teach: yel zalazun thebam thror vudurul.
   reject: zazozon throl vowurol.
 row handDepthChannel | partner | closed | rejects handDepthChannel
   slot: th {parser.MEMORY_CHANNELS}
   partner: both th family number body(markers ro) [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).
+  also cites: evidentiality.md#hand-depth, evidentiality.md#hand-depth
   accept: zazozon thevum vowurol.
+  teach: zalazun thanam throdol vudurul. ; zalazun thabem throdol vudurul.
   reject: zazozon thevum throdol vowurol.
 row handDepthChannel.live | partner | closed | rejects handDepthChannel
   slot: th {parser.LIVE_CHANNELS}
   partner: both th family number body(markers ro) [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).
+  also cites: evidentiality.md#hand-depth
   accept: zazozon thugem vowurol.
   reject: zazozon thugem throdol vowurol.
 -->
@@ -468,7 +477,7 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 ### Evidence clause (`blarl`) {#evidence-clause}
 <!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, sake on the clause (a sake word, or a feeling word for someone's sake), cause or condition: it backs the claim, is not part of it, so `zalazun vezuyol thebam thawetham.` = `zalazun vezuyol thawetham thebam.`; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`). MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidence-clause | rows 0e42bd45be7e | prose 790f7fd6e5a9 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #evidence-clause | rows 04bb6c6c8978 | prose 790f7fd6e5a9 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -496,14 +505,15 @@ row stance.channel.grounds | predicate | allowed
   reads: link | key slot:grounds
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
+  solve: fn groundsOf
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, evidentiality.md#deduction
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
-  teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel.
+  teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zalazun vabuvul theyomazozon blarl zahelan vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 row groundsChannel | predicate | allowed | rejects groundsChannel
   slot: th {overlay.evidential} ; b standIn
   predicate: enforceHostedStandIn (kept as code)
-  also cites: evidentiality.md#evidence-clause
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
@@ -600,7 +610,7 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 ### Carrying a channel forward {#carry-forward}
 <!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #carry-forward | rows 59d7b80fa27a | prose cc5fb0bcfd59 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #carry-forward | rows 123243a2d74e | prose cc5fb0bcfd59 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -627,14 +637,15 @@ row resolve.carry.channel | reach | allowed
   slot: th {overlay.evidential} ; th holder on evidential +x
   depends on: priorSentence
   reads: link | key carry:channel
+  also cites: evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#deduction
   accept: zazozon thebam vowurol. xalazun zalen vehohel.
-  teach: zazozon thebam vowurol. xalazun zalen vehohel.
+  teach: zazozon thebam vowurol. xalazun zalen vehohel. ; zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol. ; zalazun thebam vudurul. zalazun thonumum veruvol. ; zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yal zalazun vezuvel. ; zalazun thebam vudurul. yal yel zar vegemal. ; zalazun thebam vudurul. xavedam zalazun vezuvel.
 row directiveChannel | predicate | closed | rejects directiveChannel
   slot: th {overlay.evidential}
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`).
-  also cites: evidentiality.md#carry-forward
+  also cites: evidentiality.md#carry-forward, evidentiality.md#carry-forward
   accept: yol vowurol thebam.
   teach: yol vowurol thebam.
   reject: yol vowurol thugem.

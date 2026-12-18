@@ -247,6 +247,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook's landmark is a `bl-` word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient." },
         { anchor: "spans.md#pos", quote: "`bl` + span = an extra noun that completes the host right before it, as a `bl-` word does" },
         { anchor: "phonotactics.md#syllabic-l", quote: "a hosted extra noun writes `l` after its `b`." },
+        { anchor: "spans-as-words.md#span-noun", quote: "As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list" },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",
@@ -340,9 +341,17 @@ export const grammar = {
       status: "open",
       note: "It completes the word before it, and that word names no relation.",
       advice: "The recipient is a plain `/b/` (`balazun`).",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }],
-      accept: [],
-      reject: ["blazozon zodozel vowurol.", "zazozon daral varal balazun blodozel.", "blazozon.", "zazozon el blohahal blezahol bal blal."],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside" }],
+      // the host and its `bl-` word both inside a scope island (scope-islands.md#scope-islands)
+      accept: ["zazozon { hogugem zodozel gelazem blazozon } vowurol."],
+      reject: [
+        "blazozon zodozel vowurol.",
+        "zazozon daral varal balazun blodozel.",
+        "blazozon.",
+        "zazozon el blohahal blezahol bal blal.",
+        // its host inside a scope island and the `bl-` word outside it (scope-islands.md#scope-islands)
+        "zazozon { hogugem zodozel gelazem } blazozon vowurol.",
+      ],
     },
     {
       id: "blListItem",
@@ -358,6 +367,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`, the join word needs none" },
         { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is" },
+        { anchor: "spans-as-words.md#span-noun", quote: "a plain `b` span there is an error, as a plain `/b/` noun is" },
       ],
       accept: [],
       reject: [

@@ -424,9 +424,10 @@ function contextFor(
   if (word.family.kind === "hook") ctx.hookJob = hookJobs.get(word.at ?? -1);
   if (word.reading === "restrictor") {
     const prev = words[index - 1];
-    // A `/w/` restrictor is listed only after a `/w/` word, whose occasions sit in the adjective's bracket; an `/h/` or
-    // `/th/` word before it lists only an `/h/` restrictor, so the gloss agrees with the reader (restrictors.md).
-    const listedAfter: readonly string[] = word.pos === "w" ? ["w"] : ["h", "th", "w"];
+    // A `/w/` restrictor is listed only after a `/w/` word, whose occasions sit in the adjective's bracket; an `/h/` word
+    // before it lists only an `/h/` restrictor, so the gloss agrees with the reader (restrictors.md). A `/th/` word is no
+    // occasion (scope.ts `restrictorOccasions`): `hual` after a motive word is bare *always* (for-a-sake.md#sake-preference).
+    const listedAfter: readonly string[] = word.pos === "w" ? ["w"] : ["h", "w"];
     ctx.restrictorListed = Boolean(prev?.pos && listedAfter.includes(prev.pos));
   }
   return ctx;

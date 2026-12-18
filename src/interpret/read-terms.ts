@@ -388,7 +388,17 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   const key = wordKey(word);
   const row = classOf(key);
   if (row?.cls.startsWith("frame:")) {
-    into.frames = [...(into.frames ?? []), frameOf(key, word, here)];
+    const frame = frameOf(key, word, here);
+    // A plain degree word right before a `/w/` feeling word (a sake word with its emotion tail) grades the feeling, its
+    // sake frame, as on `/th/` (read.ts `frameDetails`), not the stimulus (feelings.md#feeling-strength, `sake.emotion`).
+    const before = word.at === undefined ? undefined : word.at - 1;
+    const degree = frame.family === "sake" && frame.values["horizon"] && before !== undefined ? into.details?.find((d) => d.key === "slot:w" && d.kind === "degree" && d.words[0]?.at === before) : undefined;
+    if (degree) {
+      into.details = into.details!.filter((d) => d !== degree);
+      if (!into.details.length) delete into.details;
+      frame.details = [...(frame.details ?? []), degree];
+    }
+    into.frames = [...(into.frames ?? []), frame];
     return;
   }
   if (!row) unread(here, "noRow", key, word);

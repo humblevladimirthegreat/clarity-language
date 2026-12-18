@@ -24,10 +24,11 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
-- #written-only: 1 grammar row cite (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 15 grammar row cites (src/grammar/)
-- #span-noun: 4 grammar row cites (src/grammar/)
-- #one-of-a-title: 1 construction home, 2 grammar row cites (src/grammar/)
+- #written-only: 4 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 26 grammar row cites (src/grammar/)
+- #span-noun: 15 grammar row cites (src/grammar/)
+- #gl-spans: 5 grammar row cites (src/grammar/)
+- #one-of-a-title: 1 construction home, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
 -->
 
@@ -67,7 +68,7 @@ row overlay.egol.g | word | allowed
   slot: g root egol {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
@@ -75,7 +76,7 @@ row overlay.egon.g | word | allowed
   slot: g root egon {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
   teach: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
@@ -233,7 +234,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
-  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
+  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
 -->

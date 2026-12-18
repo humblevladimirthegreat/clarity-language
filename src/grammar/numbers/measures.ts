@@ -46,11 +46,14 @@ export const grammar = {
       summary: "percent / percentage points",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "percent" }],
       status: "allowed",
-      cite: {
+      cite: [{
         anchor: "measures-and-percent.md#percent-and-percentage-points",
         quote: "To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**.",
+      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*)." }],
+      noTeaching: {
+        "digitless-exponents.md#exponents": "The section lists `yo` and `yu` in its table of markers only; percent figures and their examples are taught at measures-and-percent.md#percent-and-percentage-points.",
       },
-      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }],
+      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel."],
       reject: [],
       differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."]],
     },

@@ -63,6 +63,30 @@ export const grammar = {
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** says you could show the clues; **`theyom`** only describes them." },
         { anchor: "knowing.md#live-vs-memory", quote: "evidential = `/th/` stance word naming the channel a claim reached you through." },
         { anchor: "knowing.md#live-vs-memory", quote: "Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-` partner (`thugem blugewel` / `thevum blugewel`)." },
+        { anchor: "evidentiality.md#evidentiality", quote: "seven channels, each a `/th/` stance word saying how you know" },
+        { anchor: "evidentiality.md#evidentiality", quote: "Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold)." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Received: `thebam` REPORTED (someone said or wrote it; a document counts)." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Internal: `thabem` INTUITION (a gut sense)." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.`" },
+        { anchor: "evidentiality.md#evidentiality", quote: "Channel word alone = short reply (`yel zalazun varuyol. thebam.`)." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "ending on a channel = how strong the evidence is" },
+        { anchor: "evidentiality.md#evidence-strength", quote: "`-l`: you could show it (something checkable apart from you); `-m` fair evidence, good enough to go on, neither vivid nor faint: you could describe it; the form to use when unsure of the strength (knowing.md#when-unsure); `-r`: you could only gesture at it." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "`zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor)." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`)." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`)." },
+        { anchor: "evidentiality.md#source", quote: "source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera)." },
+        { anchor: "evidentiality.md#source", quote: "Speaker or document on REPORTED; screen or recording on LIVE and MEMORY." },
+        { anchor: "evidentiality.md#source", quote: "`bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon)." },
+        { anchor: "evidentiality.md#source", quote: "Numbered footnote source = `th_N` (`zalazun thebam threbal vudurul.` = per source [1])." },
+        { anchor: "evidentiality.md#source", quote: "Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor)." },
+        { anchor: "evidentiality.md#forecast", quote: "In a question the channel asks what the listener's answer rests on (`yel thubom blral verulal.`); they answer with that channel or name another; pick the one you expect them to have (`theyom` worked out from clues, `thebam` heard or read)." },
+        { anchor: "evidentiality.md#forecast", quote: "On a feeling word (before `goyom`) the channel and offset date the stimulus, and on a feeling with no object a stimulus left unnamed; the feeling stays now (`zezuyol wawethumel goyom thevum blrul.`)." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "A channel backs the whole claim and is never under an attitude, surprise, sake on the clause (a sake word, or a feeling word for someone's sake), cause or condition: it backs the claim, is not part of it, so `zalazun vezuyol thebam thawetham.` = `zalazun vezuyol thawetham thebam.`; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`)." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning." },
+        { anchor: "evidentiality.md#deduction", quote: "A hinge between the channel and `blarl` = you assert only the link: `thanam thohem blarl` = *Q follows from P*, premises not claimed; `thanam thewum blarl` = the link both ways, *P and Q come to the same thing*; Q denied with `vul`, then `thanam thohem blarl` = *P rules out Q*, only that P and Q cannot both hold." },
+        { anchor: "evidentiality.md#deduction", quote: "Ending = how far you checked the steps: `thanal` could write out every step, `thanam` could name the premises and the rule, `thanar` only seems to follow." },
       ],
       accept: [
         "zazozon th{member} vowurol.",
@@ -74,8 +98,40 @@ export const grammar = {
         { text: "zalazun thebal vudurul.", teach: true },
         { text: "zalazun thubom vezuvel.", teach: true },
         { text: "zazozon thugem blugewel vowurol.", teach: true },
+        { text: "yel zalazun varuyol. thebam.", teach: true },
+        // Strength is apart from likelihood and from hand depth: a strong or weak channel takes either (#evidence-strength).
+        { text: "verulal thubol th+50.", teach: true },
+        { text: "zalazun thebar th+99 vudurul.", teach: true },
+        "zalazun thebal throgel vudurul.",
+        // The source: a `bl-` noun right after the channel, a plain `b-` the one who receives (#source).
+        { text: "zalazun thebam blazozon vudurul.", teach: true },
+        { text: "zalazun thugem blugewel vezuvel.", teach: true },
+        "zazozon thevum blugewel vowurol.",
+        { text: "zalazun thebam blazozon vezuyol bahelan.", teach: true },
+        { text: "zalazun thebam threbal vudurul.", teach: true },
+        { text: "zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.", teach: true },
+        // A forecast in a question, answered with another channel; a dated channel on a feeling (#forecast).
+        { text: "yel thubom blral verulal.", teach: true },
+        "yel thubom blral verulal. theyom.",
+        { text: "zezuyol wawethumel goyom thevum blrul.", teach: true },
+        // A channel covers the clause after a hinge's `blarl`; a channel inside it is about that part alone, and a
+        // hinge with `blarth` may come first (#evidence-clause).
+        { text: "zalazun thebam vudurul thahum blarl zazozon vowurol.", teach: true },
+        { text: "zalazun thebam vudurul thahum blarl zazozon thugem vowurol.", teach: true },
+        "zalazun vabuvul theyom thahum blarl zazozon vozumul.",
+        { text: "thahum blarth zalazun vabuvul theyom.", teach: true },
+        // DEDUCED with a hinge before `blarl`: only the link is claimed (#deduction).
+        { text: "zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.", teach: true },
+        { text: "zazozon veduyol thanam thewum blarl zazozon gwozeduyol.", teach: true },
+        { text: "zazozon veduyol vul thanam thohem blarl zazozon vezuvel.", teach: true },
       ],
       reject: [],
+      // A channel commutes with a sake on the clause, and the channel stays over a hinge whichever comes first
+      // (#evidence-clause).
+      same: [
+        ["zalazun vezuyol thebam thawetham.", "zalazun vezuyol thawetham thebam."],
+        ["zazozon vozumul. thahum blarth zalazun vabuvul theyom.", "zazozon vozumul. zalazun vabuvul theyom thahum blarth."],
+      ],
       // each member against every other
       differ: [["zazozon th{member} vowurol.", "zazozon th{other} vowurol."]],
     },
@@ -91,7 +147,7 @@ export const grammar = {
       decision: "D-42",
       advice: "A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL.",
       message: "/th/ on the record or scroll root is not a channel: a record or document is REPORTED with the source in /b/, footage is LIVE or MEMORY with the device in /b/, a schedule is PLAN, and a tale is NOTIONAL",
-      cite: { anchor: "evidentiality.md#evidentiality", quote: "A document is REPORTED too: someone wrote it, so it reached you from someone else." },
+      cite: [{ anchor: "evidentiality.md#evidentiality", quote: "A document is REPORTED too: someone wrote it, so it reached you from someone else." }, { anchor: "evidentiality.md#evidentiality", quote: "a document counts" }],
       accept: ["zazozon thegen vowurol.", "zazozon thebam vowurol."],
       reject: ["zazozon thegem vowurol.", "zazozon thonom vowurol.", "zazozon thegel vowurol.", "zazozon thonor vowurol."],
     },
@@ -112,8 +168,16 @@ export const grammar = {
       decision: "D-38",
       advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
       message: "th#N counts the hands between the event and you, from 2 (th#2 second-hand, a secondary source); first-hand is a channel word",
-      cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
-      accept: ["zazozon thebam throdol vowurol.", "zazozon throdol vowurol."],
+      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "evidentiality.md#hand-depth", quote: "`th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*." }, { anchor: "evidentiality.md#hand-depth", quote: "`throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid." }, { anchor: "evidentiality.md#hand-depth", quote: "`throgem` about N-th hand; `throger` the same depth as before" }, { anchor: "evidentiality.md#hand-depth", quote: "Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree)." }],
+      accept: [
+        "zazozon thebam throdol vowurol.",
+        "zazozon throdol vowurol.",
+        { text: "zalazun thebam throgel vudurul.", teach: true },
+        "zalazun thebam throgem vudurul.",
+        "zalazun thebam throgel vudurul. zazozon thebam throger vowurol.",
+        // The count is apart from the source's reliability, the channel's ending.
+        { text: "zalazun thebal blunonal throdol vudurul.", teach: true },
+      ],
       reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol.", "zazozon th#2,3 vowurol."],
     },
     {
@@ -130,8 +194,8 @@ export const grammar = {
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
       advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
-      cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
-      accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol."],
+      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "evidentiality.md#hand-depth", quote: "digitless `thror` under a question = *how many hands?*" }, { anchor: "evidentiality.md#hand-depth", quote: "(`yel zalazun thebam thror vudurul.`, answered with a `th#N` word)." }],
+      accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol.", { text: "yel zalazun thebam thror vudurul.", teach: true }, "yel zalazun thebam thror vudurul. throdol."],
       reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },
     {
@@ -148,11 +212,20 @@ export const grammar = {
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
       message: "th#N counts hands between the event and you, so LIVE and MEMORY (first-hand channels) cannot take it",
-      cite: {
+      cite: [{
         anchor: "evidentiality.md#hand-depth",
         quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
-      },
-      accept: ["zazozon thevum vowurol.", "zazozon thebam throdol vowurol.", "zazozon thevum throgexezuyol vowurol."],
+      }, { anchor: "evidentiality.md#hand-depth", quote: "With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself." }, { anchor: "evidentiality.md#hand-depth", quote: "Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel." }],
+      accept: [
+        "zazozon thevum vowurol.",
+        "zazozon thebam throdol vowurol.",
+        "zazozon thevum throgexezuyol vowurol.",
+        // The channels that are not first-hand take a count.
+        { text: "zalazun thanam throdol vudurul.", teach: true },
+        { text: "zalazun thabem throdol vudurul.", teach: true },
+        "zalazun thubom throdol vudurul.",
+        "zalazun theyom throdol vudurul.",
+      ],
       reject: ["zazozon thevum throdol vowurol.", "zazozon thevur throgel vowurol."],
     },
     {
@@ -164,10 +237,10 @@ export const grammar = {
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
-      cite: {
+      cite: [{
         anchor: "evidentiality.md#hand-depth",
         quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
-      },
+      }, { anchor: "evidentiality.md#hand-depth", quote: "Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel." }],
       accept: ["zazozon thugem vowurol."],
       reject: ["zazozon thugem throdol vowurol.", "zazozon thugel throdol vowurol."],
     },
@@ -183,6 +256,19 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
       predicate: "hostedTerm",
       reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
+      // The grounds on your own channel are row 31's, on overlay.evidential.th above. On a holder's seam word they are
+      // yours too (holder.md#what-the-holder-covers): `claimReading` (translate.ts) reads them through `groundsOf` when the
+      // holder and its seam channel are the reading's only frames; grounds after another channel under the holder stay left.
+      solve: {
+        fn: "groundsOf",
+        table: {
+          row: 87,
+          title: "Grounds on a holder's seam word",
+          keys: "`overlay:evidential:th` as the seam word of `xFamily:holder`, with a hosted clause, `lexReading:standIn`",
+          anchors: "`holder.md#what-the-holder-covers`",
+          program: "*Holders* row 1 with the seam word's `via(Id, Channel)`, row 1 on the grounds, and the data `holds(grounds(E, view(H, T))) :- on(Id).` (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`: `grounds(ozumu(z(ahela)), view(azozo, abuvu(z(alazu))))`): the grounds are yours and asserted, as row 31's are. Grounds after another channel under the holder, the seam word with any other frame, and MAY as the seam word stay left",
+        },
+      },
       // The realizer writes a channel with grounds last in the body, right before its clause (`placeStanceWords`,
       // frames-stance.ts), and a forecast's offset then the stand-in word as one `bl-` pair (`offsetGroundsOf`).
       prefer: { preferSlot: "grounds", realize: "offsetGroundsOf" },
@@ -191,12 +277,23 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },
         { anchor: "evidentiality.md#evidence-clause", quote: "and after a reasoned channel it is your grounds." },
         { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*)." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.`" },
+        { anchor: "evidentiality.md#evidence-clause", quote: "Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "except grounds on the seam word (yours)" },
+        { anchor: "evidentiality.md#deduction", quote: "DEDUCED `thanam` on the conclusion + the premises after `blarl` (an evidence clause) = *P, so Q*: if the premises hold, the conclusion must hold; you assert both: `zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.` Several premises → a clause join; a join after `blarl` stays in the dependent, so every premise is grounds." },
       ],
       accept: [
         { text: "zalazun vabuvul theyom blarl zazozon vozumul.", teach: true },
         { text: "verulal theyol blarl zugalal gagulel.", teach: true },
         "zalazun vabuvul thanam blarl zazozon vozumul.",
         { text: "verulal thubol blral blarl zugalal gagulel.", teach: true },
+        { text: "zalazun vabuvul theyom blarl zazozon thugem vozumul.", teach: true },
+        { text: "zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.", teach: true },
+        { text: "zalazun vabuvul theyomazozon blarl zahelan vozumul.", teach: true },
       ],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
       differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],
@@ -216,6 +313,8 @@ export const grammar = {
       cite: [
         { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
         { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises)." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`" },
+        { anchor: "evidentiality.md#evidence-clause", quote: "A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY." },
       ],
       accept: [{ text: "zalazun vabuvul theyom blarl zazozon vozumul.", teach: true }, "zalazun vabuvul thubom blarl zazozon vozumul.", "zalazun vabuvul thanam blarl zazozon vozumul.", "zalazun thebam blazozon vudurul."],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul.", "zalazun vabuvul thabem blral blarl zazozon vozumul."],
@@ -235,9 +334,62 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["th"], holderKind: ["evidential"], seam: "x" }],
       reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
-      cite: { anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." },
-      accept: [{ text: "zazozon thebam vowurol. xalazun zalen vehohel.", teach: true }, "zalazun theyom vudurul. zazozon vehohel.", "zalazun theyomazozon vudurul. zalazun vehohel."],
+      cite: [{ anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." }, { anchor: "evidentiality.md#carry-forward", quote: "frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard)." }, { anchor: "evidentiality.md#carry-forward", quote: "Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands)." }, { anchor: "evidentiality.md#carry-forward", quote: "Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting." }, { anchor: "evidentiality.md#carry-forward", quote: "which neither starts nor ends a frame" }, { anchor: "evidentiality.md#carry-forward", quote: "Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`)." }, { anchor: "evidentiality.md#carry-forward", quote: "Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY." }, { anchor: "evidentiality.md#carry-forward", quote: "A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone." }, { anchor: "evidentiality.md#carry-forward", quote: "Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame." }, { anchor: "evidentiality.md#carry-forward", quote: "A quote keeps its speaker's frame; yours resumes after it." }, { anchor: "evidentiality.md#deduction", quote: "a linker is not a channel, so the conclusion keeps your frame" }],
+      noTeaching: {
+        "evidentiality.md#deduction": "The section shows no carried channel: it says only that `xahol` keeps the frame, whose examples stand at evidentiality.md#carry-forward.",
+      },
+      accept: [
+        { text: "zazozon thebam vowurol. xalazun zalen vehohel.", teach: true },
+        "zalazun theyom vudurul. zazozon vehohel.",
+        "zalazun theyomazozon vudurul. zalazun vehohel.",
+        { text: "zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.", teach: true },
+        { text: "zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.", teach: true },
+        { text: "zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol.", teach: true },
+        { text: "zalazun thebam vudurul. zalazun thonumum veruvol.", teach: true },
+        { text: "zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.", teach: true },
+        { text: "zalazun thebam vudurul. yal zalazun vezuvel.", teach: true },
+        { text: "zalazun thebam vudurul. yal yel zar vegemal.", teach: true },
+        { text: "zalazun thebam vudurul. xavedam zalazun vezuvel.", teach: true },
+      ],
       reject: [],
+      // A carried channel reads as a written one (equal.ts), so a sentence that keeps the frame reads the same as with
+      // the channel written, and one that neither takes nor ends it, or ends it, reads apart (#carry-forward).
+      same: [
+        ["zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.", "zalazun thebam vudurul. zalazun thebam veruvol. zalazun thebam vozuyel."],
+        // a question, a command, PLAN and a REPORTED order end no frame
+        ["zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.", "zalazun thebam vudurul. yel zalazun veruvol. zalazun thebam vozuyel."],
+        ["zalazun thebam vudurul. yol vowurol. zalazun veruvol.", "zalazun thebam vudurul. yol vowurol. zalazun thebam veruvol."],
+        ["zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol.", "zalazun thebam vudurul. zuwen thagom vowurol. zalazun thebam veruvol."],
+        ["zalazun thugem vudurul. yol vowurol thebam. zalazun veruvol.", "zalazun thugem vudurul. yol vowurol thebam. zalazun thugem veruvol."],
+        // an answer word, a topic, a linker and an aside's own `yal` keep it
+        ["zalazun thebam vudurul. yaol zalazun veruvol.", "zalazun thebam vudurul. yaol zalazun thebam veruvol."],
+        ["zazozon thebam vowurol. xalazun zalen vehohel.", "zazozon thebam vowurol. xalazun zalen thebam vehohel."],
+        ["zalazun thebam vudurul. xahol zalazun vezuvel.", "zalazun thebam vudurul. xahol zalazun thebam vezuvel."],
+        ["zalazun thebam vudurul. zalazun vezuvel th(yal zuwen vegemal). zalazun veruvol.", "zalazun thebam vudurul. zalazun vezuvel th(yal zuwen vegemal). zalazun thebam veruvol."],
+        // a channel in a dependent or on one join member neither starts nor ends a frame
+        ["zalazun vudurul thahum blarl zazozon thebam vowurol. zalazun veruvol.", "zalazun vudurul thahum blarl zazozon thebam vowurol. yal zalazun veruvol."],
+        ["zalazun thebam vudurul xam zazozon thugem vowurol. zalazun veruvol.", "zalazun thebam vudurul xam zazozon thugem vowurol. yal zalazun veruvol."],
+        ["zalazun thebam vudurul. zalazun vudurul thahum blarl zazozon thugem vowurol. zalazun veruvol.", "zalazun thebam vudurul. zalazun vudurul thahum blarl zazozon thugem vowurol. zalazun thebam veruvol."],
+        // a new channel is the new frame; a quiz `yel yal` and a quote end none
+        ["zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.", "zalazun thebam vudurul. zalazun thugem veruvol. zalazun thugem vozuyel."],
+        ["zalazun thebam vudurul. yel yal zalazun vegemal. zalazun vezuvel.", "zalazun thebam vudurul. yel yal zalazun vegemal. zalazun thebam vezuvel."],
+        ["zalazun thebam vudurul. zazozon vezuyol d[zalazun vowurol.]. zalazun veruvol.", "zalazun thebam vudurul. zazozon vezuyol d[zalazun vowurol.]. zalazun thebam veruvol."],
+      ],
+      differ: [
+        // a question and a plan take no frame; a REPORTED order starts none
+        ["zalazun thebam vudurul. yel zalazun veruvol.", "zalazun thebam vudurul. yel zalazun thebam veruvol."],
+        ["zalazun thebam vudurul. zuwen thagom vowurol.", "zalazun thebam vudurul. zuwen thagom thebam vowurol."],
+        ["yol vowurol thebam. zalazun veruvol.", "yol vowurol thebam. zalazun thebam veruvol."],
+        // an attitude, MAY and a clause join take it
+        ["zalazun thebam vudurul. zalazun thonumum veruvol.", "zalazun thebam vudurul. yal zalazun thonumum veruvol."],
+        ["zalazun thebam vudurul. zalazun thomam veruvol.", "zalazun thebam vudurul. yal zalazun thomam veruvol."],
+        ["zalazun thebam vudurul. zalazun veruvol xam zazozon vowurol.", "zalazun thebam vudurul. yal zalazun veruvol xam zazozon vowurol."],
+        // a written `yal`, a rhetorical `yal yel` and `xavedam` end it; nothing carries into a quote
+        ["zalazun thebam vudurul. yal zalazun vezuvel.", "zalazun thebam vudurul. zalazun vezuvel."],
+        ["zalazun thebam vudurul. yal yel zar vegemal. zalazun vezuvel.", "zalazun thebam vudurul. yal yel zar vegemal. zalazun thebam vezuvel."],
+        ["zalazun thebam vudurul. xavedam zalazun vezuvel.", "zalazun thebam vudurul. xavedam zalazun thebam vezuvel."],
+        ["zalazun thebam vudurul. zazozon vezuyol d[zalazun vowurol.].", "zalazun thebam vudurul. zazozon vezuyol d[zalazun thebam vowurol.]."],
+      ],
     },
     {
       // A channel other than REPORTED on the clause of a directive act (`parser.DIRECTIVE_ACTS`, `yur` included). A
@@ -256,8 +408,9 @@ export const grammar = {
       cite: [
         { anchor: "evidentiality.md#carry-forward", quote: "A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on." },
         { anchor: "evidentiality.md#carry-forward", quote: "Every other channel has no reading on an order." },
+        { anchor: "evidentiality.md#carry-forward", quote: "An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word." },
       ],
-      accept: [{ text: "yol vowurol thebam.", teach: true }, "yol vowurol thebal.", "yum vowurol thebar.", "yol zazozon theyomalazun vowurol."],
+      accept: [{ text: "yol vowurol thebam.", teach: true }, "yol vowurol thebal.", "yum vowurol thebar.", "yol zazozon theyomalazun vowurol.", "yol vowurol thebam throdol."],
       reject: [
         "yol vowurol thugem.",
         "yol vowurol thevum.",
@@ -311,5 +464,24 @@ export const grammar = {
       { anchor: "evidentiality.md#intermediate-pick-one", quote: "**`throdol`** counts the hands the facts passed through before reaching you, never the steps of your reasoning.", why: "a practice answer; no form is ruled out" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["evidentiality.md"],
+    noise: [
+      { anchor: "evidentiality.md#evidentiality", quote: "Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb.", why: "advice on which channel fits what you heard, and a lexicon note (hearing is a verb); no form is ruled out" },
+      { anchor: "evidentiality.md#evidentiality", quote: "Nothing behind the claim → MAY; can't name the channel → leave the channel word out (knowing.md#when-unsure); a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report.", why: "advice on which word fits a claim with no channel, a feeling, a schedule or a tale, with pointers to MAY, PLAN and #when-unsure; no form is ruled out" },
+      { anchor: "evidentiality.md#evidence-strength", quote: "Same order as the settled-to-passing scale.", why: "names the scale the members' glosses follow, a memory aid (the grade is derived in code, overlay-grade.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#hand-depth", quote: "Channel = the form the claim reached you in; number = how far that is from the event.", why: "a reading claim (what the channel and the count each say); no form is ruled out" },
+      { anchor: "evidentiality.md#hand-depth", quote: "Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED.", why: "a reading claim (what the hand count counts); no form is ruled out" },
+      { anchor: "evidentiality.md#hand-depth", quote: "`th_N` = which numbered source.", why: "a pointer setting `th_N` apart from `th#N`; `th_N` is taught at #source, and no form is ruled out here" },
+      { anchor: "evidentiality.md#source", quote: "The claim is still yours to pass on.", why: "a reading claim (a source does not make the claim someone else's); no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "PLAN `thagom` = what you intend, no channel (`zuwen thagom vudurul.`) vs forecast = a claim about the world (`zuwen thubom blral vudurul.`).", why: "a contrast of the readings of PLAN and a forecast; PLAN needing no channel rules no form out" },
+      { anchor: "evidentiality.md#forecast", quote: "Nothing behind it → MAY.", why: "advice, a pointer to MAY for a claim with no channel; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "Strong clues (`theyol`) can fail with every clue true; a deduction fails only if a premise does.", why: "a reading claim comparing CLUES and DEDUCED; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "`thahum` = what made it happen; a deduction = what must be true.", why: "a reading claim comparing *because* and DEDUCED; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "evidentiality.md#carry-forward", quote: "The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it.", why: "the engine keeps the frame per speaker (`carriedFrame` is `kept: speaker`, src/parse/discourse-slots.ts), but a witness is one speaker's text, so no row field can state a rule across two speakers" },
+    ],
   },
 } satisfies GrammarFile;

@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- intention.md
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #plan | rows fa5c278df8ef | prose 872af1fa3a6d | confirmed by agent 2026-12-17, prose unchanged
+stamp: #plan | rows ce913b80f944 | prose 872af1fa3a6d | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/intention/core.ts)
 form thagor = plan-sketch | job planSketch | set overlay.plan
 form thagom = plan-itinerary | job planItinerary | set overlay.plan
@@ -49,9 +49,9 @@ row overlay.plan.th | word | allowed | each member of overlay.plan
   reads: frame:intention | family intention | reach clause | key overlay:plan:th
   prefer: slot late
   solve: fn wrapOf | holds(W(T)) :- on(Id).
-  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan
+  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, try.md#trying, try.md#fallback
   accept: zuwen th{member} vowurol.
-  teach: zuwen thagor vazuvol. ; zuwen thagor vowurol. ; zuwen thagom vowurol. ; zazozon thagom vowurol.
+  teach: zuwen thagor vazuvol. ; zuwen thagor vowurol. ; zuwen thagom vowurol. ; zazozon thagom vowurol. ; zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.
 row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   slot: h root ago !-n ; h root oge !-n
   decision: D-48

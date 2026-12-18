@@ -13,6 +13,7 @@ import { isNounFirstMention, project, qualityCan, type MeaningDetail, type Meani
 import { plainParse } from "../parse/corpus-parse.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
+import { numberValue, type NumberValue } from "./value.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
 
@@ -281,6 +282,29 @@ const iffValues = (values: Record<string, string | undefined>): Obj => (IFF_CLOS
  */
 const toneValues = ({ scope: _scope, ...values }: Record<string, string | undefined>): Obj => ({ ...values });
 
+/**
+ * A count's shorthand body (`number`, with its `marker` `+` or `-`) as its value where it has one (`numberValue`):
+ * "`Ne0` = the same number" and "a group with an exponent adds as written" (digitless-exponents.md#exponents,
+ * #group-separator), so `g+3e0`, `g+3` and `gragel` compare alike, as `g+5e3,860`, `g+5,860` and `g+5860` do. A
+ * written exponent is no precision the reading keeps. A rank, a code, a digitless or hyperbole body, a numeric prefix's
+ * body (no `marker`) and the ending (`gragem` *about*) keep what they had.
+ */
+function countValues(values: Record<string, string | undefined>): Record<string, string | undefined> {
+  const { number: body, marker } = values;
+  if (body === undefined || (marker !== "+" && marker !== "-") || !body.startsWith(marker)) return values;
+  const parts = body.slice(1).split(",").map((group) => group.match(/^(\d+(?:\.\d+)?)(?:e(-?)(\d+))?(yo|yu)?$/));
+  if (parts.some((part) => !part)) return values;
+  const groups = parts.map((part) => {
+    const [, mantissa, minus, exponentDigits, percent] = part!;
+    return { mantissa: mantissa!, ...(exponentDigits ? { exponentSign: minus ? ("wu" as const) : ("wa" as const), exponentDigits } : {}), ...(percent ? { percent: percent as "yo" | "yu" } : {}) };
+  });
+  return { ...values, number: scalarText(numberValue({ marker, groups })) ?? body };
+}
+
+/** A scalar value as `countValues` and a number term compare it (`5860`, `70 percent`); undefined for any other value. */
+const scalarText = (value: NumberValue | undefined): string | undefined =>
+  value?.kind === "scalar" ? `${value.value}${value.percent ? ` ${value.percent}` : ""}` : undefined;
+
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
   private readonly sentenceOf = new Map<object, number>();
@@ -425,7 +449,7 @@ class Canon {
     const value: Json = {
       family: frame.family,
       key: frame.key,
-      values: frame.key === "edge:tone" ? toneValues(frame.values) : iffValues(frame.values),
+      values: frame.key === "edge:tone" ? toneValues(frame.values) : iffValues(countValues(frame.values)),
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
       content: this.readings(frame.content, frame.family === "quote"),
@@ -452,7 +476,7 @@ class Canon {
     if (range) {
       const other = range.hosted as Extract<MeaningTerm, { kind: "number" }>;
       const rest = detail.details!.map((d) => (d === range ? unhosted(d) : d));
-      return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...detail.values }, { ...(other.values ?? {}) }]) };
+      return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...countValues(detail.values) }, { ...countValues(other.values ?? {}) }]) };
     }
     // *Can* on one adjective compares by its vowel alone, built into the word (`guzemexam`, `gwuzaruyoxam`) or as `oda`
     // on `/w/` right before it (`wodaxam guzemel`): `oda` takes "the same `x`, vowel, and ending as a verb"
@@ -467,7 +491,7 @@ class Canon {
     return {
       kind: detail.kind,
       key: detail.key,
-      values: iffValues(detail.values),
+      values: iffValues(countValues(detail.values)),
       content: this.readings(detail.content, false),
       hosted: detail.hosted ? this.term(detail.hosted) : undefined,
       details: detail.details ? this.details(detail.details) : undefined,
@@ -529,7 +553,7 @@ class Canon {
   }
 
   private termBody(term: MeaningTerm): Json {
-    const values = "values" in term && term.values ? { ...term.values } : undefined;
+    const values = "values" in term && term.values ? { ...countValues(term.values) } : undefined;
     // A bare citation (`citation: "bare"`) says only how the word was written: "`yel zar vowurol. zazozon.` answers as
     // well as `yel zar vowurol. azozon.`" (fill-ask-jobs.md#short-replies).
     if (values) delete values["citation"];
@@ -548,9 +572,9 @@ class Canon {
         return { kind: term.kind, values, ...this.extras(term) };
       // A number word compares by its value, its ending and its plural `-x`, not its writing: "both writings name the
       // same word" (number-markers.md#writing-preferred-shorthand), so `gragel` and `g+3` are one form, while
-      // `bl_90x` and `bl_90` differ (digit-strings.md#plural-labels).
+      // `bl_90x` and `bl_90` differ (digit-strings.md#plural-labels). A count compares by its value (`countValues`).
       case "number":
-        return { kind: "number", stem: term.stem as unknown as Json, values, ...this.extras(term) };
+        return { kind: "number", stem: scalarText(numberValue(term.stem)) ?? (term.stem as unknown as Json), values, ...this.extras(term) };
       case "literal":
         return { kind: "literal", payload: term.payload, values, content: term.content ? this.readings(term.content, true) : undefined, ...this.extras(term) };
       case "pronoun":

@@ -119,7 +119,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 28e44dd6054e | prose 131d5a5cc985 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #follow-up-endings-may | rows d20c5de3eb20 | prose 131d5a5cc985 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -127,7 +127,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.th | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
-  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may
+  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->

@@ -73,7 +73,7 @@ export const grammar = {
       reads: {
         class: "detail:degree",
         classKey: "slot:w",
-        classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending",
+        classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending. A plain `/w/` degree word right before a `/th/` sake word, or before a `/w/` feeling word, is a degree detail of that word's sake frame (`details`); before a `/w/` feeling word, not of the stimulus `goyom` (`feelings.md#feeling-strength`)",
       },
       // The realizer writes a plain `/w/` word by its read gloss, a resume by its root's label (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },
@@ -88,6 +88,7 @@ export const grammar = {
         { anchor: "comparatives.md#degree-much-slightly", quote: "a degree word (very-and-slightly.md#grading-a-quality) immediately before the shared adjective, after `zol`; after a comparative it sizes the gap" },
         { anchor: "longer-chains.md#complex-chaining", quote: "a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`)." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog)." },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving)." },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -101,6 +102,7 @@ export const grammar = {
         { text: "zagayul welazem gorel blazozon", teach: true },
         // A softening `/w/` before a kind word on `/ɡ/` (label-reach.md#how-firmly-a-kind-holds).
         { text: "zazozon waburom godozel.", teach: true },
+        { text: "zewal welazem gawethal.", teach: true },
       ],
       reject: [],
       differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."], ["zodozel welazem gonumul hadurom vowurol.", "zodozel gonumul welazem hadurom vowurol."]],
@@ -158,6 +160,7 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A `/w/` word still goes immediately before it (`welazem glonumul zodozel`)" },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it." },
         { anchor: "very-and-slightly.md#grading-the-action", quote: "A `/w/` degree word grades the adjective or adverb after it and never the verb" },
+        { anchor: "digitless-exponents.md#how-big", quote: "immediately before the adjective or adverb" },
       ],
       accept: [{ text: "zodozel welazem gonumul vowurol.", teach: true }, "zodozel welazem hadurom vowurol."],
       reject: [
@@ -267,6 +270,9 @@ export const grammar = {
         { anchor: "clause.md#stance-th", quote: "Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully)." },
         { anchor: "tone-marks.md#speech-manner", quote: "speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*)." },
         { anchor: "tone-marks.md#speech-manner", quote: "`/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly." },
+        { anchor: "feelings.md#speaker-attitude", quote: "speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim." },
+        { anchor: "feelings.md#speaker-attitude", quote: "`theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`)." },
+        { anchor: "feelings.md#speaker-attitude", quote: "the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`)" },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },
@@ -275,12 +281,20 @@ export const grammar = {
         { text: "zodozel hevemem vowurol.", teach: true },
         { text: "thagebem zazozon vowurol.", teach: true },
         { text: "zazozon vowurol hagebem.", teach: true },
+        // A speaker attitude: a feeling root on `/th/` (feelings.md#speaker-attitude).
+        { text: "zazozon theguyom vowurol.", teach: true },
+        { text: "zazozon tholezem vowurol.", teach: true },
+        { text: "zazozon thewemum vowurol.", teach: true },
+        { text: "zazozon thonumum vowurol.", teach: true },
+        "zazozon thodebem vowurol.",
+        { text: "zazozon heguyom vowurol.", teach: true },
       ],
       reject: [],
       differ: [
         ["zodozel hadurom vowurol.", "zodozel gadurom vowurol."],
         ["zodozel hevemem vowurol.", "zodozel thevemem vowurol."],
         ["thagebem zazozon vowurol.", "zazozon vowurol hagebem."],
+        ["zazozon theguyom vowurol.", "zazozon heguyom vowurol."],
       ],
     },
 
@@ -301,6 +315,9 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`)." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "Several `gl-` words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`)." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat." },
+        { anchor: "spans-as-words.md#gl-spans", quote: "a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket." },
+        { anchor: "spans-as-words.md#gl-spans", quote: "Works for a loan adjective, a cite and a noun aside." },
+        { anchor: "spans-as-words.md#gl-spans", quote: "Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks." },
       ],
       accept: [
         { text: "glonumul zodozel vowurol.", teach: true },
@@ -308,6 +325,9 @@ export const grammar = {
         { text: "zodozel glonumul dogozel vayebel.", teach: true },
         "welazem glonumul zodozel vowurol.",
         { text: "glonumul glelazem zodozel vowurol.", teach: true },
+        { text: "gl<rouge> zodozel vowurol.", teach: true },
+        "gl[odoze] zodozel vowurol.",
+        { text: "gl(gerulol) zodozel gamezem vowurol.", teach: true },
       ],
       reject: [],
       same: [["glonumul zodozel vowurol.", "zodozel gonumul vowurol."], ["glonumul glelazem zodozel vowurol.", "zodozel gonumul gelazem vowurol."]],
@@ -389,9 +409,10 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "`gl-` binds right, to the next noun" },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "a `bl-` word it hosts still follows it." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A noun must follow: with none, use a plain `/ɡ/` word after the noun." },
+        { anchor: "spans-as-words.md#gl-spans", quote: "It describes the next noun, so a noun must follow it." },
       ],
       accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", { text: "glonumul zodozel vowurol.", teach: true }],
-      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul."],
+      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>."],
     },
 
     // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `gPackageRule`, modifier-rules.ts

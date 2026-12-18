@@ -26,12 +26,13 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*)" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "*tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl`" },
+        { anchor: "cause.md#make", quote: "*Ask* / *tell someone to* ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak)." },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
       noTeaching: {
         "dependents.md#dependent-clauses": "the vowel is taught later (stand-in-vowels.md#stand-in); dependents.md#dependent-clauses introduces stand-ins with darl and derl only",
       },
-      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }],
+      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorl vezuyol.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."],

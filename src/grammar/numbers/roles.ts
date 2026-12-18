@@ -25,8 +25,17 @@ export const grammar = {
       cite: [
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
         { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
+        { anchor: "number-markers.md#parts-of-speech-on-numbers", quote: "a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code." },
+        { anchor: "number-markers.md#parts-of-speech-on-numbers", quote: "`/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`)" },
+        { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "number on `/h/` = adverb; marker decides the kind: `ra` (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru` (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro` (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re` (`h_…`) clock and date." },
+        { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "`h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5)." },
+        { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "*Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-` word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v)." },
+        { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "Endings: `-m` about that many times / that clock or date, `-r` resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks." },
       ],
-      accept: [{ text: "zalazun dodoram vradol.", teach: true }, "zalazun vowurol hragel.", "zalazun dodoram v+2.", "zalazun h+12 vowurol.", "zalazun hrabadol vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
+      accept: [{ text: "zalazun dodoram vradol.", teach: true }, "zalazun vowurol hragel.", "zalazun dodoram v+2.", "zalazun h+12 vowurol.", "zalazun hrabadol vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }, { text: "zogozelx vehohel. zogozerx gragel veruvol.", teach: true }, { text: "zragel vezuvel.", teach: true },
+        { text: "zalazun vowurol hrogel.", teach: true }, "zalazun vowurol hrugel.", "zalazun vowurol h+1.5.", "zalazun vowurol hragem.",
+        { text: "zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.", teach: true },
+      ],
       reject: [],
     },
 
@@ -42,8 +51,15 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "A rank verb with no object says where the subject places:" },
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "With no digits, `vrar` and `vrer` are blanks: the amount or the code is left open." },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "number on `/v/` = the verb; marker decides the action: `ra` add N / increase by N (`vradol`), `ru` remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`)." },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "Object = what is changed or ranked; with `re` the object (if any) is the channel or device." },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "No object: grow by N (when what grows is clear from context), shrink by N, place Nth." },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "Endings: `-m` about that amount / code / rank, `-r` resume (needs a digit); digitless `vrar` / `vrer` = blank." },
       ],
-      accept: [{ text: "zalazun dodoram vradol.", teach: true }, { text: "zahelan vrogel.", teach: true }, { text: "zazozon v_12.", teach: true }, "zalazun vrar."],
+      accept: [
+        { text: "zalazun dodoram vradol.", teach: true }, { text: "zahelan vrogel.", teach: true }, { text: "zazozon v_12.", teach: true }, "zalazun vrar.",
+        { text: "zazozon dahelan vrogel.", teach: true }, "zalazun dodoram vragem.",
+      ],
       reject: [],
       differ: [["zalazun dodoram vradol.", "zalazun dodoram vrudol."]],
     },
@@ -54,11 +70,14 @@ export const grammar = {
       summary: "number as interjection",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
       status: "allowed",
-      cite: {
+      cite: [{
         anchor: "number-roles.md#number-as-interjection-by-marker",
         quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.",
-      },
-      accept: [{ text: "yrobal zahelan vrobal.", teach: true }, { text: "yrobal yel zahelan vrobal.", teach: true }, "yruodol."],
+      }, { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First!" }, { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word." }, { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`)." }, { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit)." }],
+      accept: [
+        { text: "yrobal zahelan vrobal.", teach: true }, { text: "yrobal yel zahelan vrobal.", teach: true }, "yruodol.", "yragel.", "yrugel.", "y_3.", "yragem.", "yragen.",
+        "yragel. yrager.",
+      ],
       reject: [],
     },
     {
@@ -68,11 +87,14 @@ export const grammar = {
       summary: "number as discourse marker",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
       status: "allowed",
-      cite: {
+      cite: [{
         anchor: "number-roles.md#number-as-discourse-marker-by-marker",
         quote: "To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before.",
-      },
-      accept: [{ text: "xrobal zalazun vowurol. xrodol zazozon veruvol.", teach: true }, { text: "xradol zazozon veruvol.", teach: true }],
+      }, { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "number on `/x/` = list label or cited label, outside the sentence's own roles." }, { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`)." }, { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N." }],
+      accept: [
+        { text: "xrobal zalazun vowurol. xrodol zazozon veruvol.", teach: true }, { text: "xradol zazozon veruvol.", teach: true }, { text: "xrudol zazozon veruvol.", teach: true },
+        "x_12 zazozon veruvol.", "xrodon zazozon veruvol.", "xrodom zazozon veruvol.", "xrodol zazozon veruvol. xrodor zalazun veruvol.", "xror zazozon veruvol.",
+      ],
       reject: [],
       differ: [["xradol zazozon veruvol.", "xrudol zazozon veruvol."]],
     },
@@ -90,8 +112,16 @@ export const grammar = {
           quote: "`th_N` names a numbered source, such as a footnote, and with no digits `th_` is *per a source* you do not name:",
         },
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*" },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Spoken `thr…`." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands?" },
       ],
-      accept: [{ text: "zalazun vowurol th+70.", teach: true }, { text: "zalazun vowurol thral.", teach: true }, { text: "zalazun vowurol th_3.", teach: true }, { text: "zalazun vowurol throgel.", teach: true }, "zalazun vowurol thrar."],
+      accept: [{ text: "zalazun vowurol th+70.", teach: true }, { text: "zalazun vowurol thral.", teach: true }, { text: "zalazun vowurol th_3.", teach: true }, { text: "zalazun vowurol throgel.", teach: true }, "zalazun vowurol thrar.",
+        "zalazun vowurol th~+70.", "zalazun vowurol th@+95.", "zalazun vowurol th+70. zazozon vowurol th=+70.", "zalazun vowurol th_.", "zalazun vowurol thror.",
+      ],
       reject: [],
       differ: [["zalazun vowurol thral.", "zalazun vowurol thrul."]],
     },
@@ -258,6 +288,9 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-degree", quote: "With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`." },
         { anchor: "number-roles.md#number-as-degree", quote: "No other blank is used on `/w/` (`wrer`, `wrur`)." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
+        { anchor: "number-roles.md#number-as-degree", quote: "number on `/w/` = degree position right before an adjective or adverb." },
+        { anchor: "number-roles.md#number-as-degree", quote: "Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest." },
+        { anchor: "number-roles.md#number-as-degree", quote: "Count or fraction on `/w/` (`w+3`) not used." },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
@@ -289,11 +322,11 @@ export const grammar = {
       status: "open",
       note: "No learner reaches for these: English never says *the first biggest* or counts a scale from the end.",
       advice: "First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.",
-      cite: {
+      cite: [{
         anchor: "number-roles.md#number-as-degree",
         quote:
           "Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.",
-      },
+      }, { anchor: "number-roles.md#number-as-degree", quote: "Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number)." }],
       accept: [{ text: "zazozon zol wrodol gelazem.", teach: true }, { text: "zazozon zol gelazem.", teach: true }],
       reject: [
         "zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem.", "zazozon zol w#2,3 gelazem.", "zazozon zol wrol gelazem.",
@@ -312,9 +345,32 @@ export const grammar = {
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
       message: "a stance number takes + (likelihood), _ (source) or # (Nth-hand); th- with digits and th#- are not used",
-      cite: { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." },
+      cite: [{ anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "*30% unlikely* → likelihood of the claim itself (`th+70`)." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree)." }],
       accept: [{ text: "zalazun vowurol thrul.", teach: true }, { text: "zalazun vowurol th+70.", teach: true }],
       reject: ["zalazun vowurol thrudol.", "zalazun vowurol th-70."],
+    },
+    {
+      // A likelihood (`ra` with digits) on `/th/` with `%` or over 100. The `/th/` number site (enforce-word.ts) runs
+      // this row, and its predicate counts the value (likelihoodOutOfRange, number-body.ts). A special value has no digit
+      // group and is never out of range (`th+e`, `th+1e`, `th+0e`; special-values.md#special-number-as-stance).
+      id: "number.reserved.stanceLikelihoodRange",
+      shape: "word",
+      rejection: "stanceLikelihoodRange",
+      slots: [{ letters: ["th"], family: ["number"], body: { markers: ["ra"], digits: { min: 1 } } }],
+      predicate: "stanceLikelihoodRange",
+      status: "open",
+      note: "A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.",
+      advice: "Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).",
+      message: "a likelihood on /th/ is already a percent, from 0 to 100, so it takes no % (th+70); certain is thrawal (th+e)",
+      cite: [
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "The digits are already a percent, from 0 to 100, so don't add `%`." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%)." },
+      ],
+      accept: [
+        { text: "zalazun vowurol th+70.", teach: true }, "zalazun vowurol th+100.", "zalazun vowurol th+0.", "zalazun vowurol th+99.5.", "zalazun vowurol th+e.",
+        "zalazun vowurol th+1e.", "zalazun vowurol th+0e.",
+      ],
+      reject: ["zalazun vowurol th+70%.", "zalazun vowurol th+150.", "zalazun vowurol th+70%*.", "zalazun vowurol th+5e2.", "zalazun vowurol th+1,000.", "zalazun vowurol th+100.5."],
     },
     {
       // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in
@@ -327,10 +383,10 @@ export const grammar = {
       status: "open",
       note: "An end-relative count of tellers has no guessable reading.",
       advice: "Count the hands from 2 (`throdol`).",
-      cite: {
+      cite: [{
         anchor: "number-roles.md#number-as-stance-by-marker",
         quote: "A minus with digits (`th-N`) and an end-relative rank (`th#-N`) are not used.",
-      },
+      }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree)." }],
       accept: ["zalazun vowurol throdol."],
       reject: ["zalazun vowurol thruodol.", "zalazun vowurol th#-2.", "zalazun vowurol thruol."],
     },
@@ -368,6 +424,7 @@ export const grammar = {
           anchor: "stacked-markers.md#stacked-markers",
           quote: "A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.",
         },
+        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "One marker per word → one kind of number." },
       ],
       accept: [],
       reject: ["zazozon dogozelx grazal graobal vayebel."],
@@ -418,6 +475,18 @@ export const grammar = {
         quote: "**`re`** (`y_3`) only reads out the digits, as a score.",
         why: "a practice answer that restates the shout table",
       },
+    ],
+    pending: [],
+  },
+  summaries: {
+    judged: ["number-roles.md"],
+    noise: [
+      { anchor: "number-roles.md#number-as-verb-by-marker", quote: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.h states" },
+      { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`).", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
+      { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
+      { anchor: "number-roles.md#number-as-degree", quote: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
     ],
     pending: [],
   },

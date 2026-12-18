@@ -127,7 +127,7 @@ row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   predicate: structureVisitor (kept as code)
   note: `w#N` needs one name before the fence to rank within.
   advice: Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`).
-  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree
+  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree, number-roles.md#number-as-degree
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; zazozon zuol wrodol gelazem.
   reject: zazozon zalazun zol wrodol gelazem.

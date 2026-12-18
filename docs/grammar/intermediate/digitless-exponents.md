@@ -31,12 +31,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-number-with-no-digits: 9 grammar row cites (src/grammar/)
-- #how-many: 1 grammar row cite (src/grammar/)
-- #how-big: 2 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 5 grammar row cites (src/grammar/)
-- #bare-oom: 1 construction home, 4 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 2 grammar row cites (src/grammar/)
+- #a-number-with-no-digits: 18 grammar row cites (src/grammar/)
+- #how-many: 8 grammar row cites (src/grammar/)
+- #how-big: 7 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 13 grammar row cites (src/grammar/)
+- #bare-oom: 1 construction home, 10 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->
@@ -196,17 +196,18 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 ### Exponents {#exponents}
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #exponents | rows 8d4903209557 | prose b2da69b39e5c | confirmed by agent 2026-12-17, prose unchanged
+stamp: #exponents | rows 96c8d569e0b1 | prose b2da69b39e5c | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
   slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, generations.md#generation-counting
+  also cites: digitless-exponents.md#exponents, generations.md#generation-counting, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#bare-oom, digitless-exponents.md#group-separator, digitless-exponents.md#exponents, digitless-exponents.md#group-separator
   accept: zogozelx g+5e3,860 vuzuvem.
-  teach: zeyel g#3e2 vowurol. ; zogozelx g+4e6 vuzuvem.
+  teach: zeyel g#3e2 vowurol. ; zogozelx g+4e6 vuzuvem. ; zogozelx g+4e3 vuzuvem. ; g+5e3,860
   reject: zazozon grawageyal vayebel.
 row number.decimal | word | allowed
   slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digitless-exponents.md#exponents
   accept: zogozelx g+1.5 vuzuvem.
   teach: g+5.2
 row number.reserved.wo | word | closed
@@ -301,14 +302,15 @@ When you write an exponent, the default is **engineering notation**: exponents a
 <a id="bare-oom-bands"></a>
 <!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya` (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bare-oom | rows 17e20dae8736 | prose bd8dc71084bd | first stamp by agent 2026-12-12
+stamp: #bare-oom | rows 3a3a32702f98 | prose bd8dc71084bd | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/exponents.ts)
 form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
   slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#bare-oom
+  also cites: digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom
   accept: zogozelx grawagel vuzuvem.
   teach: zogozelx grawagel vuzuvem. ; zazozon drawagel vayebel.
+  reject: zazozon grawageyal vayebel.
 -->
 
 English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa` and the exponent digit with no `ya`: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.
@@ -338,15 +340,16 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 > "There are 4000 cats."
 
 ### Group separator {#group-separator}
-<!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
+<!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). The first group of such a run has at most three digits (`g+1,234,567`; one run `g+1234567` takes no comma). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #group-separator | rows 596e0e6a956c | prose ab2e03b879b0 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #group-separator | rows 79a602375820 | prose 388f02cd6937 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/numbers/exponents.ts)
 row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   slot: family number body(markers ra|ru, groups)
   predicate: enforceThousandsGroups (kept as code)
   decision: D-91
   advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).
+  also cites: digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, number-markers.md#writing-preferred-shorthand, number-markers.md#body
   accept: zogozelx g+5,860 vuzuvem.
   reject: zogozelx g+1,5 vuzuvem.
 -->
@@ -372,7 +375,7 @@ When a number has more than one digit group, you say each comma aloud as `the`, 
 
 Syllable by syllable: `g` + `ra` + wa ge ya za + `the` + lu vo mo + `l`. The first group is `5e3`, five thousand, and the second is `860`.
 
-On a count, a group with no exponent that is not the last counts in thousands, as an English comma does. So `g+5,860` is also 5860, and `g+12,345,678` is 12,345,678. A group with an exponent is added as written, as `5e3` is above. After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`.
+On a count, a group with no exponent that is not the last counts in thousands, as an English comma does. So `g+5,860` is also 5860, and `g+12,345,678` is 12,345,678. A group with an exponent is added as written, as `5e3` is above. After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`. The first group has at most three digits, as in English: *1,234,567* is `g+1,234,567`, or `g+1234567` in one run with no comma.
 
 > `g+5,860`
 >

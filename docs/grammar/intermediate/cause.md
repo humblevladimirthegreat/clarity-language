@@ -18,8 +18,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #cause-sitting: 1 grammar row cite (src/grammar/)
-- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
-- #make: 2 grammar row cites (src/grammar/)
+- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
+- #make: 8 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- cause.md
 -->
@@ -31,19 +31,21 @@ English *makes it happen* can name how a result comes about or the one who makes
 ### What makes it happen {#mechanism}
 <!-- Agent summary: CAUSE = root `ewo` as a stance word. `thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism). Contrast: `zalazun vobuvul thahum blavulul.` (fire named as the reason; plain `thahum` leaves the mechanism unstated) vs `zalazun vobuvul thewom thahum blavulul.` (fire is what makes Alazun pour). English *habit* / *triggered by*, when the trigger is how the act is produced = this same stack: trigger in the hinge's `/b/`, verb stays the ordinary act; `thahum` = trigger claimed as a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = not claimed (`zazozon vowurol thewom thohem blerulal.`). ≠ `hual` *always* (the act holds at every time, no trigger: `zazozon vowurol hual.`); ≠ `herulal hal` *only when it rains* (when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.`). `wewom` right before an adjective → CAUSE applies only to that adjective: the mechanism produces that one property (`zazozon wewom gelunem vowurol.`). Plain words: `zewol` a machine, `vewol` to operate / engage. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mechanism | rows 29add6c51d53 | prose e57053e9651b | confirmed by agent 2026-12-16, prose unchanged
+stamp: #mechanism | rows ee3dbf1de3b3 | prose e57053e9651b | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thewom / wewom = CAUSE | job cause | set overlay.cause
 row overlay.ewom.th | word | allowed
   slot: th root ewom {overlay.cause}
   reads: frame:hinge | family hinge | reach clause | key overlay:cause:th
-  also cites: cause.md#make, cause.md#cause-sitting
+  solve: fn causeOf
+  solve: fn causeOf
+  also cites: cause.md#make, cause.md#cause-sitting, cause.md#mechanism, cause.md#mechanism, cause.md#mechanism, cause.md#make, cause.md#make, cause.md#make, cause.md#make, cause.md#mechanism
   accept: zalazun vobuvul thewom thahum blavulul.
-  teach: zalazun vobuvul thewom thahum blavulul. ; zazozon vowurol thewom thohem blerulal. ; zalazun vezuyol thewom blazozon. ; zuwovol vezohul thewom thahum blalazun.
+  teach: zalazun vobuvul thewom thahum blavulul. ; zazozon vowurol thewom thohem blerulal. ; zalazun vezuyol thewom blazozon. ; zuwovol vezohul thewom thahum blalazun. ; zazozon vowurol thewom thahum blerulal. ; zalazun vezuyol thewom thohem blarl zazozon vezuyol.
 row overlay.ewom.w | word | allowed
   slot: w root ewom {overlay.cause}
   reads: frame:hinge | family hinge | reach adjective | key overlay:cause:w
-  also cites: cause.md#mechanism
+  also cites: cause.md#mechanism, cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
   teach: zazozon wewom gelunem vowurol.
 -->

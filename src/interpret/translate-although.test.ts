@@ -57,3 +57,22 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
   });
 });
+
+describe("translate: *even if*, `thezem` over `thohem` (because-and-iff.md#unless-and-even-if)", () => {
+  const text = "zazozon vowurol thezem thohem blarl zalazun vezuvel.";
+  it("claims the outcome and the marker although(Cond, Out), not the condition", async () => {
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["owuro(z(azozo))", "although(ezuve(z(alazu)),owuro(z(azozo)))"]) assert.match(t.program, rule(head));
+    assert.doesNotMatch(t.program, rule("ezuve(z(alazu))"));
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
+    assert.equal(await ask([text], "zalazun vezuvel."), "unknown");
+  });
+
+  it("a noun condition is its kind, not claimed; under a holder it stays left", () => {
+    const t = translate(logOf("zazozon vowurol thezem thohem blerulal."), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.doesNotMatch(t.program, rule("erula"));
+    assert.deepEqual(translate(logOf("zazozon theyomalazun vowurol thezem thohem blerulal."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+  });
+});

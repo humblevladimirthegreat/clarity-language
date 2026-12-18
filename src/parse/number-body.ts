@@ -110,6 +110,23 @@ export function bodyDigitValue(stem: NumberStem): number | undefined {
   return mantissa !== undefined && /^\d+$/.test(mantissa) ? Number(mantissa) : undefined;
 }
 
+/**
+ * Whether a `ra` body with digit groups is no likelihood on `/th/`, which is a percent from 0 to 100 with no `%`
+ * (number-roles.md#number-as-stance-by-marker): it has a `%` or `%*`, or its value is over 100. The value counts as
+ * `numberValue` (src/interpret/value.ts) does: a point and an exponent as written, and a group with no exponent that
+ * is not the last in thousands. A special value has no group (`th+1e`, special-values.md) and is never out of range.
+ */
+export function likelihoodOutOfRange(stem: NumberStem): boolean {
+  if ((stem.marker !== "+" && stem.marker !== "ra") || stem.groups.length === 0 || stem.digitlessExp) return false;
+  if (stem.groups.some((group) => group.percent)) return true;
+  const last = stem.groups.length - 1;
+  const value = stem.groups.reduce((sum, group, i) => {
+    const exponent = Number(group.exponentDigits || "0") * (group.exponentSign === "wu" ? -1 : 1);
+    return sum + Number(group.mantissa || "1") * 10 ** exponent * 1000 ** (group.exponentDigits ? 0 : last - i);
+  }, 0);
+  return value > 100;
+}
+
 /** Whether a number lies within a `{ min?, max? }` bound. */
 function within(n: number, bound: { min?: number; max?: number }): boolean {
   return (bound.min === undefined || n >= bound.min) && (bound.max === undefined || n <= bound.max);

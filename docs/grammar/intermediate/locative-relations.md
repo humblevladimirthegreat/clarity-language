@@ -36,8 +36,9 @@ row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
+  also cites: join-relations.md#join-relations
   accept: zazozon han blalazun blahelan bal vowurol.
-  teach: zalazun vehohel hedam bledavol blezahol bal.
+  teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
 row sentence.gPackage.boundJoinTail | placement | allowed
   slot: g

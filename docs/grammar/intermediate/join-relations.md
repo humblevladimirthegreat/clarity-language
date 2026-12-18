@@ -14,7 +14,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #join-relations: 6 construction homes, 1 rejection, 20 overlay rows, 3 interpreter classes, 9 grammar row cites (src/grammar/)
+- #join-relations: 6 construction homes, 1 rejection, 20 overlay rows, 3 interpreter classes, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- join-relations.md
 -->
 
@@ -43,7 +43,7 @@ row token.joinRelationG | word | allowed
   compare: bySpelling
   prefer: realizer joinRelationWord
   solve: takes lexReading:joinRelation | no rule of its own
-  also cites: join-relations.md#join-relations, join-relations.md#join-relations
+  also cites: join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations
   accept: zugedal gan bluwedal.
   teach: zugedal gan bluwedal. ; zugedal gan. ; zuhunam gan blazozonx. ; zobeval gon blurewem. ; zobeval gaon blurewem. ; zugedal gun blumudel. ; zugedal guan blumudel. ; zugedal guon blugedam. ; zuhunam gen blazozon. ; zuhunam gaen blazozon. ; zedudal goen blogudal. ; zowulal guen bluwedal.
   reject: zugedal gin bluwedal.
@@ -54,18 +54,20 @@ row token.joinRelationH | word | allowed
   compare: bySpelling
   prefer: slot detailsBefore
   solve: takes lexReading:joinRelation | no rule of its own
-  also cites: join-relations.md#join-relations, join-relations.md#join-relations
+  also cites: join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations, join-relations.md#join-relations
   accept: zazozon han blalazun vowurol.
   teach: zazozon han blalazun vowurol. ; zazozon han vowurol. ; zazozon vowurol han blalazun. ; zazozon hon blabezul vuruyel. ; zazozon haon blabezul vuruyel. ; zazozon hun blumudel vuguyol. ; zazozon huan blumudel vuguyol. ; zazozon huon blabezul vuruyel. ; zalazun hen blazozon vuguyol. ; zazozon haen bluwedal vuguyol. ; zazozon hoen blalazun vozuyel. ; zazozon huen blumudel vuguyol.
   reject: zazozon han vowurol blalazun. (blNoHost)
 row overlay.joinRelation.g | word | allowed | each member of overlay.joinRelation
   slot: g {overlay.joinRelation}
   reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:g | attaches to the noun | -n / -ln marks no name
+  also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zugedal g{member} bluwedal.
   teach: zugedal gan bluwedal
 row overlay.joinRelation.h | word | allowed | each member of overlay.joinRelation
   slot: h {overlay.joinRelation}
   reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:h | attaches to the clause | -n / -ln marks no name
+  also cites: join-relations.md#join-relations
   accept: zazozon h{member} blalazun vowurol.
   teach: zazozon han blalazun vowurol.
 -->

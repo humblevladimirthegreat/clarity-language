@@ -38,6 +38,7 @@ export const grammar = {
         { anchor: "joins.md#everything-ua", quote: "a phrase takes part when it brings in a new member" },
         { anchor: "joins.md#everything-ua", quote: "First-mention noun in a statement = the claim holds of one such thing" },
         { anchor: "clause.md#which-covers-which", quote: "A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun." },
+        { anchor: "feelings.md#speaker-attitude", quote: "Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.`" },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
@@ -52,9 +53,16 @@ export const grammar = {
         "yal zodozel om blar vowurol.",
         "zar vowurol xam zazozon vezuvel.",
         { text: "zodozel thevemem vowurol.", teach: true },
+        // A speaker attitude beside a first-mention noun: the earlier covers the later (feelings.md#speaker-attitude).
+        { text: "dadal thevemem vumewel.", teach: true },
+        { text: "thevemem dadal vumewel.", teach: true },
       ],
       reject: [],
-      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."]],
+      differ: [
+        ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
+        ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."],
+        ["dadal thevemem vumewel.", "thevemem dadal vumewel."],
+      ],
     },
     // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
     {
@@ -264,6 +272,9 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "`zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen" },
         { anchor: "list-structure.md#fence-nesting", quote: "only the join word's place differs: between clauses, not after them" },
         { anchor: "set-joins.md#named-phrase-n", quote: "clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "all clauses share one speech act" },
+        { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
+        { anchor: "try.md#fallback", quote: "*try A; failing that, B* = clause join `xen` between the attempt and the backup" },
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
@@ -274,6 +285,7 @@ export const grammar = {
         { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
         { text: "zazozon vehohel xan zazozor vowurol.", teach: true },
         { text: "zazozon vowurol xan zalazun veruvol.", teach: true },
+        { text: "zazozon howar vowurol xen zazozor vozuyel.", teach: true },
       ],
       reject: [],
       // The act word's frame is the sentence's and no member holds a copy, so a statement word said or left out reads the same.
@@ -336,6 +348,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "joining whole clauses = a join that starts with `x`, placed between the clauses" },
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean" },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "clause `/x/` joins have standalone and stand-in readings but no single-item one" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "one for whole clauses starts `x` and goes between the clauses" },
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
@@ -404,6 +417,7 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`)." },
+        { anchor: "list-verbs.md#list-verbs", quote: "Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only." },
       ],
       accept: [{ text: "zazozon vehohel xan zazozor vowurol.", teach: true }, { text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel xun zazozor vowurol.", teach: true }],
       reject: [

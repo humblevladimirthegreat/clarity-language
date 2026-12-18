@@ -56,7 +56,7 @@ row sentence.bodyClause.topicMarker | placement | allowed
   at: sentenceStart
   reads: link | key body:topicMarker
   prefer: slot linker
-  also cites: spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol x[odoze] zalen gamezem.
   teach: glegol x[odoze] zalen gamezem.
 -->

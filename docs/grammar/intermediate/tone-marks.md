@@ -144,7 +144,7 @@ stamp: #showing-your-tone | rows 80987ff8ad41 | prose a6cf8d35fd78 | confirmed b
 rows: 1 (src/grammar/spans/islands.ts)
 row tone.scope.island | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
   accept: zazozon !{ hogugem zodozel gerulol } vayebel.
   teach: !{ hogugem zodozel gerulol }
 -->

@@ -130,6 +130,7 @@ export const grammar = {
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
         { anchor: "knowing.md#live-vs-memory", quote: "`thevum` MEMORY: you remember sensing it → past." },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
       ],
       accept: [
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -156,6 +157,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "After LIVE `thugem` the date is today's, since the scene is in view now" },
         { anchor: "knowing.md#live-vs-memory", quote: "`thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
       ],
       accept: [
         { text: "zazozon thugem vowurol.", teach: true },
@@ -188,7 +190,10 @@ export const grammar = {
       // MAY, NOTIONAL, RESIDUE and FORMER name no channel, so none takes an offset from now, zero included: the hosted
       // `/b/` is a `+` / `-` number (digitless `blral`, `blrul`), or a noun with such an amount after it. A date
       // (`bl_#22,7`) and an unsigned measure are no offset. Its sites, the `hUnit` case of `structureVisitor` and
-      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar.
+      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar. Nor does
+      // a speaker attitude, a plain `/th/` word on an ordinary root (the `slot:th` key, feelings.md#speaker-attitude):
+      // hope is no way of knowing, so *hopefully … will* takes a channel for its offset (`zazozon theguyom thubom blral
+      // vowurol.`); PLAN, the channels and a sake word keep theirs.
       id: "offsetHost",
       shape: "partner",
       rejection: "offsetHost",
@@ -197,6 +202,7 @@ export const grammar = {
         { letters: ["th"], set: "overlay.notional" },
         { letters: ["h"], set: "overlay.residue" },
         { letters: ["h"], set: "overlay.formerClimate" },
+        { letters: ["th"], family: ["content"], reading: ["ordinary"] },
       ],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, amount: { family: ["number"], body: { markers: ["ra", "ru"] } } },
       status: "closed",
@@ -210,6 +216,11 @@ export const grammar = {
         { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
         { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION." },
         { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
+        { anchor: "evidentiality.md#evidentiality", quote: "forecast = channel + later offset" },
+        { anchor: "evidentiality.md#forecast", quote: "forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word." },
+        { anchor: "evidentiality.md#forecast", quote: "Always names what it rests on; a hunch → INTUITION" },
+        { anchor: "feelings.md#speaker-attitude", quote: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one)." },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed" },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
@@ -217,6 +228,8 @@ export const grammar = {
         "zazozon thomam bl_#22,7 vowurol.",
         "zazozon haram vowurol.",
         "zazozon helam zol guzemel.",
+        "zazozon theguyom thubom blral vowurol.",
+        "zazozon thagom blral vowurol.",
       ],
       reject: [
         "zazozon haram blugorum grugel vowurol.",
@@ -228,6 +241,8 @@ export const grammar = {
         "zazozon thomam blugorum gramol vowurol.",
         "zazozon haram blrul vowurol.",
         "zazozon helam blazurom grubal zol guzemel.",
+        "zazozon theguyom blral vowurol.",
+        "zazozon thagebem blrul vowurol.",
       ],
     },
     {
