@@ -1,0 +1,5 @@
+HANDOFF
+- Incidents: I reopened two closed files. `src/realize/acts.ts` now spells an act word's code through the tables' inventory. `src/realize/meaning.test.ts` gained an import allowlist entry for `src/parse/word-codes.ts`. I also tried C5d (overlay words read as their job's code) and took it back: the parser half worked, but it broke the realizer's overlay spelling (`terms-bar.test.ts`). The handoff describes it, and the patch is in `tmp/scratch/forms-by-id-overlay-code.patch`. The fix is in classify rather than in `tokens.ts` and the reader, which the handoff had suggested. It makes those two edits unneeded.
+- Checks: verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 109s). engine-diff --diff: the same 1 difference as before (`yel thur zazozon vowurol.`, a realize gap change).
+- Inefficient: the first try edited `tokens.ts` and `read-context.ts` and was then reverted for the classify fix. The C5d try and its revert cost about 15k tokens.
+- Same fix again: none
