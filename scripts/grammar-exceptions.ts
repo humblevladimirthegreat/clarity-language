@@ -14,7 +14,8 @@ import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import { slotString } from "../src/grammar/render.js";
-import type { FamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
+import { deriveFamilyRow } from "../src/grammar/traits.js";
+import type { DerivedFamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
@@ -78,7 +79,7 @@ function nestedExceptions(value: unknown, push: (kind: Kind, what: string) => vo
 
 const ORDER_WORDS = { covers: "covers its whole clause, wherever it sits", commutes: "commutes with every frame" } as const;
 
-function familyExceptions(f: FamilyRow, push: (e: Omit<GrammarException, "kind" | "file"> & { kind: Kind }) => void): void {
+function familyExceptions(f: DerivedFamilyRow, push: (e: Omit<GrammarException, "kind" | "file"> & { kind: Kind }) => void): void {
   if (f.order !== "text") push({ kind: "order", row: f.family, what: ORDER_WORDS[f.order], site: f.orderCite?.anchor ?? f.anchor });
   if (f.remark) push({ kind: "order", row: f.family, what: "a remark: commutes with another remark", site: f.remark.anchor });
   if (f.operand) push({ kind: "order", row: f.family, what: `the ${f.operand.families.join(" / ")} word right after it is its operand, so it commutes with that family elsewhere`, site: f.operand.cite.anchor });
@@ -98,6 +99,7 @@ function pairWhat(p: PairException): string {
 /** Every exception the grammar files and the join grid state. */
 export function grammarExceptions(files: readonly GrammarFile[]): GrammarException[] {
   const out: GrammarException[] = [];
+  const families = files.flatMap((file) => file.families ?? []);
   for (const file of files) {
     const add = (e: Omit<GrammarException, "file">): void => void out.push({ ...e, file: file.file });
     for (const rule of file.wordRules ?? []) {
@@ -107,7 +109,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
       const site = rowSite(row);
       nestedExceptions(row, (kind, what) => add({ kind, row: row.id, what, site }));
     }
-    for (const f of file.families ?? []) familyExceptions(f, add);
+    for (const f of file.families ?? []) familyExceptions(deriveFamilyRow(f, families), add);
     for (const p of file.pairExceptions ?? []) add({ kind: "pair", row: "pair", what: pairWhat(p), site: rowSite(p) });
   }
   for (const c of JOIN_ARITY) {

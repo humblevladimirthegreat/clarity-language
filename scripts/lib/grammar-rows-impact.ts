@@ -6,6 +6,7 @@
 import { posix } from "node:path";
 
 import { decisionAnchor, expandRows, rowSite, witnessText } from "../../src/grammar/expand.js";
+import { deriveFamilyRow } from "../../src/grammar/traits.js";
 import type { ConstructionRow, FamilyRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
 import { pageSections } from "../../src/lint/learning-order.js";
 
@@ -353,9 +354,11 @@ export const STEPS: readonly Step[] = [
           if (hasObject(r.row, (o) => "item" in o && Array.isArray(o["except"]))) out.push(`${r.id}: template item except`);
         }
         if (r.kind === "family") {
-          for (const field of ["remark", "operand"] as const) if (r.row[field]) out.push(`${r.id}: ${field}`);
-          if (r.row.order !== "text") out.push(`${r.id}: order ${r.row.order}`);
-          for (const m of r.row.members ?? []) if (m.cases?.length) out.push(`${r.id}: member ${m.id} cases`);
+          // The fields its traits derive count as the row's (traits.ts `deriveFamilyRow`).
+          const row = deriveFamilyRow(r.row, deps.files.flatMap((f) => f.families ?? []));
+          for (const field of ["remark", "operand"] as const) if (row[field]) out.push(`${r.id}: ${field}`);
+          if (row.order !== "text") out.push(`${r.id}: order ${row.order}`);
+          for (const m of row.members ?? []) if (m.cases?.length) out.push(`${r.id}: member ${m.id} cases`);
         }
       }
       for (const file of new Set(view.map((r) => r.file))) if (fileOf(deps, file).pairExceptions?.length) out.push(`${shortFile(file)}: pairExceptions`);

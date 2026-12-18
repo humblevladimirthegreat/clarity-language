@@ -169,7 +169,7 @@ function traitDiffs(file: GrammarFile): number {
   for (const family of file.families ?? []) {
     for (const member of family.members ?? []) {
       for (const [key, value] of Object.entries(member.traits ?? {})) {
-        if (JSON.stringify(value) !== JSON.stringify((family.traits as Record<string, unknown> | undefined)?.[key])) n++;
+        if (JSON.stringify(value) !== JSON.stringify((family.traits as unknown as Record<string, unknown>)[key])) n++;
       }
     }
   }

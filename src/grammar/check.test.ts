@@ -485,7 +485,7 @@ describe("grammar row fields", () => {
     const familyFields = (files: readonly GrammarFile[]) =>
       checkGrammarFiles(files.map((f) => ({ file: f.file, families: f.families ?? [] })), { tables, readPage }).findings.filter((f) => f.kind === "field");
     const family = holder.families.find((f) => f.family === "holder")!;
-    const bare = familyFields([{ file: "src/grammar/fixture.ts", families: [omit(family, "traits")] }]);
+    const bare = familyFields([{ file: "src/grammar/fixture.ts", families: [omit(family, "traits") as unknown as FamilyRow] }]);
     assert.deepEqual(bare.map((f) => [f.row, f.message]), [
       ["family holder", "a family row states its traits: reach, order, layer and owner; see the glossary (clause.md#which-covers-which) and src/grammar/traits.ts"],
     ]);

@@ -8,11 +8,9 @@ export const grammar = {
     {
       family: "sake",
       anchor: "sakes.md#word-shape",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
       // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
-      remark: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
+      layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
       textCites: [
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] },
         // A feeling word beside NOTIONAL: notional.md states the pair in each order.

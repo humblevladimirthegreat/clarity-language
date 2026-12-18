@@ -29,7 +29,9 @@
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
+import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
+import { deriveFamilyRow } from "./traits.js";
 import { membersOf } from "./sets.generated.js";
 import type {
   ActCondition,
@@ -38,7 +40,7 @@ import type {
   Count,
   FailurePattern,
   FailureToken,
-  FamilyRow,
+  DerivedFamilyRow,
   GrammarFile,
   MemberEnglish,
   NumberBody,
@@ -67,7 +69,7 @@ export type Inventory = Record<string, InventoryEntry[]>;
  * One heading's block from one file: the anchor it sits under (`page.md#id`), its lines with the markers, and the rows
  * it shows (the section stamp hashes them, src/grammar/stamp.ts).
  */
-export type Block = { anchor: string; file: string; rows: number; lines: string[]; content: { rows: ConstructionRow[]; families: FamilyRow[]; pairs: PairException[] } };
+export type Block = { anchor: string; file: string; rows: number; lines: string[]; content: { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[] } };
 
 /** The page and id of a block's anchor; the page is empty when the anchor names none (a bare cite, or {@link NO_CITE}). */
 export function blockSite(anchor: string): { page: string; id: string } {
@@ -415,7 +417,7 @@ export function wordRuleLines(rule: WordRule): string[] {
   return out;
 }
 
-function familyLines(f: FamilyRow): string[] {
+function familyLines(f: DerivedFamilyRow): string[] {
   const forms = f.forms.map((x) => `${x.key}/${x.reach}`).join(", ");
   const out = [`family ${f.family} | seat ${f.seat} | order ${f.order} | forms ${forms}`];
   const fact = (name: string, value: string | undefined) => {
@@ -444,7 +446,7 @@ export const NO_CITE = "(no cite)";
 
 /** The blocks of one grammar file, one per anchor its rows rest on (each row's first cite), in first-row order. */
 export function renderBlocks(file: GrammarFile, inventory: Inventory): Block[] {
-  type Group = { rows: ConstructionRow[]; families: FamilyRow[]; pairs: PairException[] };
+  type Group = { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[] };
   const groups = new Map<string, Group>();
   const group = (anchor: string | undefined): Group => {
     const k = anchor ?? NO_CITE;
@@ -453,7 +455,9 @@ export function renderBlocks(file: GrammarFile, inventory: Inventory): Block[] {
     return g;
   };
   for (const row of file.constructions ?? []) group(rowSite(row)).rows.push(row);
-  for (const f of file.families ?? []) group(f.anchor).families.push(f);
+  // A block shows a family with the fields its traits derive, and its stamp hashes them (traits.ts `deriveFamilyRow`).
+  const families = GRAMMAR_FILES.flatMap((f) => f.families ?? []);
+  for (const f of file.families ?? []) group(f.anchor).families.push(deriveFamilyRow(f, families));
   for (const p of file.pairExceptions ?? []) group(rowSite(p)).pairs.push(p);
 
   return [...groups].map(([anchor, g]): Block => {
