@@ -4249,12 +4249,13 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "71be276e68fc",
+    "hash": "720727f66198",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4278,7 +4279,7 @@
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "bceeb0ad7b70",
+    "hash": "7aad5701ce51",
     "reads": [
       "tsconfig.json"
     ],
@@ -4293,7 +4294,7 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "7e11f6d35393",
+    "hash": "c201d6d30ada",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -6360,7 +6361,7 @@
     "tracked": true
   },
   "src/parse/gloss-leaf-greeting-special.test.ts": {
-    "hash": "f24cd8c22ecc",
+    "hash": "1603fb724c16",
     "reads": [
       "tsconfig.json"
     ],
@@ -6756,7 +6757,7 @@
     "tracked": true
   },
   "src/realize/details-range.test.ts": {
-    "hash": "b53a05795c0c",
+    "hash": "9618414905e0",
     "reads": [
       "tsconfig.json"
     ],
@@ -6948,7 +6949,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "f5db8c2569d0",
+    "hash": "e4c7b9458416",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
