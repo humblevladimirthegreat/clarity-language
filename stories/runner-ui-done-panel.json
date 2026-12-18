@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-18T13:15:25.325Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-18T13:16:52.627Z",
+    "by": "ui",
+    "value": 2
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-18T13:15:25.325Z",
+      "by": "agent",
+      "from": 1,
+      "phase": null,
+      "reason": "adds recording the merge's change stats in the runner's merge and its resume, beside the UI panel",
+      "to": 2
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

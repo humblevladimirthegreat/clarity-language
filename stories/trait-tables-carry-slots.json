@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 3
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "trait-tables-boxes",
+        "phases": 1,
+        "size": 3
+      },
+      "at": "2026-12-18T13:23:51.206Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "the same shape as trait-tables-boxes (a written table derived from per-row classes with cited overrides, the written table as the test's fixture, derived family-row fields), which ran in 1 phase against 3",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

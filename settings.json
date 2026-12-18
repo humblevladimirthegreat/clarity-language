@@ -1,16 +1,16 @@
 {
-  "ceiling": 70,
+  "ceiling": 80,
   "contextThreshold": 300000,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "forms-literal-lint",
   "haltOnPark": false,
-  "parallel": 2,
+  "parallel": 3,
   "phaseCap": 12,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-18T07:29:00.000Z",
-  "stories": 1,
+  "stopAt": null,
+  "stories": null,
   "transport": "session"
 }

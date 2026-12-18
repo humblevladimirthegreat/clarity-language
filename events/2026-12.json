@@ -73596,5 +73596,616 @@
       "id": "prose-in-step-judge-intermediate-1",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T04:27:56.822Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 4066,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T12:44:53.743Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-18T12:44:53.724Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 64,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 4067,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:26.722Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 80
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4068,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:50.573Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T12:45:50.561Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "taken-up"
+    },
+    "seq": 4069,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:50.657Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T12:45:50.642Z",
+      "id": "phase-cap-cut",
+      "kind": "taken-up"
+    },
+    "seq": 4070,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:52.090Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4071,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:52.111Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4072,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:52.120Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "run-started"
+    },
+    "seq": 4073,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:45:52.131Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "run-started"
+    },
+    "seq": 4074,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:46:46.029Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4075,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T12:46:54.317Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T12:46:54.311Z",
+      "id": "trait-tables-boxes",
+      "kind": "taken-up"
+    },
+    "seq": 4076,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:46:55.333Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4077,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:46:55.356Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "run-started"
+    },
+    "seq": 4078,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T12:47:46.385Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-literal-lint",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 4079,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:15:25.325Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 1,
+      "id": "runner-ui-done-panel",
+      "kind": "resize",
+      "phase": null,
+      "reason": "adds recording the merge's change stats in the runner's merge and its resume, beside the UI panel",
+      "to": 2
+    },
+    "seq": 4080,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:16:52.627Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-ui-done-panel",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4081,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:19:59.448Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "phase-started"
+    },
+    "seq": 4082,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:20:01.633Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.47
+      },
+      "finished": "1",
+      "id": "trait-tables-boxes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.47
+      }
+    },
+    "seq": 4083,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:20:01.793Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "finishing"
+    },
+    "seq": 4084,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:20:01.816Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:20:01.809Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "1884b363ed2620baf954399cce20fbc4d8eb241f",
+      "step": "retro",
+      "tip": "3eeaaf9f65d33eb71f4f8873b6b3ff4929c57f00"
+    },
+    "seq": 4085,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:20:07.646Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "phase-started"
+    },
+    "seq": 4086,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:21:45.238Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.45
+      },
+      "finished": "1",
+      "id": "phase-cap-cut",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 8.45
+      }
+    },
+    "seq": 4087,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:21:51.874Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4088,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:23:51.206Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "trait-tables-boxes",
+        "phases": 1,
+        "size": 3
+      },
+      "from": 2,
+      "id": "trait-tables-carry-slots",
+      "kind": "resize",
+      "phase": null,
+      "reason": "the same shape as trait-tables-boxes (a written table derived from per-row classes with cited overrides, the written table as the test's fixture, derived family-row fields), which ran in 1 phase against 3",
+      "to": 1
+    },
+    "seq": 4089,
+    "subject": {
+      "id": "trait-tables-carry-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:28.447Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.54
+      }
+    },
+    "seq": 4090,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:28.478Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:28.466Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "3a65378f8d56d620b841a61540aac340df37c26e",
+      "step": "rebase",
+      "tip": "625f93e62548b78fd4b9d04539eba88889a48be9"
+    },
+    "seq": 4091,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:28.570Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:28.555Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "3a65378f8d56d620b841a61540aac340df37c26e",
+      "step": "rebase",
+      "tip": "8898224d4af004f5da17f9defd9ee43c5595d5e1"
+    },
+    "seq": 4092,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:34.472Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4093,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:34.504Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:34.495Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "2331a641468ada247dc8331a7018ab3cef00291c",
+      "step": "rebase",
+      "tip": "445219500753087bb47128f7a7c6331ed347a832"
+    },
+    "seq": 4094,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:37.544Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4095,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:37.575Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:37.568Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "2331a641468ada247dc8331a7018ab3cef00291c",
+      "step": "merge",
+      "tip": "ddf1245f82b9442b4736c0c617df190576b5c9d7"
+    },
+    "seq": 4096,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:37.715Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:37.709Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "32ce7e2cc8eb4f8eb52994a57aea9d82addbdf4a",
+      "step": "fold",
+      "tip": "ddf1245f82b9442b4736c0c617df190576b5c9d7"
+    },
+    "seq": 4097,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:38.200Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:38.193Z",
+      "id": "trait-tables-boxes",
+      "kind": "step-begun",
+      "main": "32ce7e2cc8eb4f8eb52994a57aea9d82addbdf4a",
+      "step": "cleanup",
+      "tip": "ddf1245f82b9442b4736c0c617df190576b5c9d7"
+    },
+    "seq": 4098,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:38.427Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-boxes",
+      "kind": "done"
+    },
+    "seq": 4099,
+    "subject": {
+      "id": "trait-tables-boxes",
+      "kind": "story"
+    }
   }
 ]
