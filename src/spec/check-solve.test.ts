@@ -66,11 +66,11 @@ describe("left", () => {
   });
 
   it("names the part the solver's rows leave unused", async () => {
-    // u1 carries the channel `thanam` of the sentence before it, which no row reads.
-    const spec = parseSpec("zanar vewuhom hal thanam.\n@ u1\nzunoxemunan degayaxeyel vunom hwodam.\n", "x.ab", tables);
+    // u1 resumes `welazem` of the sentence before it with a place adjective, a resume no row reads.
+    const spec = parseSpec("zazozon welazem gelazem.\n@ u1\nzalazun welazer gugowul.\n", "x.ab", tables);
     assert.deepEqual(
       brief(await run(left, spec)).filter(([, ids]) => ids[0] === "u1"),
-      [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `carry:channel` leave `link carry:channel "thanam"` unused.']],
+      [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `anaphor:content` leave `link anaphor:content "welazer"` unused.']],
     );
   });
 });
