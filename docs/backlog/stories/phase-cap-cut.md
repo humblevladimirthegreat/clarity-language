@@ -52,6 +52,8 @@ The runner merges it as any `DONE`: the full verify after the merge's rebase is 
    **Class:** blocking, Process.
    **Recommendation (medium):** (a). The cut changed the story's scope with no one there to ask, and a priority is the user's word that the work is to be built; (b) would run the rest with no one ever checking the split. (b) is still reasonable when the user looks over every split anyway, since the work was already wanted.
 
+   **User decision (2026-12-18):** Neither as written: the new story's priority is the parent's plus 0.001, so it runs right after its parent's place; a parent with no priority gives the new story none.
+
 2. **Cutting at a park too.** A phase that reports `PARKED` mid-story also leaves its branch unmerged until the user answers, which may be days.
    - (a) Only at the phase cap, as this story designs; a park keeps the branch whole.
    - (b) Also at a park: when the handoff's `Landable cut` holds Done items, the runner merges the branch up to it and parks the rest as the new story, which carries the park's decisions.
