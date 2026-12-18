@@ -1,0 +1,5 @@
+cite	turnMidSentence	more-turn-words.md#doubled-act	Repeat only the opening act word: an act word after the body starts a new turn.
+cite	sentence.unit.dCoord	tone-marks.md#emphasis-and-clefts	word order carries no emphasis: the speech act sets the default order, and any other order means the same.
+cite	sentence.hUnitRule.H	tone-marks.md#speech-manner	speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*).
+cite	sentence.unit.hCoord	tone-marks.md#speech-manner	Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`).
+cite	sentence.hUnitRule.H	tone-marks.md#speech-manner	`/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly.

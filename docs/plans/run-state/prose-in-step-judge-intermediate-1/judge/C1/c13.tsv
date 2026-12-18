@@ -1,0 +1,13 @@
+cite	token.linker	phonotactics.md#phonotactics	`x` at the start of a word = the continue prefix, not a compound seam.
+cite	word.family.number	phonotactics.md#number-word-exception	number word = `r` right after the role letter
+cite	number.marker.scalarPos	phonotactics.md#number-word-exception	`gragel` = `g` + `ra` + digit `ge` + `-l`.
+cite	number.marker.ordinalEnd	phonotactics.md#number-word-exception	Count from the end: `#-` before the digits, spelled and spoken `ruo`
+cite	number.code	phonotactics.md#number-word-exception	Code (marker `re`): may hold letters as well as digits
+cite	word.bl	phonotactics.md#syllabic-l	a hosted extra noun writes `l` after its `b`.
+cite	number.code	letter-names.md#letter-names	there the pause before a vowel is required (`zre'ebal`).
+cite	span.mark.^@	proper-names.md#name-instance--ln	Foreign name in a span → fence mark `^@`.
+cite	sentence.hookUnit.ExtraNoun	proper-names.md#titled-phrases	a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bledudal.`)
+cite	span.mark.@	proper-names.md#titled-phrases	Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`).
+cite	resolve.content.bound	proper-names.md#multipart-names	A resume repeats the given name's stem (`zalor` = Alon Olowon)
+cite	sentence.npPackage.B	proper-names.md#multipart-names	A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`)
+cite	join.series	proper-names.md#multipart-names	Two people in one role → a join after them (`zalon zolowon zal`).

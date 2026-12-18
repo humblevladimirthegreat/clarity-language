@@ -1,0 +1,6 @@
+- topic.md#topic: a person topic (`xawan`, `xuwen`) leaves the topic pronoun as the bare role (solver `owuro(z(awa))`), not the person addressed or speaking when the topic was set.
+- topic.md#topic-pronoun: after `xawan`, the other speaker's `zalen` reads as their own listener `awa`, not the person the first speaker addressed.
+- resume-sense.md#how-english-approximates-r: `thoher` after `thohem` is left unread (`slot:th` note); the second sentence claims its verb with no condition.
+- resume-sense.md#resuming-in-a-different-role: `vazozor` (noun recast on `/v/`) reads as a verb of its own, `azozo(z(alazu))`, not *does the same with Azozon*.
+- resume-sense.md#resuming-in-a-different-role: the parser accepts a place recast on `/h/` (`hohahar`), which the page rules out.
+- resume-sense.md#resuming-in-a-different-role: `gowuror` (verb recast on `/ɡ/`) reads as a plain property `isa(azozo,owuro)`, not tied to the earlier event.
