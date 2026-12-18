@@ -318,9 +318,12 @@ function withLandedPlan(text: string, plan: string, date: string): string | null
  * since the runner's last read stands. A run whose settings are its own (a landing's, a cloud run's) sends nothing the
  * store keeps, and the count drops in its own settings only. The stored `stories` is counted, not the 0 a signal reads,
  * and when this count brings it to 0 the run notes it (`countedOut`), so the end line says the limit ran out, not that
- * the run was stopped on request.
+ * the run was stopped on request. With no `stories` limit it returns before taking the main checkout's lock: the run
+ * loop awaits it, so a wait there on another slot's merge would hold up every slot.
  */
-export function countMerge(tr: QueueRun): Promise<void> {
+export async function countMerge(tr: QueueRun): Promise<void> {
+  tr.refreshLimits();
+  if (tr.current.stories === null) return;
   return tr.onMain(() => {
     tr.refreshLimits();
     const stories = tr.current.stories;
