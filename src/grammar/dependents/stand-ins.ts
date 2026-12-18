@@ -188,6 +188,8 @@ export const grammar = {
         { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
         { anchor: "dependents.md#hinges", quote: "a pair kept together: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`" },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "Occasion = a whole sentence (*if Azozon walks*) → hinge + `blarl`: `/th/` `thohem` *if*, or an `/h/` time hinge such as `herom` *while*; the main sentence stops after `blarl` and the next sentence is the occasion (`zahelan vozuyel thohem blarl zazozon vowurol.`, `zahelan vozuyel herom blarl zazozon vowurol.`)." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "Near miss: `blarl` right after a restrictor such as `hal`; a restrictor is not a hinge." },
       ],
       noTeaching: {
         "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",
