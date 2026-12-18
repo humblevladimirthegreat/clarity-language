@@ -125,10 +125,35 @@ export const grammar = {
       cite: [
         { anchor: "want-and-decide.md#want", quote: "Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**." },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** keeps coming back; **`-m`** holds only through these days." },
+        { anchor: "want-and-decide.md#want", quote: "WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens." },
+        { anchor: "want-and-decide.md#want", quote: "`zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk)." },
+        { anchor: "want-and-decide.md#want", quote: "Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim" },
+        { anchor: "want-and-decide.md#want", quote: "Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT." },
+        { anchor: "want-and-decide.md#whose-intention", quote: "Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.`" },
       ],
-      accept: ["zuwen th{member} vowurol.", { text: "zazozon thalol vowurol.", teach: true }, { text: "zazozon thalom vowurol.", teach: true }],
+      accept: [
+        "zuwen th{member} vowurol.",
+        { text: "zazozon thalol vowurol.", teach: true },
+        { text: "zazozon thalom vowurol.", teach: true },
+        // A wanted person or thing goes in `/d/` of the act that would get it (#want).
+        { text: "zuwen thalom dazozon vayebel.", teach: true },
+        // One want with each ending, WANT before PLAN, and WANT after `uom` (#want-endings).
+        "zalazun thalol vozuyel.",
+        "zalazun thalom vozuyel.",
+        "zalazun thalor vozuyel.",
+        "zuwen thalol thagom vowurol.",
+        "zazozon vowurol uom thalom.",
+        // Someone else's hopes and wishes: a holder before WANT, after `uom` too (#whose-intention).
+        "zalazun theyomazozon thalom vowurol.",
+        { text: "zalazun vezuvel uom theyomazozon thalom.", teach: true },
+      ],
       reject: [],
-      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+      differ: [
+        ["zuwen th{member} vowurol.", "zuwen th{other} vowurol."],
+        ["zazozon thalom vowurol.", "zazozon vowurol."],
+        // After `uom` the holder word comes before the stance; after it, the holder is no longer inside the contrary.
+        ["zalazun vezuvel uom theyomazozon thalom.", "zalazun vezuvel uom thalom theyomazozon."],
+      ],
     },
     {
       id: "overlay.decision.th",
@@ -144,10 +169,31 @@ export const grammar = {
       cite: [
         { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final or only for now, or leaves that unstated, so you can say how open a choice is without changing the verb." },
         { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`thoger`**, I have decided to pay only for now." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "`zuwen thogem vozuyel.` = I've decided to sing." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated" },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.`" },
       ],
-      accept: ["zuwen th{member} vowurol.", { text: "zuwen thogel varal.", teach: true }, { text: "zuwen thogem vozuyel.", teach: true }],
+      accept: [
+        "zuwen th{member} vowurol.",
+        { text: "zuwen thogel varal.", teach: true },
+        { text: "zuwen thogem vozuyel.", teach: true },
+        // The two ends; stacked with WANT and PLAN in either order; after `uom` (#endings-changeability).
+        "zuwen thogel vozuyel.",
+        "zuwen thoger vozuyel.",
+        "zuwen thagom thogel vowurol.",
+        "zuwen thalol thagom thogel vowurol.",
+        "zuwen thogel thagom vowurol.",
+        "zuwen thagor thoger vowurol.",
+        "zazozon vowurol uom thogem.",
+        "zuwen vowurol uom thogel.",
+      ],
       reject: [],
-      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+      differ: [
+        ["zuwen th{member} vowurol.", "zuwen th{other} vowurol."],
+        // The earlier covers the later: a plan you decided on, or a decision to plan.
+        ["zuwen thagom thogel vowurol.", "zuwen thogel thagom vowurol."],
+      ],
     },
 
     // ---- reservation (§ Role-letter structure) ----
@@ -183,12 +229,22 @@ export const grammar = {
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` for a person." },
         // The user's decision 7 of grammar-rulings (2026-12-15): a time offset names when, not whose.
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):" },
+        { anchor: "want-and-decide.md#want", quote: "With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "takes no `/b/`, not even a time offset" },
+        { anchor: "want-and-decide.md#whose-intention", quote: "bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is." },
+        { anchor: "want-and-decide.md#whose-intention", quote: "Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk)." },
+        { anchor: "want-and-decide.md#whose-intention", quote: "*We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`)" },
       ],
       accept: [
         "zazozon thalom blugorum grugel vowurol.",
         "zazozon thagom blugorum gragel vowurol.",
         { text: "zazozon theyomazozon thogem vowurol.", teach: true },
         { text: "zanal thalom blugorum gragel zuol garolem.", teach: true },
+        // Someone else's want through a holder; with *we*, the stance alone stays the speaker's (#whose-intention).
+        "zazozon thebamazozon thalom vowurol.",
+        "zayan thalom vowurol.",
+        "zayan theyomayan thalom vowurol.",
+        "zuwenx thalom vowurol.",
       ],
       reject: [
         { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
@@ -267,12 +323,15 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["intention.md", "try.md"],
+    judged: ["intention.md", "try.md", "want-and-decide.md"],
     noise: [
       { anchor: "intention.md#plan", quote: "Default `thagom`.", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
       { anchor: "intention.md#plan", quote: "No level is better: match the detail to the plan.", why: "usage advice; no form is ruled out" },
       { anchor: "intention.md#plan", quote: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", why: "what a listener infers from the ending; no form is ruled out" },
       { anchor: "try.md#trying", quote: "As a plain noun the root keeps its meaning (`zowal` a tube).", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
+      { anchor: "want-and-decide.md#want", quote: "Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want.", why: "a comparison of WANT's reading with hope, motive and SEEKING; no form is ruled out" },
+      { anchor: "want-and-decide.md#decision-revisability", quote: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
+      { anchor: "want-and-decide.md#whose-intention", quote: "Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon.", why: "a comparison of two readings (a requirement and DECISION); no form is ruled out" },
     ],
     pending: [],
   },

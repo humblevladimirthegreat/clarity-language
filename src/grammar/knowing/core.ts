@@ -131,6 +131,12 @@ export const grammar = {
         { anchor: "knowing.md#live-vs-memory", quote: "`thevum` MEMORY: you remember sensing it → past." },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
         { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "an offset may not go against the word's own time, and zero has no sign" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "`thevum` MEMORY `-` only" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "Wrong sign on a one-way word = not a sentence." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday)." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply." },
+        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the time rule (#counting-from-now) it fits every channel that leaves the time free, and LIVE, MEMORY and PLAN too" },
       ],
       accept: [
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -139,8 +145,10 @@ export const grammar = {
         "zazozon thevumalazun bl_#22,7 vowurol.",
         "zazozon thevum blrul gragel vowurol.",
         "zazozon vowurol uom thevum blrabaxezuyol.",
+        // A channel as a bar takes the same offset, which dates the bar (dated-channel.md#counting-from-now).
+        "zazozon thevum blazurom grubal zol guzemel.",
       ],
-      reject: ["zazozon thevum blugorum gragel vowurol."],
+      reject: ["zazozon thevum blugorum gragel vowurol.", "zazozon thevum blazurom grabal zol guzemel."],
     },
     {
       // LIVE takes no signed offset; zero is unsigned, a redundant *right now* (F3).
@@ -158,6 +166,9 @@ export const grammar = {
         { anchor: "knowing.md#live-vs-memory", quote: "`thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
         { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "`thugem` LIVE only zero (a redundant *right now*)" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "after LIVE the date is today's (`zazozon thugem bl_#22,7 vowurol.`)" },
+        { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already = now in view → needs no offset (`zazozon thugem vowurol.`)." },
       ],
       accept: [
         { text: "zazozon thugem vowurol.", teach: true },
@@ -182,6 +193,9 @@ export const grammar = {
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`)" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "Wrong sign on a one-way word = not a sentence." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "It goes after any channel word and after PLAN (`zuwen thagom bl_#22,7 vudurul.` dates the planned act)" },
       ],
       accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", { text: "zuwen thagom bl_#22,7 vudurul.", teach: true }],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
@@ -221,6 +235,9 @@ export const grammar = {
         { anchor: "evidentiality.md#forecast", quote: "Always names what it rests on; a hunch → INTUITION" },
         { anchor: "feelings.md#speaker-attitude", quote: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "No bare *ago* word → a dated claim always says how you know it." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE and FORMER take no offset, and neither does MAY, which names no channel" },
+        { anchor: "dated-channel.md#now", quote: "*now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it." },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
@@ -260,8 +277,13 @@ export const grammar = {
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
         { anchor: "dated-channel.md#counting-from-now", quote: "so a noun with a rank after it is a source too, and not an offset" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`); a noun with a rank after it is a source too, no offset (`thebam blugorum grogel` = according to the third hour)." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A weekday or month (a rank on a noun) would be a source there → a time hinge instead (`zazozon thebam vowurol herom blolerom grobal.` = I hear Azozon walks on Monday)." },
       ],
       accept: [
+        // Any other noun in that `/b/` is the channel's source.
+        "zalazun thebam blazozon vudurul.",
         "zazozon thebam blrel vowurol.",
         { text: "zazozon thebam bl_#22,7 vowurol.", teach: true },
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -310,6 +332,7 @@ export const grammar = {
           quote: "The hinge itself needs no channel, so a command can name a day without saying how anyone knows:",
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "This works only in some clauses." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count)" },
       ],
       accept: [
         { text: "yol vuhamum zawan harum blazurom grabal.", teach: true },
@@ -317,7 +340,8 @@ export const grammar = {
         "zuwen thagom vowurol harum blazurom grabal.",
         "zazozon vowurol harum bl_#22,7.",
       ],
-      reject: ["zazozon vowurol harum blazurom grabal.", "zazozon vowurol habam blazurom grugel."],
+      // A channel carried from an earlier sentence does not count.
+      reject: ["zazozon vowurol harum blazurom grabal.", "zazozon vowurol habam blazurom grugel.", "zazozon thebam vowurol. zazozon vowurol harum blazurom grabal."],
     },
   ],
   families: [
@@ -407,7 +431,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["knowing.md"],
+    judged: ["knowing.md", "dated-channel.md"],
     noise: [
       { anchor: "knowing.md#may", quote: "Most often `thomam` (*we'll see*).", why: "a note on which member is most used; no form is ruled out" },
       { anchor: "knowing.md#may", quote: "Matters most for painful guesses (rejection, blow, loss).", why: "advice on when to use MAY; no form is ruled out" },
@@ -431,6 +455,11 @@ export const grammar = {
       { anchor: "knowing.md#ending-traits", quote: "A few later words read an ending against its trait; the page teaching each gives its reading.", why: "a pointer to later pages; no form is ruled out" },
       { anchor: "knowing.md#live-vs-memory", quote: "Nothing behind the claim → MAY (`thomam`).", why: "advice, a pointer to MAY for a claim with no channel; no form is ruled out" },
       { anchor: "knowing.md#live-vs-memory", quote: "Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY.", why: "a lexicon note (the verb *see*) and advice on translating English *I witnessed it*; no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours.", why: "a gloss of what each sign means (earlier, later), with a pair of examples; no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "Dates the event, not the moment you learned about it.", why: "a reading claim (what the offset dates); no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time.", why: "a reading claim (the carried offset, the stance family's carry); no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "Digitless `blrel` = at some date or time.", why: "a gloss of what a digitless label means; no form is ruled out" },
+      { anchor: "dated-channel.md#now", quote: "The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blugorum gramol vezuvel.`, `zazozon thebam blugorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`).", why: "a gloss of what the unit says (how wide *now* is), with examples; no form is ruled out" },
     ],
     pending: [
       { anchor: "knowing.md#may", quote: "A later plain sentence settles the guess, never contradicts it.", why: "the solver lets a later plain claim stand beside MAY (`zalazun thomam dahelan vudurul.` then `zalazun dahelan vudurul.`: no clash), but MAY's wrap (`mayChoice`) is solver code that no row field states, and no witness field checks that two claims stand together" },
