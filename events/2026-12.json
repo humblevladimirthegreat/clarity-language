@@ -70236,5 +70236,610 @@
       "id": "prose-in-step-judge-beginner",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T00:20:55.517Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:20:55.508Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "taken-up"
+    },
+    "seq": 3882,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:20:57.841Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3883,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:20:57.866Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "run-started"
+    },
+    "seq": 3884,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:25:02.861Z",
+    "by": "ui",
+    "command": {
+      "id": "round-trip-disk-caches",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 3885,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T00:25:41.633Z",
+    "by": "ui",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 3886,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:26:05.815Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "phase-started"
+    },
+    "seq": 3887,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:26:48.747Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "size-from-runs",
+        "kind": "story"
+      },
+      "value": 8.5
+    },
+    "seq": 3888,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:28:30.167Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 4.77
+      },
+      "finished": "5",
+      "id": "forms-by-id",
+      "kind": "phase-ended",
+      "next": "6",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 4.77
+      }
+    },
+    "seq": 3889,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:29:52.940Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "session-added",
+      "session": "ae92c6b53406b9b62"
+    },
+    "seq": 3890,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:29:54.575Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 6",
+        "usd": 0.42
+      }
+    },
+    "seq": 3891,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:31:38.280Z",
+    "by": "agent",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate",
+        "kind": "story"
+      }
+    },
+    "seq": 3892,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:31:48.291Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate-1",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 3893,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:31:49.004Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate-2",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 3894,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:31:49.771Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate-3",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 3895,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:32:20.621Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-fragment-hand-tags",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 3896,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:32:26.638Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-fragment-check",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 3897,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:34:44.055Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "phase-started"
+    },
+    "seq": 3898,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:35:08.323Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.55
+      },
+      "finished": "1",
+      "id": "engine-diff-base-on-demand",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.55
+      }
+    },
+    "seq": 3899,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:35:11.346Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3900,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:42:16.488Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "phase-started"
+    },
+    "seq": 3901,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:44:04.827Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 3.92
+      },
+      "finished": "6",
+      "id": "forms-by-id",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 3.92
+      }
+    },
+    "seq": 3902,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:44:08.094Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-by-id",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 7",
+        "usd": 0
+      }
+    },
+    "seq": 3903,
+    "subject": {
+      "id": "forms-by-id",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:56.268Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "phase-started"
+    },
+    "seq": 3904,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:57.827Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.3
+      },
+      "finished": "2",
+      "id": "engine-diff-base-on-demand",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.3
+      }
+    },
+    "seq": 3905,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:57.956Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "finishing"
+    },
+    "seq": 3906,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:57.987Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:54:57.981Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "step-begun",
+      "main": "385d917ddd5076e2d11263f4c13a0f81ed5d8d12",
+      "step": "retro",
+      "tip": "292bd8c5c4abedce4d12a2d15d89da282ec25a6e"
+    },
+    "seq": 3907,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:57.997Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "skipRetro on the story",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 3908,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:58.023Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:54:58.014Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "step-begun",
+      "main": "385d917ddd5076e2d11263f4c13a0f81ed5d8d12",
+      "step": "rebase",
+      "tip": "292bd8c5c4abedce4d12a2d15d89da282ec25a6e"
+    },
+    "seq": 3909,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:58.090Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:54:58.084Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "step-begun",
+      "main": "385d917ddd5076e2d11263f4c13a0f81ed5d8d12",
+      "step": "merge",
+      "tip": "626444d789fc8ffebe2b84963f07c6ba9c2f2ecd"
+    },
+    "seq": 3910,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:58.234Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:54:58.223Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "step-begun",
+      "main": "47cc27948454dc4a4f1dce7a0e4d4a97ff5926a6",
+      "step": "fold",
+      "tip": "626444d789fc8ffebe2b84963f07c6ba9c2f2ecd"
+    },
+    "seq": 3911,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:58.585Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T00:54:58.578Z",
+      "id": "engine-diff-base-on-demand",
+      "kind": "step-begun",
+      "main": "47cc27948454dc4a4f1dce7a0e4d4a97ff5926a6",
+      "step": "cleanup",
+      "tip": "626444d789fc8ffebe2b84963f07c6ba9c2f2ecd"
+    },
+    "seq": 3912,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T00:54:58.887Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "done"
+    },
+    "seq": 3913,
+    "subject": {
+      "id": "engine-diff-base-on-demand",
+      "kind": "story"
+    }
   }
 ]

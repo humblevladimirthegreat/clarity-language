@@ -2,7 +2,7 @@
   "ceiling": 70,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "round-trip-disk-caches",
   "haltOnPark": false,
   "parallel": 2,
   "phaseCap": 8,
