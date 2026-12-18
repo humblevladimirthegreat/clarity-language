@@ -1,4 +1,0 @@
-questions.md#polar-particle
-questions.md#fill-ask
-fill-ask-jobs.md#short-replies
-dependents.md#dependent-clauses

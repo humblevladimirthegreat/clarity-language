@@ -1,3 +1,0 @@
-set-joins.md#named-phrase-n: "the `-n` names the whole list as one title" — no row holds a named list (no construction id); the reader keeps `zobodel zubudal zan` the list term `zan(…)` with no name reading (`NAME[…]` is the gloss's only).
-set-joins.md#named-phrase-n: "Contrast: `zobodel zubudal zal` … `zobodel zubudal zan` = the familiar bundle" — the reader gives `zan` no bundle reading; it differs from `zal` only by lacking the first-mention binder.
-set-joins.md#named-phrase-n: "Members keep their usual endings unless a member is itself a name" — no row holds a named list, so no field can state what its members take.

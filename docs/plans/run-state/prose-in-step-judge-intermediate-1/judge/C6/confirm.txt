@@ -1,6 +1,0 @@
-topic.md#topic-pronoun
-topic.md#topic-resets
-resume-sense.md#resume-sense
-pronouns.md#resume-r
-sentence-linkers.md#sentence-linkers
-pronouns.md#role-pointers

@@ -1,5 +1,0 @@
-- label-reach.md#how-firmly-a-kind-holds: "a second way to say `hal`": `zazozon godozel gul hual.` and `zazozon godozel hal.` read differently (`hual` over a `u` list on the kind vs the restrictor `hal` over a plain kind); the rest of the sentence is backed on `sentence.unit.hCoord`.
-- collectives.md#associate-set-resolution: the listener's guessing order for `-x` associates (a group named earlier, then the scene's group, then open): the reader leaves the associates unnamed and resolves them to nothing.
-- collectives.md#reciprocal: `hewum` *each other* reads as a plain `/h/` adverb detail by its root sense; no reciprocal reading (each member does it to the others).
-- collectives.md#reciprocal: `hewum` loose vs `hewul` strictly pairwise: both read as plain `/h/` adverbs by root sense (`hewul` = *lock-and-key*); no reciprocal reading of either.
-- collectives.md#addressing-several-people: soft `zayam` (hedged inclusive *we*) reads as a new noun on root `aya` with `-m` (*co-participation*, a `slot:newMember` binder), not as *we*; no closed word or row holds `ayam`.
