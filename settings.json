@@ -1,16 +1,16 @@
 {
   "ceiling": 80,
-  "contextThreshold": 300000,
+  "contextThreshold": null,
   "fableOverride": false,
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 2,
+  "parallel": 1,
   "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": null,
+  "stories": 1,
   "transport": "session"
 }
