@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r` in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l` again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 7bed953430a7 | prose 1d2278ca0adb | confirmed by agent 2026-12-18, prose unchanged
+stamp: #resume-r | rows 9e1064421f5c | prose 1d2278ca0adb | confirmed by agent 2026-12-18, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
   slot: -r
@@ -87,7 +87,7 @@ row resolve.role.bound | reach | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 244bfb4249c1 | prose 1d2278ca0adb | confirmed by agent 2026-12-18, prose unchanged
+stamp: #resume-r | rows 90aab8f3c33d | prose 1d2278ca0adb | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | reach | allowed
   slot: -r
@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`). Vowel cues: `e` pick the one (the latest), `a` add another (the other one), `o` own (this sentence), `u` not said (unsaid); `-r` = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 062ee1f52577 | prose 8397db945052 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #role-pointers | rows bf8c9f199394 | prose 8397db945052 | confirmed by agent 2026-12-18, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
