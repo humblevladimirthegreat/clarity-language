@@ -307,16 +307,57 @@
           "runner": "git",
           "cwd": "<root>",
           "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "100644 c35eee9d3ad1e53d3411a0aefa4f2ee6d853cf32 0\tdocs/backlog/stories/2026-12-01-grow.md\u0000",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "docs/backlog/stories/2026-12-01-grow.md\u0000",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
             "commit",
-            "--only",
-            "--quiet",
             "-m",
             "2026-12-01-grow: size 2 to 7 (the map: C1 95k, C2 40k)",
             "--",
             "docs/backlog/stories/2026-12-01-grow.md"
           ],
           "ok": true,
-          "out": "",
+          "out": "[run/2026-12-01-grow da037dd] 2026-12-01-grow: size 2 to 7 (the map: C1 95k, C2 40k)\n 1 file changed, 1 insertion(+), 1 deletion(-)",
           "tree": "06a0f96eec85c9cb"
         },
         {

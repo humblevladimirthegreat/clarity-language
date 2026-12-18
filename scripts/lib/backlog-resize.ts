@@ -15,7 +15,7 @@ import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
 import type { GitRun } from "./git-run.ts";
 import { type CommitResult, commitFiles } from "./main-commit.ts";
-import { writeAtomic } from "./write-atomic.ts";
+import { commitChanges } from "./run-queue-branch-files.ts";
 import { phaseName, runBranch, storyFile, storyId } from "./plan-paths.ts";
 
 /** What `resize` asks for: the story, its new size, why, and the finished story whose run the change follows. */
@@ -35,18 +35,10 @@ function mainOf(root: Checkout, git: GitRun): MainCheckout {
   return mainCheckout(dirname(r.out.trim()));
 }
 
-/**
- * Writes `text` at `rel` in the run worktree `root` and commits that file alone on its branch with `message`. The
- * worktree is the story's own run's, which its phase owner commits in, so no other writer holds its index.
- */
+/** Commits `text` at `rel` alone on the branch of the run worktree `root` (`commitChanges`), with `message`. */
 function commitOnRun(git: GitRun, root: Checkout, rel: string, text: string, message: string): CommitResult {
-  const before = readFileSync(join(root, rel), "utf8");
-  writeAtomic(join(root, rel), text);
-  const commit = git(root, "commit", "--only", "--quiet", "-m", message, "--", rel);
-  if (!commit.ok) {
-    writeAtomic(join(root, rel), before);
-    return { ok: false, reason: `git commit failed (${commit.reason}): ${commit.out}` };
-  }
+  const failed = commitChanges(git, root, [{ kind: "write", path: rel, content: text }], message);
+  if (failed !== null) return { ok: false, reason: failed };
   const head = git(root, "rev-parse", "HEAD");
   if (!head.ok) return { ok: false, reason: `committed, but git rev-parse HEAD failed (${head.reason}): ${head.out}` };
   return { ok: true, commit: head.out.trim() };
