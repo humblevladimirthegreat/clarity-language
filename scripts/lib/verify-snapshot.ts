@@ -15,6 +15,8 @@
  * After the build it copies the full run's tmp/logs/verify-last.log and tmp/logs/test-times-*.json, so `npm run
  * test-times` reads the run the baseline came from. It saves no `sweep` counts: `sweep --diff` works out its own base
  * (scripts/lib/sweep-base.ts), in a snapshot of its own made by the same functions with another suffix.
+ * `engine-diff --diff` runs this command's save-only path (`{ build: false, save: true }`) for a base it lacks, with a
+ * suffix of its own (`needs.suffix`, scripts/lib/engine-diff-base.ts), so it never meets a start baseline's snapshot.
  *
  * SNAPSHOT_BUILD_ENV and SNAPSHOT_SAVE_ENV name other commands for the build and the save (tests stub them); each runs
  * under `sh -c` in the worktree, and must leave tmp/state/verify-baseline.json or tmp/state/engine-diff.json there.
@@ -55,9 +57,10 @@ const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
 /**
  * What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. `saveAt` is the commit the
- * save runs on when it is not the build's (the fork from `main`, `engineStartCommit`).
+ * save runs on when it is not the build's (the fork from `main`, `engineStartCommit`). `suffix` names the snapshot
+ * (snapshotPath) when it is not SNAPSHOT_SUFFIX.
  */
-export type SnapshotNeeds = { build: boolean; save: boolean; saveAt?: string };
+export type SnapshotNeeds = { build: boolean; save: boolean; saveAt?: string; suffix?: string };
 
 /** A command's child as the snapshot uses it: stopped by `kill`, ended by `error` or `close`. */
 export interface ShellChild {
@@ -268,9 +271,10 @@ export async function runSnapshot(
     });
   const shown = (path: string) => relative(root, path) || ".";
   let code = 0;
+  const suffix = needs.suffix ?? SNAPSHOT_SUFFIX;
   try {
     const saveAt = needs.save && needs.saveAt ? needs.saveAt : head;
-    let path = makeSnapshot(root, saveAt, git);
+    let path = makeSnapshot(root, saveAt, git, suffix);
     mkdirSync(join(root, "tmp", "state"), { recursive: true });
     const what =
       saveAt === head
@@ -291,7 +295,7 @@ export async function runSnapshot(
       }
     }
     if (needs.build && !stopped) {
-      if (saveAt !== head) path = makeSnapshot(root, head, git);
+      if (saveAt !== head) path = makeSnapshot(root, head, git, suffix);
       rmSync(join(path, BASELINE_REL), { force: true });
       const exit = await run(outer[SNAPSHOT_BUILD_ENV] || DEFAULT_BUILD, path);
       const built = readJson<Record<string, unknown>>(join(path, BASELINE_REL));
@@ -310,7 +314,7 @@ export async function runSnapshot(
       }
     }
   } finally {
-    removeSnapshot(root, git);
+    removeSnapshot(root, git, suffix);
     for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) signals.off(signal, onSignal);
   }
   return stopped ? 128 + SIGNALS[stopped] : code;

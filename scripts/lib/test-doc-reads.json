@@ -287,7 +287,7 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "4d011328b06f",
+    "hash": "f801a4f301ff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -570,7 +570,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "7f13f2835862",
+    "hash": "6b02fc7c5bd9",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -587,6 +587,7 @@
       "docs/meta/claritish-editor-data.md",
       "docs/meta/claritish-style.md",
       "docs/meta/code-layout.md",
+      "docs/meta/design-search.md",
       "docs/meta/doc-style.md",
       "docs/meta/feature-criteria.md",
       "docs/meta/flashcards.md",
@@ -606,6 +607,7 @@
       "docs/meta/procedures/cheat-sheets.md",
       "docs/meta/procedures/cloud-runs.md",
       "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/design-search.md",
       "docs/meta/procedures/drill-generation.md",
       "docs/meta/procedures/english-helper-eval.md",
       "docs/meta/procedures/english-helper.md",
@@ -1090,6 +1092,13 @@
   },
   "scripts/lib/doc-reads.test.ts": {
     "hash": "556a722d8640",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/engine-diff-base.test.ts": {
+    "hash": "fdad9562d708",
     "reads": [
       "tsconfig.json"
     ],
@@ -2585,7 +2594,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "2082457a7ce2",
+    "hash": "52fbe1245c95",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",

@@ -8,7 +8,7 @@ import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
-import { BUILD_ONLY, KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
+import { BASE_NEEDS, BUILD_ONLY, KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
 
 const COMMON_DIR = "rev-parse --path-format=absolute --git-common-dir";
 
@@ -80,6 +80,16 @@ describe("verify --snapshot in process", () => {
     assert.deepEqual(r.record, { version: 1, head: r.fork, clean: true, kinds: {} });
     assert.equal((r.baseline as { head: string }).head, head);
     assert.ok(r.gone);
+  });
+
+  it("engine-diff's base compute: saves the given commit in a snapshot of its own suffix, writes its record, and removes the snapshot whether the save passed, failed or was stopped", async () => {
+    const { result: r, root } = await replayAsync(SCENES, "baseCompute");
+    const path = join(root, "tmp", "worktrees", `unit${BASE_NEEDS.suffix}`);
+    const made = [`worktree add --quiet --detach ${path} ${r.base}`];
+    const locks = ["harness lock engine-diff", "heavy lock", "run save"];
+    assert.deepEqual(r.passed, { code: 0, calls: locks, cwd: path, baseline: null, record: { version: 1, head: r.base, clean: true, kinds: {} }, path, gone: true, added: made });
+    assert.deepEqual(r.failed, { code: 3, calls: locks, cwd: path, baseline: null, record: null, path, gone: true, added: made });
+    assert.deepEqual(r.stopped, { code: 143, calls: locks, cwd: path, baseline: null, record: null, path, gone: true, added: made });
   });
 
   // The file's one real process: one `sh` that writes a file and ends. It shows the wiring the fake spawn stands in

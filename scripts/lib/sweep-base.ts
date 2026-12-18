@@ -7,14 +7,13 @@
  * so units that diff at once against the same fork compute it once. It takes no heavy slot: the sweep runs on one core
  * in under 2 GB.
  */
-import { spawn, spawnSync } from "node:child_process";
-import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { createWriteStream, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { PLAN_ONLY_PATHS } from "./engine-diff-record.ts";
 import type { GitRun } from "./git-run.ts";
-import { hasFlock } from "./heavy-lock.mjs";
-import { fileSharedRecord, readSharedRecord, sharedStoreDir, STORE_GIT, SWEEP_STORE, treeInputsKey } from "./shared-store.ts";
+import { fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, STORE_GIT, SWEEP_STORE, treeInputsKey, underFlock } from "./shared-store.ts";
 import { SWEEP_SAVE_REL, type SweepCounts } from "./sweep.ts";
 import { engineStartCommit, makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
 
@@ -24,8 +23,6 @@ export const BASE_SUFFIX = ".sweep.baseline";
 export const BASE_LOG_REL = "tmp/logs/sweep-base.log";
 /** The command that computes a commit's counts in its snapshot. */
 const SAVE_COMMAND = ["node_modules/.bin/tsx", "scripts/sweep.ts", "--save"];
-/** The clone-wide lock the compute holds, in the store's folder; not a `.json`, so the store never prunes it. */
-const LOCK_NAME = "compute.lock";
 
 /** A store record: the counts, and the commit they were computed on. */
 export type SweepBaseRecord = { head: string; counts: SweepCounts };
@@ -61,28 +58,6 @@ export function baseCommit(root: string, ref: string | undefined, git: GitRun = 
   const named = git(root, "rev-parse", "--verify", "--quiet", `${ref ?? "HEAD"}^{commit}`);
   if (!named.ok || !named.out.trim()) throw new Error(`sweep --diff: git cannot resolve ${ref ?? "HEAD"} to a commit`);
   return ref === undefined ? engineStartCommit(root, named.out.trim(), git) : named.out.trim();
-}
-
-/**
- * Runs `body` holding `lock` with `flock`: a child takes the lock, says so, and holds it until its stdin closes, which
- * `body`'s end (or this process's) brings about. With no lock file or no flock, runs `body` bare.
- */
-async function underFlock<T>(lock: string | undefined, body: () => Promise<T>): Promise<T> {
-  if (!lock || !hasFlock()) return body(); // fallback: no flock (macOS) or no store, as the heavy lock does without one
-  mkdirSync(dirname(lock), { recursive: true });
-  closeSync(openSync(lock, "a"));
-  if (spawnSync("flock", ["-n", "-E", "75", lock, "true"]).status === 75) console.error(`sweep --diff: waiting for another checkout's base compute (${lock})`);
-  const holder = spawn("flock", [lock, "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "inherit"] });
-  await new Promise<void>((resolve, reject) => {
-    holder.stdout.once("data", () => resolve());
-    holder.once("error", reject);
-    holder.once("close", (code) => reject(new Error(`sweep --diff: flock on ${lock} exited ${code} before it held the lock`)));
-  });
-  try {
-    return await body();
-  } finally {
-    holder.stdin.end();
-  }
 }
 
 /** Computes the counts of commit `sha` by `sweep --save` in a snapshot of it, its output in BASE_LOG_REL, and removes the snapshot. */
@@ -125,7 +100,7 @@ export async function diffBase(root: string, ref: string | undefined, git: GitRu
   const { record, source } = await baseCounts(sha, key, {
     read: (k) => readSharedRecord<SweepBaseRecord>(root, SWEEP_STORE, k, git),
     file: (k, r) => fileSharedRecord(root, SWEEP_STORE, k, r, git),
-    locked: (body) => underFlock(dir && join(dir, LOCK_NAME), body),
+    locked: (body) => underFlock(dir && join(dir, LOCK_NAME), "sweep --diff", body),
     compute: (commit) => computeCounts(root, commit, git),
   });
   const named = ref === undefined ? "the fork from main" : ref;

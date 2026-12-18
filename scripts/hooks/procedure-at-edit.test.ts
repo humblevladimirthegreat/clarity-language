@@ -114,7 +114,7 @@ describe("procedure-at-edit", () => {
     assert.match(test.hookSpecificOutput.additionalContext, /^npm-test-file: run one test file as `timeout 90 npm test -- FILE`/);
     assert.doesNotMatch(test.hookSpecificOutput.additionalContext, /source-size/);
     assert.equal(testAgain, null);
-    assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: a phase owner.s start record comes from `--harness`/);
+    assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: `npm run engine-diff -- --diff` needs no save first/);
     assert.equal(save, null);
     assert.equal(outline, null, "a script no rule names gets nothing");
     assert.match(data.hookSpecificOutput.additionalContext, /^data-files: /);
