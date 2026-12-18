@@ -11,7 +11,6 @@ import {
   lexWordToToken,
   surfaceAtomToToken,
   type SurfaceAtom,
-  type TokenPayload,
 } from "./tokens.js";
 import type { IToken } from "chevrotain";
 import type { LexWord, PunctKind } from "./types.js";
@@ -179,5 +178,3 @@ export function punctToken(punct: PunctKind, offset = 0): IToken {
   const atom: SurfaceAtom = { kind: "punct", punct };
   return surfaceAtomToToken(atom, offset);
 }
-
-export type { TokenPayload };

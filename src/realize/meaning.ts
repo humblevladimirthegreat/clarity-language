@@ -10,7 +10,7 @@ import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, Rea
 import { carriedOf } from "../interpret/reply-clause.js";
 
 /** The field types the view names, so a realizer file needs no import from the parser's types. */
-export type { AnaphorKind, FrameFamily, LinkKind, NumberStem, PairKind, ReadingId, SharedRole };
+export type { FrameFamily, NumberStem };
 
 /** One root of a thing's stem: its lexicon row's concrete sense, or its spelling when no row gives one. */
 export type MeaningRoot = { sense: string } | { spelling: string };

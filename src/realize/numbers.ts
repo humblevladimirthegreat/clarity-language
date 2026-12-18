@@ -134,14 +134,6 @@ export function numberBlankLeaf(number: string | undefined, pos: string): string
 }
 
 /**
- * A number on **-r** under `pos` that the meaning view keeps as a plain number: a digitless one the blank when `asked`
- * (in a fill-ask question every digitless **-r** number is a blank, digitless-exponents.md#how-many), else *some amount*.
- */
-export function numberOnRLeaf(number: string | undefined, pos: string, asked: boolean): string {
-  return leafOf(numberStem(number), pos, "r", asked);
-}
-
-/**
  * A number on `/th/` (number-roles.md: `th-virtually`, `th-2nd-hand`) from its frame's values, a digitless one on
  * **-r** the blank when `asked` (evidentiality.md#hand-depth).
  */
