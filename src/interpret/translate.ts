@@ -564,6 +564,8 @@ export class Translator {
       else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
       // Row 59: *although* (dependents.md#hinges).
       else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
+      // Rows 84 and 85: CAUSE on `/th/` (cause.md#mechanism, #make; translate-cause.ts).
+      else if (f.key === "overlay:cause:th" && !out.cause) out.cause = f;
       // Row 79: the result hinge `hahom` (more-hinges.md#result-hinge).
       else if (resultHinge(f) && !out.result) out.result = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
@@ -813,7 +815,7 @@ export class Translator {
     if (own) this.use(...own.frames);
     this.use(r.carriedChannel);
     const denied = mayDenied(reading);
-    this.use(frames.may, frames.mayHost, frames.likely, ...frames.standalone, ...noteFrames(frames));
+    this.use(frames.may, frames.mayHost, frames.likely, frames.cause, ...frames.standalone, ...noteFrames(frames));
     for (const zone of r.askers) this.use(...zoneParts(reading, zone));
     if (denied) this.useDenied(reading, denied);
     this.useSharedLinks();

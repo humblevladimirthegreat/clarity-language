@@ -1,6 +1,7 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
 import { type ListTerm, claimMemberLists, memberList } from "./steps.js";
 import { althoughAlone } from "./translate-although.js";
+import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
 import { over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
@@ -63,6 +64,9 @@ export function frameCombinationWhy(reading: Reading, frames: Frames): Why | und
   if (frames.although && !althoughAlone(reading, frames)) return { construction: frames.although.construction, key: frames.although.key, reason: "noRow" };
   // Row 79: the result hinge alone.
   if (frames.result && !resultAlone(frames)) return { construction: frames.result.construction, key: frames.result.key, reason: "noRow" };
+  // Rows 84 and 85: CAUSE right before a hinge, or with its own `bl-` word (translate-cause.ts).
+  const cause = causeOf(reading, frames);
+  if (cause && "reason" in cause) return cause;
   return undefined;
 }
 

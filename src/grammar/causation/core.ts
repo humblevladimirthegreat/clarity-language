@@ -184,6 +184,28 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.cause", root: "ewom" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:th", reach: "clause" },
+      solve: [
+        {
+          fn: "causeOf",
+          table: {
+            row: 84,
+            title: "CAUSE right before a hinge: the hinge's own reading",
+            keys: "`overlay:cause:th` (frame:hinge) right before a `/th/` hinge on the same `/b/` (`overlay:clause_hinge:th` with gloss `if`, `only-if`, `iff` or `because`)",
+            anchors: "`cause.md#mechanism`, `cause.md#make`",
+            program: "The hinge's own rows on its condition and outcome, 5 to 7, 10 and 21, as with no CAUSE: `zazozon vowurol thewom thahum blerulal.` claims `holds(owuro(z(azozo)))`, `holds(erula)` and `holds(cause(erula, owuro(z(azozo))))`, and `zalazun vezuyol thewom thohem blarl zazozon vezuyol.` claims only row 5's conditional. No term says the condition is the mechanism. CAUSE after a hinge, before *although*, a fault or share ending or a time hinge, and beside any other frame stays left",
+          },
+        },
+        {
+          fn: "causeOf",
+          table: {
+            row: 85,
+            title: "*Make*: CAUSE with its own `bl-` word claims the outcome",
+            keys: "`overlay:cause:th` (frame:hinge) hosting a `bl-` noun or name, with no hinge",
+            anchors: "`cause.md#make`",
+            program: "The clause is the plain claim, as row 1 writes it (`zalazun vezuyol thewom blazozon.`: `holds(ezuyo(z(alazu)))`), and no term names the causer. CAUSE hosting a clause with no hinge, or beside any other frame, stays left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "cause.md#mechanism", quote: "To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge." },
@@ -196,6 +218,7 @@ export const grammar = {
         { anchor: "cause.md#make", quote: "The one who does the act stays the verb's subject; the `bl-` word is the causer, the one who makes it happen: `zalazun vezuyol thewom blazozon.` = Azozon makes Alazun speak; names swapped, `zazozon vezuyol thewom blalazun.` = Alazun makes Azozon speak." },
         { anchor: "cause.md#make", quote: "A hinge after `thewom` → the `/b/` belongs to the hinge and names the condition (`thewom thahum blavulul`); no hinge for *make*: with no hinge the `bl-` word is CAUSE's own `/b/` job, naming the causer (the person who makes someone act), while a noun after a because hinge names an act or a thing." },
         { anchor: "cause.md#make", quote: "The same holds after `thohem`: *if Azozon speaks, that is what makes Alazun speak* = what Azozon does after `blarl` (`zalazun vezuyol thewom thohem blarl zazozon vezuyol.`)." },
+        { anchor: "cause.md#mechanism", quote: "the hinge still names the condition (its `bl-` word)" },
       ],
       accept: [
         { text: "zalazun vobuvul thewom thahum blavulul.", teach: true },
@@ -283,7 +306,8 @@ export const grammar = {
     pending: [
       { anchor: "causation.md#if", quote: "Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`).", why: "the evaluator runs it so (the *if* / *only if* row of `COMPOSES`, host.ts: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge, and the solver leaves a command unread (`noRow edge:force`)" },
       { anchor: "causation.md#only-if", quote: "Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`).", why: "the evaluator runs both alike (one `COMPOSES` row in host.ts for *if* and *only if*: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge; a `same` pair would fail, since the reader keeps each hinge's own sense" },
-      { anchor: "cause.md#mechanism", quote: "`thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism).", why: "the parser also takes CAUSE right after a hinge (`zalazun vobuvul thahum thewom blavulul.`: both share `blavulul`, the hinge over CAUSE), so *right before* rules nothing out; and the solver leaves a clause with CAUSE unread (`noRow overlay:cause:th`), so no row says the condition is the mechanism: after `zazozon vowurol thewom thahum blerulal.`, even `yel zazozon vowurol.` is unknown" },
+      { anchor: "cause.md#mechanism", quote: "`thewom` right before a hinge", why: "the parser also takes CAUSE right after a hinge (`zalazun vobuvul thahum thewom blavulul.`: both share `blavulul`, the hinge over CAUSE), so *right before* rules nothing out" },
+      { anchor: "cause.md#mechanism", quote: "and CAUSE says that condition is how the result is produced (the mechanism).", why: "the solver encodes no mechanism: it reads CAUSE right before a hinge by that hinge's own rows (row 84: after `zazozon vowurol thewom thahum blerulal.`, `yel zazozon vowurol.` is yes, as with plain `thahum`), and *make* as the plain outcome (row 85), with no term for the mechanism or the causer, which no page states" },
     ],
   },
 } satisfies GrammarFile;

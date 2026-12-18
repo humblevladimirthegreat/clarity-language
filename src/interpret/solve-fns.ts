@@ -6,6 +6,7 @@ import { fill } from "./solve.js";
 import { hits } from "./solve-questions.js";
 import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
+import { causeOf } from "./translate-cause.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
@@ -46,6 +47,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   abilityOf,
   although,
   bidRow,
+  causeOf,
   clauseList,
   climateOf,
   dropAsides,
