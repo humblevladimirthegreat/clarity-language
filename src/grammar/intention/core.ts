@@ -262,16 +262,10 @@ export const grammar = {
       // (`hagon` and `hogen` are names). One slot per root: a slot names one root.
       id: "retiredIntentionRoot",
       shape: "word",
-      rejection: "retiredIntentionRoot",
-      slots: [
-        { letters: ["h"], root: "ago", notEndings: ["n"] },
-        { letters: ["h"], root: "oge", notEndings: ["n"] },
-      ],
-      slotsList: "rejected",
+      retired: true,
       status: "closed",
       decision: "D-48",
       advice: "PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.",
-      message: "/h/ on the map or check root is not an intention: PLAN and DECISION are /th/ stances (`thagom`, `thogem`), someone else's through a holder",
       cite: [
         { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
         { anchor: "intention.md#plan", quote: "The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance" },

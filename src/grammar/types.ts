@@ -628,6 +628,9 @@ export type RegistryEntry = {
   reader?: string;
 };
 
+/** One retired root (`RETIRED_ROOTS`, src/grammar/retired-roots.ts): the words its row rejects, and the one line `ConstructionError` prints for its rejection id. */
+export type RetiredRoot = { slots: Slot[]; message: string };
+
 /** A construction row: how words combine, and what that says. */
 export type ConstructionRow = {
   /** The construction id, or the rejection id the row enforces. */
@@ -652,6 +655,27 @@ export type ConstructionRow = {
    * `rejected`, the slots name the words the row rejects, and the rejection is raised when one picks it out.
    */
   slotsList?: "allowed" | "rejected";
+  /**
+   * The role letters a closed word kind fills, on a `word` row that states no `slots` (grammar-tables.md#rows):
+   * `expandRows` writes `slots: [{ letters: seats }]` and `slotsList: "allowed"`. The letters left over are its reserved
+   * twins' (`complementOf`).
+   */
+  seats?: Letter[];
+  /** The endings a closed word kind takes, on a `word` row that states no `slots`: `expandRows` writes `slots: [{ endings }]` and `slotsList: "allowed"`. */
+  endings?: Ending[];
+  /**
+   * On a reserved row, the id of the row of the same file whose complement it is (grammar-tables.md#rows):
+   * `expandRows` writes the twin's `rejection`, which this row does not state. A row with no `slots` gets, from a twin
+   * whose slots list what is allowed (its `seats`), `slots: [{ letters }]` with the letters neither the twin nor its
+   * other complements name, and `slotsList: "rejected"`; from any other twin, the twin's `slots` and `slotsList`.
+   */
+  complementOf?: string;
+  /**
+   * The row is a retired root (status `closed`): `expandRows` writes its rejection id (the row's id), `slots` and
+   * `message` from its entry in `RETIRED_ROOTS` (src/grammar/retired-roots.ts), and `slotsList: "rejected"` unless the
+   * row names a `predicate`.
+   */
+  retired?: true;
   /**
    * On a word row whose form also stands as a numeric prefix (number + `x` + root, numeric-derivation.md): the id of the
    * row of `src/grammar/numeric-prefixes.ts` that rules the prefix. The row check holds the two rows' slots to the same

@@ -235,7 +235,7 @@ export const grammar = {
     {
       id: "reserved.barKind", cite: [{ anchor: "bars.md#bars", quote: "A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*; of the sake words only a met one is a bar, #sake-bars)." }, { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars" }],
       shape: "predicate",
-      rejection: "barKind",
+      complementOf: "barKind",
       predicate: "isBarStance",
       status: "open",
       note: "A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, a say word's no or *their call*, and an unmet, prescription or motive sake word. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, *their call* sets nothing, and of the sake words only a met one stands for what the sake needs.",
@@ -290,7 +290,7 @@ export const grammar = {
     {
       id: "reserved.barCount",
       shape: "predicate",
-      rejection: "barCount",
+      complementOf: "barCount",
       predicate: "enforceBars",
       status: "open",
       note: "A bar fence ranks one item against one bar, so a second item has nothing to rank against. A holder word right before a PLAN or WANT bar is that bar's holder and no second comparee; a holder word before any other bar, or after the bar, is still a second bar.",

@@ -44,8 +44,7 @@ export const grammar = {
       id: "sakeSlot",
       shape: "word",
       rejection: "sakeSlot",
-      slots: [{ letters: ["g", "th", "w"] }],
-      slotsList: "allowed",
+      seats: ["g", "th", "w"],
       status: "allowed",
       message: "a sake form goes on /ɡ/, /th/, or /w/ only",
       cite: [
@@ -372,9 +371,7 @@ export const grammar = {
     {
       id: "reserved.sakeSlot",
       shape: "word",
-      rejection: "sakeSlot",
-      slots: [{ letters: ["z", "d", "b", "v", "h", "x", "y"] }],
-      slotsList: "rejected",
+      complementOf: "sakeSlot",
       status: "open",
       note: "A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.",
       advice: "For *walks healthily*, use the clause stance (`thobatham`).",
@@ -385,7 +382,7 @@ export const grammar = {
     {
       id: "reserved.sakeEnding",
       shape: "word",
-      rejection: "sakeEnding",
+      complementOf: "sakeEnding",
       slots: [{ endings: ["n"] }],
       slotsList: "rejected",
       status: "closed",
@@ -399,7 +396,7 @@ export const grammar = {
     {
       id: "reserved.sakeEndingAfterR",
       shape: "word",
-      rejection: "sakeEnding",
+      complementOf: "sakeEnding",
       slots: [{ endings: ["rl", "rm", "rn"] }],
       slotsList: "rejected",
       status: "open",

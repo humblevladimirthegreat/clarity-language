@@ -174,8 +174,7 @@ export const grammar = {
       id: "prescriptionSlot",
       shape: "word",
       rejection: "prescriptionSlot",
-      slots: [{ letters: ["th"] }],
-      slotsList: "allowed",
+      seats: ["th"],
       status: "allowed",
       message: "prescription (the) goes on /th/ only: it is about an act, not a noun",
       messageAt: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
@@ -188,7 +187,7 @@ export const grammar = {
     {
       id: "reserved.prescriptionSlot",
       shape: "word",
-      rejection: "prescriptionSlot",
+      complementOf: "prescriptionSlot",
       slots: [{ letters: ["g", "w"] }],
       slotsList: "rejected",
       status: "open",

@@ -208,7 +208,7 @@ export const grammar = {
       // Reserved: NOTIONAL takes no holder seam; an imagined view is your own.
       id: "reserved.holderHostNotional",
       shape: "word",
-      rejection: "holderHost",
+      complementOf: "holderHost",
       slots: [{ letters: ["th"], endings: ["l", "m", "r"] }],
       slotsList: "rejected",
       status: "open",
@@ -244,7 +244,7 @@ export const grammar = {
       // Reserved: a role pointer in a holder seam. Its stem opens with `w`, as a tag's does (D-56).
       id: "reserved.holderSeamPointer",
       shape: "word",
-      rejection: "holderSeamW",
+      complementOf: "holderSeamW",
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"] }],
       slotsList: "rejected",
       status: "closed",
@@ -280,7 +280,7 @@ export const grammar = {
       // Reserved: a tag in a holder seam.
       id: "reserved.holderSeamTag",
       shape: "word",
-      rejection: "holderSeamW",
+      complementOf: "holderSeamW",
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"] }],
       slotsList: "rejected",
       status: "closed",
@@ -292,9 +292,7 @@ export const grammar = {
       // Reserved: the speaker in a holder seam.
       id: "reserved.holderSeamSpeaker",
       shape: "word",
-      rejection: "holderSeamSpeaker",
-      slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }],
-      slotsList: "rejected",
+      complementOf: "holderSeamSpeaker",
       status: "closed",
       decision: "D-68",
       advice: "Your own view needs no holder.",

@@ -239,8 +239,7 @@ export const grammar = {
       id: "spanSlot.aside",
       shape: "word",
       rejection: "spanSlot",
-      slots: [{ letters: ["th", "g", "w", "h"] }],
-      slotsList: "allowed",
+      seats: ["th", "g", "w", "h"],
       status: "allowed",
       message: "an aside goes only under /th/ /ɡ/ /w/ /h/; a cite, mention or opaque span fills a content slot (/z/ /d/ /b/ /v/ /ɡ/ /h/) or /w/, or sets the topic under /x/",
       cite: [
@@ -264,8 +263,7 @@ export const grammar = {
       id: "spanSlot.cite",
       shape: "word",
       rejection: "spanSlot",
-      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "w", "x"] }],
-      slotsList: "allowed",
+      seats: ["z", "d", "b", "v", "g", "h", "w", "x"],
       status: "allowed",
       cite: [
         { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`." },

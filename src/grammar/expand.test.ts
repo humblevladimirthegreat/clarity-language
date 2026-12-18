@@ -139,6 +139,58 @@ describe("set row fields", () => {
   });
 });
 
+describe("word-kind traits", () => {
+  const kind: ConstructionRow = { id: "kindSlot", shape: "word", rejection: "pointerSlot", status: "allowed", cite, accept: [], reject: [] };
+  const seat: ConstructionRow = { ...kind, seats: ["z", "d", "b"] };
+  const turn: ConstructionRow = { id: "reserved.kindSlot.turn", shape: "word", complementOf: "kindSlot", slots: [{ letters: ["y", "x"] }], slotsList: "rejected", status: "closed", decision: "D-24", accept: [], reject: [] };
+  const rest: ConstructionRow = { id: "reserved.kindSlot", shape: "word", complementOf: "kindSlot", status: "open", note: "n", accept: [], reject: [] };
+
+  it("writes seats and endings as the slots an allowed list names", () => {
+    const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["l", "m"] }]);
+    assert.deepEqual(seated!.slots, [{ letters: ["z", "d", "b"] }]);
+    assert.equal(seated!.slotsList, "allowed");
+    assert.equal("seats" in seated!, false);
+    assert.deepEqual(ending!.slots, [{ endings: ["l", "m"] }]);
+  });
+
+  it("gives a complement its twin's rejection, and the letters the twin and the other complements leave over, in place", () => {
+    const rows = expandRows([seat, rest, turn]);
+    assert.deepEqual(rows.map((row) => row.id), ["kindSlot", "reserved.kindSlot", "reserved.kindSlot.turn"]);
+    assert.deepEqual(rows[1], { id: "reserved.kindSlot", shape: "word", status: "open", note: "n", accept: [], reject: [], rejection: "pointerSlot", slots: [{ letters: ["v", "g", "h", "w", "th"] }], slotsList: "rejected" });
+    assert.equal(rows[2]!.rejection, "pointerSlot");
+    assert.deepEqual(rows[2]!.slots, [{ letters: ["y", "x"] }]);
+  });
+
+  it("gives a complement of a twin whose slots are not an allowed list the twin's slots", () => {
+    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["l"] }], slotsList: "rejected" };
+    const [, comp] = expandRows([twin, rest]);
+    assert.deepEqual(comp!.slots, twin.slots);
+    assert.equal(comp!.slotsList, "rejected");
+  });
+
+  it("writes a retired row's rejection id, slots and message from the list, and slotsList unless a predicate runs it", () => {
+    const retired: ConstructionRow = { id: "retiredNotYet", shape: "word", retired: true, status: "closed", decision: "D-76", accept: [], reject: [] };
+    const [row] = expandRows([retired]);
+    assert.equal(row!.rejection, "retiredNotYet");
+    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["n"] }]);
+    assert.match(row!.message!, /NOT YET/);
+    assert.equal(row!.slotsList, "rejected");
+    assert.equal(expandRows([{ ...retired, predicate: "retiredNotYet" }])[0]!.slotsList, undefined);
+  });
+
+  it("fails on a twin it cannot find, a complement with its own rejection, two complements with no slots, and no letter left", () => {
+    assert.throws(() => expandRows([rest]), /no row of its file/);
+    assert.throws(() => expandRows([seat, { ...rest, rejection: "pointerSlot" }]), /states its rejection/);
+    assert.throws(() => expandRows([seat, rest, { ...rest, id: "reserved.kindSlot.two" }]), /leave out their slots/);
+    assert.throws(() => expandRows([{ ...seat, seats: ["z", "d", "b", "v", "g", "h", "w", "th", "x", "y"] }, rest]), /no letter is left over/);
+    assert.throws(() => expandRows([{ ...kind, id: "retiredNone", retired: true }]), /no entry/);
+  });
+
+  it("gives the readers of GRAMMAR_FILES no trait left to write", () => {
+    for (const file of GRAMMAR_FILES) for (const row of file.constructions ?? []) assert.equal(row.seats ?? row.endings ?? row.complementOf ?? row.retired, undefined, row.id);
+  });
+});
+
 describe("row shapes", () => {
   it("reads a cite or a list of cites as a list", () => {
     assert.deepEqual(citesOf(undefined), []);

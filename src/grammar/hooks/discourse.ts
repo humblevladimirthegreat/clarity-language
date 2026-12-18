@@ -315,7 +315,7 @@ export const grammar = {
     {
       id: "reserved.discourseStackedR",
       shape: "placement",
-      rejection: "hookDiscourseStack",
+      complementOf: "hookDiscourseStack",
       slots: [
         { root: "ao", endings: ["r"] },
         { root: "ae", endings: ["r"] },
@@ -339,7 +339,7 @@ export const grammar = {
     {
       id: "reserved.discourseZoneHooks",
       shape: "placement",
-      rejection: "hookDiscourseStack",
+      complementOf: "hookDiscourseStack",
       slots: [
         { root: "oe", endings: ["l", "m", "n"] },
         { root: "ua", endings: ["l", "m", "n"] },

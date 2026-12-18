@@ -1,5 +1,6 @@
 // The grammar files the engines and the row check read, one per owning grammar page, or a family folder's files.
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
+import { writeTraitFiles } from "./expand.js";
 import { grammar as causationBecause } from "./causation/because.js";
 import { grammar as causationCore } from "./causation/core.js";
 import { grammar as clauseCore } from "./clause/core.js";
@@ -77,7 +78,8 @@ import { grammar as topic } from "./topic.js";
 import type { GrammarFile } from "./types.js";
 import { grammar as wordReach } from "./word-reach.js";
 
-export const GRAMMAR_FILES: readonly GrammarFile[] = [
+/** The grammar files as written, with their word-kind traits (`seats`, `endings`, `complementOf`, `retired`); the row check reads them. */
+export const GRAMMAR_SOURCES: readonly GrammarFile[] = [
   joinRelations,
   joinLists,
   joinClauses,
@@ -154,3 +156,9 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   wordReach,
   reviews,
 ];
+
+/**
+ * The grammar files, each with its word-kind traits written out (`writeTraitFiles`, expand.ts), so a reader that does
+ * not expand its rows still reads the rows the traits stand for; set rows stay for `expandRows`.
+ */
+export const GRAMMAR_FILES: readonly GrammarFile[] = writeTraitFiles(GRAMMAR_SOURCES);

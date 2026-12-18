@@ -290,8 +290,7 @@ export const grammar = {
       id: "pointerSlot",
       shape: "word",
       rejection: "pointerSlot",
-      slots: [{ letters: ["z", "d", "b"] }],
-      slotsList: "allowed",
+      seats: ["z", "d", "b"],
       status: "allowed",
       message: "a role pointer fills /z/, /d/, or /b/: a pointer picks a participant, and other slots take none; in a holder seam or a viewpoint lateral, resume the person instead",
       cite: { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
@@ -362,7 +361,7 @@ export const grammar = {
       // A pointer picks a participant; `/h/` is no rejection (the shape is a say word there).
       id: "reserved.pointerSlot",
       shape: "word",
-      rejection: "pointerSlot",
+      complementOf: "pointerSlot",
       slots: [{ letters: ["v", "g", "w", "th"] }],
       slotsList: "rejected",
       status: "open",
@@ -381,7 +380,7 @@ export const grammar = {
     {
       id: "reserved.pointerSlot.turn",
       shape: "word",
-      rejection: "pointerSlot",
+      complementOf: "pointerSlot",
       slots: [{ letters: ["y", "x"] }],
       slotsList: "rejected",
       status: "closed",

@@ -10,7 +10,8 @@
  * a word that it matches and that no other row's shape matches, and a `noWord` row with no shape has its failing reject words covered by other rows' shapes (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
- * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
+ * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}). The word-kind
+ * traits are checked on the files as written, before `expandRows` writes them out ({@link checkTraitRows}).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
@@ -28,6 +29,7 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
+import { GRAMMAR_SOURCES } from "./index.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
@@ -178,6 +180,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   findings.push(...checkRegistryFields(files, sectionsOf));
   findings.push(...checkClassFields(files, sectionsOf));
   findings.push(...checkTableRows(files));
+  // fallback: a file with no GRAMMAR_SOURCES entry (a test's fixture) is its own source.
+  findings.push(...checkTraitRows(files.map((file) => SOURCES.get(file.file) ?? file)));
   return { rows, findings };
 }
 
@@ -291,6 +295,36 @@ function checkClassFields(files: readonly GrammarFile[], sectionsOf: (page: stri
       if (row.reads?.classNote !== undefined && key !== undefined) note(file.file, row.id, key);
     }
     for (const f of file.families ?? []) for (const form of f.forms) if (form.note !== undefined) note(file.file, `family ${f.family}`, form.key);
+  }
+  return findings;
+}
+
+/** The grammar files as written, by path: the rows with their word-kind traits, which `GRAMMAR_FILES` holds written out. */
+const SOURCES = new Map(GRAMMAR_SOURCES.map((file) => [file.file, file]));
+
+/**
+ * The word-kind traits, on the rows as written (grammar-tables.md#rows): a new word kind states them, so its reserved
+ * complement is decided with it. A `word` row whose rejection is raised when its one slot of letters only (or of
+ * endings only) names none of the word writes them as `seats` (or `endings`); a reserved row that shares its rejection
+ * with a row of its file that states `seats` or `endings` names that row in `complementOf`; a `retired` row is `closed`.
+ */
+export function checkTraitRows(files: readonly GrammarFile[]): Finding[] {
+  const findings: Finding[] = [];
+  for (const file of files) {
+    const rows = file.constructions ?? [];
+    const add = (row: string, message: string) => findings.push({ file: file.file, row, kind: "field", message });
+    // A rejection two word kinds share (`spanSlot`, by bracket) names no one twin.
+    const named = rows.filter((row) => row.rejection && (row.seats || row.endings));
+    const kinds = new Map(named.filter((row) => named.filter((other) => other.rejection === row.rejection).length === 1).map((row) => [row.rejection, row.id]));
+    for (const row of rows) {
+      const only = row.slots?.length === 1 ? Object.keys(row.slots[0]!) : [];
+      if (row.shape === "word" && row.rejection && row.slotsList === "allowed" && only.length === 1 && (only[0] === "letters" || only[0] === "endings")) {
+        add(row.id, `the letters or endings a word kind takes are its ${only[0] === "letters" ? "seats" : "endings"}: write \`${only[0] === "letters" ? "seats" : "endings"}\`, not slots`);
+      }
+      const twin = row.rejection ? kinds.get(row.rejection) : undefined;
+      if (twin && twin !== row.id && (row.status === "open" || row.status === "closed")) add(row.id, `a reserved row of the word kind ${twin}: write \`complementOf: "${twin}"\` in place of its rejection`);
+      if (row.retired && row.status !== "closed") add(row.id, "a retired root is closed");
+    }
   }
   return findings;
 }

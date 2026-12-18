@@ -244,9 +244,7 @@ export const grammar = {
     {
       id: "reserved.roleCompoundSlot",
       shape: "word",
-      rejection: "roleCompoundSlot",
-      slots: [{ letters: ["v", "w", "th"] }],
-      slotsList: "rejected",
+      complementOf: "roleCompoundSlot",
       status: "open",
       note: "A role compound names a participant or a quality of an event, and these slots take none.",
       advice: "Put a role compound on `/z/`, `/d/`, `/b/` or `/ɡ/`, or use the verb itself on `/v/`.",
@@ -282,7 +280,7 @@ export const grammar = {
     {
       id: "reserved.contentPartCompound",
       shape: "predicate",
-      rejection: "roleCompoundSlot",
+      complementOf: "roleCompoundSlot",
       predicate: "enforceWord",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", letters: ["h"] }],
       status: "open",
