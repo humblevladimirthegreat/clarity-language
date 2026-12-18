@@ -103,6 +103,19 @@ describe("forms drill", () => {
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
+  it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
+    // A hooked join whose traded hook (`um` → `ur`) the realizer has no spelling for, four times over, and one on `ur`.
+    const ctx = drillContext([
+      ...[1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zumxual blayan vezuvel.", page: "p.md", line })),
+      { kind: "doc", text: "zurxual blayan vezuvel.", page: "p.md", line: 5 },
+    ]);
+    const capped = await drillSet("closed.discourseHook", ctx);
+    assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
+    const all = await drillSet("closed.discourseHook", ctx, true);
+    assert.deepEqual([all.differ, all.first.length, all.rest?.map((d) => d.source)], [4, 3, ["p.md:4"]]);
+    assert.equal(resultLines(all).filter((line) => line.startsWith("  realize ")).length, 4);
+  });
+
   it("logs each first difference with the line where the two values part", () => {
     const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };

@@ -47,7 +47,8 @@ export type DrillDiff = { source: string; text: string; respelled: string; stage
 
 /**
  * One set's drill: its made-of, its held-back members, and either `noTrade` (fewer than two members to trade, or none
- * a word spells), or the count of texts that use the set (`texts`) and of those that differ, with the first three.
+ * a word spells), or the count of texts that use the set (`texts`) and of those that differ, with the first three, and
+ * with `all` the rest after them (`rest`).
  */
 export type SetResult = {
   set: string;
@@ -58,6 +59,7 @@ export type SetResult = {
   texts: number;
   differ: number;
   first: DrillDiff[];
+  rest?: DrillDiff[];
 };
 
 /** The engines' value for one text, one per stage, computed when first asked. */
@@ -197,8 +199,8 @@ async function firstDifference(
   return undefined;
 }
 
-/** One set's drill over the context's corpus. */
-export async function drillSet(set: string, ctx: DrillContext): Promise<SetResult> {
+/** One set's drill over the context's corpus; with `all`, every differing text after the first three goes in `rest`. */
+export async function drillSet(set: string, ctx: DrillContext, all = false): Promise<SetResult> {
   const madeOf = ctx.madeOf.get(set);
   if (!madeOf) throw new Error(`forms drill: no grammar set ${set}`);
   const held = ctx.held.filter((h) => h.set === set);
@@ -206,6 +208,7 @@ export async function drillSet(set: string, ctx: DrillContext): Promise<SetResul
   const inventory = tradedInventory(madeOf, held, ctx.index, ctx.overlays);
   const result: SetResult = { set, madeOf, held, traded, noTrade: !inventory, texts: 0, differ: 0, first: [] };
   if (!inventory) return result;
+  if (all) result.rest = [];
   const tables = tradedTables(set, cycleOf(traded), ctx);
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
@@ -214,7 +217,9 @@ export async function drillSet(set: string, ctx: DrillContext): Promise<SetResul
     const diff = await firstDifference(item, respelled, inventory, tables, ctx);
     if (!diff) continue;
     result.differ += 1;
-    if (result.first.length < 3) result.first.push({ source: formsSource(item), text: item.text, respelled, ...diff });
+    const entry = { source: formsSource(item), text: item.text, respelled, ...diff };
+    if (result.first.length < 3) result.first.push(entry);
+    else result.rest?.push(entry);
   }
   return result;
 }
@@ -249,11 +254,14 @@ export function resultLine(r: SetResult): string {
   return `${r.set}: ${head}${held}; made of ${madeOfText(r.madeOf)}`;
 }
 
-/** The report's full entry for a set: its line, then each held-back member with why, and each first difference's texts. */
+/**
+ * The report's full entry for a set: its line, then each held-back member with why, and the texts of each first
+ * difference and of each in `rest`.
+ */
 export function resultLines(r: SetResult): string[] {
   const lines = [resultLine(r)];
   for (const h of r.held) lines.push(`  held back ${h.member}: ${h.row} (${h.why})`);
-  for (const d of r.first) {
+  for (const d of [...r.first, ...(r.rest ?? [])]) {
     lines.push(`  ${d.stage} ${d.source}: ${d.text} → ${d.respelled}`);
     // The first line on which the two values part, each cut to a line's length.
     const [expected, got] = [d.expected.split("\n"), d.got.split("\n")];
