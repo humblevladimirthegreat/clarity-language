@@ -1,0 +1,1 @@
+- for-a-sake.md#motive-tho-time-horizon: *Usual reason → add `hual` after the motive word*: the engine reads `thawethom hual` as an occasion restrictor under the motive word (`lexReading:sake > lexReading:restrictor`), glossed `h-always-except` (as after any `/th/` word), and the solver leaves it (row 58); no row states the *usual reason* reading.

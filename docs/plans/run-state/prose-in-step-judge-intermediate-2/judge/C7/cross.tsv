@@ -1,0 +1,23 @@
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value.
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	`ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits.
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one.
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	`gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*.
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`).
+cite	number.digitless	digitless-exponents.md#a-number-with-no-digits	both may sit on one noun (`zogozelx gral`)
+cite	offsetHost	digitless-exponents.md#a-number-with-no-digits	Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed
+cite	numberResumeUnbound	digitless-exponents.md#a-number-with-no-digits	Repeat a number already given → keep a digit (`drager`).
+cite	number.digitless	digitless-exponents.md#how-many	ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*.
+cite	number.digitless	digitless-exponents.md#how-many	Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?*
+cite	number.digitless	digitless-exponents.md#how-many	`grer` (`g=_`) *what number?*
+cite	link.answer	digitless-exponents.md#how-many	Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence.
+cite	number.digitless	digitless-exponents.md#how-many	Outside a question the same word = *some number* (`zazozon drar vayebel.`).
+cite	number.digitless	digitless-exponents.md#how-big	how much of a quality = the same blank on `/w/`, `wrar`
+cite	wNoHost	digitless-exponents.md#how-big	immediately before the adjective or adverb
+cite	number.digitless	digitless-exponents.md#how-big	Other role letters take the same blank (marker, no digits, `-r`): `hrar` *how many times?*
+cite	restrictor.sometimes	digitless-exponents.md#how-big	a restrictor, not a number, *sometimes*, or *when?* in a question
+cite	number.percent	digitless-exponents.md#exponents	`yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*).
+cite	number.groups	digitless-exponents.md#group-separator	a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`).
+cite	number.groups	digitless-exponents.md#group-separator	A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma.
+cite	number.groups	digitless-exponents.md#group-separator	A separator exactly where a comma is written, nowhere else (`g+860` none).
+cite	number.groups	digitless-exponents.md#group-separator	Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004).
+cite	number.groups	digitless-exponents.md#group-separator	Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`).

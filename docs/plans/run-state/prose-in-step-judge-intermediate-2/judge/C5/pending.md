@@ -1,0 +1,6 @@
+- spans-as-words.md#span-noun: "A span on `/v/` (`v[vezohul]`) has no resume pronoun." — the spans hand entry has no spelling and stays by hand, so there is no form to write as a witness.
+- quote-contents.md#quote-acts: the closed-box sentence (act and stance words about your claim, an *every* phrase's reach stops at the cite) — the holder family's `quote` boundary cell and `QUOTE_ACTS` run it, but no row field states what a box lets in.
+- quote-contents.md#topic-quotes: "a cite is a closed box, so a topic never carries into it or out of it." — `QUOTE_TOPICS` runs it; no row field states where a topic reaches.
+- quote-contents.md#topic-quotes: "Inside a cite: no topic at the start, no tags, its own targets for role pointers; …" — `QUOTE_TOPICS` runs it, and a tag or pointer from outside leaves the cite's words unread (`quoteParse`) rather than rejected; no row field states where a topic reaches.
+- quote-contents.md#topic-quotes: "When the cite ends, your own topic and tags are as they were." — no row field states where a topic or a tag reaches.
+- scope-islands.md#scope-islands: "Box: open, the opposite of a cite: …" — the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in (an outside act or stance word reaching the island).

@@ -1,0 +1,10 @@
+cite	pointer.new	spans-as-words.md#span-noun	Pointer on `-l` (`dwudel`) = another one of what the span holds
+cite	pointerUnbound	spans-as-words.md#span-noun	An aside gives role pointers nothing to point back to.
+cite	tagUnbound	spans-as-words.md#span-noun	A tag assigned inside a cite or an aside does not hold outside it
+cite	pointerUnbound	spans-as-words.md#span-noun	a pointer outside never reaches a word inside one.
+cite	pointerUnbound	spans-as-words.md#span-noun	A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to.
+cite	glNoNoun	spans-as-words.md#gl-spans	It describes the next noun, so a noun must follow it.
+cite	choiceJoinOpens	scope-islands.md#clause-groups	that route is closed to an `e` join
+cite	word.gl	spans-as-words.md#gl-spans	a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket.
+cite	word.gl	spans-as-words.md#gl-spans	Works for a loan adjective, a cite and a noun aside.
+cite	word.gl	spans-as-words.md#gl-spans	Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks.
