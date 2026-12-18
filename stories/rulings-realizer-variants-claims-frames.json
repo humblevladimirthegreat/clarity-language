@@ -1,13 +1,31 @@
 {
   "created": "2026-12-17T12:32:20.674Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-18T18:04:44.645Z"
   },
   "priority": {
     "at": "2026-12-17T12:32:20.674Z",
     "by": "agent",
     "value": 5.6
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-18T18:16:31.556Z",
+      "by": "agent",
+      "from": 1,
+      "phase": "1",
+      "reason": "map forecast: 22 failed variant trips of eight causes across the parser, reader, equal.ts and realizer, in seven clusters (C1 parser hook rule and C2 realizer list writers as leaves, C3 equal.ts ~58k, C4 acts.ts, C5 tones reader ~40k, C6 read-reply ~35k, C7 close with ratchet and engine-diff); the engines crossed and the reader clusters drove the cost past one context",
+      "to": 2
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
