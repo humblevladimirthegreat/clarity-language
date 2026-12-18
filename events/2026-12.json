@@ -75761,5 +75761,240 @@
       "id": "rulings-realizer-labels",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T14:53:37.740Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 4185,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T14:54:22.263Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.93
+      }
+    },
+    "seq": 4186,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:54:22.284Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:54:22.279Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "825c91d15e3126b4532432c7eb5d3a0327bd4619",
+      "step": "optimize",
+      "tip": "08f35201e46737d7f740c4b972d8bef960d81782"
+    },
+    "seq": 4187,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:57:58.693Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 4188,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:57:58.718Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:57:58.710Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "825c91d15e3126b4532432c7eb5d3a0327bd4619",
+      "step": "rebase",
+      "tip": "4da59c5318e764785b6438742bf76b96affee975"
+    },
+    "seq": 4189,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:57:58.777Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:57:58.769Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "825c91d15e3126b4532432c7eb5d3a0327bd4619",
+      "step": "rebase",
+      "tip": "c2c8001f7c160b7639288a511cee5d7022674235"
+    },
+    "seq": 4190,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:58:00.948Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:58:00.942Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "825c91d15e3126b4532432c7eb5d3a0327bd4619",
+      "step": "verify",
+      "tip": "8d5a0db1a90d81d9f57445e98f194cafc746c977"
+    },
+    "seq": 4191,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:54.398Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4192,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:54.433Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:59:54.426Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "825c91d15e3126b4532432c7eb5d3a0327bd4619",
+      "step": "merge",
+      "tip": "8d5a0db1a90d81d9f57445e98f194cafc746c977"
+    },
+    "seq": 4193,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:54.732Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: runner-ui-done-panel"
+    },
+    "seq": 4194,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:54.757Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:59:54.750Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "c34bbe998715a6988cf14c50ad19cca75b91c493",
+      "step": "fold",
+      "tip": "8d5a0db1a90d81d9f57445e98f194cafc746c977"
+    },
+    "seq": 4195,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:55.116Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:59:55.103Z",
+      "id": "runner-ui-done-panel",
+      "kind": "step-begun",
+      "main": "c34bbe998715a6988cf14c50ad19cca75b91c493",
+      "step": "cleanup",
+      "tip": "8d5a0db1a90d81d9f57445e98f194cafc746c977"
+    },
+    "seq": 4196,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:55.450Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "done"
+    },
+    "seq": 4197,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
   }
 ]

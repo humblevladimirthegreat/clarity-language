@@ -7,10 +7,10 @@
   "parallel": 3,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": false,
+  "reload": true,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 2,
+  "stories": 1,
   "transport": "session"
 }
