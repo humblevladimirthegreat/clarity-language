@@ -1,7 +1,7 @@
 # Handoff: rulings-realizer-variants-claims-frames
 
-**Status:** IN PROGRESS, 2026-12-18, phase 1 done (C1, C2, C4).
-**Landable cut:** C4: D2, D3 and D11 hold through it; D1 holds for T1, T2, T3 and T6.
+**Status:** IN PROGRESS, 2026-12-18, phase 2 done (C3, C5, C6, C7): the Definition of Done holds, and the next commit deletes this handoff.
+**Landable cut:** C7: D1 to D11 hold through it.
 
 Story: `rulings-realizer-variants-claims-frames.md`; epic `idea-rulings.md` (audited, `idea-rulings.md#how-a-ruling-lands`).
 
@@ -15,6 +15,14 @@ Story: `rulings-realizer-variants-claims-frames.md`; epic `idea-rulings.md` (aud
 - Stored variant ratchet (nonzero keys): `anaphor:content` 1, `claim` 5, `edge:force` 13, `hookJob:extraNoun` 2, `hookJob:span` 6, `joinSeries:u:standalone` 1, `shared:equative` 2, `shared:scale` 6, `slot:newMember` 8, `slot:speaker` 2, `unit:linker` 3; ok list 7044. The doc ratchet holds no nonzero key.
 
 **After phase 1** (commit `C4: npm run round-trip -- --variants --lower`): ok 7044 → 7060; `anaphor:content` 1 → 0, `claim` 5 → 3, `edge:force` 13 → 7, `joinSeries:u:standalone` 1 → 0, `shared:equative` 2 → 0, `shared:scale` 6 → 0, `slot:newMember` 8 → 4, `slot:speaker` 2 → 0; unchanged `hookJob:extraNoun` 2, `hookJob:span` 6, `unit:linker` 3. Failed variant trips left: 16 (`different` 7 under `edge:force`, this story's T4, T5, T7, T8; `gap:noRule` 9, `gap-classes-realizer-writers`'s). The three T1 trips no longer parse, so they leave the corpus. `npm run round-trip -- --check` holds (ok 2475). The *after* counts of both `--all-gaps` runs are C7's to take.
+
+**After phase 2** (commit `C7: npm run round-trip -- --variants --lower`): ok 7060 → 7067; `edge:force` 7 → 0, `hookJob:extraNoun` 2 → 0, `slot:newMember` 4 → 0, `unit:linker` 3 → 0. Left: `claim` 3, `hookJob:span` 6, the 9 trips below, all `gap-classes-realizer-writers`'s. `npm run round-trip -- --variants --check` and `npm run round-trip -- --check` hold (ok 7067, ok 2475).
+
+**At the story's end** (2026-12-18):
+
+- `npm run round-trip -- --all-gaps` (doc examples): 2475 trips judged, 0 with a gap (before: 2475, 0).
+- `npm run round-trip -- --variants --all-gaps`: 7076 trips judged, 9 with a gap; 17 gaps, none nested: `hookJob:span` 12 (6 trips), `claim` 5 (3). By kind: `noRule` 9, `noSpell` 8 (`[z-Azozon | g-tired]` 6, `x-and.open` 2). Before: 19 trips, 27 gaps; `overlay:likeness:h` 6, `unit:hook` 3 and `wordFamily:say` 1 went to 0, `claim` 5 stayed 5 (3 trips).
+- `npm run round-trip -- --variants` by verdict: `ok` 7067, `gap:noRule` 9, `different` 0 (before: `ok` 7045, `gap:noRule` 19, `different` 12).
 
 The 9 trips that are `gap-classes-realizer-writers`'s by its Definition of Done: *hookJob:span with no hosted phrase* (`hooks.md:122` ×4, `hooks.md:158` ×2) and *an unspecified clause of series …* (`joins.md:1036` ×2, `joins.md:1038`).
 
@@ -101,4 +109,7 @@ None.
 3. **T2: the realizer writes a likeness overlay or a say word as a rank list's shared word.** Autonomous (following the grammar): the reader reads it, and comparatives teach a shared `/h/` word after a rank join (`zalazun zazozon zol hahunom vowurol.`).
 4. **T3: the realizer writes a verbless claim's blank predicate on `/ɡ/`.** Autonomous (a realizer bug).
 5. **T6: the realizer writes the statement act before a lone bare citation.** Autonomous (following the grammar): `yal` is "usually left out" (speech-moves.md#speech-act-beginner), and a bare named citation alone is a greeting (word-endings.md#greeting; `greetingHead` needs a bare left edge).
-6. **T4** is recommended above (C3); **T5, T7, T8** are settled in their clusters, each recorded here with its class.
+6. **T4: a carried act compares as the act itself** (C3). Autonomous (following the grammar): an `/x/` word "continues the speech move you already started …, so the new sentence keeps that move's speech act" (speech-moves.md#continue-x); `equal.ts` drops the force frame's `carried` (`actValues`).
+7. **T5: *something* commutes with a first-mention noun** (C3, option (a)). Autonomous (combining readings): `-r` on an `a` join "stands for one member of its list that you aren't naming" (joins.md#unspecified-member-r-phrase), a new one as a first-mention noun is, and two such commute; `zer`, `zor`, `zur` and an *every* phrase keep their entries (`isFirstMention`, `equal.ts`). Option (b), the realizer writing the hook first, is left: `al bler zodozel vezuvel.` still trips `different` (a follow-up).
+8. **T7: a free-standing mark after only the opening `/y/` words frames the whole clause** (C5). Autonomous (following the grammar): such a mark colors "the words after it, up to the period" (tone-marks.md#showing-your-tone), the same body words as one at the start; the parser's `initial` (`startsBody`, `src/parse/enforce-word.ts`) and the realizer's sentence mark after the leading `/y/` words (`toneMarked`, `src/realize/claim.ts`). Engine diff: `read: output changed` on the four doc texts with a mark after the act word.
+9. **T8: a lone `vul` under a written statement act is a reply** (C6). Autonomous (following the grammar): "A reply that opens with any statement word still fills the blank" (word-reach.md#past-the-period); `loneDenial` (`src/interpret/read-reply.ts`) lets a statement act frame through.
