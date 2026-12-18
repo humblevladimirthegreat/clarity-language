@@ -28,8 +28,12 @@ import { askedHNumberLeaf } from "./numbers.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
+import { movedBodies, type FilledPosition } from "./placement.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/** True when a written piece ends in a `/ɡ/` word (`[d-cat-x | g-five]`), the word a same-role hook after it pairs with. */
+const endsInG = (piece: string | undefined): boolean => !!piece && /(^|[\s[|])g-[^\s|\]]*\]*$/.test(piece.trim());
 
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
@@ -230,7 +234,7 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  * gap is found in; each other position is a piece that reads the context, and the positions join in the order
  * body-order.ts gives.
  */
-export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
+export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string>; filled: FilledPosition[] } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { tags } = said;
   // A CLUES bar's grounds (stance-bars.md: `theyom blarl`) is the turn's stand-in word on `bl-`, as a channel's is
@@ -338,15 +342,11 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const frontRoles = placed.filter((_, i) => roles[i] !== "b");
   const groups = frontRoles.map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
-  // the last noun before the verb whose own `/ɡ/` word ends it.
+  // the last noun before the verb whose own `/ɡ/` word ends it, an adjective or a number (`[d-cat-x | g-five] |
+  // including | g-plus-infinity`).
   const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached("g", pieces.at(-1)!)];
   if (details.attached.has("g") && !claim.predicate.length) {
-    const own = frontRoles
-      .map((r) => {
-        const term = claim.roles[r];
-        return !!term && "details" in term && !!term.details?.some((d) => d.key === "slot:adj");
-      })
-      .lastIndexOf(true);
+    const own = groups.map((pieces) => endsInG(pieces.at(-1))).lastIndexOf(true);
     if (own >= 0) groups[own] = gAfter(groups[own]!);
   }
   // An object every joined verb shares, read before the subject rather than after the join (no verbShared link), stays
@@ -408,6 +408,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 && nextToSubject)));
   const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
   const blankPredicate = blankFirst && !blankRoles ? predicate.splice(0) : [];
+  // With no predicate and no noun that a `/ɡ/` word ends, the hook pairs with the number an extra noun's landmark ends
+  // in, right after that extra noun (`[in | [bl-room | g-_3]] | including | g-_5`).
+  for (const list of [details.lead, details.after]) {
+    const at = details.attached.has("g") ? list.map(endsInG).lastIndexOf(true) : -1;
+    if (at >= 0) list.splice(at, 1, ...withAttached("g", list[at]!));
+  }
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   standIns.skipUnwritten();
@@ -442,10 +448,17 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   };
   const positions = order === "statement" ? (style.item ? itemOrder() : STATEMENT_ORDER) : VERB_FIRST_ORDER;
   const clauseAt = positions.indexOf("standInClause");
-  const body = positions.slice(0, clauseAt).flatMap(fill);
+  // Each position with its words, in order, so `realize` can move a word that reads back otherwise (placement.ts).
+  const filled: FilledPosition[] = [];
+  const fillAt = (position: BodyPosition): readonly string[] => {
+    const words = fill(position);
+    filled.push([position, words]);
+    return words;
+  };
+  const body = positions.slice(0, clauseAt).flatMap(fillAt);
   standIns.check(body);
-  const whole = [...body, ...positions.slice(clauseAt).flatMap(fill)];
-  return { body: whole, restMarks };
+  const whole = [...body, ...positions.slice(clauseAt).flatMap(fillAt)];
+  return { body: whole, restMarks, filled };
 }
 
 /**
@@ -473,6 +486,22 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
  * frames, the stance words, the body, then the tone marks.
  */
 export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
+  const { slots, said, body, restMarks } = claimLayout(view, tables, style);
+  return toneMarked(slots, said, body, restMarks);
+}
+
+/**
+ * The reading's gloss with one body word moved to the next position `PLACEMENT_FALLBACKS` allows for its own
+ * (placement.ts), each distinct one once, in the order `realize` tries them when its line reads back otherwise; none
+ * for a clause join.
+ */
+export function movedGlosses(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string[] {
+  const { slots, said, restMarks, filled } = claimLayout(view, tables, style);
+  return [...new Set(movedBodies(filled).map((body) => toneMarked(slots, said, body, restMarks)))];
+}
+
+/** {@link claimGloss}'s stages up to the tone marks: the frame slots, the link words, the body and its filled positions. */
+function claimLayout(view: MeaningReading, tables: ClassifyTables, style: ListStyle): { slots: FrameSlots; said: LinkWords; body: readonly string[]; restMarks: Map<string, string>; filled: readonly FilledPosition[] } {
   // The same word as a quality (can-and-cant.md#can-xa): a claim's one quality with *can* on it is written as the verb
   // with the vowel (`zazozon gozuyexal.` as `zazozon vozuyexal.`), the form the ability row prefers (`verbWord`).
   const can = view.claim.verb ? undefined : qualityCan(view.claim.predicate);
@@ -494,7 +523,7 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   const late = placeStanceWords(slots, view.claim.clauses ? undefined : (term) => standIns.clause(term, "bl"));
   // A clause join is its members with its join words between them, after the opening words (joins.md#clause-joins).
   const joined = view.claim.clauses && attempt("claim", () => joinedBody(view, slots, late, said.resumes, (reading) => claimGloss(reading, tables)), [PLACEHOLDER]);
-  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, listClauses, standIns);
-  return toneMarked(slots, said, body, restMarks);
+  const { body, restMarks, filled } = joined ? { body: joined, restMarks: new Map<string, string>(), filled: [] } : bodyPieces(slots, said, late, listClauses, standIns);
+  return { slots, said, body, restMarks, filled };
 }
 

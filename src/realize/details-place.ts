@@ -16,19 +16,40 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 const landmarkWord = (context: DetailContext, term: MeaningTerm): string => landmark(term, context);
 
 /**
+ * A hook unit `[hook | landmark]` with `inner` on its landmark, as the glosser nests a hook that describes the landmark
+ * before it (`[on | [bl-_9 | [toward | bl-_17]]]`), down a chain of such hooks; undefined when `unit` is not one.
+ */
+function onLandmark(unit: string, inner: string): string | undefined {
+  if (!unit.startsWith("[") || !unit.endsWith("]")) return undefined;
+  const inside = unit.slice(1, -1);
+  let depth = 0;
+  let cut = -1;
+  for (let i = 0; i < inside.length; i++) {
+    if (inside[i] === "[") depth++;
+    else if (inside[i] === "]") depth--;
+    else if (inside[i] === "|" && depth === 0) cut = i;
+  }
+  if (cut < 0) return undefined;
+  const last = inside.slice(cut + 1).trim();
+  const nested = last.startsWith("[") ? onLandmark(last, inner) : `[${last} | ${inner}]`;
+  return nested && `[${inside.slice(0, cut).trim()} | ${nested}]`;
+}
+
+/**
  * An extra-noun hook (extra-noun-hooks.md): its hook word and its hosted phrase as a `bl-` word, buffered in
- * `context.extraNouns` for `placeDetails` to split around the verb.
+ * `context.extraNouns` for `placeDetails` to split around the verb. It goes where its row places it
+ * (`sentence.hookUnit.ExtraNoun`), and when that line reads back otherwise, `realize` moves it on (placement.ts).
  */
 export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:extraNoun") return false;
-  if (detail.values["onLeft"]) throw noRule("an extra-noun hook on the left");
   // A hook on -n names the unit before it and its landmark together (proper-names.md#titled-phrases: `vozuyel aon
   // bedudal`, `NAME[v-sing | using | bl-tea]`): the hook's plain label and the landmark go right after that unit (the
   // reader's `titleLeft`: a role letter, `v` the verb, `g` the predicate), which the claim writes as one name with them;
   // a hook bracketed with its degree words keeps its `.named` (`NAME[v-sleep | [w-never | using.named] | bl-house]`).
-  if (detail.values["ending"] === "n" && !detail.values["gloss"] && !detail.values["fromTo"]) {
-    const left = detail.values["titleLeft"];
-    if (!left) throw noRule("a titled extra-noun hook with nothing before it");
+  // With nothing before it, it titles nothing and is written as the glosser writes it, its own label (`[using.named |
+  // bl-house]`), as any extra noun: first in the body, since after a unit it would title that unit (placement.ts).
+  const left = detail.values["titleLeft"];
+  if (detail.values["ending"] === "n" && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
     const pieces = [titledHookWord(detail, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
     out.named.add(left);
@@ -37,6 +58,16 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   // A range on the landmark's count follows the hook's bracket (terms-range.ts: `[in | [bl-room | g-_3]] | through | g-_5`).
   const ranges = liftRanges(hostedOf(detail), context, context.inventory);
   const pieces = [hookWord(detail, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
+  // A hook right after a landmark describes that landmark (extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m);
+  // the reader keeps it on the claim when that landmark's term holds no details (a number), so it goes on the last extra
+  // noun's landmark, as the glosser nests it (`[on | [bl-_9 | [toward | bl-_17]]]`).
+  if (detail.values["onLeft"]) {
+    const group = context.extraNouns.at(-1);
+    const nested = !ranges.pieces.length && group?.length ? onLandmark(group[group.length - 1]!, unit(pieces)) : undefined;
+    if (!nested) throw noRule("an extra-noun hook on the left with no extra noun before it to describe");
+    group![group!.length - 1] = nested;
+    return true;
+  }
   // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first, in one bracket, as it reads
   // (`[from | bl-_9 | toward | bl-_17]`): two brackets side by side read back as that one range anyway.
   const group = context.extraNouns.at(-1);
