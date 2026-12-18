@@ -161,6 +161,8 @@ export type BacklogStoryView = {
   areas: string[];
   /** Whether it is marked to skip its retro and optimize (`"skipRetro": true`). */
   skipRetro: boolean;
+  /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
+  last: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
   /**
@@ -250,6 +252,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     global: story.global === true,
     areas: declaredAreas(backlog, story) ?? [],
     skipRetro: story.skipRetro === true,
+    last: story.last === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
     cloudBlock: story.cloud === true && cloud === null ? holdWhy(backlog, story.id) : null,
@@ -361,8 +364,8 @@ export type RunnerState = { running: boolean; idle: readonly string[] };
  * `step`) and any stop's reason, without the block of its status, which the stage already says and which would read
  * `running` for a story no runner runs; any other by its status, phase and any stop. A story `runner` lists as idle
  * reads as idle (`goes on at <step>`, plus ` on the next launch` while no runner runs), as a lifted park does. A park on the story follows the stop as
- * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`, and one with
- * areas with ` (areas <a>, <b>)`.
+ * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`, a `todo` one marked
+ * last with ` (last)`, and one with areas with ` (areas <a>, <b>)`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runner: RunnerState): string {
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
@@ -374,7 +377,8 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runne
     const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled || runner.idle.includes(s.id), running: runner.running, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${readyOf(s.blocks.filter((b) => b.kind !== "status"))}${noRetro}${areas}`;
   }
-  const ready = `${readyOf(s.blocks)}${noRetro}${areas}`;
+  const last = s.last && s.status === "todo" ? " (last)" : "";
+  const ready = `${readyOf(s.blocks)}${noRetro}${last}${areas}`;
   const phase = s.phase ? ` at phase ${formatPhase(phaseName(s.phase))}${s.rest ? " (rest)" : ""}` : "";
   const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;

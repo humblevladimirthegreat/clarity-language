@@ -238,6 +238,8 @@ export const backlogStorySchema = z.object({
   global: z.boolean(),
   areas: z.array(z.string()),
   skipRetro: z.boolean(),
+  /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
+  last: z.boolean(),
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
   cloudBlock: z.string().nullable(),
@@ -406,7 +408,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "priority", "skip-retro", "last", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -495,6 +497,8 @@ const ACTION_SCHEMAS = {
   "resume-story": z.object({ id: fileName("id must be a story's id") }),
   priority: z.discriminatedUnion("kind", [priorityOf("story"), priorityOf("epic")], { error: "kind must be story or epic" }),
   "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
+  /** Marks a story last (`on`), so the runner starts it only when no other story can start, or takes the mark off. */
+  last: z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "force-next": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   /** Writes standing epic `epic`'s refill story; `urgent: true` writes its urgent refill, which takes only the tagged items. */

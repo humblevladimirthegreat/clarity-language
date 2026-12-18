@@ -24,8 +24,8 @@
 // break or too long, and 403 unless the connection comes from this machine; `advice-mark` (`{ on }`) sets the mark the advice on
 // `parallel` measures from to now, or clears it (scripts/lib/advice-mark.ts); `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
-// with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
-// both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
+// with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`, and `last` (`{ name, on }`) its mark `last`;
+// all three are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
 // when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic, urgent? }`) writes standing epic `epic`'s refill story, its urgent refill with
 // `urgent: true`, and commits it alone (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
 // (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
@@ -221,6 +221,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return priority(root, request.body);
     case "skip-retro":
       return skipRetro(root, request.body);
+    case "last":
+      return lastMark(root, request.body);
     case "stop-after":
       return storyMark(root, "stopAfter", request.body);
     case "force-next":
@@ -335,6 +337,24 @@ function resumeStopped(root: Checkout, id: string): Answer {
     return replied({ ok: true, message: `runner-ui: ${resumeStory(root, id, "ui").join(" ")}` });
   } catch (e) { // fallback: a page showing a user what it lacks: a story with no stop answers 409 with the reason
     return refused(409, `runner-ui: ${(e as Error).message}`);
+  }
+}
+
+/**
+ * Marks story `name` last (`on` true) or takes the mark off (`{ name, on }`) in the backlog's store, as the writer `ui`
+ * (`queues.md#last-stories`); no file changes and nothing is committed. 404 for no story of that name; a value the
+ * record already holds sends no command, and a command the store refuses answers with its refusal.
+ */
+function lastMark(root: Checkout, body: ActionBody<"last">): Answer {
+  const { name, on } = body;
+  if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
+  try {
+    const was = storeFor(root).story(storyId(name))?.last === true;
+    if (was === on) return replied({ ok: true, message: `runner-ui: ${name} is already ${on ? "marked last" : "not marked last"}; nothing to change` });
+    sendCommand(root, { kind: "last-set", id: name, on }, "ui");
+    return replied({ ok: true, message: `runner-ui: ${on ? `marked ${name} last: it starts only when no other story can` : `took ${name}'s last mark off`}` });
+  } catch (e) { // fallback: a page showing a user what it lacks: a command the store refuses answers with its refusal
+    return replied({ ok: false, message: (e as Error).message });
   }
 }
 

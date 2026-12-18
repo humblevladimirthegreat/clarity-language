@@ -113,7 +113,7 @@ function priorityOf(value: number | null | undefined, by: Who = "user", at: stri
 
 /**
  * Seeds the backlog store of the temp folder `root` and provides it for that folder: a record per story, from its
- * `status`, `priority` (set by `user`) and `skipRetro` with its state in `states`, and a record per epic file name
+ * `status`, `priority` (set by `user`), `skipRetro` and `last` with its state in `states`, and a record per epic file name
  * in `epics`, with its priority. Every record is checked, so a seed no story can be in (a `todo` story with phases, a
  * state for a story not listed) throws. Returns the store, which stays the folder's through later seeds. A seeded
  * record's `created` and priority time are `SEED_AT` whatever `opts.now` is: that clock stamps only what commands write.
@@ -123,7 +123,7 @@ export function seedRoot(root: Checkout, stories: Story[], states: Record<string
   for (const story of stories) {
     if (Object.hasOwn(dump.stories, story.id)) throw new Error(`seedRoot: story ${story.id} is listed twice`);
     const life = checkedLife(root, story.id, { ...(states[story.id] ?? {}), status: story.status });
-    const record: StoryRecord = { life, priority: priorityOf(story.priority), skipRetro: story.skipRetro === true, created: SEED_AT, staged: {} };
+    const record: StoryRecord = { life, priority: priorityOf(story.priority), skipRetro: story.skipRetro === true, ...(story.last ? { last: true } : {}), created: SEED_AT, staged: {} };
     dump.stories[story.id] = parseStory(story.id, record);
   }
   const unlisted = Object.keys(states).filter((id) => !Object.hasOwn(dump.stories, id));

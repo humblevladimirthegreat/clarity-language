@@ -161,6 +161,14 @@ describe("each command", () => {
     assert.deepEqual(at, of({ s: rec(running) }));
   });
 
+  it("marks a story last and takes the mark off, leaving no key, so a record with none reads as before", () => {
+    let at = apply(of({ s: rec(todo) }), { kind: "last-set", id: "s", on: true }, "ui");
+    assert.deepEqual(at, of({ s: rec(todo, { last: true }) }));
+    at = apply(at, { kind: "last-set", id: "s", on: false }, "user");
+    assert.deepEqual(at, of({ s: rec(todo) }));
+    assert.equal(Object.hasOwn(at.stories[storyId("s")]!, "last"), false);
+  });
+
   it("sets a story's and an epic's priority, to a number or to none, recording each writer", () => {
     let at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
@@ -448,6 +456,7 @@ const samples: Sample = (() => {
     "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" } },
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
+    "last-set": { from: story(todo), command: { kind: "last-set", id: "s", on: true } },
     resize: { from: story(todo), command: { kind: "resize", id: "s", from: 2, to: 4, reason: "the map", after: null, phase: null } },
     removed: { from: story(todo), command: { kind: "removed", subject: { kind: "story", id: "s" } } },
     "cloud-launched": { from: story(todo), command: { kind: "cloud-launched", id: "s" } },

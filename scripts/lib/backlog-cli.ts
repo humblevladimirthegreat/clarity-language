@@ -55,6 +55,7 @@ export type BacklogArgs =
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
+  | { command: "last"; id: string; on: boolean }
   | { command: "resize"; id: string; size: number; reason: string; after: string | null; by: Who | null }
   | { command: "resize-candidates"; id: string; all: boolean }
   | { command: "size-hint"; id: string }
@@ -474,6 +475,16 @@ export const cli = defineCli({
       ],
       exits: { 0: "the setting recorded", 2: ["a bad argument", "no such story, or its retro has run", STORE_REFUSED] },
     },
+    last: {
+      summary:
+        "Marks a story last (`on`), so the runner starts it only when no other story can start, even one sharing areas\n" +
+        "with the stories under way; `off` takes the mark off. Set in the store. See `queues.md#last-stories`.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "state", choices: ["on", "off"], help: "`on` or `off`" },
+      ],
+      exits: { 0: "the mark recorded", 2: ["a bad argument", "no such story, or it is done", STORE_REFUSED] },
+    },
     resume: {
       summary:
         "Clears a stopped story's stop in the store once you have settled it.\n" +
@@ -675,6 +686,8 @@ export function backlogArgs(line: Line): BacklogArgs {
     }
     case "skip-retro":
       return { command: "skip-retro", id: line.args.id, on: line.args.state === "on" };
+    case "last":
+      return { command: "last", id: line.args.id, on: line.args.state === "on" };
     case "resize": {
       const reason = (line.flags.reason as string | undefined)?.trim() ?? "";
       if (!reason) refuse("resize needs --reason TEXT");

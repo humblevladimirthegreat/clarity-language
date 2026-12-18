@@ -305,6 +305,7 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
     const record = Object.hasOwn(records.stories, file.id) ? records.stories[file.id]! : null;
     const story: Story = { ...front, status: record?.life.status ?? "todo", priority: record?.priority?.value ?? null, created: record?.created ?? null };
     if (record?.skipRetro) story.skipRetro = true;
+    if (record?.last) story.last = true;
     return story;
   });
   const epics = new Map<EpicFile, EpicInfo>();

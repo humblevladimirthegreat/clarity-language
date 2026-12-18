@@ -258,8 +258,9 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
  * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: a refill
  * story and a story of the standing epic it refills never run side by side), or when it is global and `parallel` is above 1
  * (`parallelBlock`); among the rest, a story whose areas are free beside the stories under way comes first
- * (`areaFirst`), except under `prioritize` `blocking`, which skips the area preference. A held cloud launch never holds back a story named in its own `by` (`exceptCloudHolders`), so a
- * parked blocker it waits for can still be resumed. Writes nothing.
+ * (`areaFirst`), except under `prioritize` `blocking`, which skips the area preference; a story marked last starts
+ * only when no other story would (`lastPick`). A held cloud launch never holds back a story named in its own `by`
+ * (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed. Writes nothing.
  */
 export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const { busy, stateOf, parallel } = ctx;
@@ -285,12 +286,38 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   // park still waits for it); one parked before it was taken up comes through `rankedNext`.
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
   if (back) return { pick: { kind: "back", story: back }, stopped };
-  // A story whose areas are free beside the stories under way first, then any; `prioritize` blocking skips the area preference.
+  // A story whose areas are free beside the stories under way first, then any; `prioritize` blocking skips the area
+  // preference. A story marked last only once no other story can start, even sharing every area (`lastPick`).
   const rank = (ex: HoldReason): RankedNext => rankedNext(backlog, ex, ctx.prioritize, ctx.git);
-  const { result, fallback }: { result: RankedNext; fallback?: AreaFallback } = ctx.prioritize === "blocking" ? { result: rank(held) } : areaFirst(backlog, underWay, held, rank);
+  const choose = (ex: HoldReason): AreaPick => (ctx.prioritize === "blocking" ? { result: rank(ex) } : areaFirst(backlog, underWay, ex, rank));
+  const { result, fallback } = lastPick(backlog, held, choose);
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, stopped };
+}
+
+/** The reason a story marked last waits while another story can start (`lastPick`). */
+export const LAST_WAITS = "last: waits until no other story can start";
+
+/** The `why` of a pick of a story marked last (`lastPick`). */
+export const LAST_TAKEN = "last: no other story can start";
+
+/** A pick with what the area preference fell back to, as `areaFirst` gives it. */
+type AreaPick = { result: RankedNext; fallback?: AreaFallback };
+
+/**
+ * A slot's pick with the stories marked last (`queues.md#last-stories`) held back: `choose` (the area preference, or
+ * plain rank under `prioritize` `blocking`) with each story whose record marks it last passed over (`LAST_WAITS`), and
+ * only when that starts nothing, `choose` again with them let in, its pick's `why` saying so (`LAST_TAKEN`); with no
+ * pick then either, that pass's result says why. So a story marked last never starts while any other story could,
+ * whatever areas that one shares; among the last, the order `choose` keeps holds as it does for the rest.
+ */
+function lastPick(backlog: Backlog, held: HoldReason, choose: (exclude: HoldReason) => AreaPick): AreaPick {
+  const first = choose((s) => held(s) ?? (s.last ? LAST_WAITS : null));
+  if (first.result.story || !backlog.stories.some((s) => s.last && s.status !== "done")) return first;
+  const again = choose(held);
+  if (!again.result.story) return again;
+  return { ...again, result: { ...again.result, why: again.result.why ? `${LAST_TAKEN}; ${again.result.why}` : LAST_TAKEN } };
 }
 
 /**

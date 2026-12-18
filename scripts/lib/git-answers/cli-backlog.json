@@ -468,8 +468,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
           "ok": true,
-          "out": "0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
-          "tree": "0667306b4234c12b"
+          "out": "16058559be00749a3a6d7bf192c91fa229db6879\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "8966d5424896972d"
         },
         {
           "runner": "gitInput",
@@ -514,9 +514,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\tversion.json\u0000",
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
           "ok": true,
-          "out": "9731efa083eedeb41ce5b22cf253bb1e4e56deb9\n",
+          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -524,12 +524,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "9731efa083eedeb41ce5b22cf253bb1e4e56deb9",
+            "b35f35d2253f25aad36dc3276297faf07315d9e6",
             "-m",
             "backlog snapshot: stories 1, epics 3, events 1"
           ],
           "ok": true,
-          "out": "b295b7d69c8cc99315a2da9f1c0214e705141b75\n",
+          "out": "17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -538,7 +538,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "b295b7d69c8cc99315a2da9f1c0214e705141b75",
+            "17f7783db6dc5dcb9c3e50d64a555b81902128b7",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -580,7 +580,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state b295b7d69c8cc99315a2da9f1c0214e705141b75\n",
+          "out": "refs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -589,10 +589,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "b295b7d69c8cc99315a2da9f1c0214e705141b75^{tree}"
+            "17f7783db6dc5dcb9c3e50d64a555b81902128b7^{tree}"
           ],
           "ok": true,
-          "out": "9731efa083eedeb41ce5b22cf253bb1e4e56deb9\n",
+          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -606,8 +606,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
           "ok": true,
-          "out": "0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
-          "tree": "0667306b4234c12b"
+          "out": "16058559be00749a3a6d7bf192c91fa229db6879\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "8966d5424896972d"
         },
         {
           "runner": "gitInput",
@@ -652,9 +652,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\tversion.json\u0000",
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
           "ok": true,
-          "out": "9731efa083eedeb41ce5b22cf253bb1e4e56deb9\n",
+          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -675,7 +675,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "b295b7d69c8cc99315a2da9f1c0214e705141b75"
+            "17f7783db6dc5dcb9c3e50d64a555b81902128b7"
           ],
           "ok": true,
           "out": "",
@@ -689,7 +689,7 @@
             "--format=%(refname) %(objectname)"
           ],
           "ok": true,
-          "out": "refs/backlog/origin b295b7d69c8cc99315a2da9f1c0214e705141b75\nrefs/backlog/state b295b7d69c8cc99315a2da9f1c0214e705141b75\nrefs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
+          "out": "refs/backlog/origin 17f7783db6dc5dcb9c3e50d64a555b81902128b7\nrefs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\nrefs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
           "tree": "f75872f27984a475"
         },
         {
@@ -712,7 +712,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state b295b7d69c8cc99315a2da9f1c0214e705141b75\n",
+          "out": "refs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -723,10 +723,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "b295b7d69c8cc99315a2da9f1c0214e705141b75"
+            "17f7783db6dc5dcb9c3e50d64a555b81902128b7"
           ],
           "ok": true,
-          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tepics/r.md.json\u0000100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\tevents/2026-01.json\u0000100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\tstories/a.json\u0000100644 blob 0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\tversion.json\u0000",
+          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tepics/r.md.json\u0000100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\tevents/2026-01.json\u0000100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\tstories/a.json\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
           "tree": "f75872f27984a475"
         },
         {
@@ -736,9 +736,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n85e2feedf576c7be0ab807035598436ff48eef53\n0d2d02e10c14cf6d748a7c47f987b7f665fa0a91\n",
+          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n85e2feedf576c7be0ab807035598436ff48eef53\n16058559be00749a3a6d7bf192c91fa229db6879\n",
           "ok": true,
-          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\n73ab4f0a98cd851881bb89038d6d3b806ad5963d blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  }\n}\n\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9 blob 286\n[\n  {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"a\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n85e2feedf576c7be0ab807035598436ff48eef53 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n0d2d02e10c14cf6d748a7c47f987b7f665fa0a91 blob 20\n{\n  \"version\": 12\n}\n\n",
+          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\n73ab4f0a98cd851881bb89038d6d3b806ad5963d blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  }\n}\n\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9 blob 286\n[\n  {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"a\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n85e2feedf576c7be0ab807035598436ff48eef53 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n16058559be00749a3a6d7bf192c91fa229db6879 blob 20\n{\n  \"version\": 13\n}\n\n",
           "tree": "f75872f27984a475"
         },
         {

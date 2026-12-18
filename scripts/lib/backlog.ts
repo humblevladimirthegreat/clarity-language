@@ -68,6 +68,11 @@ export type StoryFront = StoryLinks & {
   areas?: Area[] | undefined;
   /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#the-record`); left out otherwise. */
   skipRetro?: boolean;
+  /**
+   * `true` when its record marks it last (`queues.md#last-stories`): the runner starts it only when no other story can
+   * start. Never in its file; left out otherwise.
+   */
+  last?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
   /** A refill story's standing epic, the epic's file name; left out on every other story. */
