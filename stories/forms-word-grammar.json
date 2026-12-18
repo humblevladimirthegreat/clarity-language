@@ -41,7 +41,7 @@
       "4",
       "5"
     ],
-    "rest": false,
+    "rest": true,
     "spent": [
       {
         "after": {
