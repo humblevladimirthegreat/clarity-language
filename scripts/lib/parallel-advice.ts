@@ -108,10 +108,11 @@ export type ParallelAdvice = {
   line: string;
   /** One row per number of stories seen in the window, fewest first. */
   rows: StoriesRow[];
-  /** The rows as one line, the current `parallel` marked: `1: 9h 12m 3% · [2: 14h 04m 4%] · 3: 35m 7%`. */
-  storiesLine: string;
   heavy: HeavyStats;
-  /** `slots 1 · 120 runs, wait p90 1m 29s, 12 over 1 min`, with gave-up and timed-out counts when any. */
+  /**
+   * `1 slot, busy 41% at 2 stories · 120 runs · wait p90 1m 29s · 12 waited over 1 min`, with gave-up and timed-out
+   * counts when any (`heavyText`).
+   */
   heavyLine: string;
   /** Whether a heavy run gave up or timed out, or an OOM kill happened, in the window. */
   failures: boolean;
@@ -142,9 +143,8 @@ export function parallelAdvice(samples: readonly LoadSample[], runs: readonly He
     verdict: verdict.verdict,
     line: `${verdict.verdict}: ${verdict.reason}`,
     rows,
-    storiesLine: rows.length ? rows.map((r) => rowText(r, r.stories === parallel)).join(" · ") : `no samples ${window}`,
     heavy,
-    heavyLine: heavyText(heavy, window),
+    heavyLine: heavyText(heavy, window, current, parallel),
     failures: heavy.gaveUp > 0 || heavy.timedOut > 0 || oom > 0,
   };
 }
@@ -296,21 +296,26 @@ function heavyStats(all: readonly HeavyRunRecord[]): HeavyStats {
   };
 }
 
-/** A row as `2: 14h 04m 4%`, with the memory-signal count when any, in brackets when `current`. */
-function rowText(row: StoriesRow, current: boolean): string {
-  const memory = row.memorySamples ? ` (${row.memorySamples} memory)` : "";
-  const time = row.seconds === 0 ? "no time measured" : `${duration(row.seconds * 1000)} ${percent(row.overShare)}`;
-  const text = `${row.stories}: ${time}${memory}`;
-  return current ? `[${text}]` : text;
-}
-
-/** The heavy stats as one line, `window` (`in 24h`, `since the mark`) naming the window when there were no runs. */
-function heavyText(heavy: HeavyStats, window: string): string {
+/**
+ * The heavy stats as one line: the slots and how busy they were at the current `parallel` (from its row, `current`;
+ * `not measured` with none), then the runs, their wait p90, the long waits and any failures; `window` (`in 24h`, `since
+ * the mark`) names the window when there were no runs.
+ */
+function heavyText(heavy: HeavyStats, window: string, current: StoriesRow | null, parallel: number): string {
   if (heavy.runs === 0) return `no heavy runs ${window}`;
+  const slots = heavy.slots ?? 1;
+  const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}`;
+  const busy = current === null || current.seconds === 0 ? `busy not measured ${at}` : `busy ${percent(current.slotBusy)} ${at}`;
   const failed = [heavy.gaveUp ? `${heavy.gaveUp} gave up` : "", heavy.timedOut ? `${heavy.timedOut} timed out` : ""].filter(Boolean);
-  const tail = failed.length ? `, ${failed.join(", ")}` : "";
-  const other = heavy.otherSlots ? `; ${heavy.otherSlots} at other slot counts left out` : "";
-  return `slots ${heavy.slots} · ${heavy.runs} ${plural(heavy.runs, "run")}, wait p90 ${duration(heavy.waitP90Ms)}, ${heavy.longWaits} over 1 min${tail}${other}`;
+  const other = heavy.otherSlots ? ` (${heavy.otherSlots} at other slot counts left out)` : "";
+  const parts = [
+    `${slots} ${plural(slots, "slot")}, ${busy}`,
+    `${heavy.runs} ${plural(heavy.runs, "run")}${other}`,
+    `wait p90 ${duration(heavy.waitP90Ms)}`,
+    `${heavy.longWaits} waited over 1 min`,
+    ...failed,
+  ];
+  return parts.join(" · ");
 }
 
 /** `one`, or its plural when `n` is not 1. */

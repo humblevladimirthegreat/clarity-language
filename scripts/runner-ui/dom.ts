@@ -2,7 +2,7 @@
  * The runner UI page's DOM helpers: finding and building elements, a card's rows and badges, and a session link. No
  * state and no import of the page's other modules, so any of them can use it at load.
  */
-import type { Stage } from "../lib/story-stage.ts";
+import type { Stage, StageTone } from "../lib/story-stage.ts";
 import type { CardText } from "./card-row.ts";
 
 /** The page's element with id `id`; throws when `index.html` lacks it. */
@@ -26,16 +26,20 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, 
   return node;
 }
 
-/** A `dl` of name and value rows, as every card and panel shows its facts. */
-export function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
+/**
+ * A `dl` of name and value rows, as every card and panel shows its facts. A row named null is a value alone across
+ * both columns, a further value of the row before it (a table, say).
+ */
+export function fields(rows: [string | null, Child | Child[]][]): HTMLDListElement {
   const dl = el("dl", "fields");
   for (const [name, value] of rows) {
-    const dd = el("dd");
+    const dd = el("dd", name === null ? "wide" : undefined);
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined || child === false) continue;
       dd.append(typeof child === "string" ? document.createTextNode(child) : child);
     }
-    dl.append(el("dt", undefined, name), dd);
+    if (name === null) dl.append(dd);
+    else dl.append(el("dt", undefined, name), dd);
   }
   return dl;
 }
@@ -49,14 +53,25 @@ export function cardText(part: CardText): Child {
   return span;
 }
 
-/** The class a card or text takes for a stage's tone: `live` (`ok`), `waiting` (`warn`), or none. */
+/** The class a card takes for each stage tone, which colours its left edge. */
+const CARD_CLASSES: Record<StageTone, string> = { ok: "live", warn: "waiting", bad: "halted", park: "edge-park", queued: "edge-queued", next: "next-up" };
+
+/** The class a badge or text takes for each stage tone, which colours it. */
+const TEXT_CLASSES: Record<StageTone, string> = { ok: "ok", warn: "warn", bad: "bad", park: "parked", queued: "queued", next: "next-up" };
+
+/** The class a card takes for a stage's tone, with its leading space (`CARD_CLASSES`), or none. */
 export function toneClass(tone: Stage["tone"]): string {
-  return tone === "ok" ? " live" : tone === "warn" ? " waiting" : tone === "bad" ? " halted" : "";
+  return tone === null ? "" : ` ${CARD_CLASSES[tone]}`;
+}
+
+/** The class a badge or text takes for a stage's tone (`TEXT_CLASSES`), or null for none. */
+export function toneText(tone: Stage["tone"]): string | null {
+  return tone === null ? null : TEXT_CLASSES[tone];
 }
 
 /** A stage's badge: its word in its tone, the file's status as its title. */
 export function stageBadge(stage: Stage): HTMLSpanElement {
-  return badge(stage.word, stage.tone, stage.title);
+  return badge(stage.word, toneText(stage.tone), stage.title);
 }
 
 /** A link to a cloud session, opened in a new tab. */

@@ -96,7 +96,7 @@ describe("runner-status", () => {
     it("shows each story by its stage alone: no --status line holds the status finishing", () => {
       const s = cases().byStage.result;
       const line = runnerLine(s);
-      assert.match(line, /, at s-run \(retro\), idle with no slot: s-idle \(goes on at optimize\), 0 stories merged/);
+      assert.match(line, /, at s-run \(retro\), idle with no slot: s-idle \(awaiting slot at optimize\), 0 stories merged/);
       assert.match(line, /\ncloud: s-cloud .+, branch optimizing$/);
       assert.doesNotMatch(line.replace(/s-[a-z]+/g, "<id>"), /finishing/);
     });
@@ -104,15 +104,15 @@ describe("runner-status", () => {
     it("lists a story set down between steps with no stop as idle, at the end step it goes on at", () => {
       const { s, stopped } = cases().idleBetween.result;
       assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "2"]]);
-      assert.match(runnerLine(s), /, idle with no slot: s-idle \(goes on at retro\), s-later \(goes on at P2\), 2 stories merged/);
+      assert.match(runnerLine(s), /, idle with no slot: s-idle \(awaiting slot at retro\), s-later \(awaiting slot at P2\), 2 stories merged/);
       assert.equal(stopped.idle[0]!.step, "merge");
-      assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(goes on at merge on the next launch\), /);
+      assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(awaiting launch at merge\), /);
     });
 
     it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
       const s = cases().skippedRetro.result;
       assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
-      assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
+      assert.match(runnerLine(s), /idle with no slot: s-small \(awaiting slot at merge\)/);
     });
 
     it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {
@@ -121,7 +121,7 @@ describe("runner-status", () => {
       assert.deepEqual(stopped.idle, []);
       assert.deepEqual(s.stops, []);
       assert.deepEqual(s.idle.map((x) => [x.id, x.status, x.step]).sort(), [["s-finishing", "finishing", "retro"], ["s-running", "running", null]]);
-      assert.match(runnerLine(s), /^not running, idle with no slot: s-finishing \(goes on at retro on the next launch\), s-running \(goes on at P1 on the next launch\)$/);
+      assert.match(runnerLine(s), /^not running, idle with no slot: s-finishing \(awaiting launch at retro\), s-running \(awaiting launch at P1\)$/);
     });
 
     it("shows a parked story's park on its slot and in the parked list, and an idle parked story not as idle", () => {
@@ -150,7 +150,7 @@ describe("runner-status", () => {
 
     it("shows the load log's last sample on its own line after the lock line, and the advice on parallel after it", () => {
       const s = cases().load.result;
-      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", storiesLine: "[1: no time measured]", heavyLine: "no heavy runs in 24h", failures: false };
+      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], heavyLine: "no heavy runs in 24h", failures: false };
       assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice });
       assert.match(runnerLine(s), /^running, pid [^\n]+\nload at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m$/);
     });
@@ -214,7 +214,7 @@ describe("runner-status", () => {
       const { running, pid, stories, merged, settings, reload, canResume, lockError } = s;
       assert.deepEqual({ running, pid, stories, merged, settings, reload, canResume, lockError }, { running: false, pid: null, stories: [], merged: [], settings: null, reload: null, canResume: false, lockError: null });
       // With no runner, the story its file still says is running is idle: the next launch takes it up.
-      assert.equal(runnerLine(s), "not running, idle with no slot: s-run (goes on at P2 on the next launch)");
+      assert.equal(runnerLine(s), "not running, idle with no slot: s-run (awaiting launch at P2)");
     });
 
     it("reports a runner lock that does not parse, on its own line after the lock line", () => {

@@ -22,7 +22,7 @@ import { DONE_LIMIT, type DoneFacts, doneRow, doneSteps } from "./lib/runner-don
 import { pageWindow as window } from "./lib/runner-ui-test-dom.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { createRunnerUi } from "./runner-ui.ts";
-import { DASH, DONE_HEADS, doneCells, stepLines } from "./runner-ui/done-view.ts";
+import { DASH, DONE_HEADS, doneCells, doneFacts, stepLines } from "./runner-ui/done-view.ts";
 
 // ---- Fixtures ----
 
@@ -92,7 +92,7 @@ describe("the Done panel's rows", () => {
     assert.deepEqual(cells.map((c) => c.text), [
       "full",
       "workflow",
-      new Date("2026-12-18T11:00:00.000Z").toLocaleString(),
+      new Date("2026-12-18T11:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
       "1 / 2",
       `${formatPoints(calculatedPoints(16))} (+1 unpriced)`,
       "14 files · +1,828 −312 ~290 · 9 commits",
@@ -111,8 +111,9 @@ describe("the Done panel's rows", () => {
   it("shows — for each figure no source keeps on a story with no changes, spent or run lines", () => {
     const row = doneRow(BARE_FACTS);
     const cells = doneCells(row);
-    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString(), DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
+    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
     assert.deepEqual(stepLines(row), [{ name: "no steps were recorded", parts: [] }]);
+    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context"], "no epic and no stops: left out of the facts line");
   });
 
   it("labels a refill story, a cloud run and a session build, and none it cannot tell", () => {
@@ -292,15 +293,19 @@ describe("the Done panel", () => {
     Object.assign(console, quiet);
   });
 
-  it("draws a row per story, its cells under their heads, and an Open button last", async () => {
+  it("draws a row per story: its id, then its facts on a line that wraps, each after its word, and an Open button last", async () => {
     await pollDone();
-    const heads = [...doc.querySelectorAll("#done thead th")].map((th) => th.textContent);
-    assert.deepEqual(heads, [...DONE_HEADS, ""]);
-    const cells = [...rowOf("full")!.querySelectorAll("td")].map((td) => td.textContent);
-    assert.equal(cells.length, DONE_HEADS.length + 1);
-    assert.equal(cells[5], "14 files · +1,828 −312 ~290 · 9 commits");
-    assert.equal(cells.at(-1), "Open");
-    assert.deepEqual([...rowOf("bare")!.querySelectorAll("td")].slice(3, 10).map((td) => td.textContent), Array(7).fill(DASH));
+    assert.equal(doc.querySelector("#done thead"), null, "no column heads: the facts line names its own");
+    assert.equal(rowOf("full")!.querySelector(".done-story")!.textContent, "full");
+    const facts = [...rowOf("full")!.querySelectorAll(".done-fact")].map((f) => f.textContent);
+    assert.equal(facts.length, DONE_HEADS.length - 1);
+    assert.equal(facts[0], "workflow");
+    assert.equal(facts[2], "phases 1 / 2");
+    assert.equal(facts[4], "14 files · +1,828 −312 ~290 · 9 commits");
+    assert.equal(facts.at(-1), "stops 1");
+    assert.equal(rowOf("full")!.querySelector("td.done-open")!.textContent, "Open");
+    const bare = [...rowOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent);
+    assert.deepEqual(bare.slice(1), ["phases —", "—", "—", "took —", "waits —", "—", "peak —"]);
   });
 
   it("expands a row on a click into its lines by kind and its steps, keeps it open across a poll, and collapses it on a second click", async () => {
@@ -316,7 +321,7 @@ describe("the Done panel", () => {
     // A poll with new figures redraws the panel; both rows stay open.
     doneAnswer = [{ ...doneRow(FULL_FACTS), stops: 2 }, doneRow(BARE_FACTS)];
     await pollDone();
-    assert.equal(rowOf("full")!.querySelectorAll("td")[10]!.textContent, "2", "the poll redrew the row");
+    assert.equal([...rowOf("full")!.querySelectorAll(".done-fact")].at(-1)!.textContent, "stops 2", "the poll redrew the row");
     assert.equal(detailAfter("full"), true);
     assert.equal(detailAfter("bare"), true);
     click(rowOf("full"));

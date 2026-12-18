@@ -117,18 +117,26 @@ export function slotStage(slot: SlotStageFacts, idle: boolean, running: boolean)
   return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false });
 }
 
-/** A story's stage: its word, its badge tone (none for a story at rest in the backlog), and its hover title. */
-export type Stage = { word: string; tone: "ok" | "warn" | "bad" | null; title: string };
+/**
+ * A stage's tone, the colour its badge and card edge take: `ok` green (going), `warn` orange (going, but look), `bad`
+ * red (stopped), `park` pink (awaiting the user's decisions), `queued` violet (awaiting a slot or a launch, with nothing
+ * for the user to do), `next` yellow (the runner's next pick); none for a story at rest in the backlog.
+ */
+export type StageTone = "ok" | "warn" | "bad" | "park" | "queued" | "next";
+
+/** A story's stage: its word, its badge tone (`StageTone`, null for none), and its hover title. */
+export type Stage = { word: string; tone: StageTone | null; title: string };
 
 /**
- * A story's stage, by the first that holds: an unreadable local file gives `unreadable`; a park gives `parked at X`,
- * a stop `stopped at X`, and a park with a stop besides `parked and stopped
- * at X`, X being the bare word its status gives (`P2`, `retro`, `taking up`). A lifted park (its `lifted` set, every
- * decision answered, which `blockers` no longer counts) gives `park lifted at X` until the take-up clears it, and
- * beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one
- * `goes on at <step, else phase, else P1>`, plus ` on the next launch` while no runner runs. A stopped one is
- * red (`bad`), each of the others orange (`warn`). Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held
- * story by `; held for <by>: <paths>`.
+ * A story's stage, by the first that holds: an unreadable local file gives `unreadable`; a park gives `awaiting
+ * decisions at X` (pink), a stop `stopped at X`, and a park with a stop besides `stopped, awaiting decisions at X`, X
+ * being the bare word its status gives (`P2`, `retro`, `taking up`). A lifted park (its `lifted` set, every decision
+ * answered, which `blockers` no longer counts) gives `park lifted at X` (yellow, the runner's next pick) until the
+ * take-up clears it, and beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one, set
+ * down off its slot (a lowered `parallel`, a reload), `awaiting slot at <step, else phase, else P1>` while a runner
+ * runs and `awaiting launch at …` while none does (violet). A stopped one is red (`bad`), a held one orange (`warn`).
+ * Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held story by `; held for
+ * <by>: <paths>`.
  */
 export function storyStage(input: StageInput): Stage {
   const title = `status: ${input.status ?? (input.cloud ? "not read yet" : "unreadable")}${input.held ? `; held for ${input.held.by}: ${input.held.paths.join(", ")}` : ""}`;
@@ -138,15 +146,15 @@ export function storyStage(input: StageInput): Stage {
   const lifted = Boolean(input.park) && input.park!.lifted !== undefined;
   const parked = Boolean(input.park) && !lifted;
   const stopped = input.stop !== null;
-  if (lifted && !stopped) return { word: `park lifted at ${statusWord(input, false).word}`, tone: "warn", title };
+  if (lifted && !stopped) return { word: `park lifted at ${statusWord(input, false).word}`, tone: "next", title };
   if (parked || stopped) {
-    const what = parked && stopped ? "parked and stopped" : parked ? "parked" : "stopped";
-    return { word: `${what} at ${statusWord(input, false).word}`, tone: stopped ? "bad" : "warn", title };
+    const what = parked && stopped ? "stopped, awaiting decisions" : parked ? "awaiting decisions" : "stopped";
+    return { word: `${what} at ${statusWord(input, false).word}`, tone: stopped ? "bad" : "park", title };
   }
   if (input.held) return { word: "held", tone: "warn", title };
   if (input.idle) {
     const at = input.step !== null && isEndStep(input.step) ? input.step : phaseWord(input.phase ?? "1");
-    return { word: `goes on at ${at}${input.running ? "" : " on the next launch"}`, tone: "warn", title };
+    return { word: `awaiting ${input.running ? "slot" : "launch"} at ${at}`, tone: "queued", title };
   }
   return { ...statusWord(input, true), title };
 }

@@ -26,7 +26,7 @@ import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
-import { parallelAdvice, type ParallelAdvice } from "./parallel-advice.ts";
+import { parallelAdvice, type ParallelAdvice, type StoriesRow } from "./parallel-advice.ts";
 import { readAdviceMark } from "./advice-mark.ts";
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
@@ -140,8 +140,11 @@ export type StaleCode = { by: string; files: string[]; line: string };
  */
 export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null; advice: AdviceView };
 
-/** The advice the runner card shows: the verdict, its line, the rows by stories under way, the heavy runs' line, and whether any failed. */
-export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "storiesLine" | "heavyLine" | "failures">;
+/** What the runner card shows of one number of stories under way (`StoriesRow`): its time, overload, heavy slots' busy share and waits. */
+export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare" | "memorySamples" | "slotBusy" | "waitP90Ms" | "waitRuns">;
+
+/** The advice the runner card shows: the verdict, its line, a row per number of stories under way, the heavy runs' line, and whether any failed. */
+export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "heavyLine" | "failures"> & { rows: AdviceRowView[] };
 
 /**
  * The last load sample of the main checkout's load log (`root` itself outside git) with the advice for `parallel`
@@ -156,8 +159,9 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
   const runsFile = heavyRunLogPath(main, env, run);
   const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main));
-  const { since, verdict, line, storiesLine, heavyLine, failures } = advice;
-  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, storiesLine, heavyLine, failures } };
+  const { since, verdict, line, heavyLine, failures } = advice;
+  const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }));
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, heavyLine, failures } };
 }
 
 /** Each log's last read, kept while its size and modification time stand, so a poll of the status parses an unchanged log once. */

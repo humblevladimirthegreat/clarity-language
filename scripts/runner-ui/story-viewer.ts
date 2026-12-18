@@ -100,6 +100,8 @@ export function openStory(id: string | null): void {
   else {
     storyBox.replaceChildren(el("p", "muted", "Loading…"));
     byId<HTMLElement>("story-part").scrollTop = 0;
+    // The pane heads the right column: scroll the column back to it, as from the Done panel under it.
+    byId<HTMLElement>("right-column").scrollTop = 0;
     void pollStory();
   }
 }

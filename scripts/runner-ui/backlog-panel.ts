@@ -6,7 +6,7 @@
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
 import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
-import { byId, el, badge, type Child } from "./dom.ts";
+import { byId, el, badge, toneText, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
 import { agentCell, agentEditable } from "./agent-selects.ts";
 import { editingIn, fileDecisionsPanel, parkPanel } from "./parks.ts";
@@ -218,7 +218,7 @@ export function renderBacklog(view: BacklogView): void {
       readinessBadge(itemReadiness(item)),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "bad"),
-      parked && badge("parked", "warn"),
+      parked && badge("parked", "parked", "A park awaits your decisions"),
     );
     if (item.refill) badges.append(...refillControls(item.name, item.refill));
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
@@ -245,18 +245,22 @@ export function renderBacklog(view: BacklogView): void {
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
       // story's is its branch's as the watcher last read it. Its stage word gives its phase, `P2 of ~3`.
-      const live = slots.find((slot) => slot.id === story.id) ?? null;
+      // An idle story (off its slot) shows its stage, `awaiting slot at P2`, but is not drawn as running.
+      const shown = slots.find((slot) => slot.id === story.id) ?? null;
+      const live = shown?.where === "idle" ? null : shown;
       // A story under way shows its stage word, titled with its file's status; any other its file's status. A held
       // cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.
       // A waiting story, `todo` and nowhere else, shows no status word: the backlog is made of them.
-      const cell = statusCell(story, live, story.cloud);
-      const quiet = !live && cell.word === "todo" && cell.where === null;
-      const word = !quiet && badge(cell.word, cell.tone, cell.title);
-      const where = cell.where !== null && whereBadge(cell.where);
       // A story the runner starts next in one of `next`'s cases has a `next` badge, titled with each case, and a
-      // yellow edge on each of its lines.
+      // yellow edge on each of its lines; a waiting stage of its own (pink or violet) shows yellow too.
       const cases = view.next.filter((c) => c.id === story.id);
       const next = cases.length > 0;
+      const parkedOn = [story.park, item.park].some((park) => park !== null && park.lifted === undefined);
+      const cell = statusCell(story, shown, story.cloud, parkedOn);
+      const quiet = !shown && cell.word === "todo" && cell.where === null;
+      const tone = next && (cell.tone === "park" || cell.tone === "queued") ? "next" : cell.tone;
+      const word = !quiet && badge(cell.word, toneText(tone), cell.title);
+      const where = cell.where !== null && whereBadge(cell.where);
       const parts: Child[] = [word, word && where && " ", where];
       for (const mark of [next && nextBadge(cases), ...storyMarks(story)]) if (mark) parts.push(parts.some(Boolean) && " ", mark);
       const status = parts.some(Boolean) && el("span", "story-status", ...parts);

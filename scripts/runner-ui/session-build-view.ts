@@ -31,7 +31,7 @@ export type SessionBuildFacts = { status: string | null; phase: string | null; p
 
 /**
  * A claimed story's stage, in the words and tones a slot's stage uses (`storyStage`), by the first that holds: a story
- * whose file the status could not read, `cannot read <id>.md` (red), its title naming the file; a claim its session stopped, or the doctor's `stop`, `stopped` (red); a park not yet lifted `parked` (orange), each `at` the
+ * whose file the status could not read, `cannot read <id>.md` (red), its title naming the file; a claim its session stopped, or the doctor's `stop`, `stopped` (red); a park not yet lifted `awaiting decisions` (pink), each `at` the
  * phase the store holds, when it holds one; a landing under way `landing` (green); a stale claim `building, stale`
  * (orange); else `building` (green). The claim leaves the story file's status as it was, so the stage comes from the
  * claim, and the title gives the file's status as a slot's does, then the landing step and the doctor's stop.
@@ -43,7 +43,7 @@ export function sessionBuildStage(view: Pick<SessionBuildView, "id" | "stale" | 
   const title = [`status: ${story.status ?? "none"}`, ...extra].join("; ");
   const at = story.phase ? ` at ${phaseWord(story.phase)}` : "";
   if (view.stopped !== undefined || view.stop !== undefined) return { word: `stopped${at}`, tone: "bad", title };
-  if (story.park && story.park.lifted === undefined) return { word: `parked${at}`, tone: "warn", title };
+  if (story.park && story.park.lifted === undefined) return { word: `awaiting decisions${at}`, tone: "park", title };
   if (view.landing !== undefined) return { word: "landing", tone: "ok", title };
   if (view.stale) return { word: "building, stale", tone: "warn", title };
   return { word: "building", tone: "ok", title };

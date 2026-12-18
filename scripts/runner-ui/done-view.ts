@@ -17,8 +17,41 @@ export type Cell = { text: string; title: string | null; tone: "muted" | "warn" 
 const cell = (text: string, title: string | null = null, tone: Cell["tone"] = null): Cell => ({ text, title, tone });
 const dash = (): Cell => cell(DASH, null, "muted");
 
-/** The row's column heads, in the order `doneCells` gives its cells. */
+/** The row's fact names, in the order `doneCells` gives its cells. */
 export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "Stops"] as const;
+
+/**
+ * The word each fact shows before its value on a row's facts line (`doneFacts`), its name in the title; null for a
+ * fact whose value says what it is (`opus · high`, `0.24 pts`, `14 files · …`).
+ */
+const FACT_WORDS: Record<Exclude<(typeof DONE_HEADS)[number], "Story">, string | null> = {
+  Epic: null,
+  Done: "done",
+  Phases: "phases",
+  Cost: null,
+  Changes: null,
+  Elapsed: "took",
+  Waits: "waits",
+  "Model · effort": null,
+  "Peak context": "peak",
+  Stops: "stops",
+};
+
+/** One fact on a row's facts line: the word before its value (null for none), its head, and its cell. */
+export type DoneFact = { word: string | null; head: string; cell: Cell };
+
+/**
+ * A row's facts line, every cell of `doneCells` after the Story's in its order, each with its word (`FACT_WORDS`);
+ * a fact with no text (no epic, no stops) is left out, so the line wraps in the panel's width with no scrolling.
+ */
+export function doneFacts(row: DoneRow): DoneFact[] {
+  const [, ...cells] = doneCells(row);
+  const heads = DONE_HEADS.slice(1) as Exclude<(typeof DONE_HEADS)[number], "Story">[];
+  return cells.flatMap((cell, i) => {
+    const head = heads[i]!;
+    return cell.text === "" ? [] : [{ word: FACT_WORDS[head], head, cell }];
+  });
+}
 
 /** The kinds lines are counted by, in the order a table and a title list them; a kind not named here follows them. */
 const KIND_ORDER = ["code", "test", "grammar", "meta", "backlog", "data", "generated", "other"];
@@ -89,10 +122,10 @@ function waitsCell(waits: DoneRow["waits"]): Cell {
   return cell(span(kept.reduce((a, b) => a + b, 0)), title);
 }
 
-/** A time as a date and time in the reader's locale; the text itself when it does not parse. */
+/** A time as a short date and time in the reader's locale, `Dec 18, 13:02`; the text itself when it does not parse. */
 function localTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 /** A spend's dollars, for a title: `$12.34`, with the unpriced steps. */

@@ -9,6 +9,8 @@
   --line: #2c313a;
   --accent: #6aa7ff;
   --next: #f2d64b;
+  --park: #f27cc4;
+  --queued: #a993f5;
   --ok: #5cc27a;
   --bad: #f06b6b;
   --warn: #f0913a;
@@ -128,6 +130,34 @@ dl.fields dt {
   color: var(--muted);
 }
 
+/* A value alone across both columns: a further value of the row before it, such as the advice's table. */
+dl.fields dd.wide {
+  grid-column: 1 / -1;
+  margin: 0 0 0.2rem;
+}
+
+/* The advice on parallel: a line per number of stories under way, the current one highlighted. */
+.advice-table {
+  font-size: 0.8rem;
+  width: auto;
+}
+
+.advice-table th,
+.advice-table td {
+  padding-right: 0.9rem;
+  white-space: nowrap;
+}
+
+.advice-table th {
+  cursor: help;
+}
+
+.advice-table tr.current td {
+  background: var(--raised);
+  color: var(--strong);
+  font-weight: 600;
+}
+
 dl.fields dd {
   margin: 0;
   overflow-wrap: anywhere;
@@ -162,6 +192,15 @@ dl.fields dd {
 
 .slot.halted {
   border-left-color: var(--bad);
+}
+
+/* A story awaiting the user's decisions: pink. One that gave up its slot, or waits for a launch: violet. */
+.slot.edge-park {
+  border-left-color: var(--park);
+}
+
+.slot.edge-queued {
+  border-left-color: var(--queued);
 }
 
 /* The card of the story the runner takes up next: a yellow edge, as its backlog lines have. */
@@ -273,6 +312,14 @@ tr.next-up td:first-child {
 .bad,
 .error {
   color: var(--bad);
+}
+
+.parked {
+  color: var(--park);
+}
+
+.queued {
+  color: var(--queued);
 }
 
 .overloaded {
@@ -693,6 +740,16 @@ button.toggle:hover .item-name {
   border-color: var(--next);
 }
 
+.badge.parked {
+  color: var(--park);
+  border-color: var(--park);
+}
+
+.badge.queued {
+  color: var(--queued);
+  border-color: var(--queued);
+}
+
 .badge.bad {
   color: var(--bad);
   border-color: var(--bad);
@@ -817,12 +874,12 @@ button.stop-after:disabled {
   overflow-wrap: anywhere;
 }
 
-/* A park's decisions, on a parked story's card, a parked epic's head, or a parked story's backlog row: a warn rule at
+/* A park's decisions, on a parked story's card, a parked epic's head, or a parked story's backlog row: a pink rule at
    the left, each decision's text as written, its recommendation, then its answer or the box to answer it. */
 .park {
   margin-top: 0.4rem;
   padding-left: 0.5rem;
-  border-left: 2px solid var(--warn);
+  border-left: 2px solid var(--park);
   font-size: 0.85rem;
 }
 
@@ -941,18 +998,36 @@ details.live-log .live-body > p {
   font-size: 0.9em;
 }
 
-/* The Done panel: a compact table, its rows open on a click into their breakdown. */
-#done {
-  overflow-x: auto;
-}
-
+/* The Done panel: a story per row, its id on one line and its facts wrapping on the next, so it fits the column's
+   width; its rows open on a click into their breakdown. */
 .done-table {
   font-size: 0.8rem;
+  table-layout: fixed;
 }
 
-.done-table td,
-.done-table th {
+.done-head {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.done-story {
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.done-facts {
+  overflow-wrap: anywhere;
+}
+
+.done-fact {
+  white-space: nowrap;
+}
+
+td.done-open {
+  width: 3.5rem;
+  text-align: right;
+  vertical-align: middle;
 }
 
 tr.done-row {

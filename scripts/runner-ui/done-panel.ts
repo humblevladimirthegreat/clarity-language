@@ -1,12 +1,14 @@
 /**
  * The runner UI page's **Done** panel, under the Story pane: the stories most recently done, read from `/api/done` with
- * each backlog poll, one row each (`done-view.ts` gives its cells). Clicking a row expands it into its breakdown, and
- * clicking again collapses it; several may be open, and an open row stays open across polls, by story id. A row's
- * **Open** button loads the story into the Story pane, as a backlog click does.
+ * each backlog poll, one row each: its id and label on its first line with its **Open** button, its facts on a second
+ * line that wraps in the panel's width (`doneFacts`), so nothing needs a sideways scroll. Clicking a row expands it
+ * into its breakdown, and clicking again collapses it; several may be open, and an open row stays open across polls,
+ * by story id. A row's **Open** button loads the story into the Story pane, as a backlog click does, and brings the
+ * pane into view.
  */
 import type { DoneBody, DoneRow } from "../lib/runner-api.ts";
 import { badge, byId, el } from "./dom.ts";
-import { type Cell, DONE_HEADS, doneCells, kindRows, stepLines } from "./done-view.ts";
+import { type Cell, doneCells, doneFacts, kindRows, stepLines } from "./done-view.ts";
 import { getJson } from "./server.ts";
 import { openStory } from "./story-viewer.ts";
 
@@ -44,13 +46,27 @@ function breakdown(row: DoneRow): HTMLElement {
   return box;
 }
 
-/** One story's row, its **Open** button last, and its breakdown's row under it while open. */
+/** A row's facts line: each fact's word (muted) and value, its head in the title, ` · ` between them. */
+function factsLine(row: DoneRow): HTMLDivElement {
+  const line = el("div", "done-facts");
+  doneFacts(row).forEach(({ word, head, cell }, i) => {
+    const value = cellNode("span", cell);
+    const fact = el("span", "done-fact", word === null ? null : el("span", "muted", `${word} `), value);
+    if (!cell.title) fact.title = head;
+    if (i > 0) line.append(el("span", "muted", " · "));
+    line.append(fact);
+  });
+  return line;
+}
+
+/** One story's row: its id and label, then its facts line; its **Open** button last; and its breakdown's row under it while open. */
 function rowNodes(row: DoneRow): HTMLTableRowElement[] {
   const open = openRows.has(row.id);
-  const [story, ...rest] = doneCells(row);
-  const first = cellNode("td", story!);
-  first.className = "done-story";
-  if (row.label !== null) first.append(" ", badge(row.label, "where"));
+  const [story] = doneCells(row);
+  const id = cellNode("span", story!);
+  id.className = "done-story";
+  const head = el("div", "done-head", id);
+  if (row.label !== null) head.append(" ", badge(row.label, "where"));
   const button = el("button", "small", "Open");
   button.type = "button";
   button.title = "Open the story in the Story pane";
@@ -58,7 +74,7 @@ function rowNodes(row: DoneRow): HTMLTableRowElement[] {
     event.stopPropagation();
     openStory(row.id);
   });
-  const tr = el("tr", open ? "done-row open" : "done-row", first, ...rest.map((part) => cellNode("td", part)), el("td", undefined, button));
+  const tr = el("tr", open ? "done-row open" : "done-row", el("td", "done-main", head, factsLine(row)), el("td", "done-open", button));
   tr.dataset["story"] = row.id;
   tr.setAttribute("aria-expanded", String(open));
   tr.addEventListener("click", () => {
@@ -68,7 +84,7 @@ function rowNodes(row: DoneRow): HTMLTableRowElement[] {
   });
   if (!open) return [tr];
   const detail = el("td", undefined, breakdown(row));
-  detail.colSpan = DONE_HEADS.length + 1;
+  detail.colSpan = 2;
   return [tr, el("tr", "done-detail", detail)];
 }
 
@@ -79,8 +95,7 @@ export function renderDone(rows: DoneBody): void {
     doneBox.replaceChildren(el("p", "muted", "No story done yet."));
     return;
   }
-  const head = el("tr", undefined, ...DONE_HEADS.map((h) => el("th", undefined, h)), el("th"));
-  doneBox.replaceChildren(el("table", "done-table", el("thead", undefined, head), el("tbody", undefined, ...rows.flatMap(rowNodes))));
+  doneBox.replaceChildren(el("table", "done-table", el("tbody", undefined, ...rows.flatMap(rowNodes))));
 }
 
 /** Reads `/api/done` and draws it, unless it is the answer drawn last. */

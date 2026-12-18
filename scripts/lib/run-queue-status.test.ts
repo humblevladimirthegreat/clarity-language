@@ -359,7 +359,7 @@ describe("run-queue status", () => {
     const kept = { reason: "the verify failed" };
     assert.deepEqual([stories.get("z")!.stop, stories.get("b")!.stop, stories.get("c")!.stop, stories.get("l")!.stop], [kept, kept, null, null]);
     assert.deepEqual([stories.get("z")!.settled, stories.get("c")!.settled, stories.get("c")!.park, stories.get("l")!.settled], [false, false, PLANNER, true]);
-    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  l:"))!, /^ {2}l: goes on at P1$/, "a story under way whose park is lifted goes on at its phase");
+    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  l:"))!, /^ {2}l: awaiting slot at P1$/, "a story under way whose park is lifted awaits a slot at its phase");
   });
 
   it("shows a parked story with its decisions, one answered, and one both parked and stopped with its stop and its park, in the view and on its `--status` lines", () => {
@@ -462,7 +462,7 @@ describe("run-queue status", () => {
     );
     assert.deepEqual(
       statusLines(load(), noLedger(), { running: false, idle: ["q", "f"] }).filter((l) => /^ {2}[frq]:/.test(l)),
-      ["  f: goes on at retro on the next launch", "  r: stopped at P2: the verify failed", "  q: goes on at P3 on the next launch"],
+      ["  f: awaiting launch at retro", "  r: stopped at P2: the verify failed", "  q: awaiting launch at P3"],
       "with no runner, an idle story reads as going on at the next launch",
     );
   });

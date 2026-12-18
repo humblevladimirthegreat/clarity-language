@@ -88,10 +88,22 @@ export type StoryCardView = { stage: Stage; rows: CardRow[] };
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
   const rows: CardRow[] = [];
-  if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "warn" }]);
+  if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "parked" }]);
   if (slot.stop) rows.push(stopRow(stopText(slot.stop)));
   if (slot.held) rows.push(heldRow([slot.held.by], slot.held.paths.join(", ")));
   return { stage: slotStage(slot, idle, running), rows };
+}
+
+/**
+ * An idle story card's `why` row: why it holds no slot. While the runner runs with every slot it allows busy, the
+ * story gave up its slot at a phase boundary (a lowered `parallel`, or a reload) and goes on before any new story once
+ * one frees; with a slot free, the runner takes it up at its next pick; with no runner, at the next launch.
+ */
+export function idleWhyRow(running: boolean, parallel: number, inSlots: number): CardRow {
+  if (!running) return ["why", { text: "no runner runs: it goes on at the next launch, before any new story" }];
+  if (inSlots < parallel) return ["why", { text: "a slot is free: the runner takes it up at its next pick" }];
+  const held = `${inSlots} ${inSlots === 1 ? "story holds" : "stories hold"}`;
+  return ["why", { text: `parallel is ${parallel} and ${held} its slots: it gave up its slot and goes on before any new story once one frees`, title: "A story gives up its slot at a phase boundary when parallel is lowered below the stories under way, or at a reload" }];
 }
 
 /**
@@ -128,9 +140,14 @@ export function unitsText(units: { running: number; kb: number }): string {
  */
 export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
 
-/** The status cell of a backlog story, `live` when it is under way and `cloud` its cloud run's state. */
-export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory | null, cloud: CloudState): StatusCell {
+/**
+ * The status cell of a backlog story, `live` when it is under way and `cloud` its cloud run's state; `parked` when it
+ * awaits the decisions of a park not yet lifted, its own or its epic's, which reads `awaiting decisions` (pink) in place
+ * of its file's status.
+ */
+export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory | null, cloud: CloudState, parked = false): StatusCell {
   const where = backlogWhere(live, cloud);
+  if (!live && parked) return { word: "awaiting decisions", tone: "park", title: `status: ${story.status}`, where };
   if (!live) return { word: story.status, tone: null, title: null, where };
   return { word: live.stage.word, tone: live.stage.tone, title: live.stage.title, where };
 }
@@ -148,9 +165,15 @@ export function shownBlocks(blocks: readonly Block[]): Block[] {
   return blocks.filter((block) => block.kind !== "priority" && block.kind !== "status");
 }
 
-/** Each kind's colour, on the item's badge and on a block line's chip: the user's to act on in bad or warn, else plain. */
-export const KIND_TONES: Record<BlockKind, "bad" | "warn" | null> = {
-  decision: "bad",
+/** A block kind's colour class: `parked` pink, `bad` red, `warn` orange, or none. */
+export type KindTone = "parked" | "bad" | "warn" | null;
+
+/**
+ * Each kind's colour, on the item's badge and on a block line's chip: a decision the user owes in pink, as a park shows;
+ * else the user's to act on in red or orange, else plain.
+ */
+export const KIND_TONES: Record<BlockKind, KindTone> = {
+  decision: "parked",
   broken: "bad",
   incomplete: "warn",
   waiting: null,
@@ -160,12 +183,12 @@ export const KIND_TONES: Record<BlockKind, "bad" | "warn" | null> = {
 };
 
 /** A block line's chip: its kind's label in its kind's colour. */
-export function kindChip(kind: BlockKind): { text: string; tone: "bad" | "warn" | null } {
+export function kindChip(kind: BlockKind): { text: string; tone: KindTone } {
   return { text: BLOCK_KIND_LABELS[kind], tone: KIND_TONES[kind] };
 }
 
 /** An item's readiness badge: its text, its colour and its title. */
-export type ReadinessBadge = { text: string; tone: "bad" | "warn" | null; title: string };
+export type ReadinessBadge = { text: string; tone: KindTone; title: string };
 
 /**
  * An item's readiness badge, from the kinds `itemKinds` shows: the most urgent kind's label, in its colour, then each

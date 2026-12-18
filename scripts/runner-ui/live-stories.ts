@@ -35,24 +35,32 @@ export type LiveSlot = {
   park?: LivePark | null | undefined;
 };
 
-/** What `liveStories` reads of the runner's status: its slots, its cloud records and its claims, each claim with its story's facts. */
+/**
+ * What `liveStories` reads of the runner's status: its slots, its idle stories (under way with no slot), its cloud
+ * records and its claims, each claim with its story's facts.
+ */
 export type LiveSource = {
   running: boolean;
   stories: LiveSlot[];
+  idle?: LiveSlot[] | undefined;
   cloud: CloudView[];
   sessionBuilds?: (SessionBuildView & { story: SessionBuildFacts | null })[] | undefined;
 };
 
 // ---- The stories under way ----
 
-/** Where a story under way is: in one of the local runner's slots, in the cloud, or claimed by a session build. */
-export type LiveWhere = "slot" | "cloud" | "session";
+/**
+ * Where a story under way is: in one of the local runner's slots, off one (`idle`: it gave up its slot, or waits for a
+ * launch), in the cloud, or claimed by a session build.
+ */
+export type LiveWhere = "slot" | "idle" | "cloud" | "session";
 
 /** A story under way: its id, where it is, and its stage, the one its card's badge shows. */
 export type LiveStory = { id: string; where: LiveWhere; stage: Stage };
 
 /**
- * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
+ * Every story under way: the local runner's slots, then its idle stories (`awaiting slot at P2`, or `awaiting launch`
+ * while it does not run), then each story in the cloud with no stop that counts
  * (`effectiveStop`) and no hold, then each claimed story, each with the stage its card shows (`slotStage`,
  * `cloudStep`, `sessionBuildStage`). A cloud story runs whether or not the local runner does, and so does a claimed one, so each
  * reads **under way** in the backlog either way; a held cloud launch has not fired, so it does not.
@@ -60,16 +68,17 @@ export type LiveStory = { id: string; where: LiveWhere; stage: Stage };
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
   const local = slots.map((s): LiveStory => ({ id: s.id, where: "slot", stage: slotStage(s, false, true) }));
+  const idle = (status?.idle ?? []).map((s): LiveStory => ({ id: s.id, where: "idle", stage: slotStage(s, true, status?.running ?? false) }));
   const cloud = (status?.cloud ?? []).filter((r) => effectiveStop(r) === null && !r.held).map((r): LiveStory => ({ id: r.id, where: "cloud", stage: cloudStep(r) }));
   const builds = (status?.sessionBuilds ?? []).map((v): LiveStory => ({ id: v.id, where: SESSION_BADGE, stage: sessionBuildStage(v, v.story) }));
-  return [...local, ...cloud, ...builds];
+  return [...local, ...idle, ...cloud, ...builds];
 }
 
 /**
  * Where a backlog row's story is, as the badge after its stage or status reads: `cloud` for a story under way in the
- * cloud, `session` for a claimed one, `cloud, held` for a held cloud launch; null for any other, a slot story included.
+ * cloud, `session` for a claimed one, `cloud, held` for a held cloud launch; null for any other, a slot or idle story included.
  */
 export function backlogWhere(live: Pick<LiveStory, "where"> | null, cloud: CloudState): string | null {
-  if (live) return live.where === "slot" ? null : live.where;
+  if (live) return live.where === "slot" || live.where === "idle" ? null : live.where;
   return cloud === "held" ? "cloud, held" : null;
 }

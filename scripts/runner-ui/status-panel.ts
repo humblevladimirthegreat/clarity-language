@@ -13,6 +13,7 @@ import { placeLiveScroll } from "./live-log-panel.ts";
 import { liveStories } from "./live-stories.ts";
 import { type RunnerStatus, type RunnerSlot, getJson, post, showStatusProblem } from "./server.ts";
 import { reloadText, unitsText } from "./stage-view.ts";
+import { ADVICE_HEADS, type AdviceRowView, adviceLines } from "./advice-view.ts";
 import { elapsed, when } from "./times.ts";
 
 const statusBox = byId<HTMLDivElement>("status");
@@ -22,7 +23,7 @@ export let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, the `parallel`, `measured`, `by stories` and `heavy` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * last load sample, the `parallel`, `measured` (with its table) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -31,13 +32,13 @@ export let lastStatus: RunnerStatus | null = null;
 export function renderStatus(status: RunnerStatus): void {
   // A poll leaves the panel as it is while an answer is being typed on a card; the box's blur draws it again.
   if (editingIn(statusBox)) return;
-  const rows: [string, Child | Child[]][] = [
+  const rows: [string | null, Child | Child[]][] = [
     ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
     ["units", unitsEntry(status.load)],
-    ...adviceRows(status.load),
+    ...adviceRows(status.load, status.parallel),
     ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
@@ -97,13 +98,13 @@ function loadEntry(load: RunnerStatus["load"]): HTMLElement {
 /**
  * The advice on `parallel` from the last day of load samples and heavy runs, or from the mark: the verdict (orange
  * for `lower`, green for `raise`), the window with its "Measure from now" button (and "Last 24h", which clears a mark),
- * the time and overload at each number of stories under way, the current one in brackets, and the heavy runs' waits
- * at the current `HEAVY_SLOTS` (orange when a heavy run gave up or timed out, or an OOM kill happened). None with no
- * load sample.
+ * under it a table of each number of stories under way (`adviceTable`), and the heavy slots' line: how busy they are at
+ * the current `parallel`, and the heavy runs' waits at the current `HEAVY_SLOTS` (orange when a heavy run gave up or
+ * timed out, or an OOM kill happened). None with no load sample.
  */
-function adviceRows(load: RunnerStatus["load"]): [string, Child[]][] {
+function adviceRows(load: RunnerStatus["load"], parallel: number): [string | null, Child[]][] {
   if (load === null) return [];
-  const { since, verdict, line, storiesLine, heavyLine, failures } = load.advice;
+  const { since, verdict, line, rows, heavyLine, failures } = load.advice;
   const tone = verdict === "lower" ? "warn" : verdict === "raise" ? "running" : undefined;
   const window = since === null ? el("span", "muted", "last 24h") : el("span", undefined, `since ${when(since)} (${elapsed(since, new Date()) ?? "?"})`);
   const buttons = [markButton("Measure from now", "Read the advice from now on, leaving the earlier samples out; no log line is removed", true)];
@@ -111,9 +112,24 @@ function adviceRows(load: RunnerStatus["load"]): [string, Child[]][] {
   return [
     ["parallel", [el("span", tone, line)]],
     ["measured", [window, " ", ...buttons]],
-    ["by stories", [el("span", undefined, storiesLine)]],
-    ["heavy", [el("span", failures ? "warn" : undefined, heavyLine)]],
+    [null, [adviceTable(rows, parallel)]],
+    ["heavy slots", [el("span", failures ? "warn" : undefined, heavyLine)]],
   ];
+}
+
+/** The advice's table (`adviceLines`): a line per number of stories under way, the current `parallel` highlighted. */
+function adviceTable(rows: readonly AdviceRowView[], parallel: number): HTMLTableElement {
+  const head = el("tr", undefined, ...ADVICE_HEADS.map(([text, title]) => {
+    const th = el("th", undefined, text);
+    th.title = title;
+    return th;
+  }));
+  const body = adviceLines(rows, parallel).map((line) => {
+    const tr = el("tr", line.current ? "current" : undefined, ...line.cells.map((cell) => el("td", undefined, cell)));
+    if (line.current) tr.title = "The current parallel";
+    return tr;
+  });
+  return el("table", "advice-table", el("thead", undefined, head), el("tbody", undefined, ...body));
 }
 
 /** A small button that sets the advice's mark to now (`on`) or clears it. */

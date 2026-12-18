@@ -123,7 +123,7 @@ function decisionsPanel(target: string, head: HTMLElement, decisions: readonly D
  */
 export function parkPanel(target: string, park: Park): HTMLElement {
   const raised = park.by === "phase" ? `phase${park.phase === undefined ? "" : ` ${park.phase}`}` : "the planner";
-  const head = el("div", "park-head", el("span", "warn", `parked by ${raised}`), el("span", "muted", ` at ${clock(park.at)}`));
+  const head = el("div", "park-head", el("span", "parked", `parked by ${raised}`), el("span", "muted", ` at ${clock(park.at)}`));
   return decisionsPanel(target, head, park.decisions);
 }
 
@@ -132,6 +132,6 @@ export function parkPanel(target: string, park: Park): HTMLElement {
  * park's (`decisionsPanel`). Each answer posts `decide`, which writes it into the story file and commits it on `main`.
  */
 export function fileDecisionsPanel(target: string, decisions: readonly Decision[]): HTMLElement {
-  const head = el("div", "park-head", el("span", "warn", "decision open"), el("span", "muted", " in its file"));
+  const head = el("div", "park-head", el("span", "parked", "decision open"), el("span", "muted", " in its file"));
   return decisionsPanel(target, head, decisions);
 }

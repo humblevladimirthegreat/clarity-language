@@ -32,9 +32,9 @@ describe("storyStage", () => {
     [
       "an idle running story at a phase stored as a bare number",
       { status: "running", phase: "2", idle: true },
-      { word: "goes on at P2", tone: "warn", title: "status: running" },
+      { word: "awaiting slot at P2", tone: "queued", title: "status: running" },
     ],
-    ["an idle planned story before its first phase", { status: "planned", idle: true }, { word: "goes on at P1", tone: "warn", title: "status: planned" }],
+    ["an idle planned story before its first phase", { status: "planned", idle: true }, { word: "awaiting slot at P1", tone: "queued", title: "status: planned" }],
     ["a running story resting after its phase", { status: "running", phase: "P2", rest: true }, { word: "P2 (rest)", tone: "ok", title: "status: running" }],
     ["a sized story resting after its phase", { status: "running", phase: "2", size: 3, rest: true }, { word: "P2 of ~3 (rest)", tone: "ok", title: "status: running" }],
     ["a finishing story at its audit", { status: "finishing", step: "audit" }, { word: "auditing", tone: "ok", title: "status: finishing" }],
@@ -51,12 +51,12 @@ describe("storyStage", () => {
     [
       "a resting story parked",
       { status: "running", phase: "P2", rest: true, park: { decisions: [{}] } },
-      { word: "parked at P2", tone: "warn", title: "status: running" },
+      { word: "awaiting decisions at P2", tone: "park", title: "status: running" },
     ],
     [
       "a story whose park is lifted",
       { status: "running", phase: "P2", park: { decisions: [{}], lifted: "2026-01-01T00:00:00Z" } },
-      { word: "park lifted at P2", tone: "warn", title: "status: running" },
+      { word: "park lifted at P2", tone: "next", title: "status: running" },
     ],
     [
       "a lifted park beside a stop",
@@ -66,22 +66,22 @@ describe("storyStage", () => {
     [
       "a story both parked and stopped",
       { status: "running", phase: "P2", park: { decisions: [{}] }, stop: { reason: "phase P2 failed" } },
-      { word: "parked and stopped at P2", tone: "bad", title: "status: running" },
+      { word: "stopped, awaiting decisions at P2", tone: "bad", title: "status: running" },
     ],
     [
       "a parked story held for another",
       { status: "planned", park: { decisions: [{}] }, held: { by: "s-other", paths: ["a.ts"] } },
-      { word: "parked at taking up", tone: "warn", title: "status: planned; held for s-other: a.ts" },
+      { word: "awaiting decisions at taking up", tone: "park", title: "status: planned; held for s-other: a.ts" },
     ],
     [
       "an idle story while the runner runs",
       { status: "finishing", step: "retro", idle: true },
-      { word: "goes on at retro", tone: "warn", title: "status: finishing" },
+      { word: "awaiting slot at retro", tone: "queued", title: "status: finishing" },
     ],
     [
       "an idle story while no runner runs",
       { status: "finishing", step: "retro", idle: true, running: false },
-      { word: "goes on at retro on the next launch", tone: "warn", title: "status: finishing" },
+      { word: "awaiting launch at retro", tone: "queued", title: "status: finishing" },
     ],
     ["an unreadable story file", { status: null }, { word: "unreadable", tone: "warn", title: "status: unreadable" }],
     [

@@ -68,24 +68,22 @@ describe("parallelAdvice", () => {
     );
   });
 
-  it("lists the time at each number of stories with the current one marked, and the heavy runs' waits and failures", () => {
+  it("gives a row for each number of stories, and the heavy slots' busy share at the current one with the runs' waits and failures", () => {
     const advice = parallelAdvice([...samples(6, 1, { endMin: 60 }), ...samples(6, 2, { overloaded: 1, overload: ["memory"] })], [run(0), run(30_000), run(90_000), run(5_000, 124)], 2, NOW);
-    assert.deepEqual([advice.storiesLine, advice.heavyLine, advice.failures], [
-      "1: 1h 00m 0% · [2: 1h 00m 17% (1 memory)]",
-      "slots 2 · 4 runs, wait p90 1m 30s, 1 over 1 min, 1 timed out",
-      true,
-    ]);
-    assert.deepEqual([parallelAdvice([], [], 1, NOW).storiesLine, parallelAdvice([], [], 1, NOW).heavyLine], ["no samples in 24h", "no heavy runs in 24h"]);
+    assert.deepEqual(advice.rows.map((r) => [r.stories, r.seconds, Math.round(r.overShare * 100), r.memorySamples]), [[1, 3600, 0, 0], [2, 3600, 17, 1]]);
+    assert.deepEqual([advice.heavyLine, advice.failures], ["2 slots, busy 0% at 2 stories · 4 runs · wait p90 1m 30s · 1 waited over 1 min · 1 timed out", true]);
+    assert.deepEqual([parallelAdvice([], [], 1, NOW).rows, parallelAdvice([], [], 1, NOW).heavyLine], [[], "no heavy runs in 24h"]);
+    assert.equal(parallelAdvice(samples(6, 1), [run(0)], 3, NOW).heavyLine, "2 slots, busy not measured at 3 stories · 1 run · wait p90 0 ms · 0 waited over 1 min");
   });
 
   it("reads from the mark when one is set, and counts only the heavy runs at the latest run's slots", () => {
     const mark = new Date(NOW.getTime() - 90 * 60_000);
     const advice = parallelAdvice(samples(24, 2), [run(120_000, 0, 1), run(0), run(5_000)], 2, NOW, mark);
-    assert.deepEqual([advice.since, advice.line, advice.storiesLine, advice.heavyLine], [
+    assert.deepEqual([advice.since, advice.line, advice.rows.map((r) => [r.stories, r.seconds]), advice.heavyLine], [
       mark.toISOString(),
       "hold: only 1h 40m at 2 stories since the mark, needs 2h 00m",
-      "[2: 1h 40m 0%]",
-      "slots 2 · 2 runs, wait p90 5.0 s, 0 over 1 min; 1 at other slot counts left out",
+      [[2, 6000]],
+      "2 slots, busy 0% at 2 stories · 2 runs (1 at other slot counts left out) · wait p90 5.0 s · 0 waited over 1 min",
     ]);
   });
 });

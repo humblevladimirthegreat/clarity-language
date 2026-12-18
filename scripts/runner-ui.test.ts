@@ -27,7 +27,8 @@ import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type 
 import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, kindChip, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, idleWhyRow, itemReadiness, kindChip, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { adviceLines } from "./runner-ui/advice-view.ts";
 import { type Block, block } from "./lib/block-kinds.ts";
 import { areasMark, capSplitMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
@@ -933,7 +934,7 @@ describe("runner-ui page", () => {
     const blocks: Block[] = [block("status", "status finishing"), block("priority", "no priority"), block("priority", "epic has no priority"), block("waiting", "after a (todo)", "a")];
     assert.deepEqual(shownBlocks(blocks), [block("waiting", "after a (todo)", "a")]);
     assert.deepEqual([kindChip("decision"), kindChip("broken"), kindChip("incomplete"), kindChip("waiting")], [
-      { text: "needs decision", tone: "bad" },
+      { text: "needs decision", tone: "parked" },
       { text: "broken ref", tone: "bad" },
       { text: "incomplete", tone: "warn" },
       { text: "waiting", tone: null },
@@ -947,7 +948,7 @@ describe("runner-ui page", () => {
       return badge === null ? null : [badge.text, badge.tone];
     };
     // One item of each badge kind.
-    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open"))] }), ["needs decision", "bad"]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open"))] }), ["needs decision", "parked"]);
     assert.deepEqual(shown({ priority: 1, stories: [todo(block("broken", "after gone (no such story)", "gone"))] }), ["broken ref", "bad"]);
     assert.deepEqual(shown({ priority: 1, stories: [todo(block("incomplete", "epic refining"))] }), ["incomplete", "warn"]);
     assert.deepEqual(shown({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a"))] }), ["waiting", null]);
@@ -959,7 +960,7 @@ describe("runner-ui page", () => {
     assert.equal(itemReadiness(mixed)?.text, "needs decision · 2 waiting");
     assert.equal(itemReadiness(mixed)?.title, "needs decision: parked: 1 open decisions\nwaiting: after a (todo)");
     // A decision beside a ready sibling still shows; a waiting story beside a ready or running sibling does not.
-    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open")), todo()] }), ["needs decision", "bad"]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open")), todo()] }), ["needs decision", "parked"]);
     assert.equal(itemReadiness({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a")), todo()] }), null);
     assert.equal(itemReadiness({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a")), { status: "running", ready: false, blocks: [block("status", "status running")] }] }), null);
     // A story that lacks only its own priority shows through its `set` input, and an empty item shows nothing.
@@ -1015,7 +1016,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(storyCardView({ ...slot, status: "running", size: 1 }, false, true).stage.tone, "warn");
     assert.ok(storyFactRows(slot).every(([, part]) => !part.text.includes("finishing")), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
-    assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
+    assert.deepEqual([idle.word, idle.tone], ["awaiting launch at retro", "queued"]);
     const backlog = { id: "s", status: "running", size: 2, spent: { usd: 1, unpriced: 0 } };
     const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
     assert.ok(local);
@@ -1036,30 +1037,53 @@ describe("runner-ui page", () => {
     assert.doesNotMatch(epicSummary([backlog], [], { usd: 10, unpriced: 0 }), /\$/);
   });
 
-  it("reads a cloud story's park as parked, a `parked …` stop giving way to it, and a slot's park in its backlog cell", () => {
+  it("reads a cloud story's park as awaiting decisions, a `parked …` stop giving way to it, and a slot's park in its backlog cell", () => {
     const record: CloudView = { id: "c", session: "s", url: null, fired: "2026-12-10T09:00:00Z", watcher: null, watching: true, seen: { tip: "t", status: "running", phase: "P1", stop: null, at: "2026-12-10T09:05:00Z" } };
     const park = { at: "2026-12-10T09:01:00Z", by: "phase" as const, decisions: [{ n: 1, text: "which?", recommendation: null, confidence: null }] };
-    assert.match(cloudStep({ ...record, park }).word, /^parked/);
+    assert.match(cloudStep({ ...record, park }).word, /^awaiting decisions/);
     assert.doesNotMatch(cloudStep({ ...record, park, stop: "parked on decision 1" }).word, /stopped/);
     assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^stopped/, "with no park, a stop like any other");
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
-    assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
+    assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^awaiting decisions/);
     const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park: { decisions: [{}] } };
     const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
-    assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^parked/);
+    assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^awaiting decisions/);
+  });
+
+  it("tells a story awaiting decisions from one awaiting a slot, in the backlog cell and on the idle card", () => {
+    const slot = { id: "s", status: "running", step: null, phase: "2", size: 3, cap: 6, rest: false, stop: null, held: null };
+    const [idle] = liveStories({ running: true, stories: [], idle: [slot], cloud: [] });
+    assert.deepEqual([idle?.where, idle?.stage.word, idle?.stage.tone], ["idle", "awaiting slot at P2", "queued"]);
+    assert.equal(backlogWhere(idle ?? null, null), null, "an idle story carries no where badge");
+    const [launch] = liveStories({ running: false, stories: [], idle: [slot], cloud: [] });
+    assert.equal(launch?.stage.word, "awaiting launch at P2");
+    const parked = statusCell({ status: "running" }, null, null, true);
+    assert.deepEqual([parked.word, parked.tone, parked.title], ["awaiting decisions", "park", "status: running"]);
+    assert.deepEqual(idleWhyRow(true, 2, 2)[1].text, "parallel is 2 and 2 stories hold its slots: it gave up its slot and goes on before any new story once one frees");
+    assert.match(idleWhyRow(true, 2, 1)[1].text, /^a slot is free/);
+    assert.match(idleWhyRow(false, 2, 0)[1].text, /next launch/);
+  });
+
+  it("lays the advice on parallel out as a line per number of stories, the heavy slots' busy share on each, the current one marked", () => {
+    const row = { stories: 2, seconds: 9300, overShare: 0.02, memorySamples: 1, slotBusy: 0.41, waitP90Ms: 38_800, waitRuns: 69 };
+    assert.deepEqual(adviceLines([{ ...row, stories: 3, memorySamples: 0, waitRuns: 0 }, row], 2), [
+      { cells: ["2", "2h35m", "2% · 1 memory", "41%", "39s (69 runs)"], current: true },
+      { cells: ["3", "2h35m", "2%", "41%", "—"], current: false },
+    ]);
+    assert.deepEqual(adviceLines([row], 4).at(-1), { cells: ["4", "—", "—", "—", "—"], current: true }, "the current parallel shows with no time measured");
   });
 
   it("shows a park in a row of its own with its decision count, apart from the stop", () => {
     const slot: CardSlot = { epic: "e", status: "running", step: null, phase: "P2", size: 2, cap: 6, rest: false, stop: null, held: null };
     const answer = { text: "yes", accepted: true, at: "2026-12-10T10:00:00Z" };
     const parked = storyCardView({ ...slot, park: { decisions: [{}, { answer }] } }, false, true);
-    assert.equal(parked.stage.word, "parked at P2");
-    assert.deepEqual(parked.rows, [["park", { text: "2 decisions, 1 answered", tone: "warn" }]]);
+    assert.equal(parked.stage.word, "awaiting decisions at P2");
+    assert.deepEqual(parked.rows, [["park", { text: "2 decisions, 1 answered", tone: "parked" }]]);
     const stop = { reason: "verify failed" };
     const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
-    assert.equal(both.stage.word, "parked and stopped at P2");
+    assert.equal(both.stage.word, "stopped, awaiting decisions at P2");
     assert.deepEqual(both.rows, [
-      ["park", { text: "1 decision", tone: "warn" }],
+      ["park", { text: "1 decision", tone: "parked" }],
       ["stop", { text: "verify failed", tone: "bad" }],
     ]);
     assert.equal(stopText({ reason: "ask" }), "ask");
@@ -1127,7 +1151,7 @@ describe("runner-ui page", () => {
     const stopped = sessionBuildStage({ ...claim, stale: true, stopped: "2026-12-10T10:00:00Z" }, { status: "running", phase: "2" });
     assert.deepEqual([stopped.word, stopped.tone], ["stopped at P2", "bad"], "red, as a slot's stop");
     assert.equal(sessionBuildStage({ ...claim, stop: "its worktree is missing" }, story).title, "status: todo; stop: its worktree is missing");
-    assert.deepEqual([sessionBuildStage(claim, { ...story, park: {} }).word, sessionBuildStage(claim, { ...story, park: {} }).tone], ["parked", "warn"]);
+    assert.deepEqual([sessionBuildStage(claim, { ...story, park: {} }).word, sessionBuildStage(claim, { ...story, park: {} }).tone], ["awaiting decisions", "park"]);
     assert.equal(sessionBuildStage(claim, { ...story, park: { lifted: "2026-12-10T11:00:00Z" } }).word, "building", "a lifted park no longer holds it");
     // A claimed story whose file the status could not read shows an error naming the file, never `building`.
     assert.deepEqual(sessionBuildStage(claim, null), { word: "cannot read lone.md", tone: "bad", title: "the status could not read docs/backlog/stories/lone.md" });

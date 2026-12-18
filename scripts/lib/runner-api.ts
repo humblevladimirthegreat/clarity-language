@@ -180,7 +180,16 @@ export const statusBodySchema = z.object({
       line: z.string(),
       overloaded: z.array(z.string()),
       units: z.object({ running: z.number(), kb: z.number() }).nullable(),
-      advice: z.object({ since: z.string().nullable(), verdict: z.enum(["raise", "hold", "lower"]), line: z.string(), storiesLine: z.string(), heavyLine: z.string(), failures: z.boolean() }),
+      advice: z.object({
+        since: z.string().nullable(),
+        verdict: z.enum(["raise", "hold", "lower"]),
+        line: z.string(),
+        rows: z.array(
+          z.object({ stories: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
+        ),
+        heavyLine: z.string(),
+        failures: z.boolean(),
+      }),
     })
     .nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
