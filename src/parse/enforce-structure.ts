@@ -1,5 +1,6 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
+import { codeInventory } from "./word-codes.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
@@ -69,7 +70,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !respectivelyEndings(inventory).has(part.join!.ending ?? "")) {
+    if (joinModifiers.length > 0 && !respectivelyEndings(codeInventory()).has(part.join!.ending ?? "")) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -97,7 +98,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (rankSeries(tables.inventory).has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (rankSeries(codeInventory()).has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;

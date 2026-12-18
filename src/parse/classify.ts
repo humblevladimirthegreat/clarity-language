@@ -28,7 +28,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode, timeJoinCode } from "./word-codes.js";
+import { actWordCode, codeInventory, endingCodeSpelling, hookWordCode, seriesCodeSpelling, overlayKey, overlayWordCode, type PronounCode, pronounWordCode, timeJoinCode } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 
@@ -154,9 +154,9 @@ function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInv
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== "h" && pos !== "w") return false;
-  const series = jobOfFormIn(inventory, "parser.JOIN_SERIES", family.series);
+  const series = jobOfFormIn(codeInventory(), "parser.JOIN_SERIES", family.series);
   if (series === undefined) return false;
-  const close = jobOfFormIn(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  const close = jobOfFormIn(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(series));
 }
 
@@ -173,7 +173,7 @@ const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
 export function joinFenceGloss(series: string, ending: string | undefined, inventory: FormInventory): string {
-  const job = joinSeriesOf(inventory)[series]?.english ?? `join ${series}`;
+  const job = joinSeriesOf(codeInventory())[series]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -194,7 +194,7 @@ export function standInKind(word: MorphWord, inventory: FormInventory = defaultF
   const { series } = word.family;
   if (word.pos !== "v" && STAND_IN_SERIES.has(series)) {
     if (word.ending === "rl" || word.ending === "rm") return "forward";
-    if (word.ending === formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
+    if (word.ending === formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
@@ -791,9 +791,10 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (word.pos !== "h" || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  const spelled = family.series + word.ending;
+  // The parser gives the series and ending as codes; `parser.TIME_JOINS` holds the restrictor by its spelling.
+  const spelled = seriesCodeSpelling(family.series, tables.inventory) + endingCodeSpelling(word.ending, tables.inventory);
   const code = timeJoinCode(spelled, tables.inventory);
-  return code === spelled ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
+  return code === family.series + word.ending || jobOfFormIn(tables.inventory, "parser.TIME_JOINS", spelled) === undefined ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
 }
 
 /**

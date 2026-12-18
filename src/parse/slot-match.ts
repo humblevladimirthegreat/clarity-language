@@ -4,7 +4,7 @@ import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventor
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
-import { hookCodeSpelling, pronounCodeSpelling, timeJoinCodeSpelling } from "./word-codes.js";
+import { hookCodeSpelling, pronounCodeSpelling, seriesCodeSpelling, timeJoinCodeSpelling } from "./word-codes.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -69,6 +69,12 @@ const pronounForm = (word: LexWord, tables?: SlotTables): string | undefined => 
   return (tables?.inventory ? pronounCodeSpelling(code, tables.inventory) : undefined) ?? code;
 };
 
+/** A join word's series, its code (the word parser's) as the tables' inventory spells it: what every series set's members spell. */
+const seriesForm = (word: LexWord, tables?: SlotTables): string | undefined => {
+  if (word.family.kind !== "joinMarker") return undefined;
+  return tables?.inventory ? seriesCodeSpelling(word.family.series, tables.inventory) : word.family.series;
+};
+
 /**
  * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
  * (a hooked join's hook part), a join set's are a join's series and ending (a hooked join's join part). No row field
@@ -76,14 +82,14 @@ const pronounForm = (word: LexWord, tables?: SlotTables): string | undefined => 
  * overlay tables (a holder's host kind) is read with the tables the site passes, and is an error with none.
  */
 const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) => string | undefined>> = {
-  "parser.JOIN_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
+  "parser.JOIN_SERIES": seriesForm,
   // A kind join's series (`ua` in `zual`), as `parser.JOIN_SERIES` reads it.
-  "parser.KIND_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
+  "parser.KIND_SERIES": seriesForm,
   "parser.POINT_BACK_HOOKS": hookForm,
   // A rank join's series (`oe` in `zoel`), as `parser.JOIN_SERIES` reads it.
-  "parser.RANK_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
+  "parser.RANK_SERIES": seriesForm,
   // A stand-in's vowel is its join series (`a` in `darl`).
-  "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
+  "parser.STAND_IN_CONSTRUCTIONS": seriesForm,
   "parser.TIME_HOOKS": hookForm,
   // The extra-noun and discourse hooks are hook forms (`oel`, `el`), as the hook sets above.
   "parser.EXTRA_NOUN_HOOKS": hookForm,

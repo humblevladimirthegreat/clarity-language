@@ -4,6 +4,7 @@
  * never the parse tree. Browser-safe: no Node APIs.
  */
 import { WRITTEN_SPAN } from "../parse/morph-gloss-labels.js";
+import { codeInventory } from "../parse/word-codes.js";
 import { ABILITY_STANCE, joinJobStandalone, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
@@ -63,7 +64,7 @@ function forceName(series: string, ending: string | undefined, inventory: FormIn
   if (job === undefined) return undefined;
   const name = FORCE_NAME[job];
   if (name === undefined) throw new Error(`form.forceVowel job ${job} has no act name`);
-  const endingJob = ending === undefined ? undefined : jobOfFormIn(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  const endingJob = ending === undefined ? undefined : jobOfFormIn(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", ending);
   return endingJob === "abstract" ? name.soft : endingJob === "resume" ? name.forNow : name.firm;
 }
 
@@ -80,7 +81,7 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
-      return v["series"] ? joinJobStandalone(inventory)[v["series"]] : undefined;
+      return v["series"] ? joinJobStandalone(codeInventory())[v["series"]] : undefined;
     case "ability":
       return v["stanceVowel"] ? ABILITY_STANCE[v["stanceVowel"]]?.split("-")[0] : undefined;
     case "sake":

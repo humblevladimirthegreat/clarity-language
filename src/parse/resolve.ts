@@ -29,6 +29,7 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { codeInventory } from "./word-codes.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -281,9 +282,9 @@ function isJoinGap(word: LexWord): boolean {
  */
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : "";
-  if (scaleSeries(inventory).has(series)) return "scale";
+  if (scaleSeries(codeInventory()).has(series)) return "scale";
   if (series === "oe") return "equative";
-  if (kindSeries(inventory).has(series)) return "kind";
+  if (kindSeries(codeInventory()).has(series)) return "kind";
   if (series === "a") return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }

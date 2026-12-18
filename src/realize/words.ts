@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeSpelling, overlayCodeSpelling, pronounCodeSpelling, timeJoinCodeSpelling } from "../parse/word-codes.js";
+import { hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -119,8 +119,9 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const hook = values["hook"] === undefined ? undefined : hookCodeSpelling(values["hook"], tables.inventory);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
-  // A bare restrictor on `/h/` is its code, written as the tables' inventory spells it (`restrictorShape`, classify.ts).
-  const join = pos === "h" ? timeJoinCodeSpelling(series + ending, tables.inventory) : series + ending;
+  // The series and ending are codes, written as the tables' inventory spells them (a bare restrictor on `/h/` by
+  // `parser.TIME_JOINS`, `restrictorShape`, classify.ts).
+  const join = joinCodeSpelling(pos, series, ending, tables.inventory);
   const surface = `${front}${join}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

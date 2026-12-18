@@ -1,6 +1,7 @@
 /** After parsing: post-parse fixes and the CST-to-AST builders. */
 
 import type { CstNode, IToken } from "chevrotain";
+import { codeInventory } from "./word-codes.js";
 import {
   lexWordFromToken,
   Period,
@@ -427,7 +428,7 @@ function buildNpPackage(cst: CstNode): NpPackage {
 function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : "";
   const { family } = item.word;
-  return rankSeries(tables.inventory).has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return rankSeries(codeInventory()).has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
 function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {

@@ -7,6 +7,7 @@ import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.j
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
+import { actWordJob, codeInventory } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
@@ -59,11 +60,13 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
 /**
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
  * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
- * the whole-word rule.
+ * the whole-word rule. An act, stance or polar word is a closed word spelled whole, whatever series its vowels are, so
+ * only the whole-word rule respells it.
  */
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
   if (whole !== undefined) return whole;
+  if (actWordJob(word.raw, codeInventory())) return word.raw;
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");

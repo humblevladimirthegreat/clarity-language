@@ -195,6 +195,36 @@ export function timeJoinCodeSpelling(code: string, inventory: FormInventory): st
   return job === undefined ? code : formOfJob(inventory, "parser.TIME_JOINS", job);
 }
 
+/**
+ * How `inventory` spells the join series whose code is `code` (the default spelling of its `parser.JOIN_SERIES` job,
+ * as the word parser gives a series, joins.md#join-type-vowel-series); any other code as it is. Every series set names
+ * the join series' members, so their spellings move with them.
+ */
+export function seriesCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.JOIN_SERIES", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.JOIN_SERIES", job);
+}
+
+/**
+ * How `inventory` spells the word ending whose code is `code` (the default spelling of its
+ * `parser.WORD_ENDING_CONSTRUCTIONS` job, as the word parser gives an ending, word-endings.md#concrete-l); any other
+ * code as it is.
+ */
+export function endingCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", job);
+}
+
+/**
+ * How `inventory` spells a join word's series and ending, after its role letter `pos`, from their codes: a bare
+ * restrictor on `/h/` that `parser.TIME_JOINS` holds by its own spelling (`timeJoinCodeSpelling`), any other by its
+ * series and its ending (`seriesCodeSpelling`, `endingCodeSpelling`).
+ */
+export function joinCodeSpelling(pos: string, series: string, ending: string, inventory: FormInventory): string {
+  if (pos === "h" && jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", series + ending) !== undefined) return timeJoinCodeSpelling(series + ending, inventory);
+  return seriesCodeSpelling(series, inventory) + endingCodeSpelling(ending, inventory);
+}
+
 /** The inventory a code is read against: the default one, which spells every job as its code. */
 export function codeInventory(): FormInventory {
   return defaultFormInventory();

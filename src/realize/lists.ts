@@ -5,7 +5,7 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeSpelling } from "../parse/word-codes.js";
+import { codeInventory, hookCodeSpelling } from "../parse/word-codes.js";
 import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
@@ -71,8 +71,8 @@ export type ListStyle = {
  */
 function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
-  // A series the inventory has no join for is a gap; for any other, the glosser has a label.
-  if (!series || !Object.values(membersByJob(tables.inventory, "parser.JOIN_SERIES")).includes(series)) throw noRule(`a join of series ${series ?? "?"}`);
+  // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
+  if (!series || !Object.values(membersByJob(codeInventory(), "parser.JOIN_SERIES")).includes(series)) throw noRule(`a join of series ${series ?? "?"}`);
   return fenceJoinLabel(series, ending as GlossEnding, pos as GlossPos, ctx, tables.inventory);
 }
 
