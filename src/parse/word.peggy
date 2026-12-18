@@ -145,8 +145,11 @@ function foldBareExponent(stem) {
   }
 
   // generated: forms EXTRA_NOUN_HOOKS
+  const EXTRA_NOUN_HOOKS = { "ael": "ael", "aem": "aem", "aol": "aol", "aom": "aom", "oel": "oel", "oem": "oem", "ual": "ual", "uam": "uam", "uel": "uel", "uem": "uem", "uol": "uol", "uom": "uom", "al": "al", "am": "am", "el": "el", "em": "em", "ol": "ol", "om": "om", "ul": "ul", "um": "um" };
   // /generated
   // generated: forms ROOT_LETTERS
+  const ROOT_VOWELS = "aeou";
+  const ROOT_CONS = "hwdybgzmnvlr";
   // /generated
 
   function isVcvRoot(root) {
@@ -407,6 +410,24 @@ WritingCodeField
   / chars:$((CodeLetter / Digit)+) { return { code: chars }; }
 
 // generated: forms CodeLetter
+CodeLetter
+  = "th" { return "th"; }
+  / "b" { return "b"; }
+  / "d" { return "d"; }
+  / "g" { return "g"; }
+  / "h" { return "h"; }
+  / "z" { return "z"; }
+  / "v" { return "v"; }
+  / "r" { return "r"; }
+  / "l" { return "l"; }
+  / "n" { return "n"; }
+  / "m" { return "m"; }
+  / "w" { return "w"; }
+  / "y" { return "y"; }
+  / "u" { return "u"; }
+  / "a" { return "a"; }
+  / "o" { return "o"; }
+  / "e" { return "e"; }
 // /generated
 
 WritingNumberBody
@@ -552,6 +573,9 @@ SpeechMantissa
     }
 
 // generated: forms SpeechPercent
+SpeechPercent
+  = "yu" { return "yu"; }
+  / "yo" { return "yo"; }
 // /generated
 
 // The digits of a run of digit syllables.
@@ -559,6 +583,17 @@ SpeechDigitSeq
   = syll:SpeechDigitSyllable+ { return syll.join(""); }
 
 // generated: forms SpeechDigitSyllable
+SpeechDigitSyllable
+  = "mo" { return "0"; }
+  / "ba" { return "1"; }
+  / "do" { return "2"; }
+  / "ge" { return "3"; }
+  / "hu" { return "4"; }
+  / "za" { return "5"; }
+  / "vo" { return "6"; }
+  / "re" { return "7"; }
+  / "lu" { return "8"; }
+  / "na" { return "9"; }
 // /generated
 
 // After the marker: an exponent sign alone, or the digit 0 or 1 and a sign (zero×exp / hyperbole).
@@ -719,10 +754,31 @@ RoleCompound
 
 // Part consonant: the slot or quality the word names (roles.md#role-compounds, roles.md#content-of-the-event).
 // generated: forms RolePart
+RolePart
+  = "th" { return "th"; }
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "h" { return "h"; }
+  / "g" { return "g"; }
+  / "y" { return "y"; }
+  / "w" { return "w"; }
+  / "x" { return "x"; }
+  / "v" { return "v"; }
 // /generated
 
 // A role compound names a participant or a quality of a named event; `v` would only repeat the stem as an event noun.
 // generated: forms RoleCompoundPart
+RoleCompoundPart
+  = "th" { return "th"; }
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "h" { return "h"; }
+  / "g" { return "g"; }
+  / "y" { return "y"; }
+  / "w" { return "w"; }
+  / "x" { return "x"; }
 // /generated
 
 // Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).
@@ -904,12 +960,33 @@ joinMarker
     }
 
 // generated: forms StandInSeries
+StandInSeries
+  = "a" { return "a"; }
+  / "o" { return "o"; }
+  / "e" { return "e"; }
+  / "u" { return "u"; }
 // /generated
 
 // generated: forms StandInCoda
+StandInCoda
+  = "rth" { return "rth"; }
+  / "rl" { return "rl"; }
+  / "rm" { return "rm"; }
+  / "rn" { return "rn"; }
 // /generated
 
 // generated: forms JoinSeries
+JoinSeries
+  = "ao" { return "ao"; }
+  / "ua" { return "ua"; }
+  / "uo" { return "uo"; }
+  / "ae" { return "ae"; }
+  / "oe" { return "oe"; }
+  / "ue" { return "ue"; }
+  / "a" { return "a"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
+  / "e" { return "e"; }
 // /generated
 
 // ── Plain content / foreign ─────────────────────────────────────────────────
@@ -992,13 +1069,37 @@ RolePrefix
   / pos:Pos { return { pos }; }
 
 // generated: forms Pos
+Pos
+  = "th" { return "th"; }
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "v" { return "v"; }
+  / "g" { return "g"; }
+  / "w" { return "w"; }
+  / "h" { return "h"; }
+  / "x" { return "x"; }
+  / "y" { return "y"; }
 // /generated
 
 // generated: forms Ending
+Ending
+  = "rl" { return "rl"; }
+  / "rm" { return "rm"; }
+  / "rn" { return "rn"; }
+  / "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
 // /generated
 
 // A numeric prefix takes one of four endings, never -rl / -rm / -rn (numeric-derivation.md#numeric-derivation).
 // generated: forms NumericEnding
+NumericEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
 // /generated
 
 // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
@@ -1028,99 +1129,223 @@ RootTail
     }
 
 // generated: forms Onset
+Onset
+  = "h" { return "h"; }
+  / "w" { return "w"; }
+  / "d" { return "d"; }
+  / "y" { return "y"; }
+  / "b" { return "b"; }
+  / "g" { return "g"; }
+  / "z" { return "z"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "v" { return "v"; }
+  / "l" { return "l"; }
+  / "r" { return "r"; }
 // /generated
 
 // ── Generated parts (src/parse/word-blocks.ts) ─────────────────────────────────
 
 // generated: forms AdjectivePos
+AdjectivePos
+  = "g" { return "g"; }
 // /generated
 
 // generated: forms ExtraNounPos
+ExtraNounPos
+  = "b" { return "b"; }
 // /generated
 
 // generated: forms AdverbPos
+AdverbPos
+  = "h" { return "h"; }
 // /generated
 
 // generated: forms SayPart
+SayPart
+  = "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "v" { return "v"; }
 // /generated
 
 // generated: forms HostedMark
+HostedMark
+  = "l" { return "l"; }
 // /generated
 
 // generated: forms RoleMarker
+RoleMarker
+  = "w" { return "w"; }
 // /generated
 
 // generated: forms CompoundSeam
+CompoundSeam
+  = "x" { return "x"; }
 // /generated
 
 // generated: forms ReachSeam
+ReachSeam
+  = "th" { return "th"; }
 // /generated
 
 // generated: forms ApproximateSeam
+ApproximateSeam
+  = "mx" { return "mx"; }
 // /generated
 
 // generated: forms PluralMark
+PluralMark
+  = "x" { return "x"; }
 // /generated
 
 // generated: forms HookEnding
+HookEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
 // /generated
 
 // generated: forms PointerEnding
+PointerEnding
+  = "r" { return "r"; }
+  / "l" { return "l"; }
+  / "m" { return "m"; }
 // /generated
 
 // generated: forms SayEnding
+SayEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
 // /generated
 
 // generated: forms HookedJoinEnding
+HookedJoinEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
 // /generated
 
 // generated: forms HookedJoinHookEnding
+HookedJoinHookEnding
+  = "m" { return "m"; }
+  / "r" { return "r"; }
 // /generated
 
 // generated: forms HookZoneEnding
+HookZoneEnding
+  = "m" { return "m"; }
 // /generated
 
 // generated: forms Horizon
+Horizon
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
 // /generated
 
 // generated: forms NameInstanceEnding
+NameInstanceEnding
+  = "ln" { return "ln"; }
 // /generated
 
 // generated: forms StandInBackEnding
+StandInBackEnding
+  = "rth" { return "rth"; }
 // /generated
 
 // generated: forms SeriesVowels
+SeriesVowels
+  = "ao" { return "ao"; }
+  / "ae" { return "ae"; }
+  / "oe" { return "oe"; }
+  / "ua" { return "ua"; }
+  / "ue" { return "ue"; }
+  / "uo" { return "uo"; }
+  / "a" { return "a"; }
+  / "e" { return "e"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
 // /generated
 
 // generated: forms Vowel
+Vowel
+  = "a" { return "a"; }
+  / "e" { return "e"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
 // /generated
 
 // generated: forms BackVowel
+BackVowel
+  = "o" { return "o"; }
 // /generated
 
 // generated: forms LetterName
+LetterName
+  = "tho" { return "th"; }
+  / "bu" { return "b"; }
+  / "de" { return "d"; }
+  / "go" { return "g"; }
+  / "ha" { return "h"; }
+  / "zu" { return "z"; }
+  / "ve" { return "v"; }
+  / "ro" { return "r"; }
+  / "la" { return "l"; }
+  / "nu" { return "n"; }
+  / "me" { return "m"; }
+  / "wa" { return "w"; }
+  / "yu" { return "y"; }
 // /generated
 
 // generated: forms DigitZeroOrOne
+DigitZeroOrOne
+  = "mo" { return "0"; }
+  / "ba" { return "1"; }
 // /generated
 
 // generated: forms SpeechMarker
+SpeechMarker
+  = "ruo" { return "rankFromEnd"; }
+  / "roe" { return "labelRank"; }
+  / "rue" { return "negativeLabel"; }
+  / "rua" { return "errorBound"; }
+  / "ra" { return "plus"; }
+  / "ru" { return "minus"; }
+  / "ro" { return "rank"; }
+  / "re" { return "label"; }
 // /generated
 
 // generated: forms LabelMarker
+LabelMarker
+  = "re" { return "re"; }
 // /generated
 
 // generated: forms StackedMarker
+StackedMarker
+  = "rua" { return "rua"; }
+  / "roe" { return "roe"; }
 // /generated
 
 // generated: forms ExponentSign
+ExponentSign
+  = "wa" { return "wa"; }
+  / "wu" { return "wu"; }
 // /generated
 
 // generated: forms ExponentEnd
+ExponentEnd
+  = "ya" { return "ya"; }
 // /generated
 
 // generated: forms DecimalPoint
+DecimalPoint
+  = "ye" { return "ye"; }
 // /generated
 
 // generated: forms GroupSeparator
+GroupSeparator
+  = "the" { return "the"; }
 // /generated
