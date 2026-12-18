@@ -198,6 +198,8 @@ Each phase owner runs on the [`model`](backlog.md#frontmatter-fields) of the sto
 
 The `retro` agent runs with every session the story started, the auditor included, and each step's cost in dollars; its prompt names [the retro pack](#the-retro-pack) in place of the sessions when the pack was written, and says whether [`fableOverride`](#standing-keys) was on, so spend at Fable prices is not read as a surprise. Beside the costs, the retro judges whether the story's [`effort`](backlog.md#frontmatter-fields) fitted its work by [choosing effort](planning.md#choosing-effort), from the effort the pack's token report shows on each phase and the signs its agent file names; a mismatch goes in its idea as a fix naming the row that fits. Its idea sits on the run's branch and reaches the next story's phase owners with the merge. When the retro exits 0, the runner runs `npm run optimize -- --model <model> --in-place <id>` in the same worktree, on `opus`, or `fable` while `fableOverride` is on, and waits for it, its output in `tmp/logs/queue/optimize-<id>.log`: the launcher's applier commits its fixes on the run's branch, with no worktree of its own and no landing ([applying retro optimizations](optimizations.md)). A retro that fails starts no launcher; a launcher that fails is logged and does not stop the runner. Each step is recorded under `spent` in the story's record, and a resumed story skips one already recorded.
 
+**Resizing.** When the story [ran far from its size](planning.md#phases), the runner names `npm run backlog -- resize-candidates <id>` in the retro's prompt. The retro reads the candidates with the phase reports, phase 1's `- Resized:` line among them, and resizes each open story that does the same kind of work with `npm run backlog -- resize <id> <n> --reason … --after <finished id>`. It leaves alone an overrun that came from an incident the other story will not meet, and any story under way. Its idea file names each story it resized or left alone, with a clause on why. A skipped retro resizes nothing.
+
 ### The retro gate
 <!-- when: task=run-retro; edits=scripts/lib/retro-gate.ts -->
 
@@ -206,7 +208,8 @@ Before the retro starts, the runner works out whether it runs. A story that ran 
 - the story's record counts a stop (`stops`), even one that `--resume` has since cleared;
 - a step name appears twice in `spent`, such as a phase run again;
 - a phase step has no report in the run worktree, or its report's outcome is not `DONE`, or its **Incidents:** is missing or anything but `none` ([phase report](runs.md#phase-report));
-- the record holds a `carryover`, from a story taken up before phase owners.
+- the record holds a `carryover`, from a story taken up before phase owners;
+- the story [ran far from its size](planning.md#phases), so its retro can resize the stories like it.
 
 A skip writes a `retro` entry with `skipped` and its reason to `spent`, and no `optimize` entry. A resume, the cloud landing and `--status` read a `retro` entry with `skipped` as both steps done, so none of them works the gate out again. The [settings](#the-settings)' `skipRetro` skips every retro through the same entry, with `skipRetro` as its reason. Logic: `retroGate` in `scripts/lib/retro-gate.ts`.
 
