@@ -45,7 +45,7 @@ Page shape read by code:
 Sections named by data:
 - #and-or-and-denying-a-whole-list: 1 construction home, 7 grammar row cites (src/grammar/)
 - #set-joins-with-one-item-or-none: 1 interpreter class, 15 grammar row cites (src/grammar/)
-- #named-phrase-n: 5 grammar row cites (src/grammar/)
+- #named-phrase-n: 1 interpreter class, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- set-joins.md
 -->
 
