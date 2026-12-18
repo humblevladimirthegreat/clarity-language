@@ -1,18 +1,18 @@
 # gap-classes-normal-readings: handoff
 
-**Status:** IN PROGRESS, 2026-12-18, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-18, phase 1 done (C1).
 
-**Landable cut:** none (no cluster's commits are on the branch yet).
+**Landable cut:** C1: D2 and D3 hold through it.
 
 Builds `engine-gap-classes.md#normal-readings` for `gap-classes-normal-readings.md`.
 
 ## Work map
 
-- D1a (the pass, equal reads it): C1, open.
+- D1a (the pass, equal reads it): C1, holds.
 - D1b (the solver reads it): C2, open.
 - D1c (standing and matching read it, through the log): C3, open.
-- D2 (Canon's form merges live in the pass alone): C1, open.
-- D3 (`zerulal gohel blugalal.` same as `zerulal gewum blugalal.`): C1, open.
+- D2 (Canon's form merges live in the pass alone): C1, holds.
+- D3 (`zerulal gohel blugalal.` same as `zerulal gewum blugalal.`): C1, holds.
 - D4a (`zazozon dalazun wodaxul guzemel vayebel.` claims no `isa` of the adjective): C2, open.
 - D4b (`detailMatch` fits no plain adjective to one under `wodaxam`, either way): C3, open.
 - D5 (`zazozon dogozel guzemexal vayebel.` translated by row 61's `dt("slot:adj",able(a,"guzemel"))`): C2, open.
@@ -27,22 +27,28 @@ Builds `engine-gap-classes.md#normal-readings` for `gap-classes-normal-readings.
 - C3 (D1c, D4b, D6, D7): landable.
 - C4 (D8, D9, D10): landable.
 
-Forecast: C1 ~64k, C2 ~37k, C3 ~36k (`outline --cluster`), C4 the checks. Phase 1 takes C1; phase 2 takes C2, C3 and C4; plus the fixed map phase (the work crosses the interpreter and the solver) and the close (row 61 changes): 4 phases, the story's `size`. No resize.
+Forecast: C1 ~64k, C2 ~37k, C3 ~36k (`outline --cluster`), C4 the checks. Phase 1 took C1; phase 2 takes C2, C3 and C4; plus the fixed map phase (the work crosses the interpreter and the solver) and the close (row 61 changes): 4 phases, the story's `size`. No resize.
 
 ## Done items that hold
 
-None yet.
+- D1 for equal: `canonicalReadings` projects `normalize(readings)` (phase 1, `equal.test.ts`, `normalize.test.ts`).
+- D2: `Canon` holds no merge of one construction into another (phase 1; decision 2 says which rules stay).
+- D3: `equal.test.ts` (the closed *iff* rows), phase 1.
 
 ## Closed files
 
-None yet.
+- `src/interpret/normalize.ts`
+- `src/interpret/normalize.test.ts`
+- `src/interpret/equal.ts`
+- `src/interpret/equal.test.ts`
+- `src/interpret/reply-clause.ts`
+- `src/realize/meaning.ts`
 
 ## Clusters left
 
-1. **C1, the pass and equal** (D1 for equal, D2, D3). New `src/interpret/normalize.ts` and `src/interpret/normalize.test.ts`; `src/interpret/equal.ts` (whole: `IFF_CLOSED` / `iffValues` 290-295, `closedAdjectiveRow` 240-258, the `qualityCan` use 399-410, the ability branch of `Canon.detail` 509-518, the role word's vowel 593-595, `canonicalReadings` 179-190); `src/interpret/equal.test.ts:200-250`. Reads `src/realize/meaning.ts:440-481` (`qualityCan`, which the realizer keeps), `src/grammar/hinge.ts` (the plain *iff* row), `src/interpret/types.ts`.
-2. **C2, the solver** (D1 for the solver, D4 for `namedAdjectives`, D5). `src/interpret/translate.ts` (`translate()` 1462-1490, `namedAdjectives` 369-387, `detail` 389-401, the unrowed check about 534-536, the quality path about 842-843); `src/interpret/translate-ability.ts` (whole); `src/interpret/translate-ability.test.ts`; `src/interpret/translate-phase.ts:40-60` and `src/interpret/translate-climate.ts:40-55` (callers of `predicateAbility`); row 61 in `src/grammar/intention/ability.ts:130-200` (its `keys` and `program` text, the `quality` rules); `src/interpret/fixtures/solve-ability.lp` and `.txt`; `src/grammar/fixtures/expand-rows.jsonl` if the row's golden moves.
-3. **C3, the log, matching and standing** (D1 for standing, D4 for `detailMatch`, D6, D7). `src/interpret/log.ts` (`reread` 185-207, `readQuestion` 275-293); `src/round-trip/corpus.ts:58-76` (`readTurnParsed`, which reads as written); `src/interpret/match.ts:150-176` (`sameQuality`, `detailMatch`); `src/interpret/match.test.ts:50-70`; `src/interpret/standing.ts:179-181` and `245-265` (`ability.verb`'s why, `predicateFrames`); `src/interpret/standing.test.ts:120-135`; `docs/meta/interpreter.md` (`#the-log` 124-134, `#standing` 145-148, `#equal-readings` 229-255).
-4. **C4, the checks** (D8, D9, D10). `npm run round-trip -- --check`, `npm run round-trip -- --variants --check`, `npm run sweep -- --diff`, the full `verify`.
+1. **C2, the solver** (D1 for the solver, D4 for `namedAdjectives`, D5). `src/interpret/translate.ts` (`translate()` 1462-1490, `namedAdjectives` 369-387, `detail` 389-401, the unrowed check about 534-536, the quality path about 842-843); `src/interpret/translate-ability.ts` (whole); `src/interpret/translate-ability.test.ts`; `src/interpret/translate-phase.ts:40-60` and `src/interpret/translate-climate.ts:40-55` (callers of `predicateAbility`); row 61 in `src/grammar/intention/ability.ts:130-200` (its `keys` and `program` text, the `quality` rules); `src/interpret/fixtures/solve-ability.lp` and `.txt`; `src/grammar/fixtures/expand-rows.jsonl` if the row's golden moves.
+2. **C3, the log, matching and standing** (D1 for standing, D4 for `detailMatch`, D6, D7). `src/interpret/log.ts` (`reread` 185-207, `readQuestion` 275-293); `src/round-trip/corpus.ts:58-76` (`readTurnParsed`, which reads as written); `src/interpret/match.ts:150-176` (`sameQuality`, `detailMatch`); `src/interpret/match.test.ts:50-70`; `src/interpret/standing.ts:179-181` and `245-265` (`ability.verb`'s why, `predicateFrames`); `src/interpret/standing.test.ts:120-135`; `docs/meta/interpreter.md` (`#the-log` 124-134, `#standing` 145-148, `#equal-readings` 229-255).
+3. **C4, the checks** (D8, D9, D10). `npm run round-trip -- --check`, `npm run round-trip -- --variants --check`, `npm run sweep -- --diff`, the full `verify`.
 
 ## Open files
 
@@ -57,7 +63,13 @@ None.
 - `translate()` drops each aside in place and restores it (`dropAsides`): it runs on the normal readings.
 - `ask()` finds a match's log entry by its reading's identity (`entryOf(log, top)`), and a host's `referent` gets the terms: the log's readings themselves are normal, so nothing maps back.
 - Standing's rows match a frame by key (`standingRow`): `ability.verb` is `xFamily:ability`, `ability.fallback` `overlay:ability:h`; there is no `overlay:ability:w` row.
-- Context threshold 200k, `phaseCap` 6 (defaults).
+- Context threshold 300k (the launch request's), `phaseCap` 6.
+- **The pass** (`src/interpret/normalize.ts`): `normalize(readings: readonly Reading[]): Reading[]` returns each reading's normal copy, or the reading itself when the pass made it; `isNormal(reading: Reading): boolean`. It copies every object but LexWords and the fields `source`, `words`, `values`, `bind`, `answer`, `stem`, `anchors`, `speakers` (shared; a rewrite replaces a `values` record, never edits it), keeps one global memo (original to copy), so identity holds across calls, and copies a reply's `carriedOf` onto its copy (`setCarried`, `reply-clause.ts`). Call it on a whole batch at once (the log's readings with the question's) when objects cross readings; a later call reuses the memo.
+- **Normal forms the pass writes:** a frame or detail with `gloss` `iff.enough` / `iff.needed` gets `gloss: "iff", ending: "m"` (the plain hinge from `DATA_FORMS["overlay.clauseHinge"].iff`); a thing term whose head is its own `overlay:clause_hinge:g` detail's word and whose overlay gloss is closed gets the plain hinge's `root` (`ewu`) and ending. An adjective detail (key `slot:adj` or `xFamily:ability`) with an ability frame becomes key `slot:adj`, its values without `stanceVowel` and `pos` (so `{ending, root}`, plus a role word's `built`, `part`, `reach`), its ability frame key `xFamily:ability` with values `{stanceVowel}` alone; its `words` stay as written (`[guzemexal]` for the built word, `[guzemel]` for `oda`, whose own word is in the frame's `words`). A role term (`values.built: role`) whose detail holds an ability frame drops `stanceVowel`. A verbless claim whose one predicate is a plain, unnamed, unbuilt quality with that ability detail becomes the verb: the same term object, `details: []`, `frames: [ability frame]` with values `{ending, pos: "v", stanceVowel}`, `predicate: []`. A closed `gal` after a row of adjectives (`unit:gCoord`, plain *and* on `-l`) is replaced by the members' adjective details. Frames keep their `construction`, `anchor` and `words` as written.
+- So after the pass: `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` read as `zazozon vozuyexal.` (`verbAbility` finds the frame); `zalazun gwuzaruyoxam.` and `zalazun wodaxam gwuzaruyom.` keep the predicate, its detail's frame `xFamily:ability` (standing's `predicateFrames` and `ability.verb` row already take that key); `dogozel guzemexal` and `dogozel wodaxal guzemel` are one detail shape, key `slot:adj`, frame `xFamily:ability`: the solver's `detailAbility` (which takes `overlay:ability:w`, or `xFamily:ability` only on a role) must take the normal shape, and write the plain word from the values or by a rule that gives `guzemel` for both, since `raws(detail.words)` gives `guzemexal` for the built word. The solver's quality path (`qualityAsVerb`, `noteQuality`, `asact`, row 61's `quality` rules) never fires on a normal reading.
+- The solver already answers `yel zerulal gewum blugalal.` from `zerulal gohel blugalal.` (by the hinge's gloss, `CONDITIONAL` in `translate-helpers.ts`); before C2 it leaves `zazozon dogozel guzemexal vayebel.` as `noRow xFamily:ability` and answers its `oda` question `unknown`.
+- `src/realize/meaning.ts` `stem()` now gives a root its head word does not spell as its lexicon row's sense (it gave the spelling); a corpus scan found no as-written reading that reaches that line with a lexicon root, so the realizer's view is unchanged.
+- `equal.ts` no longer imports `qualityCan`; the realizer's `claim.ts` still uses it.
 
 ## Decisions settled
 
