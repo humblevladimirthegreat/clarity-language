@@ -164,14 +164,11 @@ describe("forms drill", () => {
   });
 
   it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
-    // A hooked join whose traded hook (`um` → `ur`) the realizer has no spelling for, four times over, and one on `ur`.
-    const ctx = drillContext([
-      ...[1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zumxual blayan vezuvel.", page: "p.md", line })),
-      { kind: "doc", text: "zurxual blayan vezuvel.", page: "p.md", line: 5 },
-    ]);
-    const capped = await drillSet("closed.discourseHook", ctx);
+    // Traded role letters (`z` → `v`), which the realizer still writes by their letters, four times over.
+    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon vowurol.", page: "p.md", line })));
+    const capped = await drillSet("parser.JOIN_BY_POS", ctx);
     assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
-    const all = await drillSet("closed.discourseHook", ctx, true);
+    const all = await drillSet("parser.JOIN_BY_POS", ctx, true);
     assert.deepEqual([all.differ, all.first.length, all.rest?.map((d) => d.source)], [4, 3, ["p.md:4"]]);
     assert.equal(resultLines(all).filter((line) => line.startsWith("  realize ")).length, 4);
   });
