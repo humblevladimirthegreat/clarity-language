@@ -25,7 +25,7 @@ const unread = (ageben: string, source: string): CorpusEntry =>
 /** The cache a later run reads: what this one used, through JSON as the file holds it. */
 const reloaded = (cache: TripCache): TripCache => new TripCache(JSON.parse(JSON.stringify(cache.used())));
 
-// An ok trip, a gap (with its non-enumerable error), a different one, and a gap whose realized text does not parse.
+// An ok trip, a gap (with its non-enumerable error), a different one, and a gap whose gloss does not spell (no error).
 const TEXTS = ["zexual blohahal vezuvel.", "dazozon vayebel. yel zalazun honuhother blohel vehohel", "yal ? zazozon vowurol.", "yel thur zazozon vowurol."];
 
 describe("trip cache", () => {
@@ -35,7 +35,7 @@ describe("trip cache", () => {
   it("keeps each fresh trip and returns it unchanged", () => {
     assert.deepEqual(
       fresh.map((trip) => trip.verdict),
-      ["ok", "gap:noRule", "different", "gap:noParse"],
+      ["ok", "gap:noRule", "different", "gap:noSpell"],
     );
     assert.deepEqual(fresh, TEXTS.map((text) => tripEntry(entryOf(text, "a.md:1"), tables)));
     assert.equal(first.trips.misses, TEXTS.length);
