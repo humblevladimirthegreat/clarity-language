@@ -11,7 +11,7 @@
     "engine"
   ],
   "kind": "dead-code",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Delete the 12 exports under `src/` that nothing imports and their own file never uses, across 8 files.
@@ -47,3 +47,5 @@ Delete the 12 exports under `src/` that nothing imports and their own file never
 - `npm run round-trip -- --check` passes.
 - `npm test` passes.
 - `npm run verify -- --changed` passes, run once, last.
+
+**Audit:** moved to review: `areas` names only `engine`, but the story deletes exports (an exported function and types, a major change by `backlog.md#areas`, which `backlog -- areas` also measures as major) in `language` files (`src/parse/llm-examples.ts`, `src/parse/morph-gloss.ts`, `src/parse/tokenize.ts`) and `tooling` files (`src/find/english.ts`, `src/lint/allowlist.ts`); all 12 findings reproduce.
