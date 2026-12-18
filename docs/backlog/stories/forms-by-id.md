@@ -33,3 +33,9 @@ The accepted difference: the speller now spells `y-question` as `yel` where it s
 - No module computes a value from the default inventory when it is imported.
 - `npm run engine-diff -- --diff` gives no difference but `realize: gap changed | yel thur zazozon vowurol. | gap noParse edge:force -> gap noSpell edge:force`, accepted as a fix.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **Phase cap reached.** Story `forms-by-id` ran 8 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/forms-by-id.md` on `run/forms-by-id` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.
+
+   **User decision (2026-12-18):** Split: forms-word-codes and forms-literal-lint take the rest. The Definition of Done is now 7 items, all measured holding at b8bbbf80e; renumber the handoff's work map to them, check them, delete the handoff and report DONE.
