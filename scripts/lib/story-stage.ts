@@ -51,9 +51,6 @@ export type EndStep = (typeof END_STEPS)[number];
  */
 export const PHASE_STEPS = ["rebase", "gate", "fix"] as const;
 
-/** One of the in-phase steps (`PHASE_STEPS`). */
-export type PhaseStep = (typeof PHASE_STEPS)[number];
-
 /** Every step the runner lock records for a story: the in-phase steps and the end steps. */
 export const RUN_STEPS = [...PHASE_STEPS, ...END_STEPS] as const;
 

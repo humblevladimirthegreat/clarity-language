@@ -20,8 +20,6 @@ import ts from "typescript";
 import { READ_BY_OPEN } from "../../src/lint/page-lines.ts";
 import type { PageContract, PageSet } from "../../src/page-contracts.ts";
 
-export { READ_BY_OPEN };
-
 export const READ_BY_HEADER = `${READ_BY_OPEN} (generated: npm run page-readers -- --write; do not edit)`;
 const READ_BY_CLOSE = "-->";
 

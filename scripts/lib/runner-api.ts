@@ -17,11 +17,9 @@ import { BLOCK_KINDS } from "./block-kinds.ts";
 
 /** A story's stop: why a step failed. */
 export const stopSchema = z.object({ reason: z.string() });
-export type Stop = z.infer<typeof stopSchema>;
 
 /** A decision's answer: its text, whether it accepted the recommendation, and when it was given. */
 export const decisionAnswerSchema = z.object({ text: z.string(), accepted: z.boolean(), at: z.string() });
-export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
 
 /** One decision of a park: its number, its Markdown as written, its recommendation and confidence, and its answer once given. */
 export const decisionSchema = z.object({

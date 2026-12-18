@@ -25,7 +25,6 @@ export const RUN_LINE_SCHEMA = 2;
 
 /** One rate-limit window at a reading: its used share and when it resets (epoch seconds). */
 export const windowSchema = z.looseObject({ used_percentage: z.number(), resets_at: z.number() });
-export type Window = z.infer<typeof windowSchema>;
 
 /** The two rate-limit windows at one reading; a window the reading did not hold is null. */
 export const usageReadingSchema = z.looseObject({ five_hour: windowSchema.nullable(), seven_day: windowSchema.nullable() });
@@ -44,7 +43,6 @@ export type AgentLine = z.infer<typeof agentLineSchema>;
 
 /** One planned unit of a phase: its workers (continuations included), their dollars (null when none ran or one is unpriced), output tokens and model. */
 export const unitLineSchema = z.looseObject({ id: z.string(), workers: z.number(), cost_usd: z.number().nullable(), output_tokens: z.number(), model: z.string().nullable() });
-export type UnitLine = z.infer<typeof unitLineSchema>;
 
 /**
  * One line of `full-runs.jsonl`, schema 1 or 2, as the runner (`run-queue-procs.ts`, `run-queue-lines.ts`) and

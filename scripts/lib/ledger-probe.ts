@@ -29,7 +29,6 @@ import type { StoryRun } from "./token-report-story.ts";
 
 /** The clause kinds, in the order the grammar lists them. */
 export const PROBE_KINDS = ["agent", "hook", "bash", "read", "edit", "report"] as const;
-export type ProbeKind = (typeof PROBE_KINDS)[number];
 
 /** One clause: its text as written (inside the backticks), its agent limit, and its argument. */
 export type ProbeClause =

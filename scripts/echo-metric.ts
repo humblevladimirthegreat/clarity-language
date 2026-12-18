@@ -10,9 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { defineCli } from '../src/define-cli.mjs';
 import { parseCsv, serializeCsv } from '../src/csv.ts';
 import { tmpPath } from '../src/tmp-paths.ts';
-import { echo, loadPron, WEIGHTS, type Weights } from '../src/echo-metric.ts';
-
-export { echo, loadPron, WEIGHTS, type Weights };
+import { echo, WEIGHTS, type Weights } from '../src/echo-metric.ts';
 
 const PRON = tmpPath('out', 'echo-pron', 'pron.csv');
 const OUT = tmpPath('out', 'echo-pron');
