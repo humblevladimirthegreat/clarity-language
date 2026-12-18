@@ -37,6 +37,7 @@ import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
+import { alwaysNotAsNever } from "./read-never.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
@@ -671,6 +672,7 @@ export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(claus
   const here: Here = { ...outer, reading };
   for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  alwaysNotAsNever(here, clauseFrames);
   overTermDenials(reading, clauseFrames);
   return reading;
 }
@@ -834,6 +836,7 @@ function readClause(clause: Clause, utterance: number, body: number, id: Reading
   const here: Here = { ctx, reading, utterance, body };
   for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  alwaysNotAsNever(here, clauseFrames);
   overTermDenials(reading, clauseFrames);
   earlierMembers(reading, ctx);
   stackedHinge(reading);

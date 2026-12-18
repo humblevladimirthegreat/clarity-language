@@ -272,7 +272,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "predication.md#in-progress", quote: "A thing root on `/ɡ/` stays a kind", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
-      { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "a second way to say `hal`", why: "the reader reads `zazozon godozel hal.` as the restrictor `hal` over a plain kind and `zazozon godozel gul hual.` as `hual` over a `u` list on the kind, so a `same` pair of the two reads differently" },
     ],
   },
 } satisfies GrammarFile;
