@@ -43,6 +43,7 @@ row stanceJoinNamed | word | open | rejects stanceJoinNamed
   slot: th {parser.JOIN_SERIES} -n
   note: Join-relations frame a noun or an event, and a stance is neither, so no reading composes.
   advice: Close a `/th/` join with `-l`, `-m` or `-r` (`thal`).
+  also cites: join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
   accept: zazozon vowurol thomam thelom thal.
   reject: zazozon vowurol thomam thelom than.
 -->
