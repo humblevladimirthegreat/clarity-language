@@ -5797,7 +5797,7 @@
     "tracked": true
   },
   "src/parse/lookahead-cache.test.ts": {
-    "hash": "e8c5cb347e30",
+    "hash": "ce6c0884e85a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

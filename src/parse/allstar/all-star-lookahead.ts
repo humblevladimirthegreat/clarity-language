@@ -67,8 +67,9 @@ export type AmbiguityReport = (message: string) => void;
 // Ageben: the learned DFAs as plain data, so the Node-only lookahead cache (src/parse/lookahead-cache.ts) can save them
 // and seed another parser's. A DFA is stored under its decision and its predicate string (`PredicateSet.toString`). A
 // state is [prediction, configs, edges]: its prediction, or -1 when it is not an accept state; each config as its alt,
-// its ATN state number, its stack's length, then the stack's state numbers; each edge as a token type index, then the
-// target's index in `states`, or -1 for the error state.
+// its ATN state's place in `atn.states`, its stack's length, then the stack's states' places; each edge as a token type
+// index, then the target's index in `states`, or -1 for the error state. An ATN state is saved by its place, not its
+// `stateNumber`: `removeState` (./atn.ts) splices states out, so later states reuse numbers and a number can name two.
 export type SavedState = [number, number[], number[]]
 export type SavedDFA = { decision: number; predicates: string; start: number; states: SavedState[] }
 
@@ -156,19 +157,21 @@ export class LLStarLookaheadStrategy extends LLkLookaheadStrategy {
 
     // Ageben: what the DFAs are built over, as one string the lookahead cache hashes for its key: each ATN state with
     // its transitions, the decision states, and the token vocabulary (each type's index and categories), on which a
-    // DFA's edges and `tokenMatcher` turn. Gate code is left out: a DFA is stored under its predicate values.
+    // DFA's edges and `tokenMatcher` turn. Gate code is left out: a DFA is stored under its predicate values. A state
+    // is named by its place in `atn.states`, as the saved configs name it (`SavedState`), then its number.
     grammarKeyMaterial(tokens: readonly TokenType[]): string {
+        const place = statePlaces(this.atn)
         const parts: string[] = []
         for (const state of this.atn.states) {
-            let line = `${state.stateNumber} ${state.type} ${state.rule.name} ${state.decision ?? ""} ${state.epsilonOnlyTransitions ? 1 : 0}`
+            let line = `${place.get(state)} ${state.stateNumber} ${state.type} ${state.rule.name} ${state.decision ?? ""} ${state.epsilonOnlyTransitions ? 1 : 0}`
             for (const t of state.transitions) {
-                if (t instanceof AtomTransition) line += ` t${t.tokenType.tokenTypeIdx}>${t.target.stateNumber}`
-                else if (t instanceof RuleTransition) line += ` r${t.rule.name}>${t.target.stateNumber}/${t.followState.stateNumber}`
-                else line += ` e>${t.target.stateNumber}`
+                if (t instanceof AtomTransition) line += ` t${t.tokenType.tokenTypeIdx}>${place.get(t.target)}`
+                else if (t instanceof RuleTransition) line += ` r${t.rule.name}>${place.get(t.target)}/${place.get(t.followState)}`
+                else line += ` e>${place.get(t.target)}`
             }
             parts.push(line)
         }
-        parts.push(`decisions ${this.atn.decisionStates.map((s) => s.stateNumber).join(",")}`)
+        parts.push(`decisions ${this.atn.decisionStates.map((s) => place.get(s)).join(",")}`)
         for (const type of [EOF, ...tokens].sort((a, b) => a.tokenTypeIdx - b.tokenTypeIdx)) {
             parts.push(`token ${type.name} ${type.tokenTypeIdx} ${(type.categoryMatches ?? []).join(",")}`)
         }
@@ -188,6 +191,7 @@ export class LLStarLookaheadStrategy extends LLkLookaheadStrategy {
     // `dfa.states` only once its DFA learns). An accept state is saved without its configs, which no prediction reads.
     exportDFAs(): SavedDFA[] {
         const out: SavedDFA[] = []
+        const place = statePlaces(this.atn)
         this.dfas.forEach((cache, decision) => {
             for (const [predicates, dfa] of Object.entries(cache.byPredicates)) {
                 if (dfa?.start === undefined) continue
@@ -207,7 +211,7 @@ export class LLStarLookaheadStrategy extends LLkLookaheadStrategy {
                     start: 0,
                     states: states.map((state) => [
                         state.isAcceptState ? state.prediction : -1,
-                        state.isAcceptState ? [] : state.savedConfigs ?? state.configs.elements.flatMap((c) => [c.alt, c.state.stateNumber, c.stack.length, ...c.stack.map((s) => s.stateNumber)]),
+                        state.isAcceptState ? [] : state.savedConfigs ?? state.configs.elements.flatMap((c) => [c.alt, place.get(c.state), c.stack.length, ...c.stack.map((s) => place.get(s))]),
                         Object.entries(state.edges).flatMap(([token, target]) => [Number(token), target === DFA_ERROR ? -1 : index.get(target)]),
                     ]),
                 })
@@ -791,8 +795,9 @@ function newDFAState(closure: ATNConfigSet): DFAState {
 }
 
 // Ageben: a DFA rebuilt from one `SavedDFA`, or undefined when the data does not fit the ATN. Each state's configs
-// are built only when a prediction reads them (a miss from that state), in their saved order, so the key is the one
-// a cold parser gave the state; the states join `dfa.states` only when the DFA first learns a state (`addDFAState`).
+// are built only when a prediction reads them (a miss from that state), in their saved order and from the ATN states
+// at their saved places, so the key is the one a cold parser gave the state; the states join `dfa.states` only when
+// the DFA first learns a state (`addDFAState`).
 function seededDFA(atn: ATN, entry: SavedDFA): DFA | undefined {
     if (!Array.isArray(entry.states)) return undefined
     const states: DFAState[] = []
@@ -837,8 +842,13 @@ function seededDFA(atn: ATN, entry: SavedDFA): DFA | undefined {
     return { atnStartState: atn.decisionStates[entry.decision], decision: entry.decision, states: {}, start, seeded: states.filter((s) => !s.isAcceptState) }
 }
 
-// Ageben: whether a saved config list is whole: each config an alt, an ATN state number and a stack length, then that
-// many state numbers.
+// Ageben: each ATN state's place in `atn.states`, by which `SavedState` configs name it.
+function statePlaces(atn: ATN): Map<ATNState, number> {
+    return new Map(atn.states.map((state, place) => [state, place]))
+}
+
+// Ageben: whether a saved config list is whole: each config an alt, an ATN state's place and a stack length, then that
+// many places.
 function fitsATN(atn: ATN, flat: unknown[]): boolean {
     const isState = (n: unknown): boolean => Number.isInteger(n) && n >= 0 && n < atn.states.length
     for (let i = 0; i < flat.length; ) {

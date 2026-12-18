@@ -63,14 +63,18 @@ function freshHost(): ReturnType<typeof lookaheadHost> {
 }
 
 const texts = docTexts();
+/** The texts the saved file learns from: the first half, so a seeded parser also misses on the rest. */
+const learned = Math.floor(texts.length / 2);
 const saved = join(dir, "lookahead.json");
 let coldOutcomes: unknown[] | undefined;
-/** A cold parser's outcomes on the doc texts, its DFAs saved to `saved`; once. */
+/** A cold parser's outcomes on the doc texts, its DFAs saved to `saved` after the first half; once. */
 function coldRun(): unknown[] {
   if (coldOutcomes) return coldOutcomes;
   const cold = freshHost();
-  coldOutcomes = outcomes(parsers.get(cold.strategy)!, texts);
+  const parser = parsers.get(cold.strategy)!;
+  coldOutcomes = outcomes(parser, texts.slice(0, learned));
   saveLookahead(cold, saved);
+  coldOutcomes.push(...outcomes(parser, texts.slice(learned)));
   return coldOutcomes;
 }
 
@@ -79,8 +83,12 @@ test("a parser seeded from a saved file parses each doc example as a cold parser
   assert.ok(cold.some((o) => typeof o === "string" && o.startsWith("rejected:")), "the corpus has a text the parser rejects");
   const seeded = freshHost();
   assert.equal(seedLookahead(seeded, saved), true);
-  assert.deepEqual(outcomes(parsers.get(seeded.strategy)!, texts), cold);
-  assert.equal(seeded.strategy.learnedStates(), 0, "every prediction came from the seed");
+  const parser = parsers.get(seeded.strategy)!;
+  assert.deepEqual(outcomes(parser, texts.slice(0, learned)), cold.slice(0, learned));
+  assert.equal(seeded.strategy.learnedStates(), 0, "every prediction on the texts the file learned from came from the seed");
+  // The rest miss from seeded states, which build their configs from the saved ATN states.
+  assert.deepEqual(outcomes(parser, texts.slice(learned)), cold.slice(learned));
+  assert.ok(seeded.strategy.learnedStates() > 0, "the seeded parser missed and learned on the rest");
 });
 
 test("a file under another key, cut off, or not a saved cache is ignored, and the parser starts cold", () => {
@@ -88,7 +96,8 @@ test("a file under another key, cut off, or not a saved cache is ignored, and th
   const host = freshHost();
   const key = grammarKey(host);
   const text = readFileSync(saved, "utf8");
-  const write = (name: string, content: string): string => {
+  const { version } = JSON.parse(text) as { version: number };
+  const write =(name: string, content: string): string => {
     const file = join(dir, name);
     writeFileSync(file, content);
     return file;
@@ -102,8 +111,8 @@ test("a file under another key, cut off, or not a saved cache is ignored, and th
     write("empty.json", ""),
     write("array.json", "[]"),
     write("other-version.json", JSON.stringify({ ...JSON.parse(text), version: 0 })),
-    write("bad-state.json", JSON.stringify({ version: 1, key, dfas: [{ decision: 0, predicates: "", start: 0, states: [[-1, [0, 1e9, 0], []]] }] })),
-    write("bad-edge.json", JSON.stringify({ version: 1, key, dfas: [{ decision: 0, predicates: "", start: 0, states: [[-1, [], [3, 7]]] }] })),
+    write("bad-state.json", JSON.stringify({ version, key, dfas: [{ decision: 0, predicates: "", start: 0, states: [[-1, [0, 1e9, 0], []]] }] })),
+    write("bad-edge.json", JSON.stringify({ version, key, dfas: [{ decision: 0, predicates: "", start: 0, states: [[-1, [], [3, 7]]] }] })),
   ];
   for (const file of ignored) assert.equal(seedLookahead(host, file), false, file);
   assert.equal(readLookahead(otherKey, key), undefined);

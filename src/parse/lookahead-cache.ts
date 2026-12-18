@@ -17,7 +17,7 @@ export const LOOKAHEAD_CACHE_FILE = tmpPath("cache", "lookahead.json");
 export const LOOKAHEAD_CACHE_CAP = 64 * 1024 * 1024;
 
 /** The version of the file's format; a file of another version is not a saved cache. */
-const VERSION = 1;
+const VERSION = 2;
 
 /** The file: its format's version, the grammar's key, and the DFAs. */
 type SavedCache = { version: number; key: string; dfas: SavedDFA[] };
