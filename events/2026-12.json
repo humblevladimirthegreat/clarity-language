@@ -83212,5 +83212,362 @@
       "id": "series-gloss-index-memo",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T23:00:37.665Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:00:37.652Z",
+      "id": "section-examples-once",
+      "kind": "taken-up"
+    },
+    "seq": 4547,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:00:38.748Z",
+    "by": "runner",
+    "command": {
+      "id": "section-examples-once",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4548,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:00:38.788Z",
+    "by": "runner",
+    "command": {
+      "id": "section-examples-once",
+      "kind": "run-started"
+    },
+    "seq": 4549,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:10:55.014Z",
+    "by": "runner",
+    "command": {
+      "id": "section-examples-once",
+      "kind": "phase-started"
+    },
+    "seq": 4550,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:10:57.295Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.76
+      },
+      "finished": "1",
+      "id": "section-examples-once",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.76
+      }
+    },
+    "seq": 4551,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:10:57.548Z",
+    "by": "runner",
+    "command": {
+      "id": "section-examples-once",
+      "kind": "finishing"
+    },
+    "seq": 4552,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:10:57.623Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:10:57.609Z",
+      "id": "section-examples-once",
+      "kind": "step-begun",
+      "main": "9ff090228fc2c1520a521e420b8c5019529ba70a",
+      "step": "retro",
+      "tip": "89088c8e541f510417c87de9b4143f92a36dabf9"
+    },
+    "seq": 4553,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:14:21.921Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "phase-started"
+    },
+    "seq": 4554,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:14:23.691Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.16
+      },
+      "finished": "1",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.16
+      }
+    },
+    "seq": 4555,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:14:23.820Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "finishing"
+    },
+    "seq": 4556,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:14:23.860Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:14:23.853Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "9ff090228fc2c1520a521e420b8c5019529ba70a",
+      "step": "audit",
+      "tip": "81b06cd69caeb6dbd95b0e562fed5302ebc70582"
+    },
+    "seq": 4557,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:30.757Z",
+    "by": "runner",
+    "command": {
+      "id": "section-examples-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.36
+      }
+    },
+    "seq": 4558,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:30.791Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:15:30.783Z",
+      "id": "section-examples-once",
+      "kind": "step-begun",
+      "main": "9ff090228fc2c1520a521e420b8c5019529ba70a",
+      "step": "rebase",
+      "tip": "bc9657868d901b928bb16542c7c54bc4f8bdc9ce"
+    },
+    "seq": 4559,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:30.912Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:15:30.900Z",
+      "id": "section-examples-once",
+      "kind": "step-begun",
+      "main": "9ff090228fc2c1520a521e420b8c5019529ba70a",
+      "step": "merge",
+      "tip": "d99a189cba250472a65567c7232a7c11c51132ec"
+    },
+    "seq": 4560,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:31.077Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:15:31.067Z",
+      "id": "section-examples-once",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "fold",
+      "tip": "d99a189cba250472a65567c7232a7c11c51132ec"
+    },
+    "seq": 4561,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:31.553Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:15:31.546Z",
+      "id": "section-examples-once",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "cleanup",
+      "tip": "d99a189cba250472a65567c7232a7c11c51132ec"
+    },
+    "seq": 4562,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:31.876Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 61,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 19,
+            "moved": 0,
+            "removed": 4
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 14,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 95,
+        "lines_modified": 6,
+        "lines_removed": 6
+      },
+      "id": "section-examples-once",
+      "kind": "done"
+    },
+    "seq": 4563,
+    "subject": {
+      "id": "section-examples-once",
+      "kind": "story"
+    }
   }
 ]
