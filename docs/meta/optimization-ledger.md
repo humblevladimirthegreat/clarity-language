@@ -2705,7 +2705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-pages-and-data 2026-12-17: not exercised, one-lookup chains after the 7 lookup-chain fires cost 0k, below the 50k trigger
   - gap-classes-member-claims 2026-12-17: no effect, the one one-lookup chain of three turns after the fire (P1 calls 47 to 49) cost 44k weighted, under the 50k trigger
   - prose-in-step-judge-intermediate-1 2026-12-17: promote, `afa3a88d`'s one-lookup chains after its `lookup-chain` fire cost 202k (calls 27-32 and 88-91), past the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
-  - runner-ui-done-panel 2026-12-18: promote, after the owner's lookup-chain fire (about call 11) its one-lookup chains of three or more turns cost 107k (calls 39-43 and 45-47), over the 50k trigger
+  - runner-ui-done-panel 2026-12-18: promote, after the owner's lookup-chain fire (about call 11) its one-lookup chains of three or more turns cost 107k (calls 39-43 and 45-47), over the 50k trigger; not applied: a second fire per owner is outside the unattended envelope (an advisory nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
