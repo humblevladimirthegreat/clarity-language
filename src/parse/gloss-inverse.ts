@@ -23,6 +23,7 @@ import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
+import { shapeRowsOverridden } from "./word-shape-rows.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
 /** The endings a content root is glossed under when building the index, in the given inventory: **-l**, **-m**, **-n**. */
@@ -141,8 +142,33 @@ export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
   return index;
 }
 
-/** Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. */
+const seriesIndexes = new WeakMap<ClassifyTables, GlossIndex>();
+
+/**
+ * Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. Built once
+ * per tables object and copied on every call, so a caller may add to its copy; built afresh and stored nowhere while
+ * `withWordShapeRows` swaps the shape rows.
+ */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
+  if (shapeRowsOverridden()) return buildSeriesGlossIndex(tables);
+  let index = seriesIndexes.get(tables);
+  if (!index) seriesIndexes.set(tables, (index = buildSeriesGlossIndex(tables)));
+  return copyGlossIndex(index);
+}
+
+/** A copy a caller may add to: new maps and sets, each in the same insertion order. */
+function copyGlossIndex(index: GlossIndex): GlossIndex {
+  const copySets = (map: Map<string, Set<string>>) => new Map([...map].map(([key, set]) => [key, new Set(set)]));
+  return {
+    inventory: index.inventory,
+    forms: copySets(index.forms),
+    roots: copySets(index.roots),
+    ...(index.sakes && { sakes: new Map(index.sakes) }),
+    ability: index.ability,
+  };
+}
+
+function buildSeriesGlossIndex(tables: ClassifyTables): GlossIndex {
   const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);

@@ -4,11 +4,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
-import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
+import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, indexRootForms, restrictorGloss, seriesGlossIndex } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { tryCorpusParse } from "./corpus-parse.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
+import { withWordShapeRows } from "./word-shape-rows.js";
 
 // test-shard-group: doc-example-index
 
@@ -159,5 +160,35 @@ describe("restrictorGloss", () => {
       cases.map(([surface, afterOccasions]) => restrictorGloss(surface, tables, afterOccasions)),
       ["h-only-when", "h-never", "w-always", "h-toward-x-always", "h-amid-x-always"],
     );
+  });
+});
+
+describe("seriesGlossIndex", () => {
+  const content = (built: GlossIndex) => ({ forms: built.forms, roots: built.roots, sakes: built.sakes });
+
+  it("hands each call an equal copy that a caller may add to", () => {
+    const first = seriesGlossIndex(tables);
+    const second = seriesGlossIndex(tables);
+    assert.notEqual(first, second);
+    assert.notEqual(first.forms, second.forms);
+    assert.deepEqual(content(first), content(second));
+    const root = tables.published.keys().next().value!;
+    const before = first.forms.size;
+    indexRootForms(first, root, tables);
+    assert.ok(first.forms.size > before);
+    assert.deepEqual(content(seriesGlossIndex(tables)), content(second));
+  });
+
+  it("builds afresh and keeps nothing while the shape rows are swapped", () => {
+    const own = { ...tables, sakeGloss: new Map(tables.sakeGloss) };
+    const [sakeRoot, sakeLabel] = own.sakeGloss.entries().next().value!;
+    const inside = withWordShapeRows([], () => seriesGlossIndex(own));
+    assert.deepEqual(content(inside), content(seriesGlossIndex(tables)));
+    // Had the swapped call stored its index, this call would still show the sake it no longer has.
+    own.sakeGloss.delete(sakeRoot);
+    assert.equal(seriesGlossIndex(own).sakes?.has(sakeLabel), false);
+    // Outside the swap the index is kept: a later change to the tables is not seen.
+    own.sakeGloss.set(sakeRoot, sakeLabel);
+    assert.equal(seriesGlossIndex(own).sakes?.has(sakeLabel), false);
   });
 });

@@ -43,6 +43,11 @@ function shapeRows(): readonly WordShapeRow[] {
   return override ?? (loaded ??= wordShapeRowsOf(GRAMMAR_FILES));
 }
 
+/** Whether `withWordShapeRows` has swapped in a test's rows right now, so a value built from word parsing is not kept. */
+export function shapeRowsOverridden(): boolean {
+  return override !== undefined;
+}
+
 // Hits by `miss` flag and text, a miss kept as `null` so it is not laid again. Cleared past the cap, for the long-lived
 // browser game and editor, and whenever `withWordShapeRows` swaps the rows, so a test's rows are never answered from it.
 const hitMemo = new Map<string, WordShapeHit | null>();
