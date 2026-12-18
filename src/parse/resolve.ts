@@ -800,7 +800,8 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
  * A stacked `/th/` **-r** is a word only as such a blank (verb-and-stance-joins.md#standalone-stance-joins).
  */
 function pushGap(ctx: Ctx, word: LexWord): void {
-  if (ctx.standIn?.raw[1] === "e") ctx.innerGaps.push(word);
+  const standIn = ctx.standIn?.family;
+  if (standIn?.kind === "joinMarker" && standIn.series === "e") ctx.innerGaps.push(word);
   else if (ctx.question) ctx.gaps.push(word);
   else if (word.pos === "th" && word.family.kind === "joinMarker" && word.family.series.length > 1) throw new ConstructionError("stackedJoinResume", word.raw);
 }

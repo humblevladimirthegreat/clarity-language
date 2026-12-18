@@ -114,6 +114,23 @@ describe("forms drill", () => {
     }
   });
 
+  it("drills a sample of the series sets: a bare restrictor moves with its series, a blank in a whether-clause stays one", async () => {
+    const ctx = drillContext([
+      // A blank inside `derl` (fill-ask-roles.md#blank-in-dependent), read by the stand-in's series code.
+      { kind: "doc", text: "zazozon vanam derl zar vowurol.", page: "p.md", line: 1 },
+      // Bare restrictors (`hual` always, `har` sometimes), which `parser.TIME_JOINS` spells as their series and ending.
+      { kind: "doc", text: "yel zahelan vowurol vul. har.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zazozon hual vowurol.", page: "p.md", line: 3 },
+      { kind: "doc", text: "zazozon vowurol herulal huel.", page: "p.md", line: 4 },
+      { kind: "reject", text: "zazozon vowurol huel.", row: "bareRestrictor", file: "src/grammar/restrictors/occasions.ts" },
+    ]);
+    for (const set of ["parser.KIND_SERIES", "parser.SEQUENCE_SERIES"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
   it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },

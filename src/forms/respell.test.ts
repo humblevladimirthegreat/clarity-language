@@ -71,6 +71,8 @@ describe("respell", () => {
     // A hook before an `x` seam takes the written form of the hook it becomes: `em`, written whole, as `el` goes short.
     const hookEmEl: Inventory = { name: "hook em:el", words: new Map(), senses: new Map(), slots: { hook: new Map([["em", "el"]]) } };
     assert.equal(respellWord("zemxuam", DEFAULT_INVENTORY, hookEmEl), "zexuam");
+    // A bare restrictor `parser.TIME_JOINS` spells is its series and ending, so a series trade moves it too.
+    assert.equal(respellWord("hual", DEFAULT_INVENTORY, SERIES_UE), "huel");
   });
 
   it("trades a sense form at word level", () => {

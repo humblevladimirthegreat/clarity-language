@@ -7,7 +7,6 @@ import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.j
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
-import { jobOfFormIn } from "./inventory.js";
 import { actWordJob, codeInventory } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 
@@ -62,15 +61,13 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
  * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
  * the whole-word rule. An act, stance or polar word is a closed word spelled whole, whatever series its vowels are, so
- * only the whole-word rule respells it.
+ * only the whole-word rule respells it. A bare restrictor that `parser.TIME_JOINS` spells (`hual`) is its series and
+ * ending, so a trade of either respells it as any join word (the drill's traded tables spell that set so too).
  */
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
   if (whole !== undefined) return whole;
   if (actWordJob(word.raw, codeInventory())) return word.raw;
-  // A bare restrictor on `/h/` that `parser.TIME_JOINS` spells (`hual`, and after a hooked join's hook, `huxam`) is
-  // spelled by that set, not by its series and ending, so only the sense rule above respells its join.
-  const timeJoin = word.pos === "h" && word.family.kind === "joinMarker" && jobOfFormIn(codeInventory(), "parser.TIME_JOINS", word.family.series + (word.ending ?? "")) !== undefined;
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
@@ -87,7 +84,6 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
     .map((part) => {
       if (join && part.slot === "series") return join;
       if (join && part.slot === "ending") return "";
-      if (timeJoin && (part.slot === "series" || part.slot === "ending")) return part.letters;
       return spellPart(part, to, { seamHook, joinHook });
     })
     .join("");

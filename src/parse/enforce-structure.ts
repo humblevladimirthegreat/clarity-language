@@ -449,9 +449,9 @@ function beforeVerb(units: Unit[], at: number): boolean {
  * `/w/` the `/w/` word right before it in its run that is no restrictor. A hooked join's join part is its own row's
  * (`hookedJoinRestrictor`). Code, not `bareRestrictor`'s row: no partner field states a run that a frame word ends.
  */
-export function enforceRestrictorOccasion(word: LexWord, listed: boolean, inventory: FormInventory): void {
+export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
   if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
-  if (!timeJoins(inventory).has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
+  if (!timeJoins(codeInventory()).has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
 }
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
@@ -460,11 +460,11 @@ function isOccasionWord(word: LexWord | undefined): boolean {
 }
 
 /** The `/h/` words a list shares after its join (`… val herulal`) are a run too: a restrictor there takes the shared `/h/` word before it. */
-function enforceSharedRestrictors(shared: readonly CoordShared[], inventory: FormInventory): void {
+function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
   shared.forEach((item, i) => {
     if (isScaleShared(item) || item.word.pos !== "h") return;
     const before = shared[i - 1];
-    enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word), inventory);
+    enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word));
   });
 }
 
@@ -473,13 +473,13 @@ function enforceSharedRestrictors(shared: readonly CoordShared[], inventory: For
  * right before it (`… val herulal hol`), which the reader's list does not hold. `lead` is that word where it stands
  * before the whole unit list (a verb list's shared units).
  */
-function enforceListRestrictors(units: readonly Unit[], inventory: FormInventory, lead?: LexWord): void {
+function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
   const occasions = restrictorOccasions(units);
   units.forEach((unit, i) => {
     if (unit.kind !== "h" || unit.unit.word.pos !== "h") return;
     const prev = units[i - 1];
     const before = i === 0 ? lead : prev!.kind === "h" ? undefined : unitWords(prev).at(-1);
-    enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before), inventory);
+    enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
   });
 }
 
@@ -488,27 +488,27 @@ function enforceListRestrictors(units: readonly Unit[], inventory: FormInventory
  * list and of the words a join shares, and the `/w/` restrictors of every run. `enforceResult` runs it last, so a
  * narrower rule names the sentence first. A `citation` (`citesOneWord`) is not held to it.
  */
-export function restrictorVisitor(citation: boolean, inventory: FormInventory): Visitor {
+export function restrictorVisitor(citation: boolean): Visitor {
   // The `/w/` word before, while the walk is inside one run of `/w/` words: it visits a host's run in text order, then the host.
   let run: LexWord | undefined;
   return {
     // A `/w/` restrictor's occasion is the `/w/` word right before it in its run, an earlier restrictor apart.
     word(word, slot) {
       const inRun = slot === "modifier" || slot === "hookModifier";
-      if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor", inventory);
+      if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor");
       run = inRun ? word : undefined;
     },
     join(_join, site) {
-      if (site.kind !== "clauseCoord") enforceSharedRestrictors(site.coord.parts[site.index]!.shared, inventory);
+      if (site.kind !== "clauseCoord") enforceSharedRestrictors(site.coord.parts[site.index]!.shared);
     },
     enter(node) {
-      if (node.kind === "clause" && !citation) enforceListRestrictors(node.clause.units, inventory);
-      if (node.kind === "island" && !islandClauseGroup(node.island.units)) enforceListRestrictors(node.island.units, inventory);
+      if (node.kind === "clause" && !citation) enforceListRestrictors(node.clause.units);
+      if (node.kind === "island" && !islandClauseGroup(node.island.units)) enforceListRestrictors(node.island.units);
       if (node.kind !== "vp") return;
       for (const part of node.coord.parts) {
-        for (const item of part.itemUnits ?? []) enforceListRestrictors(item.units, inventory);
+        for (const item of part.itemUnits ?? []) enforceListRestrictors(item.units);
         const lead = part.shared.at(-1);
-        if (part.sharedUnits) enforceListRestrictors(part.sharedUnits, inventory, lead && !isScaleShared(lead) ? lead.word : undefined);
+        if (part.sharedUnits) enforceListRestrictors(part.sharedUnits, lead && !isScaleShared(lead) ? lead.word : undefined);
       }
     },
   };

@@ -11,7 +11,7 @@ import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { leaf, listedLeaf, restrictorLeaf, rootOf, wordLeaf, type Ending } from "./words.js";
+import { leaf, listedLeaf, restrictorLeaf, rootOf, spelledOverlayCode, wordLeaf, type Ending } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -507,10 +507,15 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   }
   if (!isEnding(ending)) {
     // A bar on an ending no plain content word takes (an overlay on **-r**, overlay-kinds: `thagor` when the rows put
-    // a plan there) is its written form, when the gloss index glosses that form as the bar's gloss.
+    // a plan there) is its written form, when the gloss index glosses that form as the bar's gloss. The root and
+    // ending are the overlay word's code, written as the tables' inventory spells it (`spelledOverlayCode`).
     const [part] = term.stem;
     const root = term.stem.length === 1 && part?.length === 1 ? rootOf(part[0]!, tables) : undefined;
-    const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(`${p}${root}${ending}`, tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
+    const spell = (p: string): string => {
+      const spelled = spelledOverlayCode(p, root!, ending!, tables);
+      return `${p}${spelled.root}${spelled.ending}`;
+    };
+    const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(spell(p), tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
     if (written.length === 1) return written[0]!;
     throw new Unrealized("missingValue", "a bar with no ending in the view");
   }

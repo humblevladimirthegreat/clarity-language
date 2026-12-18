@@ -279,7 +279,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     },
   });
   // After every other rule: a restrictor that needs an occasion and has none (more-occasions.md#more-occasions).
-  visitResult(result, restrictorVisitor(citesOneWord(result), tables.inventory));
+  visitResult(result, restrictorVisitor(citesOneWord(result)));
 }
 
 /**

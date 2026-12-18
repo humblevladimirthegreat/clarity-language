@@ -3,7 +3,7 @@
  * spelling; every corpus text that uses the set is respelled, the engines run on it under the traded inventory and on
  * the original under the default, and the set is row-driven when every value is the same up to the respelling.
  */
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { formatReadings } from "../interpret/cli.js";
 import { formatProbe, runProbeCase, type ProbeCase } from "../interpret/probe.js";
@@ -26,6 +26,7 @@ import {
   heldBackMembers,
   measureSets,
   partIndex,
+  placedAfter,
   tradedInventory,
   tradedMembers,
   tradedOverlays,
@@ -34,7 +35,7 @@ import {
   type PartIndex,
 } from "./drill-sets.js";
 import { type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
-import { DEFAULT_INVENTORY, respelledWords, respellText, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -176,9 +177,35 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
   const host = hostSet(set, cycle, ctx.tables.inventory);
   if (!host) return ctx.tables;
-  const inventory = movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`);
+  const madeOf = ctx.madeOf.get(set);
+  const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
+  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`), host, to);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/**
+ * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
+ * words under the trade `to`: such a set spells each member whole, but its words are made of parts a trade of another
+ * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
+ * and no traded word on `/h/` is spelled as one of them.
+ */
+function recomposedPlaced(inventory: FormInventory, host: string, to: Inventory | undefined): FormInventory {
+  if (!to) return inventory;
+  let out = inventory;
+  for (const placed of Object.keys(inventory.sets)) {
+    const letters = placed === host ? undefined : placedAfter(placed);
+    if (!letters) continue;
+    const moves = new Map<string, string>();
+    for (const form of Object.values(membersByJob(inventory, placed))) {
+      const next = new Set(letters.map((pos) => respellWord(pos + form, DEFAULT_INVENTORY, to).slice(pos.length)));
+      invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters.join(", ")}`);
+      const [spelled] = next;
+      if (spelled !== form) moves.set(form, spelled!);
+    }
+    if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
+  }
+  return out;
 }
 
 /**
