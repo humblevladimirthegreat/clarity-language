@@ -83,6 +83,9 @@ describe("respell", () => {
     assert.equal(respellText("thohem blerulal. doher.", DEFAULT_INVENTORY, hinge), "thoval blerulal. dovar.");
     // A resume with no earlier word of its stem, and a word the trade spells itself, keep their own spelling.
     assert.equal(respellText("xezer zahelan vowurol.", DEFAULT_INVENTORY, linker), "xezer zahelan vowurol.");
+    // A join on -r is its unspecified member, no resume of the join word before it.
+    const relation: Inventory = { name: "gan:aon", words: new Map(), senses: new Map([["gan", "aon"]]), slots: {} };
+    assert.equal(respellText("zugedal gan blar.", DEFAULT_INVENTORY, relation), "zugedal gaon blar.");
   });
 
   it("spells a holder compound's traded host", () => {
@@ -90,6 +93,9 @@ describe("respell", () => {
     assert.equal(respellText("zalazun theyomazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyorazozon vudurul.");
     assert.equal(respellText("zalazun theyomeyel vudurul.", DEFAULT_INVENTORY, evidential), "zalazun theyoreyel vudurul.");
     assert.equal(respellText("zalazun thebamazozon vudurul.", DEFAULT_INVENTORY, evidential), "zalazun thebamazozon vudurul.");
+    // Only a `/th/` overlay hosts a holder: a word on another letter that opens with a traded form is no holder compound.
+    const mood: Inventory = { name: "gadam:aham", words: new Map(), senses: new Map([["gadam", "aham"]]), slots: {} };
+    assert.equal(respellText("zazozon waram gadamul vowurol.", DEFAULT_INVENTORY, mood), "zazozon waram gadamul vowurol.");
   });
 
   it("keeps what lies between words, and a word that does not parse", () => {

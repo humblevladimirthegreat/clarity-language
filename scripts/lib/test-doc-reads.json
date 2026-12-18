@@ -4172,7 +4172,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "0f04cb13daf1",
+    "hash": "e8d846a6d34e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4205,7 +4205,7 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "f3f27f45708f",
+    "hash": "eedbe9eb5268",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -6821,7 +6821,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "fa8c21147cdd",
+    "hash": "010e3bc3c610",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -5,6 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { overlayCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -46,7 +47,24 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * realizer writes is spelled from the gloss by `spell`.
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
-  return formsOf(root, tables).get(`${pos}${root}${ending}`);
+  const spelled = spelledOverlayCode(pos, root, ending, tables);
+  const surface = `${pos}${spelled.root}${spelled.ending}`;
+  // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
+  return formsOf(spelled.root, tables).get(surface) ?? (spelled.ending === ending ? undefined : wordLeaf(surface, tables));
+}
+
+/**
+ * An overlay word's root and ending as the tables' inventory spells them: the reader reads an overlay word as its job's
+ * code, the default sense form (`overlayWordCode`, src/parse/word-codes.ts), so the realizer writes that code as the
+ * inventory spells its job, where an overlay row on `pos` holds the spelling (`thevum` *memory* is `thevur` when a trade
+ * puts it there). Any other root and ending as they are.
+ */
+export function spelledOverlayCode(pos: string, root: string, ending: string, tables: ClassifyTables): { root: string; ending: string } {
+  const form = overlayCodeSpelling(pos, `${root}${ending}`, tables.inventory, tables.overlays);
+  if (form === undefined) return { root, ending };
+  const split = /^(.*[aeiou])([lmnr])$/.exec(form);
+  if (!split) throw new Error(`an overlay sense form is a stem and a one-letter ending: ${form}`);
+  return { root: split[1]!, ending: split[2]! };
 }
 
 const wordLeaves = new WeakMap<ClassifyTables, Map<string, string | undefined>>();

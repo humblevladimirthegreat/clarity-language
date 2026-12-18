@@ -1,11 +1,11 @@
 /**
- * Act words read by job (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words): a `/y/` word of
- * `closed.turn`, `closed.stance` or `closed.polar` is found by its spelling in the given inventory, and its letters are
- * read as the default inventory spells its job. The grammar rows and the reader's frames name an act by those default
- * letters (its *code*: a series of vowels and an ending), so a trade that respells an act word changes no reading.
+ * Closed words read by job: an act word (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words), a `/y/`
+ * word of `closed.turn`, `closed.stance` or `closed.polar`, or an overlay word, is found by its spelling in the given
+ * inventory, and its letters are read as the default inventory spells its job. The grammar rows and the reader's frames
+ * name such a word by those default letters (its *code*), so a trade that respells it changes no reading.
  */
 import { invariant } from "../assert.js";
-import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import type { Ending } from "./types.js";
 
 /** The sets an act word's spelling can be a member of: act words, stance words and polar words. */
@@ -49,3 +49,58 @@ export function actCodeForm(series: string, ending: string, inventory: FormInven
   const found = actCodeJob(series, ending);
   return found && formOfJob(inventory, found.set, found.job);
 }
+
+/** An overlay sense form's code: the default spelling of its job, as its stem (a root or a join series) and its ending. */
+export type OverlayCode = { stem: string; ending: Extract<Ending, "l" | "m" | "n" | "r"> };
+
+/** The overlay set of an overlay row's kind (`join_relation` is `overlay.joinRelation`). */
+export function overlaySetOf(kind: string): string {
+  return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}`;
+}
+
+/**
+ * The code of an overlay row's sense form `senseForm` of kind `kind` in `inventory`: its job's default sense form, split
+ * into stem and ending; undefined for a set the inventory does not hold, or a sense form its set does not.
+ */
+export function overlayWordCode(kind: string, senseForm: string, inventory: FormInventory): OverlayCode | undefined {
+  const set = overlaySetOf(kind);
+  if (!Object.hasOwn(inventory.sets, set)) return undefined;
+  const job = jobOfFormIn(inventory, set, senseForm);
+  if (job === undefined) return undefined;
+  const form = formOfJob(defaultFormInventory(), set, job);
+  const split = /^(.*[aeiou])([lmnr])$/.exec(form);
+  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${set} ${form}`);
+  return { stem: split[1]!, ending: split[2] as OverlayCode["ending"] };
+}
+
+/** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
+export function overlayKey(pos: string, senseForm: string): string {
+  return `${pos}\0${senseForm}`;
+}
+
+/**
+ * How `inventory` spells the overlay word on `pos` whose code (its job's default sense form) is `code`, when it spells
+ * it otherwise and `overlays`, the overlay rows keyed by `overlayKey`, hold that spelling on `pos`; undefined for a code
+ * the inventory spells as it is, as the default inventory spells every code. The realizer writes an overlay word the
+ * reader read as its code this way (`spelledOverlayCode`, src/realize/words.ts).
+ */
+export function overlayCodeSpelling(pos: string, code: string, inventory: FormInventory, overlays: ReadonlyMap<string, unknown>): string | undefined {
+  return overlayRespellings(inventory).get(code)?.find((form) => overlays.has(overlayKey(pos, form)));
+}
+
+/** Each overlay code that `inventory` spells otherwise, to its spellings, one per set that holds it. */
+const overlayRespellings = perInventory((inventory): ReadonlyMap<string, readonly string[]> => {
+  const out = new Map<string, string[]>();
+  const defaults = defaultFormInventory();
+  for (const set of Object.keys(inventory.sets)) {
+    if (!set.startsWith("overlay.") || !Object.hasOwn(defaults.sets, set)) continue;
+    for (const [job, code] of Object.entries(membersByJob(defaults, set))) {
+      const form = formOfJob(inventory, set, job);
+      if (form === code) continue;
+      const forms = out.get(code) ?? [];
+      forms.push(form);
+      out.set(code, forms);
+    }
+  }
+  return out;
+});

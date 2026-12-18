@@ -28,7 +28,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode } from "./word-codes.js";
+import { actWordCode, overlayKey, overlayWordCode } from "./word-codes.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -82,10 +82,7 @@ export type ClassifyTables = {
   inventory: FormInventory;
 };
 
-/** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
-export function overlayKey(pos: string, senseForm: string): string {
-  return `${pos}\0${senseForm}`;
-}
+export { overlayKey } from "./word-codes.js";
 
 function overlayFromRow(row: OverlayRow): LexOverlay {
   const grade = stanceGrade(row);
@@ -114,6 +111,19 @@ function overlaySenseForm(word: MorphWord): string | null {
   }
 
   return null;
+}
+
+/**
+ * An overlay word with its stem and ending as its job's code, the default sense form (`overlayWordCode`), so every rule
+ * that reads the word's ending or series reads its job; the word as it is when its code is its spelling.
+ */
+function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tables: ClassifyTables): MorphWord {
+  const code = overlayWordCode(kind, senseForm, tables.inventory);
+  if (!code || code.stem + code.ending === senseForm) return word;
+  const { family } = word;
+  if (family.kind === "content") return { ...word, family: { ...family, roots: [code.stem] }, ending: code.ending };
+  invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
+  return { ...word, family: { ...family, series: code.stem }, ending: code.ending };
 }
 
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
@@ -731,7 +741,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
       // Sake overlays register hosts for `x`+vowel sake words, and the mention marker reads only before a span
       // (`markMentions`); the bare spelling is ordinary.
       if (!row || row.kind === "sake" || row.kind === "mention") return undefined;
-      return { ...word, overlay: overlayFromRow(row), reading: overlayReading(row) };
+      return { ...overlayCodeShape(word, row.kind, senseForm, tables), overlay: overlayFromRow(row), reading: overlayReading(row) };
     },
   },
   {

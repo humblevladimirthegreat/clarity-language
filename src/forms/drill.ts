@@ -169,7 +169,7 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
  * an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
  * kinds) runs under the default tables.
  */
-function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
+export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
   if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
   const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
   const overlays = set.startsWith("overlay.") ? tradedOverlays(set, cycle, ctx.overlays) : ctx.overlays;

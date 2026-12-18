@@ -232,6 +232,9 @@ export function wholeStem(word: MorphWord): string {
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
   const ending = `${word.ending ?? ""}${word.resumeSense ?? ""}`;
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
+  // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
+  // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
+  else if ("overlay" in word && word.overlay && /[lmnr]$/.test(body)) body = body.slice(0, -1);
   return body;
 }
 

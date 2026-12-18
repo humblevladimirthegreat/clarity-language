@@ -145,11 +145,13 @@ function stemOf(raw: string): string | undefined {
  * noun would be written without a role letter (`theyom` + `azozon`). Undefined for a word that opens with no traded host.
  */
 function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
+  // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
+  if (prefix !== "th") return undefined;
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
-    if (!/[lmr]$/.test(host)) continue;
+    if (!/[lmr]$/.test(host) || !/^[aeou]/.test(raw.slice(k))) continue;
     const sense = to.senses.get(host);
-    const next = sense !== undefined ? prefix + sense : to.words.get(host);
+    const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
     if (tryParseWord(`z${raw.slice(k)}`)) return next + raw.slice(k);
   }
@@ -164,7 +166,8 @@ export type RespelledWord = TextWord & { next: string };
  * word is spelled by the inventory's rules (`spellParts`); one they leave as it is takes, when it is a holder compound
  * whose host is traded, the host's spelling (`spellHolder`), and when it is a resume (`-r`, pronouns.md#resume-with-r),
  * the stem of the latest word before it with the same stem, as that word is spelled (`xezem … xezer` → `xugohul …
- * xugohur`), whatever its role letter.
+ * xugohur`), whatever its role letter. Only a content word resumes a stem: a join word's vowels are its series, and a
+ * join on **-r** is its unspecified member, not a resume (`gan blar` → `gaon blar`, joins.md#unspecified-member-r-phrase).
  */
 export function respelledWords(text: string, from: Inventory, to: Inventory): RespelledWord[] {
   requireDefault(from);
@@ -175,13 +178,14 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
     if (!parsed) continue;
     const parts = wordParts(parsed);
     const { prefix, stem, tail, ending } = splitWord(parts);
+    const content = parsed.family.kind === "content";
     let next = spellParts(parts, parsed, to);
     if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
-    if (next === parsed.raw && ending === "r" && stem) {
+    if (next === parsed.raw && ending === "r" && stem && content) {
       const resumed = latest.get(stem);
       if (resumed !== undefined) next = prefix + resumed + tail;
     }
-    if (stem) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
+    if (stem && content) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
     out.push({ word, start, next });
   }
   return out;

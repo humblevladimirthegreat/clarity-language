@@ -52,6 +52,22 @@ describe("forms drill", () => {
     assert.equal(verdictOf(await drillSet("parser.HOOK_JOBS", ctx)), "no-trade");
   });
 
+  it("reads a traded overlay word as its job's code, its resume too, and writes the code as the trade spells it", async () => {
+    const ctx = drillContext([
+      // A bar the trade moves onto -r (`thevum` → `thevur`), which the realizer writes as the traded inventory spells it.
+      { kind: "doc", text: "zazozon thevum zol gelazem.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zanal thebam zuol gagebem.", page: "p.md", line: 2 },
+      // A likeness word on another ending (`hewem` → `hewel`), whose resume finds it by the letters it is written with.
+      { kind: "doc", text: "zalazun hewem blazozon vemowul. zahelan dewer vayebel.", page: "p.md", line: 3 },
+      { kind: "doc", text: "zalazun hewel blazozon vemowul.", page: "p.md", line: 4 },
+    ]);
+    for (const set of ["overlay.evidential", "overlay.likeness"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
   it("logs each first difference with the line where the two values part", () => {
     const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };
