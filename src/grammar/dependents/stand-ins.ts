@@ -37,7 +37,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
-        { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
+        { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." },
         { anchor: "dependents.md#dependent-clauses", quote: "Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content)" },
         // A bare `-rl` stand-in before a period stands for the next sentence through its link, as a hinge's `blarl` does
         // (read-terms.ts `headTerm`); with no next sentence it points nowhere.
@@ -131,6 +131,7 @@ export const grammar = {
         { anchor: "stand-in-roles.md#sentence-as-subject", quote: "A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk)." },
         { anchor: "nested-dependents.md#nested-dependents", quote: "a clause has at most one stand-in, since a stand-in ends its clause (dependents.md#dependent-clauses)" },
         { anchor: "nested-dependents.md#nested-dependents", quote: "Any stand-in chains the same way (`… darl … darl …`)." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`." },
       ],
       // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
       // A stance word in the main sentence is a frame of the main reading; in the dependent it is the nested reading's.
@@ -146,9 +147,14 @@ export const grammar = {
         { text: "zazozon vezuyol balazun darl zalazun vehohel.", teach: true },
         { text: "gamahum zarl zazozon vowurol.", teach: true },
         { text: "gagugom zarl zalazun vehohel.", teach: true },
+        // A plain `/ɡ/` right after the stand-in describes it, as after any noun, and stays in the main sentence.
+        { text: "zarl gamahum zazozon vowurol.", teach: true },
       ],
       reject: [{ text: "zazozon vayebel dodozel darl zodozel veruvol.", rejection: "joinlessRun" }],
-      same: [["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."]],
+      same: [
+        ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."],
+        ["gamahum zarl zazozon vowurol.", "zarl gamahum zazozon vowurol."],
+      ],
       differ: [["thevemem zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vezuyol balazun darl thevemem zodozel veruvol."]],
     },
     // The stand-in hosted on an `/h/` or `/th/` hinge (`thahum blarl`); the engine also reads the grounds after a
