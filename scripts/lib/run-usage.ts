@@ -12,7 +12,7 @@ import { writeAtomic } from "./write-atomic.ts";
 import type { StepReading } from "./run-queue-state.ts";
 
 /** Below this many Unaccounted Points the window has been reset, so tracking starts again from the current reading. */
-export const RESET_BELOW = -2;
+export const RESET_BELOW = -10;
 
 const stepReadingSchema = z.object({ used: z.number(), resets_at: z.string().nullable() });
 

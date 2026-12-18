@@ -1028,11 +1028,11 @@ describe("runner-ui page", () => {
     assert.equal(statusCellText(statusCell({ status: "planned" }, null, "held")), "planned (cloud, held)");
     assert.equal(statusCellText(statusCell({ status: "todo" }, null, null)), "todo");
     const todo = { ...backlog, id: "t", status: "todo", size: null };
-    assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 units (2 unsized) · spend 0.24 pts");
+    assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 units (2 unsized) · spend 0.12 pts");
     // A story in progress counts as running whatever its stage, under way or not.
-    assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 units (1 unsized) · spend 0.24 pts");
+    assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 units (1 unsized) · spend 0.12 pts");
     // The epic's own spend, from the server, counts its done stories, which the list no longer shows.
-    assert.equal(epicSummary([backlog], [], { usd: 10, unpriced: 2 }), "1 story · 1 running · ~2 units · spend 0.81 pts (+2 unpriced)");
+    assert.equal(epicSummary([backlog], [], { usd: 10, unpriced: 2 }), "1 story · 1 running · ~2 units · spend 0.40 pts (+2 unpriced)");
     assert.doesNotMatch(epicSummary([backlog], [], { usd: 10, unpriced: 0 }), /\$/);
   });
 

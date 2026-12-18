@@ -67,8 +67,8 @@ describe("run-queue usage tracking", () => {
     assert.deepEqual(rest, { kind: "story", story: "alpha", usd: 1.75, start: { used: 8, resets_at: RESETS, at: tracking.started }, now: { used: 14, resets_at: RESETS }, busy: 1 });
     const report = lines.find((l) => l.startsWith("run-queue: usage after alpha:"));
     assert.ok(report, lines.join("\n"));
-    assert.match(report, /0\.14 pts calculated/);
-    assert.match(report, /reading 8 \(resets \S+\) then, 14 \(resets \S+\) now; Unaccounted Points 5\.86$/);
+    assert.match(report, /0\.07 pts calculated/);
+    assert.match(report, /reading 8 \(resets \S+\) then, 14 \(resets \S+\) now; Unaccounted Points 5\.93$/);
   });
 
   it("reports after a parked story too", async () => {
