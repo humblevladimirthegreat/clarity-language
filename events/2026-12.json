@@ -83569,5 +83569,522 @@
       "id": "section-examples-once",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T23:15:39.020Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:15:39.014Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "taken-up"
+    },
+    "seq": 4564,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:39.836Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4565,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:15:39.874Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "run-started"
+    },
+    "seq": 4566,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:17:22.540Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "session-added",
+      "session": "a045308e293e6aec2"
+    },
+    "seq": 4567,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:17:25.738Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 0.8
+      }
+    },
+    "seq": 4568,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:17:25.803Z",
+    "by": "runner",
+    "command": {
+      "auto": 3,
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "refill-recorded",
+      "written": 5
+    },
+    "seq": 4569,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:17:25.920Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:17:25.900Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "retro",
+      "tip": "8f6f5e8225efa272671e15aaceed5475478146d4"
+    },
+    "seq": 4570,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:16.383Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "phase-started"
+    },
+    "seq": 4571,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:18.203Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.45
+      },
+      "finished": "1",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.45
+      }
+    },
+    "seq": 4572,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:18.370Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "finishing"
+    },
+    "seq": 4573,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:18.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:22:18.402Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "retro",
+      "tip": "2e36dc51b51d4e1e19eccac902c6dd004f340a3d"
+    },
+    "seq": 4574,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:29.533Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.09
+      }
+    },
+    "seq": 4575,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:29.579Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:22:29.557Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "rebase",
+      "tip": "02bb37cfc0d39bb98c55dc4d2b6c76f467c6938c"
+    },
+    "seq": 4576,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:29.671Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:22:29.663Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "rebase",
+      "tip": "2c76dc1dc15da96407544b8fd33b78ab64e8efd0"
+    },
+    "seq": 4577,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:22:31.327Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:22:31.319Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "verify",
+      "tip": "f098c7c043d2d2a3f316f910ccb18fc4f44500f4"
+    },
+    "seq": 4578,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:24:04.852Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "phase-started"
+    },
+    "seq": 4579,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:25:41.516Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 7.55
+      },
+      "finished": "6",
+      "id": "forms-word-grammar",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 7.55
+      }
+    },
+    "seq": 4580,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:27:14.410Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "session-added",
+      "session": "a939d7931adf7750c"
+    },
+    "seq": 4581,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:27:52.226Z",
+    "by": "runner",
+    "command": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.33
+      }
+    },
+    "seq": 4582,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:27:52.301Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:27:52.272Z",
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "rebase",
+      "tip": "6eb371cedc4b211b1934080b924c65d605d835b5"
+    },
+    "seq": 4583,
+    "subject": {
+      "id": "expand-rows-golden-keeps-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:28:55.963Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.36
+      }
+    },
+    "seq": 4584,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:28:56.076Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:28:56.051Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "0ad9052106abd6dbb4960423825224925fe0aa94",
+      "step": "merge",
+      "tip": "7e67ef78f47990af287af737ecab097bb4af8ae9"
+    },
+    "seq": 4585,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:28:56.323Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:28:56.301Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "22cf2c9cb693c151b66fe3ce574fcefdec855d4a",
+      "step": "fold",
+      "tip": "7e67ef78f47990af287af737ecab097bb4af8ae9"
+    },
+    "seq": 4586,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:28:56.882Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:28:56.861Z",
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "step-begun",
+      "main": "22cf2c9cb693c151b66fe3ce574fcefdec855d4a",
+      "step": "cleanup",
+      "tip": "7e67ef78f47990af287af737ecab097bb4af8ae9"
+    },
+    "seq": 4587,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:28:57.461Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 412,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 413,
+        "lines_modified": 2,
+        "lines_removed": 2
+      },
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "done"
+    },
+    "seq": 4588,
+    "subject": {
+      "id": "hygiene-refill-2026-12-18",
+      "kind": "story"
+    }
   }
 ]
