@@ -76,7 +76,15 @@ Each backlog item carries a **readiness badge** naming the most urgent [kind](ba
 
 A `status` block is never counted. Each story's block line leads with a chip of its block's kind, in the same colour. `npm run run-queue -- --status` prints the same word on an item's head: `no priority` for an item with none, else the badge's first label.
 
-What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`.
+The **Done** panel under the Story pane lists the 20 stories most recently done, newest first, one row each: its epic, done time, phases against its first estimate, cost, merge's change stats, elapsed time, lock waits, model and effort, peak context and stops. A click on a row opens its per-step breakdown and a second click closes it; its **Open** button shows the story in the Story pane. The panel reads only recorded data, and runs no git or other process (`scripts/lib/runner-done.ts`):
+
+- the store: each story's last `done` or `marked-done` event, which gives its done time (a story done before the store began has none and is not listed), and its record's `spent`, `takenUp`, `stops`, size changes, `changes` and `mergeWaitMs`;
+- the run lines of the main checkout's `tmp/state/full-runs.jsonl`, read again only when the file's size changes;
+- each story's file: its `epic`, `model`, `effort`, `size` and `standing`.
+
+A figure none of them keeps shows `—`, as on a story done before the runner recorded it.
+
+What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts` and `scripts/runner-ui-done.test.ts`.
 
 ### The stage
 <!-- when: task=start-runner, use-runner-ui; edits=scripts/lib/story-stage.ts -->

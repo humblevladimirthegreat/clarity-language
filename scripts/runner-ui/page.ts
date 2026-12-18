@@ -1,7 +1,7 @@
 /**
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
- * it polls `/api/status` every 3 s and `/api/backlog` every 15 s (and `/api/live` every 3 s while a slot card's
+ * it polls `/api/status` every 3 s and `/api/backlog` and `/api/done` every 15 s (and `/api/live` every 3 s while a slot card's
  * **Live log** fold is open), and writes through
  * `POST /api/control/*`, a priority input in the backlog included
  * (a poll waits while one has focus). The story viewer reads `/api/story` when a
@@ -12,7 +12,8 @@
  *
  * This file wires the page's fixed elements to their events and starts the polls; nothing imports it. Each part is a
  * module of its own: `server.ts` (reads and writes), `status-panel.ts` and `cards.ts` (the **Runner** panel and every
- * story card), `backlog-panel.ts`, `parks.ts`, `story-viewer.ts`, `controls.ts` and `live-log-panel.ts`, over
+ * story card), `backlog-panel.ts`, `parks.ts`, `story-viewer.ts`, `done-panel.ts` (the **Done** panel under the Story
+ * pane), `controls.ts` and `live-log-panel.ts`, over
  * `dom.ts`; the `*-view.ts`, `card-row.ts`, `live-stories.ts`, `post-action.ts` and `times.ts` helpers hold no DOM.
  */
 import { SETTINGS_FIELDS, type StopButton, stopWhen } from "./settings-form.ts";
@@ -20,6 +21,7 @@ import { stopAfterBody } from "./story-marks.ts";
 import { byId } from "./dom.ts";
 import { setCollapsed, itemNames, pollBacklog } from "./backlog-panel.ts";
 import { storyClose, openStory, pollStory } from "./story-viewer.ts";
+import { pollDone } from "./done-panel.ts";
 import { lastStatus, pollStatus } from "./status-panel.ts";
 import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, commandForm, commandInput, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
 import { pollLive } from "./live-log-panel.ts";
@@ -121,5 +123,5 @@ console.info(`${stamp()} page loaded; polling status every ${STATUS_MS / 1000}s 
 every("status", STATUS_MS, pollStatus);
 every("live", STATUS_MS, pollLive);
 every("backlog", BACKLOG_MS, async () => {
-  await Promise.all([pollBacklog(), pollStory()]);
+  await Promise.all([pollBacklog(), pollStory(), pollDone()]);
 });

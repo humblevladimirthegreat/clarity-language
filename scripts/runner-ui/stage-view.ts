@@ -48,7 +48,7 @@ export type SummaryStory = { id: string; status: string; size: number | null; sp
  * A spend in calculated points, `0.24 pts`, converted from its dollars, with how many steps were recorded with no cost,
  * since the total then falls short.
  */
-function spend(spent: Spent): string {
+export function spend(spent: Spent): string {
   const points = formatPoints(calculatedPoints(spent.usd));
   return spent.unpriced > 0 ? `${points} (+${spent.unpriced} unpriced)` : points;
 }
