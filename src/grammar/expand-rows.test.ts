@@ -24,13 +24,26 @@ function fieldsThatDiffer(a: ConstructionRow, b: ConstructionRow): string[] {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((key) => !isDeepStrictEqual(of(a, key), of(b, key))).sort();
 }
 
+/** Rewrites the golden in its own order, so a changed row shows as one line: each kept row at its old place with its
+ * new content, then the new rows in build order; gone rows are left out. With no golden, build order. */
+function writeGolden(now: Entry[]): void {
+  let oldKeys: string[] = [];
+  try {
+    oldKeys = readFileSync(GOLDEN, "utf8").split("\n").filter(Boolean).map((line) => keyOf(JSON.parse(line) as Entry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  const byKey = new Map(now.map((e) => [keyOf(e), e]));
+  const old = new Set(oldKeys);
+  const ordered = [...oldKeys.flatMap((key) => (byKey.has(key) ? [byKey.get(key)!] : [])), ...now.filter((e) => !old.has(keyOf(e)))];
+  mkdirSync(dirname(GOLDEN), { recursive: true });
+  writeFileSync(GOLDEN, ordered.map((e) => JSON.stringify(e)).join("\n") + "\n");
+}
+
 describe("expandRows over the grammar files", () => {
   it("writes the rows of its golden, field for field", () => {
     const now: Entry[] = GRAMMAR_FILES.flatMap((f) => expandRows(f.constructions ?? []).map((row) => ({ file: f.file, row })));
-    if (process.env["UPDATE_GOLDEN"]) {
-      mkdirSync(dirname(GOLDEN), { recursive: true });
-      writeFileSync(GOLDEN, now.map((e) => JSON.stringify(e)).join("\n") + "\n");
-    }
+    if (process.env["UPDATE_GOLDEN"]) writeGolden(now);
     const golden = readFileSync(GOLDEN, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Entry);
     const was = new Map(golden.map((e) => [keyOf(e), e.row]));
     const is = new Map(now.map((e) => [keyOf(e), e.row]));
