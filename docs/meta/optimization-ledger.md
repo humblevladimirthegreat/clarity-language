@@ -3825,3 +3825,29 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/backlog-store-version.json` or `bash /record-git -- --all/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-111 Runner UI DOM tests install the shared window
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `08f35201e`, `tips-from_runner-ui-done-panel.md` #4
+- **Cause:** in `runner-ui-done-panel` `scripts/runner-ui-done.test.ts` installed its own happy-dom window and did not put back the global `fetch`, so `runner-ui-polls.test.ts` failed in the same shard; the leaf's scoped verify passed and the owner diagnosed it at 231k-254k context, about 600k weighted (low confidence: the shared `scripts/lib/runner-ui-test-dom.ts` may already be enough)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a path warning for `scripts/runner-ui*.test.ts`: install the page's window with `scripts/lib/runner-ui-test-dom.ts`, so the runner UI's DOM tests share one window and put back the globals they replace)
+- **Expected:** about 400k weighted tokens per run whose leaf adds a runner UI DOM test
+- **Watch:** sessions that add or edit a runner UI test: whether a test replaced a global and broke another test in its shard
+- **Harm:** a test that needs its own window forced onto the shared one, or a warning on every runner UI test edit that adds context and no finding
+- **Probe:** `edit scripts/runner-ui*.test.ts`
+- **Status:** deferred: a later retro finds a test that replaced a global and broke another test in its shard
+- **Runs:**
+
+### OPT-112 Start a cluster that needs only another's record shape beside it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `08f35201e`, `tips-from_runner-ui-done-panel.md` #5
+- **Cause:** in `runner-ui-done-panel` the handoff made C3 landable once C1 and C2 were on the branch, though C3 needed only their record shapes; the owner sat idle 19.9 min while C1 and C2 ran, then 17.7 min while C3 ran alone, about 18 critical-path minutes avoidable (low confidence: C3 may have leaned on more of C1's code)
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: a cluster that builds only on another's record shape waits for that shape, not for its code: commit the schema edit first and start the cluster beside the rest)
+- **Expected:** about 18 critical-path minutes per run with a cluster that needs only another's schema
+- **Watch:** phase owners idle on leaves while a cluster that needed only their schemas waited: how long, and whether the schema edits could have gone first
+- **Harm:** a cluster started on a schema alone that then needs the other cluster's code and is redone, or a schema committed early that its own cluster later changes
+- **Probe:** `report /landable once/i`
+- **Status:** deferred: a later retro finds an owner idle for 10 min or more on leaves while a cluster that needed only their schemas waited
+- **Runs:**
