@@ -33,10 +33,10 @@ import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.t
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
  * worktree or branch (and the branch with the one epic folder), a journal entry with git, a park's answers with its file's **User decision** lines, a
  * story in the cloud with its branch on `origin` or with its watcher, a story claimed by a session build with its
- * worktree, its branch and its sessions' activity, the store with its backup, and each merge driver `.gitattributes`
- * names with git's config.
+ * worktree, its branch and its sessions' activity, the store with its backup, each merge driver `.gitattributes`
+ * names with git's config, and a story file's `size` with its last `resize`.
  */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "claim" | "backup" | "merge-driver";
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "claim" | "backup" | "merge-driver" | "size";
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
@@ -292,6 +292,20 @@ function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<stri
   return out;
 }
 
+/**
+ * A story file's `size` against the new size of the record's last change (`resize`): a `note` when they differ. A
+ * change made in the story's own run is on its run branch until the merge, so it is left out until the story is done.
+ */
+function sizeCheck(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
+  const last = record.sizes?.at(-1);
+  if (!last || (last.phase !== null && record.life.status !== "done")) return [];
+  const text = ctx.deps.read(join(ctx.root, `${STORIES_DIR}/${id}.md`)) ?? ctx.deps.read(join(ctx.root, `${DONE_STORIES_DIR}/${id}.md`));
+  if (text === null) return [];
+  const size = /^\s*"size": (null|\d+)/m.exec(text)?.[1] ?? "none";
+  if (size === String(last.to)) return [];
+  return [{ check: "size", subject: id, problem: `${id}'s file has size ${size}, and its last resize (${last.at}) set ${last.to}`, fix: `npm run backlog -- resize ${id} <n> --reason "<why>", or set the file's size to ${last.to}`, severity: "note" }];
+}
+
 /** The main checkout of the clone `ctx.root` is in, read from git's common folder; `ctx.root` itself when git cannot say. */
 function mainRoot(ctx: Ctx): string {
   const r = ctx.deps.git(ctx.root, "rev-parse", "--path-format=absolute", "--git-common-dir");
@@ -415,6 +429,7 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
   for (const id of Object.keys(stories).sort().map(storyId)) {
     const record = stories[id]!;
     out.push(...storyFiles(ctx, id, record));
+    out.push(...sizeCheck(ctx, id, record));
     const park = parkOf(record.life);
     if (park !== undefined) out.push(...decisions(ctx, { kind: "story", id }, park));
     // A story in the cloud has its run there, with no worktree or branch here.

@@ -124,6 +124,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   7: settingsInStore,
   8: sessionBuildNames,
   9: noAgentSettings,
+  10: sizeHistory,
 };
 
 /**
@@ -132,6 +133,13 @@ const UPGRADE_STEPS: UpgradeSteps = {
  * changes nothing; the raise keeps code that knows only version 3 from reading the new fields.
  */
 function stepReadingsAndPhaseUsd(): void {}
+
+/**
+ * The step from version 10: a story's record may hold `sizes`, the changes of its `size` made with `resize`. Every
+ * version-10 record is already valid, so the step changes nothing; the raise keeps code that knows only version 10 from
+ * refusing a record that holds them.
+ */
+function sizeHistory(): void {}
 
 /**
  * The step from version 4: no table or record changes. The raise is for the checkout step of the same version

@@ -6,6 +6,7 @@ import { whenEachEnds, type NextCase, forceNextWaits, type Skipped, type SlotPic
 import type { Park } from "./backlog-schemas.ts";
 import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
+import { sizeChangeText } from "./backlog-sizes.ts";
 import { type Story, type Backlog, explainNext, readiness, unblocks } from "./backlog.ts";
 import { clip } from "./build-output.ts";
 import type { Checkout } from "./checkouts.ts";
@@ -253,6 +254,8 @@ export function showLines(backlog: Backlog, id: string): string[] {
   if (record.priority) out.push(`  set by   ${setBy(record.priority)}`);
   if (record.created) out.push(`  created  ${record.created}`);
   if (record.skipRetro) out.push("  retro    skipped");
+  // Each change of its size, oldest first: the first's old size is the writer's first estimate (`backlog-sizes.ts`).
+  for (const c of record.sizes ?? []) out.push(clip(`  resized  ${sizeChangeText(c)}`));
   for (const [story, staged] of Object.entries(record.staged)) out.push(`  staged   ${story} ${p(staged.value)}, set by ${setBy(staged)}`);
   if (state.takenUp) out.push(`  taken up ${state.takenUp}`);
   if (state.phase) out.push(`  phase    ${shownPhase(state.phase)}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.map(shownPhase).join(", ")}` : ""}`);

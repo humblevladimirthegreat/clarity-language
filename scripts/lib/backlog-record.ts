@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-import { journalEntrySchema, parkSchema, priorityProblem, stepReadingSchema } from "./backlog-schemas.ts";
+import { journalEntrySchema, parkSchema, priorityProblem, resizeShape, stepReadingSchema } from "./backlog-schemas.ts";
 import { lifeSchema } from "./run-queue-life.ts";
 
 /**
@@ -79,6 +79,10 @@ export const sessionBuildSchema = z.strictObject({
 });
 export type SessionBuild = z.infer<typeof sessionBuildSchema>;
 
+/** One change of a story's `size` (`resizeShape`), with who made it and when (an ISO time). */
+export const sizeChangeSchema = z.strictObject({ ...resizeShape, by: whoSchema, at: z.string() });
+export type SizeChange = z.infer<typeof sizeChangeSchema>;
+
 /**
  * A story's record: its lifecycle, its priority (null when it has none), whether its retro is skipped, and when it was
  * created (an ISO time; null when unknown). `staged` holds the priorities set for stories whose files are not on main
@@ -86,7 +90,8 @@ export type SessionBuild = z.infer<typeof sessionBuildSchema>;
  * their own when that story is done. So a done story stages none. `cloud` is on the record while the story is in the
  * cloud, where its session owns its lifecycle; a record with no `cloud` key is a story that is not there.
  * `sessionBuild` is on it while a session build has claimed the story, which then owns its lifecycle the same
- * way. A record holds at most one of the two.
+ * way. A record holds at most one of the two. `sizes` holds each change of the story's `size` made with `resize`, oldest
+ * first (`backlog-sizes.ts`); a record with none has no key.
  */
 export const storyRecordSchema = z
   .strictObject({
@@ -97,6 +102,7 @@ export const storyRecordSchema = z
     staged: z.record(z.string(), prioritySchema).default(() => ({})),
     cloud: cloudSchema.optional(),
     sessionBuild: sessionBuildSchema.optional(),
+    sizes: z.array(sizeChangeSchema).optional(),
   })
   .superRefine((record, ctx) => {
     const staged = Object.keys(record.staged);

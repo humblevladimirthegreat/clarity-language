@@ -179,7 +179,7 @@ function cachedRead<T>(file: string, read: (file: string) => T[]): T[] {
  * priority, the skip-retro mark. Every other command on a story moves it on (planned, a phase started or ended, held,
  * stopped, finishing, a merge step, a cloud run's progress).
  */
-const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-added", "refill-recorded", "priority-set", "priority-staged", "skip-retro-set", "decision-answered"]);
+const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-added", "refill-recorded", "priority-set", "priority-staged", "skip-retro-set", "resize", "decision-answered"]);
 
 /**
  * When each story entered its current stage, from the store of `root`: the later of its last command that moves it on
