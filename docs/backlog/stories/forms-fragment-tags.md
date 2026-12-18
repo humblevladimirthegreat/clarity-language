@@ -7,7 +7,7 @@
   ],
   "related": [],
   "effort": "xhigh",
-  "size": 3,
+  "size": 6,
   "defer_until": null,
   "areas": [
     "language",

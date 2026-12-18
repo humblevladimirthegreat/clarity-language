@@ -7,7 +7,7 @@
   "related": [],
   "effort": "xhigh",
   "model": "opus",
-  "size": 4,
+  "size": 7,
   "defer_until": null
 }
 ---
