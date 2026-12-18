@@ -701,7 +701,7 @@ export class Translator {
     if (clash) return this.leave(reading, clash);
     this.useNewMembers(reading);
     const out: string[] = [];
-    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because) && !frames.universal, out };
+    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because || !!frames.although) && !frames.universal, out };
     const combination = { construction: "frameCombination", reason: "noRow" };
     const carriedNotional = frames.notional ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
     if (mayCombinationClash(reading, frames, !!(frames.notional || carriedNotional), !!own)) return this.leave(reading, combination);

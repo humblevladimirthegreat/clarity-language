@@ -11,7 +11,7 @@ export const grammar = {
       underForce: { anchor: "causation.md#if" },
       textCites: [{ cites: [{ anchor: "dependents.md#hinges" }] }, { cites: [{ anchor: "stand-in-vowels.md#stand-in-back" }], except: ["binder"] }],
       // The members a pair exception tells apart: *if* (`thohem`, rows 5 to 7), *only if* (`thebem`, row 6), *iff*
-      // (rows 5 and 6), *because* (`thahum`, row 10) and *although* (`thezem`, row 59). A hinge's member is the one its gloss names (`iff.enough` is
+      // (rows 5 and 6), *because* (`thahum`, row 10) and *although* (`thezem`, row 59, and *even if* over *if*). A hinge's member is the one its gloss names (`iff.enough` is
       // *iff*, `because.fault` is *because*).
       members: [
         { id: "if", anchor: "causation.md#if" },
@@ -133,6 +133,17 @@ export const grammar = {
         { head: "holds(Cond)", body: ["holds(onlyif(c(Id), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "solver.md#because-fault-and-contrary-to" },
+    },
+    {
+      // Row 59, *even if*: `thezem` over `thohem`, two hinges on one condition (translate-although.ts `evenIf`): the
+      // outcome holds either way and the condition is not claimed; row 59's marker stays, with no rule derived from it.
+      over: "hinge.although",
+      under: "hinge.if",
+      rules: [
+        { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(although(Cond, Out))", body: ["on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "because-and-iff.md#unless-and-even-if", quote: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`)." },
     },
     {
       // R3-5: MAY inside the condition makes the condition a chance: the term takes `may(c(Id))`, the body reads `may(P)`,
