@@ -205,6 +205,6 @@ export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, 
   tr.rule(ctx, sake, []);
   tr.use(f);
   if (!usual) return;
-  tr.fromRow(ctx, 87, { units: { "sake(T, Who, S, o, E)": sake } });
+  tr.fromRow(ctx, 86, { units: { "sake(T, Who, S, o, E)": sake } });
   tr.use(usual);
 }
