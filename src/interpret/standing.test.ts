@@ -127,6 +127,8 @@ describe("standing: one case per row", () => {
     ["ability.verb", "zalazun vovodaxol.", 0, ["possible"], "no"],
     ["ability.verb", "zazozon gozuyexal.", 0, ["possible"], "no"],
     ["ability.verb", "zalazun gwuzaruyoxam.", 0, ["possible"], "no"],
+    ["ability.verb", "zazozon wodaxal gozuyel.", 0, ["possible"], "no"],
+    ["ability.verb", "zalazun wodaxam gwuzaruyom.", 0, ["possible"], "no"],
     ["phase.already-still", "zazozon hawum vowurol.", 0, [], "yes"],
     ["phase.already-still", "zazozon hawur vowurol.", 0, [], "yes"],
     ["phase.no-longer", "zazozon huvum vowurol.", 0, ["former"], "no"],

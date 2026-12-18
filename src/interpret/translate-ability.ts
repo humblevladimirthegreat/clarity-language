@@ -14,7 +14,7 @@
  * entailment never nests `able(a, able(a, ..))`.
  */
 import { rowRules } from "./translate-rows.js";
-import { raws, termFrames } from "./translate-helpers.js";
+import { termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -46,21 +46,6 @@ export function abilityTermFrame(reading: Reading, t: unknown, f: Frame): boolea
 export function detailAbility(d: Detail): Frame | undefined {
   const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
   return f?.key === "xFamily:ability" && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
-}
-
-/**
- * An adjective detail's plain word, as the plain adjective and `oda` on `/w/` spell it: a word with the vowel built in
- * (its ability frame's own word, `guzemexal`) drops the `x` and vowel before its ending, "the same `x`, vowel, and
- * ending as a verb" (can-and-cant.md#ability-fallback), so `dogozel guzemexal` and `dogozel wodaxal guzemel` write one
- * term, `able(a, "guzemel")`.
- */
-export function plainAdjective(d: Detail): string {
-  const raw = raws(d.words);
-  const f = detailAbility(d);
-  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
-  const ending = d.values["ending"] ?? "";
-  const built = `x${f.values["stanceVowel"]!}${ending}`;
-  return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
 }
 
 /**

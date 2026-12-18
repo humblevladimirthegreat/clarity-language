@@ -67,7 +67,8 @@ export function readTurnParsed(text: string, tables: ClassifyTables, source?: st
     return { readings: readParse(parsed, { tables, text: source ?? "t" }), parsed, parsedText: text.trim() };
   }
   const turn = oneTurnParse(tables);
-  const log = buildLog([{ speaker: SPEAKER, at: 0, text }], tables, { ...(source !== undefined && { text: source }), parse: turn.parse });
+  // As written: the realizer and the round trip read the turn's own spelling, not its normal form (normalize.ts).
+  const log = buildLog([{ speaker: SPEAKER, at: 0, text }], tables, { ...(source !== undefined && { text: source }), parse: turn.parse, asWritten: true });
   const rejected = log.rejected[0];
   if (rejected) throw new TurnRejected(rejected.error.split("\n")[0]);
   const plain = turn.plain();

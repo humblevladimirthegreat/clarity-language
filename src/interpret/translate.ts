@@ -19,7 +19,7 @@
  */
 import type { LexWord } from "../parse/types.js";
 import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { match, verbContent, type TermSite } from "./match.js";
+import { match, plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, type ListTerm } from "./steps.js";
@@ -39,7 +39,7 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, plainAdjective, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
@@ -390,8 +390,9 @@ export class Translator {
 
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
-    const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(plainAdjective(detail)));
-    // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`.
+    // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
+    // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(a, "guzemel")`).
+    const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(plainWords(detail)));
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);

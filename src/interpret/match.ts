@@ -119,6 +119,8 @@ type State = {
   listFrames: { frame: Frame; term: Term }[];
   /** The target claim's verb is not collective: a closed `zual` + kind may stand for an instance. */
   inUniversal: boolean;
+  /** The details whose ability the claim's wrap states ({@link wrapsAbility}): the match leaves their vowel to the wrap. */
+  wrapped: Set<Detail>;
 };
 
 const raws = (words: readonly { raw: string }[]): string => words.map((w) => w.raw).join(" ");
@@ -133,7 +135,22 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return raws(query.words) === raws(target.words);
+  return plainWords(query) === plainWords(target);
+}
+
+/**
+ * A detail's words as the plain adjective spells them. A word with the ability vowel built in (its ability frame's own
+ * word, `guzemexal`) drops the `x` and vowel before its ending, "the same `x`, vowel, and ending as a verb"
+ * (can-and-cant.md#ability-fallback): the normal reading keeps the word as written and gives `oda` on `/w/` before the
+ * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word.
+ */
+export function plainWords(d: Detail): string {
+  const raw = raws(d.words);
+  const f = d.frames?.find((x) => x.key === "xFamily:ability");
+  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
+  const ending = d.values["ending"] ?? "";
+  const built = `x${f.values["stanceVowel"] ?? ""}${ending}`;
+  return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
 }
 
 /** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
@@ -145,32 +162,23 @@ const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some
  */
 const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:w")?.values["gloss"]?.split(".")[0];
 
-/** An adjective with the ability vowel built in (`gozuyexal`, `gwuzaruyoxam`; can-and-cant.md#can-xa). */
-const builtAble = (d: Detail): boolean => d.kind === "adjective" && !!d.frames?.some((f) => f.key === "xFamily:ability");
-
-/** What the ability vowel adds to its word's values; every other value is the plain word's. */
-const ABLE_VALUES = new Set(["stanceVowel", "pos"]);
-
 /**
- * An adjective with the ability vowel built in is the adjective `oda` on `/w/` stands before (`gozuyexal`,
- * `wodaxal gozuyel`): "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa). So the two fit as one word
- * when every value but the vowel's is the same; the vowel is a frame, which the claim's wrap states.
+ * The ability vowel on an adjective (can-and-cant.md#ability): built into it or `oda` on `/w/` before it, which the
+ * normal reading gives one frame (`xFamily:ability`).
  */
-function sameQuality(query: Detail, target: Detail): boolean {
-  if (query.kind !== target.kind || !(builtAble(query) || builtAble(target))) return false;
-  const plain = (d: Detail): string[] => Object.entries(d.values).filter(([k]) => !ABLE_VALUES.has(k)).map(([k, v]) => `${k}=${v}`).sort();
-  const adjective = (d: Detail): boolean => d.key === "slot:adj" || d.key === "xFamily:ability";
-  return adjective(query) && adjective(target) && plain(query).join(" ") === plain(target).join(" ");
-}
+const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
-  if (!sameQuality(query, target) && (query.key !== target.key || !sameDetailWords(query, target))) return false;
+  if (query.key !== target.key || !sameDetailWords(query, target)) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
   // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
   const [asked, stated] = [stage(query), stage(target)];
   if (asked !== stated && (asked || stated === "not-yet" || stated === "no-longer")) return false;
+  // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
+  // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
+  if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
   if (query.hosted && !(target.hosted && termMatch(query.hosted, target.hosted, state, `${at}/hosted`))) return false;
   return detailsSubset(query.details ?? [], target.details ?? [], state, at);
 }
@@ -481,9 +489,22 @@ function contentOnD(claim: Claim): Claim {
   return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, d: { kind: "clause", reading: content.content![0]! } } };
 }
 
+/**
+ * A verbless claim's one predicate word's own detail, where the ability vowel (`zalazun gwuzaruyoxam.`,
+ * `zalazun wodaxam gwuzaruyom.`) covers the classification, which the claim's wrap states (row 61's
+ * `able(V, isa(X, K))`) as it states the vowel in a verb: so the word fits the plain word, as a verb with the vowel
+ * fits the plain verb.
+ */
+function wrapsAbility(claim: Claim, state: State): void {
+  const [term] = claim.predicate;
+  if (!claim.verb && claim.predicate.length === 1 && term?.kind === "thing" && term.details.length === 1) state.wrapped.add(term.details[0]!);
+}
+
 function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
   const query = contentOnD(genitiveOnZ(queryClaim));
   const target = contentOnD(genitiveOnZ(targetClaim));
+  wrapsAbility(query, state);
+  wrapsAbility(target, state);
   const prefix = at ? `${at}/` : "";
   if (switchOn(state, "infer")) {
     for (const [list, group] of claimMemberLists(target, targetReading)) state.memberLists.set(list, group);
@@ -532,7 +553,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
 
 /** Does the query claim fit the target claim? The blanks it binds and the switches it went through, or undefined. */
 export function match(query: Claim, target: Claim, options: MatchOptions = {}): Binding | undefined {
-  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], inUniversal: false };
+  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], inUniversal: false, wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
   return { blanks: state.blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { framePath, listStandings, match, readingTree } from "./match.js";
+import { normalize } from "./normalize.js";
 import { readText } from "./read.js";
 import type { Claim, Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -47,23 +48,36 @@ describe("match", () => {
     assert.equal(match(stated("wawum "), plain), undefined);
   });
 
-  it("can-and-cant.md#can-xa: an adjective with the ability vowel built in fits the plain adjective, as `oda` on `/w/` before it does", () => {
-    const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
-    // The vowel is a frame, which the claim's wrap states: the word is the plain word's, in either direction.
+  it("can-and-cant.md#can-xa: the ability vowel built into an adjective fits `oda` on `/w/` before it, and neither fits the plain adjective", () => {
+    // Matching reads normal readings, as the log gives them (normalize.ts).
+    const stated = (text: string): Claim => normalize(readText(text, tables))[0]!.claim;
     for (const [a, b] of [
       ["zazozon gozuyexal.", "zazozon wodaxal gozuyel."],
-      ["zazozon gozuyexal.", "zazozon gozuyel."],
-      ["zazozon gozuyexal.", "zazozon gozuyexul."],
       ["zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom."],
       ["zazozon dogozel guzemexal vayebel.", "zazozon dogozel wodaxal guzemel vayebel."],
+      ["zazozon dogozel gwuzaruyoxam vayebel.", "zazozon dogozel wodaxam gwuzaruyom vayebel."],
+      // On a verbless claim's one role word the vowel is the claim's wrap, as on a verb: the word is the plain word.
+      ["zalazun gwuzaruyoxam.", "zalazun gwuzaruyom."],
+      ["zazozon gozuyexal.", "zazozon gozuyexul."],
     ] as const) {
       assert.ok(match(stated(a), stated(b)), `${a} ${b}`);
       assert.ok(match(stated(b), stated(a)), `${b} ${a}`);
     }
+    // Row 61: what can be so does not say the adjective, nor the plain adjective what can be, and an ability asked for is
+    // the ability stated, in either spelling; a plain quality with *can* is its verb's, which the plain quality is not.
+    for (const [a, b] of [
+      ["zazozon dogozel guzemel vayebel.", "zazozon dogozel wodaxam guzemel vayebel."],
+      ["zazozon dogozel guzemel vayebel.", "zazozon dogozel guzemexal vayebel."],
+      ["zazozon dogozel wodaxal guzemel vayebel.", "zazozon dogozel guzemexul vayebel."],
+      ["zazozon gozuyexal.", "zazozon gozuyel."],
+    ] as const) {
+      assert.equal(match(stated(a), stated(b)), undefined, `${a} ${b}`);
+      assert.equal(match(stated(b), stated(a)), undefined, `${b} ${a}`);
+    }
     // Another root, another ending or another role part is another word.
-    assert.equal(match(stated("zazozon gozuyexal."), stated("zazozon gayebel.")), undefined);
-    assert.equal(match(stated("zazozon gozuyexal."), stated("zazozon gozuyem.")), undefined);
-    assert.equal(match(stated("zalazun gwuzaruyoxam."), stated("zalazun garuyom.")), undefined);
+    assert.equal(match(stated("zazozon dogozel guzemexal vayebel."), stated("zazozon dogozel gayebexal vayebel.")), undefined);
+    assert.equal(match(stated("zalazun gwuzaruyoxam."), stated("zalazun wodaxal gwuzaruyol.")), undefined);
+    assert.equal(match(stated("zalazun gwuzaruyoxam."), stated("zalazun garuyoxam.")), undefined);
   });
 
   it("spans.md#asides-th: an aside in the query asks nothing, on the claim, on a noun or on a describing word", () => {
