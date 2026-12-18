@@ -253,7 +253,7 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "f7704b8f5a6f",
+    "hash": "ec0a7d56e470",
     "reads": [
       "package.json",
       "scripts/hooks/context-threshold.mjs",
@@ -765,7 +765,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "98be9ae5bf2a",
+    "hash": "02bca0f4b7c2",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -1008,7 +1008,7 @@
     "tracked": true
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "0bc7e0d219a9",
+    "hash": "743d22eeab37",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1247,7 +1247,7 @@
     "tracked": true
   },
   "scripts/lib/handoff-check.test.ts": {
-    "hash": "a7ae1583be1e",
+    "hash": "571269550216",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2024,7 +2024,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "147e918da887",
+    "hash": "249c2d3a5881",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3292,7 +3292,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "1bc33976c069",
+    "hash": "62162342fc4f",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
