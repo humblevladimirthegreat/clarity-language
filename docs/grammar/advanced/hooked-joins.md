@@ -43,23 +43,24 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 ### Bounding who counts {#hooked-joins}
 <!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l` unwritten; optional `m`, the hook's looser relation, or `r` point back) + seam `x` + standalone join (vowels + ending), then the landmark right after as a `bl-` word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el blohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el blohahal.` Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam` open = as far as I know. Speech: `x` starts the join's syllable, `m` / `r` closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins | rows 9e9bb321e78c | prose a603b073d1f9 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #hooked-joins | rows 4adb1b457371 | prose a603b073d1f9 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
-  also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
+  also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause, hooked-joins.md#hooked-joins-clause
   accept: zexual blohahal vezuvel.
-  teach: zexual blohahal vezuvel. ; zaxual bluzahal vezuvel el blohahal. ; zawan vebal huxal blarl zayan vavobol al blohahal. ; doxar bluwen vuzuvem. ; zexar bledohel vehohel.
+  teach: zexual blohahal vezuvel. ; zaxual bluzahal vezuvel el blohahal. ; zawan vebal huxal blarl zayan vavobol al blohahal. ; doxar bluwen vuzuvem. ; zexar bledohel vehohel. ; zemxar bledohel vehohel. ; yel doxar bluwen vuzuvem.
 row sentence.npJoinClose.joinLandmark | partner | allowed
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
-  also cites: hooked-joins.md#hooked-joins
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
-  teach: zexual blohahal vezuvel.
+  teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.
 row hookedJoinSlot | word | open | rejects hookedJoinSlot
   slot: z|d|b|h !bl
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
+  also cites: hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
@@ -67,9 +68,9 @@ row resolve.landmark.bound | reach | allowed
   slot: +rx
   depends on: antecedent
   reads: link | key anaphor:landmark
-  also cites: hooked-joins.md#hooked-joins-point-back
+  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
-  teach: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel. ; zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.
 -->
 
 English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el blohahal.` says where the sleeping happens, not who counts.
@@ -221,31 +222,33 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 ### Point back (hook `-r`) {#hooked-joins-point-back}
 <!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. `oe`, `ua`, `uo` take no `r` here: on `-r` they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set. Carry: the one rule of in-clause-hooks#hook-resume (the latest landmark of the hook's kind), linked; every landmark is of a hooked join's kind, as of a free hook's = a free hook's landmark, any other hosted `bl-` word, or an earlier hooked join's landmark, which a later free hook with `-r` takes too (after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` = the house); the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. A goodbye takes the landmarks out of play, for a hooked join's `r` as for a free hook with `-r`: after one, a hooked join with `r` needs a landmark named since, and until then it is not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins-point-back | rows 0244c9113edf | prose cfa984d93ca5 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #hooked-joins-point-back | rows 0c7817efd32d | prose cfa984d93ca5 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-point-back
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.
 row hookedJoinPointBack | word | open | rejects hookedJoinPointBack
   slot: vowels a|ao|e|u|ue|o|ae +rx
   note: Those hooks' **-r** is a range.
-  also cites: hooked-joins.md#hooked-joins-point-back
+  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
   teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zoerxual vezuvel.
 row hookedJoinPointBackLandmark | partner | allowed | rejects hookedJoinPointBackLandmark
   slot: +rx
   partner: after * [forbidden, adjacent]
+  also cites: hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
   teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zerxual blohahal vezuvel.
 row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
   slot: +rx
   depends on: antecedent
-  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-time
+  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-time
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
   teach: zazozon vehohel el blohahal. zerxual vezuvel. ; zazozon vowurol halam blozulul. zawan vebal hurxal.
   reject: zerxual vezuvel.
@@ -286,20 +289,21 @@ A [goodbye](/word-endings#greeting) takes the landmarks out of play, for a hooke
 ### Bounding a time (`/h/`) {#hooked-joins-time}
 <!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Loose (`-m`) bounds: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). The same eight hooks are the free hooks with a time reading: a free hook + the stand-in `blarl` takes the hook's time reading, and the sentence after it names the time (`al blarl` while, `uel blarl` throughout, `el blarl` at the moment when, `ul blarl` since, `oel blarl` until, `am blarl` in the thick of, `em blarl` around the time, `oem blarl` in the run-up to; `zazozon vowurol oel blarl zalazun vezuvel.`); every other hook and every other stand-in takes no sentence; the `/h/` hooked join adds the restrictor that says how often. Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back, by the same carry rule with time as the kind (#hooked-joins-point-back), to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, a `blarl` in either, or the `blarl` of a free hook with a time reading (`ul blarl` since); a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins-time | rows dc52985adfcf | prose 35065d63d091 | confirmed by agent 2026-12-17, prose changed
+stamp: #hooked-joins-time | rows 139c19f14ad9 | prose 35065d63d091 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/hooks/joined.ts)
 form al / am / ar / er / or / ual / uam / ur | set parser.TIME_JOINS
 form al / am / ar / el / em / er / oel / oem / uel / ul / ur | set parser.TIME_HOOKS
 row hookedJoinRestrictor | word | open | rejects hookedJoinRestrictor
   slot: h {parser.TIME_JOINS}
   note: Another join bounded by a time has no reading yet.
-  also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
+  also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
   accept: zawan vebal huxam blozulul.
   teach: zawan vebal huxam blozulul.
   reject: zawan vebal huxoel blozulul.
 row hookedJoinTime | word | open | rejects hookedJoinTime
   slot: h {parser.TIME_HOOKS}
   note: *Away from*, *by way of*, or *over* a time has no reading a reader could guess.
+  also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
   accept: zawan vebal huxam blozulul.
   teach: zawan vebal huxam blozulul. ; zazozon vowurol halam blozulul. zawan vebal hurxal.
   reject: zawan vebal hoxal blozulul.
@@ -403,6 +407,7 @@ row hookedJoinClause | partner | open | rejects hookedJoinClause
   slot: z|d|b +lx ; z|d|b +mx
   partner: after standIn [forbidden, adjacent]
   note: No reading for a set bounded by a clause yet.
+  also cites: hooked-joins.md#hooked-joins-clause
   accept: zawan vebal huxal blarl zayan vavobol al blohahal.
   teach: zawan vebal huxal blarl zayan vavobol al blohahal.
   reject: zexual blarl zazozon vowurol.

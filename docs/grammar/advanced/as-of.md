@@ -33,7 +33,7 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 <a id="as-of-bookmark"></a>
 <!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al blohahal.` vs `zazozon hunom bl_#22,7 vehohel al blohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume in a later clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A resume takes the latest pair of its letter (`henam` or `hunom`), in any earlier sentence, by either speaker, until a new pair of that letter or a goodbye; it goes on every clause it covers, and a clause with none is at speech-now (`zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.`). A resume with no earlier pair of its letter = not a sentence (say `henam` + `/b/` first). A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective (a second as-of word on one noun, pair or resume = not a sentence). Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now, on `/h/`, `/ɡ/` or `/w/` (not a sentence). A bare person as the snapshot parses but is odd: a person is not a moment (`zazozon henam blalazun vehohel.` leaves open which moment; a person after `hanem` = proxy). A separate `h_#22,7` beside the pair repeats the date (`zazozon henam bl_#22,7 h_#22,7 vehohel.`); a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #as-of | rows e11d71d0ad0f | prose eded26cf5945 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #as-of | rows 9235a5483b94 | prose eded26cf5945 | confirmed by agent 2026-12-18, prose unchanged
 rows: 25 (src/grammar/relations/as-of.ts)
 form henam / genam / wenam / thenam = as-of.ledger | job asOfLedger | set overlay.clauseHinge
 form henar / genar / wenar / thenar = as-of.ledger | job asOfLedgerResume | set overlay.clauseHinge
@@ -62,6 +62,7 @@ row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
   reads: detail:time | key slot:asOf
   prefer: slot beforeHost
+  also cites: as-of.md#as-of
   accept: zalazun wenam b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.
 row sentence.asOfWPair.B | placement | allowed
@@ -78,14 +79,14 @@ row sentence.gPackage.asOfWPair | placement | allowed
 row overlay.enam.h | word | allowed
   slot: h root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
   teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon henam blalazun vehohel. ; zazozon henam bl_#22,7 h_#22,7 vehohel.
 row overlay.enam.g | word | allowed
   slot: g root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   prefer: slot afterHost
-  also cites: as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of
   accept: zalazun dohahal genam bl_#22,7 vudurul.
   teach: zazozon dohahal genam bl_#22,7 vayebel.
 row overlay.enam.w | word | allowed
@@ -97,9 +98,9 @@ row overlay.enam.w | word | allowed
 row overlay.enam.th | word | allowed
   slot: th root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of
+  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul.
-  teach: zalazun thenam bl_#22,7 thomam vudurul.
+  teach: zalazun thenam bl_#22,7 thomam vudurul. ; zalazun thevum thenam bl_#22,7 thomam vudurul.
 row overlay.enar.h | word | allowed
   slot: h root enar {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
@@ -126,7 +127,7 @@ row overlay.enar.th | word | allowed
 row overlay.unom.h | word | allowed
   slot: h root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of
   accept: zazozon hunom bl_#22,7 vehohel al blohahal.
   teach: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.unom.g | word | allowed
@@ -144,7 +145,7 @@ row overlay.unom.w | word | allowed
 row overlay.unom.th | word | allowed
   slot: th root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
   accept: zalazun thunom bl_#22,7 thomam vudurul.
   teach: zalazun thunom bl_#22,7 thomam vudurul.
 row overlay.unor.h | word | allowed
@@ -173,19 +174,20 @@ row overlay.unor.th | word | allowed
 row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -m ; h|g|w|th root uno {overlay.clauseHinge} -m
   partner: after * [required, adjacent]
+  also cites: as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
-  teach: zazozon henam bl_#22,7 vehohel al blohahal.
+  teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zaral haram henam bludurul vuzuvem. ; zalazun haram vudurul henam blarl zalazun vezuyol. ; zalazun vowurol el bl_#22,7. xalazun haram henam bl=_#22,7 vudurul.
   reject: zazozon henam vehohel al blohahal. (asOfIntroduceBound)
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
   partner: after * [forbidden, adjacent]
-  also cites: as-of.md#as-of, as-of.md#stance-as-of
+  also cites: as-of.md#as-of, as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol. ; zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
 row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
   bind: asOf unbound
-  also cites: as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.
   reject: zazozon henar vowurol.
@@ -193,20 +195,20 @@ row resolve.asOf.bound | reach | allowed
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
   depends on: antecedent
   reads: link | key anaphor:asOf
-  also cites: as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
 row asOfPerHost | predicate | allowed | rejects asOfPerHost
   slot: h|th {overlay.clauseHinge} ; g root ena {overlay.clauseHinge} ; g root uno {overlay.clauseHinge}
   predicate: enforceUnitList (kept as code)
-  also cites: as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   teach: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   reject: zalazun dohahal genam bl_#22,7 gunom bl_#23,7 vudurul. (asOfPerHost)
 row asOfOffset | partner | allowed | rejects asOfOffset
   slot: h|g|w root ena|uno -m|r
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
-  also cites: as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun thenam blazurom grugel thomam vudurul.
   teach: zalazun thenam blrul thomam vudurul. ; zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon zalazun zol wenam b_#22,7 gamahum.
   reject: zalazun henam blazurom grugel vudurul. (asOfOffset)

@@ -51,14 +51,14 @@ The same spellings work in all three places. You tell them apart by what comes r
 <a id="including"></a>
 <!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence. A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #including-am-al | rows a14032d3a893 | prose 100d122271a3 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #including-am-al | rows 3895142e5d68 | prose 100d122271a3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
-  also cites: hooks.md#hooks, hooks.md#including-am-al
+  also cites: hooks.md#hooks, hooks.md#including-am-al, join-limits.md#constraints
   accept: zuvayal al zazozon vowurol.
-  teach: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol. ; zuvayal ul zazozon
 row token.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
@@ -554,7 +554,7 @@ row hookStandIn | partner | open | rejects hookStandIn
   partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
-  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since
+  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
   accept: zazozon vowurol ul blarl zalazun vezuvel.
   teach: zazozon vowurol ul blarl zalazun vezuvel. ; yel zazozon vowurol ul blar. ul blarl zalazun vezuvel. ; zazozon vowurol oel blarl zalazun vezuvel.
   reject: zazozon vowurol ol blarl zalazun vezuvel.

@@ -171,7 +171,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   teach: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 783840a427aa | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #adjectives-ɡ | rows 4b427a2ad071 | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
@@ -199,9 +199,9 @@ row sentence.hUnitRule.gPackage | placement | allowed
   template: [list] host:h|th landmark:b adjectives:g+
   at: hosted
   reads: detail:adjective | key slot:adj
-  also cites: longer-chains.md#complex-chaining, longer-chains.md#complex-chaining
+  also cites: longer-chains.md#complex-chaining, longer-chains.md#complex-chaining, stance-bars.md#who-sets-the-bar
   accept: zazozon vezuvel hewem blodozel gadamul.
-  teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem. ; zazozon vowurol herom blovuvam g_1962. ; zazozon vowurol herom blamalom grogel.
+  teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem. ; zazozon vowurol herom blovuvam g_1962. ; zazozon vowurol herom blamalom grogel. ; zazozon thubom blwozeluyolx guzemel zol gozuyel.
 -->
 
 An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it.
@@ -443,7 +443,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows a3397508a405 | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows 9445eac5f2aa | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -471,9 +471,9 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations
   accept: zodozel vezuvel hewem blazozon.
-  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol.
+  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol. ; zalazun growamol blazozon vowurol.
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h

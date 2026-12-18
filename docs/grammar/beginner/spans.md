@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows 11776ebe3450 | prose 7d558c189538 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #writing | rows 5ad414295484 | prose 7d558c189538 | confirmed by agent 2026-12-18, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -53,9 +53,9 @@ row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
   prefer: realizer quoteRoleWord
-  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes
+  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes, span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[azozon] vezuyol.
-  teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol. ; zazozon d[yel zalazun vowurol] vezuyol. ; zalazun d[yol vowurol] vezuyol. ; yel zazozon d[zalazun vowurol] vezuyol.
+  teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[yel zalazun vowurol] vezuyol. ; zalazun d[yol vowurol] vezuyol. ; yel zazozon d[zalazun vowurol] vezuyol.
 row token.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#loans, spans.md#writing, spans.md#loans, spans.md#loans
@@ -376,7 +376,7 @@ row spanSlot.aside | word | allowed | rejects spanSlot
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
   teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>. ; zalazun d[odoze] varuyol. ; x@[onuren alazun] dalen vozuyel. ; x@<Sam> zalen vowurol.
   reject: zazozon vezuvel th[odoze].
