@@ -67,14 +67,14 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   if (tokens.length > 0) {
     let parsed: ReturnType<typeof parseSentenceTokensWithCst>;
     try {
-      parsed = parseSentenceTokensWithCst(tokens);
+      parsed = parseSentenceTokensWithCst(tokens, tables);
     } catch (error) {
-      diagnoseParseError(tokens, error);
+      diagnoseParseError(tokens, error, tables.inventory);
       shapeSentenceFailure(error, tokens.map((token) => token.image));
       throw error;
     }
     const { result, cst } = parsed;
-    if (constructions) addCstConstructions(cst, constructions);
+    if (constructions) addCstConstructions(cst, constructions, tables.inventory);
     utterances = result.utterances;
   }
 
@@ -89,10 +89,10 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
       if (!isParseRejection(error) || (error instanceof ConstructionError && error.rejection === "asideTopic")) throw error;
       return undefined;
     }
-  });
+  }, tables.inventory);
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
-    addReadingConstructions(result, constructions, options.cite);
+    addReadingConstructions(result, tables, constructions, options.cite);
     result = { ...result, constructions: [...constructions].sort() };
   }
   if (!options.checkAmbiguity) return result;

@@ -4,7 +4,7 @@
  * payloads). A word no rule reads is unknown (an unlisted root) or ordinary.
  */
 
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import {
   parseCompoundCsv,
   potentialCompoundSplits,
@@ -25,8 +25,10 @@ import {
 } from "./hook-compounds.js";
 import type { LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
-import { JOIN_SERIES } from "./series.js";
+import { joinSeriesOf } from "./series.js";
+import { actWordCode } from "./word-codes.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -56,9 +58,6 @@ function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>): string
   }
   return null;
 }
-
-/** Closed sake hosts — filled from overlay `kind` at table load. */
-export const SAKE_ROOTS = new Set<string>();
 
 /** Defined restrictor core spellings under `/h/` / `/w/` (not `-n`). */
 const RESTRICTOR_CORE = new Set<string>([
@@ -105,6 +104,8 @@ export type ClassifyTables = {
   sakeGloss: Map<string, string>;
   /** The left root of an ability word with no host of its own, from the ability overlay row; null with none. */
   hostlessAbilityRoot: string | null;
+  /** The spelling inventory the engines run on: every closed form by its set and job (`src/forms/inventory.ts`). */
+  inventory: FormInventory;
 };
 
 /** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
@@ -181,8 +182,8 @@ const JOIN_ENDING_GLOSS: Record<string, string> = {
 const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo", "ua"]);
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
-export function joinFenceGloss(series: string, ending: string | undefined): string {
-  const job = JOIN_SERIES[series]?.english ?? `join ${series}`;
+export function joinFenceGloss(series: string, ending: string | undefined, inventory: FormInventory): string {
+  const job = joinSeriesOf(inventory)[series]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -253,9 +254,11 @@ function isFenceJoin(word: MorphWord): boolean {
 function hookCompoundLexiconRoots(
   word: MorphWord,
   known?: ReadonlySet<string>,
+  inventory?: FormInventory,
 ): string[] | undefined {
   if (!known) return undefined;
-  const parts = readHookCompound(word, (root) => known.has(root));
+  invariant(inventory, "a hook compound's left root is read with an inventory, which names its hook");
+  const parts = readHookCompound(word, (root) => known.has(root), inventory);
   return parts ? [parts.leftRoot] : undefined;
 }
 
@@ -266,8 +269,9 @@ function hookCompoundLexiconRoots(
 export function lexiconContentRoots(
   word: MorphWord,
   known?: ReadonlySet<string>,
+  inventory?: FormInventory,
 ): string[] {
-  const hooked = hookCompoundLexiconRoots(word, known);
+  const hooked = hookCompoundLexiconRoots(word, known, inventory);
   if (hooked) return hooked;
   const { family } = word;
   switch (family.kind) {
@@ -319,8 +323,9 @@ export function knownLexiconRoots(tables: ClassifyTables): ReadonlySet<string> {
 export function unknownLexiconContentRoots(
   word: MorphWord,
   known: ReadonlySet<string>,
+  inventory: FormInventory,
 ): string[] {
-  return lexiconContentRoots(word, known).filter((root) => !known.has(root));
+  return lexiconContentRoots(word, known, inventory).filter((root) => !known.has(root));
 }
 
 function publishedGlossForRoots(
@@ -390,11 +395,11 @@ export function hookCompoundGloss(
       ? published.abstract || published.concrete
       : published.concrete || published.abstract);
   if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
-  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
+  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook, tables.inventory)}` };
 }
 
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
-  const parts = readHookCompound(word, (root) => tables.published.has(root));
+  const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
   const listed = tables.compounds.get(parts.stem);
   const gloss = hookCompoundGloss(parts, word.pos, tables);
@@ -420,26 +425,24 @@ function finishTables(
   published: Map<string, PublishedRow>,
   overlays: Map<string, OverlayRow>,
   compounds: Map<string, CompoundRow>,
+  inventory: FormInventory,
 ): ClassifyTables {
   const overlayList = [...overlays.values()];
   const sakeRoots = sakeRootsFromOverlays(overlayList);
   const sakeGloss = sakeGlossFromOverlays(overlayList);
   const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList);
-  SAKE_ROOTS.clear();
-  for (const root of sakeRoots) {
-    SAKE_ROOTS.add(root);
-  }
-  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot };
+  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory };
 }
 
 /**
  * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
- * compounds). Also fills `SAKE_ROOTS`.
+ * compounds) and the spelling inventory, the default one when none is given.
  */
 export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
+  inventory: FormInventory = defaultFormInventory(),
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
   const overlayRows = parseOverlayCsv(overlayCsv);
@@ -455,7 +458,7 @@ export function createClassifyTables(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows));
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
 }
 
 /** Build the classification tables from rows already parsed; the same as `createClassifyTables` without the CSV step. */
@@ -463,6 +466,7 @@ export function createClassifyTablesFromRows(
   publishedRows: PublishedRow[],
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
+  inventory: FormInventory = defaultFormInventory(),
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
   for (const row of publishedRows) {
@@ -474,7 +478,7 @@ export function createClassifyTablesFromRows(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows));
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
 }
 
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
@@ -695,15 +699,28 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "hookPrefix" || family.reachVowel || family.rightRoots?.length !== 1) return undefined;
   const stem: MorphWord = { ...word, family: { kind: "content", roots: family.rightRoots } };
-  const parts = readHookCompound(stem, (root) => tables.published.has(root));
+  const parts = readHookCompound(stem, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
   return { ...word, family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
 }
 
 function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
   const shaped =
-    tailLateral(word, tables) ?? landmarkLateral(word) ?? labelReach(word, tables) ?? hookPrefixOnHookCompound(word, tables) ?? word;
+    actWordShape(word, tables) ?? tailLateral(word, tables) ?? landmarkLateral(word) ?? labelReach(word, tables) ?? hookPrefixOnHookCompound(word, tables) ?? word;
   return holderSeam(shaped, tables) ?? shaped;
+}
+
+/**
+ * An act, stance or polar word (`closed.turn`, `closed.stance`, `closed.polar` of the tables' inventory) takes the
+ * vowels and ending of its job's code, as the default inventory spells the job (`actWordCode`): every rule, enforce
+ * check and reader that reads an act word's letters reads its job so, and a trade that respells the word changes no
+ * reading. `raw` keeps the word as written; undefined for any other word, or one already written as its code.
+ */
+function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  if (word.pos !== "y" || word.family.kind !== "joinMarker") return undefined;
+  const code = actWordCode(word.raw, tables.inventory);
+  if (!code || (code.series === word.family.series && code.ending === word.ending)) return undefined;
+  return { ...word, family: { ...word.family, series: code.series }, ending: code.ending };
 }
 
 /** One reading a word can take. `match` builds the classified word, or returns `undefined` when the rule does not apply. */
@@ -763,9 +780,9 @@ const CLASSIFY_RULES: ClassifyRule[] = [
   { source: "standInBack", match: (word) => (isBackStandIn(word) ? { ...word, reading: "standInBack" } : undefined) },
   {
     source: "join",
-    match: (word) =>
+    match: (word, tables) =>
       isFenceJoin(word) && word.family.kind === "joinMarker"
-        ? { ...word, reading: "join", rootGloss: { concrete: joinFenceGloss(word.family.series, word.ending) } }
+        ? { ...word, reading: "join", rootGloss: { concrete: joinFenceGloss(word.family.series, word.ending, tables.inventory) } }
         : undefined,
   },
   {
@@ -791,7 +808,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
     match(word, tables) {
       // A hook compound already read its left root; it is not a second published reading.
       if (hookCompoundCandidate(word) && classifyHookCompound(word, tables)) return undefined;
-      const roots = lexiconContentRoots(word, knownLexiconRoots(tables));
+      const roots = lexiconContentRoots(word, knownLexiconRoots(tables), tables.inventory);
       // A plain content word on a compound stem is a compound lemma (read above); only an `x` word fills a slot with one.
       const published = publishedGlossForRoots(tables, roots, word.family.kind === "x");
       if (!published) return undefined;
@@ -810,7 +827,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
 
 /** A word no rule reads: an unlisted root, or a plain word. */
 function classifyUnlisted(word: MorphWord, tables: ClassifyTables): LexWord {
-  const roots = lexiconContentRoots(word, knownLexiconRoots(tables));
+  const roots = lexiconContentRoots(word, knownLexiconRoots(tables), tables.inventory);
   if (roots.length > 0) {
     const potentialCompounds = potentialCompoundsFor(word, tables);
     return potentialCompounds ? { ...word, reading: "unknown", potentialCompounds } : { ...word, reading: "unknown" };

@@ -3,6 +3,7 @@
  * terms, never from the parse tree (docs/meta/interpreter.md#parse-or-reading). The mind map and the syntax
  * highlighting share it. Browser-safe: no Node APIs and no tables (docs/meta/code-layout.md#browser-entries).
  */
+import type { FormInventory } from "../forms/inventory.js";
 import { topicEffect } from "../parse/linkers.js";
 import type { Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 
@@ -35,11 +36,11 @@ type Effect = { kind: "introduce" | "return"; link: Link } | { kind: "clear" } |
  * linker that resumes a published linker carries that linker's `gloss` and no root or label (`xodur` after `xodum`), so
  * it sets nothing. With no topic-setting linker, a `topic` link with a root introduces.
  */
-function effectOf(reading: Reading): Effect {
+function effectOf(reading: Reading, inventory: FormInventory): Effect {
   const linker = reading.links.find((link) => link.key === "unit:linker");
   const word = linker?.words[0];
   if (linker && word) {
-    const effect = topicEffect(word);
+    const effect = topicEffect(word, inventory);
     if (effect === "introduce") return { kind: "introduce", link: linker };
     if (effect === "clear") return { kind: "clear" };
     if (effect === "return" && (linker.values?.["root"] !== undefined || linker.values?.["label"] !== undefined)) return { kind: "return", link: linker };
@@ -148,7 +149,7 @@ function topicPronouns(readings: Reading[]): Term[] {
  * `xevewom`, `xavedam` and a sentence-initial `xan` / `xun` open one with no topic. Every other sentence stays in the
  * stretch before it. The first stretch has no topic until one is set; no readings give no stretches.
  */
-export function topicStretches(readings: Reading[]): TopicStretch[] {
+export function topicStretches(readings: Reading[], inventory: FormInventory): TopicStretch[] {
   const stretches: TopicStretch[] = [];
   const open = (topic: StretchTopic | null): void => {
     const last = stretches.at(-1);
@@ -157,7 +158,7 @@ export function topicStretches(readings: Reading[]): TopicStretch[] {
     else stretches.push({ topic, readings: [], pronouns: [] });
   };
   for (const reading of readings) {
-    const effect = effectOf(reading);
+    const effect = effectOf(reading, inventory);
     if (stretches.length === 0) stretches.push({ topic: null, readings: [], pronouns: [] });
     if (effect?.kind === "introduce") open(topicFrom(effect.link));
     else if (effect?.kind === "return") open(returnedTo(stretches, effect.link) ?? topicFrom(effect.link));

@@ -12,6 +12,7 @@ import { buildPronunciationCache } from "./echo-pronunciation.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
 import { isJoinOverlayKind, type OverlayRow } from "./lexicon-search.ts";
+import { defaultFormInventory } from "./forms/inventory.ts";
 import { isExtraNounHook } from "./parse/hook-compounds.ts";
 import { placeRoot } from "./place-root.ts";
 import { holderHostForms, PLACE_KIND, sizeFieldError, tailFieldsError, tailOf, type Kind, type Shape, type Size } from "./root-tails.ts";
@@ -237,7 +238,7 @@ export function shortRootGuards(
   const isRoot = (root: string) => staticRoots.has(root) || (root.length === 3 && poolSet.has(root));
   const itemOf = new Map(items.flatMap((item, i) => (item.row.root ? [[item.row.root, i] as const] : [])));
   for (const c of context.compounds) {
-    if (isExtraNounHook(c.right)) continue;
+    if (isExtraNounHook(c.right, defaultFormInventory())) continue;
     const sides = [c.left, c.right].map((root) => itemOf.get(root) ?? (staticRoots.has(root) ? "static" : null));
     // A member being re-placed as a five-letter root: the five-letter placer checks it.
     if (sides.includes(null)) continue;

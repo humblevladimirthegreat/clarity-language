@@ -1,11 +1,10 @@
 /** Number words and mid-word `x` compounds spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { formsOf } from "../forms/tables.js";
-import { DIGIT_FORMS } from "../grammar/forms/digit.js";
+import { membersByJob, perInventory } from "../forms/inventory.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
 
-/** Digit → its spoken syllable (numbers.md#counts). */
-export const DIGIT_SYLLABLE = formsOf(DIGIT_FORMS);
+/** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
+export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
 
 /** Marker symbol → its spoken vowel after `r` (number-markers.md#writing-preferred-shorthand). */
 export const MARKER_VOWEL: Record<string, string> = { "+": "a", "-": "u", "#": "o" };
@@ -35,7 +34,7 @@ export function numberOfLabel(label: string): { marker: string; digits: string }
  * `z-twelve.about` → `zrabadom`, `z~+12`; `d-←three` (a resume) → `drager`, `d=+3`. Both writings are candidates; the
  * re-gloss check keeps the one the surface suffix (`.spelled`, `.short`, or none for the preferred writing) names.
  */
-export function numberCandidates(core: string): string[] {
+export function numberCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf) return [];
   const number = numberOfLabel(leaf[3]!);
@@ -43,7 +42,7 @@ export function numberCandidates(core: string): string[] {
   if (!number || !vowel || (leaf[2] && leaf[4])) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
-  const syllables = [...number.digits].map((digit) => DIGIT_SYLLABLE[Number(digit)]).join("");
+  const syllables = [...number.digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("");
   return [`${pos}r${vowel}${syllables}${ending}`, `${pos}${mark}${number.marker}${number.digits}`];
 }
 

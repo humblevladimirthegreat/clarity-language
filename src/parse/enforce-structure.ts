@@ -1,25 +1,21 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
-import { formsOf } from "../forms/tables.js";
-import { DIRECTIVE_ACTS_FORMS } from "../grammar/forms/directive-acts.js";
-import { LIVE_CHANNELS_FORMS } from "../grammar/forms/live-channels.js";
-import { MEMORY_CHANNELS_FORMS } from "../grammar/forms/memory-channels.js";
-import { REPORTED_CHANNELS_FORMS } from "../grammar/forms/reported-channels.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
-import { nextUnit } from "./hook-jobs.js";
+import { isGenitiveHookWord, nextUnit } from "./hook-jobs.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
+import { formSet, joinHook, rankSeries, respectivelyEndings, timeJoins, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense, restrictorOccasions } from "./scope.js";
+import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 
 /**
@@ -61,7 +57,7 @@ function isRespectively(word: LexWord): boolean {
 }
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
-export function enforceRespectively(units: Unit[]): void {
+export function enforceRespectively(units: Unit[], inventory: FormInventory): void {
   const lists: { length: number; marker?: string | undefined; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
@@ -73,7 +69,7 @@ export function enforceRespectively(units: Unit[]): void {
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !RESPECTIVELY_ENDINGS.has(part.join!.ending ?? "")) {
+    if (joinModifiers.length > 0 && !respectivelyEndings(inventory).has(part.join!.ending ?? "")) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -101,7 +97,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (RANK_SERIES.has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (rankSeries(tables.inventory).has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
@@ -196,11 +192,11 @@ function isPlan(word: LexWord): boolean {
 }
 
 /** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
-export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(formsOf(MEMORY_CHANNELS_FORMS));
-/** The `overlay.evidential` forms of the live channel (see {@link MEMORY_CHANNELS}). */
-export const LIVE_CHANNELS: ReadonlySet<string> = new Set(formsOf(LIVE_CHANNELS_FORMS));
-/** The `overlay.evidential` forms of the reported channel (see {@link MEMORY_CHANNELS}). */
-export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(formsOf(REPORTED_CHANNELS_FORMS));
+export const memoryChannels = formSet("parser.MEMORY_CHANNELS");
+/** The `overlay.evidential` forms of the live channel (see {@link memoryChannels}). */
+export const liveChannels = formSet("parser.LIVE_CHANNELS");
+/** The `overlay.evidential` forms of the reported channel (see {@link memoryChannels}). */
+export const reportedChannels = formSet("parser.REPORTED_CHANNELS");
 
 /** A word and what it hosts, as a partner row reads them: the `/b/` after it and the amount after that. */
 function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
@@ -290,10 +286,9 @@ export function enforceSayHost(unit: HUnit): void {
  * A bare `v` on **-m** is the speaker saying so, so a statement has no reading for it when the speaker is a participant:
  * the speaker's say over their own act is their part (`hwazem`). Under a question it asks the listener (*May I sit?*).
  */
-export function enforceSaySpeaker(result: ParseResult): void {
+export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): void {
   for (const utterance of result.utterances) {
-    const force = actWord(utterance.left)?.raw;
-    if (force === "yel" || force === "yem") continue;
+    if (isAskingAct(actWord(utterance.left), tables.inventory)) continue;
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
@@ -450,9 +445,9 @@ function beforeVerb(units: Unit[], at: number): boolean {
  * `/w/` the `/w/` word right before it in its run that is no restrictor. A hooked join's join part is its own row's
  * (`hookedJoinRestrictor`). Code, not `bareRestrictor`'s row: no partner field states a run that a frame word ends.
  */
-export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
+export function enforceRestrictorOccasion(word: LexWord, listed: boolean, inventory: FormInventory): void {
   if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
-  if (!TIME_JOINS.has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
+  if (!timeJoins(inventory).has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
 }
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
@@ -461,11 +456,11 @@ function isOccasionWord(word: LexWord | undefined): boolean {
 }
 
 /** The `/h/` words a list shares after its join (`… val herulal`) are a run too: a restrictor there takes the shared `/h/` word before it. */
-function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
+function enforceSharedRestrictors(shared: readonly CoordShared[], inventory: FormInventory): void {
   shared.forEach((item, i) => {
     if (isScaleShared(item) || item.word.pos !== "h") return;
     const before = shared[i - 1];
-    enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word));
+    enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word), inventory);
   });
 }
 
@@ -474,13 +469,13 @@ function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
  * right before it (`… val herulal hol`), which the reader's list does not hold. `lead` is that word where it stands
  * before the whole unit list (a verb list's shared units).
  */
-function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
+function enforceListRestrictors(units: readonly Unit[], inventory: FormInventory, lead?: LexWord): void {
   const occasions = restrictorOccasions(units);
   units.forEach((unit, i) => {
     if (unit.kind !== "h" || unit.unit.word.pos !== "h") return;
     const prev = units[i - 1];
     const before = i === 0 ? lead : prev!.kind === "h" ? undefined : unitWords(prev).at(-1);
-    enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
+    enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before), inventory);
   });
 }
 
@@ -489,27 +484,27 @@ function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
  * list and of the words a join shares, and the `/w/` restrictors of every run. `enforceResult` runs it last, so a
  * narrower rule names the sentence first. A `citation` (`citesOneWord`) is not held to it.
  */
-export function restrictorVisitor(citation: boolean): Visitor {
+export function restrictorVisitor(citation: boolean, inventory: FormInventory): Visitor {
   // The `/w/` word before, while the walk is inside one run of `/w/` words: it visits a host's run in text order, then the host.
   let run: LexWord | undefined;
   return {
     // A `/w/` restrictor's occasion is the `/w/` word right before it in its run, an earlier restrictor apart.
     word(word, slot) {
       const inRun = slot === "modifier" || slot === "hookModifier";
-      if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor");
+      if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor", inventory);
       run = inRun ? word : undefined;
     },
     join(_join, site) {
-      if (site.kind !== "clauseCoord") enforceSharedRestrictors(site.coord.parts[site.index]!.shared);
+      if (site.kind !== "clauseCoord") enforceSharedRestrictors(site.coord.parts[site.index]!.shared, inventory);
     },
     enter(node) {
-      if (node.kind === "clause" && !citation) enforceListRestrictors(node.clause.units);
-      if (node.kind === "island" && !islandClauseGroup(node.island.units)) enforceListRestrictors(node.island.units);
+      if (node.kind === "clause" && !citation) enforceListRestrictors(node.clause.units, inventory);
+      if (node.kind === "island" && !islandClauseGroup(node.island.units)) enforceListRestrictors(node.island.units, inventory);
       if (node.kind !== "vp") return;
       for (const part of node.coord.parts) {
-        for (const item of part.itemUnits ?? []) enforceListRestrictors(item.units);
+        for (const item of part.itemUnits ?? []) enforceListRestrictors(item.units, inventory);
         const lead = part.shared.at(-1);
-        if (part.sharedUnits) enforceListRestrictors(part.sharedUnits, lead && !isScaleShared(lead) ? lead.word : undefined);
+        if (part.sharedUnits) enforceListRestrictors(part.sharedUnits, inventory, lead && !isScaleShared(lead) ? lead.word : undefined);
       }
     },
   };
@@ -536,7 +531,7 @@ export function citesOneWord(result: ParseResult): boolean {
 export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
-  enforceRespectively(units);
+  enforceRespectively(units, tables.inventory);
   let hAsOf = 0;
   let thAsOf = 0;
   units.forEach((unit, i) => {
@@ -567,14 +562,14 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     // A clause hook between two phrases of one role (hooks.md#including-am-al).
     if (unit.kind === "hook") {
       const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
-      enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides);
+      enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides, tables);
       // Two number ends of a range share one line (ranges.md#number-ranges).
-      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides);
+      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides, tables);
     }
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
     const next = units[i + 1];
-    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: nextUnit(next) });
+    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: nextUnit(next) }, tables);
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
     // A hook before the verb, with the last word of the unit before it (a stacked point-back hook, in-clause-hooks.md#hook-resume).
     if (unit.kind === "hook" && beforeVerb(units, i)) enforceAt("beforeVerb", { word: unit.word, job: unit.job, before: unitWords(units[i - 1]).at(-1) }, tables);
@@ -785,16 +780,16 @@ function enforceTagCount(tag: LexWord, at: string): void {
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
-export const DIRECTIVE_ACTS: ReadonlySet<string> = new Set(formsOf(DIRECTIVE_ACTS_FORMS));
+export const directiveActs = formSet("parser.DIRECTIVE_ACTS");
 
 /**
  * A command, request or prohibition is not a claim or news, so on its own clause MIRATIVE (mirative.md#mirative), MAY
  * (knowing.md#may) and every channel but REPORTED, a relayed order (evidentiality.md#carry-forward), have no reading.
  */
-export function enforceDirectiveRemarks(result: ParseResult): void {
+export function enforceDirectiveRemarks(result: ParseResult, inventory: FormInventory): void {
   for (const scope of result.resolve?.scope ?? []) {
     const utterance = result.utterances[scope.utteranceIndex];
-    if (!utterance || !DIRECTIVE_ACTS.has(actWord(utterance.left)?.raw ?? "")) continue;
+    if (!utterance || !directiveActs(inventory).has(actWord(utterance.left)?.raw ?? "")) continue;
     if (!utterance.bodies.some((body) => body.clause === scope.clause)) continue;
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {
@@ -848,7 +843,7 @@ function enforceIsland(island: IslandUnit, tables: ClassifyTables): void {
     return;
   }
   if (island.units.length) enforceUnitsRow("islandBinder", "island", island.units);
-  enforceCount("island", island.units);
+  enforceCount("island", island.units, tables);
   enforceUnitList(island.units, tables);
 }
 
@@ -910,12 +905,12 @@ function clauseText(clause: Clause): string {
  * first sentence has none. `afterSentence`: the text is said after a sentence it does not hold
  * (`ParseOptions.afterSentence`), so its first sentence has one.
  */
-export function enforceVerbless(result: ParseResult, afterSentence = false): void {
+export function enforceVerbless(result: ParseResult, tables: ClassifyTables, afterSentence = false): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
     // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
     (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
-      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
+      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body, tables.inventory) : [];
       const said = afterSentence && utteranceIndex === 0 && bodyIndex === 0;
       if (reader && !said && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
     });
@@ -930,8 +925,8 @@ export function enforceVerbless(result: ParseResult, afterSentence = false): voi
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
-      if (isUserReply(body.clause)) {
-        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
+      if (isUserReply(body.clause, tables.inventory)) {
+        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
         const found = users.length === 0 ? "no om + bl-" : `${users.length} om + bl- pairs`;
         if (users.length !== 1) throw new ConstructionError("genitiveHost", `${clauseText(body.clause)} (${found} in the sentence before)`);
       }
@@ -1009,10 +1004,10 @@ function userHooks(clause: Clause): Set<LexWord> {
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its hook has no noun to follow, so `hookJob` gives it the job
  * `extraNoun`.
  */
-function isUserReply(clause: Clause): boolean {
+function isUserReply(clause: Clause, inventory: FormInventory): boolean {
   const [hook, user, ...rest] = clause.units;
   if (rest.length || clause.dependent || hook?.kind !== "hook" || user?.kind !== "np") return false;
-  return hook.job === "extraNoun" && hook.word.family.kind === "hook" && hook.word.family.form === "om";
+  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word, inventory);
 }
 
 /**
@@ -1041,7 +1036,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
  * chain starts at, less each one on a noun a later reply replaced, plus those a later reply brought. A reply of `om` +
  * `bl-` alone in the chain took the place of the one pair before it, so the count stands.
  */
-function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt): LexWord[] {
+function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt, inventory: FormInventory): LexWord[] {
   const chain = replyChain(result, context, before);
   const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
   const usersOf = (clause: Clause, tag: string): Map<string, LexWord[]> => {
@@ -1051,7 +1046,7 @@ function rebuiltUsers(result: ParseResult, context: VerblessContext, before: Bod
   const parts = usersOf(clauseAt(chain[0]!), "0");
   chain.slice(1).forEach((at, i) => {
     const clause = clauseAt(at);
-    if (isUserReply(clause)) return;
+    if (isUserReply(clause, inventory)) return;
     replacedParts(clause).forEach((key) => parts.delete(key));
     for (const [key, words] of usersOf(clause, `${i + 1}`)) parts.set(key, words);
   });

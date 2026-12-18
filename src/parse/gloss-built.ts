@@ -1,16 +1,20 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
-import { type GlossIndex, ENDINGS } from "./gloss-inverse.js";
+import { type GlossIndex, glossEndings } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
-import { numberOfLabel, MARKER_VOWEL, DIGIT_SYLLABLE, chainStems } from "./gloss-numbers.js";
-import { HOOK_EXTRA_NOUN } from "./morph-gloss-tables.js";
+import { numberOfLabel, MARKER_VOWEL, digitSyllables, chainStems } from "./gloss-numbers.js";
+import { hookExtraNoun } from "./morph-gloss-tables.js";
+import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
 
-/** Hook prefix label → the hook as it stands before the `x` seam (`against` → `uo`, `contrary-to` → `uom`). */
-const HOOK_BY_LABEL = Object.entries(HOOK_EXTRA_NOUN).reduce((map, [hook, label]) => {
-  const front = hook.endsWith("l") ? hook.slice(0, -1) : hook;
-  return map.set(label, [...(map.get(label) ?? []), front]);
-}, new Map<string, string[]>());
+/** Hook prefix label → the hook as it stands before the `x` seam in the given inventory (`against` → `uo`, `contrary-to` → `uom`). */
+const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
+  const concrete = formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "concrete");
+  return Object.entries(hookExtraNoun(inventory)).reduce((map, [hook, label]) => {
+    const front = hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook;
+    return map.set(label, [...(map.get(label) ?? []), front]);
+  }, new Map<string, string[]>());
+});
 
 /** A numeric prefix's digitless kind label → its marker vowel and spoken exponent (numeric-derivation.md). */
 const NUMERIC_KIND: Record<string, string> = {
@@ -73,16 +77,16 @@ function withDigits(marker: string, body: (digits: string) => string, count: str
 }
 
 /** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`, `total-null` → `ramowa`. */
-function numericStem(label: string): string | undefined {
+function numericStem(label: string, inventory: FormInventory): string | undefined {
   const kind = NUMERIC_KIND[label];
   if (kind) return `r${kind}`;
   const body = numericBodyOfLabel(label);
-  if (body) return spokenNumber(body);
+  if (body) return spokenNumber(body, inventory);
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
   const vowel = number && (number.marker === "_" ? "e" : MARKER_VOWEL[number.marker]);
-  if (!number || !vowel) return spokenNumberStems(label)[0];
-  return `r${vowel}${[...number.digits].map((digit) => DIGIT_SYLLABLE[Number(digit)]).join("")}`;
+  if (!number || !vowel) return spokenNumberStems(label, inventory)[0];
+  return `r${vowel}${[...number.digits].map((digit) => digitSyllables(inventory)[Number(digit)]).join("")}`;
 }
 
 const REACH_LABELS = Object.keys(REACH_BY_LABEL).join("|");
@@ -114,9 +118,9 @@ export function builtStems(body: string, index: GlossIndex): string[] {
   if (at < 0) return [];
   const [front, rest] = [body.slice(0, at), body.slice(at + 3)];
   const stems = chainStems(rest, index);
-  const hooks = HOOK_BY_LABEL.get(front) ?? [];
+  const hooks = hookByLabel(index.inventory).get(front) ?? [];
   const about = front.endsWith(".about");
-  const number = numericStem(about ? front.slice(0, -".about".length) : front);
+  const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
   const fronts = [...hooks, ...(number ? [`${number}${about ? "m" : ""}`] : [])];
   return fronts.flatMap((head) => stems.map((stem) => `${head}x${stem}`));
 }
@@ -126,5 +130,5 @@ export function builtCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
-  return builtStems(leaf[2]!, index).flatMap((stem) => ENDINGS.map((ending) => `${pos}${stem}${ending}`));
+  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(index.inventory).map((ending) => `${pos}${stem}${ending}`));
 }

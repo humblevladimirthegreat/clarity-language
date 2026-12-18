@@ -7,8 +7,9 @@
  *   after such a hook).
  * - `clause`: an in-clause hook between two phrases in the same role (two recipients, for a plain `/b/`).
  * - `extraNoun`: a hook + a `bl-` landmark that adds a landmark to the clause or to the noun on its left.
- * - `genitive`: `om` + a `bl-` landmark that belongs to the noun on its left (used-by).
- * - `stray`: `om` + a `bl-` landmark with no noun on its left; enforce rejects it.
+ * - `genitive`: the genitive hook (the discourse hook word of the job `rewordOpen`) + a `bl-` landmark that belongs to
+ *   the noun on its left (used-by).
+ * - `stray`: the genitive hook + a `bl-` landmark with no noun on its left; enforce rejects it.
  * - `plainLandmark`: an in-clause hook + a plain `/b/` with no recipient `/b/` before it; enforce rejects it, since a
  *   landmark is spelled `bl-` and a plain `/b/` is only the recipient (hooks.md#extra-noun).
  * - `span`: a hook between two same-kind endpoints.
@@ -20,9 +21,9 @@ import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
-import { formsOf, memberForm } from "../forms/tables.js";
-import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
-import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
+import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { formSet } from "./series.js";
+import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
@@ -30,7 +31,7 @@ export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray
 /** One hook job (`HOOK_JOBS`), as listed in this file's header. */
 export type HookJob = (typeof HOOK_JOBS)[number];
 
-/** A range end's kind by its marker's job in `SPAN_ENDPOINT_KIND_FORMS`. */
+/** A range end's kind by its marker's job in `parser.SPAN_ENDPOINT_KIND`. */
 const SPAN_ENDPOINT_KIND_BY_JOB: Record<string, string> = {
   plus: "scalar",
   minus: "scalar",
@@ -47,33 +48,35 @@ const SPAN_ENDPOINT_KIND_BY_JOB: Record<string, string> = {
   negativeLabelSpoken: "label",
 };
 
-/** A range end's kind by its number marker (`spanEndpointKind`). */
-export const SPAN_ENDPOINT_KIND: Record<string, string> = Object.fromEntries(
-  SPAN_ENDPOINT_KIND_FORMS.members.map((member) => [memberForm(member), labelOf(SPAN_ENDPOINT_KIND_BY_JOB, member.job, "span endpoint")]),
+/** A range end's kind by its number marker in the given inventory (`spanEndpointKind`). */
+export const spanEndpointKinds = perInventory((inventory): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(membersByJob(inventory, "parser.SPAN_ENDPOINT_KIND")).map(([job, form]) => [form, labelOf(SPAN_ENDPOINT_KIND_BY_JOB, job, "span endpoint")]),
+  ),
 );
 
 /**
  * Range end kind (ranges.md#ranges): an amount (scalar), a rank, or a label / time, from the number's
  * marker, with or without digits. ±∞ is an amount and first / last place a rank. A non-number has no kind.
  */
-export function spanEndpointKind(word: LexWord | undefined): string | undefined {
+export function spanEndpointKind(word: LexWord | undefined, inventory: FormInventory): string | undefined {
   if (word?.family.kind !== "number") return undefined;
-  return SPAN_ENDPOINT_KIND[word.family.stem.marker];
+  return spanEndpointKinds(inventory)[word.family.stem.marker];
 }
 
 /** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
-export const SPAN_VOWELS = new Set(formsOf(SPAN_VOWELS_FORMS));
+export const spanVowels = formSet("parser.SPAN_VOWELS");
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
-export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
+export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  return SPAN_VOWELS.has(word.family.form.slice(0, -1));
+  return spanVowels(inventory).has(word.family.form.slice(0, -1));
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
-export function mixedSpanEnds(prev: LexWord | undefined, next: LexWord | undefined): boolean {
-  const a = spanEndpointKind(prev);
-  const b = spanEndpointKind(next);
+export function mixedSpanEnds(prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
+  const a = spanEndpointKind(prev, inventory);
+  const b = spanEndpointKind(next, inventory);
   return a !== undefined && b !== undefined && a !== b;
 }
 
@@ -95,7 +98,7 @@ export function isLandmark(unit: Unit | undefined): boolean {
   return unit.coord.parts.some((part) => part.join?.bl || part.items.some((item) => item.kind === "package" && item.package.head.bl));
 }
 
-/** `om` + a landmark belongs to the noun phrase on its left, a recipient included (social-ties.md#genitive). */
+/** The genitive hook + a landmark belongs to the noun phrase on its left, a recipient included (social-ties.md#genitive). */
 function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boolean {
   const prev = units[index - 1];
   if (!prev) return afterTopic && index === 0;
@@ -160,12 +163,20 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
 }
 
 /**
+ * Whether a word is the genitive hook (social-ties.md#genitive): the discourse hook word of the job `rewordOpen`, which
+ * before a `bl-` landmark is the noun's owner.
+ */
+export function isGenitiveHookWord(word: LexWord, inventory: FormInventory): boolean {
+  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.family.form) === "rewordOpen";
+}
+
+/**
  * A hook's job, from what is on its right and on its left (hooks.md#extra-noun): a `bl-` landmark on the right makes a
  * landmark pair, on the clause or on the noun on its left (`assignHookJobs` sets `onLeft`); a same-role phrase on each
  * side a between-pair; an edge or a clause join on the left glue. `afterTopic`: this clause opens right after a topic
  * word, which is the noun a first hook describes (topic.md#topic).
  */
-export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
+export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean, inventory: FormInventory): HookJob {
   const unit = units[index];
   if (unit?.kind !== "hook") return "clause";
   if (unit.zone) return "zone";
@@ -174,13 +185,13 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
   const nextWord = unitWords(units[index + 1])[0];
   const landmark = isLandmark(units[index + 1]);
 
-  if (landmark && word.family.kind === "hook" && word.family.form === "om") {
+  if (landmark && isGenitiveHookWord(word, inventory)) {
     if (hasGenitiveHost(units, index, afterTopic)) return "genitive";
-    // A bare `em blamegun` with nothing else is a citation of the form (*my*), like a lone join word.
+    // A bare genitive hook + landmark with nothing else is a citation of the form (*my*), like a lone join word.
     return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
   // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
-  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
+  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord, inventory)) return "span";
   // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
   // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
   if (word.ending === "r" && (!afterJoin || landmark)) return "resume";
@@ -195,7 +206,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
  * Give every in-clause hook unit its job. A hook right after a clause join or a linker opens that clause (discourse
  * glue), and so does a hook right after that one, as at the front (discourse-hooks.md#discourse-placements).
  */
-export function assignHookJobs(result: ParseResult): void {
+export function assignHookJobs(result: ParseResult, tables: ClassifyTables): void {
   const afterJoin = new WeakSet<object>();
   const afterLinker = new WeakSet<object>();
   const afterTopic = new WeakSet<object>();
@@ -212,7 +223,7 @@ export function assignHookJobs(result: ParseResult): void {
       const opens = opensAt(units, index, position);
       if (opens && position) unit.opening = position;
       else delete unit.opening;
-      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
+      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic, tables.inventory);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
       const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1)?.pos;
       if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === "b")) unit.onLeft = true;
@@ -220,7 +231,7 @@ export function assignHookJobs(result: ParseResult): void {
   };
   visitResult(result, {
     enter(node) {
-      if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker)))) {
+      if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker, tables.inventory)))) {
         afterTopic.add(node.body.clause);
       }
       if (node.kind === "body" && node.body.linker) afterLinker.add(node.body.clause);

@@ -5,7 +5,7 @@
 import type { ActAgree, ActCondition, ConstructionRow } from "../grammar/types.js";
 import { grammarRow } from "./enforce-rows.js";
 import { actWord, type StackKind } from "./series.js";
-import { checkSlot, slotMatches } from "./slot-match.js";
+import { checkSlot, type SlotTables, slotMatches } from "./slot-match.js";
 import type { LeftEdge, LexWord } from "./types.js";
 
 /** The act words of a left edge: the real act (`actWord`) and, under two stacked act words, the inner one. */
@@ -20,14 +20,17 @@ const AGREES: Record<ActAgree, (outer: LexWord, inner: LexWord) => boolean> = {
   series: (outer, inner) => seriesOf(outer) !== undefined && seriesOf(outer) === seriesOf(inner),
 };
 
-/** Whether a left edge's act words are as a row's `whenAct` says: every field given holds. */
-export function actMatches(condition: ActCondition, left: ActWords): boolean {
+/**
+ * Whether a left edge's act words are as a row's `whenAct` says: every field given holds. The slots read sets in the
+ * inventory of `tables` (the default spellings with none).
+ */
+export function actMatches(condition: ActCondition, left: ActWords, tables?: SlotTables): boolean {
   const act = actWord(left);
   // The inner act word is there only under two stacked ones: `force` beside a `leadForce`.
   const inner = left.leadForce ? left.force : undefined;
-  if (condition.act && !(act && slotMatches(condition.act, act))) return false;
-  if (condition.notAct && act && slotMatches(condition.notAct, act)) return false;
-  if (condition.inner && !(inner && slotMatches(condition.inner, inner))) return false;
+  if (condition.act && !(act && slotMatches(condition.act, act, undefined, undefined, tables))) return false;
+  if (condition.notAct && act && slotMatches(condition.notAct, act, undefined, undefined, tables)) return false;
+  if (condition.inner && !(inner && slotMatches(condition.inner, inner, undefined, undefined, tables))) return false;
   if (condition.agree && !(act && inner && AGREES[condition.agree](act, inner))) return false;
   return true;
 }
@@ -44,13 +47,13 @@ function actCondition(id: string, row: ConstructionRow | undefined): ActConditio
  * Whether the row `id`'s `whenAct` holds on a left edge. The site decides what follows (a rejection it raises, a
  * reading it gives) and in what order the rows run; a condition no field holds stays the site's.
  */
-export function actRow(id: string, left: ActWords): boolean {
-  return actMatches(actCondition(id, grammarRow(id)), left);
+export function actRow(id: string, left: ActWords, tables?: SlotTables): boolean {
+  return actMatches(actCondition(id, grammarRow(id)), left, tables);
 }
 
 /** `actRow` with one row given whole, not by the grammar files (the tests' rows). */
-export function readActRow(row: ConstructionRow, left: ActWords): boolean {
-  return actMatches(actCondition(row.id, row), left);
+export function readActRow(row: ConstructionRow, left: ActWords, tables?: SlotTables): boolean {
+  return actMatches(actCondition(row.id, row), left, tables);
 }
 
 /** The rows that name a stack's kind, in the order they are tried: the first whose `whenAct` holds gives it. */
@@ -64,10 +67,11 @@ const STACK_ROWS: readonly (readonly [string, StackKind])[] = [
  * Two opening act words: the same word twice is emphasis; otherwise the outer word is the real act and the inner one how
  * the turn sounds. A statement over a question is the rhetorical question, a question over a statement the quiz
  * (questions.md § rhetorical, § quiz). The kind is the first of `STACK_ROWS` whose `whenAct` holds; any other two act
- * words are a plain `stack` (`sentence.leftEdge.ForceStack`, whose `predicate` this is).
+ * words are a plain `stack` (`sentence.leftEdge.ForceStack`, whose `predicate` this is). The rows read the act words in
+ * the inventory of `tables` (the default spellings with none).
  */
-export function stackKind(lead: LexWord | undefined, force: LexWord | undefined): StackKind | undefined {
+export function stackKind(lead: LexWord | undefined, force: LexWord | undefined, tables?: SlotTables): StackKind | undefined {
   if (!lead || !force) return undefined;
   const left = { leadForce: lead, force };
-  return STACK_ROWS.find(([id]) => actRow(id, left))?.[1] ?? "stack";
+  return STACK_ROWS.find(([id]) => actRow(id, left, tables))?.[1] ?? "stack";
 }

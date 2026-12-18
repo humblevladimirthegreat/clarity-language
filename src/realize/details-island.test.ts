@@ -1,6 +1,7 @@
 /** Scope islands (details-island.ts): `SCOPE[…]`, its `/h/` binders first, then its one phrase, before the verb. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { defaultFormInventory } from "../forms/inventory.js";
 
 import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
@@ -16,6 +17,7 @@ const context = (): DetailContext => ({
   landmark: () => "bl-x",
   adverb: (detail) => `h-${detail.values["root"]}`,
   extraNouns: [],
+  inventory: defaultFormInventory(),
 });
 const ADVERB: MeaningDetail = { kind: "adverb", key: "unit:h", values: { ending: "m", root: "possibility" } };
 const island = (claim: Partial<MeaningReading["claim"]>, frames: MeaningReading["frames"] = []): MeaningDetail => ({

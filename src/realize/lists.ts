@@ -4,6 +4,8 @@
  * The join's word is written from the list's `values.series` and `values.ending`; a list with no members is the
  * standalone join (joins.md#standalone-phrase).
  */
+import type { ClassifyTables } from "../parse/classify.js";
+import { jobOfFormIn } from "../forms/inventory.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
@@ -57,42 +59,42 @@ const FILL_ASK_JOB: Record<string, Record<string, string>> = {
 };
 
 /**
- * A hooked join's hook (hooked-joins.md#hooked-joins-hooks), by the free hook's spelling the reader records in the
- * join's `values.hook`: its extra-noun job, `-l` the exact relation and `-m` the zone. A hook on **-r** points back
+ * A hooked join's hook (hooked-joins.md#hooked-joins-hooks), by the job in `parser.HOOK_EXTRA_NOUN` of the free hook the
+ * reader records in the join's `values.hook`: its extra-noun job, `-l` the exact relation and `-m` the zone. A hook on **-r** points back
  * (hooked-joins.md#hooked-joins-point-back): it takes no `bl-` word, and its bound is the landmark pronoun.
  */
 const HOOK: Record<string, string> = {
-  al: "in",
-  am: "amid",
-  ael: "on",
-  aem: "over",
-  el: "at",
-  em: "near",
-  oel: "toward",
-  oem: "in-the-direction-of",
-  ul: "from",
-  um: "away-from",
-  ual: "out-of",
-  uam: "out-from-among",
-  uel: "through",
-  uem: "by-way-of",
-  ol: "for",
-  om: "used-by",
-  aol: "using",
-  aom: "by",
-  uol: "against",
-  uom: "contrary-to",
-  ar: "in.there",
-  er: "there",
-  aer: "on.it",
-  ur: "from.there",
-  uer: "through.there",
-  or: "for.that",
-  aor: "with.it",
+  in: "in",
+  amid: "amid",
+  on: "on",
+  over: "over",
+  at: "at",
+  near: "near",
+  toward: "toward",
+  inTheDirectionOf: "in-the-direction-of",
+  from: "from",
+  awayFrom: "away-from",
+  outOf: "out-of",
+  outFromAmong: "out-from-among",
+  through: "through",
+  byWayOf: "by-way-of",
+  for: "for",
+  usedBy: "used-by",
+  using: "using",
+  by: "by",
+  against: "against",
+  contraryTo: "contrary-to",
+  inThere: "in.there",
+  there: "there",
+  onIt: "on.it",
+  fromThere: "from.there",
+  throughThere: "through.there",
+  forThat: "for.that",
+  withIt: "with.it",
 };
 
 /** On `/h/`, a point-back hook names a time (hooked-joins.md#hooked-joins-time). */
-const TIME_POINT_BACK: Record<string, string> = { ar: "within.then", er: "at.then", ur: "since.then" };
+const TIME_POINT_BACK: Record<string, string> = { inThere: "within.then", there: "at.then", fromThere: "since.then" };
 
 /**
  * How a realized list writes its parts: `standalone` false writes a join with no items by its listed job; a list in
@@ -140,12 +142,12 @@ export type ListStyle = {
  * The join word's leaf under `pos`: its series' job, `.open` on **-m** (an open `e` is *or*), `.named` on **-n**; a
  * hooked join's hook before the seam (`z-at-x-everything`, hooked-joins.md#hooked-joins).
  */
-export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean, fillAsk = false): string {
+export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean, tables: ClassifyTables, fillAsk = false): string {
   const { series, ending, hook } = values;
-  if (ending === "r") return unspecifiedLeaf(values, pos, fillAsk);
+  if (ending === "r") return unspecifiedLeaf(values, pos, tables, fillAsk);
   const job = (series && standalone ? STANDALONE_JOB[series] : undefined) ?? (series ? JOB[series] : undefined);
   if (!job || !series) throw noRule(`a join of series ${series ?? "?"}`);
-  const front = hookFront(pos, hook);
+  const front = hookFront(pos, hook, tables);
   if (ending === "l") return `${front}-${job}`;
   if (ending === "m") return standalone && series === "ue" ? `${front}-anything-offered` : `${front}-${series === "e" ? "or" : job}.open`;
   throw noRule(`a join on -${ending ?? "?"}`);
@@ -155,20 +157,24 @@ export function joinLeaf(values: Record<string, string>, pos: string, standalone
  * A join on **-r** (joins.md#unspecified-member-r-phrase): the member it stands for, `-x` after it for a group of
  * members (`zarx`, *some of them*), behind a hooked join's hook (`z-at-x-something`).
  */
-function unspecifiedLeaf(values: Record<string, string>, pos: string, fillAsk: boolean): string {
+function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: ClassifyTables, fillAsk: boolean): string {
   const { series, hook, plural } = values;
   const job = series ? ((fillAsk && FILL_ASK_JOB[pos]?.[series]) || (fillAsk ? FILL_ASK_JOB["any"]![series] : UNSPECIFIED_JOB[series])) : undefined;
   if (!job) throw noRule(`a join of series ${series ?? "?"} on -r`);
   if (plural !== undefined && plural !== "x") throw noRule(`a join on -r with the plural ${plural}`);
-  return `${hookFront(pos, hook)}-${job}${plural ? "-x" : ""}`;
+  return `${hookFront(pos, hook, tables)}-${job}${plural ? "-x" : ""}`;
 }
 
-/** A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins). */
-export function hookFront(pos: string, hook: string | undefined): string {
+/**
+ * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by the
+ * hook's job in the tables' inventory.
+ */
+export function hookFront(pos: string, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return pos;
-  if (pos === "h" && TIME_POINT_BACK[hook]) return `${pos}-${TIME_POINT_BACK[hook]}-x`;
-  if (!HOOK[hook]) throw noRule(`a hooked join on the hook ${hook}`);
-  return `${pos}-${HOOK[hook]}-x`;
+  const job = jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook);
+  if (job === undefined || !HOOK[job]) throw noRule(`a hooked join on the hook ${hook}`);
+  if (pos === "h" && TIME_POINT_BACK[job]) return `${pos}-${TIME_POINT_BACK[job]}-x`;
+  return `${pos}-${HOOK[job]}-x`;
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */
@@ -191,8 +197,11 @@ export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): bool
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */
 export type MemberWriter = (member: MeaningTerm, ending: Ending | undefined) => string;
 
-/** What writes the list's other words: a SHARED word after the join, and a hooked join's landmark as a `bl-` word. */
-export type ListWriters = { member: MemberWriter; shared: (detail: MeaningDetail) => string; landmark: (term: MeaningTerm) => string };
+/**
+ * What writes the list's other words: a SHARED word after the join, and a hooked join's landmark as a `bl-` word; the
+ * tables whose inventory names a hooked join's hook.
+ */
+export type ListWriters = { member: MemberWriter; shared: (detail: MeaningDetail) => string; landmark: (term: MeaningTerm) => string; tables: ClassifyTables };
 
 /**
  * A hooked join's bound (hooked-joins.md#hooked-joins): the hook rides in the join word (`joinLeaf`, from the list's
@@ -252,7 +261,7 @@ function sharedSide(detail: MeaningDetail): "beforeHost" | "afterHost" {
  * new-member frame; a later unnamed member has no ending in the view, a `missingValue` gap.
  */
 export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: string, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
-  const { member } = writers;
+  const { member, tables } = writers;
   if (linkerDenial(term)) return member(term.members[0]!, ending);
   const parts = term.parts.length ? term.parts : [{ members: term.members }];
   const read = parts.map((part, i) => part.values ?? (i === parts.length - 1 ? term.values : undefined));
@@ -319,7 +328,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
-    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"])}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
+    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, tables, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"], tables)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false, tables);
     const join = `${tones[0]?.values["mark"] ?? ""}${plainJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).

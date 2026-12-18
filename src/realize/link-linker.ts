@@ -38,7 +38,7 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
   } else if (ending !== "l" && ending !== "m" && ending !== "n") {
     throw noRule(`a topic word on -${ending}`);
   } else if (built) {
-    head = builtLeaf(values, "x", stemLabel(root.split("x"), built, "x", ending as Ending, tables));
+    head = builtLeaf(values, "x", stemLabel(root.split("x"), built, "x", ending as Ending, tables), tables.inventory);
   } else {
     head = leafOf("x", root, ending, tables);
   }

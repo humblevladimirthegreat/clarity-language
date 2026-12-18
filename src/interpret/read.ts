@@ -17,6 +17,7 @@ import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import type {
   BodyCarry,
@@ -36,7 +37,7 @@ import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
@@ -95,10 +96,10 @@ function readStanceList(unit: HUnit, key: string, here: Here): void {
     if (member) members.push(member);
     else unread(here, "unplaced", key, word);
   }
-  const list: StanceList = { kind: "stanceList", key, construction: constructionFor(key, word), anchor: STANCE_JOINS, join: word, values: wordValues(word), members };
+  const list: StanceList = { kind: "stanceList", key, construction: constructionFor(key, word), anchor: STANCE_JOINS, join: word, values: wordValues(word, here.ctx.options.tables), members };
   if (classOf(key)?.cls.startsWith("frame:")) list.inner = [frameOf(key, word, here)];
   if (unit.modifiers.length) {
-    const holder: Detail = detailOf(key, word, "frame");
+    const holder: Detail = detailOf(key, word, "frame", here.ctx.options.tables);
     for (const w of unit.modifiers) modifier(w, here, holder);
     if (holder.frames?.length) list.inner = [...(list.inner ?? []), ...holder.frames];
     if (holder.details?.length) list.details = holder.details;
@@ -127,7 +128,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // An asked standalone `-r` join of any vowel (`yel thar …`, `yel thuar …`) is the fill-ask blank for the grounds, an
   // adverb detail, before its series' row: "Every vowel takes `-r` there" (verb-and-stance-joins.md#standalone-stance-joins).
   if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "r" && !standalone && here.ctx.blanks.has(word)) {
-    here.reading.claim.details.push(detailOf(key, word, "adverb"));
+    here.reading.claim.details.push(detailOf(key, word, "adverb", here.ctx.options.tables));
     return;
   }
   // An asked `har` (`yel har zahelan vowurol.`) is the *when?* blank: a blank in the occasion place, where an `/h/`
@@ -135,14 +136,14 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // the frame the scope stage filed (scope.ts `clauseFrames`).
   const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
   if (word.pos === "h" && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
-    here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb"), hosted: buildHeadTerm(word, here, clause) });
+    here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb", here.ctx.options.tables), hosted: buildHeadTerm(word, here, clause) });
     return;
   }
   const restrictor = occasionOf(word, here, clause);
   if (restrictor) {
     // An occasion is an `/h/` word on its restrictor's list (restrictors.md#only-when-never-hal): a detail of the claim the
     // restrictor points at. A frame word or an as-of word is never on the list (scope.ts `restrictorOccasions`).
-    const detail = detailOf("unit:h", word, "adverb");
+    const detail = detailOf("unit:h", word, "adverb", here.ctx.options.tables);
     for (const w of unit.modifiers) modifier(w, here, detail);
     const hosted = hostedTerm(unit.hosted, here, clause);
     if (hosted) detail.hosted = hosted;
@@ -158,7 +159,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   if (row.cls.startsWith("frame:")) {
     const frame = placeFrame(key, word, here);
     for (const w of unit.modifiers) {
-      const holder: Detail = detailOf(key, word, "frame");
+      const holder: Detail = detailOf(key, word, "frame", here.ctx.options.tables);
       modifier(w, here, holder);
       unpick(holder, [frame]);
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
@@ -182,11 +183,11 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     return;
   }
   if (row.cls === "link") {
-    here.reading.links.push(link(key.startsWith("lexReading:standInBack") ? "standInBack" : "standIn", key, [word]));
+    here.reading.links.push(valuedLink(key.startsWith("lexReading:standInBack") ? "standInBack" : "standIn", key, [word], here.ctx.options.tables));
     return;
   }
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === "w" ? "degree" : "adverb") : "adverb";
-  const detail = detailOf(key, word, kind);
+  const detail = detailOf(key, word, kind, here.ctx.options.tables);
   resumedRelation(word, here, detail.values);
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
@@ -349,10 +350,10 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
   const word = unit.word;
   switch (unit.job) {
     case "discourse":
-      here.reading.links.push(link("discourse", "hookJob:discourse", [word], discourseTo(word, here)));
+      here.reading.links.push(valuedLink("discourse", "hookJob:discourse", [word], here.ctx.options.tables, discourseTo(word, here)));
       return;
     case "resume":
-      here.reading.links.push(link("hookResume", "hookJob:resume", [word]));
+      here.reading.links.push(valuedLink("hookResume", "hookJob:resume", [word], here.ctx.options.tables));
       return;
     case "zone": {
       const frame = placeFrame("hookJob:zone", word, here);
@@ -396,7 +397,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       // A same-role word stands where an in-clause hook does and is read by its own row (same-role-words.md#same-role-words).
       const key = word.reading === "sameRole" ? sameRoleKey(word) : `hookJob:${unit.job}`;
       const row = rowOf(key);
-      const detail = detailOf(key, word, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
+      const detail = detailOf(key, word, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook", here.ctx.options.tables);
       if (unit.onLeft) detail.values["onLeft"] = "true";
       if (unit.fromTo) detail.values["fromTo"] = "true";
       const titled = word.ending === "n" ? titleLeft(unit, clause) : undefined;
@@ -505,7 +506,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[counted.level];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
-  const range = detailOf("hookJob:span", hook.word, "range");
+  const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
   for (const w of hook.modifiers) modifier(w, here, range);
   const second = headTerm(end.adj.word, here, clause);
   // A word after the second end describes that end alone (ranges.md#number-ranges).
@@ -619,16 +620,16 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
       // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
       readings.forEach((r, i) => {
-        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
+        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0], here.ctx.options.tables)) l.to = readings[i - 1]!.id;
       });
       // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);
       // A standalone join (no first clause) is one part with the join and its members.
       if (!coord.first) {
-        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? clauseListValues(join) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
+        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? clauseListValues(join, here.ctx.options.tables) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
         return;
       }
-      here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })));
+      here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })), here.ctx.options.tables);
       // *The more …, the more …*: each clause's digitless number is its scale (comparative-arity.md#covarying).
       const scales = covaryingScales(coord);
       if (scales && join) readCovarying(readings, scales, join, here);
@@ -689,8 +690,8 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
  * The mention marker before a topic span (spans-as-words.md#mention): its root and ending (`glegol` the spelling,
  * `glegon` the name-string) ride on the `topic` link.
  */
-function topicLink(word: LexWord): Link {
-  const values = wordValues(word);
+function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
+  const values = wordValues(word, tables);
   if (word.family.kind === "content") values["root"] = word.family.roots.join("");
   return link("topic", "body:topicMarker", [word], { values });
 }
@@ -701,9 +702,10 @@ function topicLink(word: LexWord): Link {
  * topic word's root.
  */
 function linkerLink(word: LexWord, here: Here): Link {
-  const out = link("linker", "unit:linker", [word], prevTo(here));
+  const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
-  const gloss = antecedent && linkerEnglish(antecedent);
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory());
   if (gloss && out.values) {
     delete out.values["root"];
     out.values["gloss"] = gloss;
@@ -853,7 +855,7 @@ function readClause(clause: Clause, utterance: number, body: number, id: Reading
     const verb = verbHeaded(reading.claim.verb, clause.dependent.orodo);
     if (verb) verb.details.push(detail);
     else reading.claim.details.push(detail);
-    reading.links.push(link("standIn", "slot:dependent", [clause.dependent.orodo], { to: dependent.id }));
+    reading.links.push(valuedLink("standIn", "slot:dependent", [clause.dependent.orodo], here.ctx.options.tables, { to: dependent.id }));
   }
   return reading;
 }
@@ -881,7 +883,7 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
       const mod = mods?.[i];
       const frame = here.reading.frames.find((f) => f.words[0] === word);
       if (!mod || !frame) return;
-      const box = detailOf(wordKey(word), word, "frame");
+      const box = detailOf(wordKey(word), word, "frame", here.ctx.options.tables);
       for (const w of mod.w ?? []) modifier(w, here, box);
       const details = [...mod.glAdjs, ...mod.adjs].map((adj) => adjDetail(adj, here, clause));
       frame.details = [...(frame.details ?? []), ...details, ...(box.details ?? [])];
@@ -921,10 +923,10 @@ export function sakeActLink(reading: Reading, here: Here): void {
 }
 
 function edgeLinks(left: LeftEdge, here: Here): void {
-  for (const word of left.polars) here.reading.links.push(link("polar", "edge:polar", [word], prevTo(here)));
+  for (const word of left.polars) here.reading.links.push(valuedLink("polar", "edge:polar", [word], here.ctx.options.tables, prevTo(here)));
   // One link per opening hook, in text order; each covers the next (discourse-hooks.md#discourse-placements).
   for (const hook of [left.hook, ...(left.moreHooks ?? [])]) {
-    if (hook) here.reading.links.push(link("discourse", "edge:hook", [hook], discourseTo(hook, here)));
+    if (hook) here.reading.links.push(valuedLink("discourse", "edge:hook", [hook], here.ctx.options.tables, discourseTo(hook, here)));
   }
 }
 
@@ -934,7 +936,7 @@ function edgeLinks(left: LeftEdge, here: Here): void {
  */
 function readWReply(words: LexWord[], here: Here): void {
   for (const word of words) {
-    const holder: Detail = detailOf("slot:w", word, "degree");
+    const holder: Detail = detailOf("slot:w", word, "degree", here.ctx.options.tables);
     modifier(word, here, holder);
     here.reading.frames.push(...(holder.frames ?? []));
     here.reading.claim.details.push(...(holder.details ?? []));
@@ -1003,14 +1005,14 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values["carried"] = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
-      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
+      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker, here.ctx.options.tables));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
     });
   });
   // The replies not read as their full sentence: the splice of the sentence before (read-reply.ts).
-  rebuildReplies(result, out, text, full);
+  rebuildReplies(result, out, text, options.tables, full);
 
   // A *respectively* link's other end: the partner lists the resolve stage names (list-structure.md#respectively).
   const records = new Map((info?.pairings ?? []).map((record) => [record.marker, record]));
@@ -1044,7 +1046,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     if (reading) reading.links.push(link("answer", "answer:answer", answer.blanks, { answer, ...(to ? { to } : {}) }));
   }
   carriedLinks(out, info?.carried ?? []);
-  if (info) carryEnds(result, info, firstOf);
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  if (info) carryEnds(result, info, firstOf, options.tables?.inventory ?? defaultFormInventory());
   pointBackLinks(out, ctx, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
@@ -1235,7 +1238,7 @@ function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly strin
     if (to) l.to = to;
     const row = rowOf("hookJob:extraNoun");
     l.resumed = ctx.hookHosts.get(landmark) ?? {
-      ...detailOf("hookJob:extraNoun", hook, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook"),
+      ...detailOf("hookJob:extraNoun", hook, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook", ctx.options.tables),
       hosted: ctx.terms.get(landmark) ?? ctx.lists.get(landmark) ?? thing(landmark),
     };
   };
@@ -1281,7 +1284,7 @@ function unforced(left: LeftEdge): LeftEdge {
  * starting a new one"): its `edge:force` frame carries `values.endsCarry` = `yes`. The resolve stage records only the
  * sentences that take a frame, so the turn is one that would have taken one had its statement word not been written.
  */
-function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]>, firstOf: ReadonlyMap<number, Reading>): void {
+function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]>, firstOf: ReadonlyMap<number, Reading>, inventory: FormInventory): void {
   const goodbyes = new Set<object>(
     (info.goodbyes ?? []).flatMap((g): object[] => {
       const utterance = result.utterances[g.utteranceIndex];
@@ -1293,7 +1296,7 @@ function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]
     const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values["series"] === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
     if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
     const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: unforced(u.left) } : u));
-    const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, info.speakers);
+    const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, inventory, info.speakers);
     if (carried.some((c) => c.utteranceIndex === ui)) force.values["endsCarry"] = "yes";
   });
 }

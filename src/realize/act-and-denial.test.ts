@@ -5,9 +5,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { formOfJob, movedFormInventory } from "../forms/inventory.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
-import { project } from "./meaning.js";
+import { actOrder, isStatementAct } from "./acts.js";
+import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
 
 const tables = loadDefaultTables();
@@ -27,6 +30,40 @@ describe("acts.ts: a written yal that ends a carried frame", () => {
       ["yal zalazun vezuvel.", ["zalazun vezuvel."]],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
+  });
+});
+
+describe("acts.ts: an act word's body order and the statement act, by the act word's job", () => {
+  /** The default tables with two of `closed.turn`'s jobs trading spellings. */
+  const traded = (a: string, b: string): ClassifyTables => {
+    const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
+    return { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", new Map([[x, y], [y, x]]), `${a} and ${b} traded`) };
+  };
+  /** The act frame the reader records for an act word: its code, the default spelling's series and ending. */
+  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });
+  /** Each reading of a text, read and realized under `under`. */
+  const realizedUnder = (text: string, under: ClassifyTables): string[] =>
+    realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));
+
+  it("reads the order off the job the act word's code names", () => {
+    assert.equal(actOrder([act("o", "l")], tables), "command");
+    assert.equal(actOrder([act("e", "l")], tables), "question");
+  });
+
+  it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
+    const swapped = traded("question", "command");
+    // `yel` spells the command: the realizer writes a command's order and the word as written.
+    assert.deepEqual(realizedUnder("yel zazozon vabuvul dubogal.", swapped), ["yel vabuvul zazozon dubogal."]);
+    assert.deepEqual(realizedUnder("yol vabuvul dubogal.", swapped), ["yol dubogal vabuvul."]);
+  });
+
+  it("tells the statement act by its job, under a traded inventory too", () => {
+    assert.ok(isStatementAct(act("a", "l"), tables));
+    assert.ok(!isStatementAct(act("u", "l"), tables));
+    // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
+    const swapped = traded("statement", "prohibition");
+    assert.deepEqual(realizedUnder("yul zalazun vezuvel.", swapped), ["zalazun vezuvel."]);
+    assert.deepEqual(realizedUnder("yal zalazun vezuvel.", swapped), ["yal zalazun vezuvel."]);
   });
 });
 

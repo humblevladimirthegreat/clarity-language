@@ -5,8 +5,9 @@
  * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
+import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
-import { hookWord, hostedOf, IN_CLAUSE, type DetailWriters } from "./details.js";
+import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
@@ -31,16 +32,16 @@ const UNSPECIFIED: Record<string, string> = { a: "something", u: "something-else
  * happened*, `xual` *everything happened*): on **-l** and **-m** its standalone job (`xam` open, verb-and-stance-joins.md),
  * on **-r** an unspecified clause.
  */
-export function clauseOfItsOwn(values: Record<string, string>): string {
-  if (values["ending"] !== "r") return joinLeaf(values, "x", true);
+export function clauseOfItsOwn(values: Record<string, string>, tables: ClassifyTables): string {
+  if (values["ending"] !== "r") return joinLeaf(values, "x", true, tables);
   const job = values["series"] ? UNSPECIFIED[values["series"]] : undefined;
   if (!job) throw noRule(`an unspecified clause of series ${values["series"] ?? "?"}`);
   return `x-${job}`;
 }
 
 /** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */
-export function clauseJoinLeaf(values: Record<string, string>): string {
-  if (values["ending"] !== "n") return joinLeaf(values, "x", false);
+export function clauseJoinLeaf(values: Record<string, string>, tables: ClassifyTables): string {
+  if (values["ending"] !== "n") return joinLeaf(values, "x", false, tables);
   const job = values["series"] ? SEQUENCE[values["series"]] : undefined;
   if (!job) throw noRule(`a sequence join of series ${values["series"] ?? "?"}`);
   return `x-${job}`;
@@ -72,7 +73,7 @@ function standInHook(claim: MeaningClaim): MeaningDetail | undefined {
  * clause": `xual ul zazozon vowurol.`). The hook's hosted phrase opens that clause in the hook's part, so the rest of
  * the claim fills no role of its own; the act words stand before the join word, and the links are the turn's.
  */
-function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading: MeaningReading) => string): string[] {
+function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading: MeaningReading) => string, tables: ClassifyTables): string[] {
   const { clauses: _, ...claim } = view.claim;
   const part = hook.values["part"];
   if (part !== "z" && part !== "d" && part !== "b") throw noRule(`a hook after a clause of its own, on the part ${part ?? "?"}`);
@@ -86,7 +87,7 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
     },
     endingOf: () => undefined,
   };
-  const word = hookWord(hook, IN_CLAUSE, writers);
+  const word = hookWord(hook, inClauseLabels(tables.inventory), writers);
   const details = claim.details.filter((detail) => detail !== hook);
   return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [part]: hostedOf(hook) }, details } })];
 }
@@ -97,18 +98,18 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
  * | C]`: "a group always sits on the left"); a group after it is an island of clauses, `SCOPE[…]`. `write` writes one
  * member clause.
  */
-export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReading) => string): string {
+export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReading) => string, tables: ClassifyTables): string {
   if (term.kind !== "list") throw noRule(`clause-join members that are a ${term.kind}`);
   if (term.frames?.length || term.bound || term.sharedDetails?.length || term.shared.length) throw noRule("a clause join with a frame, bound or shared word");
   if (term.parts.some((part) => part.values || part.shared?.length || part.details?.length)) throw noRule("a clause join with a join of its own on a part");
-  if (!term.members.length) return clauseOfItsOwn(term.values);
-  const join = clauseJoinLeaf(term.values);
+  if (!term.members.length) return clauseOfItsOwn(term.values, tables);
+  const join = clauseJoinLeaf(term.values, tables);
   const items = term.members.map((member, i) => {
     if (member.kind === "clause") return write(member.reading);
     if (member.kind !== "list") throw noRule(`a clause-join member that is a ${member.kind}`);
-    if (!member.members.length) return clauseOfItsOwn(member.values);
+    if (!member.members.length) return clauseOfItsOwn(member.values, tables);
     // A group after the first clause is an island of clauses (scope-islands.md#clause-groups): `SCOPE[B | x-or-exactly-one | C]`.
-    const group = clauseJoinGloss(member, write);
+    const group = clauseJoinGloss(member, write, tables);
     return i ? `SCOPE[${group.slice(1, -1)}]` : group;
   });
   return `[${items.flatMap((item, j) => (j ? [join, item] : [item])).join(" | ")}]`;
@@ -133,7 +134,7 @@ function copies(frame: MeaningFrame, own: MeaningFrame): boolean {
 export function joinedBody(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[], write: (reading: MeaningReading) => string): string[] {
   checkOuter(view, slots, late, resumes);
   const member = (reading: MeaningReading): string => write({ ...reading, frames: reading.frames.filter((frame) => !view.frames.some((own) => copies(frame, own))) });
-  const joined = clauseJoinGloss(view.claim.clauses!, member);
+  const joined = clauseJoinGloss(view.claim.clauses!, member, slots.tables);
   const hook = standInHook(view.claim);
-  return hook ? [joined, ...hookedClause(view, hook, write)] : [joined];
+  return hook ? [joined, ...hookedClause(view, hook, write, slots.tables)] : [joined];
 }

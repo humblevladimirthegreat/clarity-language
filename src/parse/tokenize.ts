@@ -3,6 +3,7 @@
  * surface atoms (tone marks, island edges, end marks), parses and classifies the words, and lays each as a token.
  */
 
+import type { FormInventory } from "../forms/inventory.js";
 import type { MorphWord } from "./types.js";
 import { classifyAll, markSameRoleWords, type ClassifyTables } from "./classify.js";
 import { lowerNative, toneRunLength, writingSpanEnd } from "./span-scan.js";
@@ -136,7 +137,7 @@ export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[
     if (segment.kind === "word") {
       const word = classified[morphIndex++];
       if (!word) throw new Error(`Missing classified word for ${segment.text}`);
-      tokens.push(lexWordToToken(word, offset));
+      tokens.push(lexWordToToken(word, offset, tables.inventory));
       offset += word.raw.length;
       continue;
     }
@@ -164,10 +165,10 @@ export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[
 }
 
 /** Tokens for already classified words, with offsets as if one space separated each word. */
-export function tokensFromLexWords(words: LexWord[]): IToken[] {
+export function tokensFromLexWords(words: LexWord[], inventory: FormInventory): IToken[] {
   let offset = 0;
   return words.map((word) => {
-    const token = lexWordToToken(word, offset);
+    const token = lexWordToToken(word, offset, inventory);
     offset += word.raw.length + 1;
     return token;
   });

@@ -10,7 +10,7 @@ import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { resumedNumberLabel } from "./numbers.js";
 import { tagLabel } from "./tags.js";
-import { SPECIAL_ROOT } from "./terms-special.js";
+import { pronounWordLeaf, SPECIAL_JOB } from "./terms-special.js";
 import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } from "./terms.js";
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
@@ -24,7 +24,7 @@ export const PRONOUN_TERMS = termEntry(["pronoun"], pronounRoleWord);
 
 type Thing = Extract<MeaningTerm, { kind: "thing" }>;
 
-type Resumable = Thing | { kind: keyof typeof SPECIAL_ROOT };
+type Resumable = Thing | { kind: keyof typeof SPECIAL_JOB };
 
 /** The one a `-r` pronoun names, through a chain of plain `-r` resumes and pointers, when it is a thing or a special. */
 function referent(term: MeaningTerm): Resumable | undefined {
@@ -76,8 +76,8 @@ const pinMark = (values: Record<string, string>): string => (values["sense"] ? "
  * (pronouns.md#a-new-one).
  */
 export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
-  if (term.sort === "generic") return leafOf(pos, CLOSED.person, "n", tables);
-  if (term.sort === "topic") return leafOf(pos, CLOSED.star, "n", tables);
+  if (term.sort === "generic") return pronounWordLeaf(pos, "generic", tables);
+  if (term.sort === "topic") return pronounWordLeaf(pos, "topic", tables);
   const values = term.values ?? {};
   // A tag pronoun is its tag vowels and ending (tag-pronouns.md#naming-with-a-tag); reading it binds it again.
   if (values["tag"]) return `${pos}-${tagLabel(values)}`;
@@ -90,7 +90,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     const built = values["built"];
     if (built) {
       const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, "l", tables);
-      return `${pos}-←${builtLeaf(values, pos, stem).slice(pos.length + 1)}${pinMark(values)}`;
+      return `${pos}-←${builtLeaf(values, pos, stem, tables.inventory).slice(pos.length + 1)}${pinMark(values)}`;
     }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
     const known = leafOf(pos, values["root"], house ? "n" : values["sense"] === "m" ? "m" : "l", tables);
@@ -133,6 +133,6 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
   const named =
-    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : "l", tables) : leafOf(pos, SPECIAL_ROOT[thing.kind], "n", tables);
+    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : "l", tables) : pronounWordLeaf(pos, SPECIAL_JOB[thing.kind], tables);
   return `${pos}-←${named.slice(named.indexOf("-") + 1)}`;
 }

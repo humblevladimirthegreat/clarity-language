@@ -151,7 +151,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
     }
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
     // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
-    if (frame.values["built"]) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values["built"], "th", ending, tables));
+    if (frame.values["built"]) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values["built"], "th", ending, tables), tables.inventory);
     return leafOf("th", root, ending, tables);
   }
   if (isStanceNumber(frame)) {
@@ -279,7 +279,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
   const own = new Set(members);
   if (coverPairs(view).some(([a, b]) => own.has(a) !== own.has(b))) throw new Unrealized("noRule", "a stance list ordered against another frame");
   clauses?.push(...held);
-  return unit([...words, joinLeaf(list.values, "th", false)]);
+  return unit([...words, joinLeaf(list.values, "th", false, tables)]);
 }
 
 /**
@@ -296,8 +296,8 @@ export function isStandaloneJoin(frame: MeaningFrame): boolean {
  * so no stance word stands right before it (verb-and-stance-joins.md#stance-join-reach); first in the body when it
  * covers another frame (`thul zual godozel vowurol`, frames-order.ts).
  */
-export function standaloneJoinGloss(view: MeaningReading, index: number): string {
-  return joinLeaf(view.frames[index]!.values, "th", false);
+export function standaloneJoinGloss(view: MeaningReading, index: number, tables: ClassifyTables): string {
+  return joinLeaf(view.frames[index]!.values, "th", false, tables);
 }
 
 // ── Frame realizers (frames.ts) ──
@@ -320,7 +320,7 @@ export function stanceFrame(frame: MeaningFrame, index: number, slots: FrameSlot
 export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (!isStandaloneJoin(frame)) return false;
   if (slots.stanceList.length) throw new Unrealized("noRule", "a standalone stance join and a stance list");
-  const join = standaloneJoinGloss(slots.view, index);
+  const join = standaloneJoinGloss(slots.view, index, slots.tables);
   if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [join] });
   // The row is the frame's own: its key with dots for colons (`joinSeries:u:standalone`, `joinSeries.u.standalone`).
   else positionWords(slots, frame.key.replaceAll(":", ".")).push(join);
@@ -337,7 +337,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const { view, tables, holders } = slots;
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
-  const verbFirst = actOrder(slots.acts) !== "statement";
+  const verbFirst = actOrder(slots.acts, tables) !== "statement";
   // In a fill-ask question every digitless -r number is a blank (digitless-exponents.md#how-many), as the force frame says.
   const asked = view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk");
   for (const index of stanceOrder(view, slots.stances)) {

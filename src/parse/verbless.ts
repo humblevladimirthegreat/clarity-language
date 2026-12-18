@@ -3,6 +3,7 @@
 import { isGreeting, isNoKindFence } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { endsAt } from "./discourse-slots.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
 import { actWord } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
@@ -83,9 +84,9 @@ export function sentenceRightBefore(utterances: readonly Utterance[], goodbyes: 
  * word on `/x/` sets or returns to a topic (topic.md#topic) and a number on `/x/` numbers a point
  * (number-roles.md), so neither is one of them.
  */
-export function readsSentenceBefore(left: LeftEdge | undefined, body: BodyClause | undefined): LexWord[] {
+export function readsSentenceBefore(left: LeftEdge | undefined, body: BodyClause | undefined, inventory: FormInventory): LexWord[] {
   const edge = left ? [...left.polars, left.hook, ...(left.moreHooks ?? [])] : [];
-  const linker = body?.linker && (linkerEnglish(body.linker) !== undefined || body.linker.family.kind === "joinMarker") ? body.linker : undefined;
+  const linker = body?.linker && (linkerEnglish(body.linker, inventory) !== undefined || body.linker.family.kind === "joinMarker") ? body.linker : undefined;
   return [...edge, linker].filter((word): word is LexWord => word !== undefined).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
 }
 

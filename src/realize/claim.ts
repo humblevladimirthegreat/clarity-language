@@ -276,7 +276,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
     detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
-  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
+  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers, tables.inventory);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetails(view);
@@ -307,7 +307,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
-    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), [PLACEHOLDER]) : [];
     // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
     // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
@@ -363,7 +363,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
-  const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";
+  const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act, tables)), tables) : "statement";
   // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask), whichever role it asks
   // for (`yel bar zazozon vezuyol`), and with a noun it is joined to (`yel dodozel dar zazozon vayebel`: the list's
   // join on -r is the blank, lists.ts); several blanks all come first (questions.md#fill-all), in role order.

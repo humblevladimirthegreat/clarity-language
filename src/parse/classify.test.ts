@@ -176,10 +176,10 @@ describe("lexiconContentRoots", () => {
   it("collects content and compound hosts; skips spans, numbers, foreign", () => {
     const emptyKnown = knownLexiconRoots(createClassifyTablesFromRows([], [], []));
     assert.deepEqual(lexiconContentRoots(parseWord("zazozon")), [CLOSED.swan]);
-    assert.deepEqual(unknownLexiconContentRoots(parseWord("zazozon"), emptyKnown), [CLOSED.swan]);
+    assert.deepEqual(unknownLexiconContentRoots(parseWord("zazozon"), emptyKnown, tables.inventory), [CLOSED.swan]);
     assert.deepEqual(lexiconContentRoots(parseWord("g+3")), []);
     assert.deepEqual(lexiconContentRoots(parseWord("d<sushi>")), []);
     assert.deepEqual(lexiconContentRoots(parseWord("yal")), []);
-    assert.deepEqual(unknownLexiconContentRoots(parseWord("zazozon"), knownLexiconRoots(tables)), []);
+    assert.deepEqual(unknownLexiconContentRoots(parseWord("zazozon"), knownLexiconRoots(tables), tables.inventory), []);
   });
 });

@@ -81,8 +81,8 @@ describe("self-answer counts", () => {
   const fixture = [example("zazozon vowurol."), example("zuwen gonumul.")];
 
   it("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", () => {
-    assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading), "yel zazozon vowurol.");
-    assert.equal(questionOf("yalazun zazozon veruvol.", example("yalazun zazozon veruvol.").reading), "yalazun yel zazozon veruvol.");
+    assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading, tables), "yel zazozon vowurol.");
+    assert.equal(questionOf("yalazun zazozon veruvol.", example("yalazun zazozon veruvol.").reading, tables), "yalazun yel zazozon veruvol.");
     assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
   });
 

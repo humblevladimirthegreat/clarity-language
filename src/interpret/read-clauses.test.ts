@@ -40,7 +40,7 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
   it("places `xun` once: the clause list's join, not the denial's too", () => {
     for (const text of ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xun zalazun gonumuthal."]) {
       const result = parse(text, tables);
-      const cover = coverage(result, readParse(result));
+      const cover = coverage(result, readParse(result, { tables }));
       assert.deepEqual([cover.missing, cover.doubled], [[], []], text);
     }
   });
@@ -84,7 +84,7 @@ describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` read
     if (verb?.kind !== "list") throw new Error("the clause after a sentence-initial xun is not denied");
     assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "l" }, [["joinSeries:u", 0]]]);
     const result = parse("zazozon vehohel. xun zazozor vowurol.", tables);
-    const cover = coverage(result, readParse(result));
+    const cover = coverage(result, readParse(result, { tables }));
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);
   });
 });

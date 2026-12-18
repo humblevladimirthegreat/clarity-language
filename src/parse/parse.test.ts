@@ -65,7 +65,7 @@ describe("parse — clause.md beginner", () => {
   });
 
   it("omits yal when recoverable", () => {
-    assert.equal(parseText("zazozon vowurol.").utterances[0]!.left.impliedForce, "yal");
+    assert.equal(parseText("zazozon vowurol.").utterances[0]!.left.impliedForce, "statement");
   });
 
   it("parses yol question", () => {

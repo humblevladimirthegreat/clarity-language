@@ -6,9 +6,7 @@
 
 import { createToken, type IToken, Lexer, type TokenType } from "chevrotain";
 import { invariant } from "../assert.js";
-import { memberForm } from "../forms/tables.js";
-import { JOIN_BY_POS_FORMS } from "../grammar/forms/join-by-pos.js";
-import type { ParserJoinByPosMember } from "../grammar/sets.generated.js";
+import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 
 import type { LexWord, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn } from "./classify.js";
@@ -457,14 +455,16 @@ const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
   joiner: JoinX,
 };
 
-/** The join token of each role letter (`token.join`). */
-export const JOIN_BY_POS = Object.fromEntries(
-  JOIN_BY_POS_FORMS.members.map((member) => {
-    const token = JOIN_TOKEN_BY_JOB[member.job];
-    invariant(token, `JOIN_BY_POS: no join token for job ${member.job}`);
-    return [memberForm(member), token];
-  }),
-) as Readonly<Record<ParserJoinByPosMember, TokenType>>;
+/** The join token of each role letter in the given inventory (`token.join`). */
+export const joinByPos = perInventory((inventory): Readonly<Record<string, TokenType>> =>
+  Object.fromEntries(
+    Object.entries(membersByJob(inventory, "parser.JOIN_BY_POS")).map(([job, form]) => {
+      const token = JOIN_TOKEN_BY_JOB[job];
+      invariant(token, `JOIN_BY_POS: no join token for job ${job}`);
+      return [form, token];
+    }),
+  ),
+);
 
 const CONTENT_BY_POS = {
   z: Z,
@@ -527,7 +527,7 @@ export type TokenBranch =
  * The token type a word takes on its own, before `markContext` looks at its neighbors, and the rule that chose it.
  * A word no rule takes (no role letter) is a {@link Citation}.
  */
-export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; branch: TokenBranch } {
+export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { type: AgebenTokenType; branch: TokenBranch } {
   const { family, pos, reading } = word;
 
   if (family.kind === "hook") return { type: HookPlain, branch: "hook" };
@@ -550,8 +550,9 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
 
   if (isStandIn(word)) return { type: (pos && ODO_BY_POS[pos]) || OdoOther, branch: "standIn" };
 
-  if (family.kind === "joinMarker" && reading === "join" && pos && pos in JOIN_BY_POS) {
-    return { type: JOIN_BY_POS[pos as keyof typeof JOIN_BY_POS], branch: "join" };
+  const joinToken = family.kind === "joinMarker" && reading === "join" && pos ? joinByPos(inventory)[pos] : undefined;
+  if (joinToken) {
+    return { type: joinToken, branch: "join" };
   }
 
   if (reading === "listVerb") return { type: VPlain, branch: "listVerb" };
@@ -592,8 +593,8 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
 }
 
 /** The token type a word takes on its own (see {@link classifyTokenBranch}). */
-export function classifyToTokenType(word: LexWord): AgebenTokenType {
-  return classifyTokenBranch(word).type;
+export function classifyToTokenType(word: LexWord, inventory: FormInventory): AgebenTokenType {
+  return classifyTokenBranch(word, inventory).type;
 }
 
 /** The token for a scope-island edge, tone mark or end mark at word position `index`. */
@@ -646,8 +647,8 @@ export function surfaceAtomToToken(atom: SurfaceAtom, index: number): IToken {
 }
 
 /** The token for a classified word at word position `index`, carrying the word as its payload. */
-export function lexWordToToken(word: LexWord, index: number): IToken {
-  const tokenType = classifyToTokenType(word);
+export function lexWordToToken(word: LexWord, index: number, inventory: FormInventory): IToken {
+  const tokenType = classifyToTokenType(word, inventory);
   return {
     image: word.raw,
     startOffset: index,

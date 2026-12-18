@@ -7,10 +7,10 @@ import {
   QMark,
   Hook,
 } from "./tokens.js";
-import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn } from "./classify.js";
+import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, type ClassifyTables } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
-import { actWord, isScaleStem, RANK_SERIES } from "./series.js";
-import { isLandmark } from "./hook-jobs.js";
+import { actWord, isScaleStem, rankSeries } from "./series.js";
+import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
 import type {
   BodyClause,
   Clause,
@@ -75,9 +75,9 @@ function standInIn(unit: Unit): LexWord | undefined {
  * sentence opens its own dependent, nested in it: each new dependent belongs to the clause just before it
  * (nested-dependents.md#nested-dependents).
  */
-function splitAtStandIn(units: Unit[], index: number, orodo: LexWord): Clause {
+function splitAtStandIn(units: Unit[], index: number, orodo: LexWord, tables: ClassifyTables): Clause {
   const rest = units.slice(index + 1);
-  return { units: units.slice(0, index + 1), dependent: rest.length > 0 ? { orodo, clause: splitResolved(rest) } : undefined };
+  return { units: units.slice(0, index + 1), dependent: rest.length > 0 ? { orodo, clause: splitResolved(rest, tables) } : undefined };
 }
 
 /**
@@ -239,17 +239,17 @@ function joinCoords(earlier: NpCoord, later: NpCoord): NpCoord {
   return { level: later.level, parts: [...earlier.parts.slice(0, -1), { ...first!, items: [...last.items, ...first!.items] }, ...rest] };
 }
 
-function finalizeClause(units: Unit[]): Clause {
-  return scopeClause(splitClause(units));
+function finalizeClause(units: Unit[], tables: ClassifyTables): Clause {
+  return scopeClause(splitClause(units, tables), tables);
 }
 
-function splitClause(units: Unit[]): Clause {
-  return splitResolved(disambiguateClause(mergeAdjLists(mergeIslandJoins(mergeFloatingJoins(units)))));
+function splitClause(units: Unit[], tables: ClassifyTables): Clause {
+  return splitResolved(disambiguateClause(mergeAdjLists(mergeIslandJoins(mergeFloatingJoins(units)))), tables);
 }
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
-function splitResolved(resolved: Unit[]): Clause {
-  return markPredicateAdj(foldBlankAdjs(splitUnits(resolved)));
+function splitResolved(resolved: Unit[], tables: ClassifyTables): Clause {
+  return markPredicateAdj(foldBlankAdjs(splitUnits(resolved, tables)), tables);
 }
 
 /**
@@ -287,15 +287,15 @@ function isPlainAdjUnit(unit: Unit | undefined): boolean {
 /**
  * Hook and `bl-` landmark pairs from the first unit on, then only `/h/` words: right after a `/ɡ/` word's own `bl-`
  * word, each pair describes the landmark before it, not the clause (locative-relations.md: "right after another landmark
- * it describes that landmark"). An `om` pair is a genitive, which describes the noun (social-ties.md#genitive).
+ * it describes that landmark"). A genitive hook pair describes the noun (social-ties.md#genitive).
  */
-function landmarkTail(units: readonly Unit[]): boolean {
+function landmarkTail(units: readonly Unit[], tables: ClassifyTables): boolean {
   let i = 0;
-  while (units[i]?.kind === "hook" && !isGenitiveForm(units[i]) && isLandmark(units[i + 1])) i += 2;
+  while (units[i]?.kind === "hook" && !isGenitiveForm(units[i], tables) && isLandmark(units[i + 1])) i += 2;
   return i > 0 && units.slice(i).every((unit) => unit.kind === "h");
 }
 
-const isGenitiveForm = (unit: Unit | undefined): boolean => unit?.kind === "hook" && unit.word.family.kind === "hook" && unit.word.family.form === "om";
+const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean => unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
 
 /**
  * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words: the last `/ɡ/` is the clause's predicate (a
@@ -304,7 +304,7 @@ const isGenitiveForm = (unit: Unit | undefined): boolean => unit?.kind === "hook
  * When the last `/ɡ/` has its own `bl-` word (`zalazun gorel blazozon.`), hook and landmark pairs after it describe that
  * word ({@link landmarkTail}), so the `/ɡ/` stays the predicate: `zalazun gorel blazozon el blohahal.` is no place claim.
  */
-function markPredicateAdj(clause: Clause): Clause {
+function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   const [first, ...rest] = clause.units;
   if (first?.kind !== "np") return clause;
   const part = first.coord.parts[0];
@@ -312,14 +312,14 @@ function markPredicateAdj(clause: Clause): Clause {
   const item = part.items[0]!;
   if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length === 0) return clause;
   const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
-  if (!rest.every((unit) => unit.kind === "h") && !(ownLandmark && landmarkTail(rest))) return clause;
+  if (!rest.every((unit) => unit.kind === "h") && !(ownLandmark && landmarkTail(rest, tables))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === "n") return clause;
   clause.predicateAdj = item.package.adjs.at(-1)!;
   return clause;
 }
 
-function splitUnits(resolved: Unit[]): Clause {
+function splitUnits(resolved: Unit[], tables: ClassifyTables): Clause {
   for (let i = 0; i < resolved.length - 1; i++) {
     const host = verbalDependentIn(resolved[i]!);
     const next = resolved[i + 1];
@@ -327,7 +327,7 @@ function splitUnits(resolved: Unit[]): Clause {
     const dependentWord = { ...host.word, reading: "standIn" as const };
     const lastPart = host.coord.parts.at(-1)!;
     lastPart.items[lastPart.items.length - 1] = dependentWord;
-    return splitAtStandIn(resolved, i, dependentWord);
+    return splitAtStandIn(resolved, i, dependentWord, tables);
   }
 
   const orodoIdx = resolved.findIndex((unit, i) => standInIn(unit) || namedStandInIn(unit, resolved[i + 1]));
@@ -335,7 +335,7 @@ function splitUnits(resolved: Unit[]): Clause {
   const host = resolved[orodoIdx]!;
   // The stance join between a host and its `barl` stays in the main sentence.
   const splitAt = host.kind === "h" && host.unit.hosted?.afterJoin ? orodoIdx + 1 : orodoIdx;
-  return splitAtStandIn(resolved, splitAt, standInIn(host) ?? namedStandInIn(host, resolved[orodoIdx + 1])!);
+  return splitAtStandIn(resolved, splitAt, standInIn(host) ?? namedStandInIn(host, resolved[orodoIdx + 1])!, tables);
 }
 
 function childNodes(parent: CstNode, key: string): CstNode[] {
@@ -423,20 +423,20 @@ function buildNpPackage(cst: CstNode): NpPackage {
 }
 
 /** Tag a shared `/ɡ/` / `/h/` digitless `+` right after a rank join as the scale. */
-function tagScale(join: LexWord | undefined, item: GPackage | HUnit): CoordShared {
+function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : "";
   const { family } = item.word;
-  return RANK_SERIES.has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return rankSeries(tables.inventory).has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
-function buildShared(cst: CstNode | undefined, join: LexWord | undefined): CoordShared[] {
+function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {
   if (!cst) return [];
   const scale = childToken(cst, "scale");
   if (scale) return [{ kind: "scale", word: lexWordFromToken(scale), modifiers: [] }];
   const g = childNodes(cst, "gPackage");
-  if (g.length > 0) return g.map(buildGPackage).map((item) => tagScale(join, item));
+  if (g.length > 0) return g.map(buildGPackage).map((item) => tagScale(join, item, tables));
   const h = childNodes(cst, "hUnitRule")[0];
-  if (h) return [tagScale(join, buildHUnit(h))];
+  if (h) return [tagScale(join, buildHUnit(h), tables)];
   return [];
 }
 
@@ -445,7 +445,7 @@ function partJoinClose(part: CstNode, rule: string): CstNode | undefined {
   return childNodes(part, rule)[0] ?? childNodes(part, "standaloneJoin")[0];
 }
 
-function joinFromClose(close: CstNode | undefined): {
+function joinFromClose(close: CstNode | undefined, tables: ClassifyTables): {
   join?: LexWord;
   landmark?: LexWord;
   shared: CoordShared[];
@@ -469,7 +469,7 @@ function joinFromClose(close: CstNode | undefined): {
   return {
     ...(join ? { join } : {}),
     ...(landmarkTok ? { landmark: lexWordFromToken(landmarkTok) } : {}),
-    shared: buildShared(sharedCst, join),
+    shared: buildShared(sharedCst, join, tables),
     ...(factorTok ? { factor: lexWordFromToken(factorTok) } : {}),
     ...(modifiers.length > 0 ? { joinModifiers: modifiers } : {}),
   };
@@ -479,7 +479,7 @@ function joinFromClose(close: CstNode | undefined): {
  * An island's units. A clause group (`{ zalazun veruvol xel zahelan vezuvel }`, scope-islands.md#clause-groups) is one
  * clause join unit: its first clause is the island's unit chain, and the rest are read as a clause's joins.
  */
-function buildIsland(cst: CstNode): IslandUnit {
+function buildIsland(cst: CstNode, tables: ClassifyTables): IslandUnit {
   const tail = childNodes(cst, "clauseRest")[0];
   if (tail) {
     const items: CstNode[] = [];
@@ -489,11 +489,14 @@ function buildIsland(cst: CstNode): IslandUnit {
       joins.push(...childTokens(node, "midJoin"));
     }
     // Flat, not `joinClauseItems`: a stand-in's dependent in the group keeps its clause, and `islandClauseStandIn` rejects it.
-    const [first, ...rest] = [finalizeClause(chainUnits(cst).flatMap(expandUnits)), ...items.map(buildClauseItem)];
+    const [first, ...rest] = [
+      finalizeClause(chainUnits(cst).flatMap((unit) => expandUnits(unit, tables)), tables),
+      ...items.map((item) => buildClauseItem(item, tables)),
+    ];
     const links = joins.map((join, i) => ({ join: lexWordFromToken(join), clause: rest[i] }));
     return { units: [{ kind: "clauseCoord", coord: { first, links } }] };
   }
-  return scopeIsland({ units: mergeFloatingJoins(chainUnits(cst).flatMap(expandUnits)) });
+  return scopeIsland({ units: mergeFloatingJoins(chainUnits(cst).flatMap((unit) => expandUnits(unit, tables))) }, tables);
 }
 
 /** The unit nodes of a clause or island, in order: each `unit` rule holds one unit and the rest of the chain. */
@@ -566,12 +569,12 @@ function isHeldBar(unit: HUnit): boolean {
   return unit.word.pos === "th" && (kind === "plan" || kind === "want") && unit.modifiers.length === 0;
 }
 
-function buildNpCoord(cst: CstNode): NpCoord {
+function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
   const parts = npCoordParts(cst);
   const built: NpCoord["parts"] = parts.map((part) => {
     if (part === cst && !NP_LIST_RULE.test(cst.name)) return { items: [{ kind: "package", package: buildNpPackage(part) }], shared: [] };
     const close = partJoinClose(part, "npJoinClose");
-    const { join, landmark, shared, joinModifiers, factor } = joinFromClose(close);
+    const { join, landmark, shared, joinModifiers, factor } = joinFromClose(close, tables);
     const packages = childNodes(part, "npConjunct").map(buildNpPackage);
     // A hook + `/b/` before the join word rides on the last item as a hosted pair, like a `/ɡ/` with its own `/b/`.
     const itemHook = childToken(part, "itemHook");
@@ -619,12 +622,12 @@ function vpItemNodes(parent: CstNode): CstNode[] {
   return childNodes(parent, "vpItemUnit").flatMap((node) => (node.name.startsWith("vpItems") ? vpItemNodes(node) : [node]));
 }
 
-function buildVpCoord(cst: CstNode): VpCoord {
+function buildVpCoord(cst: CstNode, tables: ClassifyTables): VpCoord {
   const parts = cst.name === "vpCoord" ? vpPartNodes(cst) : [cst];
   return {
     parts: parts.map((part) => {
       const close = partJoinClose(part, "vJoinClose");
-      const { join, shared, joinModifiers } = joinFromClose(close);
+      const { join, shared, joinModifiers } = joinFromClose(close, tables);
       const verbs = childTokens(part, "V");
       const hostedVerbs = childTokens(part, "B").map((b) => {
         const verb = verbs.filter((v) => v.startOffset < b.startOffset).at(-1)!;
@@ -632,7 +635,7 @@ function buildVpCoord(cst: CstNode): VpCoord {
       });
       // A speech-act verb whose sentence follows is its stand-in (`vpStandIn`), which `splitUnits` splits the clause at.
       const items = verbs.map(lexWordFromToken).map((verb) => (part.name === "vpStandIn" ? { ...verb, reading: "standIn" as const } : verb));
-      const itemUnits = groupItemUnits(vpItemNodes(part), verbs, items);
+      const itemUnits = groupItemUnits(vpItemNodes(part), verbs, items, tables);
       const built = {
         items,
         ...(join ? { join } : {}),
@@ -657,14 +660,14 @@ function firstOffset(cst: CstNode): number {
 }
 
 /** Each item unit goes with the first verb after it, in spoken order. */
-function groupItemUnits(cstUnits: CstNode[], verbs: IToken[], items: LexWord[]): { verb: LexWord; units: Unit[] }[] {
+function groupItemUnits(cstUnits: CstNode[], verbs: IToken[], items: LexWord[], tables: ClassifyTables): { verb: LexWord; units: Unit[] }[] {
   const out: { verb: LexWord; units: Unit[] }[] = [];
   for (const cst of [...cstUnits].sort((a, b) => firstOffset(a) - firstOffset(b))) {
     const index = verbs.findIndex((v) => v.startOffset > firstOffset(cst));
     const verb = items[index]!;
     let entry = out.find((e) => e.verb === verb);
     if (!entry) out.push((entry = { verb, units: [] }));
-    entry.units.push(...expandUnits(cst));
+    entry.units.push(...expandUnits(cst, tables));
   }
   return out;
 }
@@ -699,13 +702,13 @@ function buildSameRolePair(cst: CstNode): Unit[] {
   return [hook, { kind: "np", coord: { level: blank.pos === "d" ? "d" : "z", parts: [{ items: [], join: blank, shared: [] }] } }];
 }
 
-function flattenHUnits(cst: CstNode): Unit[] {
+function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   const parts = coordParts(cst, "hCoord", "hCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
     const hUnits = childNodes(part, "hUnitRule").map(buildHUnit);
     const close = partJoinClose(part, "hJoinClose");
-    const { join } = joinFromClose(close);
+    const { join } = joinFromClose(close, tables);
     const lateBound = childToken(part, "lateBound");
     const last = hUnits.at(-1);
     if (lateBound && last) last.hosted = { bound: lexWordFromToken(lateBound), afterJoin: true };
@@ -716,10 +719,10 @@ function flattenHUnits(cst: CstNode): Unit[] {
   return units;
 }
 
-function buildGCoord(cst: CstNode): GCoord {
+function buildGCoord(cst: CstNode, tables: ClassifyTables): GCoord {
   return {
     parts: coordParts(cst, "gCoord", "gCoordPart").map((part) => {
-      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"));
+      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
       const items: GItem[] = childNodes(part, "gPackage").map((g) => ({ kind: "adj", adj: buildGPackage(g) }));
       return { items, ...(join ? { join } : {}), shared, ...(joinModifiers ? { joinModifiers } : {}) };
     }),
@@ -833,7 +836,7 @@ function mergeAdjLists(units: Unit[]): Unit[] {
   return out;
 }
 
-function flattenGCoord(cst: CstNode): Unit[] {
+function flattenGCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
   const parts = coordParts(cst, "gCoord", "gCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
@@ -841,7 +844,7 @@ function flattenGCoord(cst: CstNode): Unit[] {
       units.push({ kind: "predicate", adj: buildGPackage(g) });
     }
     // Keep the fence (`gul`, `gel`, …) and its shared word so neither is silently dropped.
-    const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"));
+    const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
     if (join) units.push({ kind: "predicate", adj: { word: join, modifiers: [] } });
     for (const item of shared) {
       if (item.word.pos === "g") units.push({ kind: "predicate", adj: item as GPackage });
@@ -851,21 +854,21 @@ function flattenGCoord(cst: CstNode): Unit[] {
   return units;
 }
 
-function buildUnit(cst: CstNode): Unit {
+function buildUnit(cst: CstNode, tables: ClassifyTables): Unit {
   const island = childNodes(cst, "islandUnit")[0];
-  if (island) return { kind: "island", island: buildIsland(island) };
+  if (island) return { kind: "island", island: buildIsland(island, tables) };
   const np = npCoordCst(cst);
-  if (np) return { kind: "np", coord: buildNpCoord(np) };
+  if (np) return { kind: "np", coord: buildNpCoord(np, tables) };
   const vp = childNodes(cst, "vpCoord")[0];
-  if (vp) return { kind: "vp", coord: buildVpCoord(vp) };
+  if (vp) return { kind: "vp", coord: buildVpCoord(vp, tables) };
   const g = childNodes(cst, "gCoord")[0];
   if (g) {
-    const preds = flattenGCoord(g);
+    const preds = flattenGCoord(g, tables);
     return preds[0] ?? { kind: "predicate", adj: { word: lexWordFromToken(childToken(g, "G")!), modifiers: [] } };
   }
   const h = childNodes(cst, "hCoord")[0];
   if (h) {
-    const hs = flattenHUnits(h);
+    const hs = flattenHUnits(h, tables);
     return hs[0] ?? { kind: "h", unit: { word: lexWordFromToken(childToken(h, "H")!), modifiers: [] } };
   }
   const hook = childNodes(cst, "hookUnit")[0];
@@ -875,34 +878,34 @@ function buildUnit(cst: CstNode): Unit {
   throw new SentenceParseError(`Unhandled unit: ${Object.keys(cst.children).join(",")}`);
 }
 
-function expandUnits(cst: CstNode): Unit[] {
+function expandUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   const island = childNodes(cst, "islandUnit")[0];
-  if (island) return [{ kind: "island", island: buildIsland(island) }];
+  if (island) return [{ kind: "island", island: buildIsland(island, tables) }];
   const np = npCoordCst(cst);
-  if (np) return [{ kind: "np", coord: buildNpCoord(np) }];
+  if (np) return [{ kind: "np", coord: buildNpCoord(np, tables) }];
   const vp = childNodes(cst, "vpCoord")[0];
-  if (vp) return [{ kind: "vp", coord: buildVpCoord(vp) }];
+  if (vp) return [{ kind: "vp", coord: buildVpCoord(vp, tables) }];
   const g = childNodes(cst, "gCoord")[0];
   if (g) {
-    const coord = buildGCoord(g);
-    return coord.parts.some((part) => part.join) ? [{ kind: "gCoord", coord }] : flattenGCoord(g);
+    const coord = buildGCoord(g, tables);
+    return coord.parts.some((part) => part.join) ? [{ kind: "gCoord", coord }] : flattenGCoord(g, tables);
   }
   const h = childNodes(cst, "hCoord")[0];
-  if (h) return flattenHUnits(h);
+  if (h) return flattenHUnits(h, tables);
   const hook = childNodes(cst, "hookUnit")[0];
   if (hook) return [buildHookUnit(hook)];
   const pair = childNodes(cst, "sameRolePair")[0];
   if (pair) return buildSameRolePair(pair);
-  return [buildUnit(cst)];
+  return [buildUnit(cst, tables)];
 }
 
-function buildClauseItem(cst: CstNode): Clause {
+function buildClauseItem(cst: CstNode, tables: ClassifyTables): Clause {
   const standInTok = childToken(cst, "standIn");
-  const units = chainUnits(cst).flatMap(expandUnits);
-  if (!standInTok) return finalizeClause(units);
+  const units = chainUnits(cst).flatMap((unit) => expandUnits(unit, tables));
+  if (!standInTok) return finalizeClause(units, tables);
   const standIn: Unit = { kind: "clauseCoord", coord: { links: [{ join: lexWordFromToken(standInTok) }] } };
   if (units.length === 0) return { units: [standIn] };
-  const rest = finalizeClause(units);
+  const rest = finalizeClause(units, tables);
   return { ...rest, units: [standIn, ...rest.units] };
 }
 
@@ -935,21 +938,21 @@ function joinClauseItems(items: (Clause | undefined)[], joins: LexWord[]): Claus
   };
 }
 
-function buildClause(cst: CstNode): Clause {
+function buildClause(cst: CstNode, tables: ClassifyTables): Clause {
   const items: CstNode[] = [];
   const joins: IToken[] = [];
   for (let node: CstNode | undefined = cst; node; node = childNodes(node, "clauseRest")[0]) {
     items.push(...childNodes(node, "clauseItem"));
     joins.push(...childTokens(node, "midJoin"));
   }
-  return joinClauseItems(items.map(buildClauseItem), joins.map(lexWordFromToken));
+  return joinClauseItems(items.map((item) => buildClauseItem(item, tables)), joins.map(lexWordFromToken));
 }
 
 /** The turn's implied act from its answer: the first polar word of a pair (questions.md#polar-particle). */
 function impliedForceFromPolars(polars: LexWord[]): ImpliedForce | undefined {
   const answer = polars[0];
   if (!answer) return undefined;
-  return answer.ending === "m" ? "yam" : "yal";
+  return answer.ending === "m" ? "forWhatItsWorth" : "statement";
 }
 
 /** One left-edge node with its right-recursive rest ({@link AgebenSentenceParser.leftEdgeForce}) merged in, in order. */
@@ -966,7 +969,7 @@ function flattenEdge(cst: CstNode): CstNode {
 
 function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   if (!edge) {
-    return { vocatives: [], interjections: [], polars: [], impliedForce: "yal" };
+    return { vocatives: [], interjections: [], polars: [], impliedForce: "statement" };
   }
   const cst = flattenEdge(edge);
 
@@ -987,7 +990,7 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   const forceTok = childToken(cst, "Force");
   const force = forceTok ? lexWordFromToken(forceTok) : undefined;
   const leadTok = childToken(cst, "LeadForce");
-  const impliedForce = force ? undefined : impliedForceFromPolars(polars) ?? "yal";
+  const impliedForce = force ? undefined : impliedForceFromPolars(polars) ?? "statement";
   const hookModifiers = childTokens(cst, "W").map(lexWordFromToken);
 
   return {
@@ -1005,23 +1008,23 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   };
 }
 
-function buildBodyClause(cst: CstNode, trailingPunct?: IToken): BodyClause {
+function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: IToken): BodyClause {
   const linkerTok = childToken(cst, "Linker") ?? childToken(cst, "crossJoin");
   const clauseCst = childNodes(cst, "clause")[0];
   const marker = childToken(cst, "topicMarker");
   return {
     ...(marker ? { topicMarker: lexWordFromToken(marker) } : {}),
     linker: linkerTok ? lexWordFromToken(linkerTok) : undefined,
-    clause: clauseCst ? buildClause(clauseCst) : { units: [] },
+    clause: clauseCst ? buildClause(clauseCst, tables) : { units: [] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
   };
 }
 
 /** A one-citation sentence: its phrase is the body's only unit, a noun list with no join ({@link BodyClause.fragment}). */
-function buildFragment(cst: CstNode, trailingPunct?: IToken): BodyClause {
+function buildFragment(cst: CstNode, tables: ClassifyTables, trailingPunct?: IToken): BodyClause {
   return {
     fragment: true,
-    clause: { units: [{ kind: "np", coord: buildNpCoord(cst) }] },
+    clause: { units: [{ kind: "np", coord: buildNpCoord(cst, tables) }] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
   };
 }
@@ -1046,9 +1049,10 @@ function cstTokens(cst: CstNode): IToken[] {
  * front) after a question, command, request or prohibition opens one too: it is a statement, implied `yal`; only a
  * sentence linker keeps the prior act (sentence-linkers.md#past-a-period). So does any sentence after a bodiless turn of a
  * call, *yes* / *no*, or an interjection ({@link afterTurnWord}). Any other sentence continues the utterance
- * before it. Each body takes the period right after its sentence, and a bodiless turn its own.
+ * before it. Each body takes the period right after its sentence, and a bodiless turn its own. Closed forms read as
+ * `tables.inventory` spells them.
  */
-export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
+export function buildUtterances(cst: CstNode, tokens: IToken[], tables: ClassifyTables): Utterance[] {
   const position = new Map(tokens.map((token, i) => [token, i]));
   const sentences = childNodes(cst, "sentence").map((sentence) => {
     const at = cstTokens(sentence).map((token) => position.get(token)!);
@@ -1068,8 +1072,8 @@ export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
     }
     const next = tokens[sentence.end + 1];
     const punct = next && tokenIs(next, Period) ? next : undefined;
-    if (body) utterances.at(-1)!.bodies.push(buildBodyClause(body, punct));
-    if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, punct));
+    if (body) utterances.at(-1)!.bodies.push(buildBodyClause(body, tables, punct));
+    if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, tables, punct));
     if (wRun.length > 0) utterances.at(-1)!.bodies.push(buildWReply(wRun, punct));
     if (!body && !fragment && wRun.length === 0 && punct) utterances.at(-1)!.punct = punctFromToken(punct);
   }

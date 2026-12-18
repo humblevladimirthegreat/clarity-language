@@ -16,7 +16,7 @@ describe("reader: a reply of /w/ words alone", () => {
   /** The reply's reading (the second sentence), with its parse covered: every word placed once. */
   function reply(text: string): Reading {
     const result = parse(text, tables);
-    const readings = readParse(result);
+    const readings = readParse(result, { tables });
     const cover = coverage(result, readings);
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);
     return readings.at(-1)!;
@@ -77,7 +77,7 @@ describe("reader: a reply of /w/ words alone", () => {
   });
 
   it("fill-ask-jobs.md#short-replies: the earlier sentence's detail stays as it was said", () => {
-    const readings = readParse(parse("zazozon vowurol hadurom. welazem.", tables));
+    const readings = readParse(parse("zazozon vowurol hadurom. welazem.", tables), { tables });
     assert.deepEqual(details(readings[0]!), ["adverb hadurom"]);
   });
 
@@ -87,7 +87,7 @@ describe("reader: a reply of /w/ words alone", () => {
   }
 
   it("fill-ask-jobs.md#short-replies: the `/th/` word a lone `welazem.` grades comes into the reply, graded", () => {
-    const readings = readParse(parse("zazozon vowurol thebam. welazem.", tables));
+    const readings = readParse(parse("zazozon vowurol thebam. welazem.", tables), { tables });
     assert.deepEqual(frames(readings[1]!), ["overlay:evidential:th thebam {degree welazem}"]);
     assert.deepEqual(details(readings[1]!), []);
     assert.deepEqual(frames(readings[0]!), ["overlay:evidential:th thebam"]);
@@ -124,7 +124,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   /** The last sentence's reading of a text, with its parse covered. */
   function last(text: string): Reading {
     const result = parse(text, tables);
-    const readings = readParse(result);
+    const readings = readParse(result, { tables });
     const cover = coverage(result, readings);
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);
     return readings.at(-1)!;
@@ -184,7 +184,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const reading = last("zodozel om blalazun veruvol. om blazozon.");
     assert.equal(reading.frames[0]!.hosted, reading.claim.roles.z);
     // The sentence before stays as it was said.
-    const [first] = readParse(parse("zodozel om blalazun veruvol. om blazozon.", tables));
+    const [first] = readParse(parse("zodozel om blalazun veruvol. om blazozon.", tables), { tables });
     assert.deepEqual(users(first!), ["[zodozel]", "zodozel hookJob:genitive om blalazun"]);
   });
 
@@ -206,7 +206,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   });
 
   it("fill-ask-jobs.md#short-replies: a person pointer keeps the people of the sentence that said it", () => {
-    const readings = readParse(parse("zuwen vowurol. hal.", tables));
+    const readings = readParse(parse("zuwen vowurol. hal.", tables), { tables });
     const z = readings[1]!.claim.roles.z;
     assert.deepEqual([z?.kind, z && readings[1]!.people?.get(z)], ["speaker", readings[0]!.id]);
   });
@@ -236,7 +236,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   });
 
   it("fill-ask-jobs.md#short-replies: a reply's own ability word takes the place of the carried one", () => {
-    const reading = readParse(parse("zazozon hodaxol. zazozon hodaxol.", tables))[1]!;
+    const reading = readParse(parse("zazozon hodaxol. zazozon hodaxol.", tables), { tables })[1]!;
     assert.deepEqual(
       reading.frames.filter((f) => f.key === "overlay:ability:h").map((f) => f.words[0]?.raw),
       ["hodaxol"],
@@ -246,7 +246,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   });
 
   it("fill-ask-jobs.md#short-replies: a verb denial carries, inside the reply's words", () => {
-    const readings = readParse(parse("yel zahelan vowurol vul. har.", tables));
+    const readings = readParse(parse("yel zahelan vowurol vul. har.", tables), { tables });
     const reading = readings[1]!;
     const verb = reading.claim.verb;
     assert.equal(verb?.kind === "list" ? verb.join?.raw : undefined, "vul");
@@ -268,7 +268,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(denied("yel zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
     // The reply's `vul` replaces the carried one: agreement, never a double denial.
     assert.equal(denied("zazozon vowurol vul. vul."), "vul(vowurol) z:zazozon");
-    const twice = readParse(parse("zazozon vowurol vul. vul.", tables));
+    const twice = readParse(parse("zazozon vowurol vul. vul.", tables), { tables });
     const [said, reply] = [twice[0]!.claim.verb, twice[1]!.claim.verb];
     assert.ok(said?.kind === "list" && reply?.kind === "list" && reply.join !== said.join && reply.members.length === 1 && said.members.length === 1);
     assert.deepEqual(reply.frames?.map((f) => f.words.map((w) => w.raw)), [["vul"]]);
@@ -328,7 +328,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.deepEqual(
       cases.map(([name, claim]) => {
         const result = parse(`${claim} vul.`, tables);
-        const readings = readParse(result);
+        const readings = readParse(result, { tables });
         const parsed = verblessClaim(result.utterances[0]!.bodies[0]!.clause, result.resolve?.shared ?? []);
         return [name, parsed, replyPredicates(readings[0]!.claim).map((p) => p.kind), said(last(`${claim} vul.`))];
       }),
@@ -345,7 +345,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   it("fill-ask-jobs.md#short-replies: a reply never reaches past a quote", () => {
     // Inside a quote, a short reply at its start has no sentence before it: the quote's words stay unread, and the reply
     // takes nothing from the sentence before the quote.
-    const inside = readParse(parse("zazozon vowurol. zalazun d[hal.] varuyol.", tables));
+    const inside = readParse(parse("zazozon vowurol. zalazun d[hal.] varuyol.", tables), { tables });
     const quote = inside[1]!.claim.roles.d;
     assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.readings, inside[1]!.unread.map((u) => u.reason)], ["quote", [], ["quoteParse"]]);
     // After a sentence that holds a quote, a reply adds to that sentence, not to the quoted words.

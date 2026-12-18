@@ -37,7 +37,7 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: st
   if (!series || ending !== "r") throw noRule("a number blank");
   const plain = fillAskGloss(`${pos}${series}${ending}`, tables);
   if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
-  const head = marked(term.frames, withPlural(`${hookFront(pos, hook)}-${plain.slice(pos.length + 1)}`, term.values));
+  const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${plain.slice(pos.length + 1)}`, term.values));
   const details = [...(term.details ?? [])];
   const landmark: string[] = [];
   if (hook !== undefined) {

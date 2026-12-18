@@ -7,6 +7,7 @@
  */
 import { echo } from "./echo-metric.ts";
 import type { CompoundRow } from "./lexicon-compounds.ts";
+import { defaultFormInventory } from "./forms/inventory.ts";
 import { isExtraNounHook } from "./parse/hook-compounds.ts";
 import { PHONEME_MAP } from "./pronunciation-map.ts";
 import { holderClash, KIND_LETTERS, SHAPE_VOWELS, SIZE_VOWELS, type Kind, type Shape, type Size } from "./root-tails.ts";
@@ -352,7 +353,7 @@ export function placeTailRoots(input: TailPlaceInput): TailPlacement {
 export function tailCompounds(compounds: readonly CompoundRow[], rowOfRoot: ReadonlyMap<string, number>, shortRoots: ReadonlySet<string>): TailCompound[] {
   const side = (root: string) => rowOfRoot.get(root) ?? (shortRoots.has(root) ? root : null);
   return compounds.flatMap((c) => {
-    if (isExtraNounHook(c.right)) return [];
+    if (isExtraNounHook(c.right, defaultFormInventory())) return [];
     const left = side(c.left);
     const right = side(c.right);
     return left === null || right === null ? [] : [{ left, join: c.join, right }];

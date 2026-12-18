@@ -11,11 +11,13 @@
  * order the pair table gives: the earlier over the later by text order (the decided rule), a fixed order where a
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
+import { invariant } from "../assert.js";
+import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { fillsStandIn, isAsOfOverlay, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { actWord, BINDER_SERIES } from "./series.js";
+import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
@@ -554,7 +556,8 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // A kind reference (`zuan` + the kind on shared `/ɡ/`) names the kind itself and binds nothing
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
-        if (BINDER_SERIES.has(series)) {
+        // fallback: a scope given no tables reads the default spellings, as every engine does
+          if (binderSeries(tables?.inventory ?? defaultFormInventory()).has(series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {
@@ -578,11 +581,21 @@ export function turnEnded(utterance: Utterance, cite = false): boolean {
 }
 
 /**
- * `bodiless`: the turn has no body, so a `yel` or `yem` act with no polar word is a bare question (questions.md#question);
- * before a polar word it is a check-back's act, as any act word is (polar-inventory.md#check-backs). `ended`: the
- * turn's period ends it ({@link turnEnded}), so a bid greets.
+ * Whether an act word asks: the question turn word or the polar *I wonder* word, each a bare question with no body and
+ * no polar word (questions.md#question), and a turn under which the speaker's own say asks the listener.
  */
-function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean): ScopeFrame[] {
+export function isAskingAct(word: LexWord | undefined, inventory: FormInventory): boolean {
+  if (!word) return false;
+  return jobOfFormIn(inventory, "closed.turn", word.raw) === "question" || jobOfFormIn(inventory, "closed.polar", word.raw) === "wonder";
+}
+
+/**
+ * `bodiless`: the turn has no body, so a question or *I wonder* act with no polar word is a bare question
+ * (questions.md#question); before a polar word it is a check-back's act, as any act word is
+ * (polar-inventory.md#check-backs). `ended`: the turn's period ends it ({@link turnEnded}), so a bid greets. `tables`
+ * name the act words; a bodiless turn needs them.
+ */
+function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean, tables: ClassifyTables | undefined): ScopeFrame[] {
   const frames: ScopeFrame[] = [];
   for (const word of left.vocatives) {
     // A bid on the speaker's own named citation, with no `/y/`, is a greeting; under `/y/` it is a call
@@ -594,11 +607,15 @@ function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean): ScopeFra
   }
   // Each act word is a frame of its own: a stack's first word is the act, the second how it sounds
   // (more-turn-words.md#stacked-acts); a doubled word repeats the act (more-turn-words.md#doubled-act).
-  // With no body and no polar word, `yel` / `yem` as the act is a bare question, *Huh?* / *Hm?* (questions.md#question): the same test
-  // as `addReadingConstructions` (construction-trace.ts).
-  const repeat = stackKind(left.leadForce, left.force) === "emphatic" ? "repeat" : undefined;
+  // With no body and no polar word, the question or *I wonder* word as the act is a bare question, *Huh?* / *Hm?*
+  // (questions.md#question): the same test as `addReadingConstructions` (construction-trace.ts).
+  const repeat = stackKind(left.leadForce, left.force, tables) === "emphatic" ? "repeat" : undefined;
   const act = actWord(left);
-  const bare = bodiless && left.polars.length === 0 && (act?.raw === "yel" || act?.raw === "yem") ? act : undefined;
+  const asks = (): boolean => {
+    invariant(tables, "a bodiless turn's frames need the tables, to name its act word");
+    return isAskingAct(act, tables.inventory);
+  };
+  const bare = bodiless && left.polars.length === 0 && act && asks() ? act : undefined;
   for (const word of [left.leadForce, left.force]) {
     const found = word ? frame(word === bare ? "reading:bareQuestion" : "edge:force", word, repeat) : undefined;
     if (found) frames.push(found);
@@ -808,7 +825,7 @@ export function clauseScopes(
   const out: ClauseScope[] = [];
   utterances.forEach((utterance, utteranceIndex) => {
     const toned = turnTones(utterance, tones);
-    const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0, turnEnded(utterance, cite))];
+    const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0, turnEnded(utterance, cite), tables)];
     // A turn with no body (a bare question, a call): one record for its edge frames, matched by utterance.
     if (utterance.bodies.length === 0) out.push({ ...scopeOf({ units: [] }, utteranceIndex, edge, tables, blanks), bodiless: true });
     utterance.bodies.forEach((body: BodyClause) => {

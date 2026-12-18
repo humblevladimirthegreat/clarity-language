@@ -7,6 +7,8 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { PAIR_ROWS } from "../parse/scope.js";
 import { coverage } from "./coverage.js";
 import { allReadings, readParse, readText } from "./read.js";
+import type { ReadOptions } from "./read-context.js";
+import { movedFormInventory } from "../forms/inventory.js";
 import type { Detail, Frame, Reading, StanceList, Term } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -1255,6 +1257,19 @@ describe("reader: links that point back past a period", () => {
       return details.find((d) => d.key === "lexReading:joinRelation")?.values;
     };
     assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "n", series: "u" }]);
+  });
+
+  it("join-relations.md#join-relations: a join-relation's and a discourse hook's job come from the read's inventory, none with no tables", () => {
+    const base = tables.inventory;
+    const hooks = movedFormInventory(base, "closed.discourseHook", new Map([["el", "aol"], ["aol", "el"]]), "traded hooks");
+    const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", new Map([["un", "an"], ["an", "un"]]), "traded") };
+    const hookOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.links.find((l) => l.key === "edge:hook")?.values;
+    const joinOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : [])).find((d) => d.key === "lexReading:joinRelation")?.values;
+    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", { tables: moved }), { job: "goFurther" });
+    assert.deepEqual(joinOf("zugedal gun bluwedal.", { tables: moved })?.["job"], "include");
+    // A read with no tables (ReadOptions.tables) names no job.
+    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", {}), {});
+    assert.equal(joinOf("zugedal gun bluwedal.", {})?.["job"], undefined);
   });
 
   it("join-relations.md#join-relations: on a join-relation -n does not mark a name", () => {

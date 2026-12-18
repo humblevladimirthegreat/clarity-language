@@ -374,7 +374,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       // A claim with no verb: the reply denies its predicate, with a join word the reply never said (the splice).
       if (verb?.kind !== "vp" || !vul.join) return undefined;
       build.puts.set(verb, { ...verb, coord: denied(build, verb.coord, vul.join) });
-    } else if (kind === "shortReply" && userReply(reply)) {
+    } else if (kind === "shortReply" && userReply(reply, ctx.options.tables)) {
       const [hook, noun, ...more] = units;
       const slots = nodesWhere(src, (node): node is { units: Unit[] } => Array.isArray((node as { units?: unknown }).units)).flatMap((list) =>
         list.units.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list.units[i + 1]?.kind === "np" ? [{ hook: unit, noun: list.units[i + 1]! }] : [])),

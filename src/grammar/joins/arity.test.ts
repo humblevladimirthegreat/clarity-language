@@ -2,14 +2,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { JOIN_SERIES } from "../../parse/series.js";
+import { defaultFormInventory } from "../../forms/inventory.js";
+import { joinSeriesOf } from "../../parse/series.js";
 import { JOIN_ARITY } from "./arity.js";
 
 describe("JOIN_ARITY", () => {
   it("names only join series, each vowel × ending × item count once", () => {
     const seen = new Set<string>();
+    const series = joinSeriesOf(defaultFormInventory());
     for (const c of JOIN_ARITY) {
-      assert.ok(c.series in JOIN_SERIES, `${c.series} is not a join series`);
+      assert.ok(c.series in series, `${c.series} is not a join series`);
       const key = `${c.series}${c.ending}/${c.items}`;
       assert.ok(!seen.has(key), `${key} twice`);
       seen.add(key);

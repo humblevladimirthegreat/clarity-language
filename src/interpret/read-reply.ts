@@ -41,6 +41,8 @@
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
  */
 import { assertNever, invariant } from "../assert.js";
+import { jobOfFormIn } from "../forms/inventory.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
@@ -542,13 +544,18 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
   return undefined;
 }
 
-/** A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its one detail, which the parser reads with no noun to follow. */
-export function userReply(reply: Reading): Detail | undefined {
+/**
+ * A reply of the *used by* hook (`parser.HOOK_EXTRA_NOUN`, `om`) + `bl-` alone (fill-ask-jobs.md#whose): its one detail,
+ * which the parser reads with no noun to follow. The hook's job comes from the inventory of `tables`.
+ */
+export function userReply(reply: Reading, tables: ClassifyTables | undefined): Detail | undefined {
   const { claim } = reply;
   const [only, ...rest] = claim.details;
   if (!only || rest.length || claim.verb || claim.predicate.length || Object.keys(claim.roles).length) return undefined;
   const hook = only.words[0];
-  return only.key === "hookJob:extraNoun" && only.hosted && hook?.family.kind === "hook" && hook.family.form === "om" ? only : undefined;
+  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
+  if (only.key !== "hookJob:extraNoun" || !only.hosted || hook?.family.kind !== "hook" || !tables) return undefined;
+  return jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook.family.form) === "usedBy" ? only : undefined;
 }
 
 /**
@@ -593,9 +600,9 @@ export function hostOf(result: ParseResult, context: VerblessContext, ui: number
 /**
  * Rebuild each short reply's reading (fill-ask-jobs.md#short-replies): a verbless body the parser reads as a short reply,
  * or a lone verb that fills a `var` blank. `readings` are the parse's sentence readings in text order, ids `<text>:<u>.<b>`.
- * `skip` are the replies already read as their full sentence (`replyReader`, reply-clause.ts): the splice rebuilds the rest.
+ * `tables` give the inventory hooks are named by. `skip` are the replies already read as their full sentence (`replyReader`, reply-clause.ts): the splice rebuilds the rest.
  */
-export function rebuildReplies(result: ParseResult, readings: readonly Reading[], text: string, skip: ReadonlySet<ReadingId> = new Set()): void {
+export function rebuildReplies(result: ParseResult, readings: readonly Reading[], text: string, tables: ClassifyTables | undefined, skip: ReadonlySet<ReadingId> = new Set()): void {
   const info = result.resolve;
   const context: VerblessContext = { shared: info?.shared ?? [], goodbyes: info?.goodbyes ?? [] };
   const byId = new Map(readings.map((reading) => [reading.id, reading]));
@@ -635,7 +642,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       }
       // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` of the clause it rebuilds (`replyReader`); one the
       // rebuild leaves (none or two or more before it, `genitiveHost`, or after a reply the splice rebuilt) stays as it was read.
-      if (kind === "shortReply" && userReply(reply)) return;
+      if (kind === "shortReply" && userReply(reply, tables)) return;
       const blanks = answer?.blanks ?? [];
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.

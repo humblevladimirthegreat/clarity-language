@@ -1,22 +1,21 @@
 /** Clause lists: how a clause join groups its clauses, and the denial `xun` puts on its next clause (joins.md#clause-joins, clause-sequence.md#clause-sequence). */
 
+import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { frameOf, wordValues, type Here } from "./read-context.js";
 import type { Reading, Term } from "./types.js";
 
 /** `xun` (*and then not*, clause-sequence.md#clause-sequence): a clause join on the `u` series with the `n` ending. */
 export function isThenNot(join: LexWord | undefined): join is LexWord {
-  if (join?.family.kind !== "joinMarker") return false;
-  const values = wordValues(join);
-  return values["series"] === "u" && values["ending"] === "n";
+  return join?.family.kind === "joinMarker" && join.family.series === "u" && join.ending === "n";
 }
 
 /**
  * A clause list's values. `A xun B` says what `A xan B vul` says (clause-sequence.md#clause-sequence), so `xun` reads
  * as the sequence `xan` (`series` `a`) and denies its next clause's verb ({@link denyThenNot}).
  */
-export function clauseListValues(join: LexWord): Record<string, string> {
-  return isThenNot(join) ? { ...wordValues(join), series: "a", ending: "n" } : wordValues(join);
+export function clauseListValues(join: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
+  return isThenNot(join) ? { ...wordValues(join, tables), series: "a", ending: "n" } : wordValues(join, tables);
 }
 
 /**
@@ -54,11 +53,11 @@ export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | u
  * clauses, repeating the same join word keeps the list flat, and switching to a different one closes everything
  * before it as one group, so `A xel B xal C` is *(A or B) and C*. Each part is one member and the join after it.
  */
-export function clauseGroups(first: Term, links: { join: LexWord; member?: Term | undefined }[]): Term {
+export function clauseGroups(first: Term, links: { join: LexWord; member?: Term | undefined }[], tables: ClassifyTables | undefined): Term {
   type Group = { join: LexWord; parts: { members: Term[]; join?: LexWord }[] };
   const close = (group: Group): Term => {
     const members = group.parts.flatMap((p) => p.members);
-    return { kind: "list", join: group.join, members, shared: [], values: clauseListValues(group.join), parts: group.parts };
+    return { kind: "list", join: group.join, members, shared: [], values: clauseListValues(group.join, tables), parts: group.parts };
   };
   let group: Group | undefined;
   let last: Term = first;

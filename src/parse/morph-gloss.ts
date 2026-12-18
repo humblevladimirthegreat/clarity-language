@@ -557,10 +557,10 @@ export function sensePieces(
   }
   switch (family.kind) {
     case "hook":
-      return [hookLabel(family.form, ctx)];
+      return [hookLabel(family.form, ctx, tables.inventory)];
     case "joinMarker": {
-      const label = joinMarkerLabel(word, ctx);
-      return [family.hook ? `${hookedJoinHookLabel(family.hook, word.pos)}-x-${label}` : label];
+      const label = joinMarkerLabel(word, ctx, tables.inventory);
+      return [family.hook ? `${hookedJoinHookLabel(family.hook, word.pos, tables.inventory)}-x-${label}` : label];
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {

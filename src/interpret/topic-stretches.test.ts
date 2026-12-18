@@ -8,7 +8,7 @@ import type { Term } from "./types.js";
 
 const tables = loadDefaultTables();
 
-const stretchesOf = (text: string): TopicStretch[] => topicStretches(readText(text, tables));
+const stretchesOf = (text: string): TopicStretch[] => topicStretches(readText(text, tables), tables.inventory);
 
 /** Each stretch as its topic word (or null), its reading ids and its topic pronouns' spellings. */
 const summary = (stretches: TopicStretch[]): [string | null, string[], string[]][] =>
@@ -20,7 +20,7 @@ const summary = (stretches: TopicStretch[]): [string | null, string[], string[]]
 
 describe("topicStretches", () => {
   it("gives no stretches for no readings", () => {
-    assert.deepEqual(topicStretches([]), []);
+    assert.deepEqual(topicStretches([], tables.inventory), []);
   });
 
   it("keeps a passage with no topic word in one stretch with no topic", () => {

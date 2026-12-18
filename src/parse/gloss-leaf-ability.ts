@@ -1,6 +1,7 @@
 /** Leaf family: ability words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import type { GlossIndex } from "./gloss-inverse.js";
-import { ENDINGS } from "./gloss-inverse.js";
+import { glossEndings } from "./gloss-inverse.js";
+import { formOfJob } from "../forms/inventory.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
@@ -29,7 +30,8 @@ export function abilityCandidates(core: string, index: GlossIndex): string[] {
   if (!tail || (abstract && (tail.host !== "ABIL" || leaf[2]))) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
-  const plain = tail.host === "ABIL" ? ENDINGS.filter((ending) => ending !== "m") : ENDINGS;
+  const abstractEnding = formOfJob(index.inventory, "parser.ENDINGS", "abstract");
+  const plain = tail.host === "ABIL" ? glossEndings(index.inventory).filter((ending) => ending !== abstractEnding) : glossEndings(index.inventory);
   const endings = leaf[2] ? ["r"] : abstract ? ["m"] : plain;
   return roots.flatMap((root) => endings.map((ending) => `${pos}${root}x${tail.vowel}${ending}`));
 }

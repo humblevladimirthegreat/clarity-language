@@ -120,12 +120,12 @@ function checkSpans(spans: { file: string; text: string }[]) {
     }
     let error: Error | undefined;
     try {
-      parseSentenceTokens(tokens);
+      parseSentenceTokens(tokens, tables);
     } catch (e) {
       if (!isParseRejection(e)) throw e;
       error = e;
     }
-    const names = [...markContext(tokens).map((t) => t.tokenType.name), "EOF"];
+    const names = [...markContext(tokens, tables.inventory).map((t) => t.tokenType.name), "EOF"];
     const result = countDerivations(bnf, names);
     if (error !== undefined) {
       if (result.count === 0) continue; // The gate-free grammar rejects it too.

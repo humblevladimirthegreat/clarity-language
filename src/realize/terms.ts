@@ -10,7 +10,7 @@ import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
+import { leaf, listedLeaf, restrictorLeaf, rootOf, wordLeaf, type Ending } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -28,7 +28,7 @@ import { clauseVerb } from "./terms-clause-verb.js";
 import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
-import { EXTRA_NOUN } from "./details.js";
+import { extraNoun } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { spanVerb } from "./terms-literal.js";
@@ -148,7 +148,7 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
     return own === "ln" ? `${named}.instance` : named;
   }
   // A standalone join as a term (`blual`, hooked-joins.md#hooked-joins-endings) is the widest bound its series names.
-  if (term.values["series"]) return joinLeaf({ series: term.values["series"], ...(own ? { ending: own } : {}) }, pos, true);
+  if (term.values["series"]) return joinLeaf({ series: term.values["series"], ...(own ? { ending: own } : {}) }, pos, true, tables);
   ending ??= isEnding(own) ? own : undefined;
   if (!ending) throw new Unrealized("missingValue", "an unnamed thing with no ending in the view");
   return stemLeaf(term, pos, ending, tables);
@@ -166,7 +166,7 @@ function stemLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: string, en
   if (!roots.length || roots.some((root) => !root)) throw new Unrealized("missingValue", "a built word's stem with no root");
   // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds: `guoxowurolul`) labels its stem by the
   // compound's own row (`g-against-x-leave`).
-  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], term.values["stemHook"] ? "hookCompound" : built, pos, ending, tables));
+  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], term.values["stemHook"] ? "hookCompound" : built, pos, ending, tables), tables.inventory);
 }
 
 /**
@@ -231,7 +231,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (root && detail.values["built"] === "lateral") return lateralWord(detail, pos, root, tables);
   // A role word on -r (roles.md#this-instance-r: `gwuzuvuvur`, *the one fighting*) is `←` and its built label, its stem
   // the event on -l, as a role compound resumed in a role is (terms-pronoun.ts).
-  if (root && ending === "r" && detail.values["built"] === "role" && !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length) return `${pos}-←${builtLeaf(detail.values, pos, stemLabel(root.split("x"), "role", pos, "l", tables)).slice(pos.length + 1)}`;
+  if (root && ending === "r" && detail.values["built"] === "role" && !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length) return `${pos}-←${builtLeaf(detail.values, pos, stemLabel(root.split("x"), "role", pos, "l", tables), tables.inventory).slice(pos.length + 1)}`;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
@@ -266,7 +266,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // by the compound's own row (`g-against-x-leave`).
   const stemHook = detail.values["stemHook"];
   const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
-  const head = built ? builtLeaf(detail.values, pos, stem as string) : leafOf(pos, root, ending, tables);
+  const head = built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables);
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
@@ -451,9 +451,9 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   return plainWord(detail, "g", detail.values["root"], tables);
 }
 
-/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
+/** A hook on a term: its label by series and ending (`extraNoun`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
-  const label = EXTRA_NOUN[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
+  const label = extraNoun(tables.inventory)[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables)]);
 }
@@ -501,7 +501,15 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
     if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
     return say;
   }
-  if (!isEnding(ending)) throw new Unrealized("missingValue", "a bar with no ending in the view");
+  if (!isEnding(ending)) {
+    // A bar on an ending no plain content word takes (an overlay on **-r**, overlay-kinds: `thagor` when the rows put
+    // a plan there) is its written form, when the gloss index glosses that form as the bar's gloss.
+    const [part] = term.stem;
+    const root = term.stem.length === 1 && part?.length === 1 ? rootOf(part[0]!, tables) : undefined;
+    const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(`${p}${root}${ending}`, tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
+    if (written.length === 1) return written[0]!;
+    throw new Unrealized("missingValue", "a bar with no ending in the view");
+  }
   const root = oneRoot(term, tables);
   if (built === "ability") {
     const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${ending}`, tables) : undefined;

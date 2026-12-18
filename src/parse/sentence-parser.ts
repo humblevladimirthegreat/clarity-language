@@ -2,6 +2,7 @@
 
 import type { CstNode, IToken } from "chevrotain";
 import { assignHookJobs } from "./hook-jobs.js";
+import type { ClassifyTables } from "./classify.js";
 import type { ParseResult } from "./types.js";
 import { AgebenSentenceParser } from "./sentence-grammar.js";
 import { markContext } from "./mark-context.js";
@@ -16,10 +17,11 @@ function sentenceParser(): AgebenSentenceParser {
 let lastCst: CstNode | undefined;
 /**
  * Parse a token stream into utterances: retype tokens by context, run the sentence grammar, build the AST and give
- * each in-clause hook its job. Throws `SentenceParseError` when the grammar rejects the tokens.
+ * each in-clause hook its job. Closed forms read as `tables.inventory` spells them. Throws `SentenceParseError` when the
+ * grammar rejects the tokens.
  */
-export function parseSentenceTokens(input: IToken[]): ParseResult {
-  const tokens = markContext(input);
+export function parseSentenceTokens(input: IToken[], tables: ClassifyTables): ParseResult {
+  const tokens = markContext(input, tables.inventory);
   const parser = sentenceParser();
   parser.input = tokens;
   const cst = parser.document();
@@ -32,15 +34,15 @@ export function parseSentenceTokens(input: IToken[]): ParseResult {
     );
   }
 
-  const utterances = buildUtterances(cst, tokens);
+  const utterances = buildUtterances(cst, tokens, tables);
   const result = { utterances };
-  assignHookJobs(result);
+  assignHookJobs(result, tables);
   return result;
 }
 
 /** Parse and also return the CST (construction tracing reads rule / child keys off it). */
-export function parseSentenceTokensWithCst(tokens: IToken[]): { result: ParseResult; cst: CstNode } {
-  const result = parseSentenceTokens(tokens);
+export function parseSentenceTokensWithCst(tokens: IToken[], tables: ClassifyTables): { result: ParseResult; cst: CstNode } {
+  const result = parseSentenceTokens(tokens, tables);
   return { result, cst: lastCst! };
 }
 

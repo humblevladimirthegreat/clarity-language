@@ -13,6 +13,7 @@
 import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 
 import type { ClassifyTables } from "./classify.js";
+import type { FormInventory } from "../forms/inventory.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { REJECTIONS } from "../grammar/registry.js";
 import { isSequenceLinker, topicEffect } from "./linkers.js";
@@ -73,7 +74,7 @@ import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sid
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { directiveActs, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
@@ -117,7 +118,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
       const prev = tokens[i - 1]!;
       const prevWord = prev.payload as TokenPayload | undefined;
       // A linker opens a body: after a sentence end, or right after the turn cluster.
-      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord).branch : undefined;
+      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord, tables.inventory).branch : undefined;
       const opensBody =
         prev.image === "." ||
         branch === "force" ||
@@ -135,12 +136,12 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     // A join-relation is a `/ɡ/` or `/h/` word; on `/w/` it has no reading (join-relations.md#join-relations).
     enforceWordRow("reserved.wJoinRelation", payload, tables);
-    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
+    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i), tables);
     enforceUnpicked(payload, tokens, i, tables);
     enforceErrorBound(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
-  enforceLocks(markContext(tokens), tables);
+  enforceLocks(markContext(tokens, tables.inventory), tables);
 }
 
 /** The words on each side of token `i`, `before` nearest first; a token that is no word (`.`, a comma) ends a side. */
@@ -174,12 +175,12 @@ export function enforceIslandEdges(text: string): void {
  * is only that linker again (topic.md#topic; `considerLinker`, resolve.ts). *Next* and *by the way* clear the topic and
  * set none.
  */
-function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns: ReadonlySet<LexWord>): boolean {
-  const effect = topicEffect(linker);
+function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns: ReadonlySet<LexWord>, inventory: FormInventory): boolean {
+  const effect = topicEffect(linker, inventory);
   if (effect !== "return") return effect === "introduce";
   const antecedent = binds.find((bind) => bind.pronoun === linker)?.antecedent;
   if (!antecedent || antecedent.pos !== "x") return true;
-  return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns);
+  return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns, inventory);
 }
 
 /**
@@ -188,7 +189,11 @@ function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns
  * aside (`ResolveInfo.asides`), through `parseInside`: `undefined` for words that do not parse, which stay the
  * reader's to report. A sentence linker, *next* or *by the way* inside an aside sets no topic and stays allowed.
  */
-export function enforceAsideTopics(result: ParseResult, parseInside: (text: string, aside: AsideContext) => ParseResult | undefined): void {
+export function enforceAsideTopics(
+  result: ParseResult,
+  parseInside: (text: string, aside: AsideContext) => ParseResult | undefined,
+  inventory: FormInventory,
+): void {
   for (const [word, passing] of result.resolve?.asides ?? []) {
     if (word.family.kind !== "writingSpan") continue;
     const text = spanInside(word.family.payload).text;
@@ -197,7 +202,7 @@ export function enforceAsideTopics(result: ParseResult, parseInside: (text: stri
     const binds = inside.resolve?.anaphors ?? [];
     for (const { bodies } of inside.utterances) {
       for (const { linker } of bodies) {
-        if (linker && setsTopic(linker, binds, passing.linkerReturns)) throw new ConstructionError("asideTopic", linker.raw);
+        if (linker && setsTopic(linker, binds, passing.linkerReturns, inventory)) throw new ConstructionError("asideTopic", linker.raw);
       }
     }
   }
@@ -211,10 +216,10 @@ export function enforceAsideTopics(result: ParseResult, parseInside: (text: stri
 export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
-    const directive = DIRECTIVE_ACTS.has(actWord(left)?.raw ?? "");
+    const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
-      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
+      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
       // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker
@@ -252,12 +257,12 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (node.kind === "clause") enforceLeadingPredicate(node.clause.units, tables);
     },
   });
-  enforceSaySpeaker(result);
-  enforceDirectiveRemarks(result);
+  enforceSaySpeaker(result, tables);
+  enforceDirectiveRemarks(result, tables.inventory);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
-  enforceVerbless(result, afterSentence);
+  enforceVerbless(result, tables, afterSentence);
   // Last, so a narrower rule names the sentence first.
   visitResult(result, {
     enter(node) {
@@ -267,7 +272,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     },
   });
   // After every other rule: a restrictor that needs an occasion and has none (more-occasions.md#more-occasions).
-  visitResult(result, restrictorVisitor(citesOneWord(result)));
+  visitResult(result, restrictorVisitor(citesOneWord(result), tables.inventory));
 }
 
 /**
@@ -331,10 +336,10 @@ export const PAIRING_JOINS = [JoinZ, JoinD, JoinB, JoinG, JoinV];
  * (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a sentence that parses, when
  * other words stand between the two.
  */
-export function diagnoseParseError(input: IToken[], error: unknown): void {
+export function diagnoseParseError(input: IToken[], error: unknown, inventory: FormInventory): void {
   if (!(error instanceof SentenceParseError)) return;
   const failed = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
-  const tokens = markContext(input);
+  const tokens = markContext(input, inventory);
   const at = tokens.findIndex((token) => failed && token.payload === failed.payload);
   // Braces pair up within one sentence (scope-islands.md#scope-islands): the first fault in text order.
   raiseFailure(["islandStrayClose", "islandUnclosed"], tokens, at);

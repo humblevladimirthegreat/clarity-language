@@ -7,6 +7,7 @@
  * end mark, `sentenceIndexes` in src/parse/tokenize.ts), each sentence is parsed alone to find the ones that fail, and
  * the rest are parsed together, so links between them survive. Each failure is a *doesn't parse* leaf in its place.
  */
+import { defaultFormInventory } from "../forms/inventory.js";
 import { readParse } from "../interpret/read.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -77,7 +78,9 @@ export function mindMap(text: string, parsed: ParseResult | undefined, options: 
 function place(text: string, parsed: ParseResult, unparsed: Unparsed[], tables: ClassifyTables | undefined): MapNode {
   const readings = readParse(parsed, tables ? { tables } : {});
   const contexts = tables && text ? morphGlossContexts(text, tables, parsed) : [];
-  return placeLinks(buildMap(topicStretches(readings), unparsed, tables, contexts), linkLayer(readings));
+  // fallback: a map given no tables reads the default spellings, as every engine does
+  const stretches = topicStretches(readings, tables?.inventory ?? defaultFormInventory());
+  return placeLinks(buildMap(stretches, unparsed, tables, contexts), linkLayer(readings));
 }
 
 /** How many top-level readings a parse reads to: one per sentence body, and one for an utterance with none. */

@@ -1,6 +1,7 @@
 /** The word-level `lint:ageben` check: each code word of a doc page must parse as a word and use lexicon roots. It never parses a sentence. */
 
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { type ClassifyTables, knownLexiconRoots, classifiedShape, unknownLexiconContentRoots, missingAbstractSense, classify, lexiconContentRoots } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { wholeStem } from "../parse/resolve.js";
@@ -151,7 +152,7 @@ export function lintAgebenToken(
   }
 
   // A resume (-r) of a stem outside the lexicon is fine when its antecedent appears earlier in the block.
-  const missing = unknownLexiconContentRoots(word, known).filter(
+  const missing = unknownLexiconContentRoots(word, known, tables.inventory).filter(
     (root) => !(word.ending === "r" && resumeStems.has(root)),
   );
   if (missing.length > 0) {
@@ -181,7 +182,7 @@ export function lintAgebenMarkdown(text: string, tables: ClassifyTables): Ageben
       return;
     }
     const hit = lintAgebenToken(core, tables, known, resumeStems);
-    collectResumeStems(core, known, resumeStems);
+    collectResumeStems(core, known, resumeStems, tables.inventory);
     if (!hit) {
       return;
     }
@@ -201,7 +202,7 @@ export function lintAgebenMarkdown(text: string, tables: ClassifyTables): Ageben
       const { prefix, core } = peelLintChunk(decodeEntities(chunk[0]));
       if (!core) continue;
       const hit = lintAgebenToken(core, tables, known, htmlStems);
-      collectResumeStems(core, known, htmlStems);
+      collectResumeStems(core, known, htmlStems, tables.inventory);
       if (hit) issues.push({ token: core, index: base + chunk.index! + prefix.length, ...hit });
     }
   }
@@ -214,11 +215,11 @@ export function hasOverlay(word: Parameters<typeof classify>[0], tables: Classif
 }
 
 /** Whole stems (`owogala` of `vowogalal`) a later **-r** in the block can resume ([pronouns.md](docs/grammar/pronouns.md#resume-r)). */
-export function collectResumeStems(core: string, known: ReadonlySet<string>, into: Set<string>): void {
+export function collectResumeStems(core: string, known: ReadonlySet<string>, into: Set<string>, inventory: FormInventory): void {
   if (!isAgebenLintCandidate(core)) return;
   const word = tryParseWord(core);
   if (!word) return;
-  const roots = lexiconContentRoots(word, known);
+  const roots = lexiconContentRoots(word, known, inventory);
   if (roots.length > 0 && roots.every((root) => known.has(root))) into.add(wholeStem(word));
 }
 

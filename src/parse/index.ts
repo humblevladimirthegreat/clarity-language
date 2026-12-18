@@ -17,7 +17,6 @@ export {
   joinFenceGloss,
   knownLexiconRoots,
   lexiconContentRoots,
-  SAKE_ROOTS,
   unknownLexiconContentRoots,
 } from "./classify.js";
 export { parseSentenceTokens } from "./sentence-parser.js";

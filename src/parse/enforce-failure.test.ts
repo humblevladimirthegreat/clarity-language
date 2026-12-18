@@ -22,13 +22,13 @@ function failed(text: string): { tokens: IToken[]; at: number } {
   const input = enforceTones(tokenizeUtterance(text, tables)).tokens;
   let error: unknown;
   try {
-    parseSentenceTokensWithCst(input);
+    parseSentenceTokensWithCst(input, tables);
   } catch (caught) {
     error = caught;
   }
   assert.ok(error instanceof SentenceParseError, `${text} parses`);
   const stopped = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
-  const tokens = markContext(input);
+  const tokens = markContext(input, tables.inventory);
   return { tokens, at: tokens.findIndex((token) => stopped && token.payload === stopped.payload) };
 }
 

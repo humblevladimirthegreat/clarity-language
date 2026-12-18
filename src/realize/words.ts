@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { fillAskGloss, indexRootForms, restrictorGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -49,6 +49,20 @@ export function leaf(pos: string, root: string, ending: Ending, tables: Classify
   return formsOf(root, tables).get(`${pos}${root}${ending}`);
 }
 
+const wordLeaves = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
+
+/**
+ * The leaf gloss of one whole word (`zuwen` → `z-speaker`), as the gloss index glosses it; undefined when it glosses as
+ * none. For a closed word whose spelling the tables' inventory gives whole (a special pronoun), where `leaf` takes a
+ * root and an ending.
+ */
+export function wordLeaf(surface: string, tables: ClassifyTables): string | undefined {
+  let leaves = wordLeaves.get(tables);
+  if (!leaves) wordLeaves.set(tables, (leaves = new Map()));
+  if (!leaves.has(surface)) leaves.set(surface, seamGloss(surface, tables));
+  return leaves.get(surface);
+}
+
 /**
  * The leaf gloss of a listed hook compound under `pos` (hook-compounds.md#hook-compounds: `vowurolul`, `v-leave`): its
  * stem already ends in its hook, so the form is the role letter and the stem.
@@ -62,7 +76,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
   const lex = lexicon(tables);
   let forms = lex.forms.get(root);
   if (!forms) {
-    const index: GlossIndex = { forms: new Map(), roots: new Map() };
+    const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map() };
     indexRootForms(index, root, tables);
     forms = new Map();
     for (const [gloss, surfaces] of index.forms) for (const surface of surfaces) forms.set(surface, gloss);

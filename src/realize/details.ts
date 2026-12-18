@@ -7,7 +7,8 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { EXTRA_NOUN } from "../parse/morph-gloss-tables.js";
+import { membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { extraNoun } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
@@ -22,50 +23,62 @@ import { stanceWordGloss } from "./frames-stance.js";
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
- * Each hook's job in a morph gloss (glosses.md#round-trip), by its vowels and ending. The realizer writes the label
- * itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that glosses back to
- * it, so a label that drifts fails the round trip.
+ * Each range hook's job in a morph gloss (glosses.md#round-trip), by its `parser.SPAN_VOWELS` job. The realizer writes
+ * the label itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that
+ * glosses back to it, so a label that drifts fails the round trip.
  */
-export const SPAN: Record<string, string> = {
-  oel: "through",
-  oem: "through.approx",
-  oen: "through.named",
-  oer: "some.through",
-  uel: "through-excluding",
-  uem: "through-excluding.approx",
-  uen: "through-excluding.named",
-  uer: "some.through-excluding",
-  ual: "outside",
-  uam: "outside.approx",
-  uan: "outside.named",
-  uar: "some.outside",
-  uol: "strictly-between",
-  uom: "strictly-between.approx",
-  uon: "strictly-between.named",
-  uor: "some.strictly-between",
-  aol: "taking-turns",
-  aom: "taking-turns.approx",
-  aon: "taking-turns.named",
-  aor: "some.taking-turns",
+const SPAN: Readonly<Record<string, string>> = {
+  bothEndsIn: "through",
+  secondEndOut: "through-excluding",
+  outsideOnly: "outside",
+  bothEndsOut: "strictly-between",
+  inOrder: "taking-turns",
 };
 
-export const IN_CLAUSE: Record<string, string> = {
-  al: "including",
-  am: "including.open",
-  an: "including.named",
-  ol: "rather",
-  om: "rather.open",
-  on: "rather.named",
-  el: "instead",
-  em: "instead.open",
-  en: "instead.named",
-  ul: "except",
-  um: "except.open",
-  un: "except.named",
+/** Each range hook's label by its spelling (vowels and ending) in `inventory`, for `hookWord`: -m `.approx`, -n `.named`, -r `some.`. */
+export const spanLabels = perInventory((inventory: FormInventory): Record<string, string> => {
+  const endings = membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
+  const labels: Record<string, string> = {};
+  for (const [job, vowels] of Object.entries(membersByJob(inventory, "parser.SPAN_VOWELS"))) {
+    const label = SPAN[job];
+    if (label === undefined) throw new Error(`parser.SPAN_VOWELS job ${job} has no range label`);
+    labels[`${vowels}${endings["concrete"]}`] = label;
+    labels[`${vowels}${endings["abstract"]}`] = `${label}.approx`;
+    labels[`${vowels}${endings["named"]}`] = `${label}.named`;
+    labels[`${vowels}${endings["resume"]}`] = `some.${label}`;
+  }
+  return labels;
+});
+
+/** Each in-clause hook's label by its job in `parser.HOOK_IN_CLAUSE` (in-clause-hooks.md#in-clause). */
+const IN_CLAUSE: Record<string, string> = {
+  including: "including",
+  includingOpen: "including.open",
+  includingNamed: "including.named",
+  rather: "rather",
+  ratherOpen: "rather.open",
+  ratherNamed: "rather.named",
+  instead: "instead",
+  insteadOpen: "instead.open",
+  insteadNamed: "instead.named",
+  except: "except",
+  exceptOpen: "except.open",
+  exceptNamed: "except.named",
 };
 
-/** Each extra-noun hook's label, the parser's table; `built.ts` reuses it for hook prefixes. */
-export { EXTRA_NOUN };
+/** Each in-clause hook's label by its spelling in `inventory` (`parser.HOOK_IN_CLAUSE`), for `hookWord`. */
+export const inClauseLabels = perInventory((inventory: FormInventory): Record<string, string> => {
+  const labels: Record<string, string> = {};
+  for (const [job, form] of Object.entries(membersByJob(inventory, "parser.HOOK_IN_CLAUSE"))) {
+    const label = IN_CLAUSE[job];
+    if (label === undefined) throw new Error(`parser.HOOK_IN_CLAUSE job ${job} has no in-clause label`);
+    labels[form] = label;
+  }
+  return labels;
+});
+
+/** Each extra-noun hook's label by its spelling in a given inventory, the parser's table; `built.ts` reuses it for hook prefixes. */
+export { extraNoun };
 
 /** What writes a detail's parts: a hosted phrase under its role letter, a hook's degree word, a landmark's ending. */
 export type DetailWriters = {
@@ -96,6 +109,8 @@ export type DetailContext = DetailWriters & {
   landmark: (term: MeaningTerm) => string;
   adverb: (detail: MeaningDetail) => string;
   extraNouns: string[][];
+  /** The tables' inventory, which names an in-clause hook by its job (`inClauseLabels`). */
+  inventory: FormInventory;
 };
 
 /**
@@ -198,10 +213,10 @@ export function landmark(term: MeaningTerm, writers: DetailWriters): string {
  * before the verb (details-relation.ts), an extra-noun hook after it (details-place.ts), and a range or in-clause hook
  * right after the part whose letter its hosted phrase shares (details-range.ts).
  */
-export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
+export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters, inventory: FormInventory): PlacedDetails {
   const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() };
   const extraNouns: string[][] = [];
-  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns };
+  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns, inventory };
   // Each detail goes to its kind's entry (details-*.ts); a kind with no entry, or an entry with no rule for its key, is a gap.
   const place = (detail: MeaningDetail): void => {
     const realizer = detailRealizers()[detail.kind];
@@ -223,7 +238,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = EXTRA_NOUN[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
+  const label = extraNoun(tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;
