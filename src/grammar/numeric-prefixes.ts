@@ -657,9 +657,12 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ra"], digit: { min: 1 }, exponent: { value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "spelled as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Negative exponent as on a free number" }],
+      cite: [{ anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "spelled as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle." }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Negative exponent as on a free number" }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "before `x` = the same part count its plain digits give" }, { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "`+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`)" }],
       accept: ["zrawubayazaxaram vayebel.", { text: "zalazun drawageyagexobeval vayebel.", teach: true }],
       reject: [],
+      // The count compares by its value, as a free count does (equal.ts `countValues`); a bare size is no count.
+      same: [["zalazun drawageyagexobeval vayebel.", "zalazun dragethemomomoxobeval vayebel."], ["zrawubayadozaxonom vayebel.", "zradoyezaxonom vayebel."]],
+      differ: [["zrawagexadowem vayebel.", "zrabamomomoxadowem vayebel."]],
     },
     {
       id: "numeric.body.hyperboleMinus",
@@ -1002,8 +1005,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "numeric-derivation.md#numeric-derivation", quote: "Rule: any free number body may precede `x`", why: "the engine rejects the free number bodies whose cell is open (`numeric.reserved.*`, `numeric.body.percentPoints`): `+e0` `zrawamoxolamal`, `+e-1` `zrawubaxolamal`, `#e2` `zrowadoxolamal`, `-e3` `zruwagexolamal`, `-1%` `zrubayoxezuyol`, `-e-3` `zruwugexezuyol`, `3yu` `zrageyuxezuyol`, though each parses as a free number (`grawamol`, `grawubal`, `growadol`, `gruwagel`, `grubayol`, `gruwugel`, `grageyul`)" },
-      { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "before `x` = the same part count its plain digits give", why: "the reader keys the body by its written number, so `zalazun drawageyagexobeval vayebel.` (`+3e3`) and `zalazun dragethemomomoxobeval vayebel.` (`+3,000`) read differently (`sameReadings`), where the free `g+3e3` and `g+3,000` after a noun read the same" },
-      { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "`+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`)", why: "the reader keys the body by its written number (`+25e-1` against `+2.5`), so `zrawubayadozaxonom vayebel.` and `zradoyezaxonom vayebel.` read differently (`sameReadings`)" },
     ],
   },
 } satisfies GrammarFile;

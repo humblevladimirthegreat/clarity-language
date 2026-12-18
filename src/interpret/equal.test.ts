@@ -76,6 +76,16 @@ describe("sameReadings: the practice-item cases", () => {
       ["zogozel gragel vezuvel.", "zogozel gragem vezuvel.", "different"],
       ["zogozel gragel vezuvel.", "zogozel grodol vezuvel.", "different"],
       ["zragel vezuvel.", "zrahul vezuvel.", "different"],
+      // A numeric prefix's part count matches by its value too (numeric-derivation.md#part-count-with-exponent), keeping
+      // its marker, a bare magnitude, a zero count's exponent (#zero-exponent-derivation) and its root apart.
+      ["zalazun drawageyagexobeval vayebel.", "zalazun dragethemomomoxobeval vayebel.", "same"],
+      ["zrawubayadozaxonom vayebel.", "zradoyezaxonom vayebel.", "same"],
+      ["zruwageyagexobeval vayebel.", "zrugethemomomoxobeval vayebel.", "same"],
+      ["zruwageyagexobeval vayebel.", "zrawageyagexobeval vayebel.", "different"],
+      ["zrawagexadowem vayebel.", "zrabamomomoxadowem vayebel.", "different"],
+      ["zramoxaram vayebel.", "zrumoxaram vayebel.", "different"],
+      ["zrawubayamoxobevam vayebel.", "zramoxobevam vayebel.", "different"],
+      ["zradoyezaxonom vayebel.", "zradoyezaxaram vayebel.", "different"],
       // A digit string's plural label does not match the bare one (digit-strings.md#plural-labels).
       ["zazozon vowurol herom bl_90x.", "zazozon vowurol herom bl_90x.", "same"],
       ["zazozon vowurol herom bl_90x.", "zazozon vowurol herom bl_90.", "different"],

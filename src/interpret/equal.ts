@@ -11,6 +11,7 @@ import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isNounFirstMention, project, qualityCan, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { plainParse } from "../parse/corpus-parse.js";
+import { isNumericPrefix } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
@@ -283,14 +284,20 @@ const iffValues = (values: Record<string, string | undefined>): Obj => (IFF_CLOS
 const toneValues = ({ scope: _scope, ...values }: Record<string, string | undefined>): Obj => ({ ...values });
 
 /**
- * A count's shorthand body (`number`, with its `marker` `+` or `-`) as its value where it has one (`numberValue`):
- * "`Ne0` = the same number" and "a group with an exponent adds as written" (digitless-exponents.md#exponents,
- * #group-separator), so `g+3e0`, `g+3` and `gragel` compare alike, as `g+5e3,860`, `g+5,860` and `g+5860` do. A
- * written exponent is no precision the reading keeps. A rank, a code, a digitless or hyperbole body, a numeric prefix's
- * body (no `marker`) and the ending (`gragem` *about*) keep what they had.
+ * A count's shorthand body as its value where it has one (`numberValue`): a free count's `number` with its `marker` `+`
+ * or `-`, and a numeric prefix's `number`, whose first character is its marker. "`Ne0` = the same number" and "a group
+ * with an exponent adds as written" (digitless-exponents.md#exponents, #group-separator), so `g+3e0`, `g+3` and
+ * `gragel` compare alike, as `g+5e3,860`, `g+5,860` and `g+5860` do. A part count with an exponent is "the same part
+ * count its plain digits give" (numeric-derivation.md#part-count-with-exponent), so the bodies `+3e3` and `+3,000`
+ * compare alike, as `+25e-1` and `+2.5` do; the prefix keeps its marker beside the value, as a free count does, so a
+ * privative stays apart. A written exponent is no precision the reading keeps, except on a prefix's zero count: `+0e-1`
+ * measures the kind as zero to the tenths (numeric-derivation.md#zero-exponent-derivation), so a `±0eK` body keeps its
+ * writing. A rank, a code, a digitless or hyperbole body and the ending (`gragem` *about*) keep what they had.
  */
 function countValues(values: Record<string, string | undefined>): Record<string, string | undefined> {
-  const { number: body, marker } = values;
+  const prefix = isNumericPrefix(values);
+  const body = values["number"];
+  const marker = prefix ? body?.[0] : values["marker"];
   if (body === undefined || (marker !== "+" && marker !== "-") || !body.startsWith(marker)) return values;
   const parts = body.slice(1).split(",").map((group) => group.match(/^(\d+(?:\.\d+)?)(?:e(-?)(\d+))?(yo|yu)?$/));
   if (parts.some((part) => !part)) return values;
@@ -298,7 +305,10 @@ function countValues(values: Record<string, string | undefined>): Record<string,
     const [, mantissa, minus, exponentDigits, percent] = part!;
     return { mantissa: mantissa!, ...(exponentDigits ? { exponentSign: minus ? ("wu" as const) : ("wa" as const), exponentDigits } : {}), ...(percent ? { percent: percent as "yo" | "yu" } : {}) };
   });
-  return { ...values, number: scalarText(numberValue({ marker, groups })) ?? body };
+  if (prefix && groups.some((group) => Number(group.mantissa) === 0 && group.exponentDigits)) return values;
+  const number = scalarText(numberValue({ marker, groups }));
+  if (number === undefined) return values;
+  return prefix ? { ...values, marker, number } : { ...values, number };
 }
 
 /** A scalar value as `countValues` and a number term compare it (`5860`, `70 percent`); undefined for any other value. */
@@ -559,8 +569,9 @@ class Canon {
     if (values) delete values["citation"];
     switch (term.kind) {
       case "thing":
-        // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values.
-        if (values?.["number"] !== undefined) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
+        // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values. A numeric
+        // prefix's stem is its root, which it keeps (`zradoyezaxonom` and `zradoyezaxaram` name two kinds).
+        if (values?.["number"] !== undefined && !isNumericPrefix(values)) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
         // A role word's ability vowel, when its adjective detail holds the ability frame (`zalazun gwuzaruyoxam.`), is
         // that frame's, compared there (`detail`).
         if (values?.["built"] === "role" && term.details?.some((d) => d.frames?.some((f) => f.family === "ability"))) delete values["stanceVowel"];
