@@ -37,16 +37,20 @@ export const tripCacheFile = (name: string): string => tmpPath("cache", name);
 /** A file's bytes from the checkout, or undefined when there is none. */
 export type ReadFile = (path: string) => Buffer | undefined;
 
-/** The bytes of `path` under `root`, or undefined when it is missing or a folder. */
+/**
+ * The bytes of `path` under `root`, or undefined when it is missing or a folder. A stat comes first, so the paths the
+ * import scan probes for a specifier are not reads in the build job's record.
+ */
 export function diskFile(root: string): ReadFile {
   return (path) => {
+    let stat;
     try {
-      return readFileSync(join(root, path));
+      stat = lstatSync(join(root, path), { throwIfNoEntry: false });
     } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ENOENT" || code === "EISDIR" || code === "ENOTDIR") return undefined; // fallback: optional data: a specifier that names no file, as the import scan probes
-      throw error;
+      if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+      return undefined; // fallback: optional data: a path under a file names nothing, as the import scan probes
     }
+    return stat && !stat.isDirectory() ? readFileSync(join(root, path)) : undefined;
   };
 }
 
