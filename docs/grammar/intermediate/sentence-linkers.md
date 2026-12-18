@@ -27,7 +27,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #continue-x-overview: 1 rejection, 8 grammar row cites (src/grammar/)
-- #past-a-period: 1 rejection, 6 discourse slot cells, 26 grammar row cites (src/grammar/)
+- #past-a-period: 1 rejection, 6 discourse slot cells, 28 grammar row cites (src/grammar/)
 - #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 24 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md

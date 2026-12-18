@@ -28,7 +28,7 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
-- #associate-set-resolution: 6 grammar row cites (src/grammar/)
+- #associate-set-resolution: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 interpreter class, 13 grammar row cites (src/grammar/)
