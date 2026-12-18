@@ -79045,5 +79045,536 @@
       "id": "rulings-realizer-variants-claims-frames",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T19:19:39.729Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T19:19:39.722Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "taken-up"
+    },
+    "seq": 4344,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:40.448Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4345,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:19:40.476Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "run-started"
+    },
+    "seq": 4346,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:27:52.272Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "phase-started"
+    },
+    "seq": 4347,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:28:23.869Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.98
+      },
+      "finished": "1",
+      "id": "forms-word-grammar",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.98
+      }
+    },
+    "seq": 4348,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:28:27.162Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4349,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:44:44.602Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "phase-started"
+    },
+    "seq": 4350,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:45:17.085Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.16
+      },
+      "finished": "1",
+      "id": "gap-classes-normal-readings",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.16
+      }
+    },
+    "seq": 4351,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:53:25.761Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "phase-started"
+    },
+    "seq": 4352,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T19:53:58.627Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.54
+      },
+      "finished": "2",
+      "id": "forms-word-grammar",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.54
+      }
+    },
+    "seq": 4353,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:17:25.806Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "phase-started"
+    },
+    "seq": 4354,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:17:28.097Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.72
+      },
+      "finished": "2",
+      "id": "gap-classes-normal-readings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.72
+      }
+    },
+    "seq": 4355,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:17:28.302Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "finishing"
+    },
+    "seq": 4356,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:17:28.364Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:17:28.351Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "3fcd0d65b9f50d9728f2622b8b9c8863e19e78d6",
+      "step": "retro",
+      "tip": "7dcf4dcc512db56a2cbcee8d8f570664869de1d5"
+    },
+    "seq": 4357,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:19:54.258Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-changed-owner-gaps",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 4358,
+    "subject": {
+      "id": "verify-changed-owner-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:22:42.824Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "gap-classes-normal-readings",
+        "phases": 2,
+        "size": 4
+      },
+      "from": 4,
+      "id": "gap-classes-realizer-writers",
+      "kind": "resize",
+      "phase": null,
+      "reason": "same kind of work as gap-classes-normal-readings (a refactor threaded through engine call paths), which ran 2 phases of its size 4; kept at 3, not the ratio's 2, for its four realize cases and nested-content noRule trips",
+      "to": 3
+    },
+    "seq": 4359,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:22:57.516Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.66
+      }
+    },
+    "seq": 4360,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:22:57.551Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:22:57.539Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "00de2c39dcde009f7081f928cffc3538a9aa9fa6",
+      "step": "rebase",
+      "tip": "c2ff56378932516c908b11b391cb6d57be79a6d3"
+    },
+    "seq": 4361,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:22:57.636Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:22:57.629Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "00de2c39dcde009f7081f928cffc3538a9aa9fa6",
+      "step": "rebase",
+      "tip": "a59a55d3e03092274f5da910dc2740bf47d5ef30"
+    },
+    "seq": 4362,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:23:00.721Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-normal-readings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4363,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:23:00.767Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:23:00.755Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "00de2c39dcde009f7081f928cffc3538a9aa9fa6",
+      "step": "merge",
+      "tip": "e4412240441e911d98d3d2ce97a1d3b7376d5246"
+    },
+    "seq": 4364,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:23:00.968Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:23:00.957Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "e29c22cac531b1a39cfcd947c54204455396dcd1",
+      "step": "fold",
+      "tip": "e4412240441e911d98d3d2ce97a1d3b7376d5246"
+    },
+    "seq": 4365,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:23:01.360Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T20:23:01.353Z",
+      "id": "gap-classes-normal-readings",
+      "kind": "step-begun",
+      "main": "e29c22cac531b1a39cfcd947c54204455396dcd1",
+      "step": "cleanup",
+      "tip": "e4412240441e911d98d3d2ce97a1d3b7376d5246"
+    },
+    "seq": 4366,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T20:23:01.818Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 30,
+        "lines": {
+          "backlog": {
+            "added": 89,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 399,
+            "moved": 16,
+            "removed": 169
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 15,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 140,
+            "moved": 3,
+            "removed": 37
+          }
+        },
+        "lines_added": 657,
+        "lines_modified": 128,
+        "lines_removed": 217
+      },
+      "id": "gap-classes-normal-readings",
+      "kind": "done"
+    },
+    "seq": 4367,
+    "subject": {
+      "id": "gap-classes-normal-readings",
+      "kind": "story"
+    }
   }
 ]

@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 11
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "gap-classes-normal-readings",
+        "phases": 2,
+        "size": 4
+      },
+      "at": "2026-12-18T20:22:42.824Z",
+      "by": "agent",
+      "from": 4,
+      "phase": null,
+      "reason": "same kind of work as gap-classes-normal-readings (a refactor threaded through engine call paths), which ran 2 phases of its size 4; kept at 3, not the ratio's 2, for its four realize cases and nested-content noRule trips",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
