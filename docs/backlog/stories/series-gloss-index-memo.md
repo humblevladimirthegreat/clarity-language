@@ -3,7 +3,7 @@
   "epic": "optimization.md",
   "after": [],
   "related": [],
-  "effort": "medium",
+  "effort": "high",
   "size": 1,
   "defer_until": null,
   "cloud": true,
