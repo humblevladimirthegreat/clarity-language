@@ -739,7 +739,7 @@ export function inspectText(text: string, tables: ClassifyTables): InspectResult
       const start = chunkStart;
       const end = chunkStart + wordText.length;
       try {
-        const word = { ...classify(parseWord(wordText), tables), at: wordCount };
+        const word = { ...classify(parseWord(wordText, tables.wordParser), tables), at: wordCount };
         wordCount += 1;
         tokens.push({
           kind: "word",

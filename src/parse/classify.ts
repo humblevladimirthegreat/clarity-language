@@ -29,6 +29,8 @@ import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
 import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode } from "./word-codes.js";
+import { spellsWordsAsDefault } from "./word-blocks.js";
+import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -80,6 +82,8 @@ export type ClassifyTables = {
   hostlessAbilityRoot: string | null;
   /** The spelling inventory the engines run on: every closed form by its set and job (`src/forms/inventory.ts`). */
   inventory: FormInventory;
+  /** The word parser that spells words as `inventory` does: the generated default, or one built in memory (word-grammar.ts). */
+  wordParser: WordParser;
 };
 
 export { overlayKey } from "./word-codes.js";
@@ -419,23 +423,37 @@ function finishTables(
   overlays: Map<string, OverlayRow>,
   compounds: Map<string, CompoundRow>,
   inventory: FormInventory,
+  wordParser: WordParser | undefined,
 ): ClassifyTables {
   const overlayList = [...overlays.values()];
   const sakeRoots = sakeRootsFromOverlays(overlayList);
   const sakeGloss = sakeGlossFromOverlays(overlayList);
   const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList);
-  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory };
+  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory, wordParser: wordParser ?? defaultWordParserFor(inventory) };
+}
+
+/**
+ * The generated default parser, for an inventory whose word grammar is the default's; an inventory that spells a part of
+ * a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and tests reach.
+ */
+function defaultWordParserFor(inventory: FormInventory): WordParser {
+  if (!spellsWordsAsDefault(inventory)) {
+    throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/parse/word-grammar.ts`);
+  }
+  return DEFAULT_WORD_PARSER;
 }
 
 /**
  * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
- * compounds) and the spelling inventory, the default one when none is given.
+ * compounds) and the spelling inventory, the default one when none is given, with the word parser that spells words as
+ * the inventory does: the generated default when none is given, which throws for an inventory whose words differ.
  */
 export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
   inventory: FormInventory = defaultFormInventory(),
+  wordParser?: WordParser,
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
   const overlayRows = parseOverlayCsv(overlayCsv);
@@ -451,7 +469,7 @@ export function createClassifyTables(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory, wordParser);
 }
 
 /** Build the classification tables from rows already parsed; the same as `createClassifyTables` without the CSV step. */
@@ -460,6 +478,7 @@ export function createClassifyTablesFromRows(
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
   inventory: FormInventory = defaultFormInventory(),
+  wordParser?: WordParser,
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
   for (const row of publishedRows) {
@@ -471,7 +490,7 @@ export function createClassifyTablesFromRows(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory, wordParser);
 }
 
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */

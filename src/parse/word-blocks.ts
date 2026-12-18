@@ -184,3 +184,18 @@ export function fillWordGrammar(text: string, inventory: FormInventory): string 
   out.push(...lines.slice(from));
   return out.join("\n");
 }
+
+/** Every generated block written from `inventory`, in `WORD_BLOCKS` order: the part of the word grammar an inventory sets. */
+export function wordBlocksText(inventory: FormInventory): string {
+  return WORD_BLOCKS.map((block) => block.render(inventory)).join("\n");
+}
+
+let defaultBlocksText: string | undefined;
+
+/** True when `inventory` writes every generated block as the default inventory does, so the generated parser reads its words. */
+export function spellsWordsAsDefault(inventory: FormInventory): boolean {
+  const base = defaultFormInventory();
+  if (inventory === base) return true;
+  defaultBlocksText ??= wordBlocksText(base);
+  return wordBlocksText(inventory) === defaultBlocksText;
+}

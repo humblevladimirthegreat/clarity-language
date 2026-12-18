@@ -72,7 +72,7 @@ function add(map: Map<string, Set<string>>, key: string, value: string): void {
 
 function glossOne(surface: string, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
   try {
-    const words = parseWords(surface);
+    const words = parseWords(surface, tables.wordParser);
     if (words.length !== 1) return undefined;
     const word = classify(words[0]!, tables);
     if (word.raw !== surface) return undefined;

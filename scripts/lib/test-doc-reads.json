@@ -3470,7 +3470,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "4c4462f1ddb9",
+    "hash": "7d93651a0473",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -6576,6 +6576,15 @@
   "src/parse/word-blocks.test.ts": {
     "hash": "3256663275c0",
     "reads": [
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/word-grammar.test.ts": {
+    "hash": "381e15f27a43",
+    "reads": [
+      "package.json",
       "src/parse/word.peggy",
       "tsconfig.json"
     ],

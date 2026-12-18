@@ -15,6 +15,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { wordParserFor } from "../parse/word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
 import { isPhrase, readTurn } from "../round-trip/corpus.js";
@@ -167,15 +168,15 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 }
 
 /**
- * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, and for
- * an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
+ * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, with the
+ * word parser that spells words as it does, and for an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
  * kinds) runs under the default tables.
  */
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
   if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
   const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
   const overlays = set.startsWith("overlay.") ? tradedOverlays(set, cycle, ctx.overlays) : ctx.overlays;
-  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory);
+  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
 }
 
 /** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */

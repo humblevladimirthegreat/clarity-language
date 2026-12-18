@@ -7,7 +7,7 @@
 import { classifyHits, type ClassifyHit, type ClassifyTables } from "./classify.js";
 import { segmentUtterance } from "./tokenize.js";
 import type { AmbiguityConflict } from "./types.js";
-import { parseWord, probeMorphWord, WordParseError } from "./word.js";
+import { DEFAULT_WORD_PARSER, parseWord, probeMorphWord, WordParseError, type WordParser } from "./word.js";
 
 function morphSignature(word: { family: unknown; pos?: string; ending?: string; gl?: boolean; bl?: boolean; plural?: boolean }): string {
   return JSON.stringify({
@@ -53,22 +53,26 @@ function classifyConflicts(surface: string, hits: ClassifyHit[]): AmbiguityConfl
   }));
 }
 
-/** Morph conflicts by surface, which is all they depend on; cleared past `MORPH_CONFLICT_MEMO_CAP` entries; exported for its test. */
+/**
+ * The default parser's morph conflicts by surface, which is all they depend on; cleared past `MORPH_CONFLICT_MEMO_CAP`
+ * entries; exported for its test. Another inventory's parser probes unmemoized.
+ */
 export const morphConflictMemo = new Map<string, AmbiguityConflict[]>();
 const MORPH_CONFLICT_MEMO_CAP = 10_000;
 
-function morphConflicts(surface: string): AmbiguityConflict[] {
+function morphConflicts(surface: string, parser: WordParser): AmbiguityConflict[] {
+  if (parser !== DEFAULT_WORD_PARSER) return probeMorphConflicts(surface, parser);
   let cached = morphConflictMemo.get(surface);
   if (cached === undefined) {
-    cached = probeMorphConflicts(surface);
+    cached = probeMorphConflicts(surface, parser);
     if (morphConflictMemo.size >= MORPH_CONFLICT_MEMO_CAP) morphConflictMemo.clear();
     morphConflictMemo.set(surface, cached);
   }
   return cached.map((c) => ({ ...c, sources: [...c.sources] }));
 }
 
-function probeMorphConflicts(surface: string): AmbiguityConflict[] {
-  const hits = probeMorphWord(surface);
+function probeMorphConflicts(surface: string, parser: WordParser): AmbiguityConflict[] {
+  const hits = probeMorphWord(surface, parser);
   const top = hits.filter((h) => !h.source.startsWith("body"));
   const bodies = hits.filter((h) => h.source.startsWith("body"));
 
@@ -113,13 +117,13 @@ export function collectAmbiguity(text: string, tables: ClassifyTables): Ambiguit
     const surface = segment.text;
     let chosen;
     try {
-      chosen = parseWord(surface);
+      chosen = parseWord(surface, tables.wordParser);
     } catch (error) {
       if (error instanceof WordParseError) continue;
       throw error;
     }
 
-    for (const conflict of morphConflicts(surface)) {
+    for (const conflict of morphConflicts(surface, tables.wordParser)) {
       const key = `${conflict.stage}:${conflict.surface}:${conflict.detail}`;
       if (seen.has(key)) continue;
       seen.add(key);
