@@ -1,14 +1,15 @@
 /**
  * The runner UI page's **Done** panel, under the Story pane: the stories most recently done, read from `/api/done` with
- * each backlog poll, one row each: its id and label on its first line with its **Open** button, its facts on a second
- * line that wraps in the panel's width (`doneFacts`), so nothing needs a sideways scroll. Clicking a row expands it
- * into its breakdown, and clicking again collapses it; several may be open, and an open row stays open across polls,
- * by story id. A row's **Open** button loads the story into the Story pane, as a backlog click does, and brings the
- * pane into view.
+ * each backlog poll, one card each, drawn as the backlog draws its items: a head with its chevron, its id, its badges
+ * (where it ran, its epic, its stops, a context warning), its done time and its **Open** button, then a short summary
+ * line (`doneFacts`). A merged story's card has a green edge. Clicking a card's head expands it into its breakdown (its
+ * other facts, `detailFacts`, its lines by kind and its steps), and clicking again collapses it; several may be open,
+ * and an open card stays open across polls, by story id. A card's **Open** button loads the story into the Story pane,
+ * as a backlog click does, and brings the pane into view.
  */
 import type { DoneBody, DoneRow } from "../lib/runner-api.ts";
-import { badge, byId, el } from "./dom.ts";
-import { type Cell, doneCells, doneFacts, kindRows, stepLines } from "./done-view.ts";
+import { badge, byId, el, fields } from "./dom.ts";
+import { type Cell, detailFacts, doneCells, doneFacts, kindRows, stepLines } from "./done-view.ts";
 import { getJson } from "./server.ts";
 import { openStory } from "./story-viewer.ts";
 
@@ -28,9 +29,10 @@ function cellNode(tag: "td" | "span", part: Cell): HTMLElement {
   return node;
 }
 
-/** The breakdown of an open row: its lines by kind as a table, when its merge recorded them, then its step lines. */
+/** The breakdown of an open card: its other facts under their names, its lines by kind as a table when its merge recorded them, then its step lines. */
 function breakdown(row: DoneRow): HTMLElement {
-  const box = el("div", "done-breakdown");
+  const box = el("div", "item-body done-breakdown");
+  box.append(el("div", "done-details", fields(detailFacts(row).map(({ head, cell }) => [head, cellNode("span", cell)]))));
   const kinds = kindRows(row.changes?.lines ?? null);
   if (kinds.length > 0) {
     const head = el("tr", undefined, ...["kind", "added", "removed", "moved"].map((h) => el("th", undefined, h)));
@@ -39,18 +41,19 @@ function breakdown(row: DoneRow): HTMLElement {
   }
   const list = el("ul", "done-steps");
   for (const line of stepLines(row)) {
-    const parts = line.parts.flatMap((part) => [" · ", cellNode("span", part)]);
+    const parts = line.parts.flatMap((part) => [el("span", "muted", " · "), cellNode("span", part)]);
     list.append(el("li", undefined, el("span", "done-step", line.name), ...parts));
   }
   box.append(list);
   return box;
 }
 
-/** A row's facts line: each fact's word (muted) and value, its head in the title, ` · ` between them. */
+/** A card's summary line: each fact's word (muted) and value, its head in the title, ` · ` between them. */
 function factsLine(row: DoneRow): HTMLDivElement {
-  const line = el("div", "done-facts");
+  const line = el("div", "item-summary done-facts");
   doneFacts(row).forEach(({ word, head, cell }, i) => {
     const value = cellNode("span", cell);
+    value.classList.add("done-value");
     const fact = el("span", "done-fact", word === null ? null : el("span", "muted", `${word} `), value);
     if (!cell.title) fact.title = head;
     if (i > 0) line.append(el("span", "muted", " · "));
@@ -59,14 +62,26 @@ function factsLine(row: DoneRow): HTMLDivElement {
   return line;
 }
 
-/** One story's row: its id and label, then its facts line; its **Open** button last; and its breakdown's row under it while open. */
-function rowNodes(row: DoneRow): HTMLTableRowElement[] {
+/**
+ * A card's badges: where it ran (`refill`, `cloud`, `session`), its epic, its stops in red and a peak context that
+ * crossed the threshold in orange; none it has no cause for.
+ */
+function doneBadges(row: DoneRow): HTMLElement {
+  const box = el("span", "badges");
+  if (row.label !== null) box.append(badge(row.label, "where"));
+  if (row.epic !== null) box.append(badge(row.epic, "kind-epic", "its epic"));
+  if (row.stops > 0) box.append(badge(`${row.stops} stop${row.stops === 1 ? "" : "s"}`, "bad", "stops recorded on its run"));
+  if (row.warned) box.append(badge("context", "warn", "a phase owner's context crossed the threshold"));
+  return box;
+}
+
+/** One story's card: its head (chevron, id, badges, done time, **Open**) and summary line, then its breakdown while open. */
+function cardOf(row: DoneRow): HTMLElement {
   const open = openRows.has(row.id);
-  const [story] = doneCells(row);
+  const [story, , done] = doneCells(row);
   const id = cellNode("span", story!);
-  id.className = "done-story";
-  const head = el("div", "done-head", id);
-  if (row.label !== null) head.append(" ", badge(row.label, "where"));
+  id.className = "item-name done-story";
+  const title = el("div", "item-title", el("span", "chevron", open ? "▾" : "▸"), id, doneBadges(row));
   const button = el("button", "small", "Open");
   button.type = "button";
   button.title = "Open the story in the Story pane";
@@ -74,18 +89,19 @@ function rowNodes(row: DoneRow): HTMLTableRowElement[] {
     event.stopPropagation();
     openStory(row.id);
   });
-  const tr = el("tr", open ? "done-row open" : "done-row", el("td", "done-main", head, factsLine(row)), el("td", "done-open", button));
-  tr.dataset["story"] = row.id;
-  tr.setAttribute("aria-expanded", String(open));
-  tr.addEventListener("click", () => {
+  const when = el("div", "done-when", cellNode("span", done!), button);
+  when.firstElementChild!.classList.add("muted");
+  const head = el("div", "item-head done-head", title, when, factsLine(row));
+  head.setAttribute("aria-expanded", String(open));
+  head.addEventListener("click", () => {
     if (openRows.has(row.id)) openRows.delete(row.id);
     else openRows.add(row.id);
     if (lastDone) renderDone(lastDone);
   });
-  if (!open) return [tr];
-  const detail = el("td", undefined, breakdown(row));
-  detail.colSpan = 2;
-  return [tr, el("tr", "done-detail", detail)];
+  const card = el("article", `item done-item ${row.merged ? "merged" : "marked"}${open ? "" : " collapsed"}`, head);
+  card.dataset["story"] = row.id;
+  if (open) card.append(breakdown(row));
+  return card;
 }
 
 /** Draws the panel from `rows`. */
@@ -95,7 +111,7 @@ export function renderDone(rows: DoneBody): void {
     doneBox.replaceChildren(el("p", "muted", "No story done yet."));
     return;
   }
-  doneBox.replaceChildren(el("table", "done-table", el("tbody", undefined, ...rows.flatMap(rowNodes))));
+  doneBox.replaceChildren(...rows.map(cardOf));
 }
 
 /** Reads `/api/done` and draws it, unless it is the answer drawn last. */

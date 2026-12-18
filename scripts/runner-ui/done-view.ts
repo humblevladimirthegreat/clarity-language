@@ -20,37 +20,35 @@ const dash = (): Cell => cell(DASH, null, "muted");
 /** The row's fact names, in the order `doneCells` gives its cells. */
 export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "Stops"] as const;
 
-/**
- * The word each fact shows before its value on a row's facts line (`doneFacts`), its name in the title; null for a
- * fact whose value says what it is (`opus · high`, `0.24 pts`, `14 files · …`).
- */
-const FACT_WORDS: Record<Exclude<(typeof DONE_HEADS)[number], "Story">, string | null> = {
-  Epic: null,
-  Done: "done",
-  Phases: "phases",
-  Cost: null,
-  Changes: null,
-  Elapsed: "took",
-  Waits: "waits",
-  "Model · effort": null,
-  "Peak context": "peak",
-  Stops: "stops",
-};
+/** A row's fact names after its Story, Epic, Done and Stops, which its head shows as its id, badges and time. */
+type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" | "Stops">;
 
-/** One fact on a row's facts line: the word before its value (null for none), its head, and its cell. */
+/**
+ * The facts a row's summary line shows, each with the word before its value (null for a fact whose value says what
+ * it is, `0.24 pts`); the rest wait in its breakdown (`DETAIL_HEADS`), so a closed row stays short.
+ */
+const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"]];
+
+/** The facts a row's breakdown lists, each under its name, before its lines by kind and its steps. */
+export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Waits", "Model · effort", "Peak context"];
+
+/** One fact of a row: the word before its value (null for none), its head, and its cell. */
 export type DoneFact = { word: string | null; head: string; cell: Cell };
 
-/**
- * A row's facts line, every cell of `doneCells` after the Story's in its order, each with its word (`FACT_WORDS`);
- * a fact with no text (no epic, no stops) is left out, so the line wraps in the panel's width with no scrolling.
- */
+/** Each fact of `row` named in `heads`, in that order, with its word. */
+function factsOf(row: DoneRow, heads: readonly (readonly [FactHead, string | null])[]): DoneFact[] {
+  const cells = doneCells(row);
+  return heads.map(([head, word]) => ({ word, head, cell: cells[DONE_HEADS.indexOf(head)]! }));
+}
+
+/** A row's summary line: its cost, its time from taken up to done, and its phases against its first estimate. */
 export function doneFacts(row: DoneRow): DoneFact[] {
-  const [, ...cells] = doneCells(row);
-  const heads = DONE_HEADS.slice(1) as Exclude<(typeof DONE_HEADS)[number], "Story">[];
-  return cells.flatMap((cell, i) => {
-    const head = heads[i]!;
-    return cell.text === "" ? [] : [{ word: FACT_WORDS[head], head, cell }];
-  });
+  return factsOf(row, SUMMARY_WORDS);
+}
+
+/** A row's breakdown facts (`DETAIL_HEADS`): its merge's change stats, its lock waits, its model and effort, its peak context. */
+export function detailFacts(row: DoneRow): DoneFact[] {
+  return factsOf(row, DETAIL_HEADS.map((head) => [head, null] as const));
 }
 
 /** The kinds lines are counted by, in the order a table and a title list them; a kind not named here follows them. */

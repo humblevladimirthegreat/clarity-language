@@ -17,6 +17,8 @@ const call = (min: number, id: string, name: string, input: unknown, usage?: Rec
   line({ type: "assistant", timestamp: at(min), message: { content: [{ type: "tool_use", id, name, input }], ...(usage ? { usage } : {}) } });
 const result = (min: number, id: string, isError = false): string => line({ type: "user", timestamp: at(min), message: { content: [{ type: "tool_result", tool_use_id: id, content: "x", is_error: isError }] } });
 const usage = { input_tokens: 10, cache_read_input_tokens: 140_000, cache_creation_input_tokens: 2_000 };
+/** Transcript lines as a subagent's own file holds them: every record marked `isSidechain`. */
+const side = (text: string): string => text.split("\n").filter(Boolean).map((l) => line({ ...JSON.parse(l), isSidechain: true })).join("");
 
 /** A main checkout under a temp folder with story `id`'s open `claude -p` session `sess`, and its projects folder. */
 function fixture(id = "s1", sess = "sess"): { root: string; projects: string; owner: string; done(): void } {
@@ -38,6 +40,9 @@ describe("live stats: transcripts", () => {
     assert.equal(s.context, 142_010);
     assert.deepEqual(summarize(call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a", true)).lastCheck, { word: "build", passed: false, at: at(2) });
     assert.equal(summarize(call(1, "a", "Read", { file_path: "/x" }) + result(2, "a")).open, null, "no call open: thinking");
+    const owner = call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a");
+    assert.equal(summarize(owner + side(call(3, "b", "Bash", { command: "npm test" }) + result(4, "b"))).lastCheck?.at, at(2), "a file of its own leaves a subagent's records out");
+    assert.deepEqual(summarize(side(owner)).lastCheck, { word: "build", passed: true, at: at(2) }, "a subagent's own file, every record a sidechain, keeps them");
   });
 
   it("shows a subagent's activity beside the owner's, marks its check, and reads the context against the threshold", () => {
@@ -46,7 +51,7 @@ describe("live stats: transcripts", () => {
       writeFileSync(f.owner, call(1, "a", "Agent", { subagent_type: "worker", description: "C1 leaf" }, usage));
       const subs = join(f.projects, "p", "sess", "subagents");
       writeFileSync(join(subs, "agent-x1.meta.json"), JSON.stringify({ agentType: "worker", description: "C1 leaf" }));
-      writeFileSync(join(subs, "agent-x1.jsonl"), call(2, "s", "Bash", { command: "npm run verify -- --changed" }) + result(4, "s") + call(5, "t", "Bash", { command: "npm test" }));
+      writeFileSync(join(subs, "agent-x1.jsonl"), side(call(2, "s", "Bash", { command: "npm run verify -- --changed" }) + result(4, "s") + call(5, "t", "Bash", { command: "npm test" })));
       const read = transcriptReadouts("s1", { mainRoot: f.root, projects: f.projects, threshold: 180_000 });
       assert.deepEqual(read.activity, { word: "subagent", since: at(1), title: "worker: C1 leaf", sub: { type: "worker", word: "tests", since: at(5), title: null } });
       assert.deepEqual(read.lastCheck, { word: "scoped verify", passed: true, at: at(4), agent: "worker" });

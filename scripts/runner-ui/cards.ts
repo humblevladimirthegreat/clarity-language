@@ -212,9 +212,8 @@ function nextCards(status: RunnerStatus): HTMLElement[] {
 
 /**
  * The card of story `id`, which the runner starts in each of `cases`: `next` and its id, which opens it, titled with
- * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic, its priority,
- * its effort (a warning `none` when it sets none, which the runner stops it for), its model (opus through `fableOverride` when it sets none) and its size. None when the last backlog poll does not
- * list the story.
+ * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic and its size,
+ * its priority, effort and model left to its backlog row. None when the last backlog poll does not list the story.
  */
 function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
   const backlog = lastBacklog;
@@ -222,7 +221,6 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
   const story = item?.stories.find((entry) => entry.id === id);
   if (!backlog || !item || !story) return null;
   const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
-  const priority = story.priority ?? item.priority;
   const card = el("div", "slot next-up");
   card.title = nextTitle(cases);
   card.append(
@@ -230,9 +228,6 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
     ...cardActions(skipRetroButton(id, story.skipRetro, story.status), stopAfterButton(id, story.status), ...storyMarks(story), areaBadge(story)),
     fields([
       ["epic", epic],
-      ["priority", priority === null ? el("span", "muted", "none") : String(priority)],
-      ["effort", story.effort ?? el("span", "warn", "none")],
-      ["model", story.model ?? el("span", "muted", "default")],
       ["size", story.size === null ? el("span", "muted", "none") : `~${story.size}`],
     ]),
   );
