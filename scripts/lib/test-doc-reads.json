@@ -5391,7 +5391,7 @@
     "tracked": true
   },
   "src/interpret/translate-although.test.ts": {
-    "hash": "d53f7273e8b3",
+    "hash": "8da1a9a24c80",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7324,7 +7324,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "16036a6dc627",
+    "hash": "c5495ac9fc81",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

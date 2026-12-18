@@ -96,7 +96,8 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
   if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values["pos"] === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
-  return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
+  // MAY right before `thezem` is marked as taking only its expectation (`placeStanceWords` writes it there).
+  return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost) || (key === "reach" && frame.values[key] === "expectation"));
 }
 
 /**
@@ -346,8 +347,10 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
       const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds, asked);
       const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
-      // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there.
-      if (view.frames[holders.get(index) ?? -1]?.values["reach"] === "expectation") {
+      // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there; so does MAY as its own
+      // word that hedges only that expectation (contrary-to.md#contrary-to-holder), marked the same way.
+      const expectation = (i: number | undefined): boolean => view.frames[i ?? -1]?.values["reach"] === "expectation";
+      if (expectation(holders.get(index)) || expectation(index)) {
         if (view.frames[index]!.hosted || grounds) throw new Unrealized("noRule", "a holder before the although hinge on a word with a source");
         slots.beforeAlthough.push(word);
       } else if (hostsClause(view.frames[index]!) || grounds) {

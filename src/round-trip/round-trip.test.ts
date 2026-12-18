@@ -235,8 +235,8 @@ describe("round trip", () => {
       // *Only because* and CAUSE stack bare before the hinge that holds the condition (because-and-iff.md#choosing-a-hinge, cause.md#mechanism).
       ["zazozon vowurol thebem thahum blerulal.", ["zazozon vowurol thebem thahum blerulal."]],
       ["zazozon vowurol thewom thohem blerulal.", ["zazozon vowurol thewom thohem blerulal."]],
-      // A word before the hinge covers it (clause.md#which-covers-which).
-      ["zazozon vowurol thomam thezem blerulal.", ["zazozon thomam vowurol thezem blerulal."]],
+      // MAY right before `thezem` hedges only its expectation, and stays there (contrary-to.md#contrary-to-holder).
+      ["zazozon vowurol thomam thezem blerulal.", ["zazozon vowurol thomam thezem blerulal."]],
       ["zazozon vowurol thahum blerulal thul.", ["zazozon vowurol thahum blerulal thul."]],
       // Realizes time hinges on their letter with their time after them: after the outcome on the claim, with the adjectives on a noun.
       ["zazozon vowurol herom blozulul.", ["zazozon vowurol herom blozulul."]],

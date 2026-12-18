@@ -90,5 +90,20 @@ export const grammar = {
       ],
       cite: { anchor: "solver.md#because-fault-and-contrary-to", quote: "`holds(Out)` and `holds(Cond)` stay claimed" },
     },
+    {
+      // Row 59: MAY right before `thezem` (marked `values.reach: "expectation"` when the reading copies its scope) hedges
+      // only the hinge's expectation, as MAY right before *because* hedges only the link; the event and the obstacle stay
+      // claimed. MAY elsewhere in the clause beside `thezem` has no row (`althoughAlone`, translate-although.ts).
+      over: "stance.may",
+      under: "hinge.although",
+      rules: [
+        { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(Cond)", body: ["on(Id)"], kind: "holds" },
+        { head: "{ maybe(Id) }", body: ["on(Id)"], kind: "gate" },
+        { head: "holds(although(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+        { head: "holds(may(although(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way." },
+    },
   ],
 } satisfies GrammarFile;

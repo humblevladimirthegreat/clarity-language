@@ -313,11 +313,6 @@ export const grammar = {
       },
       {
         anchor: "contrary-to.md#contrary-to-holder",
-        quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way.",
-        why: "a reading claim about the hinge `thezem`, whose rows are not this file's",
-      },
-      {
-        anchor: "contrary-to.md#contrary-to-holder",
         quote: "Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.",
         why: "a reading of an example",
       },
@@ -361,8 +356,6 @@ export const grammar = {
       { anchor: "contrary-to.md#channel-zone", quote: "*Off schedule* goes against a plan: `uom thagom`.", why: "an English phrase's rendering; the form `uom thagom` is the plan zone the first section states" },
       { anchor: "mirative.md#mirative", quote: "Against expectation, one table of three", why: "a comparison of three forms, each backed in its own section; it states no rule of its own" },
     ],
-    pending: [
-      { anchor: "contrary-to.md#contrary-to-holder", quote: "MAY right before `thezem` hedges only the expectation", why: "the reader puts MAY over the hinge by rule wherever MAY stands (`thomam zazozon vowurol thezem blerulal.` reads alike), with no mark that it takes only the expectation as a holder there is marked, and the solver leaves MAY right before `thezem` unsolved (hinges.ts, solver row 21)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
