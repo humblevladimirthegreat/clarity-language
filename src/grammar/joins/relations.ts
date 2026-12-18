@@ -35,6 +35,10 @@ export const grammar = {
         { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
         { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated" },
         { anchor: "join-relations.md#join-relations", quote: "a join with no items before it, as the only `/b/` word (`gan blar` is *including something*, and `guan blal` is *excluding nothing*)" },
+        { anchor: "join-relations.md#join-relations", quote: "join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`" },
+        { anchor: "join-relations.md#join-relations", quote: "Any join-relation can stand with no `/b/` word; the extra thing is then left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "here a relation word, no name; associative group → noun `-x` on the `/b/` word" },
+        { anchor: "join-relations.md#join-relations", quote: "adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word" },
       ],
       accept: [
         { text: "zugedal gan bluwedal.", teach: true },
@@ -83,6 +87,8 @@ export const grammar = {
         { anchor: "join-relations.md#join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`" },
         { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
         { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is Azozon walks with someone or something left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together" },
+        { anchor: "join-relations.md#join-relations", quote: "`han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-` word right after `han`" },
       ],
       accept: [
         { text: "zazozon han blalazun vowurol.", teach: true },
@@ -134,9 +140,9 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" },
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`)" }],
       accept: [
-        "zazozon han blalazun blahelan bal vowurol.",
+        { text: "zazozon han blalazun blahelan bal vowurol.", teach: true },
         "zazozon hewem blalazun blahelan bal vozuyel.",
         "zazozon thahum blalazun blahelan bal vowurol.",
         { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true },
@@ -212,7 +218,7 @@ export const grammar = {
       memberId: "overlay.{member}.g",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:g", attaches: "noun", named: false },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
+      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }, { anchor: "join-relations.md#join-relations", quote: "Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing." }, { anchor: "join-relations.md#join-relations", quote: "Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`." }],
       accept: ["zugedal g{member} bluwedal.", { text: "zugedal gan bluwedal", teach: true }],
       reject: [],
       // each member against every other
@@ -226,7 +232,7 @@ export const grammar = {
       memberId: "overlay.{member}.h",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:h", attaches: "clause", named: false },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
+      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }, { anchor: "join-relations.md#join-relations", quote: "Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing." }],
       accept: ["zazozon h{member} blalazun vowurol.", { text: "zazozon han blalazun vowurol.", teach: true }],
       reject: [],
       // each member against every other
@@ -255,6 +261,13 @@ export const grammar = {
     judged: ["join-relations.md"],
     noise: [
       { anchor: "join-relations.md#join-relations", quote: "After `hewem` the `bl-` word only names what the act is compared to", why: "a reading claim about `hewem`, a relation of another page; no form is ruled out" },
+    ],
+    pending: [],
+  },
+  summaries: {
+    judged: ["join-relations.md"],
+    noise: [
+      { anchor: "join-relations.md#join-relations", quote: "The pair is optional: unsure which of the ten fits → leave it out.", why: "Usage advice to leave the pair out when unsure; it rules out no form." },
     ],
     pending: [],
   },

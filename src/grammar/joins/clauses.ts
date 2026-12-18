@@ -264,6 +264,8 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "`zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen" },
         { anchor: "list-structure.md#fence-nesting", quote: "only the join word's place differs: between clauses, not after them" },
         { anchor: "set-joins.md#named-phrase-n", quote: "clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "all clauses share one speech act" },
+        { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
@@ -336,6 +338,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "joining whole clauses = a join that starts with `x`, placed between the clauses" },
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean" },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "clause `/x/` joins have standalone and stand-in readings but no single-item one" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "one for whole clauses starts `x` and goes between the clauses" },
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
@@ -404,6 +407,7 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`)." },
+        { anchor: "list-verbs.md#list-verbs", quote: "Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only." },
       ],
       accept: [{ text: "zazozon vehohel xan zazozor vowurol.", teach: true }, { text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel xun zazozor vowurol.", teach: true }],
       reject: [
