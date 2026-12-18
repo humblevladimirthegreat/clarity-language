@@ -7,8 +7,9 @@ import { posix } from "node:path";
 
 import { decisionAnchor, expandRows, rowSite, witnessText } from "../../src/grammar/expand.js";
 import { deriveFamilyRow } from "../../src/grammar/traits.js";
-import type { ConstructionRow, DerivedFamilyRow, FamilyRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
+import type { ConstructionRow, FamilyRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
 import { pageSections } from "../../src/lint/learning-order.js";
+import { cellLines, traitRowLines, traitTrial } from "./grammar-rows-impact-cells.ts";
 
 /** A NAME that matches no row: the CLI refuses it. */
 export class ImpactNameError extends Error {}
@@ -32,8 +33,8 @@ export type ImpactDeps = {
   witnessIds: (text: string) => readonly string[] | undefined;
   /** Every reference into a grammar page (`page-refs PAGE`). */
   refsTo: (page: string) => readonly PageRefIn[];
-  /** The hand-written engine tables, each file and its source text. */
-  engineTables: readonly { file: string; text: string }[];
+  /** The grammar files before their word-kind and shared traits are written out (`GRAMMAR_SOURCES`), for the rows those traits write. */
+  sources: readonly GrammarFile[];
 };
 
 /** One section of the report: its title and its lines. */
@@ -51,12 +52,12 @@ export const NOT_SEARCHED = [
   "row witnesses (the list of other rows reached reads them)",
 ] as const;
 
-/** The hand-written engine tables section 9 names. */
+/** The derived engine tables section 9 reads cells from. */
 export const ENGINE_TABLES = ["src/parse/scope-profiles.ts", "src/parse/boundaries.ts", "src/parse/discourse-slots.ts"] as const;
 
 /** The kinds of thing the report does not see, which the help names. */
 export const NOT_SEEN =
-  "engine code a rule runs through beyond the hand-written tables (the parser code that finds a list's items, say); the realizer's and glosser's code, which no row names (realizer-tables); and the Ageben text the example search does not walk (the wizard game's lines among it), which the report names.";
+  "engine code a rule runs through beyond the derived tables (the parser code that finds a list's items, say); the realizer's and glosser's code, which no row names (realizer-tables); and the Ageben text the example search does not walk (the wizard game's lines among it), which the report names.";
 
 /** The help's sentence on new forms. */
 export const NEW_FORMS =
@@ -269,7 +270,7 @@ export function impactReport(names: readonly string[], deps: ImpactDeps): Impact
   });
 
   sections.push({ title: "Generated views to refresh", lines: generatedLines(view, deps) });
-  sections.push({ title: "Hand-written engine tables", lines: engineLines(view, anchors, deps) });
+  sections.push({ title: "Engine tables: the derived cells a family in view reaches, and the rows a trait in view writes", lines: engineLines(view, anchors, deps) });
   return sections;
 }
 
@@ -414,26 +415,19 @@ function familiesInView(view: readonly ViewRow[]): Set<string> {
 }
 
 function engineLines(view: readonly ViewRow[], anchors: readonly string[], deps: ImpactDeps): string[] {
-  const families = [...familiesInView(view)].sort();
-  const allFamilies = deps.files.flatMap((f) => f.families ?? []);
-  const familyRows = new Map<string, DerivedFamilyRow>(allFamilies.map((f) => [f.family, deriveFamilyRow(f, allFamilies)]));
-  const out: string[] = [];
-  for (const { file, text } of deps.engineTables) {
-    const entries: string[] = [];
-    for (const family of families) {
-      const row = familyRows.get(family);
-      if (file.endsWith("boundaries.ts")) {
-        if (row) entries.push(`${family} (column ${row.boundaryColumn})`);
-      } else if (file.endsWith("discourse-slots.ts")) {
-        if (row?.carries) entries.push(`${family} (slot ${row.carries.slot})`);
-        else if (text.includes(`"${family}"`)) entries.push(family);
-      } else if (text.includes(`"${family}"`)) entries.push(family);
-    }
-    const cited = anchors.filter((a) => a.includes("#") && text.includes(`"${a}"`));
-    if (entries.length) out.push(`${file}  ${entries.join(", ")}  (hand-written)`);
-    if (cited.length) out.push(`${file}  cites ${cited.join(", ")}  (hand-written)`);
-  }
-  return out;
+  const ids = new Set(view.filter((r) => r.kind === "construction").map((r) => r.id));
+  const traitRows = traitRowLines(ids, [...new Set(view.map((r) => r.file))], deps.sources);
+  return cellLines([...familiesInView(view)].sort(), anchors, deps.files, traitRows);
+}
+
+/**
+ * `--impact NAME… --trait KEY=VALUE`: the trait trial (grammar-rows-impact-cells.ts `traitTrial`) on the family rows
+ * the names select. Throws an ImpactNameError for a NAME that matches no row, an ImpactTraitError for a bad trait or no
+ * family row in view.
+ */
+export function traitReport(names: readonly string[], spec: string, files: readonly GrammarFile[]): ImpactSection[] {
+  const families = rowsInView(names, files).flatMap((r) => (r.kind === "family" ? [r.row.family] : []));
+  return traitTrial(families, spec, files);
 }
 
 /** The report as lines: each section's title with its count, then its lines. */

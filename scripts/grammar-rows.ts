@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
-import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
 import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Block, type Inventory } from "../src/grammar/render.js";
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
@@ -40,7 +40,8 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
-import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
+import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
 import { grammarRefs } from "./page-refs.ts";
 
 const MAX_PRINTED = 30;
@@ -189,6 +190,17 @@ const cli = defineCli({
       help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
     write: { type: "boolean", help: "with --render: write the stale blocks and badges of the pages (never a grammar file)" },
+    trait: {
+      type: "string",
+      value: "KEY=VALUE",
+      help:
+        "with --impact: derive the tables again with the trait set on the family rows in view, and print in place of the\n" +
+        "report each cell whose value moves (with the sentence its cite quotes), each override that would then disagree with\n" +
+        "the derivation, and each pair row that changes; it writes nothing. The box and carry tables read the traits of their\n" +
+        "own rows (boundaries.ts, discourse-slots.ts), so a family's trait moves their cells only through its carried slot.\n" +
+        "KEY and its values: " + Object.entries(TRAIT_VALUES).map(([k, v]) => `${k} (${v.join(", ")})`).join("; ") + ". Refused for\n" +
+        "another value, or with no family row in view",
+    },
     impact: {
       type: "string",
       value: "NAME",
@@ -201,8 +213,12 @@ const cli = defineCli({
         "the doc examples whose parse uses a row's id, by page and section, over " + SEARCHED.join(" and ") + ", with the\n" +
         "find.mjs commands that list and rewrite them; the allowed rows no example uses; the other rows whose witnesses\n" +
         "use an id in view; the links into each teaching section (page-refs); the rejection rows in view or in their\n" +
-        "files; the regeneration steps that apply; the hand-written engine tables (" + ENGINE_TABLES.join(", ") + ")\n" +
-        "with an entry for a family in view or a cite of a teaching section. A step applies by these rules: " + STEPS_HELP + ".\n" +
+        "files; the regeneration steps that apply; the engine tables (" + ENGINE_TABLES.join(", ") + "): for each family in\n" +
+        "view (a family row, or the family a construction row reads) its derived cells, the profile fields its traits give,\n" +
+        "its column of the box table and its carried slot's row of the carry table, each with its cite from the cite map\n" +
+        "and each override marked, the fields still written by hand (" + HAND_WRITTEN.join(", ") + ") marked so; the box and\n" +
+        "slot cells that cite a teaching section in view; and the rows in view a word-kind or shared trait writes, with the\n" +
+        "fields it writes. A step applies by these rules: " + STEPS_HELP + ".\n" +
         "Not seen: " + NOT_SEEN + " " + NEW_FORMS + " Past about 30 lines the report goes to tmp/logs/grammar-rows-impact.txt",
     },
   },
@@ -231,6 +247,7 @@ export type Args = {
   confirm?: string[];
   bareConfirms?: true;
   impact?: string[];
+  trait?: string;
 };
 
 /** The flags and their names, by the spec's rules; a bad argument throws a `CliRefusal` or an `ArgError`. */
@@ -249,6 +266,8 @@ export function parseArgs(argv: string[]): Args {
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.impact) args.impact = flags.impact;
+  if (flags.trait !== undefined) args.trait = flags.trait;
+  if (args.trait && !args.impact) throw new ArgError("--trait goes with --impact");
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
@@ -991,12 +1010,15 @@ function exampleHits(ids: readonly string[]): Map<string, ExampleHit[]> {
   return new Map(Object.entries(byId).map(([id, hits]) => [id, hits.map((h) => ({ file: h.file, index: h.index }))]));
 }
 
-/** `--impact NAME…`: the report of grammar-rows-impact.ts, with its long form in the log; never a failure. */
-function runImpact(names: string[]): void {
-  const tables = loadDefaultTables();
+/**
+ * `--impact NAME…`: the report of grammar-rows-impact.ts, with its long form in the log; never a failure. With
+ * `--trait KEY=VALUE`, the trait trial in its place, which writes nothing.
+ */
+function runImpact(names: string[], trait?: string): void {
+  let tables: ReturnType<typeof loadDefaultTables> | undefined;
   let sections;
   try {
-    sections = impactReport(names, {
+    sections = trait ? traitReport(names, trait, GRAMMAR_FILES) : impactReport(names, {
       files: GRAMMAR_FILES,
       pagePath: (page) => {
         const path = grammarPath(page);
@@ -1004,24 +1026,25 @@ function runImpact(names: string[]): void {
       },
       readDoc: (path) => readFileSync(join(REPO_ROOT, path), "utf8"),
       exampleHits,
-      witnessIds: (text) => unlessRejected(() => parseWithTables(text.normalize("NFC").trim(), tables, { constructions: true }).constructions ?? []),
+      witnessIds: (text) => unlessRejected(() => parseWithTables(text.normalize("NFC").trim(), (tables ??= loadDefaultTables()), { constructions: true }).constructions ?? []),
       refsTo: (page) => grammarRefs(page),
-      engineTables: ENGINE_TABLES.map((file) => ({ file, text: readFileSync(join(REPO_ROOT, file), "utf8") })),
+      sources: GRAMMAR_SOURCES,
     });
   } catch (e) {
-    if (e instanceof ImpactNameError) throw new ArgError(e.message);
+    if (e instanceof ImpactNameError || e instanceof ImpactTraitError) throw new ArgError(e.message);
     throw e;
   }
   const lines = reportLines(sections);
+  const head = `grammar-rows --impact ${names.join(" ")}${trait ? ` --trait ${trait}` : ""}`;
   if (lines.length <= MAX_PRINTED) {
-    console.log(`grammar-rows --impact ${names.join(" ")}:`);
+    console.log(`${head}:`);
     for (const l of lines) console.log(clip(l));
     return;
   }
   const path = tmpPath("logs", ...IMPACT_LOG);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `grammar-rows --impact ${names.join(" ")}\n${lines.join("\n")}\n`);
-  console.log(`grammar-rows --impact ${names.join(" ")}: ${lines.length} lines, in ${tmpRel("logs", ...IMPACT_LOG)}`);
+  writeFileSync(path, `${head}\n${lines.join("\n")}\n`);
+  console.log(`${head}: ${lines.length} lines, in ${tmpRel("logs", ...IMPACT_LOG)}`);
   for (const [i, s] of sections.entries()) console.log(`  ${i + 1}. ${s.title} (${s.lines.length})`);
 }
 
@@ -1052,7 +1075,7 @@ export function run(argv: string[]): void {
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
-  if (args.impact) runImpact(args.impact);
+  if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;
 }
 

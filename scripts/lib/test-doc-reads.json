@@ -1314,7 +1314,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-rows-impact.test.ts": {
-    "hash": "92b42670c9f1",
+    "hash": "838a6aa82498",
     "reads": [
       "docs/grammar/intermediate/topic.md",
       "package.json",
