@@ -74900,5 +74900,530 @@
       "id": "forms-literal-lint",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T13:49:17.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:49:17.123Z",
+      "id": "runner-ui-done-panel",
+      "kind": "taken-up"
+    },
+    "seq": 4137,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:49:20.382Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4138,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:49:20.575Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:49:20.560Z",
+      "id": "rulings-realizer-labels",
+      "kind": "taken-up"
+    },
+    "seq": 4139,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:49:20.624Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-done-panel",
+      "kind": "run-started"
+    },
+    "seq": 4140,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:49:25.531Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-labels",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4141,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:49:25.562Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-labels",
+      "kind": "run-started"
+    },
+    "seq": 4142,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:54:45.773Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4143,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:55:29.641Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4144,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:55:43.687Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4145,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:55:44.348Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "after-story"
+    },
+    "seq": 4146,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:55:49.163Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "clear"
+    },
+    "seq": 4147,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:55:51.225Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4148,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:57:29.251Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4149,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:57:29.950Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "after-story"
+    },
+    "seq": 4150,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T14:26:29.709Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-labels",
+      "kind": "phase-started"
+    },
+    "seq": 4151,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:27:31.547Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 11.81
+      },
+      "finished": "1",
+      "id": "rulings-realizer-labels",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 11.81
+      }
+    },
+    "seq": 4152,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:27:37.646Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-labels",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4153,
+    "subject": {
+      "id": "rulings-realizer-labels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:35:57.965Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "phase-started"
+    },
+    "seq": 4154,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:36:02.658Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 25.72
+      },
+      "finished": "2",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 25.72
+      }
+    },
+    "seq": 4155,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:36:02.788Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "finishing"
+    },
+    "seq": 4156,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:36:02.824Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:36:02.811Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "0a0b4e9988179159446179cb94c5d26b36eee57d",
+      "step": "retro",
+      "tip": "5f3c8cffe80d029846eca1f7aec32606a9f61485"
+    },
+    "seq": 4157,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:42:34.633Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.24
+      }
+    },
+    "seq": 4158,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:42:34.677Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:42:34.664Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "0a0b4e9988179159446179cb94c5d26b36eee57d",
+      "step": "rebase",
+      "tip": "0633253b1ce3413f0d4c9b0b8f8aecc11f10699d"
+    },
+    "seq": 4159,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:42:34.812Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:42:34.793Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "0a0b4e9988179159446179cb94c5d26b36eee57d",
+      "step": "rebase",
+      "tip": "fc58b8e7c990f84113226491c006e58db5653793"
+    },
+    "seq": 4160,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:42:37.762Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:42:37.749Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "0a0b4e9988179159446179cb94c5d26b36eee57d",
+      "step": "verify",
+      "tip": "80edbd75cfee5c3280a37872aa518c53826c101a"
+    },
+    "seq": 4161,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:44:59.429Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4162,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:44:59.483Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:44:59.470Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "0a0b4e9988179159446179cb94c5d26b36eee57d",
+      "step": "merge",
+      "tip": "80edbd75cfee5c3280a37872aa518c53826c101a"
+    },
+    "seq": 4163,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:45:00.124Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:45:00.098Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "b8419295f99b5d91b050baa635870639079e9446",
+      "step": "fold",
+      "tip": "80edbd75cfee5c3280a37872aa518c53826c101a"
+    },
+    "seq": 4164,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:45:00.626Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T14:45:00.598Z",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "step-begun",
+      "main": "b8419295f99b5d91b050baa635870639079e9446",
+      "step": "cleanup",
+      "tip": "80edbd75cfee5c3280a37872aa518c53826c101a"
+    },
+    "seq": 4165,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T14:45:01.059Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "done"
+    },
+    "seq": 4166,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
   }
 ]
