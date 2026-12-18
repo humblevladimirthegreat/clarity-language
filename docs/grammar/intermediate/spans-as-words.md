@@ -26,7 +26,7 @@ Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 4 grammar row cites (src/grammar/)
 - #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 26 grammar row cites (src/grammar/)
-- #span-noun: 14 grammar row cites (src/grammar/)
+- #span-noun: 15 grammar row cites (src/grammar/)
 - #gl-spans: 5 grammar row cites (src/grammar/)
 - #one-of-a-title: 1 construction home, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
