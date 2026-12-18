@@ -47,7 +47,7 @@ rows: 1 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.

@@ -267,6 +267,17 @@ Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone
 ### A set phrase as one name (`-n`) {#named-phrase-n}
 <a id="named-list"></a>
 <!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #named-phrase-n | rows 9add29b2f8da | prose 1d21080d37b9 | first stamp by agent 2026-12-18
+rows: 1 (src/grammar/joins/structure.ts)
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
+row reading.namedList | word | allowed
+  slot: z|d|b {parser.JOIN_SERIES} -n
+  reads: structure | key reading:namedList
+  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases
+  accept: zobodel zubudal zan
+  teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
+-->
 
 Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). With items before it, the `-n` makes the whole list one name, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
 
