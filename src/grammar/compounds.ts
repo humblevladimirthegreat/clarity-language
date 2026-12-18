@@ -217,7 +217,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["root-tails.md", "compounds.md", "conversation-length.md", "compound-families.md"],
+    judged: ["root-tails.md", "compounds.md", "conversation-length.md", "compound-families.md", "tail-suffixes.md"],
     noise: [
       { anchor: "root-tails.md#root-tails", quote: "Tail consonant = kind: `z` creatures, `y` people, `m` mind and feeling, `b` body and what goes on it, `v` doing, playing, moving, `h` places and fixtures, `l` nature and raw stuff, `d` food and drink, `w` tools, `g` signs and marks, `r` counting, time, money, `n` titles.", why: "a root's meaning hint; no grammar reads it" },
       { anchor: "root-tails.md#root-tails", quote: "Echo: each tail consonant but `r` matches another use of its letter (role letters `z` `b` `v` `h` `d` `w` `g`; endings `m` `l` `n`, the content scale's three; `y` the call); the role letter changes with the role, the tail stays (`zogozel` / `dogozel`).", why: "a memory aid; no grammar reads a tail" },
@@ -235,6 +235,8 @@ export const grammar = {
       { anchor: "conversation-length.md#conversation-length", quote: "The four follow the size series (label-seams#size-series), most time at `a`, none at `u`.", why: "names the size-series order the bid vowels share, as a memory aid; each vowel's reading is the next sentence's, and no form is ruled out" },
       { anchor: "compound-families.md#ordinary-compound-order", quote: "Not this stack: a family name", why: "contrasts the stack with forms other sections teach (family names, laterals, handles, dictionary words); no form is ruled out" },
       { anchor: "compound-families.md#which-family-is-this", quote: "two seams, one meaning each; what follows the seam picks the variant.", why: "an overview of the section; the next sentences state each seam's rule" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "Tail vowel = same jobs as on a root, the job of the thing named (the left piece marks it out)", why: "a tail's meaning hint; no grammar reads it" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "Thing more specific than its tail → two full roots with a join letter", why: "how a dictionary entry is coined (two roots or a bare tail); no form is ruled out" },
     ],
     pending: [
       { anchor: "root-tails.md#root-tails", quote: "Tail = a root's last two letters, right before the word ending (`ogozel` → `ze`).", why: "a root's shape is the word grammar's and the lexicon's; no field states it" },
@@ -252,6 +254,9 @@ export const grammar = {
       { anchor: "compound-families.md#families-by-shape", quote: "only a noun inside its stem takes `x`.", why: "a role compound's stem shape is the word grammar's (the roles batch's construction); no field states it, and the parser reads the stem's last root as the event (`zwuzowuroxodozel`)" },
       { anchor: "compound-families.md#ordinary-compound-order", quote: "A role compound can take a stack as its stem (`zwuzodozexowurol` = someone who walks dogs) but is never one piece of a stack.", why: "a role compound inside a stack fails only the lexicon check (no rejection id), so no reject witness states it; the stack's pieces are the word grammar's" },
       { anchor: "compound-families.md#which-family-is-this", quote: "a role compound can take a compound as its stem but is never a piece of one.", why: "a role compound inside a stack fails only the lexicon check (no rejection id), so no reject witness states it; the stack's pieces are the word grammar's" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "tail suffix = a dictionary word that ends in a bare tail in place of a second root: role letter + five-letter left root + tail (kind consonant + job vowel) + ending, no join letter", why: "a lexicon entry's shape (`tables.compounds`); no field states it" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "Tail consonant = kind, any but nature `l`, mind `m`, counting `r` (those words take a full second root)", why: "a lexicon entry's shape (`tables.compounds`), which tail consonants a bare-tail entry may end in; no field states it" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "Look these up; never add a tail to a root on the spot", why: "only the lexicon's rows are dictionary words (`zodozehal` is not in the lexicon); no field states it" },
     ],
   },
 } satisfies GrammarFile;
