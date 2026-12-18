@@ -32,6 +32,7 @@ const cli = defineCli({
     "  --drill [SET…]   one line per set (all sets when none is named): row-driven, or how many texts differ with the\n" +
     "                   first three; the members held back and the row that says why; what the members are made of.\n" +
     "                   The full report, with each first difference's texts, goes to tmp/logs/forms-drill.log.\n" +
+    "  --drill SET… --all  writes every differing text of the named sets to the log, not only the first three.\n" +
     "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only).\n" +
     "  --drill --compare  also prints each set whose result differs from src/forms/drill-baseline.json.\n" +
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
@@ -40,6 +41,7 @@ const cli = defineCli({
     "                   line per changed set; the map goes to tmp/state/forms-map.json, or --out PATH.",
   flags: {
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
+    all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
     save: { type: "boolean", help: "write the results to src/forms/drill-baseline.json (with a full --drill)" },
     compare: { type: "boolean", help: "compare the results with src/forms/drill-baseline.json; exit 1 when one differs" },
     map: { type: "string", value: "REV", help: "write the map between the inventories of git revision REV and of the working tree" },
@@ -66,6 +68,7 @@ async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const drill = flags.drill;
   if (flags.map !== undefined && drill !== undefined) return cli.refuse("--map and --drill are two modes: name one");
+  if (flags.all && drill === undefined) return cli.refuse("--all goes with --drill: give --drill SET…");
   if (flags.out !== undefined && flags.map === undefined) return cli.refuse("--out names where --map writes: give --map REV");
   if (flags.map !== undefined) {
     if (flags.save || flags.compare) return cli.refuse("--save and --compare go with --drill, not --map");
@@ -81,7 +84,7 @@ async function main(): Promise<void> {
   const log: string[] = [];
   const counts = new Map<string, number>();
   for (const set of sets) {
-    const result = await drillSet(set, ctx);
+    const result = await drillSet(set, ctx, flags.all);
     console.log(clip(resultLine(result)));
     log.push(...resultLines(result));
     saved[set] = savedSet(result);
