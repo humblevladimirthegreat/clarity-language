@@ -206,7 +206,7 @@ export function chainDue(input, dir, tail = readTail) {
   const key = subagent ? input.agent_id : input?.session_id;
   const file = subagent ? transcriptPath(input) : input?.transcript_path;
   if (typeof key !== "string" || !key || typeof file !== "string" || !file) return null;
-  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const marker = markerPath(dir, key);
   if (existsSync(marker) || lookupChain(tail(file), input) < CHAIN) return null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(marker, `${new Date().toISOString()}\n`);
