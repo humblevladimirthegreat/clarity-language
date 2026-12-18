@@ -131,7 +131,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "fb01e65f0f0d86f8a09357d65e893ed88a27ba83",
+          "out": "7fa63ec922064af33aafdf1bef4ec7155f0dfa23",
           "tree": "396fad5002874b60"
         },
         {
@@ -139,14 +139,14 @@
           "cwd": "<tmp>/run-branch-w-XXXXXX",
           "args": [
             "commit-tree",
-            "fb01e65f0f0d86f8a09357d65e893ed88a27ba83",
+            "7fa63ec922064af33aafdf1bef4ec7155f0dfa23",
             "-p",
             "0298c8b0426624e4833f7b25bc59fe852bdb372d",
             "-m",
             "w: the record at the launch"
           ],
           "ok": true,
-          "out": "3668ec130d6a52c4f9530f304b94d7105d6126c3",
+          "out": "6c54bb4153cc0ce258ca3534dd267be8cf9670e4",
           "tree": "396fad5002874b60"
         },
         {
@@ -155,7 +155,7 @@
           "args": [
             "push",
             "origin",
-            "3668ec130d6a52c4f9530f304b94d7105d6126c3:refs/heads/run/w"
+            "6c54bb4153cc0ce258ca3534dd267be8cf9670e4:refs/heads/run/w"
           ],
           "ok": true,
           "out": "",
@@ -183,7 +183,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "3668ec130d6a52c4f9530f304b94d7105d6126c3\trefs/heads/run/w\n",
+          "out": "6c54bb4153cc0ce258ca3534dd267be8cf9670e4\trefs/heads/run/w\n",
           "tree": "396fad5002874b60"
         },
         {
@@ -208,7 +208,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "3668ec130d6a52c4f9530f304b94d7105d6126c3",
+          "out": "6c54bb4153cc0ce258ca3534dd267be8cf9670e4",
           "tree": "396fad5002874b60"
         },
         {
@@ -216,10 +216,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "3668ec130d6a52c4f9530f304b94d7105d6126c3:docs/plans/run-state/w/record.json"
+            "6c54bb4153cc0ce258ca3534dd267be8cf9670e4:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"todo\"\n      },\n      \"priority\": {\n        \"value\": 1,\n        \"by\": \"user\",\n        \"at\": \"2026-01-02T03:04:05.000Z\"\n      },\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"todo\"\n      },\n      \"priority\": {\n        \"value\": 1,\n        \"by\": \"user\",\n        \"at\": \"2026-01-02T03:04:05.000Z\"\n      },\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "396fad5002874b60"
         },
         {
@@ -227,10 +227,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "3668ec130d6a52c4f9530f304b94d7105d6126c3:docs/plans/run-state/w/cloud.log"
+            "6c54bb4153cc0ce258ca3534dd267be8cf9670e4:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '3668ec130d6a52c4f9530f304b94d7105d6126c3'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '6c54bb4153cc0ce258ca3534dd267be8cf9670e4'",
           "reason": "other",
           "tree": "396fad5002874b60"
         },
@@ -242,7 +242,7 @@
             "run/w"
           ],
           "ok": true,
-          "out": "3668ec130d6a52c4f9530f304b94d7105d6126c3",
+          "out": "6c54bb4153cc0ce258ca3534dd267be8cf9670e4",
           "tree": "396fad5002874b60"
         }
       ]
@@ -363,7 +363,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "30ed39b6a61391850128c3df9b9841707cb47b7b",
+          "out": "976db5637ab35039b5f0ee6b414a79bdabde9087",
           "tree": "6d91b8d32f5553cf"
         },
         {
@@ -371,14 +371,14 @@
           "cwd": "<tmp>/run-branch-w-XXXXXX",
           "args": [
             "commit-tree",
-            "30ed39b6a61391850128c3df9b9841707cb47b7b",
+            "976db5637ab35039b5f0ee6b414a79bdabde9087",
             "-p",
             "fbf04d210df14dba330d1976b2c01a5d7d807112",
             "-m",
             "w: the record at the launch"
           ],
           "ok": true,
-          "out": "54a5a3ce573f29f7e03b8296d08d198fa5915438",
+          "out": "6f24d78e90993460570d429f62b9d8cab8340fce",
           "tree": "6d91b8d32f5553cf"
         },
         {
@@ -387,7 +387,7 @@
           "args": [
             "push",
             "origin",
-            "54a5a3ce573f29f7e03b8296d08d198fa5915438:refs/heads/run/w"
+            "6f24d78e90993460570d429f62b9d8cab8340fce:refs/heads/run/w"
           ],
           "ok": true,
           "out": "",
@@ -449,7 +449,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -474,7 +474,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -482,10 +482,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "e1c206081df650870ef4306a8393db3568dbf411:docs/plans/run-state/w/record.json"
+            "4a420703c0851ba8da85bd3e542949a0090ed028:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -493,10 +493,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "e1c206081df650870ef4306a8393db3568dbf411:docs/plans/run-state/w/cloud.log"
+            "4a420703c0851ba8da85bd3e542949a0090ed028:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'e1c206081df650870ef4306a8393db3568dbf411'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '4a420703c0851ba8da85bd3e542949a0090ed028'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -509,7 +509,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -521,7 +521,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -532,7 +532,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -566,7 +566,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21\trefs/heads/run/w\n",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -591,7 +591,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -599,10 +599,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21:docs/plans/run-state/w/record.json"
+            "40131a6e7c882130bf38743fa7db8950154d612a:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -610,7 +610,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21:docs/plans/run-state/w/cloud.log"
+            "40131a6e7c882130bf38743fa7db8950154d612a:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "plan written\n",
@@ -625,7 +625,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21\trefs/heads/run/w\n",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -649,7 +649,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21\trefs/heads/run/w\n",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -661,7 +661,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21\trefs/heads/run/w\n",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -672,7 +672,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "6e83ee46b21b0ff6dd4d98f215de63ee840b4e21",
+          "out": "40131a6e7c882130bf38743fa7db8950154d612a",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -693,7 +693,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "2d7c2ddfac8cbf58c2135971c681e4ed160f19d6",
+          "out": "bca4e503cd94c907d39b45b8ace7018f8bc5037f",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -704,7 +704,7 @@
             "refs/tips/bbb"
           ],
           "ok": true,
-          "out": "ba6924cec29287c84874e82d508d748e1a107574",
+          "out": "d0756a3644dc5bfd321ece6c14125a7d2e06d295",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -728,7 +728,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "ba6924cec29287c84874e82d508d748e1a107574\trefs/heads/run/w\n",
+          "out": "d0756a3644dc5bfd321ece6c14125a7d2e06d295\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -753,7 +753,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "ba6924cec29287c84874e82d508d748e1a107574",
+          "out": "d0756a3644dc5bfd321ece6c14125a7d2e06d295",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -761,10 +761,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "ba6924cec29287c84874e82d508d748e1a107574:docs/plans/run-state/w/record.json"
+            "d0756a3644dc5bfd321ece6c14125a7d2e06d295:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"phase 2\",\n            \"points\": 3\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"id\": \"runner-1\",\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"id\": \"runner-2\",\n            \"step\": \"phase 2\",\n            \"points\": 3\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -772,10 +772,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "ba6924cec29287c84874e82d508d748e1a107574:docs/plans/run-state/w/cloud.log"
+            "d0756a3644dc5bfd321ece6c14125a7d2e06d295:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'ba6924cec29287c84874e82d508d748e1a107574'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'd0756a3644dc5bfd321ece6c14125a7d2e06d295'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -784,10 +784,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "2d7c2ddfac8cbf58c2135971c681e4ed160f19d6:docs/plans/run-state/w/cloud.log"
+            "bca4e503cd94c907d39b45b8ace7018f8bc5037f:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '2d7c2ddfac8cbf58c2135971c681e4ed160f19d6'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'bca4e503cd94c907d39b45b8ace7018f8bc5037f'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -800,7 +800,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "ba6924cec29287c84874e82d508d748e1a107574\trefs/heads/run/w\n",
+          "out": "d0756a3644dc5bfd321ece6c14125a7d2e06d295\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -834,7 +834,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "804d655a96205dd9d7df282f64bd50762bd325e8\trefs/heads/run/w\n",
+          "out": "3bf4e6e6973b9766ac79f88037269de2949499dc\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -859,7 +859,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "804d655a96205dd9d7df282f64bd50762bd325e8",
+          "out": "3bf4e6e6973b9766ac79f88037269de2949499dc",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -867,10 +867,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "804d655a96205dd9d7df282f64bd50762bd325e8:docs/plans/run-state/w/record.json"
+            "3bf4e6e6973b9766ac79f88037269de2949499dc:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -878,7 +878,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "804d655a96205dd9d7df282f64bd50762bd325e8:docs/plans/run-state/w/cloud.log"
+            "3bf4e6e6973b9766ac79f88037269de2949499dc:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "one\ntwo\n",
@@ -905,7 +905,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "16f27d7562077b68cb51f844620a24037addaa42\trefs/heads/run/w\n",
+          "out": "7ee1a3074544d498d2919e49c744c6b6470b4d60\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -930,7 +930,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "16f27d7562077b68cb51f844620a24037addaa42",
+          "out": "7ee1a3074544d498d2919e49c744c6b6470b4d60",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -938,10 +938,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "16f27d7562077b68cb51f844620a24037addaa42:docs/plans/run-state/w/record.json"
+            "7ee1a3074544d498d2919e49c744c6b6470b4d60:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -949,7 +949,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "16f27d7562077b68cb51f844620a24037addaa42:docs/plans/run-state/w/cloud.log"
+            "7ee1a3074544d498d2919e49c744c6b6470b4d60:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "two\nthree\ntwo\n",
@@ -960,7 +960,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "804d655a96205dd9d7df282f64bd50762bd325e8:docs/plans/run-state/w/cloud.log"
+            "3bf4e6e6973b9766ac79f88037269de2949499dc:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "one\ntwo\n",
@@ -975,7 +975,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "16f27d7562077b68cb51f844620a24037addaa42\trefs/heads/run/w\n",
+          "out": "7ee1a3074544d498d2919e49c744c6b6470b4d60\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -999,7 +999,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "6a6782c8469d9ba80c9106d8237f2192894a98f6\trefs/heads/run/w\n",
+          "out": "408bed565aa12085766780a9fbce2b2cf024efc7\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1024,7 +1024,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "6a6782c8469d9ba80c9106d8237f2192894a98f6",
+          "out": "408bed565aa12085766780a9fbce2b2cf024efc7",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1032,10 +1032,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6a6782c8469d9ba80c9106d8237f2192894a98f6:docs/plans/run-state/w/record.json"
+            "408bed565aa12085766780a9fbce2b2cf024efc7:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1043,7 +1043,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6a6782c8469d9ba80c9106d8237f2192894a98f6:docs/plans/run-state/w/cloud.log"
+            "408bed565aa12085766780a9fbce2b2cf024efc7:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "five\nsix\n",
@@ -1054,7 +1054,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "16f27d7562077b68cb51f844620a24037addaa42:docs/plans/run-state/w/cloud.log"
+            "7ee1a3074544d498d2919e49c744c6b6470b4d60:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "two\nthree\ntwo\n",
@@ -1081,7 +1081,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796\trefs/heads/run/w\n",
+          "out": "acbadab106842badf7d644f853015a616cd13974\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1106,7 +1106,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796",
+          "out": "acbadab106842badf7d644f853015a616cd13974",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1114,10 +1114,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796:docs/plans/run-state/w/record.json"
+            "acbadab106842badf7d644f853015a616cd13974:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1125,10 +1125,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796:docs/plans/run-state/w/cloud.log"
+            "acbadab106842badf7d644f853015a616cd13974:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'acbadab106842badf7d644f853015a616cd13974'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -1137,7 +1137,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6a6782c8469d9ba80c9106d8237f2192894a98f6:docs/plans/run-state/w/cloud.log"
+            "408bed565aa12085766780a9fbce2b2cf024efc7:docs/plans/run-state/w/cloud.log"
           ],
           "ok": true,
           "out": "five\nsix\n",
@@ -1151,7 +1151,7 @@
             "refs/tips/ddd"
           ],
           "ok": true,
-          "out": "5a2eb98e0b281ff5a8e973e6c7ffe40b4a594796",
+          "out": "acbadab106842badf7d644f853015a616cd13974",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -1289,7 +1289,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "db11b6f3fc14a715ecbfa40b8081d1b50e8e05c8\trefs/heads/run/w\n",
+          "out": "5798085242d816b3de4e705b94da6fc78efdb838\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1314,7 +1314,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "db11b6f3fc14a715ecbfa40b8081d1b50e8e05c8",
+          "out": "5798085242d816b3de4e705b94da6fc78efdb838",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1322,10 +1322,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "db11b6f3fc14a715ecbfa40b8081d1b50e8e05c8:docs/plans/run-state/w/record.json"
+            "5798085242d816b3de4e705b94da6fc78efdb838:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": 3,\n        \"spent\": [\n          {\n            \"step\": \"retro\",\n            \"points\": \"2\"\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": 3,\n        \"spent\": [\n          {\n            \"step\": \"retro\",\n            \"points\": \"2\"\n          }\n        ],\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1457,7 +1457,7 @@
             "refs/tips/invalid"
           ],
           "ok": true,
-          "out": "db11b6f3fc14a715ecbfa40b8081d1b50e8e05c8",
+          "out": "5798085242d816b3de4e705b94da6fc78efdb838",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1513,7 +1513,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1538,7 +1538,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1563,7 +1563,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1571,10 +1571,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "e1c206081df650870ef4306a8393db3568dbf411:docs/plans/run-state/w/record.json"
+            "4a420703c0851ba8da85bd3e542949a0090ed028:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1582,10 +1582,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "e1c206081df650870ef4306a8393db3568dbf411:docs/plans/run-state/w/cloud.log"
+            "4a420703c0851ba8da85bd3e542949a0090ed028:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'e1c206081df650870ef4306a8393db3568dbf411'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '4a420703c0851ba8da85bd3e542949a0090ed028'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -1598,7 +1598,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411\trefs/heads/run/w\n",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1609,7 +1609,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "e1c206081df650870ef4306a8393db3568dbf411",
+          "out": "4a420703c0851ba8da85bd3e542949a0090ed028",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -1643,7 +1643,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "37974186929922f5f5f081590a9b950cea969402\trefs/heads/run/w\n",
+          "out": "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1668,7 +1668,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "37974186929922f5f5f081590a9b950cea969402",
+          "out": "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1676,10 +1676,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "37974186929922f5f5f081590a9b950cea969402:docs/plans/run-state/w/record.json"
+            "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"phase P1 BLOCKED\",\n          \"at\": \"2026-12-07T11:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"phase P1 BLOCKED\",\n          \"at\": \"2026-12-07T11:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1687,10 +1687,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "37974186929922f5f5f081590a9b950cea969402:docs/plans/run-state/w/cloud.log"
+            "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '37974186929922f5f5f081590a9b950cea969402'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -1702,7 +1702,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "37974186929922f5f5f081590a9b950cea969402",
+          "out": "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -1723,7 +1723,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "37974186929922f5f5f081590a9b950cea969402",
+          "out": "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1747,7 +1747,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "37974186929922f5f5f081590a9b950cea969402\trefs/heads/run/w\n",
+          "out": "a7c3d602168ccf2c2ea689eec14f7ea5997cd1f5\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         }
       ]
@@ -1781,7 +1781,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "9949e44c023e5a8a58b8bfd511b06e16c5668e93\trefs/heads/run/w\n",
+          "out": "72143370653a6ee13633172731b170ace5d11ec0\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1806,7 +1806,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "9949e44c023e5a8a58b8bfd511b06e16c5668e93",
+          "out": "72143370653a6ee13633172731b170ace5d11ec0",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1814,10 +1814,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "9949e44c023e5a8a58b8bfd511b06e16c5668e93:docs/plans/run-state/w/record.json"
+            "72143370653a6ee13633172731b170ace5d11ec0:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"running\",\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"rest\": false,\n        \"finished\": [],\n        \"park\": {\n          \"at\": \"2026-12-07T11:00:00.000Z\",\n          \"by\": \"phase\",\n          \"phase\": \"1\",\n          \"decisions\": [\n            {\n              \"n\": 1,\n              \"text\": \"Which reading?\",\n              \"recommendation\": \"the first\",\n              \"confidence\": \"high\",\n              \"answer\": {\n                \"text\": \"the first\",\n                \"accepted\": true,\n                \"at\": \"2026-12-07T11:10:00.000Z\"\n              }\n            },\n            {\n              \"n\": 2,\n              \"text\": \"Which order?\",\n              \"recommendation\": null,\n              \"confidence\": null\n            }\n          ]\n        }\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"status\": \"running\",\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"rest\": false,\n        \"finished\": [],\n        \"park\": {\n          \"at\": \"2026-12-07T11:00:00.000Z\",\n          \"by\": \"phase\",\n          \"phase\": \"1\",\n          \"decisions\": [\n            {\n              \"n\": 1,\n              \"text\": \"Which reading?\",\n              \"recommendation\": \"the first\",\n              \"confidence\": \"high\",\n              \"answer\": {\n                \"text\": \"the first\",\n                \"accepted\": true,\n                \"at\": \"2026-12-07T11:10:00.000Z\"\n              }\n            },\n            {\n              \"n\": 2,\n              \"text\": \"Which order?\",\n              \"recommendation\": null,\n              \"confidence\": null\n            }\n          ]\n        }\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1825,10 +1825,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "9949e44c023e5a8a58b8bfd511b06e16c5668e93:docs/plans/run-state/w/cloud.log"
+            "72143370653a6ee13633172731b170ace5d11ec0:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '9949e44c023e5a8a58b8bfd511b06e16c5668e93'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '72143370653a6ee13633172731b170ace5d11ec0'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         }
@@ -1863,7 +1863,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "9c38e413e159b77b66452650518ea896e095e551\trefs/heads/run/w\n",
+          "out": "e09e85107ccf34f61594125bc0f7513b98da8a34\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1888,7 +1888,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "9c38e413e159b77b66452650518ea896e095e551",
+          "out": "e09e85107ccf34f61594125bc0f7513b98da8a34",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1896,10 +1896,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "9c38e413e159b77b66452650518ea896e095e551:docs/plans/run-state/w/record.json"
+            "e09e85107ccf34f61594125bc0f7513b98da8a34:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 12,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"the session ended\",\n          \"at\": \"2026-12-07T09:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 13,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phases\": [\n          \"1\",\n          \"2\"\n        ],\n        \"phase\": \"1\",\n        \"stop\": {\n          \"reason\": \"the session ended\",\n          \"at\": \"2026-12-07T09:00:00.000Z\"\n        },\n        \"status\": \"running\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": \"2026-01-02T03:04:05.000Z\",\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1907,10 +1907,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "9c38e413e159b77b66452650518ea896e095e551:docs/plans/run-state/w/cloud.log"
+            "e09e85107ccf34f61594125bc0f7513b98da8a34:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '9c38e413e159b77b66452650518ea896e095e551'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'e09e85107ccf34f61594125bc0f7513b98da8a34'",
           "reason": "other",
           "tree": "9ec1f3bfacf1becb"
         },
@@ -1923,7 +1923,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "9c38e413e159b77b66452650518ea896e095e551\trefs/heads/run/w\n",
+          "out": "e09e85107ccf34f61594125bc0f7513b98da8a34\trefs/heads/run/w\n",
           "tree": "9ec1f3bfacf1becb"
         },
         {
@@ -1934,7 +1934,7 @@
             "refs/tips/aaa"
           ],
           "ok": true,
-          "out": "9c38e413e159b77b66452650518ea896e095e551",
+          "out": "e09e85107ccf34f61594125bc0f7513b98da8a34",
           "tree": "9ec1f3bfacf1becb"
         }
       ]

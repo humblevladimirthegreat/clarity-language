@@ -11,7 +11,7 @@
           "docs/backlog/epics/beta-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
           "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
           "docs/backlog/stories/beta.md": "---\n{\n  \"epic\": \"beta-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part beta covers.\n\n## Definition of Done\n\n- The part is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 12 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 13 }\n"
         }
       },
       "calls": [
@@ -23,8 +23,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -34,8 +34,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -50,8 +50,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 61acc34 stories",
-          "tree": "db537d91730c46e0"
+          "out": "HEAD is now at 281069e stories",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -63,7 +63,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -76,7 +76,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -89,7 +89,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -104,7 +104,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -116,7 +116,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -128,7 +128,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -141,8 +141,8 @@
             "docs/plans/run-state/alpha/alpha-phase-1.md"
           ],
           "ok": true,
-          "out": "[run/alpha 8e1a871] run state of alpha.md, stopped by the runner\n 1 file changed, 18 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
-          "tree": "db537d91730c46e0"
+          "out": "[run/alpha f7a8b1b] run state of alpha.md, stopped by the runner\n 1 file changed, 18 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -152,8 +152,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -163,8 +163,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -179,8 +179,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 61acc34 stories",
-          "tree": "db537d91730c46e0"
+          "out": "HEAD is now at 281069e stories",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -192,7 +192,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -205,7 +205,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -218,7 +218,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -233,7 +233,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -245,7 +245,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -255,8 +255,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "3722066c59f168410db60ebbb935a0518950427f",
-          "tree": "db537d91730c46e0"
+          "out": "3fe744f2df9f7e00c43ff126a9ec771b6ad10ec3",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -269,7 +269,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -281,7 +281,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -296,7 +296,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -311,7 +311,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -323,7 +323,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -337,7 +337,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -349,8 +349,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -362,8 +362,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -385,7 +385,7 @@
           ],
           "ok": true,
           "out": "\u001ebeta: phase 2\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\ndeleted file mode 100644\nindex 546440c..0000000\n--- a/docs/plans/active/beta.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# beta: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n\u001ebeta: phase 1\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\nnew file mode 100644\nindex 0000000..546440c\n--- /dev/null\n+++ b/docs/plans/active/beta.md\n@@ -0,0 +1,33 @@\n+# beta: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\n",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -397,8 +397,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -410,8 +410,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -423,8 +423,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -436,8 +436,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -453,7 +453,7 @@
           ],
           "ok": true,
           "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/beta-epic.md\u0000100644 aae56f7b47caff6435795a8043c2dbc82d0aa31b 0\tdocs/backlog/stories/beta.md\u0000",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -466,7 +466,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -479,7 +479,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/epics/beta-epic.md",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -493,7 +493,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -512,7 +512,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/beta.md\u0000docs/backlog/epics/beta-epic.md\u0000docs/backlog/stories/beta.md\u0000",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -527,8 +527,8 @@
             "docs/backlog/stories/beta.md"
           ],
           "ok": true,
-          "out": "[run/beta 8972f8b] beta: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md",
-          "tree": "db537d91730c46e0"
+          "out": "[run/beta 1702479] beta: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -541,7 +541,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -553,8 +553,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -566,8 +566,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "db537d91730c46e0"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -579,7 +579,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -594,7 +594,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/beta.md | 0\n docs/backlog/epics/beta-epic.md        | 7 -------\n work/beta-1.md                         | 1 +\n work/beta-2.md                         | 1 +\n 4 files changed, 2 insertions(+), 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md\n create mode 100644 work/beta-1.md\n create mode 100644 work/beta-2.md",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -616,7 +616,7 @@
           ],
           "ok": true,
           "out": "\u001ebeta: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\n\u001ebeta: phase 2\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\ndeleted file mode 100644\nindex 546440c..0000000\n--- a/docs/plans/active/beta.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# beta: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n\u001ebeta: phase 1\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\nnew file mode 100644\nindex 0000000..546440c\n--- /dev/null\n+++ b/docs/plans/active/beta.md\n@@ -0,0 +1,33 @@\n+# beta: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -626,8 +626,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -636,23 +636,23 @@
             "diff",
             "--name-only",
             "-z",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "docs/backlog/done/beta.md\u0000docs/backlog/epics/beta-epic.md\u0000work/beta-1.md\u0000work/beta-2.md\u0000",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714:scripts/lib/backlog-store-version.json"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "135a4170df7ef86b"
+          "out": "{ \"version\": 13 }",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -664,8 +664,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -677,8 +677,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -690,8 +690,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -703,8 +703,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -716,8 +716,8 @@
             "refs/heads/run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -729,7 +729,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -740,8 +740,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "Deleted branch run/beta (was 8972f8b).",
-          "tree": "135a4170df7ef86b"
+          "out": "Deleted branch run/beta (was 1702479).",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -756,8 +756,8 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714 beta: merge run/beta",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0 beta: merge run/beta",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -768,12 +768,12 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -781,11 +781,11 @@
           "args": [
             "rev-list",
             "--count",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1..1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^2"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1..67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^2"
           ],
           "ok": true,
           "out": "3\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -798,12 +798,12 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -825,12 +825,12 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/beta.md\u001b[m\n\u001b[1mrename to docs/backlog/done/beta.md\u001b[m\n\u001b[1mdiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\u001b[m\n\u001b[1mdeleted file mode 100644\u001b[m\n\u001b[1mindex bb5ac7f..0000000\u001b[m\n\u001b[1m--- a/docs/backlog/epics/beta-epic.md\u001b[m\n\u001b[1m+++ /dev/null\u001b[m\n\u001b[36m@@ -1,7 +0,0 @@\u001b[m\n\u001b[31m-# Epic\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-**Status:** READY\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-## Open decisions\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-none\u001b[m\n\u001b[1mdiff --git a/work/beta-1.md b/work/beta-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..7c36921\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/beta-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mbeta phase 1\u001b[m\n\u001b[1mdiff --git a/work/beta-2.md b/work/beta-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..8fc0ea9\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/beta-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mbeta phase 2\u001b[m\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -842,7 +842,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -854,7 +854,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -866,7 +866,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -876,8 +876,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "135a4170df7ef86b"
+          "out": "{ \"version\": 13 }",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -888,8 +888,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "135a4170df7ef86b"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -898,12 +898,12 @@
             "diff",
             "--name-only",
             "-z",
-            "61acc3477333d5cccd395ce18f3803d511c3caac",
+            "281069e13f16d5f769800ffb89fdb1c307873423",
             "main"
           ],
           "ok": true,
           "out": "docs/backlog/done/beta.md\u0000docs/backlog/epics/beta-epic.md\u0000work/beta-1.md\u0000work/beta-2.md\u0000",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -914,7 +914,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -924,8 +924,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "135a4170df7ef86b"
+          "out": "{ \"version\": 13 }",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -938,7 +938,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -953,7 +953,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -965,7 +965,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -975,8 +975,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "39be2ccdbbdb41879d4bb8d27242c9c68e04502b",
-          "tree": "135a4170df7ef86b"
+          "out": "14c30ef09697c65435662493ae32679014585328",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -989,7 +989,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1001,7 +1001,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1016,7 +1016,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1031,7 +1031,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -1043,7 +1043,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1057,7 +1057,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1069,8 +1069,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1082,8 +1082,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "bb6c4a5ff31e886961aeecdd1e68cf3d891be3d0",
-          "tree": "135a4170df7ef86b"
+          "out": "93fef252f178bcd9095b2a73c6a061b354a80a2d",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -1105,7 +1105,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\u001erun state of alpha.md, stopped by the runner\n\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..b9510a5\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,18 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n+2. **Which page.**\n+   - (a) this one\n+   - (b) that one\n+\n+   **Class:** review later.\n+   **Recommendation (medium):** none.\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1117,8 +1117,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1130,8 +1130,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "bb6c4a5ff31e886961aeecdd1e68cf3d891be3d0",
-          "tree": "135a4170df7ef86b"
+          "out": "93fef252f178bcd9095b2a73c6a061b354a80a2d",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1143,8 +1143,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1156,8 +1156,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "bb6c4a5ff31e886961aeecdd1e68cf3d891be3d0",
-          "tree": "135a4170df7ef86b"
+          "out": "93fef252f178bcd9095b2a73c6a061b354a80a2d",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1173,7 +1173,7 @@
           ],
           "ok": true,
           "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/alpha-epic.md\u0000100644 bb0e474b460c6c228a6164acf613c47d5fee6ba2 0\tdocs/backlog/stories/alpha.md\u0000",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1186,7 +1186,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1199,7 +1199,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/epics/alpha-epic.md",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1213,7 +1213,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1232,7 +1232,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1247,8 +1247,8 @@
             "docs/backlog/stories/alpha.md"
           ],
           "ok": true,
-          "out": "[run/alpha 8653bb6] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "135a4170df7ef86b"
+          "out": "[run/alpha 5e59404] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1261,7 +1261,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1273,8 +1273,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1286,8 +1286,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "8653bb6f1550d34c2cab98c0de139c430c2e7720",
-          "tree": "135a4170df7ef86b"
+          "out": "5e59404c471de170f2af881286dddb9c9e062abd",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -1299,7 +1299,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -1314,7 +1314,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/alpha.md     |  0\n docs/backlog/epics/alpha-epic.md            |  7 -------\n docs/plans/run-state/alpha/alpha-phase-1.md | 18 ++++++++++++++++++\n work/alpha-1.md                             |  1 +\n work/alpha-2.md                             |  1 +\n 5 files changed, 20 insertions(+), 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md\n create mode 100644 work/alpha-1.md\n create mode 100644 work/alpha-2.md",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -1336,7 +1336,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\u001erun state of alpha.md, stopped by the runner\n\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..b9510a5\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,18 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n+2. **Which page.**\n+   - (a) this one\n+   - (b) that one\n+\n+   **Class:** review later.\n+   **Recommendation (medium):** none.\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1346,8 +1346,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "00d8442ec887b4fd36a6b76623156c403a77caa6",
-          "tree": "f4f87175b8302740"
+          "out": "5e9708215955db83fc9888520a1ef3564438ce64",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "gitRaw",
@@ -1356,23 +1356,23 @@
             "diff",
             "--name-only",
             "-z",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6^1",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6"
+            "5e9708215955db83fc9888520a1ef3564438ce64^1",
+            "5e9708215955db83fc9888520a1ef3564438ce64"
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/plans/run-state/alpha/alpha-phase-1.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6:scripts/lib/backlog-store-version.json"
+            "5e9708215955db83fc9888520a1ef3564438ce64:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "f4f87175b8302740"
+          "out": "{ \"version\": 13 }",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1384,8 +1384,8 @@
             "main"
           ],
           "ok": true,
-          "out": "00d8442ec887b4fd36a6b76623156c403a77caa6",
-          "tree": "f4f87175b8302740"
+          "out": "5e9708215955db83fc9888520a1ef3564438ce64",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1397,8 +1397,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "8653bb6f1550d34c2cab98c0de139c430c2e7720",
-          "tree": "f4f87175b8302740"
+          "out": "5e59404c471de170f2af881286dddb9c9e062abd",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1410,8 +1410,8 @@
             "main"
           ],
           "ok": true,
-          "out": "00d8442ec887b4fd36a6b76623156c403a77caa6",
-          "tree": "f4f87175b8302740"
+          "out": "5e9708215955db83fc9888520a1ef3564438ce64",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1423,8 +1423,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "8653bb6f1550d34c2cab98c0de139c430c2e7720",
-          "tree": "f4f87175b8302740"
+          "out": "5e59404c471de170f2af881286dddb9c9e062abd",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1436,8 +1436,8 @@
             "refs/heads/run/alpha"
           ],
           "ok": true,
-          "out": "8653bb6f1550d34c2cab98c0de139c430c2e7720",
-          "tree": "f4f87175b8302740"
+          "out": "5e59404c471de170f2af881286dddb9c9e062abd",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1449,7 +1449,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1460,8 +1460,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch run/alpha (was 8653bb6).",
-          "tree": "f4f87175b8302740"
+          "out": "Deleted branch run/alpha (was 5e59404).",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1476,8 +1476,8 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "00d8442ec887b4fd36a6b76623156c403a77caa6 alpha: merge run/alpha",
-          "tree": "f4f87175b8302740"
+          "out": "5e9708215955db83fc9888520a1ef3564438ce64 alpha: merge run/alpha",
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "gitRaw",
@@ -1488,12 +1488,12 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6^1",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6"
+            "5e9708215955db83fc9888520a1ef3564438ce64^1",
+            "5e9708215955db83fc9888520a1ef3564438ce64"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..b9510a5\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,18 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n+2. **Which page.**\n+   - (a) this one\n+   - (b) that one\n+\n+   **Class:** review later.\n+   **Recommendation (medium):** none.\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "gitRaw",
@@ -1501,11 +1501,11 @@
           "args": [
             "rev-list",
             "--count",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6^1..00d8442ec887b4fd36a6b76623156c403a77caa6^2"
+            "5e9708215955db83fc9888520a1ef3564438ce64^1..5e9708215955db83fc9888520a1ef3564438ce64^2"
           ],
           "ok": true,
           "out": "5\n",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "gitRaw",
@@ -1518,12 +1518,12 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6^1",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6"
+            "5e9708215955db83fc9888520a1ef3564438ce64^1",
+            "5e9708215955db83fc9888520a1ef3564438ce64"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..b9510a5\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,18 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n+2. **Which page.**\n+   - (a) this one\n+   - (b) that one\n+\n+   **Class:** review later.\n+   **Recommendation (medium):** none.\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "gitRaw",
@@ -1545,12 +1545,12 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6^1",
-            "00d8442ec887b4fd36a6b76623156c403a77caa6"
+            "5e9708215955db83fc9888520a1ef3564438ce64^1",
+            "5e9708215955db83fc9888520a1ef3564438ce64"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/alpha.md\u001b[m\n\u001b[1mrename to docs/backlog/done/alpha.md\u001b[m\n\u001b[1mdiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\u001b[m\n\u001b[1mdeleted file mode 100644\u001b[m\n\u001b[1mindex bb5ac7f..0000000\u001b[m\n\u001b[1m--- a/docs/backlog/epics/alpha-epic.md\u001b[m\n\u001b[1m+++ /dev/null\u001b[m\n\u001b[36m@@ -1,7 +0,0 @@\u001b[m\n\u001b[31m-# Epic\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-**Status:** READY\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-## Open decisions\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-none\u001b[m\n\u001b[1mdiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..b9510a5\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\u001b[m\n\u001b[36m@@ -0,0 +1,18 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mPARKED\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m- Inefficient: none\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m## Open decisions\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m1. **Which spelling.**\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (a) one\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (b) two\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Class:** blocking, Language goals.\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Recommendation (high):** (a).\u001b[m\n\u001b[32m+\u001b[m\u001b[32m2. **Which page.**\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (a) this one\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (b) that one\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Class:** review later.\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Recommendation (medium):** none.\u001b[m\n\u001b[1mdiff --git a/work/alpha-1.md b/work/alpha-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..6023750\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/alpha-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32malpha phase 1\u001b[m\n\u001b[1mdiff --git a/work/alpha-2.md b/work/alpha-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..01a5e93\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/alpha-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32malpha phase 2\u001b[m\n",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1562,7 +1562,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1574,7 +1574,7 @@
           ],
           "ok": true,
           "out": "6",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         },
         {
           "runner": "git",
@@ -1586,7 +1586,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4f87175b8302740"
+          "tree": "79413fa8a6c08bbc"
         }
       ]
     },
@@ -1599,7 +1599,7 @@
           "docs/backlog/epics/beta-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
           "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
           "docs/backlog/stories/beta.md": "---\n{\n  \"epic\": \"beta-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part beta covers.\n\n## Definition of Done\n\n- The part is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 12 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 13 }\n"
         }
       },
       "calls": [
@@ -1611,8 +1611,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1622,8 +1622,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1638,8 +1638,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 61acc34 stories",
-          "tree": "db537d91730c46e0"
+          "out": "HEAD is now at 281069e stories",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1651,7 +1651,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1664,7 +1664,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1677,7 +1677,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1692,7 +1692,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -1704,7 +1704,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1716,7 +1716,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1731,7 +1731,7 @@
           "ok": false,
           "out": "commit-msg: the run state of alpha.md is refused",
           "reason": "other",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1741,8 +1741,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1752,8 +1752,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "db537d91730c46e0"
+          "out": "{ \"version\": 13 }",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1768,8 +1768,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 61acc34 stories",
-          "tree": "db537d91730c46e0"
+          "out": "HEAD is now at 281069e stories",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1781,7 +1781,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1794,7 +1794,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1807,7 +1807,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1822,7 +1822,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -1834,7 +1834,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1844,8 +1844,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "3722066c59f168410db60ebbb935a0518950427f",
-          "tree": "db537d91730c46e0"
+          "out": "3fe744f2df9f7e00c43ff126a9ec771b6ad10ec3",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1858,7 +1858,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1870,7 +1870,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1885,7 +1885,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1900,7 +1900,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -1912,7 +1912,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1926,7 +1926,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1938,8 +1938,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1951,8 +1951,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -1974,7 +1974,7 @@
           ],
           "ok": true,
           "out": "\u001ebeta: phase 2\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\ndeleted file mode 100644\nindex 546440c..0000000\n--- a/docs/plans/active/beta.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# beta: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n\u001ebeta: phase 1\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\nnew file mode 100644\nindex 0000000..546440c\n--- /dev/null\n+++ b/docs/plans/active/beta.md\n@@ -0,0 +1,33 @@\n+# beta: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\n",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1986,8 +1986,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -1999,8 +1999,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2012,8 +2012,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2025,8 +2025,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "0502b284bef7bea82cb7d8c7f229f131ee25f709",
-          "tree": "db537d91730c46e0"
+          "out": "34991bc496da609916d74008e5ae7f3fe6159ac6",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2042,7 +2042,7 @@
           ],
           "ok": true,
           "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/beta-epic.md\u0000100644 aae56f7b47caff6435795a8043c2dbc82d0aa31b 0\tdocs/backlog/stories/beta.md\u0000",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2055,7 +2055,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2068,7 +2068,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/epics/beta-epic.md",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2082,7 +2082,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2101,7 +2101,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/beta.md\u0000docs/backlog/epics/beta-epic.md\u0000docs/backlog/stories/beta.md\u0000",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2116,8 +2116,8 @@
             "docs/backlog/stories/beta.md"
           ],
           "ok": true,
-          "out": "[run/beta 8972f8b] beta: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md",
-          "tree": "db537d91730c46e0"
+          "out": "[run/beta 1702479] beta: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2130,7 +2130,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2142,8 +2142,8 @@
             "main"
           ],
           "ok": true,
-          "out": "61acc3477333d5cccd395ce18f3803d511c3caac",
-          "tree": "db537d91730c46e0"
+          "out": "281069e13f16d5f769800ffb89fdb1c307873423",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2155,8 +2155,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "db537d91730c46e0"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -2168,7 +2168,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "git",
@@ -2183,7 +2183,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/beta.md | 0\n docs/backlog/epics/beta-epic.md        | 7 -------\n work/beta-1.md                         | 1 +\n work/beta-2.md                         | 1 +\n 4 files changed, 2 insertions(+), 7 deletions(-)\n rename docs/backlog/{stories => done}/beta.md (100%)\n delete mode 100644 docs/backlog/epics/beta-epic.md\n create mode 100644 work/beta-1.md\n create mode 100644 work/beta-2.md",
-          "tree": "db537d91730c46e0"
+          "tree": "4c04d1e1b67b0ae5"
         },
         {
           "runner": "gitRaw",
@@ -2205,7 +2205,7 @@
           ],
           "ok": true,
           "out": "\u001ebeta: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\n\u001ebeta: phase 2\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\ndeleted file mode 100644\nindex 546440c..0000000\n--- a/docs/plans/active/beta.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# beta: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n\u001ebeta: phase 1\n\ndiff --git a/docs/plans/active/beta.md b/docs/plans/active/beta.md\nnew file mode 100644\nindex 0000000..546440c\n--- /dev/null\n+++ b/docs/plans/active/beta.md\n@@ -0,0 +1,33 @@\n+# beta: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2215,8 +2215,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -2225,23 +2225,23 @@
             "diff",
             "--name-only",
             "-z",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "docs/backlog/done/beta.md\u0000docs/backlog/epics/beta-epic.md\u0000work/beta-1.md\u0000work/beta-2.md\u0000",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714:scripts/lib/backlog-store-version.json"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "135a4170df7ef86b"
+          "out": "{ \"version\": 13 }",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2253,8 +2253,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2266,8 +2266,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2279,8 +2279,8 @@
             "main"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2292,8 +2292,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2305,8 +2305,8 @@
             "refs/heads/run/beta"
           ],
           "ok": true,
-          "out": "8972f8b192bac4f240179b9f17dc45a9cc06517c",
-          "tree": "135a4170df7ef86b"
+          "out": "170247975df5165815543c8d4e35ea0792aed186",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2318,7 +2318,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2329,8 +2329,8 @@
             "run/beta"
           ],
           "ok": true,
-          "out": "Deleted branch run/beta (was 8972f8b).",
-          "tree": "135a4170df7ef86b"
+          "out": "Deleted branch run/beta (was 1702479).",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2345,8 +2345,8 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714 beta: merge run/beta",
-          "tree": "135a4170df7ef86b"
+          "out": "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0 beta: merge run/beta",
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -2357,12 +2357,12 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -2370,11 +2370,11 @@
           "args": [
             "rev-list",
             "--count",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1..1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^2"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1..67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^2"
           ],
           "ok": true,
           "out": "3\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -2387,12 +2387,12 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\nsimilarity index 100%\nrename from docs/backlog/stories/beta.md\nrename to docs/backlog/done/beta.md\ndiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/beta-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/work/beta-1.md b/work/beta-1.md\nnew file mode 100644\nindex 0000000..7c36921\n--- /dev/null\n+++ b/work/beta-1.md\n@@ -0,0 +1 @@\n+beta phase 1\ndiff --git a/work/beta-2.md b/work/beta-2.md\nnew file mode 100644\nindex 0000000..8fc0ea9\n--- /dev/null\n+++ b/work/beta-2.md\n@@ -0,0 +1 @@\n+beta phase 2\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "gitRaw",
@@ -2414,12 +2414,12 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714^1",
-            "1e7c7c0a7558edfcd262a9c62b3b4ee84b7b8714"
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0^1",
+            "67ffc5bc8f342b75d49833bfcb0beeeaafdf25f0"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/beta.md b/docs/backlog/done/beta.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/beta.md\u001b[m\n\u001b[1mrename to docs/backlog/done/beta.md\u001b[m\n\u001b[1mdiff --git a/docs/backlog/epics/beta-epic.md b/docs/backlog/epics/beta-epic.md\u001b[m\n\u001b[1mdeleted file mode 100644\u001b[m\n\u001b[1mindex bb5ac7f..0000000\u001b[m\n\u001b[1m--- a/docs/backlog/epics/beta-epic.md\u001b[m\n\u001b[1m+++ /dev/null\u001b[m\n\u001b[36m@@ -1,7 +0,0 @@\u001b[m\n\u001b[31m-# Epic\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-**Status:** READY\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-## Open decisions\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-none\u001b[m\n\u001b[1mdiff --git a/work/beta-1.md b/work/beta-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..7c36921\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/beta-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mbeta phase 1\u001b[m\n\u001b[1mdiff --git a/work/beta-2.md b/work/beta-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..8fc0ea9\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/beta-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mbeta phase 2\u001b[m\n",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2431,7 +2431,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2443,7 +2443,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         },
         {
           "runner": "git",
@@ -2455,7 +2455,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "135a4170df7ef86b"
+          "tree": "54d11809e7e779b1"
         }
       ]
     },
@@ -2466,7 +2466,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
           "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 12 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 13 }\n"
         }
       },
       "calls": [
@@ -2478,8 +2478,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "e51dd6b3667e1ce6"
+          "out": "{ \"version\": 13 }",
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2489,8 +2489,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "e51dd6b3667e1ce6"
+          "out": "{ \"version\": 13 }",
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2505,8 +2505,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 2f81f2d stories",
-          "tree": "e51dd6b3667e1ce6"
+          "out": "HEAD is now at 97c84c2 stories",
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2518,7 +2518,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2531,7 +2531,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2544,7 +2544,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2559,7 +2559,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "gitRaw",
@@ -2571,7 +2571,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2583,7 +2583,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e51dd6b3667e1ce6"
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2596,8 +2596,8 @@
             "docs/plans/run-state/alpha/alpha-phase-1.md"
           ],
           "ok": true,
-          "out": "[run/alpha fefab8e] run state of alpha.md, stopped by the runner\n 1 file changed, 12 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
-          "tree": "e51dd6b3667e1ce6"
+          "out": "[run/alpha 249cb20] run state of alpha.md, stopped by the runner\n 1 file changed, 12 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "tree": "4ca6e0a8cc058992"
         },
         {
           "runner": "git",
@@ -2608,7 +2608,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2621,7 +2621,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2631,8 +2631,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "c9fc0e016acb6adc"
+          "out": "{ \"version\": 13 }",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2643,8 +2643,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "2f81f2d174f3043249a8266c03cfc8bad57d585c",
-          "tree": "c9fc0e016acb6adc"
+          "out": "97c84c22e99f0655bdd9945e5dd087af1fa0e6f7",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -2653,12 +2653,12 @@
             "diff",
             "--name-only",
             "-z",
-            "2f81f2d174f3043249a8266c03cfc8bad57d585c",
+            "97c84c22e99f0655bdd9945e5dd087af1fa0e6f7",
             "main"
           ],
           "ok": true,
           "out": "answers.md\u0000",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2670,7 +2670,7 @@
           "ok": false,
           "out": "pre-rebase: refused\nerror: The pre-rebase hook refused to rebase.",
           "reason": "other",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2682,7 +2682,7 @@
           "ok": false,
           "out": "fatal: no rebase in progress",
           "reason": "other",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2692,8 +2692,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "c9fc0e016acb6adc"
+          "out": "{ \"version\": 13 }",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2703,8 +2703,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "c9fc0e016acb6adc"
+          "out": "{ \"version\": 13 }",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2715,8 +2715,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "2f81f2d174f3043249a8266c03cfc8bad57d585c",
-          "tree": "c9fc0e016acb6adc"
+          "out": "97c84c22e99f0655bdd9945e5dd087af1fa0e6f7",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -2725,12 +2725,12 @@
             "diff",
             "--name-only",
             "-z",
-            "2f81f2d174f3043249a8266c03cfc8bad57d585c",
+            "97c84c22e99f0655bdd9945e5dd087af1fa0e6f7",
             "main"
           ],
           "ok": true,
           "out": "answers.md\u0000",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2741,7 +2741,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2751,8 +2751,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "c9fc0e016acb6adc"
+          "out": "{ \"version\": 13 }",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2765,7 +2765,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2780,7 +2780,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -2792,7 +2792,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2802,8 +2802,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "996c70c80989b687214496a8627e9f49862217c2",
-          "tree": "c9fc0e016acb6adc"
+          "out": "b6e66c7d4ee196f5752f1a5a74d60d68bbc46085",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2816,7 +2816,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2828,7 +2828,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2843,7 +2843,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2858,7 +2858,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -2870,7 +2870,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2884,7 +2884,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2896,8 +2896,8 @@
             "main"
           ],
           "ok": true,
-          "out": "94b37869975313cfffcc9fa8526a183e3ef2a2f2",
-          "tree": "c9fc0e016acb6adc"
+          "out": "40d3a2dafa8b3904a8714b990da0e09f2f6c737e",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2909,8 +2909,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "3ad891a98dca52ebdcee2e99a164f0327a9ed48f",
-          "tree": "c9fc0e016acb6adc"
+          "out": "4718307774adfc554d96180ff8a6af3e060614ca",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -2932,7 +2932,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\u001erun state of alpha.md, stopped by the runner\n\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..bd6f687\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,12 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2944,8 +2944,8 @@
             "main"
           ],
           "ok": true,
-          "out": "94b37869975313cfffcc9fa8526a183e3ef2a2f2",
-          "tree": "c9fc0e016acb6adc"
+          "out": "40d3a2dafa8b3904a8714b990da0e09f2f6c737e",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2957,8 +2957,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "3ad891a98dca52ebdcee2e99a164f0327a9ed48f",
-          "tree": "c9fc0e016acb6adc"
+          "out": "4718307774adfc554d96180ff8a6af3e060614ca",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2970,8 +2970,8 @@
             "main"
           ],
           "ok": true,
-          "out": "94b37869975313cfffcc9fa8526a183e3ef2a2f2",
-          "tree": "c9fc0e016acb6adc"
+          "out": "40d3a2dafa8b3904a8714b990da0e09f2f6c737e",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -2983,8 +2983,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "3ad891a98dca52ebdcee2e99a164f0327a9ed48f",
-          "tree": "c9fc0e016acb6adc"
+          "out": "4718307774adfc554d96180ff8a6af3e060614ca",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3000,7 +3000,7 @@
           ],
           "ok": true,
           "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/alpha-epic.md\u0000100644 bb0e474b460c6c228a6164acf613c47d5fee6ba2 0\tdocs/backlog/stories/alpha.md\u0000",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3013,7 +3013,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3026,7 +3026,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/epics/alpha-epic.md",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3040,7 +3040,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3059,7 +3059,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3074,8 +3074,8 @@
             "docs/backlog/stories/alpha.md"
           ],
           "ok": true,
-          "out": "[run/alpha 011cfee] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "c9fc0e016acb6adc"
+          "out": "[run/alpha 45a1e8c] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3088,7 +3088,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3100,8 +3100,8 @@
             "main"
           ],
           "ok": true,
-          "out": "94b37869975313cfffcc9fa8526a183e3ef2a2f2",
-          "tree": "c9fc0e016acb6adc"
+          "out": "40d3a2dafa8b3904a8714b990da0e09f2f6c737e",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3113,8 +3113,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "011cfee7542bbc8b7e5cfffcf6f954eb6b9a2b5b",
-          "tree": "c9fc0e016acb6adc"
+          "out": "45a1e8cffeef095db15475a7475a3b02cf283960",
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -3126,7 +3126,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "git",
@@ -3141,7 +3141,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/alpha.md     |  0\n docs/backlog/epics/alpha-epic.md            |  7 -------\n docs/plans/run-state/alpha/alpha-phase-1.md | 12 ++++++++++++\n work/alpha-1.md                             |  1 +\n work/alpha-2.md                             |  1 +\n 5 files changed, 14 insertions(+), 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md\n create mode 100644 work/alpha-1.md\n create mode 100644 work/alpha-2.md",
-          "tree": "c9fc0e016acb6adc"
+          "tree": "6eede87ed3bb6582"
         },
         {
           "runner": "gitRaw",
@@ -3163,7 +3163,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\u001erun state of alpha.md, stopped by the runner\n\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..bd6f687\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,12 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3173,8 +3173,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "4e10a9f07bd3321bd90118f51476cf8a229f9656",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "gitRaw",
@@ -3183,23 +3183,23 @@
             "diff",
             "--name-only",
             "-z",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^1",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656^1",
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656"
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/plans/run-state/alpha/alpha-phase-1.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea:scripts/lib/backlog-store-version.json"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 12 }",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "{ \"version\": 13 }",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3211,8 +3211,8 @@
             "main"
           ],
           "ok": true,
-          "out": "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "4e10a9f07bd3321bd90118f51476cf8a229f9656",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3224,8 +3224,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "011cfee7542bbc8b7e5cfffcf6f954eb6b9a2b5b",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "45a1e8cffeef095db15475a7475a3b02cf283960",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3237,8 +3237,8 @@
             "main"
           ],
           "ok": true,
-          "out": "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "4e10a9f07bd3321bd90118f51476cf8a229f9656",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3250,8 +3250,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "011cfee7542bbc8b7e5cfffcf6f954eb6b9a2b5b",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "45a1e8cffeef095db15475a7475a3b02cf283960",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3263,8 +3263,8 @@
             "refs/heads/run/alpha"
           ],
           "ok": true,
-          "out": "011cfee7542bbc8b7e5cfffcf6f954eb6b9a2b5b",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "45a1e8cffeef095db15475a7475a3b02cf283960",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3276,7 +3276,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3287,8 +3287,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch run/alpha (was 011cfee).",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "Deleted branch run/alpha (was 45a1e8c).",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3303,8 +3303,8 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea alpha: merge run/alpha",
-          "tree": "3a50293c7cf2aaf2"
+          "out": "4e10a9f07bd3321bd90118f51476cf8a229f9656 alpha: merge run/alpha",
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "gitRaw",
@@ -3315,12 +3315,12 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^1",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656^1",
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..bd6f687\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,12 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "gitRaw",
@@ -3328,11 +3328,11 @@
           "args": [
             "rev-list",
             "--count",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^1..07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^2"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656^1..4e10a9f07bd3321bd90118f51476cf8a229f9656^2"
           ],
           "ok": true,
           "out": "5\n",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "gitRaw",
@@ -3345,12 +3345,12 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^1",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656^1",
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\nnew file mode 100644\nindex 0000000..bd6f687\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\n@@ -0,0 +1,12 @@\n+PARKED\n+\n+- Inefficient: none\n+\n+## Open decisions\n+\n+1. **Which spelling.**\n+   - (a) one\n+   - (b) two\n+\n+   **Class:** blocking, Language goals.\n+   **Recommendation (high):** (a).\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "gitRaw",
@@ -3372,12 +3372,12 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea^1",
-            "07e8a6323cbdd6a45376172b4e9a83b9a17af7ea"
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656^1",
+            "4e10a9f07bd3321bd90118f51476cf8a229f9656"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/alpha.md\u001b[m\n\u001b[1mrename to docs/backlog/done/alpha.md\u001b[m\n\u001b[1mdiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\u001b[m\n\u001b[1mdeleted file mode 100644\u001b[m\n\u001b[1mindex bb5ac7f..0000000\u001b[m\n\u001b[1m--- a/docs/backlog/epics/alpha-epic.md\u001b[m\n\u001b[1m+++ /dev/null\u001b[m\n\u001b[36m@@ -1,7 +0,0 @@\u001b[m\n\u001b[31m-# Epic\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-**Status:** READY\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-## Open decisions\u001b[m\n\u001b[31m-\u001b[m\n\u001b[31m-none\u001b[m\n\u001b[1mdiff --git a/docs/plans/run-state/alpha/alpha-phase-1.md b/docs/plans/run-state/alpha/alpha-phase-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..bd6f687\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/docs/plans/run-state/alpha/alpha-phase-1.md\u001b[m\n\u001b[36m@@ -0,0 +1,12 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mPARKED\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m- Inefficient: none\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m## Open decisions\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m1. **Which spelling.**\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (a) one\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   - (b) two\u001b[m\n\u001b[32m+\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Class:** blocking, Language goals.\u001b[m\n\u001b[32m+\u001b[m\u001b[32m   **Recommendation (high):** (a).\u001b[m\n\u001b[1mdiff --git a/work/alpha-1.md b/work/alpha-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..6023750\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/alpha-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32malpha phase 1\u001b[m\n\u001b[1mdiff --git a/work/alpha-2.md b/work/alpha-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..01a5e93\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/alpha-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32malpha phase 2\u001b[m\n",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3389,7 +3389,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3401,7 +3401,7 @@
           ],
           "ok": true,
           "out": "7",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         },
         {
           "runner": "git",
@@ -3413,7 +3413,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3a50293c7cf2aaf2"
+          "tree": "c0f063483b1df76a"
         }
       ]
     }
