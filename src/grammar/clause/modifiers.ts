@@ -31,8 +31,9 @@ export const grammar = {
         { anchor: "predication.md#in-progress", quote: "After a noun in a longer sentence it works like any adjective" },
         { anchor: "joins.md#right-close", quote: "an item's own words go after a noun, so an adjective between two nouns stays on the earlier" },
         { anchor: "dependents.md#which-noun", quote: "One-word description = `/ɡ/` adjective right after the noun, no second sentence" },
+        { anchor: "label-reach.md#identity-endings", quote: "Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon)." },
       ],
-      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }],
+      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }, { text: "zeyel gorel blazozon vehohel.", teach: true }],
       reject: [],
       differ: [["zodozel gonumul dogozel vayebel.", "zodozel dogozel gonumul vayebel."]],
       // The `gl-` word and the `/ɡ/` word after the noun read alike (`word.gl`); the realizer writes the usual one, after
@@ -85,6 +86,8 @@ export const grammar = {
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "Before an adjective → how much of the quality (`welazem gonumul` = very angry)" },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds." },
         { anchor: "comparatives.md#degree-much-slightly", quote: "a degree word (very-and-slightly.md#grading-a-quality) immediately before the shared adjective, after `zol`; after a comparative it sizes the gap" },
+        { anchor: "longer-chains.md#complex-chaining", quote: "a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`)." },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog)." },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -94,6 +97,10 @@ export const grammar = {
         { text: "zodozel welazem gonumul hadurom vowurol.", teach: true },
         { text: "zazozon welazem guzemel.", teach: true },
         { text: "zazozon zalazun zol wohalal gamahum.", teach: true },
+        // A `/w/` before a `/ɡ/` relation word grades the relation, and its `bl-` word stays after it (longer-chains.md#complex-chaining).
+        { text: "zagayul welazem gorel blazozon", teach: true },
+        // A softening `/w/` before a kind word on `/ɡ/` (label-reach.md#how-firmly-a-kind-holds).
+        { text: "zazozon waburom godozel.", teach: true },
       ],
       reject: [],
       differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."], ["zodozel welazem gonumul hadurom vowurol.", "zodozel gonumul welazem hadurom vowurol."]],
@@ -185,6 +192,10 @@ export const grammar = {
         { anchor: "clause.md#which-covers-which", quote: "With one such word, its place changes nothing." },
         { anchor: "clause.md#which-covers-which", quote: "Ordinary `/h/` adverbs never take part." },
         { anchor: "restrictors.md#again", quote: "*again* = the fixed word `herugom`, an ordinary `/h/` adverb: it describes the action itself, takes no occasion words before it, and goes anywhere in the sentence (`zodozel herugom veruvol.`)." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit." },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Placement follows attachment (clause.md#role-letters): `/w/` binds right (just before the kind word), `gul` is `/ɡ/` and binds left (right after the kind word), `hual` is a free `/h/` word (`zazozon hual godozel.` = `zazozon godozel hual.`)." },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`gul` has operand reach (clause.md#which-covers-which), so `hual` covers it wherever it sits: `zazozon godozel gul hual.` = `zazozon hual godozel gul.`" },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "here the `/w/` word goes before the kind word, `gul` right after it, `hual` on either side." },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },
@@ -201,12 +212,21 @@ export const grammar = {
         { text: "zazozon thevemem vowurol.", teach: true },
         { text: "thevemem zazozon vowurol.", teach: true },
         { text: "zodozel herugom veruvol.", teach: true },
+        // A host and its `bl-` word count as one unit beside a plain `/h/` word (longer-chains.md#complex-chaining).
+        { text: "zazozon hadurom hewem blodozel vowurol.", teach: true },
+        // `hual` on either side of the kind word, and over `gul` wherever it sits (label-reach.md#how-firmly-a-kind-holds).
+        { text: "zazozon godozel hual.", teach: true },
+        { text: "zazozon hual godozel.", teach: true },
+        { text: "zazozon godozel gul hual.", teach: true },
+        { text: "zazozon hual godozel gul.", teach: true },
       ],
       reject: [],
       same: [
         ["zodozel hadurom vowurol.", "zodozel vowurol hadurom."],
         ["zazozon thevemem vowurol.", "thevemem zazozon vowurol."],
         ["hadurom thevemem zazozon vowurol.", "thevemem hadurom zazozon vowurol."],
+        ["zazozon hual godozel.", "zazozon godozel hual."],
+        ["zazozon godozel gul hual.", "zazozon hual godozel gul."],
       ],
       differ: [["thewemum thevemem zodozel vowurol.", "thevemem thewemum zodozel vowurol."]],
     },
@@ -374,6 +394,8 @@ export const grammar = {
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "longer-chains.md#complex-chaining", quote: "A plain adjective after the pair describes the extra noun, the one on `bl-`." },
         { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A plain adjective after the unit describes the `bl-` noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`)." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A second relation word after the unit attaches to the `bl-` noun → no two relation words after one noun" },
       ],
       noTeaching: {
         "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective on the bl- noun after a /ɡ/ host needs a hosted bl- word, taught at longer-chains.md#complex-chaining, so no example at clause.md#adjectives-ɡ can show it.",
@@ -402,11 +424,18 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "longer-chains.md#complex-chaining", quote: "The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-` noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March)." },
       ],
       noTeaching: {
         "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective on the bl- noun after an /h/ host needs a hosted bl- word, taught at longer-chains.md#complex-chaining, so no example at clause.md#adjectives-ɡ can show it.",
       },
-      accept: [{ text: "zazozon vezuvel hewem blodozel gadamul.", teach: true }, { text: "zazozon vowurol thezem blozulul gelazem.", teach: true }],
+      accept: [
+        { text: "zazozon vezuvel hewem blodozel gadamul.", teach: true },
+        { text: "zazozon vowurol thezem blozulul gelazem.", teach: true },
+        // A label or a rank on the `bl-` noun stands in the same spot.
+        { text: "zazozon vowurol herom blovuvam g_1962.", teach: true },
+        { text: "zazozon vowurol herom blamalom grogel.", teach: true },
+      ],
       reject: [],
     },
   ],
@@ -423,7 +452,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["left-bound-adjectives.md", "very-and-slightly.md"],
+    judged: ["left-bound-adjectives.md", "very-and-slightly.md", "longer-chains.md"],
     noise: [
       { anchor: "very-and-slightly.md#grading-a-quality", quote: "Six fixed words.", why: "counts the degree words the table lists; they are lexicon roots, and it rules out no form" },
       { anchor: "very-and-slightly.md#grading-a-quality", quote: "Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`).", why: "glosses the six degree words, whose senses the lexicon gives; it rules out no form" },

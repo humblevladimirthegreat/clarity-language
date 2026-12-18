@@ -41,6 +41,7 @@ export const grammar = {
         { anchor: "predication.md#existence", quote: "noun + `/ɡ/` word is that one claim whatever the noun's ending" },
         { anchor: "predication.md#identity", quote: "A kind word on `/ɡ/` is kind / role instead" },
         { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog)" },
       ],
       accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
@@ -128,6 +129,8 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`" },
         { anchor: "predication.md#identity", quote: "The `bl-` label may be a name, a common noun or a pronoun" },
         { anchor: "predication.md#identity", quote: "No `bl-` word → `gorel` after a noun = the same one already mentioned" },
+        { anchor: "label-reach.md#identity-endings", quote: "`-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person)." },
+        { anchor: "collectives.md#adjectives-g", quote: "`gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards)." },
       ],
       accept: [
         { text: "zalazun gorel blazozon.", teach: true },
@@ -143,6 +146,7 @@ export const grammar = {
       differ: [
         ["zazozon gebayol.", "zazozon gorel blebayol."],
         ["zalazun zazozon zal gorel blagayulx.", "zalazun zazozon zal gorelx blagayulx."],
+        ["zalazun gorel blazozon.", "zalazun gorem blazozon."],
       ],
     },
     // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word. The row is homed where its key is
@@ -171,11 +175,14 @@ export const grammar = {
         { anchor: "social-ties.md#social-relations", quote: "Tie root on `/ɡ/` with `-m` (abstract sense) + the other person in a `bl-` word right after it, the same pair as `gewem` + its model; `/b/` = the person the tie points to, the one English puts before *'s* (`zalazun gamayam blazozon.` = Alazun is Azozon's friend)." },
         { anchor: "social-ties.md#social-relations", quote: "On a noun in a longer sentence: `zazozon dalazun gegobom blazozon vayebel.` Swap the names → the tie runs the other way (`zalazun gegobom blazozon.` vs `zazozon gegobom blalazun.`)." },
         { anchor: "social-ties.md#social-relations", quote: "any root whose abstract sense is a tie (`gawem` *bound to*)" },
+        { anchor: "label-reach.md#identity-endings", quote: "identity = first label + `gorel` + the other label on `/b/` right after it" },
+        { anchor: "label-reach.md#identity-endings", quote: "`-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon)." },
+        { anchor: "label-reach.md#identity-endings", quote: "identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other." },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",
       },
-      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
+      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, { text: "zalazun gorem blazozon.", teach: true }, { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
       reject: [],
       differ: [["zalazun gegobom blazozon.", "zazozon gegobom blalazun."]],
     },
@@ -195,6 +202,7 @@ export const grammar = {
           anchor: "label-reach.md#identity-endings",
           quote: "With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*.",
         },
+        { anchor: "label-reach.md#identity-endings", quote: "No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book)." },
       ],
       accept: ["zalazun danal gorem varuyol.", "zalazun gorem.", { text: "zahelan danal gorem varuyol.", teach: true }],
       reject: [],
@@ -252,15 +260,17 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["predication.md"],
+    judged: ["predication.md", "label-reach.md"],
     noise: [
       { anchor: "predication.md#classification", quote: "Called classification: it puts someone in a category.", why: "the name of the construction; it rules out no form" },
       { anchor: "predication.md#in-progress", quote: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
       { anchor: "predication.md#in-progress", quote: "The same root as the verb reports the event without saying it is under way", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
       { anchor: "predication.md#in-progress", quote: "Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.m`), backed there; no form is ruled out" },
+      { anchor: "label-reach.md#identity-endings", quote: "Claim the match outright → `-l`; only *basically* → `-m`.", why: "advice on choosing the ending; both the `gorel` and the `gorem` pair are accepted" },
     ],
     pending: [
       { anchor: "predication.md#in-progress", quote: "A thing root on `/ɡ/` stays a kind", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
+      { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "a second way to say `hal`", why: "the reader reads `zazozon godozel hal.` as the restrictor `hal` over a plain kind and `zazozon godozel gul hual.` as `hual` over a `u` list on the kind, so a `same` pair of the two reads differently" },
     ],
   },
 } satisfies GrammarFile;
