@@ -1,9 +1,9 @@
 # forms-word-grammar: handoff
 
-**Status:** IN PROGRESS, 2026-12-18, phase 5 done (C7a done: the series sets row-driven; C7b begun).
-**Landable cut:** C7 (its phase-5 commits, each a whole change): D1, D2, D3, D4 and D8 hold through it (and D5, D9, D10 at its end)
+**Status:** IN PROGRESS, 2026-12-18, phase 6 done (C7b in part: the ending sets from 2133 and 1625 differing texts to 253 and 197).
+**Landable cut:** C7 (its phase-6 commits, each a whole change): D1, D2, D3, D4 and D8 hold through it (and D5, D9, D10 at its end)
 
-Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast from the map: 4 phases (C1 took phase 1; C2 and C3 phase 2; C6 phase 3; C7, C8 and the close phase 4, a fifth if C7 runs long). C7 ran long: phase 4 took its series part; phase 5 the series leftovers and the first of the endings; phase 6 the endings' rest and the role letters, phase 7 the number markers, C8 and the close.
+Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast from the map: 4 phases (C1 took phase 1; C2 and C3 phase 2; C6 phase 3; C7, C8 and the close phase 4, a fifth if C7 runs long). C7 ran long: phase 4 took its series part; phase 5 the series leftovers and the first of the endings; phase 6 most of the endings' rest; phase 7 the endings' last causes and the role letters, phase 8 the number markers, C8 and the close.
 
 ## Work map
 
@@ -11,12 +11,12 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 - D2 (the build fails a stale block): C1, holds.
 - D3 (the build fails a letter literal outside a block, unless `form:`): C1, holds.
 - D4 (a word parser generated in memory for another inventory; no browser entry reaches it): C2, holds.
-- D5 (`src/parse/word.test.ts` passes unchanged): C5, checked after every cluster; held at phase 5's end.
-- D6 (the drill reports every spelling set row-driven, held-back members named with their row): C3, C6 and C7a done, C7 in part (C7b begun; C7c, C7d open).
+- D5 (`src/parse/word.test.ts` passes unchanged): C5, checked after every cluster; held at phase 6's end.
+- D6 (the drill reports every spelling set row-driven, held-back members named with their row): C3, C6 and C7a done, C7 in part (C7b most done; C7c, C7d open).
 - D7 (`npm test` runs the drill on a sample of sets within the test budget): C8, open (the sample test is in, over the budget).
 - D8 (grammar tables states which word-grammar rules are generated and how): C4 and C2, holds; C3 adds any drill rule it changes to `### The forms drill`.
-- D9 (`engine-diff --diff` zero): C5, checked after every cluster; 0 differences at phase 5's end.
-- D10 (`verify --changed` passes): C5, checked after every cluster; full `verify` at phase 5's end PASS.
+- D9 (`engine-diff --diff` zero): C5, checked after every cluster; 0 differences at phase 6's end (base `fa4e7c05`).
+- D10 (`verify --changed` passes): C5, checked after every cluster; full `verify` at phase 6's end PASS.
 
 - C1 (D1, D2, D3): landable (the blocks write what the hand-written rules said; engine-diff 0).
 - C2 (D4): landable (the default parser is unchanged; another inventory gets its own).
@@ -58,7 +58,7 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 - `src/parse/tokenize.ts`
 - `src/parse/morph-gloss.ts`
 - `src/parse/inspect.ts`
-- `src/parse/gloss-inverse.ts`
+- `src/parse/gloss-inverse.ts` (phase 6 reopened it: its pronoun, overlay, same-role and say forms write their ending as the inventory spells it)
 - `src/parse/ambiguity.ts`
 - `src/browser-entries.test.ts`
 - `src/forms/inventory.test.ts`
@@ -80,12 +80,13 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 
 ## Clusters left
 
-1. C7b (D6, part), the endings, the rest. Survey at phase 5's end (`tmp/scratch/survey-p5g.log`, untracked): `parser.ENDINGS` 2133 of 8243 differ (was 6901), `parser.RESPECTIVELY_ENDINGS` 1625 of 8089 (now measured on the ending, the same trade `l`, `m`); `parser.WORD_ENDING_CONSTRUCTIONS` not surveyed. The causes, largest first:
-   - a whole word the ending trade respells but the traded inventory does not move: an overlay word (`thubom` → `thubon`, 1159 `realize` gaps `noSpell overlay:evidential:th`) and a closed pronoun (`zuwen` → `zuwel` realized `zuwen`, *performance*; `zawan`, `zayan`, `zalen`, `bluwen`, about 300). The respeller spells their ending by the slot rule, while `closed.pronoun` and the `overlay.*` sets spell them whole. Either extend `recomposedPlaced` (`src/forms/drill.ts`) to every whole-word set whose words a slot trade respells (`closed.pronoun`, each `overlay.*` set, with its overlay rows moved by `tradedOverlays`), as phase 5 did for `parser.TIME_JOINS`, or have `spellParts` (`src/forms/respell.ts`) keep them whole as it keeps an act word; the first follows the grammar wherever a pronoun or an overlay sense is a root and an ending;
-   - a resume's antecedent (`read` 99: `zeyer -> geyem` lost): a resume finds its antecedent by the letters of its ending (look in `src/interpret/` for the resume match, `src/interpret/match.ts:153` rewrites an ending by letters);
-   - a feeling word's horizon read as reversibility (`parse` 24: `modifiable` → `irreversible`; `wawethumel` → `wawethumem`): the respeller trades the horizon slot's letters with the ending (`spellPart` by slot `horizon`? check `wordParts` of a feeling word), or a feeling reader compares an ending by letters (`src/parse/` feeling gloss);
-   - realizer leaves still written from a code ending: `gram` → `gral` (20), `bram`, `hram`, `hwuvan` (a number or say word on an ending), `solve` 29 (`zodozem` in the solver's words), `parse` 9 `d-CITE[...]` (a cite span's name read by its letters).
-   Sites the phase-4 survey named and not yet read: `src/parse/gloss-leaf-ability.ts:33` (`endings = leaf[2] ? ["r"] : abstract ? ["m"] : plain`, spellings written as literals), `src/realize/link-stand-in.ts:19` and `src/realize/body-stand-in.ts:96` (compare a view's ending code with `formOfJob(tables.inventory, …)`, which should be `codeInventory()`), `src/parse/morph-gloss-labels.ts:60` (`spanHookGloss`, the spelling side). Files: `src/forms/drill.ts`, `src/forms/respell.ts`, the realizer's word writers, the readers the survey names.
+1. C7b (D6, part), the endings, the last causes. Survey at phase 6's end (`tmp/scratch/survey-p6h.log`, untracked; `survey.ts` now keys a realize gap by its reading key): `parser.ENDINGS` 253 of 8250 differ, `parser.RESPECTIVELY_ENDINGS` 197 of 8097; `parser.WORD_ENDING_CONSTRUCTIONS` not surveyed. The causes, largest first:
+   - a resume's antecedent (`read` 100 and 65, `-> -> -`, and 17 and 10 `-> -> |`: `zuoxuvuvur -> zuoxuvuvum` lost, `zeyer -> geyem`): the reader finds a resume's antecedent by the letters of its ending; look in `src/interpret/` for the resume match (`src/interpret/match.ts:153` rewrites an ending by letters);
+   - the solver's words (`solve` 30, `zodozem -> zodozel` in `beginner/joins.md:143`, a short reply's message quoting the words);
+   - realizer leaves still written from a code ending: `hodaxom` → `hodaxol` (19 in the `RESPECTIVELY_ENDINGS` trade), `wodaxan` → `wodaxam` (6, a numeric prefix: `src/parse/gloss-built.ts:124`, `${number}${about ? "m" : ""}`), `grugem` → `grugel` and `grudom` (number words), `vowurolun` (a listed hook compound, `listedLeaf`);
+   - `realize gap noRule unit:writingSpan` (7) and `noSpell claim` (13): a cite span's words (`d@[onurel alazul]`), which the respeller now respells; the realizer writes a span's words from elsewhere;
+   - `parse` 10 `reject -> accept` and 5 `accept -> reject`, `w-←very -> w-←elephant` (5, a resume of a degree word), `z-←episode-recipient-bond` (2, a role-compound resume).
+   Files: `src/forms/drill.ts`, `src/forms/respell.ts`, the readers and realizer leaves the survey names.
 2. C7a is done: `parser.SPAN_VOWELS` is made of nothing (its vowels sit inside range hook words the hook sets spell; `slotOwnedElsewhere`), so it reports `no-trade`.
 3. C7c (D6, part), the role letters: `parser.JOIN_BY_POS`, `STACKED_JOIN_R_POS`, `WORD_PLURAL_CONSTRUCTIONS`. The full drill throws on `JOIN_BY_POS` (and `STACKED_JOIN_R_POS`): `form tables: closed.linker.next (xevewom) does not start with form.roleLetter.joiner (z)` from `movedFormInventory` (`src/forms/inventory.ts:152`), since `parser.LINKER_ENGLISH` cuts `form.roleLetter.joiner` off each `closed.linker` word and the data words do not move with the letter. A role letter is the first letter of every closed word on it, so a trade of role letters must move the data words that start with it, or the drill hold back the letters a closed set spells with (a row naming why). Read `src/parse/tokens.ts:461` (`JOIN_BY_POS`) too.
 4. C7d (D6, part), the number markers: `parser.SPAN_ENDPOINT_KIND` (1016 of 1400 at phase 3's end, first at `realize`, `slot marker`); `src/parse/hook-jobs.ts:55`, `src/parse/number-marker.ts:31`, `src/parse/gloss-leaf-number-label.ts` (`"ye"` 114, `"ya"` 123), `src/parse/word-shape.ts` `bodyEnds` (parses number stems with the default parser; `parseNumberStem(text, parser?)` takes one).
@@ -100,13 +101,14 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 - `src/parse/slot-match.ts`: `SET_PARTS` of the series sets (`parser.JOIN_SERIES`, `KIND_SERIES`, `RANK_SERIES`, `STAND_IN_CONSTRUCTIONS`) read `seriesForm` (the code spelled by the tables' inventory); C7 does the same for the slot sets it opens.
 - `src/parse/classify.ts`: `isRestrictor` and `standInKind` read with `codeInventory()`; `restrictorShape` spells the series and ending from their codes before `timeJoinCode`. C7b and C7c may touch it.
 - `src/parse/morph-gloss-labels.ts`: `fenceJoinLabel` reads with `codeInventory()`; `spanHookGloss` (60) for C7a / C7b.
-- `src/realize/words.ts` (phase 5: `leaf` writes a content word's ending code with `endingCodeSpelling` unless `spelledOverlayCode` respelled it), `src/realize/terms-blank.ts`, `src/realize/terms.ts`, `src/realize/lists.ts`, `src/realize/body-stand-in.ts`, `src/realize/terms-stand-in.ts`: a join word's series and ending spelled by `joinCodeSpelling`; C7 finds the paths left.
-- `src/realize/meaning.test.ts:158`: the names the realizer may import from `src/parse/word-codes.ts` (now with `joinCodeSpelling` and `endingCodeSpelling`); add each new one.
+- `src/realize/words.ts` (phase 5: `leaf` writes a content word's ending code with `endingCodeSpelling` unless `spelledOverlayCode` respelled it; phase 6: a pronoun the inventory respells with `endingWrittenForm`), `src/realize/terms-blank.ts`, `src/realize/terms.ts`, `src/realize/lists.ts`, `src/realize/body-stand-in.ts`, `src/realize/terms-stand-in.ts`: a join word's series and ending spelled by `joinCodeSpelling`; C7 finds the paths left.
+- `src/realize/meaning.test.ts:158`: the names the realizer may import from `src/parse/word-codes.ts` (now with `joinCodeSpelling`, `endingCodeSpelling` and `endingWrittenForm`); add each new one.
+- `src/parse/gloss-leaf-*.ts`, `src/parse/gloss-numbers.ts`, `src/parse/gloss-built.ts`, `src/realize/frames-say.ts`, `src/realize/frames-sake.ts`, `src/realize/terms-special.ts`, `src/realize/link-stand-in.ts`, `src/realize/body-stand-in.ts`: phase 6 spelled their endings by the inventory; C7b's last causes may reach `src/parse/gloss-built.ts:124` (a numeric prefix's `m`) and the listed hook compounds.
 - `src/realize/terms.ts`: `barWord` (about 506-520) writes a bar on **-r** with `spelledOverlayCode`.
 - `src/parse/slot-match.ts`: the `parser.TIME_JOINS` slot spells its word with `joinCodeSpelling(word.pos ?? "", series, ending, inventory)`, so a join no member holds matches none.
 - `src/interpret/labels.ts`: reads a series and an ending with `codeInventory()`.
-- `src/forms/respell.ts`: `spellParts` leaves an act, stance or polar word to the whole-word rule; since phase 5 a `parser.TIME_JOINS` restrictor respells by its series and ending like any join word. C7b may keep a pronoun or overlay word whole here.
-- `src/forms/drill.ts`: `hostSet(set, cycle, inventory)` (a set not in the inventory trades the smallest set spelling every traded member); `recomposedPlaced(inventory, host, to)` (phase 5): each `placedAfter` set other than the host takes the spellings `respellWord(letter + member, DEFAULT_INVENTORY, to)` gives, through `movedFormInventory`; `tradedTables` builds `to` with `tradedInventory` from the context. C7b may widen it to the pronoun and overlay sets.
+- `src/forms/respell.ts`: `spellParts` leaves an act, stance or polar word to the whole-word rule; since phase 5 a `parser.TIME_JOINS` restrictor respells by its series and ending like any join word. Phase 6: `spellPart` trades a feeling word's horizon by the ending map (`slotSpelledAs`), and `textWords` gives a cite or aside span's words (`spanWords`, `inSpan: true`), less the editorial close marks.
+- `src/forms/drill.ts`: `hostSet(set, cycle, inventory)` (a set not in the inventory trades the smallest set spelling every traded member); `recomposedPlaced(inventory, host, to)` (phase 5): each `placedAfter` set other than the host takes the spellings `respellWord(letter + member, DEFAULT_INVENTORY, to)` gives, through `movedFormInventory`; `tradedTables` builds `to` with `tradedInventory` from the context. Phase 6 tried widening it to `closed.pronoun` and the overlay sets and reverted it (Facts).
 - `docs/meta/grammar-tables.md`: `### The forms drill`; C8 rewrites the paragraph's last sentence.
 - `src/forms/inventory.ts`: `movedFormInventory` (about 120-154), for C7c.
 - `src/forms/drill-sets.ts` (phase 5: `measureSets` puts a set whose members name another set's slot values in that slot, and a set that spells its own members in a slot an own-spelling set a row names owns as `none`, `slotOwnedElsewhere`), `src/forms/drill.test.ts`: C7 and C8.
@@ -133,6 +135,10 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 - A survey script: `tmp/scratch/survey.ts SET…` (untracked; `npx --no-install tsx survey.ts parser.X` from `tmp/scratch/`) groups a set's differences by stage and first differing token, two examples each; about 2 minutes a set.
 - `src/forms/drill-sets.ts` exports `placedAfter(set, files?) → string[] | undefined`: the role letters every row slot naming a `parser.*` set gives, when the set spells each member itself (no `same`) and no slot names endings or a root; only `parser.TIME_JOINS` (`h`) has one. `measureOne` measures such a set as senses after those letters, and `senseRoles` returns them. `src/forms/respell.ts` `spellParts` respells a hooked join's series and ending by the sense rule of its role letter (`hookedJoinJoin`).
 - `drillSet(set, ctx, keep = 3)` (`src/forms/drill.ts`) keeps the first `keep` differences in `result.first`; `drillSet(set, ctx, Infinity)` lists them all, for a survey (each with `stage`, `source`, `text`, `respelled`, `expected`, `got`). The seven hook sets take about 40 s; a slot set on thousands of texts some minutes.
+- `src/parse/word-codes.ts` exports `endingWrittenForm(form, inventory) → string` (phase 6): a `closed.pronoun` member or an overlay sense form, stem + one-letter ending + optional `-x`, with its ending written by `endingCodeSpelling`; it throws on another shape. The sets and the overlay rows hold their words with the code's ending, as the parser reads them (`pronounCodeOf` builds root + `word.ending` code; overlay rows are keyed by code sense form), so a trade of the endings does not move `closed.pronoun` or the overlay sets: recomposing them in the drill's traded inventory (as `recomposedPlaced` does `parser.TIME_JOINS`) made the parser read `thubon` as *PATTERN.strong* and doubled the ending trade (4304 differing), and was reverted.
+- Every gloss leaf family writes an ending as `endingCodeSpelling(code, index.inventory)` (`GlossIndex.inventory`), and the gloss index's pronoun, overlay, same-role and say forms with `endingWrittenForm` or `endingCodeSpelling`; `scaleCandidates`, `digitlessCandidates`, `greetingCandidates` and `specialGreetingCandidates` now take `(core, index)`. A holder's host is read inside the word's root by its overlay sense form (`seamHosts`, classify.ts), so `holderCandidates` writes the host with its code ending (`HOST_ENDINGS`), and the respeller keeps it. A hook prefix's front drops the code's `l` (`hookByLabel`, `gloss-built.ts`, against `codeInventory()`).
+- The word parser reads a feeling word's horizon through the generated `Horizon` block, from the endings' jobs (`word-blocks.ts:141`), so the horizon is an ending code everywhere.
+- `tmp/scratch/survey-f.ts` (untracked) is `survey.ts` over the corpus texts a `FILTER` regex matches, for a quick look at one cause; `tmp/scratch/p6-real2.ts SET TEXT…` prints the traded gloss and realization of given texts (its corpus is those texts, so give ones that hold every member, or the set does not trade).
 - `scripts/unit-worktree.ts:299` runs `generate:word` when `word.peggy` changes, before `grammar-sets --write`; `scripts/lib/retie-forms.ts:123` runs `grammar-sets -- --write` after a forms retie.
 
 ## Decisions settled
@@ -155,3 +161,7 @@ Story `forms-word-grammar.md`, epic `forms-from-rows.md#word-grammar`. Forecast 
 - A `parser.TIME_JOINS` word moves with a series or ending trade: the drill's traded tables spell the set as the respeller writes its words (`recomposedPlaced`), replacing phase 4's choice to keep it out of the trade, which made a traded join on `/h/` spell a member (`huel` → `hual`); holding back every series member a member is made of left five sets with no trade (autonomous, following the grammar: the row `hookedJoinRestrictor` names its words as series and ending).
 - `parser.SPAN_VOWELS` is made of nothing a word part shows: its vowels lie inside range hook words the hook sets spell and readers read by hook code (`isSpanHook`), so the drill no longer trades the join series for it (autonomous, code shape).
 - A set whose members name another set's slot values is measured in that slot (`parser.RESPECTIVELY_ENDINGS` on the ending), whatever slot holds the same letters (autonomous, code shape).
+- A pronoun (`closed.pronoun`) and an overlay sense form keep the code's ending in their sets and rows, and a word that writes one spells its ending by the inventory (`endingWrittenForm`), rather than the drill moving those sets with an ending trade (autonomous, code shape: the parser reads both by root and ending code, and moving them doubled the trade).
+- A feeling word's horizon trades with the endings (autonomous, following the grammar: how-you-feel.md#feeling-word turns the grain ending mid-word, and the word grammar's `Horizon` block spells it from the endings).
+- A cite or aside span's words are respelled with the text, less the editorial close marks (autonomous, following the grammar: spans.md#writing and spans.md#asides-th hold Ageben words, which the parser reads).
+- A holder's host keeps its code ending inside the word (`theyomazozol` under an ending trade), as the respeller writes it (autonomous, code shape: the parser finds the host inside the word's root by its overlay sense form, not as an ending).
