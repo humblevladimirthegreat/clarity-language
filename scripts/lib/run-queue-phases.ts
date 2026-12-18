@@ -24,7 +24,7 @@ import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, checkerAgent, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
+import { type RunnerSettings, checkerAgent, contextTokens, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
@@ -100,7 +100,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The owner runs at the story's own `effort`; a story with none stopped above. The phase at the cap, its rest and
     // its fix are told they are the last, so the owner cuts the story where the branch would merge (conducting.md#cap-cut).
     const final = phaseNumber(phase) === phaseCap;
-    const launch: PhaseLaunch = { rest, final, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...transport };
+    const launch: PhaseLaunch = { rest, final, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);

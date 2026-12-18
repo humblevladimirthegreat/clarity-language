@@ -42,7 +42,7 @@
               </div>
               <div class="control-row">
                 <label title="The most phases one story runs; a story whose next phase would pass it parks. Empty for the default">phase cap <input id="phase-cap" class="narrow" type="number" min="1" step="1" placeholder="def" /></label>
-                <label title="The context size, in tokens, at which a phase owner is told to hand off. Empty for the default">context <input id="context-threshold" type="number" min="1" step="1000" placeholder="default" /></label>
+                <label title="The context size, in thousands of tokens (300 is 300k), at which a phase owner is told to hand off: 50 to 1000. Empty for the default, 300">context (k) <input id="context-threshold" type="number" min="50" max="1000" step="10" placeholder="300" /></label>
               </div>
             </details>
           </form>

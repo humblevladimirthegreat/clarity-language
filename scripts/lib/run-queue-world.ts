@@ -41,7 +41,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     fableOverride: false,
     haltOnPark: false,
     phaseCap: 6,
-    contextThreshold: 200000,
+    contextThreshold: 300,
     prioritize: null,
     ...extra,
   };

@@ -73,7 +73,7 @@ import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
@@ -481,13 +481,13 @@ async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
 
 /**
  * Each slot story's live readouts (`slotLive`) at `now`, from files alone: the threshold of a `claude -p` owner is the
- * settings' `contextThreshold`.
+ * settings' `contextThreshold`, in tokens.
  */
 function liveReadouts(root: Checkout, settings: Record<string, unknown> | null, now: Date): Record<string, SlotLiveView> {
   const ids = slotIds(root);
   if (ids.length === 0) return {};
   const lock = readLock(root);
-  const threshold = typeof settings?.["contextThreshold"] === "number" ? settings["contextThreshold"] : null;
+  const threshold = typeof settings?.["contextThreshold"] === "number" ? contextTokens(settings["contextThreshold"]) : null;
   return Object.fromEntries(ids.map((id) => [id, slotLive(id, lock, now.getTime(), { mainRoot: root, threshold })]));
 }
 

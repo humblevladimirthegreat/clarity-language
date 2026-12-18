@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   clearedStops,
+  contextTokens,
   countedMerge,
   isStopWhen,
   launchSettings,
@@ -53,21 +54,24 @@ describe("run-queue settings", () => {
   });
 
   it("reads phaseCap, contextThreshold and prioritize, shows them on the standing line, and refuses a bad value", () => {
-    const set = parseSettings('{"stories": 1, "phaseCap": 3, "contextThreshold": 200000, "prioritize": "widest"}') as RunnerSettings;
-    assert.deepEqual([standingOf(set).phaseCap, standingOf(set).contextThreshold, standingOf(set).prioritize], [3, 200000, "widest"]);
-    assert.equal(standingLine(set), "parallel 1 (default), phaseCap 3, contextThreshold 200000, prioritize widest");
+    const set = parseSettings('{"stories": 1, "phaseCap": 3, "contextThreshold": 200, "prioritize": "widest"}') as RunnerSettings;
+    assert.deepEqual([standingOf(set).phaseCap, standingOf(set).contextThreshold, standingOf(set).prioritize], [3, 200, "widest"]);
+    assert.equal(standingLine(set), "parallel 1 (default), phaseCap 3, contextThreshold 200, prioritize widest");
     assert.equal(launchSettings(set, { stories: 2 })!.prioritize, "widest", "a limit flag keeps it");
     assert.equal(parseSettings('{"stories": 1, "phaseCap": 2.5}'), "phaseCap must be null or a whole number, at least 1");
-    assert.equal(parseSettings('{"stories": 1, "contextThreshold": "300k"}'), "contextThreshold must be null or a whole number of tokens above 0");
+    const refusal = "contextThreshold must be null or a whole number of thousands of tokens, from 50 to 1000";
+    for (const bad of ['"300k"', "49", "1001", "200000", "120.5"]) assert.equal(parseSettings(`{"stories": 1, "contextThreshold": ${bad}}`), refusal, bad);
+    for (const edge of [50, 1000]) assert.equal(standingOf(parseSettings(`{"stories": 1, "contextThreshold": ${edge}}`) as RunnerSettings).contextThreshold, edge);
+    assert.equal(contextTokens(standingOf(NO_STANDING).contextThreshold), 300_000);
     assert.equal(parseSettings('{"stories": 1, "prioritize": "smallest"}'), 'prioritize must be null, "largest", "widest" or "blocking"');
   });
 
   it("reads the standing keys, each null or missing one its default, and parallel 1 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
-    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
-    assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)");
-    assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
+    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null });
+    assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 300 (default)");
+    assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)");
     const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;
     assert.deepEqual(old, parseSettings('{"stories": 1}'), "an owner or checker an older runner stored is dropped");
     assert.ok(isModelWord("fable"));
@@ -202,7 +206,7 @@ describe("run-queue settings", () => {
     assert.equal(resolveModel("sonnet", { fableOverride: true }), "sonnet");
     assert.deepEqual([ownerModel({ fableOverride: false }), ownerModel({ fableOverride: true })], ["opus", "fable"]);
     assert.deepEqual([checkerAgent({ fableOverride: false }), checkerAgent({ fableOverride: true })], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }], "the effort is kept");
-    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on");
+    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), fableOverride on");
   });
 
   it("fableOverride and haltOnPark round-trip through the settings, refuse a string, and survive a launch unless a flag replaces them", () => {
@@ -213,6 +217,6 @@ describe("run-queue settings", () => {
     const file = settingsOf({ ceiling: 90, fableOverride: true, haltOnPark: true });
     assert.deepEqual([launchSettings(file, { stories: 1 })!.fableOverride, launchSettings(file, { stories: 1 })!.haltOnPark], [true, true], "a limit flag keeps them");
     assert.equal(launchSettings(file, { fableOverride: false })!.fableOverride, false, "a flag replaces it");
-    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), haltOnPark on");
+    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), haltOnPark on");
   });
 });

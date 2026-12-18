@@ -198,8 +198,8 @@ describe("runner-ui server", () => {
     const all = { ...asked, parallel: 3, skipRetro: true, transport: "session" as const, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
     assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
     assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
-    assert.match(await post({ phaseCap: 3, contextThreshold: 150000 }), /set phaseCap and contextThreshold: phaseCap 3, contextThreshold 150000$/);
-    assert.match(await post({ phaseCap: null, contextThreshold: null }), /phaseCap 6 \(default\), contextThreshold 200000 \(default\)$/);
+    assert.match(await post({ phaseCap: 3, contextThreshold: 150 }), /set phaseCap and contextThreshold: phaseCap 3, contextThreshold 150$/);
+    assert.match(await post({ phaseCap: null, contextThreshold: null }), /phaseCap 6 \(default\), contextThreshold 300 \(default\)$/);
     await post({ stories: null, stopAt: null, skipRetro: false, fableOverride: false });
     assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, fableOverride: false }, "null clears a key");
   });

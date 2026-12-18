@@ -83,7 +83,11 @@ export type QueueSettings = {
   haltOnPark: boolean;
   /** How many phases a story may run before it parks with its handoff for the user; `DEFAULT_PHASE_CAP` when the settings leave it out. */
   phaseCap: number;
-  /** The context size, in tokens, at which the context hook tells a phase owner to hand off; `DEFAULT_CONTEXT_THRESHOLD` when the settings leave it out. */
+  /**
+   * The context size, in thousands of tokens (`300` is 300k), at which the context hook tells a phase owner to hand
+   * off, from `MIN_CONTEXT_THRESHOLD` to `MAX_CONTEXT_THRESHOLD`; `DEFAULT_CONTEXT_THRESHOLD` when the settings leave it
+   * out. `contextTokens` turns it into the tokens a launch carries.
+   */
   contextThreshold: number;
   /**
    * The order in which the runner starts new stories (`rankedNext`): `largest` the most phases first, `widest` the most
@@ -105,8 +109,16 @@ export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PARALLEL = 1;
 export const DEFAULT_PHASE_CAP = 6;
-/** The context hook's own default, 200k tokens: `DEFAULT_THRESHOLD` of `scripts/hooks/count-calls.mjs`, which `context-threshold.mjs` re-exports; `count-calls.test.ts` checks that they agree. */
-export const DEFAULT_CONTEXT_THRESHOLD = 200000;
+/** The context hook's own default in thousands of tokens, 300k: `DEFAULT_THRESHOLD` of `scripts/hooks/count-calls.mjs`, which `context-threshold.mjs` re-exports; `count-calls.test.ts` checks that they agree. */
+export const DEFAULT_CONTEXT_THRESHOLD = 300;
+/** The least and the most `contextThreshold` the settings take, in thousands of tokens. */
+export const MIN_CONTEXT_THRESHOLD = 50;
+export const MAX_CONTEXT_THRESHOLD = 1000;
+
+/** The tokens of a `contextThreshold` of `thousands`: what a launch carries (`PHASE_OWNER_CONTEXT`, the launch request). */
+export function contextTokens(thousands: number): number {
+  return thousands * 1000;
+}
 export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
@@ -203,7 +215,7 @@ export const settingsSchema = z.object({
   fableOverride: orNull(z.boolean()),
   haltOnPark: orNull(z.boolean()),
   phaseCap: orNull(z.number().int().min(1)),
-  contextThreshold: orNull(z.number().int().positive()),
+  contextThreshold: orNull(z.number().int().min(MIN_CONTEXT_THRESHOLD).max(MAX_CONTEXT_THRESHOLD)),
   prioritize: orNull(z.enum(PRIORITIZE_ORDERS)),
   ceiling: orNull(z.number().refine(validCeiling)),
   stories: orNull(z.number().int().min(0)),
@@ -231,7 +243,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   fableOverride: () => "fableOverride must be null, true or false",
   haltOnPark: () => "haltOnPark must be null, true or false",
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
-  contextThreshold: () => "contextThreshold must be null or a whole number of tokens above 0",
+  contextThreshold: () => `contextThreshold must be null or a whole number of thousands of tokens, from ${MIN_CONTEXT_THRESHOLD} to ${MAX_CONTEXT_THRESHOLD}`,
   prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.slice(0, -1).map((o) => `"${o}"`).join(", ")} or "${PRIORITIZE_ORDERS.at(-1)}"`,
   ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
   stories: () => "stories must be null or a whole number, at least 0",
@@ -372,7 +384,7 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 }
 
 /**
- * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)`,
+ * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)`,
  * and `, fableOverride on`, `, haltOnPark on` and `, prioritize largest` end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {

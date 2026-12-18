@@ -129,7 +129,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2", "alpha:3"]);
     assert.deepEqual(
       w.owners.map((o) => `${o.phase} ${o.rest} ${o.contextThreshold}`),
-      ["alpha:1 false 200000", "alpha:2 false 200000", "alpha:3 false 200000"],
+      ["alpha:1 false 300000", "alpha:2 false 300000", "alpha:3 false 300000"],
     );
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.merges, ["alpha"]);
@@ -492,7 +492,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
     const owner = w.owners[0]!;
-    assert.deepEqual([owner.model, owner.effort, owner.contextThreshold], ["opus", "high", 200000]);
+    assert.deepEqual([owner.model, owner.effort, owner.contextThreshold], ["opus", "high", 300000]);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "medium"]);
   });
@@ -519,7 +519,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["fable", "medium"]);
-    assert.ok(w.lines.includes("run-queue: settings: parallel 1, phaseCap 6, contextThreshold 200000, fableOverride on"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: parallel 1, phaseCap 6, contextThreshold 300, fableOverride on"), w.lines.join("\n"));
   });
 
   it("a signal finishes the running phase, starts no new one, records no stop, and the next plain launch finishes", async () => {
@@ -801,7 +801,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left, transport process"));
     // alpha's merge wrote stories 1; the store then holds none, and beta's merge counts off the last read limits.
-    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left, transport process; parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
+    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left, transport process; parallel 1, phaseCap 6, contextThreshold 300"), lines.join("\n"));
     assert.equal(w.limits, null);
   });
 

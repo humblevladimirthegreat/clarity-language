@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
-import { DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
+import { contextTokens as thresholdTokens, DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
@@ -75,8 +75,8 @@ describe("count-calls", () => {
   });
 
   it("takes the phase owner's threshold, else the default, which is also the default of the runner's contextThreshold and of conduct's --context", () => {
-    assert.equal(DEFAULT_CONTEXT_THRESHOLD, DEFAULT_THRESHOLD);
-    assert.equal(standingOf(NO_STANDING).contextThreshold, DEFAULT_THRESHOLD);
+    assert.equal(thresholdTokens(DEFAULT_CONTEXT_THRESHOLD), DEFAULT_THRESHOLD);
+    assert.equal(thresholdTokens(standingOf(NO_STANDING).contextThreshold), DEFAULT_THRESHOLD);
     assert.equal(DEFAULT_CONTEXT, DEFAULT_THRESHOLD);
     assert.equal(parseArgs(["x", "1"]).context, DEFAULT_THRESHOLD);
     assert.equal(workerThreshold({}), DEFAULT_THRESHOLD);
@@ -125,7 +125,7 @@ describe("count-calls", () => {
       const text = contextDue(worker, {}, dir, at(312_400));
       assert.equal(
         text,
-        "Your context is at 312k tokens, past the context threshold of 200k. " +
+        "Your context is at 312k tokens, past the context threshold of 300k. " +
           "Finish the item you are on and start no new one; then leave the tree green and report done, **left:** (as steps), " +
           "**read:** (file ranges and what you found there) and files touched.",
       );

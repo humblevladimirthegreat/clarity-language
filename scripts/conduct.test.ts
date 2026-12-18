@@ -15,9 +15,9 @@ import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEf
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("conduct arguments", () => {
-  it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 200k context", () => {
+  it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 300k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, final: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 200000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, final: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 300000, fableOverride: false });
     }
   });
 
@@ -149,7 +149,7 @@ describe("conduct arguments", () => {
     assert.deepEqual(claudeEnv({ PATH: "/bin", HOME: "/h", CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" }), {
       PATH: "/bin",
       HOME: "/h",
-      PHASE_OWNER_CONTEXT: "200000",
+      PHASE_OWNER_CONTEXT: "300000",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
     assert.deepEqual(claudeEnv({}, true, 250000), { [CONTEXT_ENV]: "250000", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", FABLE_OVERRIDE: "1" });

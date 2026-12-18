@@ -47,7 +47,7 @@ import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
-import { DEFAULT_CONTEXT_THRESHOLD, resolveModel } from "./lib/run-queue-settings.js";
+import { contextTokens, DEFAULT_CONTEXT_THRESHOLD, resolveModel } from "./lib/run-queue-settings.js";
 import { EFFORTS, OWNER_MODEL, reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
@@ -61,8 +61,8 @@ export const MIN_CLAUDE = "2.1.332";
 /** The environment variable the context hook reads its threshold from (`THRESHOLD_ENV` of scripts/hooks/context-threshold.mjs). */
 export const CONTEXT_ENV = "PHASE_OWNER_CONTEXT";
 
-/** The context threshold with no `--context`: the runner's `contextThreshold` setting's default (200k tokens). */
-export const DEFAULT_CONTEXT = DEFAULT_CONTEXT_THRESHOLD;
+/** The context threshold in tokens with no `--context`: the runner's `contextThreshold` setting's default (300k tokens). */
+export const DEFAULT_CONTEXT = contextTokens(DEFAULT_CONTEXT_THRESHOLD);
 
 /** Whether `claude --version` output names a version at or above `min`; false when it names none. */
 export function versionAtLeast(text: string, min: string): boolean {
