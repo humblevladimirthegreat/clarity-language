@@ -225,7 +225,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.

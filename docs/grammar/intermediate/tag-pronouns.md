@@ -82,7 +82,7 @@ row tagUnbound | reach | allowed | rejects tagUnbound
   slot: !-l
   depends on: antecedent
   bind: tag unbound
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, spans-as-words.md#span-noun
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, spans-as-words.md#span-noun, spans-as-words.md#span-noun
   accept: zwal vowurol. zwar veruvol.
   teach: zazozon zwal dalazun vabuvul. zahelan dwam vayebel. ; zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
   reject: zazozon d[zodozel zwal vowurol] vezuyol. zwar veruvol.
