@@ -10,7 +10,8 @@ import {
 import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, type ClassifyTables } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
 import { actWord, isScaleStem, rankSeries } from "./series.js";
-import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
+import { isGenitiveHookWord, isLandmark, itemHookJob } from "./hook-jobs.js";
+import { enforceUnitListHook } from "./enforce-rows.js";
 import type {
   BodyClause,
   Clause,
@@ -580,7 +581,11 @@ function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
     const itemHook = childToken(part, "itemHook");
     const itemHookBound = childToken(part, "itemHookBound");
     if (itemHook && itemHookBound) {
-      packages.at(-1)!.adjs.push({ word: lexWordFromToken(itemHook), modifiers: [], hosted: { bound: lexWordFromToken(itemHookBound) } });
+      const word = lexWordFromToken(itemHook);
+      const bound = lexWordFromToken(itemHookBound);
+      // The pair is no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
+      enforceUnitListHook({ word, job: itemHookJob(word), next: { letter: bound.pos, bl: Boolean(bound.bl) } }, tables);
+      packages.at(-1)!.adjs.push({ word, modifiers: [], hosted: { bound } });
     }
     const items: NpItem[] = [
       ...packages.map((pkg): NpItem => ({ kind: "package", package: pkg })),

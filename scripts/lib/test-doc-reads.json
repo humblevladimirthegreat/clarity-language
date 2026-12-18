@@ -6227,7 +6227,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "8843ebbe8595",
+    "hash": "7848e7225049",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

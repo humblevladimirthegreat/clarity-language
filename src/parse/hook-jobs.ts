@@ -147,6 +147,15 @@ export function nextUnit(unit: Unit | undefined): NextUnit | undefined {
 }
 
 /**
+ * The job of a hook on a list item's noun, with its `/b/` after it (sentence-build.ts rides the pair on the item): a
+ * resume hook (-r) + landmark keeps the job `resume`, as in a unit list (`hookJob`), so the row `hookResumeNoun`
+ * rejects it there too; any other hook pair inside a noun is extra-noun (`hookJobsByPosition`).
+ */
+export function itemHookJob(word: LexWord): HookJob {
+  return word.ending === "r" ? "resume" : "extraNoun";
+}
+
+/**
  * Whether the hook at `index` opens its clause at `position`, as the row `sentence.hookUnit.Hook` says (`openingAt`):
  * its `at` names the position, its condition there holds of the unit after the hook (after a linker, a hook + landmark
  * keeps the job it has at the front of a sentence), and the hook starts the list or follows an opening hook with the

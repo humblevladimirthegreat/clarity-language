@@ -457,6 +457,12 @@ describe("enforce-rows: the unit-list hook rows", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: {} })), undefined);
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume" })), undefined);
   });
+
+  it("runs on a hook + landmark riding on a list item's noun: a resume hook there is rejected, a plain one parses", () => {
+    assert.equal(rejectionOf("zazozon zodozel aer blohahal zal vowurol."), "hookResumeNoun");
+    assert.equal(rejectionOf("zanal aer bluwen thagom zol garolem."), "hookResumeNoun");
+    assert.equal(rejectionOf("zazozon zodozel om blazozor zal vowurol."), undefined);
+  });
 });
 
 describe("enforce-rows: the rows on the word after", () => {
