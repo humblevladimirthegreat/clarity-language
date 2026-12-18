@@ -237,6 +237,8 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", quote: "Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free" },
         { anchor: "universals-domains.md#bound-tags", quote: "Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence." },
         { anchor: "universals-domains.md#bound-tags", quote: "*if* / *only if* / *iff* = condition hinges inside the reach" },
+        { anchor: "word-reach.md#reach-sizes", quote: "**onward**: from its place to the period, into later join clauses and the sentence a stand-in there points to: an *every* phrase, a newly mentioned noun, a bound tag, a free-standing tone mark" },
+        { anchor: "word-reach.md#past-the-period", quote: "most words stop at the period: an *every* phrase and a bound tag end with their sentence (they still reach into the sentences a stand-in in that stretch points to)" },
       ],
       accept: [
         { text: "zual gogozel zwal vezuvel thohem blarl zwar guzemel.", teach: true },

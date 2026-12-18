@@ -31,6 +31,7 @@ export const grammar = {
           anchor: "measures-and-percent.md#measure-phrases",
           quote: "For a price (*for five grams*), put the same measure phrase in a `bl-` word after the [exchange](/relations#exchange) word `heham`, whose `bl-` word names what is given in return.",
         },
+        { anchor: "measures-and-percent.md#measure-phrases", quote: "Price (*for five grams*) = the measure phrase in a `bl-` word after `heham`" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md cites only what a host is; a signed amount on a hosted bl- word needs measure phrases, taught at measures-and-percent.md#measure-phrases.",
@@ -49,13 +50,22 @@ export const grammar = {
       cite: [{
         anchor: "measures-and-percent.md#percent-and-percentage-points",
         quote: "To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**.",
-      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*)." }],
+      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*)." }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "percent of a whole = count number (`ra` / `ru`) with `yo` after its digits, on the noun for the whole in the `/ɡ/` role of a count" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "`yo` = a portion of the whole; no `yo` = a count" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "`yu` = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent)" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Order in the word: integer digits, optional `ye` + fractional digits, `yo` or `yu`, ending (`g+2.5%` = `gradoyezayol`)" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "endings `-l` exact, `-m` about (`gradozayom`), `-n` named label, `-r` resume" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Writing: `%` = `yo`, `%*` = `yu`, sign `+` / `-`." }],
       noTeaching: {
         "digitless-exponents.md#exponents": "The section lists `yo` and `yu` in its table of markers only; percent figures and their examples are taught at measures-and-percent.md#percent-and-percentage-points.",
       },
-      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel."],
-      reject: [],
-      differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."]],
+      accept: [
+        { text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel.", "zogozelx gradoyul vehohel.", "zogozelx gradoyezayol vehohel.",
+        "zogozelx gradozayom vehohel.", "zogozelx gradozayon vehohel.", "zogozelx g+25% vehohel. zogozelx gradozayor vehohel.",
+      ],
+      // `yo` before the decimal point's `ye`: the word grammar gives no word.
+      reject: ["zogozelx gradoyoyezal vehohel."],
+      differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."], ["zogozelx gradoyol vehohel.", "zogozelx gradoyul vehohel."]],
+      // The written number and its spoken form: `%` is `yo`, `%*` is `yu`, and the sign is the marker.
+      same: [
+        ["zogozelx g+25% vehohel.", "zogozelx gradozayol vehohel."], ["zogozelx g+2.5% vehohel.", "zogozelx gradoyezayol vehohel."],
+        ["zogozelx g+2%* vehohel.", "zogozelx gradoyul vehohel."], ["zogozelx g-2% vehohel.", "zogozelx grudoyol vehohel."],
+      ],
     },
     // Percent on any marker but `ra` and `ru`: a rank from either end, a label below zero, a plus-or-minus number off
     // `/w/` and a calendar date (`_#`, whose marker reads `re`; a plain `_` code with `%` is no word). The bound on `/w/`
@@ -78,6 +88,7 @@ export const grammar = {
       cite: [
         { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Only a `ra` or `ru` number takes `yo` or `yu`." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "The bound also takes `yo` and `yu`, which no other stacked marker does." },
+        { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "`ra` / `ru` only" },
       ],
       accept: [
         { text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel.",
@@ -104,7 +115,7 @@ export const grammar = {
       slots: [{ family: ["number", "x"], body: { percentGroups: { min: 2 } } }],
       status: "allowed",
       message: "a number word has at most one `yo` or `yu` group (`g+2,300%`)",
-      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group" },
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "at most one `yo` / `yu` group" }],
       accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
       reject: ["zogozelx g+2%,300% vehohel.", "zogozelx g+2%*,300% vehohel.", "zogozelx g+2%,003% vehohel."],
     },
@@ -118,7 +129,7 @@ export const grammar = {
       slots: [{ family: ["number", "x"], body: { percent: true, exponent: {} } }, { family: ["number", "x"], body: { percentPoints: true, exponent: {} } }],
       status: "allowed",
       message: "a number with `yo` or `yu` takes no exponent (`wa`, `wu`); say the digits you mean (`g+2000%`)",
-      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "you leave the exponent syllables `wa` and `wu` off it" },
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "you leave the exponent syllables `wa` and `wu` off it" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "say the digits you mean (`g+100%` = `grabamomoyol`)" }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "no `wa` / `wu` in that word" }],
       accept: ["zogozelx g+2000% vehohel.", "zogozelx g+2e3 vehohel.", { text: "g+100%", teach: true }],
       reject: [
         "zogozelx g+2e3% vehohel.",
@@ -144,7 +155,7 @@ export const grammar = {
       decision: "D-45",
       advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
       message: "a measure amount or an equative's factor takes no bl- word after it; a plain /b/ there is the recipient",
-      cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
+      cite: [{ anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount hosts nothing → no `bl-` word after it" }],
       accept: ["zazozon thevum blugorum grugel vowurol bahelan.", { text: "zazozon duberem grazal balazun varal.", teach: true }],
       reject: ["zazozon thevum blugorum grugel blahelan vowurol."],
     },
@@ -161,7 +172,7 @@ export const grammar = {
       status: "closed",
       decision: "D-45",
       advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
-      cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
+      cite: [{ anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient" }],
       accept: [{ text: "zazozon duberem grazal balazun varal.", teach: true }, "zazozon danal gragel blalazun vayebel."],
       reject: [
         "zazozon duberem grazal blalazun varal.",
@@ -257,6 +268,21 @@ export const grammar = {
         quote: "A count then a minus is always a fraction, since a unit takes one amount",
         why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)",
       },
+    ],
+  },
+  summaries: {
+    judged: ["measures-and-percent.md"],
+    noise: [
+      { anchor: "measures-and-percent.md#measure-phrases", quote: "Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`, `kg`, `s`).", why: "a lexical recipe and translation advice: which Ageben word names a unit; `m`, `kg` and `s` are no Ageben words at all, a fact of word shape and not of units" },
+      { anchor: "measures-and-percent.md#measure-phrases", quote: "Stock units: 20 roots, unit = `-m`, everyday meaning = `-l` on the same root", why: "a lexical list of the stock unit roots and how to learn them; each unit and its everyday sense are ordinary `-m` and `-l` words" },
+      { anchor: "measures-and-percent.md#measure-phrases", quote: "Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units.", why: "a lexical fact: which roots name a quantity rather than a unit; no form is ruled out" },
+      { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Points changed in a clause → measure phrase on `oduru`", why: "a lexical recipe: the unit `oduru` in a measure phrase says points changed; both forms parse and none is ruled out" },
+      { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Plain noun: `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea.", why: "example pairs glossing a fraction against a count; the sentence before states the rule" },
+    ],
+    pending: [
+      { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Fractions, one reason: `g-N` right after a noun divides (one part in N, N ≥ 2; `ru` divides, as in `hrugel`), unless the noun is a unit, which can take a negative amount.", why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)" },
+      { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "N parts of M = `g+N` then `g-M`", why: "the gloss and reader give the N-of-M reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)" },
+      { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "a count then a minus is always a fraction", why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)" },
     ],
   },
 } satisfies GrammarFile;

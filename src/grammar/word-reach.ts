@@ -1,7 +1,5 @@
 // The verdicts of word-reach.md (the word-reach family): a synthesis page that anchors no id, so each sentence is
 // backed by a cite on the row that states its rule, or is noise or pending here (filled in P2 of grammar-tables-close).
-// The page is not yet in `judged`: seven of its sentences are backed by cites the conductor adds to
-// `joins/clauses.ts`, `joins/universals.ts` and `fill-ask.ts` (run-state R1, Cites).
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -51,6 +49,48 @@ export const grammar = {
         quote: "A dependent with a seam word of its own switches the holder for that sentence only.",
         why: "no field states it: the `holder` family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
       },
+    ],
+  },
+  summaries: {
+    judged: ["word-reach.md"],
+    noise: [
+      { anchor: "word-reach.md#reach-sizes", quote: "reach = the stretch of talk a word is about; seven values, smallest first, told by the word's spelling and place.", why: "defines reach and names its scale; each value's line after it states which words take it" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "two words that both reach the whole clause need an order; four values.", why: "introduces the order scale; each value's line after it states the rule" },
+      { anchor: "word-reach.md#layer", quote: "layer = how a word stands to the claim; four values.", why: "introduces the layer scale; each value's line after it states the rule" },
+      { anchor: "word-reach.md#boxes", quote: "box = a stretch that keeps words apart from the sentence around it", why: "defines a box and names its kinds; each kind's line after it states what gets in and out" },
+      { anchor: "word-reach.md#whose-it-is", quote: "owner = whose a word is; it decides what the listener can agree or disagree with; two values.", why: "introduces the owner scale; each value's line after it states the rule" },
+      { anchor: "word-reach.md#past-the-period", quote: "A word reads an earlier sentence = what it says depends on that sentence.", why: "defines *reads*, a term of the carry table; it states no rule" },
+      { anchor: "word-reach.md#past-the-period", quote: "Carry = who reads a thing in later sentences and what ends it; four values.", why: "introduces the carry scale; each value's line after it states the rule" },
+      { anchor: "word-reach.md#doubling", quote: "doubling = what two words of the same kind in one clause do together; three values.", why: "introduces the doubling scale; each value's line after it states the rule" },
+    ],
+    pending: [
+      { anchor: "word-reach.md#reach-sizes", quote: "**operand**: the word or run it attaches to, not the clause; takes no part in clause order", why: "the reader does so, but operand reach is the frame form's level (traits.ts `FRAME_REACH_LEVELS`) and the `contrary` and `bar` families' `reach: operand` trait, family fields whose cites back no sentence; no row of these forms states it with witnesses" },
+      { anchor: "word-reach.md#reach-sizes", quote: "**clause**: its own clause, not a joined one", why: "the reader keeps these words in their clause, but no field states it: the join-member boundary cell keeps one cite (boundaries.ts `BOUNDARY_CITES`), and the families' `reach: clause` trait is a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#reach-sizes", quote: "**sentence**: every clause of the turn: the act word, a call", why: "the reader does so, but no field states it: the force and call families' `reach: sentence` trait is a family field whose cite backs no sentence, and the join-member cell has no room for this quote" },
+      { anchor: "word-reach.md#reach-sizes", quote: "**talk**: past the period", why: "the reader carries these, but each is a family's `carry` trait or a reader lookup (`earlierFor`, read.ts); no row field states a reach past the period" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "**covers**: a holder's seam word covers its whole clause wherever it sits", why: "the reader does so, but it is the `holder` family's `order: covers` trait (knowing/holder.ts), a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "**free**: a call changes nothing claimed, before or after a stance word", why: "only the `call` family's `order: free` trait (speech/frames.ts) states it, a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "A *because* or *if* hinge orders at the place of the clause it links", why: "the reader orders the hinge so, but no row field states where a hinge's place in the order comes from; the `hinge` family's `order: text` trait is a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "Fixed pairs, one rule: when only one order makes sense, place doesn't matter", why: "each pair is a pair exception or a derived ground case (scope-profiles.ts, traits.ts `groundCases`), whose cites back no sentence" },
+      { anchor: "word-reach.md#earlier-covers-later", quote: "A channel and a remark (attitude, MIRATIVE, a sake word on the clause) commute", why: "derived by traits.ts `groundCases` from the channel's `layer: ground`, a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#layer", quote: "**act**: makes the turn's act and covers the body words that are not remarks", why: "the families' `layer: act` trait (speech/frames.ts), a family field whose cite backs no sentence; no construction row states it" },
+      { anchor: "word-reach.md#layer", quote: "**remark**: your comment on the claim, yours and outside what is asked", why: "the families' `layer: remark` trait, a family field whose cite backs no sentence; no construction row states what a question leaves out" },
+      { anchor: "word-reach.md#layer", quote: "**ground**: backs or frames the whole claim", why: "the families' `layer: ground` trait and its derived `asks` and ground cases (traits.ts), family fields whose cites back no sentence" },
+      { anchor: "word-reach.md#layer", quote: "**claim**: part of what is claimed and asked", why: "the families' `layer: claim` trait, a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#boxes", quote: "**part**: open inward, what reaches the sentence around it reaches in.", why: "the scope stage's boundary cells (boundaries.ts) run it; no row field states what a box lets in" },
+      { anchor: "word-reach.md#boxes", quote: "Clause in a join (`… xam …`)", why: "no field states it: the join-member boundary cell keeps one cite (boundaries.ts `BOUNDARY_CITES`), and no row field states what a box lets in or out" },
+      { anchor: "word-reach.md#boxes", quote: "**argument**: fills a role in the main sentence", why: "the scope stage's dependent cells (boundaries.ts) run it; no row field states what a box lets in or out" },
+      { anchor: "word-reach.md#boxes", quote: "**speech**: a speech act of its own, with its own act word; nothing inside reaches out.", why: "the scope stage's quote and aside cells (boundaries.ts) run it; no row field states what a box lets out" },
+      { anchor: "word-reach.md#boxes", quote: "Quote (`d[…]`): closed both ways", why: "the quote box's cells (`QUOTE_ACTS`, boundaries.ts) run it; no row field states what a box lets in or out" },
+      { anchor: "word-reach.md#boxes", quote: "Aside (`th(…)`): in = only a pronoun or other pointer back", why: "no field states it: the `aside` row blocks every boundary column, and what reaches in (a pointer, by its link) is no column" },
+      { anchor: "word-reach.md#boxes", quote: "A carried channel covers everything the later statement claims", why: "the reader carries the frame so (the stance family's `carry: frame`), but no field states which boxes a carried frame enters" },
+      { anchor: "word-reach.md#whose-it-is", quote: "**speaker**: yours, under a holder too", why: "the families' `owner: speaker` trait (traits.ts), a family field whose cite backs no sentence" },
+      { anchor: "word-reach.md#whose-it-is", quote: "**view**: whoever's view the clause gives", why: "the families' `owner: view` trait and the `holder` family's `holderSeam`, family fields whose cites back no sentence" },
+      { anchor: "word-reach.md#whose-it-is", quote: "A dependent with a seam word of its own switches the holder for that sentence only", why: "no field states it: the `holder` family's `carries` has no field for where a carried holder stops (a dependent's own seam word)" },
+      { anchor: "word-reach.md#whose-it-is", quote: "In a question only the claim is asked; remarks stay the speaker's", why: "the families' `layer: remark` trait and the channel's derived `asks` (traits.ts), family fields whose cites back no sentence" },
+      { anchor: "word-reach.md#past-the-period", quote: "**frame**: the speaker's later statements with no channel of their own read it", why: "the families' `carry: frame` trait, a family field whose cite backs no sentence; what ends a frame is the reader's, in no row field" },
+      { anchor: "word-reach.md#past-the-period", quote: "**thread**: either speaker reads it, until the talk moves on", why: "the families' `carry: thread` trait and the reader's topic and blank windows; no row field states what ends a thread" },
+      { anchor: "word-reach.md#doubling", quote: "**free**: the two commute: calls, and remarks with each other.", why: "the families' `doubling: free` trait, a family field whose cite backs no sentence" },
     ],
   },
 } satisfies GrammarFile;

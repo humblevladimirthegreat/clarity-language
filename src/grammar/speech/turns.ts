@@ -212,6 +212,7 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", quote: "In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second sentence has no call of its own, and its `zawan` is Alazun." },
         { anchor: "speech-moves.md#vocative", quote: "`zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called" },
         { anchor: "sentence-linkers.md#past-a-period", quote: "`zawan` in the next sentence = the one called, until the next call or a goodbye" },
+        { anchor: "word-reach.md#past-the-period", quote: "**address**: set by calls: who *you* is (`zawan` in a turn with no call; ends with the next call: `yalazun. zawan vowurol.` = *you* is Alazun)" },
       ],
       noTeaching: {
         "sentence-linkers.md#past-a-period": "sentence-linkers.md#past-a-period recalls in prose who `zawan` is after a closed call, with no example of it; speech-moves.md#vocative teaches it, where its teaching witness stands.",
