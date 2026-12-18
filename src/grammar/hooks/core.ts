@@ -17,8 +17,9 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
         { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." },
         { anchor: "hooks.md#including-am-al", quote: "a hook starts with a vowel" },
+        { anchor: "join-limits.md#constraints", quote: "No role letter (`al`, `am`) = a hook." },
       ],
-      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "zahelan veruvol. al zalazun vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "zahelan veruvol. al zalazun vowurol.", { text: "zuvayal ul zazozon", teach: true }],
       reject: [],
     },
     // Every hook is one token kind; `markContext` retypes it as hosting when a `/b/` word (or, after `uom`, a stance)

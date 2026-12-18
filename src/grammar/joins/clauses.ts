@@ -186,6 +186,7 @@ export const grammar = {
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`)." },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "after any ending on `/v/` = one shared act (`zayan varx.`, `zayan valx.`)" },
       ],
       accept: [{ text: "zayan varx.", teach: true }, { text: "zayan valx.", teach: true }, "zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol varx."],
       reject: [],

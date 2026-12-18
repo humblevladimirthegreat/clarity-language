@@ -114,6 +114,7 @@ export const grammar = {
         { anchor: "restrictors.md#listed-occasions-open", quote: "Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`)." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`)." },
         { anchor: "more-occasions.md#more-occasions", quote: "`a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`)." },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`)." },
       ],
       accept: [
         { text: "zazozon vowurol herulal hal.", teach: true },

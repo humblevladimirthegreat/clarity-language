@@ -119,7 +119,11 @@ export const grammar = {
         { anchor: "list-structure.md#respectively", quote: "Before a choice join such as `del`, `wubam` is an error." },
         { anchor: "list-structure.md#respectively", quote: "*Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of either list" },
         { anchor: "list-structure.md#respectively", quote: "two words fill it, each with its host's limits: `wubam` (an `a` join on `-l` / `-m`) and the unpicked `wohevem` (the tie `zoem`, or a hooked join on `-m`); no other `/w/` word goes there" },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "its words fill another letter's `/w/` slot right before the join word" },
       ],
+      noTeaching: {
+        "join-limits.md#allowed-joins-by-pos": "The section names the `/w/` slot only to send a `/w/` word to it; list-structure.md#respectively shows `wubam` before a join word.",
+      },
       accept: [{ text: "zazozon zalazun zal dogozel dodozel wubam dal vayebel.", teach: true }, { text: "zazozon zalazun zal vowurol veruvol wubam val.", teach: true }],
       reject: [
         "zazozon zalazun zal dogozel dodozel wubam del vayebel.",

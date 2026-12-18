@@ -45,8 +45,15 @@ export const grammar = {
         { anchor: "number-markers.md#letter-codes", quote: "`grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`." },
         { anchor: "number-markers.md#letter-codes", quote: "`th` is one letter (`z_thw`)." },
         { anchor: "number-markers.md#letter-codes", quote: "a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`)" },
+        { anchor: "initials.md#initials", quote: "as a letter code with `@` (`-n`, an official designation)" },
+        { anchor: "initials.md#initials", quote: "`z=_nl` (`zrenular`) resumes" },
+        { anchor: "initials.md#initials", quote: "One syllable per initial → same first consonant twice = a doubled letter (`zanaxanomun` → `z@_nn`, `zrenunun`)" },
+        { anchor: "initials.md#initials", quote: "say each root's first consonant by its letter name" },
       ],
       accept: [
+        "zrenulan vezuyol.",
+        "z@_nl vezuyol. z=_nl vowurol.",
+        "zrenunun vezuyol.",
         // A final letter is a character, and the ending is the mark's: none is `-l`.
         "zazozon debebul g_nl vozedal.",
         "zazozon debebul g@_nl vozedal.",
@@ -62,6 +69,7 @@ export const grammar = {
         { text: "zre'ebal", teach: true },
         { text: "zre'e'el", teach: true },
         { text: "zrethowal", teach: true },
+        { text: "z@_nl vezuyol.", teach: true },
       ],
       // A vowel letter in a code needs `'` before it, so the word grammar refuses the bare vowel.
       reject: ["zreebal vowurol."],

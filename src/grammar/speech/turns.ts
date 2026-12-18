@@ -411,8 +411,10 @@ export const grammar = {
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "`yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`); the two combine (`yam zazozon thomam vowurol.` = for what it's worth, Azozon may walk)." },
         { anchor: "firm-soft.md#act-for-now", quote: "Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels." },
         { anchor: "firm-soft.md#act-for-now", quote: "`yar` provisional statement (*as things stand*): still a statement, held until something better comes." },
+        { anchor: "singability.md#voice-and-certainty", quote: "how firmly you stand behind a claim = the act word's ending, `-l` stand behind, `-m` offer (`yam zazozon vowurol.`)" },
+        { anchor: "singability.md#audible-start", quote: "the statement word `yal` (`zazozon vowurol. yal zalazun veruvol.` = the same two statements as `zazozon vowurol. zalazun veruvol.`)" },
       ],
-      accept: [{ text: "yal zodozel vowurol.", teach: true }, { text: "yam zazozon vowurol.", teach: true }, { text: "yar zazozon vowurol.", teach: true }, { text: "yam zazozon thomam vowurol.", teach: true }],
+      accept: [{ text: "yal zodozel vowurol.", teach: true }, { text: "yam zazozon vowurol.", teach: true }, { text: "yar zazozon vowurol.", teach: true }, { text: "yam zazozon thomam vowurol.", teach: true }, { text: "zazozon vowurol. yal zalazun veruvol.", teach: true }],
       reject: [],
       // The implied act word's preferred form holds no act word, so it stands here, not as an accept witness.
       same: [["yal zodozel vowurol.", "zodozel vowurol."]],
@@ -494,9 +496,10 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#right-close", quote: "Whenever one role holds more than one word, the join is required." },
         { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:" },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "a join has at most two vowels" },
       ],
-      accept: [{ text: "zazozon zalazun zal vowurol.", teach: true }, { text: "yol vowurol.", teach: true }],
-      reject: [],
+      accept: [{ text: "zazozon zalazun zal vowurol.", teach: true }, { text: "yol vowurol.", teach: true }, { text: "dogudal dedudal dal", teach: true }],
+      reject: ["zazozon zalazun zuaol vowurol."],
     },
     // No word asks which act the turn is (closed-root endings): the act words' endings are taken, and the parser has no
     // fill-ask blank for an act to reject.

@@ -232,6 +232,8 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A two-vowel join takes no `-r` under `/v/` or `/x/`; a two-vowel `-r` exists only on a stance join, in a question." },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "a two-vowel `-r` is a word only under a question" },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel" },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`-r`: on a one-vowel join only (joins#join-endings); exception: a `/th/` stance join in a question (`thuar`)." },
+        { anchor: "join-limits.md#constraints", quote: "`-r` on one vowel only, except a stance join in a question (`thuar`)" },
       ],
       accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
       reject: [

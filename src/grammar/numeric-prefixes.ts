@@ -884,7 +884,7 @@ export const grammar = {
     {
       // Any digitless tail on a kind's `ruo` body, with digits before it (`#-12e`) or not. The numeric-prefix site
       // (enforce-word.ts) runs this row on a prefix's body alone: a free `g#-12e` is hyperbole and parses.
-      id: "numeric.reserved.rankFromEndSpecial",
+      id: "numeric.reserved.rankFromEndSpecial", cite: [{ anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "no digitless exponent on `#-` and no landmark or special value of its own" }],
       shape: "word",
       rejection: "specialValueMarker",
       slots: [{ family: ["x"], body: { markers: ["ruo"], tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } }],
