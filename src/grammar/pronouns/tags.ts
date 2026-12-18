@@ -211,8 +211,7 @@ export const grammar = {
       id: "tagSlot",
       shape: "word",
       rejection: "tagSlot",
-      slots: [{ letters: ["z", "d", "b"] }],
-      slotsList: "allowed",
+      seats: ["z", "d", "b"],
       status: "allowed",
       message: "a tag pronoun fills /z/, /d/, or /b/; to call someone or return to them as the topic, use their name",
       cite: [{ anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tags fill `/z/`, `/d/`, and `/b/` only." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "tag = role letter + `w` + tag vowel + ending, in `/z/`, `/d/`, `/b/` only, the role-pointer reason (pronouns#role-pointers: it points at a participant, and only those slots hold one)." }],
@@ -225,8 +224,7 @@ export const grammar = {
       id: "tagEnding",
       shape: "word",
       rejection: "tagEnding",
-      slots: [{ endings: ["l", "r", "m", "n"] }],
-      slotsList: "allowed",
+      endings: ["l", "r", "m", "n"],
       status: "allowed",
       message: "a tag pronoun takes -l (assign), -r (recall), -m (share), or -n (a pseudonym)",
       cite: [
@@ -242,7 +240,7 @@ export const grammar = {
     {
       id: "reserved.tagSlot.yx",
       shape: "word",
-      rejection: "tagSlot",
+      complementOf: "tagSlot",
       slots: [{ letters: ["y", "x"] }],
       slotsList: "rejected",
       status: "closed",
@@ -255,9 +253,7 @@ export const grammar = {
     {
       id: "reserved.tagSlot.other",
       shape: "word",
-      rejection: "tagSlot",
-      slots: [{ letters: ["v", "g", "h", "w", "th"] }],
-      slotsList: "rejected",
+      complementOf: "tagSlot",
       status: "open",
       note: "As for a role pointer: a tag points at a participant, and only `/z/`, `/d/`, `/b/` hold one.",
       advice: "Put the tag on `/z/`, `/d/` or `/b/`.",
@@ -269,7 +265,7 @@ export const grammar = {
     {
       id: "reserved.tagEnding",
       shape: "word",
-      rejection: "tagEnding",
+      complementOf: "tagEnding",
       slots: [{ endings: ["rl", "rm"] }],
       slotsList: "rejected",
       status: "open",

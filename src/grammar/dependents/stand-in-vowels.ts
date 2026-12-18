@@ -111,7 +111,7 @@ export const grammar = {
     {
       id: "reserved.standInRole.hwth",
       shape: "word",
-      rejection: "standInRole",
+      complementOf: "standInRole",
       slots: [
         { letters: ["h", "w", "th"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] },
         { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["rn"] },
@@ -134,7 +134,7 @@ export const grammar = {
     {
       id: "reserved.standInRole.v",
       shape: "word",
-      rejection: "standInRole",
+      complementOf: "standInRole",
       slots: [{ letters: ["v"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth"] }],
       slotsList: "rejected",
       status: "open",
@@ -149,7 +149,7 @@ export const grammar = {
     {
       id: "reserved.standInRole.yx",
       shape: "word",
-      rejection: "standInRole",
+      complementOf: "standInRole",
       slots: [
         { letters: ["y"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth", "rn"] },
         { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["rth", "rn"] },

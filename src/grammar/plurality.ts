@@ -390,8 +390,7 @@ export const grammar = {
       id: "pluralOnPos",
       shape: "word",
       rejection: "pluralOnPos",
-      slots: [{ letters: ["z", "d", "b", "v", "g", "y"] }],
-      slotsList: "allowed",
+      seats: ["z", "d", "b", "v", "g", "y"],
       status: "allowed",
       message: "-x is unused on /w/, /h/, /th/, and the published /x/ linkers",
       messageAt: "plurality.md#associative",
@@ -409,7 +408,7 @@ export const grammar = {
     {
       id: "reserved.pluralOnPos",
       shape: "word",
-      rejection: "pluralOnPos",
+      complementOf: "pluralOnPos",
       slotsList: "rejected",
       slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
       status: "open",
@@ -423,7 +422,7 @@ export const grammar = {
       // A holder on `/th/` takes `-x` (`theyomazozonx`): the code's `holder` exception, which no field holds.
       id: "reserved.pluralStance",
       shape: "word",
-      rejection: "pluralOnPos",
+      complementOf: "pluralOnPos",
       predicate: "enforceWord",
       slots: [{ letters: ["th"] }],
       status: "closed",

@@ -147,8 +147,7 @@ export const grammar = {
     {
       id: "reserved.likenessIntroduceModel",
       shape: "partner",
-      rejection: "likenessIntroduceModel",
-      slots: [{ letters: ["w"], set: "overlay.likeness" }],
+      complementOf: "likenessIntroduceModel",
       partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "open",
       note: "With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.",
