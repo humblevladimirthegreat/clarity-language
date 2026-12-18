@@ -90,6 +90,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "more than one thing about the same A → keep adding hooks after B: `A HOOK₁ B HOOK₂ C`." },
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "each later hook pairs with the chain's first A, never with the B before it; each has its own vowel and ending" },
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "C never applies to B alone: no *including (B except C)*." },
+        { anchor: "in-clause-hooks.md#parallel-chains", quote: "In Ageben, C never applies to B alone" },
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "A list join after the hook is finished first → the whole list is B" },
         { anchor: "ranges.md#number-ranges", quote: "`zragel al zrazal` = 3, including 5, a plain hook" },
       ],
@@ -452,7 +453,6 @@ export const grammar = {
     judged: ["in-clause-hooks.md", "ranges.md"],
     noise: [
       { anchor: "in-clause-hooks.md#in-clause", quote: "English *no dog* and *not X* sound close to *except*, but they use a prefixed [join](/joins#join-series-ending-shared)", why: "a comparison with English and with a join taught on joins.md; no hook form is ruled out" },
-      { anchor: "in-clause-hooks.md#parallel-chains", quote: "In Ageben, C never applies to B alone", why: "a reading claim about which phrase `ul` takes C out of; no form is ruled out" },
       { anchor: "ranges.md#ranges", quote: "`ual` keeps only what lies outside the stretch from A to B", why: "the reading of one range hook; no form is ruled out" },
       { anchor: "ranges.md#ranges", quote: "On `oel` it asks only *which one*.", why: "the reading of a range hook under a question; no form is ruled out" },
       { anchor: "ranges.md#ranges", quote: "`zazozon zahelan zal` is *Azozon and Ahelan*, the two ends only.", why: "a comparison with an *and*-join taught on joins.md; no form is ruled out" },

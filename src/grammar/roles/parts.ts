@@ -304,10 +304,7 @@ export const grammar = {
       { anchor: "role-parts.md#places-tools-times", quote: "The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:", why: "restates the hook pointer, whose rule (`hookResumeNoun`) is in-clause-hooks.md's" },
       { anchor: "role-parts.md#content-of-the-event", quote: "With no `/d/` participant, the same pointer is Azozon's state:", why: "a condition of the `g` sentence before it, which `pointer.part.g` cites" },
     ],
-    pending: [
-      { anchor: "role-parts.md#reach", quote: "And a role word always has a reach: a plain label can leave it out, but a role word can't.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
-      { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included.", why: "the reach rows (`role.scope.*`) are predication/reach.ts's and roles/core.ts's; a second cite there backs it" },
-    ],
+    pending: [],
   },
   summaries: {
     judged: ["role-parts.md"],

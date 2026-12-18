@@ -32,6 +32,7 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "`-l`, `-m`, `-n` = any such participant" },
         { anchor: "roles.md#the-event-itself", quote: "Use `wuz`, `wud`, `wub` only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights)." },
         { anchor: "role-parts.md#reach", quote: "a role word always has a reach (a plain label can leave it out)" },
+        { anchor: "role-parts.md#reach", quote: "And a role word always has a reach: a plain label can leave it out, but a role word can't." },
         { anchor: "compound-families.md#families-by-shape", quote: "Not a family: a role compound or role pointer (opens with `w`, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`)" },
       ],
       accept: [

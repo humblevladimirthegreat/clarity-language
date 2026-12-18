@@ -187,8 +187,8 @@ export const grammar = {
       accept: [],
       reject: ["zazozon vowurol al bohahal.", "zazozon al bohahal vowurol.", "zazozon vowurol al blohahal em buwen.", "zodozel om blazozon vezuvel ol bohahal."],
     },
-    // The extra-noun job: a hook with a `bl-` landmark right after it, on the clause or, right after a noun, on that
-    // noun. `hookJob` (hook-jobs.ts) picks the job, first match wins; the order has no field, so the predicate names
+    // The extra-noun job: a hook with a `bl-` landmark right after it, on the clause or, right after a `/b/` noun, on
+    // that noun. `hookJob` (hook-jobs.ts) picks the job, first match wins; the order has no field, so the predicate names
     // the code.
     {
       id: "sentence.hookUnit.ExtraNoun",
@@ -266,10 +266,13 @@ export const grammar = {
         { anchor: "locative-relations.md#locative-relations", quote: "The goal may come first too, when a word such as the verb stands between the two hooks" },
         { anchor: "locative-relations.md#locative-relations", quote: "From and to = one hook per landmark, usually source before goal" },
         { anchor: "locative-relations.md#locative-relations", quote: "Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark." },
+        { anchor: "locative-relations.md#locative-relations", quote: "A hook right after the subject is an extra of the clause as well." },
+        { anchor: "locative-relations.md#locative-relations", quote: "A hook right after the subject = an extra of the clause, where the act happens (`zagayul al blabahal vehohel.` = a guard sits in a bank); right after a `/b/` noun (another landmark, the recipient) it describes that noun." },
       ],
       accept: [
         { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
         { text: "zazozon oel bledavol vowurol ul blezahol.", teach: true },
+        { text: "zagayul al blabahal vehohel.", teach: true },
         { text: "zodozel vezuvel al blohahal.", teach: true },
         { text: "zazozon vowurol oel blohahal.", teach: true },
         { text: "zodozel al blohahal.", teach: true },

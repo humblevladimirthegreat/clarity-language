@@ -198,6 +198,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-type", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
         { anchor: "role-parts.md#reach", quote: "a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`, read as in the `th` seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun." },
+        { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included." },
       ],
       accept: [{ text: "zwazeduyol veruvol.", teach: true }, { text: "zwazeduyol", teach: true }],
       reject: [],
