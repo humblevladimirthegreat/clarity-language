@@ -6507,7 +6507,7 @@
     "tracked": true
   },
   "src/realize/act-and-denial.test.ts": {
-    "hash": "9239ca0e9cab",
+    "hash": "0baccadce8a6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

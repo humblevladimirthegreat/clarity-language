@@ -31,6 +31,15 @@ describe("acts.ts: a written yal that ends a carried frame", () => {
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
+
+  it("keeps the statement act before a lone bare citation, which with no act word is a greeting (word-endings.md#greeting)", () => {
+    const cases: [string, string[]][] = [
+      ["zalazun veruvol. yal alazun.", ["zalazun veruvol.", "yal alazun."]],
+      ["zalazun veruvol. yal. uwen.", ["zalazun veruvol.", "yal uwen."]],
+      ["zalazun veruvol. alazun.", ["zalazun veruvol.", "alazun."]],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
+  });
 });
 
 describe("acts.ts: an act word's body order and the statement act, by the act word's job", () => {
