@@ -1,13 +1,121 @@
 {
   "created": "2026-12-12T13:28:15.927Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 30,
+      "files_changed": 88,
+      "lines": {
+        "backlog": {
+          "added": 126,
+          "moved": 0,
+          "removed": 159
+        },
+        "code": {
+          "added": 794,
+          "moved": 0,
+          "removed": 118
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 14,
+          "moved": 0,
+          "removed": 13
+        },
+        "grammar": {
+          "added": 295,
+          "moved": 11,
+          "removed": 213
+        },
+        "meta": {
+          "added": 3,
+          "moved": 0,
+          "removed": 3
+        },
+        "other": {
+          "added": 2,
+          "moved": 0,
+          "removed": 2
+        },
+        "test": {
+          "added": 169,
+          "moved": 0,
+          "removed": 155
+        }
+      },
+      "lines_added": 1403,
+      "lines_modified": 498,
+      "lines_removed": 663
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 37.81
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 37.81
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.9
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-18T16:54:29.336Z"
   },
   "priority": {
     "at": "2026-12-17T00:28:08.901Z",
     "by": "agent",
     "value": 9
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-18T16:59:44.034Z",
+      "by": "agent",
+      "from": 4,
+      "phase": "1",
+      "reason": "phase 1 map: 385 summary sentences on 18 Advanced pages in 8 judging leaves of 46k to 106k (outline --cluster), one wave at the leaf cap, then the owner's cross cites and stamps (C9, C10) in phase 1; the settled differences (C11) with the fixed close phase (C12) in phase 2. Intermediate-2 and -3 ran 2 phases each on about 400 to 460 sentences of the same shape.",
+      "to": 2
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

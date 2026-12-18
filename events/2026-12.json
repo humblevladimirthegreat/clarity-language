@@ -77122,5 +77122,376 @@
       "id": "prose-in-step-judge-intermediate-3",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T16:54:29.351Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T16:54:29.336Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "taken-up"
+    },
+    "seq": 4253,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:54:31.577Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4254,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:54:31.610Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "run-started"
+    },
+    "seq": 4255,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T16:59:44.034Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 4,
+      "id": "prose-in-step-judge-advanced",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "phase 1 map: 385 summary sentences on 18 Advanced pages in 8 judging leaves of 46k to 106k (outline --cluster), one wave at the leaf cap, then the owner's cross cites and stamps (C9, C10) in phase 1; the settled differences (C11) with the fixed close phase (C12) in phase 2. Intermediate-2 and -3 ran 2 phases each on about 400 to 460 sentences of the same shape.",
+      "to": 2
+    },
+    "seq": 4256,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:40:20.662Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-codes",
+      "kind": "phase-started"
+    },
+    "seq": 4257,
+    "subject": {
+      "id": "forms-word-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:42:47.630Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 17.02
+      },
+      "finished": "1",
+      "id": "forms-word-codes",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 17.02
+      }
+    },
+    "seq": 4258,
+    "subject": {
+      "id": "forms-word-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:42:53.701Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4259,
+    "subject": {
+      "id": "forms-word-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:50:01.463Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "phase-started"
+    },
+    "seq": 4260,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:50:03.209Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 37.81
+      },
+      "finished": "1",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 37.81
+      }
+    },
+    "seq": 4261,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:50:03.356Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "finishing"
+    },
+    "seq": 4262,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:50:03.393Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T17:50:03.385Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "step-begun",
+      "main": "1e114368be8126007745e78a19915a099bef0841",
+      "step": "retro",
+      "tip": "90e7564e5bb45a8fc082529b37be2c355dee2df6"
+    },
+    "seq": 4263,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:38.827Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.9
+      }
+    },
+    "seq": 4264,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:38.862Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T17:54:38.851Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "step-begun",
+      "main": "1e114368be8126007745e78a19915a099bef0841",
+      "step": "rebase",
+      "tip": "e8cf42e55756db30ae533c2ea1131645b85a97c2"
+    },
+    "seq": 4265,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:39.011Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T17:54:39.003Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "step-begun",
+      "main": "1e114368be8126007745e78a19915a099bef0841",
+      "step": "merge",
+      "tip": "b9f0562e31ca1d9bbd22bc9ef98a1c7fda78b91c"
+    },
+    "seq": 4266,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:39.365Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T17:54:39.345Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "step-begun",
+      "main": "b08e1cb314a62d1fa053723cf32e9ea1cd9af233",
+      "step": "fold",
+      "tip": "b9f0562e31ca1d9bbd22bc9ef98a1c7fda78b91c"
+    },
+    "seq": 4267,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:40.088Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T17:54:40.081Z",
+      "id": "prose-in-step-judge-advanced",
+      "kind": "step-begun",
+      "main": "b08e1cb314a62d1fa053723cf32e9ea1cd9af233",
+      "step": "cleanup",
+      "tip": "b9f0562e31ca1d9bbd22bc9ef98a1c7fda78b91c"
+    },
+    "seq": 4268,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T17:54:40.537Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 30,
+        "files_changed": 88,
+        "lines": {
+          "backlog": {
+            "added": 126,
+            "moved": 0,
+            "removed": 159
+          },
+          "code": {
+            "added": 794,
+            "moved": 0,
+            "removed": 118
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 14,
+            "moved": 0,
+            "removed": 13
+          },
+          "grammar": {
+            "added": 295,
+            "moved": 11,
+            "removed": 213
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 169,
+            "moved": 0,
+            "removed": 155
+          }
+        },
+        "lines_added": 1403,
+        "lines_modified": 498,
+        "lines_removed": 663
+      },
+      "id": "prose-in-step-judge-advanced",
+      "kind": "done"
+    },
+    "seq": 4269,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
   }
 ]
