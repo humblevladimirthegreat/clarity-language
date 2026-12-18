@@ -114,6 +114,7 @@ An inventory is a set of closed spellings that a row may name (`Slot.set` and th
 <a id="tools"></a>
 
 - `npm run grammar-rows`: the rows' jobs, the [section stamps](#stamps)' included; `--help` lists its modes.
+- `npm run grammar-rows -- --impact NAME…`: before a change, reports what a change to the rows NAME selects reaches (a construction id, an id prefix ending in `*`, or a grammar file): the rows, their teaching sections, the doc examples that use them by page and section with the `find.mjs` commands, the other rows whose witnesses use them, the links into their sections, the rejection rows near them, the regeneration steps that apply and the hand-written engine tables. It never fails; past about 30 lines it goes to `tmp/logs/grammar-rows-impact.txt`. It lists what today's rows reach; the pages and code a new construction, a new spelling or a spelling rule brings in are still the author's to list, and `--help` names what else it does not see.
 - `npm run grammar-rows -- --mark-teaching [FILE…]`: marks as a [teaching witness](#teaching-witnesses) every plain accept witness that already stands as an example in a section its row cites, reading the rows as written, so it skips a `{member}` witness. It rewrites grammar files only: commit its output alone, then run `--render --write`.
 - `npm run grammar-rows -- --teaching [PAGE|BAND…]`: reports each `allowed` construction row with a quoted cite whose section shows none of its teaching witnesses, per page, with a total and a count per band: the [rule](#teaching-witnesses)'s findings by page, which `--check` fails in the build.
 - `npm run grammar-rows -- --adopt-examples [FILE…] [--from TSV]`: for each cite `--teaching` lists, makes the first section example of more than one word whose parse uses the row (its id or a member row's) a teaching witness of the row. With `--from`, it writes only the file's tab-separated lines: `ROW<TAB>EXAMPLE` adds a teaching witness, and `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` a reason for one quoted cite; ROW is the written row's id, a set row's own and never a member's. It rewrites grammar files only: commit its output alone, then run `--render --write` and `--confirm` the sections it lists as stale.
@@ -143,11 +144,12 @@ The build's `grammar rows` job runs the rulings, check, render and prose jobs, i
 
 For a family with rows, a change to what the parser accepts, rejects or how a form reads is a row change, with its regenerated views in the same change:
 
-1. Change the row (its fields, status, witnesses and cite), with the grammar-page edit, and with the engine change when the rule is not yet read from the row.
-2. Rewrite the doc examples the change breaks with `node scripts/find.mjs --from REV`, per [rewriting examples after a grammar change](procedures/read-ageben.md#rewrite-examples).
-3. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change: a difference you did not mean is a bug.
-4. Regenerate the views: `npm run grammar-rows -- --render --write`, and `npm run unassigned-rows -- --write` when a reservation row changed.
-5. Confirm each section whose stamp now fails: read its prose and agent summary against the comparison, edit what no longer says what the rows do, then run `npm run grammar-rows -- --confirm PAGE#ID` ([section stamps](#stamps)).
+1. Run `npm run grammar-rows -- --impact NAME…` on the rows to be changed, and take the pages, examples and regeneration steps it lists as the change's list, adding by hand what a new form brings in.
+2. Change the row (its fields, status, witnesses and cite), with the grammar-page edit, and with the engine change when the rule is not yet read from the row.
+3. Rewrite the doc examples the change breaks with `node scripts/find.mjs --from REV`, per [rewriting examples after a grammar change](procedures/read-ageben.md#rewrite-examples).
+4. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change: a difference you did not mean is a bug.
+5. Regenerate the views: `npm run grammar-rows -- --render --write`, and `npm run unassigned-rows -- --write` when a reservation row changed.
+6. Confirm each section whose stamp now fails: read its prose and agent summary against the comparison, edit what no longer says what the rows do, then run `npm run grammar-rows -- --confirm PAGE#ID` ([section stamps](#stamps)).
 
 A new construction states its classification key on its row in the same change.
 
