@@ -627,6 +627,11 @@ describe("resolve — as-of resume (as-of.md#as-of)", () => {
     assert.throws(() => parseText("zalazun henam bl_#22,7 vudurul. xazozon thenar thomam vowurol."), /as-of resume/);
     assert.throws(() => parseText("azozon. alazun. zalazun henam bl_#22,7 vudurul. azozon. alazun. zazozon henar vowurol."), /as-of resume/);
   });
+
+  it("is still read in the sentence a goodbye is said with, and ends at the move after it, as the landmarks do", () => {
+    assert.deepEqual(snapshotsOf("alazuxan. zalazun henam bl_#22,7 vudurul. alazuxan zazozon henar vowurol."), ["henar→bl_#22,7"]);
+    assert.throws(() => parseText("alazuxan. zalazun henam bl_#22,7 vudurul. alazuxan zazozon vowurol. zahelan henar vehohel."), /as-of resume/);
+  });
 });
 
 describe("resolve — fill answers (questions.md#fill-ask)", () => {

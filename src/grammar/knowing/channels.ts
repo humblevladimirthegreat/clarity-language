@@ -26,7 +26,7 @@ export const grammar = {
             title: "A channel on your own claim (R4c-8, D8)",
             keys: "`overlay:evidential:th` (frame:stance), `lexReading:number:th`; the `carriedFrame` link `carry:channel`",
             anchors: "`evidentiality.md#evidentiality`, `evidentiality.md#carry-forward`",
-            program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later bare sentence the channel carries to is row 1 too, its link used. Not row 19's likelihood: these name sources",
+            program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later sentence the channel carries to keeps its own rows, its link used: a bare one is row 1 too, one with a restrictor row 1 under the restrictor's row (`zalazun thevum vudurul. zazozon hual vozuyel.`). Not row 19's likelihood: these name sources",
           },
         },
         {

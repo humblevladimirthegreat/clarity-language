@@ -88,7 +88,7 @@ describe("spec CLI", () => {
       "extra: 0",
       "conflicts: 0",
       "clashes within one side: 0",
-      "left by the solver: 9",
+      "left by the solver: 8",
     ]);
     assert.match(logOf(stdout), /^pair q1 ~ q1: same$/m);
   });

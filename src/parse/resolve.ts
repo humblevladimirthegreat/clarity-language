@@ -41,7 +41,7 @@ import { isAsOfOverlay, isClauseAdverb, isStandIn, type ClassifyTables } from ".
 import { clauseScopes, hingeSense, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
-import { endsAt, eventSentenceReads, slotRow } from "./discourse-slots.js";
+import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
@@ -151,8 +151,8 @@ export type Ctx = {
   goodbye: boolean;
   /** This utterance's turn cluster said goodbye: its first sentence is the goodbye sentence. */
   goodbyeLeft: boolean;
-  /** The goodbye sentence is still reading the landmarks: the next move takes them out of play. */
-  landmarksLeaving: boolean;
+  /** The slots the goodbye sentence still reads, which the next move ends (`endSlots`). */
+  leaving: Set<SlotId>;
   /** Every utterance or body read as a goodbye: each ends a carried frame (evidentiality.md#carry-forward). */
   goodbyes: Set<object>;
   /** Each pointing-back word bound so far, with what it binds; the result's `anaphors`. */
@@ -406,7 +406,8 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
       return;
     }
   }
-  ctx.topic = effect === "clear" ? undefined : { word, key: topicKeyOf(word) };
+  if (effect === "clear") endSlots(ctx, linkerEnglish(word, ctx.inventory) === "by-the-way" ? "byTheWay" : "next");
+  else ctx.topic = { word, key: topicKeyOf(word) };
   harvest(ctx, word);
 }
 
@@ -423,41 +424,68 @@ function greetingName(body: BodyClause, left: Utterance["left"] | undefined, cit
   return item?.kind === "package" ? nameKey(item.package.head) : undefined;
 }
 
+/** How the resolve walk ends each discourse slot it holds (interpreter.md#discourse-slots); the slot table says when. */
+const SLOT_ENDS: Partial<Record<SlotId, (ctx: Ctx) => void>> = {
+  topic: (ctx) => {
+    ctx.topic = undefined;
+  },
+  resume: (ctx) => {
+    ctx.antecedents.length = 0;
+  },
+  rolePointer: (ctx) => {
+    ctx.anchors.length = 0;
+    ctx.turns.length = 0;
+  },
+  tag: (ctx) => {
+    ctx.tags.clear();
+    ctx.reach = undefined;
+    ctx.expired.clear();
+  },
+  hookResume: (ctx) => {
+    ctx.landmarks.length = 0;
+  },
+  asOfResume: (ctx) => {
+    ctx.asOf.clear();
+  },
+};
+
+/**
+ * Ends each slot the walk holds at the event its cell names (the slot table, discourse-slots.ts). `now` ends only the
+ * slots the event's own sentence no longer reads; otherwise every slot the event ends goes, and where `said` makes this
+ * move that sentence and its cell says the sentence still reads the value, the move after it ends it (`leaving`).
+ */
+function endSlots(ctx: Ctx, event: EndEvent, { now = false, said = false } = {}): void {
+  for (const id of SLOT_IDS) {
+    const end = SLOT_ENDS[id];
+    const when = slotEnd(id, event);
+    if (!end || when === "never" || (now && when === "after")) continue;
+    if (when === "after" && said) ctx.leaving.add(id);
+    else end(ctx);
+  }
+}
+
 /**
  * Conversation boundary (word-endings.md#greeting): a greeting from a name that already greeted is goodbye.
  * After a goodbye, the next move that is not one starts a new conversation, with no tags (tag-pronouns.md#naming-with-a-tag),
- * nothing to resume (pronouns.md#resume-r), no sentence for a role pointer (pronouns.md#role-pointers) and no landmark
- * in play for a point-back (in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back; the slot
- * `hookResume`). `said`: the move is the sentence a turn cluster's goodbye is said with, the goodbye sentence, which
- * still reads the landmarks where the slot's cell says so; the move after it takes them out of play.
+ * nothing to resume (pronouns.md#resume-r), no sentence for a role pointer (pronouns.md#role-pointers), no landmark in
+ * play for a point-back (in-clause-hooks.md#hook-resume) and no as-of pair (as-of.md#as-of): `endSlots` ends each as
+ * its slot's goodbye cell says. `said`: the move is the sentence a turn cluster's goodbye is said with, the goodbye
+ * sentence, which still reads the slots whose cell says so; the move after it ends them.
  */
 function enterMove(ctx: Ctx, greetings: string[], said = false): void {
-  if (ctx.landmarksLeaving) {
-    ctx.landmarks.length = 0;
-    ctx.landmarksLeaving = false;
-  }
+  for (const id of ctx.leaving) SLOT_ENDS[id]?.(ctx);
+  ctx.leaving.clear();
   const known = (key: string) => ctx.greeted.has(key) || (ctx.closing && ctx.named.has(key));
   ctx.goodbye = greetings.length > 0 && greetings.every(known);
   if (ctx.goodbye) {
     ctx.closing = true;
-    ctx.topic = undefined;
+    endSlots(ctx, "goodbye", { now: true });
     return;
   }
   if (ctx.closing) {
-    ctx.topic = undefined;
+    endSlots(ctx, "goodbye", { said });
     ctx.named.clear();
-    ctx.tags.clear();
-    ctx.reach = undefined;
-    ctx.expired.clear();
-    if (endsAt("asOfResume", "goodbye")) ctx.asOf.clear();
-    if (endsAt("hookResume", "goodbye")) {
-      if (said && eventSentenceReads("hookResume", "goodbye")) ctx.landmarksLeaving = true;
-      else ctx.landmarks.length = 0;
-    }
     ctx.greeted.clear();
-    ctx.antecedents.length = 0;
-    ctx.anchors.length = 0;
-    ctx.turns.length = 0;
     ctx.closing = false;
   }
   for (const key of greetings) ctx.greeted.add(key);
@@ -1307,7 +1335,7 @@ function buildResolve(
     closing: false,
     goodbye: false,
     goodbyeLeft: false,
-    landmarksLeaving: false,
+    leaving: new Set(),
     goodbyes: new Set(),
     anaphors: [],
     anchors: copyAnchors(seed?.anchors ?? []),
