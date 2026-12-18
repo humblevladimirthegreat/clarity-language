@@ -582,9 +582,11 @@ export type ParseResult = {
 
 /**
  * The kind of word that points back, which sets how its antecedent is found. `asOf`: an as-of resume (`henar`), bound
- * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of).
+ * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of). `group`: a name's `-x` (`zazozonx`), its
+ * associates bound to a group already named in the conversation that holds the name, the join word of an earlier
+ * `a`-joined list (collectives.md#associate-set-resolution).
  */
-export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf";
+export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf" | "group";
 
 /** A free point-back hook and the landmark it resumes, from the one store a hooked join's point-back reads too. */
 export type PointBack = { hook: LexWord; landmark: LexWord };

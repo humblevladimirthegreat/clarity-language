@@ -1427,6 +1427,18 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
     assert.deepEqual(pointer("zazozon vowurol. zwuzerx vehohel."), ["thing", "x", undefined]);
   });
 
+  it("collectives.md#associate-set-resolution: a name's `-x` takes as its group a joined list already named that holds the name", () => {
+    const named = (text: string) => {
+      const term = readText(text, tables).at(-1)!.claim.roles["z"];
+      return term?.kind === "pronoun" ? [term.bind?.kind, term.antecedent?.kind, term.values?.["group"], term.values?.["root"]] : term?.kind;
+    };
+    assert.deepEqual(named("zazozon zalazun zal vowurol. zazozonx veruvol."), ["group", "list", "list", "azozo"]);
+    // An *or* list names no group, a list without the name is not its group, and with no list the associates stay open.
+    assert.equal(named("zazozon zalazun zol vowurol. zazozonx veruvol."), "thing");
+    assert.equal(named("zalazun zahelan zal vowurol. zazozonx veruvol."), "thing");
+    assert.equal(named("zazozon vowurol. zazozonx veruvol."), "thing");
+  });
+
   it("here-there.md#deixis: after `darl` *I* is the turn's speaker, and inside a cite span the quoted person, the teller of the reading `to` names", () => {
     const speaker = (text: string) =>
       allReadings(readText(text, tables)).flatMap((r) => r.links.filter((l) => l.kind === "speaker").map((l) => [r.id, l.to ?? null]));

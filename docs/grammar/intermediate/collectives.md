@@ -48,9 +48,15 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associate-set-resolution | rows fb3da68ad4d9 | prose cac994093ff2 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/plurality.ts)
+stamp: #associate-set-resolution | rows b6cfa7655f88 | prose 6732a4b42254 | confirmed by agent 2026-12-18, prose changed
+rows: 2 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
+row resolve.group.bound | word | allowed
+  slot: z|d|b -n plural
+  reads: link | key anaphor:group
+  also cites: collectives.md#associate-set-resolution
+  accept: zazozon zalazun zal vowurol. zazozonx veruvol.
+  teach: zazozon zalazun zal vowurol. zazozonx veruvol.
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
   note: An adverb, a degree word, or a linker names no group.
@@ -77,6 +83,14 @@ When the list matters, name the members with a [join](/joins) such as `zal` *and
 > "Azozon and Alazun walk."
 
 When it doesn't matter, leave `-x` as it is, and the listener guesses in this order: a group already named in the conversation, then the obvious group in the scene (this meeting, this household). With neither cue the group stays open, and the listener may or may not be in it.
+
+A list you joined earlier is a group already named. Once Azozon and Alazun have walked together, Azozon's associates are Alazun:
+
+> `zazozon zalazun zal vowurol. zazozonx veruvol.`
+>
+> [z-Azozon | z-Alazun | z-and] | v-walk . z-Azozon-x | v-run
+>
+> "Azozon and Alazun walk. Azozon and associates run." (Azozon and Alazun)
 
 If the wrong reading would matter, say so. Use `aya` or a join for *you and I*. For *not you*, one way is `-x` on the speaker word, `uwenx`, which leaves the listener out:
 
@@ -575,12 +589,12 @@ z-family | v-sing-x
 *The family sings as one unit.*
 :::
 
-**2.** `zalazun zahelan zal dehorolx gradol vayebel.`
+**2.** `zalazun zahelan zal dehorolx gradol vayebel. zalazunx vozuyel.`
 
 ::: details Show answer
-[z-Alazun | z-Ahelan | z-and] | [d-sheet-music-x | g-two] | v-see
+[z-Alazun | z-Ahelan | z-and] | [d-sheet-music-x | g-two] | v-see . z-Alazun-x | v-sing
 
-*Alazun and Ahelan see two sheets of music.* (two each or two in all, not said which)
+*Alazun and Ahelan see two sheets of music. Alazun and associates sing.* (two each or two in all, not said which; Alazun's associates are Ahelan, the group already named)
 :::
 
 **3.** `zobonol zadorol zal garolemx.`

@@ -114,6 +114,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "anaphor:topic": FROM_ROWS,
   "anaphor:landmark": FROM_ROWS,
   "anaphor:asOf": FROM_ROWS,
+  "anaphor:group": FROM_ROWS,
   "ask:none": FROM_ROWS,
   "answer:answer": FROM_ROWS,
   "carry:channel": FROM_ROWS,

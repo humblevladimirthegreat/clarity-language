@@ -22,7 +22,7 @@ export const grammar = {
         class: "label",
         classKey: "word:plural",
         classNote:
-          "On a first mention of a kind (`-lx`, `-mx`) the set is an indefinite group, `values.group`. On a verb it is collective (`collectives.md#verbs-v`), and where its subject names one, others the clause leaves unnamed share the act, `values.coAgents`. On a role pointer whose part held a joined list the set is that whole list as one group, with no associates, `values.group` `list`",
+          "On a first mention of a kind (`-lx`, `-mx`) the set is an indefinite group, `values.group`. On a verb it is collective (`collectives.md#verbs-v`), and where its subject names one, others the clause leaves unnamed share the act, `values.coAgents`. On a role pointer whose part held a joined list the set is that whole list as one group, with no associates, `values.group` `list`. On a name that an earlier `a`-joined list in the conversation holds, the associates are that group, so the set is the list (`anaphor:group`)",
       },
       status: "allowed",
       cite: [
@@ -41,6 +41,7 @@ export const grammar = {
         { anchor: "plurality.md#person-role-x", quote: "`ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`)." },
         { anchor: "collectives.md#associate-set-resolution", quote: "`-x` leaves membership open unless said." },
         { anchor: "collectives.md#associate-set-resolution", quote: "*not you* = speaker `-x` (`zuwenx vowurol.`)" },
+        { anchor: "collectives.md#associate-set-resolution", quote: "Else the listener guesses in order: a group already named in the conversation" },
         { anchor: "collectives.md#adjectives-g", quote: "Who is in the set = `-x` on the noun." },
         { anchor: "collectives.md#where-x-sits", quote: "`-x` and a count can combine (`zogozelx gragel`)." },
       ],
@@ -52,6 +53,7 @@ export const grammar = {
         { text: "zuwenx vehohel.", teach: true },
         { text: "zayanx vowurol.", teach: true },
         "zazozon zalazun zal vowurol. zwuzerx vehohel.",
+        "zazozon zalazun zal vowurol. zazozonx veruvol.",
         { text: "zanalx gerulol.", teach: true },
         { text: "zogozelx gragel", teach: true },
       ],
@@ -61,6 +63,27 @@ export const grammar = {
         ["zazozon vowurol.", "zazozonx vowurol."],
         ["zazozon zalazun zal vowurol. zwuzer vehohel.", "zazozon zalazun zal vowurol. zwuzerx vehohel."],
       ],
+    },
+    // ---- a name's `-x` bound to a group already named that holds the name (`bindNamedGroup`, resolve.ts) ----
+    // The resolve stage binds the name to the latest earlier `a`-joined list with the name among its members, by its
+    // join word; the reader reads it as the pointer `-x` over that list (`pronoun`, read-terms.ts).
+    {
+      id: "resolve.group.bound",
+      shape: "word",
+      summary: "name -x binds its associates to a joined list already named that holds the name",
+      slots: [{ letters: ["z", "d", "b"], endings: ["n"], plural: true }],
+      reads: {
+        class: "link",
+        classKey: "anaphor:group",
+        classNote: "A name's `-x` whose associates are a group already named in the conversation: the latest earlier `a`-joined list that holds the name, as one group with the name in it, `values.group` `list`. With no such list the associates stay open",
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#associate-set-resolution", quote: "Else the listener guesses in order: a group already named in the conversation" },
+        { anchor: "collectives.md#associate-set-resolution", quote: "A list you joined earlier is a group already named." },
+      ],
+      accept: [{ text: "zazozon zalazun zal vowurol. zazozonx veruvol.", teach: true }, "zazozon zalazun zal vowurol. zahelan dazozonx vayebel."],
+      reject: [],
     },
     {
       id: "word.plural.d",
@@ -453,7 +476,7 @@ export const grammar = {
       { anchor: "collectives.md#addressing-several-people", quote: "*You and I* = `aya`; *Azozon and associates* = name + `-x`.", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.z` backs" },
     ],
     pending: [
-      { anchor: "collectives.md#associate-set-resolution", quote: "Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it.", why: "the reader leaves the associates of `-x` unnamed (`zazozonx vowurol.` reads only the named anchor) and resolves them to no group named earlier or in the scene; no row states that order" },
+      { anchor: "collectives.md#associate-set-resolution", quote: "→ the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it.", why: "a name's `-x` binds to an earlier joined list that holds the name (`resolve.group.bound`); with none its associates stay unbound, and no input the engine models names *the obvious group in the scene*, so no row states the scene step before the open one" },
     ],
   },
 } satisfies GrammarFile;

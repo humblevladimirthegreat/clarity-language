@@ -56,8 +56,12 @@ export function pronoun(word: LexWord, here: Here): Term {
       ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
   // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
-  // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group").
-  const listGroup: Record<string, string> = bind?.kind === "pointer" && word.plural && antecedent?.kind === "list" ? { group: "list" } : {};
+  // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group"). So does a name's `-x`
+  // bound to a list already named that holds the name, which keeps its own root (collectives.md#associate-set-resolution).
+  const listGroup: Record<string, string> =
+    (bind?.kind === "pointer" || bind?.kind === "group") && word.plural && antecedent?.kind === "list"
+      ? { group: "list", ...(bind.kind === "group" && family.kind === "content" ? { root: family.roots.join("") } : {}) }
+      : {};
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
