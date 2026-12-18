@@ -1,10 +1,13 @@
 // The scope traits a family row and a member row state (`traits` on `FamilyRow` and `MemberRow`, types.ts): what
 // stretch a frame word is about (reach), how it orders with the other frame words (order), what part of the act it is
 // (layer), whose it is (owner), who reads it later (carry), and what a second one of it does (doubling). The values are
-// the glossary's (`clause.md#which-covers-which`). A row states them beside today's fields (`seat`, `order`, `remark`,
-// `escapes`, `carries`, `asks`); nothing derives from them yet, and traits.test.ts holds them to those fields. Box is a
-// trait of the glossary but not a row field.
-import type { FamilyRow, FrameReach, MemberRow, Scope } from "./types.js";
+// the glossary's (`clause.md#which-covers-which`). {@link deriveFamilyRow} derives the family profile's fields from them:
+// `seat` from `reach`, `order` from `order`, `remark` and `asks` from `layer`, `escapes.holder` from `owner`, and a
+// `ground` member's cases from its own `layer`; each derived field's cite is on the row beside the traits (`orderCite`,
+// `layerCite`, `ownerCite`, `caseCites`). `carries` stays written, and traits.test.ts holds it to the traits. Box is a
+// trait of the nested kinds (src/parse/boundaries.ts), not a row field.
+import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
+import type { AnchorCite, DerivedFamilyRow, FamilyRow, FrameFamily, FrameReach, MemberRow, Scope } from "./types.js";
 
 /** What stretch the word is about, smallest first: a newer `onward` or `talk` value of the same kind ends the old one. */
 export const TRAIT_REACHES = ["word", "operand", "span", "clause", "onward", "sentence", "talk"] as const;
@@ -77,4 +80,62 @@ export interface Traits {
 /** A row's traits: the member's own keys over its family's, or the family's alone when no member is given. */
 export function effectiveTraits(family: FamilyRow, member?: MemberRow): Partial<Traits> {
   return { ...family.traits, ...member?.traits };
+}
+
+/** The family order each order trait gives: `free` commutes; `none` takes no part, so it never pairs or its operand orders it. */
+export const ORDER_OF_TRAIT: Readonly<Record<TraitOrder, FamilyOrder>> = { text: "text", covers: "covers", free: "commutes", none: "text" };
+
+/** Where a family sits: a `sentence`-reach word on the turn's left edge, any other in the body. */
+export const seatOf = (traits: Traits): Seat => (traits.reach === "sentence" ? "edge" : "body");
+
+/** A case a member's traits derive: against one family, it commutes or its family covers. */
+export type DerivedCase = { with: FrameFamily; order: "commutes" | "over" };
+
+/**
+ * The cases a member derives from a `layer: ground` of its own, where its family's layer is another (the channel in
+ * `stance`): it backs the whole claim, so it commutes with each remark family whose operand it is not, in family-name
+ * order, and covers the hinge (evidentiality.md#evidence-clause). A family's own order trait orders a `ground` family.
+ */
+export function groundCases(family: FamilyRow, member: MemberRow, families: readonly FamilyRow[]): DerivedCase[] {
+  if (member.traits?.layer !== "ground" || family.traits.layer === "ground") return [];
+  const remarks = families.filter((f) => f.traits.layer === "remark" && !f.operand?.families.includes(family.family)).map((f) => f.family);
+  return [...[...remarks].sort().map((w): DerivedCase => ({ with: w, order: "commutes" })), { with: "hinge", order: "over" }];
+}
+
+/** The cite a derived field needs, or an error naming the row and the field. */
+function needCite(cite: AnchorCite | undefined, row: string, field: string, why: string): AnchorCite {
+  if (!cite) throw new Error(`family ${row}: ${why}, so the row states \`${field}\``);
+  return cite;
+}
+
+/**
+ * The family row with the fields its traits derive, as the rows wrote them before: `seat` (`reach: sentence` ⇒ edge),
+ * `order` ({@link ORDER_OF_TRAIT}), `remark` (`layer: remark`, cited by `layerCite`), `escapes.holder` (`owner:
+ * speaker` in the body, cited by `ownerCite`), `asks` (`layer: ground`) and each member's {@link groundCases}, cited by
+ * its `caseCites`, after its written cases. `families` are every family row, for the remark families a case is against.
+ */
+export function deriveFamilyRow(row: FamilyRow, families: readonly FamilyRow[]): DerivedFamilyRow {
+  const { traits } = row;
+  const seat = seatOf(traits);
+  const order = ORDER_OF_TRAIT[traits.order];
+  if (order !== "text") needCite(row.orderCite, row.family, "orderCite", `order ${traits.order} gives order ${order}`);
+  const members = row.members?.map((m): MemberRow => {
+    const derived = groundCases(row, m, families);
+    if (derived.length === 0) return m;
+    const cases = derived.map((c) => {
+      const cites = m.caseCites?.[c.with];
+      if (!cites?.length) throw new Error(`family ${row.family} member ${m.id}: its layer ground derives a case with ${c.with}, so its caseCites cite it`);
+      return { ...c, cites };
+    });
+    return { ...m, cases: [...(m.cases ?? []), ...cases] };
+  });
+  return {
+    ...row,
+    seat,
+    order,
+    ...(traits.layer === "remark" && { remark: needCite(row.layerCite, row.family, "layerCite", "layer remark derives remark") }),
+    ...(traits.owner === "speaker" && seat === "body" && { escapes: { holder: needCite(row.ownerCite, row.family, "ownerCite", "owner speaker in the body derives escapes.holder") } }),
+    ...(traits.layer === "ground" && { asks: true as const }),
+    ...(members && { members }),
+  };
 }

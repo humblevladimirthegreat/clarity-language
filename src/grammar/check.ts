@@ -30,6 +30,7 @@ import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
+import { groundCases, seatOf } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
@@ -49,6 +50,7 @@ import {
   WORD_KINDS,
   type ConstructionRow,
   type FamilyRow,
+  type FrameFamily,
   type GrammarFile,
   type PairException,
   type Partner,
@@ -98,6 +100,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const findings: Finding[] = [];
   const accepted = acceptedWith(deps.tables);
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
+  const families = files.flatMap((file) => file.families ?? []);
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
   const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
   const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
@@ -155,6 +158,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     for (const f of file.families ?? []) {
       checkBoundaryCells(f, add);
       checkFamilyTraits(f, add);
+      checkTraitCites(f, families, add);
     }
     for (const m of file.memberEnglish ?? []) {
       if (!membersOf(m.set).includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
@@ -592,6 +596,25 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
   }
 }
 
+/**
+ * The cites beside a family row's traits each cite a field the traits derive (traits.ts `deriveFamilyRow`): `layerCite`
+ * a remark, `ownerCite` a body word that stays yours, a member's `caseCites` one case its `groundCases` give. A derived
+ * field with no cite fails where the profiles load; this fails a cite with no derived field.
+ */
+function checkTraitCites(f: FamilyRow, families: readonly FamilyRow[], add: Add): void {
+  if (!f.traits) return;
+  const row = `family ${f.family}`;
+  if (f.layerCite && f.traits.layer !== "remark") add(row, "field", `layerCite cites a remark, but traits.layer is ${f.traits.layer}`);
+  if (f.ownerCite && !(f.traits.owner === "speaker" && seatOf(f.traits) === "body")) add(row, "field", `ownerCite cites a body word that stays yours, but traits.owner is ${f.traits.owner} and traits.reach ${f.traits.reach}`);
+  for (const m of f.members ?? []) {
+    const derived = new Set(groundCases(f, m, families).map((c) => c.with));
+    for (const other of Object.keys(m.caseCites ?? {})) {
+      if (!derived.has(other as FrameFamily)) add(`${row} member ${m.id}`, "field", `caseCites cites a case with ${other}, which its traits derive no case with`);
+    }
+    for (const c of m.cases ?? []) if (derived.has(c.with)) add(`${row} member ${m.id}`, "field", `cases states a case with ${c.with}, which its traits derive; cite it in caseCites instead`);
+  }
+}
+
 /** A family row states its scope traits (traits.ts): the four every family has, reach, order, layer and owner. */
 function checkFamilyTraits(f: FamilyRow, add: Add): void {
   const where = "see the glossary (clause.md#which-covers-which) and src/grammar/traits.ts";
@@ -843,6 +866,7 @@ export const pairId = (a: string, b: string) => [a, b].sort().join("×");
  */
 export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Set<string>> {
   const named: Record<CoverageKind, Set<string>> = { construction: new Set(), rejection: new Set(), class: new Set(), pair: new Set() };
+  const families = files.flatMap((file) => file.families ?? []);
   const rejects = (list: Reject[]) => {
     for (const r of list) if (typeof r !== "string") named.rejection.add(r.rejection);
   };
@@ -862,7 +886,7 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
     }
     for (const f of file.families ?? []) {
       for (const form of f.forms) named.class.add(form.key);
-      for (const m of f.members ?? []) for (const c of m.cases ?? []) named.pair.add(pairId(f.family, c.with));
+      for (const m of f.members ?? []) for (const c of [...(m.cases ?? []), ...groundCases(f, m, families)]) named.pair.add(pairId(f.family, c.with));
       for (const other of f.composesWith ?? []) named.pair.add(pairId(f.family, familyOf(other)));
       for (const t of f.textCites ?? []) {
         const others = t.with ?? PROFILES.map((p) => p.family).filter((family) => !t.except?.includes(family));

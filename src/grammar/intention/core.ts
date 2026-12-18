@@ -8,8 +8,6 @@ export const grammar = {
     {
       family: "intention",
       anchor: "intention.md#plan",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view", doubling: "nest" },
       underForce: { anchor: "want-and-decide.md#whose-intention" },
       holderSeam: { anchor: "want-and-decide.md#whose-intention" },

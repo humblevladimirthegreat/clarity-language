@@ -372,8 +372,6 @@ export const grammar = {
       family: "quote",
       anchor: "spans.md#writing",
       // `quote` has no profile (`PROFILE_TABLE`, scope-profiles.ts): `seat` and `order` are required and read by nothing.
-      seat: "body",
-      order: "text",
       // Layer claim: a quote is what the clause says was said; owner view: the words belong to whoever the clause reports.
       traits: { reach: "span", order: "none", layer: "claim", owner: "view" },
       // Never in a pair (interpreter.md, `NEVER_PAIRS` in scope.ts).
@@ -387,8 +385,6 @@ export const grammar = {
       family: "unknown",
       anchor: "spans.md#writing",
       // `unknown` has no profile (`PROFILE_TABLE`, scope-profiles.ts): `seat` and `order` are required and read by nothing.
-      seat: "body",
-      order: "text",
       // Layer claim and owner view, as for `quote`: the unread words belong to whoever the clause reports.
       traits: { reach: "span", order: "none", layer: "claim", owner: "view" },
       // Never in a pair (interpreter.md, `NEVER_PAIRS` in scope.ts).

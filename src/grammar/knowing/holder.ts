@@ -274,8 +274,6 @@ export const grammar = {
     {
       family: "holder",
       anchor: "holder.md#naming-a-holder",
-      seat: "body",
-      order: "covers",
       traits: { reach: "clause", order: "covers", layer: "ground", owner: "view", carry: "frame" },
       orderCite: {
         anchor: "holder.md#what-the-holder-covers",
@@ -303,7 +301,6 @@ export const grammar = {
       // The seam word is the speaker's own, so a short reply drops it with the act word; a reply that keeps the holder's
       // view says a seam word of its own (holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies).
       inShortReply: "dropped",
-      asks: true,
       wrap: [{ kind: "view", premises: "wrapped" }],
       // Another channel is how the holder knows, and an attitude is still yours (holder.md#what-the-holder-covers): each
       // goes to the notes.

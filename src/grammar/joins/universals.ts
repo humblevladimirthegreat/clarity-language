@@ -295,8 +295,6 @@ export const grammar = {
       // of its clause. Its words are not `/th/`, so a short reply carries them (read-reply.ts `carries`).
       family: "binder",
       anchor: "joins.md#everything-ua",
-      seat: "body",
-      order: "text",
       traits: { reach: "onward", order: "text", layer: "claim", owner: "view", doubling: "nest" },
       self: true,
       textCites: [

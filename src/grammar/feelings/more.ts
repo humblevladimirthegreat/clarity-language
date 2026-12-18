@@ -8,12 +8,10 @@ export const grammar = {
     {
       family: "attitude",
       anchor: "feelings.md#speaker-attitude",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "remark", owner: "speaker", doubling: "free" },
       // `attitude × force` is derived from this remark (`derive`, scope-profiles.ts), not a pair exception.
-      remark: { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:" },
-      escapes: { holder: { anchor: "holder.md#what-the-holder-covers" } },
+      layerCite: { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:" },
+      ownerCite: { anchor: "holder.md#what-the-holder-covers" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["notional"] }],
       members: [
         { id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },

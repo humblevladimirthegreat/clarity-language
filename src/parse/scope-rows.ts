@@ -8,6 +8,7 @@
  */
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
+import { deriveFamilyRow } from "../grammar/traits.js";
 import type { AnchorCite, FamilyRow, GrammarFile, MemberRow } from "../grammar/types.js";
 import type { FamilyProfile, MemberProfile } from "./scope-profiles.js";
 import type { FrameFamily, FrameKeyRow } from "./scope.js";
@@ -84,8 +85,12 @@ function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
   };
 }
 
-/** A family row as the scope stage's profile (scope-profiles.ts): the fields the pair rows are derived from. */
-export function familyProfile(row: FamilyRow, file: GrammarFile): FamilyProfile {
+/**
+ * A family row as the scope stage's profile (scope-profiles.ts): the fields the pair rows are derived from, with those
+ * its traits derive (traits.ts `deriveFamilyRow`, which reads `families` for the remark families a member's case is against).
+ */
+export function familyProfile(source: FamilyRow, file: GrammarFile, families: readonly FamilyRow[] = FAMILY_ROWS.map(({ row }) => row)): FamilyProfile {
+  const row = deriveFamilyRow(source, families);
   const at = (cite: AnchorCite): string => rowAnchor(cite.anchor, file);
   return {
     family: row.family,

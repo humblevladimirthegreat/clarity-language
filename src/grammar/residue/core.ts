@@ -170,8 +170,6 @@ export const grammar = {
       // today has no order anchor (scope-profiles.ts), and the row states it as it is.
       family: "residue",
       anchor: "residue-and-former.md#residue",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "attitude", "sake", "intention", "ability"] }],
       members: [
@@ -213,8 +211,6 @@ export const grammar = {
       // solver leaves the reading (translate.ts, R4d O-6).
       family: "notional",
       anchor: "notional.md#notional-as-if-framing",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "ground", owner: "view", carry: "frame" },
       holderSeam: { anchor: "notional.md#follow-up-endings-notional" },
       forms: [
@@ -230,7 +226,6 @@ export const grammar = {
       },
       // A `/th/` word, so a short reply drops it (read-reply.ts `carries`).
       inShortReply: "dropped",
-      asks: true,
       wrap: [{ kind: "view", premises: "wrapped", term: "view(notional(Id), T)" }],
     },
   ],

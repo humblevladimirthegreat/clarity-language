@@ -4639,7 +4639,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "827dcf41676f",
+    "hash": "8f6ed98c83df",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4754,7 +4754,7 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "44c124a6edcb",
+    "hash": "2d024009bafc",
     "reads": [
       "tsconfig.json"
     ],
@@ -6003,7 +6003,7 @@
     "tracked": true
   },
   "src/parse/boundaries.test.ts": {
-    "hash": "6c899baa664a",
+    "hash": "e38eef124c7a",
     "reads": [
       "tsconfig.json"
     ],

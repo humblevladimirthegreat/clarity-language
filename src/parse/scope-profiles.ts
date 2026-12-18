@@ -7,6 +7,12 @@
  * rule order; a pair the rules cannot derive is in {@link EXCEPTIONS}, with its reason. {@link explainPair} names the
  * rule that decided a pair. `scope.ts` orders frames by the derived rows; `carry.ts` reads which members a carried
  * frame sits under and which claim nothing.
+ *
+ * A profile's `seat`, `order`, `remark`, `escapes.holder` and its members' ground cases come from the family row's
+ * traits (src/grammar/traits.ts `deriveFamilyRow`): `seat` from `reach` (`sentence` is the edge), `order` from `order`
+ * (`free` commutes; `none` is text), `remark` from `layer: remark`, `escapes.holder` from `owner: speaker` on a body
+ * word, and a member's own `layer: ground` gives it a commuting case with each remark and an over case with the hinge.
+ * Each anchor is the cite beside the traits (`orderCite`, `layerCite`, `ownerCite`, `caseCites`).
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
 import { fillProfiles, type ProfileFromRows } from "./scope-rows.js";

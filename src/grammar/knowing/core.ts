@@ -311,8 +311,6 @@ export const grammar = {
       // in scope-profiles.ts); the solver reads no `stance` family row (translate-pairs.ts).
       family: "stance",
       anchor: "knowing.md#knowing",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view", doubling: "nest" },
       underForce: { anchor: "want-and-decide.md#whose-intention" },
       holderSeam: { anchor: "holder.md#what-the-holder-covers" },
@@ -331,16 +329,13 @@ export const grammar = {
           member: "channel",
           traits: { layer: "ground", carry: "frame" },
           anchor: "evidentiality.md#evidence-clause",
-          cases: [
-            { with: "attitude", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
-            { with: "mirative", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
-            { with: "sake", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
-            {
-              with: "hinge",
-              order: "over",
-              cites: [{ anchor: "evidentiality.md#evidence-clause" }, { anchor: "usually-vs-must.md#how-things-work" }],
-            },
-          ],
+          // Its layer ground derives its cases (traits.ts `groundCases`): it commutes with each remark and covers the hinge.
+          caseCites: {
+            attitude: [{ anchor: "evidentiality.md#evidence-clause" }],
+            mirative: [{ anchor: "evidentiality.md#evidence-clause" }],
+            sake: [{ anchor: "evidentiality.md#evidence-clause" }],
+            hinge: [{ anchor: "evidentiality.md#evidence-clause" }, { anchor: "usually-vs-must.md#how-things-work" }],
+          },
         },
       ],
       // A frame key's anchor is this row's, the section where a learner first meets the key's frame (`FamilyRow.forms`,

@@ -457,8 +457,6 @@ export const grammar = {
       // standalone frame and never asks `pairRule` about polarity (jn5.md, Fields).
       family: "polarity",
       anchor: "joins.md#negation-u",
-      seat: "body",
-      order: "text",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       textCites: [
         {

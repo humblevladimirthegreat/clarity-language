@@ -70,6 +70,13 @@ A cell is stated, with the grammar section that states it, or **unstated**. An u
 
 A nested reading sits behind a boundary. `BOUNDARIES` (`src/parse/boundaries.ts`) says what of the reading around it passes in, and the code consults the table wherever it decides what crosses. Each cell is **passes**, **blocks** or **unstated**, with the section that states it; an unstated cell keeps what the code does, which it names, until the grammar states it.
 
+The table is derived from traits, as the pair table is:
+
+- **Boxes.** Each nested kind is a box of the [glossary's](../grammar/intermediate/word-reach.md#boxes) three kinds (`BOXES`): a clause-join member and an island are `part` of the clause around them, each with the reach a traveler must pass (a member is a `clause`, an island a `span`); a dependent after a stand-in or in a slot, and the `blarl` grounds, are an `argument`; a quote (another speaker's) and an aside (yours) are `speech`.
+- **Travelers.** Each column states the reach, layer, owner and carry class of what might pass (`TRAVELERS`): the outer frames reach the `clause` and, at the turn's edge, the `sentence`; the holder is `ground`, owned by the view; a carried frame is `talk`, class `frame`, and its start and end come from inside the box; a binder, a bound tag (by the resolve walk) and a tone mark reach `onward`.
+- **The rule** (`boxRule`). Nothing inside a box reaches out. A `part` box lets in what reaches past it, an `onward` traveler by copy into a member's scope record and anything else by nesting. An `argument` box keeps out the outer clause's `clause` and `sentence` reach and lets in the holder's view and `onward` and `talk` travelers, by its own way (nesting, or the grounds link). A `speech` box lets no column in.
+- **Cites and overrides.** Each derived cell keeps the section that states it in a cite map (`BOUNDARY_CITES`), so a page sentence stays tied to its cell. A cell the rule does not give, and every unstated cell, is an override with its cite in `BOUNDARY_OVERRIDES`: today the grounds row's five unstated cells.
+
 A cell that passes says how:
 
 | Way | How the outer frame reaches the nested reading |
@@ -80,11 +87,13 @@ A cell that passes says how:
 | `resolve` | The resolve stage's walk keeps it open across the boundary, as a bound tag's reach |
 | `sentence` | The nested reading is a sentence of its own, and the rule for sentences applies to it |
 
-Every stated cell holds in the code (`src/parse/boundaries.test.ts`). An aside is self-contained: it inherits nothing from the outer sentence, and nothing in it reaches out.
+The derived table equals the table written by hand, kept as the test's fixture, cell for cell, and every stated cell holds in the code (`src/parse/boundaries.test.ts`). An aside is self-contained: it inherits nothing from the outer sentence, and nothing in it reaches out.
 
 ## Pair table
 
 The pair table has one row per pair of families whose forms can both reach the whole clause. It is `PAIR_ROWS` (`src/parse/scope.ts`), derived from the family profiles and the family rows under `src/grammar/`. The derived rows equal a pinned list: each pair, its kind, its cases and their anchors in order (`src/parse/scope-profiles.test.ts`).
+
+A profile's own fields come from its family row's traits (`deriveFamilyRow`, `src/grammar/traits.ts`): the seat from `reach` (`sentence` is the turn's edge), the order from `order` (`free` commutes), a remark from `layer: remark`, the escape from a holder from `owner: speaker` on a body word, and the question change (`asks`) from `layer: ground`. A member with a `layer: ground` of its own, the channel, backs the whole claim, so it commutes with each remark whose operand it is not and covers the hinge. Each derived field's anchor is the cite written beside the traits (`orderCite`, `layerCite`, `ownerCite`, a member's `caseCites`), and `src/grammar/check.ts` fails a cite that cites no derived field.
 
 The engine's own decisions:
 

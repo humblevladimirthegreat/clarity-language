@@ -903,8 +903,13 @@ export type MemberRow = {
   escapes?: ("holder" | "carried")[];
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
-  /** The member's own cases against one family each, before the row's text order: it commutes, or its family covers. */
+  /**
+   * The member's own cases against one family each, before the row's text order: it commutes, or its family covers. The
+   * cases its traits derive are not written here (traits.ts `groundCases`); their cites are `caseCites`.
+   */
   cases?: { with: FrameFamily; order: "commutes" | "over"; cites: AnchorCite[] }[];
+  /** The cite of each case the member's traits derive (traits.ts `groundCases`), by the family the case is against. */
+  caseCites?: Partial<Record<FrameFamily, AnchorCite[]>>;
   /** The page section that teaches the member, `page.md#id`. */
   anchor: string;
   /** How this member wraps what is under it, where it differs from its family's `wrap` (MAY in `stance`). */
@@ -913,29 +918,30 @@ export type MemberRow = {
   composesWith?: FrameRef[];
   /**
    * The scope traits where this member's differ from its family's (traits.ts; `effectiveTraits` lays them over the
-   * family's). Stated, not yet derived from: traits.test.ts holds them to today's fields.
+   * family's). A `layer: ground` of its own derives its cases (`caseCites`); traits.test.ts holds the rest to `escapes`
+   * and the family's `carries`.
    */
   traits?: Partial<Traits>;
 };
 
-/** What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. */
+/**
+ * What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. Its traits
+ * derive the profile's `seat`, `order`, `remark`, `escapes.holder` and `asks` (traits.ts `deriveFamilyRow`), each
+ * derived field's cite beside them.
+ */
 export type FamilyRow = {
   family: FrameFamily;
   /** The page section the family row sits in (its block and its trait badge go there), `page.md#id`. */
   anchor: string;
-  /** `edge`: outside the body, on the turn's left edge; `body`: in the body. */
-  seat: Seat;
-  /** `text`: the earlier covers the later; `covers`: over everything in its clause; `commutes`: with every frame. */
-  order: FamilyOrder;
-  /** The cite of `order` where it is not `text`. */
+  /** The cite of the order `traits.order` gives, where it is not `text` (`covers`, `free`); a text order may cite its page too. */
   orderCite?: AnchorCite;
   /**
-   * A remark of the speaker's on the claim: it escapes the act word (it stays yours and outside what is asked) and
-   * commutes with another remark. The cite is the page that says it stays outside a question.
+   * The cite of `traits.layer: remark`: a remark of the speaker's on the claim escapes the act word (it stays yours and
+   * outside what is asked) and commutes with another remark. The cite is the page that says it stays outside a question.
    */
-  remark?: AnchorCite;
-  /** What else it stays outside of (a holder's view), each with the cite that says so. */
-  escapes?: { holder?: AnchorCite };
+  layerCite?: AnchorCite;
+  /** The cite of `traits.owner: speaker` on a body word: it stays outside a holder's view. */
+  ownerCite?: AnchorCite;
   /** The cite a pair row with the act word over the family cites, where its page states the pair (default: the act edge). */
   underForce?: AnchorCite;
   /** A holder seam sits on its word: the holder over it is fixed by word shape, citing this. */
@@ -979,17 +985,32 @@ export type FamilyRow = {
   inShortReply: "carried" | "dropped";
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
-  /** Whether it changes what a question asks. */
-  asks?: true;
   /** How it wraps what is under it, innermost first. */
   wrap?: Wrap[];
   /** The frames it composes with by its wrap (a family, or `family.member`); any other pair keeps today's result (an allow list). */
   composesWith?: FrameRef[];
   /**
-   * The family's scope traits: reach, order, layer, owner, and its carry and doubling where it has them (traits.ts).
-   * Stated, not yet derived from: traits.test.ts holds them to `seat`, `order`, `remark`, `escapes`, `carries` and `asks`.
+   * The family's scope traits: reach, order, layer, owner, and its carry and doubling where it has them (traits.ts),
+   * from which the profile's fields derive; traits.test.ts holds `carries` to them.
    */
-  traits?: Traits;
+  traits: Traits;
+};
+
+/**
+ * A family row with the fields its traits derive, as the rows wrote them before (traits.ts `deriveFamilyRow`): what the
+ * scope stage, the row blocks, the section stamps and the tools read. Its members' `cases` hold the derived cases too.
+ */
+export type DerivedFamilyRow = FamilyRow & {
+  /** `edge`: outside the body, on the turn's left edge; `body`: in the body. */
+  seat: Seat;
+  /** `text`: the earlier covers the later; `covers`: over everything in its clause; `commutes`: with every frame. */
+  order: FamilyOrder;
+  /** A remark, with the cite of the page that says it stays outside a question. */
+  remark?: AnchorCite;
+  /** What else it stays outside of (a holder's view), with the cite that says so. */
+  escapes?: { holder: AnchorCite };
+  /** It changes what a question asks. */
+  asks?: true;
 };
 
 // ---- one file ----
