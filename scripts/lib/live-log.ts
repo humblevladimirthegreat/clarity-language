@@ -1,13 +1,17 @@
 // The runner UI's live log (`GET /api/live`): for each story in one of the runner's slots, the `claude -p` session its
 // run worktree has open (a phase owner, the gate's fix, an auditor or a retro: the newest line of the worktree's
 // tmp/state/full-runs.jsonl for that story with no `end`), and the last turns of that session's transcript, which
-// Claude Code appends to `<config>/projects/<cwd slug>/<session>.jsonl` as the session goes. Only the session's own
-// transcript is read: its subagents' (leaves') turns are not shown, only the Agent call that started them and its result.
+// Claude Code appends to `<config>/projects/<cwd slug>/<session>.jsonl` as the session goes. Under the `session`
+// transport the session is a subagent of the driver session: its line's `session` is its launch request's id, and its
+// transcript is the driver's `subagents/agent-<id>.jsonl` whose prompt names that request (`sessionTranscript`). Only
+// the session's own transcript is read: its subagents' (leaves') turns are not shown, only the Agent call that started them and its result.
 // A turn is one text, tool call or tool result, clipped to one line of at most `CLIP` characters.
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { readHead, REQUEST_SENTENCE } from "../hooks/launch-of.mjs";
 import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 
@@ -101,16 +105,58 @@ export function transcriptPath(session: string, projects = projectsDir()): strin
   return null;
 }
 
+/** An open session line: its session (a launch request's id under the `session` transport), role, phase, start and transport. */
+export type OpenSession = { session: string; role: string | null; phase: string | null; start: string | null; transport: "process" | "session" };
+
 /** The open session line for story `id` in the runs file `file`: the newest with no `end`; null with none. */
-export function openSession(file: string, id: string): { session: string; role: string | null; phase: string | null; start: string | null } | null {
+export function openSession(file: string, id: string): OpenSession | null {
   if (!existsSync(file)) return null;
-  const lines = readJsonl<{ session?: string; story?: string; proposal?: string; role?: string; phase?: string | number; start?: string; end?: string }>(file);
+  const lines = readJsonl<{ session?: string; story?: string; proposal?: string; role?: string; phase?: string | number; start?: string; end?: string; transport?: string }>(file);
   for (const line of lines.reverse()) {
     if (line.story !== id && line.proposal !== `${id}.md`) continue;
     if (line.end || !line.session) continue;
-    return { session: line.session, role: line.role ?? null, phase: line.phase === undefined ? null : String(line.phase), start: line.start ?? null };
+    const transport = line.transport === "session" ? "session" : "process";
+    return { session: line.session, role: line.role ?? null, phase: line.phase === undefined ? null : String(line.phase), start: line.start ?? null, transport };
   }
   return null;
+}
+
+/** Each launch request's agent transcript once found: it never moves while the agent runs. */
+const agentFiles = new Map<string, string>();
+
+/**
+ * The transcript of the agent that runs launch request `request`: the `subagents/agent-<id>.jsonl` under a session
+ * folder of a project folder of `projects` whose head names the request (`REQUEST_SENTENCE`); only files written since
+ * `start` are opened. Null while none is found; a found one is kept (`agentFiles`).
+ */
+export function agentTranscript(request: string, start: string | null, projects = projectsDir()): string | null {
+  const known = agentFiles.get(request);
+  if (known && existsSync(known)) return known;
+  if (!existsSync(projects)) return null;
+  const since = start ? Date.parse(start) : 0;
+  for (const dir of readdirSync(projects)) {
+    const project = join(projects, dir);
+    if (!statSync(project).isDirectory()) continue;
+    for (const session of readdirSync(project)) {
+      const folder = join(project, session, "subagents");
+      if (!existsSync(folder)) continue;
+      for (const name of readdirSync(folder)) {
+        if (!/^agent-.+\.jsonl$/.test(name)) continue;
+        const file = join(folder, name);
+        if (statSync(file).mtimeMs < since) continue;
+        const head: string | null = readHead(file);
+        if (head === null || (REQUEST_SENTENCE as RegExp).exec(head)?.[1] !== request) continue;
+        agentFiles.set(request, file);
+        return file;
+      }
+    }
+  }
+  return null;
+}
+
+/** The transcript of open session `open`: a `claude -p` session's own file, or the agent's under the `session` transport. */
+export function sessionTranscript(open: OpenSession, projects = projectsDir()): string | null {
+  return open.transport === "session" ? agentTranscript(open.session, open.start, projects) : transcriptPath(open.session, projects);
 }
 
 /** The live session of each story `ids` names (the runner's slots), read from its run worktree under `root`. */
@@ -118,8 +164,9 @@ export function liveSessions(root: string, ids: readonly string[], projects = pr
   return ids.map((id) => {
     const open = openSession(join(worktreePath(id, root), "tmp", "state", "full-runs.jsonl"), id);
     if (!open) return { id, role: null, phase: null, session: null, start: null, turns: [], note: "no session open" };
-    const file = transcriptPath(open.session, projects);
+    const file = sessionTranscript(open, projects);
     const turns = file ? lastTurns(file) : [];
-    return { id, ...open, turns, note: file ? null : "no transcript yet" };
+    const { transport: _transport, ...line } = open;
+    return { id, ...line, turns, note: file ? null : "no transcript yet" };
   });
 }

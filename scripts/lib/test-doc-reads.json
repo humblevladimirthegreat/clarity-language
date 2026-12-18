@@ -1344,6 +1344,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/live-stats.test.ts": {
+    "hash": "6ef329b15801",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/llm-client.test.ts": {
     "hash": "debc02f661f4",
     "reads": [

@@ -11,7 +11,9 @@
 // reads the store, the run lines and the story files and runs no git or other process);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
-// story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
+// story in a slot of the running runner, its open session (a `claude -p` one, or an agent of the driver session) and that
+// session's last turns (scripts/lib/live-log.ts); `/api/status`'s `live` gives each slot story's live readouts, read from
+// files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
@@ -73,7 +75,7 @@ import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
-import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
+import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
   type ActionRequest,
@@ -85,6 +87,7 @@ import {
   type LogEntry,
   parseAction,
   type ReplyBody,
+  type SlotLiveView,
   type StatusBody,
   STORY_ID,
   type StoryBody,
@@ -96,6 +99,7 @@ import { doneRows } from "./lib/runner-done.ts";
 import { setAdviceMark } from "./lib/advice-mark.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { liveSessions } from "./lib/live-log.ts";
+import { slotLive } from "./lib/live-stats.ts";
 import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
@@ -472,7 +476,19 @@ async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
   const runner = runnerStatus(root, process.env, process.ppid, deps.git ? { git: deps.git } : {});
-  return { ...runner, doctor: await deps.doctor() };
+  return { ...runner, doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()) };
+}
+
+/**
+ * Each slot story's live readouts (`slotLive`) at `now`, from files alone: the threshold of a `claude -p` owner is the
+ * settings' `contextThreshold`.
+ */
+function liveReadouts(root: Checkout, settings: Record<string, unknown> | null, now: Date): Record<string, SlotLiveView> {
+  const ids = slotIds(root);
+  if (ids.length === 0) return {};
+  const lock = readLock(root);
+  const threshold = typeof settings?.["contextThreshold"] === "number" ? settings["contextThreshold"] : null;
+  return Object.fromEntries(ids.map((id) => [id, slotLive(id, lock, now.getTime(), { mainRoot: root, threshold })]));
 }
 
 /** The stories in the running runner's slots, from its lock; none while it is not running. */
