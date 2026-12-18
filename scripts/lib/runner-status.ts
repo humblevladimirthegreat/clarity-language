@@ -20,8 +20,8 @@ import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
-import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
-import { claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
+import { cloudIds, cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
+import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
@@ -370,18 +370,11 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const sessionBuilds = claimViews(root, opts.git ? { git: opts.git, ...opts.claims } : opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
   // A story in the cloud or claimed by a session build is taken elsewhere, so it is not idle.
   const taken = new Set([...inSlot, ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
-  const idle: RunnerSlot[] = backlog.stories
-    .filter((s) => underWay(s.status) && !taken.has(s.id))
-    .flatMap((spec) => {
-      const state = stateOf(spec.id);
-      // A stopped story waits for `--resume`; one whose park is lifted goes on at its phase like any idle story.
-      if (shownStop(backlog, spec, state)) return [];
-      // A park, on the story or on its epic, keeps it from going on until it is lifted.
-      if (parkFor(spec.id, spec.epic ?? null)) return [];
-      // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
-      const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id) })];
-    });
+  const idle: RunnerSlot[] = idleStories(backlog, reads, taken).map((spec) => {
+    // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
+    const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, stateOf(spec.id).spent ?? [], skipRetro) : null;
+    return slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id) });
+  });
   return {
     running,
     pid: running ? pid : null,
@@ -407,6 +400,33 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     backupBehind: reportedLag(opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: opts.gitInput ?? gitInput } : undefined), opts.claims?.now ?? new Date()),
     reloadCommand: readReloadCommand(root),
   };
+}
+
+/**
+ * The stories the runner set down between steps with no stop recorded (`RunnerStatus.idle`), in the backlog's order:
+ * each `running` or `finishing` one in none of `taken` (the lock's slots, the cloud's stories, the session builds'
+ * claims), with no stop shown, since a stopped story waits for `--resume`, and no park on it or on its epic, which
+ * keeps it from going on until it is lifted; one whose park is lifted goes on at its phase like any idle story.
+ */
+export function idleStories(backlog: Backlog, reads: StoreReads, taken: ReadonlySet<string>): Story[] {
+  return backlog.stories.filter(
+    (s) => underWay(s.status) && !taken.has(s.id) && !shownStop(backlog, s, reads.stateOf(s.id)) && parkViewOf(reads.blockersOf(s.id, s.epic ?? null)) === null,
+  );
+}
+
+/**
+ * The ids of `idleStories` while the runner of `backlog.root` runs, its lock's slots, the cloud's stories and the
+ * session builds' claims taken: the stories under way that hold no slot now, which the runner carries on before it
+ * starts any new story (`pickStory`). None while it does not run, since its next launch carries every story under way
+ * on, so the `next` views count each as in a slot (`underWayNow`).
+ */
+export function runnerIdleIds(backlog: Backlog, reads: StoreReads, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid): string[] {
+  if (!isRunning(backlog.root, env, ppid).running) return [];
+  const checked = readLockChecked(backlog.root);
+  // fallback: a lock that does not read shows as not running, as in `runnerStatus`.
+  if (!checked.ok || !checked.lock) return [];
+  const taken = new Set([...checked.lock.stories, ...cloudIds(backlog), ...claimIds(backlog)]);
+  return idleStories(backlog, reads, taken).map((s) => s.id);
 }
 
 /** Whether a story with `status` is open, so its stop shows: every status but `done`. */

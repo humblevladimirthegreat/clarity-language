@@ -15,6 +15,7 @@ import { parkOf } from "./run-queue-life.ts";
 import type { Parallel } from "./run-queue-settings.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
+import { runnerIdleIds, storeReads } from "./runner-status.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -140,12 +141,12 @@ function explainLines(pick: SlotPick): string[] {
 
 /**
  * The stories under way at `root`, as the runner counts them (`underWayNow`): the running runner's lock first, then
- * each story it would carry on, the ones in the cloud, and the ones claimed by a session build;
- * `all` lists every one.
+ * each story it would carry on, the running runner's stories under way with no slot (`runnerIdleIds`), the ones in the
+ * cloud, and the ones claimed by a session build; `all` lists every one.
  */
 function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
-  const now = underWayOf(backlog, lock, (s) => stateOf(backlog.root, s.id));
+  const now = underWayOf(backlog, lock, (s) => stateOf(backlog.root, s.id), runnerIdleIds(backlog, storeReads(backlog.root)));
   return { ...now, all: allUnderWay(now) };
 }
 

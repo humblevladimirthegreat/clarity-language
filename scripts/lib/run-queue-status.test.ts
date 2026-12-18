@@ -308,6 +308,16 @@ describe("run-queue status", () => {
     assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: null, id: "a", back: true }], "a lifted park is next to be continued");
   });
 
+  it("names a story under way with no slot as the one a freed slot carries on, ahead of a new story", () => {
+    checkout();
+    put(lone("z", { status: "done" }));
+    put(story("a", { status: "running" }), PLAN);
+    put(lone("c", { status: "running", priority: 3 }), PLAN);
+    put(lone("y", { priority: 1 }));
+    assert.deepEqual(backlogView(load(), noLedger(), undefined, []).next, [{ ends: "a", id: null }, { ends: "c", id: null }], "with no idle list, each story under way holds a slot");
+    assert.deepEqual(backlogView(load(), noLedger(), undefined, ["c"]).next, [{ ends: "a", id: "c" }], "c gave up its slot: a's end carries it on before y starts");
+  });
+
   it("carries the open decisions of a story's own file when it has no park of its own, numbered as the file numbers them, and none under a park", () => {
     checkout();
     const decisions = "\n## Open decisions\n\n1. **Which form.**\n   - (a) short\n   - (b) long\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n   **User decision (2026-12-01):** (a).\n\n2. **Keep the name.**\n   - (a) yes\n   - (b) no\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (b).\n";

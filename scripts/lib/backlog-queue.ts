@@ -125,9 +125,15 @@ export function areaFirst<R extends NextResult>(
 export type UnderWay = {
   /**
    * In a slot or carried into one, in the order the runner takes them up: the runner's lock's, then each other open
-   * story past `todo`, not stopped, not parked, and not in the cloud.
+   * story past `todo`, not stopped, not parked, not in the cloud, and not idle.
    */
   inSlot: Story[];
+  /**
+   * Each open story past `todo` that the running runner set down between steps with no stop (`runnerIdleIds`: one
+   * that gave up its slot for a lowered `parallel`), not parked and not in the cloud: it holds no slot, and the runner's
+   * pick carries it on before it starts any new story (`pickStory`), so a slot that frees goes to it first.
+   */
+  idle: Story[];
   /**
    * Each open story with a stop, not parked, and not in the cloud: it holds no slot, since the runner ends a
    * stopped story's slot and its pick passes the story over, and it counts for the slot checks as one in the cloud does.
@@ -174,8 +180,9 @@ function begun(status: StoryStatus): boolean {
  * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the stopped ones
  * (`stopped`), the open ones with an id in `cloudIds` (`cloud`; a done
  * story's record left behind counts for nothing), and the open ones a session build claimed, with an id in `claimIds`
- * (`session`). `stateOf` reads a story's lifecycle from its record in the store. Every story the runner counts for its
- * slot checks is in one of the four; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
+ * (`session`); a story past `todo` with an id in `idleIds` (`runnerIdleIds`, the running runner's stories under way
+ * with no slot) is `idle` instead of in a slot. `stateOf` reads a story's lifecycle from its record in the store.
+ * Every story the runner counts for its slot checks is in one of the five; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
 export function underWayNow(
   backlog: Backlog,
@@ -183,6 +190,7 @@ export function underWayNow(
   stateOf: (s: Story) => StoryState,
   cloudIds: ReadonlySet<string>,
   claimIds: ReadonlySet<string> = new Set(),
+  idleIds: ReadonlySet<string> = new Set(),
 ): UnderWay {
   const open = backlog.stories.filter((s) => isOpen(s.status));
   const byId = new Map<string, Story>(open.map((s) => [s.id, s]));
@@ -190,19 +198,20 @@ export function underWayNow(
   const off = (id: string): boolean => cloudIds.has(id) || claimIds.has(id);
   const inSlot: Story[] = [];
   const stopped: Story[] = [];
+  const idle: Story[] = [];
   for (const s of lock) (blockedBy(s.status, stateOf(s)).stop ? stopped : inSlot).push(s);
   for (const s of open) {
     if (lock.includes(s) || off(s.id)) continue;
     const { parked, stop } = blockedBy(s.status, stateOf(s));
     if (parked) continue;
     if (stop) stopped.push(s);
-    else if (begun(s.status)) inSlot.push(s);
+    else if (begun(s.status)) (idleIds.has(s.id) ? idle : inSlot).push(s);
   }
-  return { inSlot, stopped, cloud: open.filter((s) => cloudIds.has(s.id)), sessionBuilds: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
+  return { inSlot, idle, stopped, cloud: open.filter((s) => cloudIds.has(s.id)), sessionBuilds: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
 }
 
-/** Every story in `u`, in a slot, stopped, in the cloud, or claimed by a session build. */
-export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.stopped, ...u.cloud, ...u.sessionBuilds];
+/** Every story in `u`, in a slot, idle, stopped, in the cloud, or claimed by a session build. */
+export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.idle, ...u.stopped, ...u.cloud, ...u.sessionBuilds];
 
 /** What the runner's pick reads besides the backlog (`pickStory`). */
 export type PickContext = {
@@ -406,7 +415,9 @@ function skippedFor(backlog: Backlog, still: readonly Story[]): Skipped[] {
  * story (`fillSlots`), or one for the first free slot when none does; then, for each story of `now.inSlot`, its case:
  * the runner's pick with that story counted as merged (status `done`, as `queueAhead` counts it) and every other story
  * in a slot, and each `now` pick, busy, so the slot checks, the area preference, `prioritize` and `after` apply as they
- * will when that slot frees. A story in the cloud and a session's claim stay under way in every case and have none
+ * will when that slot frees. An idle story (`now.idle`) holds no slot, so the pick of a slot that frees carries it on
+ * ahead of any new story, as the runner's does (`pickStory`'s `carry`), and a case's pick is a new story only once
+ * every idle story has a slot. A story in the cloud and a session's claim stay under way in every case and have none
  * of their own.
  * Each stopped story (`now.stopped`) has a `stopped` case last, with no slot behind it. A case whose story ends while
  * the others still fill `parallel` slots starts nothing.
@@ -476,9 +487,10 @@ export function forecast(backlog: Backlog, now: UnderWay, count: number, ctx: Om
 }
 
 /**
- * The stories under way at `backlog`'s root as `underWayNow` counts them with the runner's lock `lockStories` (in a
- * slot, waiting off one, in the cloud, or claimed by a session build), the cloud's and the claims' read from its store.
+ * The stories under way at `backlog`'s root as `underWayNow` counts them with the runner's lock `lockStories` and its
+ * idle stories `idleIds` (in a slot, idle with none, waiting off one, in the cloud, or claimed by a session build), the
+ * cloud's and the claims' read from its store.
  */
-export function underWayOf(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState): UnderWay {
-  return underWayNow(backlog, lockStories, stateOf, new Set(cloudIds(backlog)), new Set(claimIds(backlog)));
+export function underWayOf(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState, idleIds: readonly string[] = []): UnderWay {
+  return underWayNow(backlog, lockStories, stateOf, new Set(cloudIds(backlog)), new Set(claimIds(backlog)), new Set(idleIds));
 }
