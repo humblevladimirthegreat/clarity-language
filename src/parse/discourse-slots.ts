@@ -305,6 +305,18 @@ export function eventSentenceReads(id: SlotId, event: EndEvent): boolean {
   return (own.verdict === "unstated" ? own.today : own.verdict) === "keeps";
 }
 
+/**
+ * When an event ends a slot's value: `never`; `now`, so the sentence that is the event reads it no more; or `after`,
+ * so that sentence still reads it and the move after it does not.
+ */
+export type SlotEnd = "never" | "now" | "after";
+
+/** When the event ends the slot's value, from its cell (an unstated cell keeps today's behavior). */
+export function slotEnd(id: SlotId, event: EndEvent): SlotEnd {
+  if (!endsAt(id, event)) return "never";
+  return eventSentenceReads(id, event) ? "after" : "now";
+}
+
 /** Whether a goodbye ends every speaker's value, not only its own speaker's. */
 export function goodbyeEndsEveryone(id: SlotId): boolean {
   const cell = slotRow(id).endedBy.goodbye;

@@ -6019,7 +6019,7 @@
     "tracked": true
   },
   "src/parse/discourse-slots.test.ts": {
-    "hash": "52207fd8bc2c",
+    "hash": "ecc6f0296ed2",
     "reads": [
       "tsconfig.json"
     ],
@@ -6234,7 +6234,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "d19da79d3b13",
+    "hash": "50fb0a25abf7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

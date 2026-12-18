@@ -59,11 +59,11 @@ A carried frame appears on a later reading as a link to the reading that set it,
 
 ## Discourse slots
 
-Some state crosses a period: a later sentence reads what an earlier one set. `DISCOURSE_SLOTS` (`src/parse/discourse-slots.ts`) owns that state, one row per slot, and the code consults the table wherever it reads a slot.
+Some state crosses a period: a later sentence reads what an earlier one set. `DISCOURSE_SLOTS` (`src/parse/discourse-slots.ts`) owns that state, one row per slot, and the code consults the table wherever it reads a slot. The parser's walk ends each slot it holds at the event the slot's cell names through one function, `endSlots` (`src/parse/resolve.ts`), which reads the table's `slotEnd`.
 
 A cell is stated, with the grammar section that states it, or **unstated**. An unstated cell keeps what the code does, which the cell names, until the grammar states it, since the table records the grammar and settles nothing itself.
 
-- A sentence after a goodbye reads neither the goodbye nor anything before it, while the goodbye sentence itself still reads the `-rth` stand-ins, hook `-r`, the sentence before and the question before it (`src/parse/discourse-slots.test.ts`).
+- A sentence after a goodbye reads neither the goodbye nor anything before it, while the goodbye sentence itself still reads the `-rth` stand-ins, hook `-r`, the as-of pairs, the sentence before and the question before it (`src/parse/discourse-slots.test.ts`).
 - Nothing inside an aside sets a slot (`src/parse/discourse-slots.test.ts`).
 
 ## Boundaries

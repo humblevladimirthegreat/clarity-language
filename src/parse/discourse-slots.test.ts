@@ -18,6 +18,7 @@ import {
   SLOT_IDS,
   slotCellLabel,
   slotCells,
+  slotEnd,
   slotOfLink,
 } from "./discourse-slots.js";
 
@@ -52,8 +53,8 @@ describe("discourse slot table", () => {
     // Carried frames: each speaker keeps their own; a statement word, by the way and a goodbye end it, a goodbye everyone's
     // (evidentiality.md#carry-forward: *next* is not one). The supposition is its owner's carried NOTIONAL frame, so its
     // end events are the carried frame's; another speaker can still ask inside it. A goodbye ends every slot
-    // (word-endings.md#greeting), but the goodbye sentence itself still reads `-rth`, hook `-r`, the sentence before and
-    // the question it answers. A `yal` sentence keeps the point-backs, the sentence before and the answer
+    // (word-endings.md#greeting), but the goodbye sentence itself still reads `-rth`, hook `-r`, the as-of pairs, the
+    // sentence before and the question it answers. A `yal` sentence keeps the point-backs, the sentence before and the answer
     // (questions.md#fill-ask); *by the way* and *next* are linkers, so they answer nothing; *next* clears the topic
     // (topic.md#topic). Who *you* is ends only at a new call or anyone's goodbye (speech-moves.md#vocative), who *you all*
     // is only at a goodbye (collectives.md#addressing-several-people). Nothing from outside reaches into a quote; only
@@ -83,6 +84,17 @@ describe("discourse slot table", () => {
       "listener: ends at newValue goodbye (every speaker's); per speaker; no quote; aside passes",
       "addressees: ends at goodbye (every speaker's); per speaker; no quote; aside passes",
     ]);
+  });
+
+  it("says when each event ends a slot: at its own sentence, or at the move after it", () => {
+    // A goodbye ends the point-backs, the as-of pairs, the sentence before and the answer only after the goodbye
+    // sentence, which still reads them (word-endings.md#greeting); *next* and *by the way* end the topic at once.
+    const ends = (event: EndEvent) => SLOT_IDS.map((id) => `${id} ${slotEnd(id, event)}`).filter((line) => !line.endsWith(" never"));
+    assert.deepEqual(ends("goodbye"), [
+      "carriedFrame now", "topic now", "resume now", "rolePointer now", "tag now", "standInBack after", "hookResume after", "asOfResume after",
+      "supposition now", "sentenceBefore after", "answer after", "listener now", "addressees now",
+    ]);
+    assert.deepEqual(ends("next"), ["topic now", "answer now"]);
   });
 
   it("names the slot each reading link reads", () => {
