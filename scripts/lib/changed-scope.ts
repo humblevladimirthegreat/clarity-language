@@ -57,6 +57,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
   ...[
     ["lint sidebar", "scripts/lint-sidebar-pages.ts"],
     ["lint forward links", "scripts/lint-forward-links.ts"],
+    ["lint form literals", "scripts/lint-form-literals.ts"],
     ["lint anchors", "scripts/lint-anchors.ts"],
     ["lint meta docs", "scripts/lint-meta-docs.ts"],
     ["lint unused results", "scripts/lint-unused-results.ts"],

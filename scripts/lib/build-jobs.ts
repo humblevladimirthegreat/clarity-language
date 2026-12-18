@@ -96,6 +96,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "lint md balance", command: "node", args: ["scripts/lint-md-balance.mjs"], cache: cached("scripts/lint-md-balance.mjs") },
   { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
   { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
+  { label: "lint form literals", ...tsx("scripts/lint-form-literals.ts"), cache: cached("scripts/lint-form-literals.ts") },
   { label: "lint anchors", ...tsx("scripts/lint-anchors.ts"), cache: cached("scripts/lint-anchors.ts") },
   // It runs git, for the branches and files its rules compare against.
   { label: "lint meta docs", ...tsx("scripts/lint-meta-docs.ts"), cache: cached("scripts/lint-meta-docs.ts", { always: "it reads git" }) },
