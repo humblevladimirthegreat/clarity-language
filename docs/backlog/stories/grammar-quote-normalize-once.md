@@ -12,7 +12,7 @@
     "tooling"
   ],
   "kind": "lookup",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 A `lookup` of standing epic `optimization.md`, from the 2026-12-18 refill (scout S2: its `grammar-quote-normalize-once`, carried from the 2026-12-16 `## Left out`, merged with its `prose-cites-by-page`, since both change `src/lint/grammar-absolutes.ts`): normalize each cited section's text and each cite's quote once, index the cites by page, and find lines through `lineIndex`, in the `grammar rows` verify job. Output never changes.
@@ -44,3 +44,5 @@ Scout file `docs/plans/run-state/optimization-refill-2026-12-18/S2.md`, `## gram
 - Before the change, `npx --no-install tsx scripts/grammar-rows.ts --rulings --check --render --prose > tmp/scratch/gq-before.txt 2>&1; echo $?` and `npx --no-install tsx scripts/grammar-rows.ts --form-triggers > tmp/scratch/gq-ft-before.txt 2>&1; echo $?` are saved, with a copy of `tmp/logs/grammar-rows-summaries.txt`; after it, the same commands give the same exit codes, and `cmp` of each of the three pairs prints nothing.
 - `npm run engine-diff -- --save --reuse` before the change, and `npm run engine-diff -- --diff` after it, shows no difference.
 - `npm test -- src/grammar/check.test.ts src/lint/grammar-absolutes.test.ts src/lint/summary-verdicts.test.ts` passes, with the new tests.
+
+**Audit:** moved to review: the `lookup` kind allows about 3 files at most, and this story touches 5 (`check.ts`, `grammar-absolutes.ts`, `summary-verdicts.ts` and two test files). It merges two scout candidates into four separate changes, and its step 2 changes what the exported `judgeSentence` takes. Its figures reproduce: the scout's S2 probes give 5,554 cites, 336 against 30 ms, 65 against 5 ms, 57.3 against 2.0 ms, and 22.6 against 5.4 ms.
