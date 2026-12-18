@@ -1,0 +1,19 @@
+# Read every set's words by code from one table
+
+**Status:** IDEA, 2026-12-18.
+
+**Related:** [`src/parse/word-codes.ts`](../../../../src/parse/word-codes.ts), [`src/parse/classify.ts`](../../../../src/parse/classify.ts) (`classifiedShapeIn`), [`src/parse/slot-match.ts`](../../../../src/parse/slot-match.ts) (`SET_PARTS`), [grammar-tables.md#forms-drill](../../../meta/grammar-tables.md#forms-drill).
+
+## Problem
+
+Each set whose words the engines read by their job's code gets the same three pieces written again: a code function and a spelling function in `word-codes.ts`, a shape in `classify.ts` that puts the code on the word, and a spelling call at each realizer site that writes the word, with a slot reader in `SET_PARTS` that spells the code back:
+
+- the overlay words (`overlayWordCode`, `overlayCodeSpelling`; `90d756bf8`, `forms-word-codes` C2);
+- the act words, the pronouns and the discourse and point-back hooks (`actWordCode`, `pronounWordCode`, `hookWordCode` with their spellings; `440f7da5b`, `forms-word-codes` C3);
+- the bare restrictors on `/h/` (`timeJoinCode`, `timeJoinCodeSpelling`, `restrictorShape`; `1cfd2705f`, `forms-word-grammar` C6), whose realizer sites (`restrictorLeaf`, `blankTerm`) were found only by the forms drill.
+
+A realizer site that builds a word from its code and forgets the spelling call is found only when a drill trade moves that set.
+
+## The general change
+
+One table of the sets read by code, each with the part of the word that spells a member (whole word, series and ending, root and ending, a hook's form) and the role letters it sits after. From it come the classify shape, the `SET_PARTS` reader, and one `spellCode(set, code, inventory)` the realizer calls wherever it writes a word's parts. A new set read by code is then a row in that table.
