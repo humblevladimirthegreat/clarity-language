@@ -272,6 +272,7 @@ describe("run-queue status", () => {
       cloudReady: true,
       cloud: null,
       cloudBlock: null,
+      capSplitFrom: null,
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, [{ kind: "waiting", text: "after a (todo)", on: "a" }], null, false, { usd: 0, unpriced: 0 }, null, false]);
     assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, [{ kind: "status", text: "status planned" }]]);
@@ -331,6 +332,18 @@ describe("run-queue status", () => {
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     assert.deepEqual([stories.get("c")!.skipRetro, stories.get("c")!.reload, stories.get("a")!.skipRetro, stories.get("a")!.reload], [true, true, false, false]);
     assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l)), ["  a: todo; ready", "  c: todo; ready (no retro)"]);
+  });
+
+  it("names the parent of a story split at the phase cap, and shows one with no priority as waiting on one on its `--status` line", () => {
+    checkout();
+    put(lone("s", { priority: null, capSplit: true, from: "z" }));
+    put(lone("n", { priority: null, from: "z" }));
+    const backlog = load();
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    assert.deepEqual([stories.get("s")!.capSplitFrom, stories.get("n")!.capSplitFrom, stories.get("a")!.capSplitFrom], ["z", null, null]);
+    const lines = statusLines(backlog, noLedger());
+    assert.match(lines.find((l) => l.startsWith("  s:"))!, /no priority: split from z at the phase cap, it waits on one/);
+    assert.doesNotMatch(lines.find((l) => l.startsWith("  n:"))!, /split from/);
   });
 
   it("keeps a stop, ready or blocked, shows a park as a park and not as a stop, and a story whose park is lifted as going on at its phase", () => {

@@ -172,6 +172,8 @@ export type BacklogStoryView = {
   cloud: "running" | "held" | "stopped" | null;
   /** For a cloud-safe story that is not in the cloud, the slot checks' reason a launch would hold on now; else null. */
   cloudBlock: string | null;
+  /** The story it was split from at the phase cap (`"capSplit": true` with a `from`), null for any other story. */
+  capSplitFrom: string | null;
 };
 
 /** One top-level item: an epic or a lone story, with its open stories in order. */
@@ -251,6 +253,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
     cloudBlock: story.cloud === true && cloud === null ? holdWhy(backlog, story.id) : null,
+    capSplitFrom: story.capSplit === true && story.from ? story.from : null,
   };
 }
 

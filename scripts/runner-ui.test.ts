@@ -29,7 +29,7 @@ import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, kindChip, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
 import { type Block, block } from "./lib/block-kinds.ts";
-import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { areasMark, capSplitMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
@@ -909,6 +909,16 @@ describe("runner-ui page", () => {
     assert.equal(globalMark({ global: false, status: "todo" }), null);
     assert.equal(globalMark({ global: true, status: "done" }), null);
     assert.deepEqual(storyMarkList({ reload: true, global: true, areas: ["workflow"], status: "todo" }).map((m) => m.text), ["reload", "global"]);
+  });
+
+  it("marks an open story split at the phase cap with no priority as waiting on one, and none with a priority, unsplit or done", () => {
+    const split = { capSplitFrom: "parent", priority: null, status: "todo" };
+    assert.deepEqual(capSplitMark(split), { text: "split, no priority", title: "Split from parent at the phase cap; its parent had no priority, so it waits on one" });
+    assert.equal(capSplitMark({ ...split, priority: 2.001 }), null);
+    assert.equal(capSplitMark({ ...split, capSplitFrom: null }), null);
+    assert.equal(capSplitMark({ status: "running" }), null, "a slot's story carries no backlog fields");
+    assert.equal(capSplitMark({ ...split, status: "done" }), null);
+    assert.deepEqual(storyMarkList({ ...split, reload: true, global: false, areas: ["workflow"] }).map((m) => m.text), ["reload", "split, no priority", "workflow"]);
   });
 
   it("marks an open story's areas after its other marks, and none for a story with none, a global one or a done one", () => {
