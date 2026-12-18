@@ -66,7 +66,7 @@ describe("prepareStore", () => {
     assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 11, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([failed.logged, failed.version], [[], 4]);
 
-    assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, 10, 5]);
+    assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, STORE_VERSION, 5]);
     assert.match(moved.logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
     assert.match(moved.logged[1]!, /^there is no runner settings file at .*; the runner's settings start at their defaults$/, "the settings step logs why it imported none");
     assert.match(moved.logged[2]!, /^session build names: 0 event\(s\) rewritten$/);
