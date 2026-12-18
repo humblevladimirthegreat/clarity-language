@@ -50,6 +50,9 @@ describe("clauseJoinGloss", () => {
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "r")], "a", "m"), write, tables), "[z-A | v-walk | x-and.open | x-something]");
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "l")], "e", "l"), write, tables), "[z-A | v-walk | x-or-exactly-one | x-none]");
     assert.equal(clauseJoinGloss(join([], "a", "m"), write, tables), "x-none.open");
+    // On -r, every series by the glosser's label for a join on -r (joins.md#clause-joins).
+    const unspecified = ["a", "u", "e", "o"].map((series) => clauseJoinGloss(join([clause("A"), join([], series, "r")], "a", "m"), write, tables));
+    assert.deepEqual(unspecified.map((gloss) => gloss.split(" | ").at(-1)), ["x-something]", "x-something-else]", "x-anything]", "x-whatever-ranks]"]);
   });
   it("has no rule for a member that is not a clause", () => {
     const thing: MeaningTerm = { kind: "thing", stem: [], named: false, values: {}, details: [] };

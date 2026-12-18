@@ -6670,7 +6670,7 @@
     "tracked": true
   },
   "src/realize/clause-join.test.ts": {
-    "hash": "2870090a426e",
+    "hash": "fcb60a31e2d0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6727,7 +6727,7 @@
     "tracked": true
   },
   "src/realize/details-range.test.ts": {
-    "hash": "331190660380",
+    "hash": "b53a05795c0c",
     "reads": [
       "tsconfig.json"
     ],

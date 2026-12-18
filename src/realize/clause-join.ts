@@ -23,21 +23,13 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 const SEQUENCE: Record<string, string> = { a: "and-then", e: "or-else", u: "and-then-not", ae: "and-or-else", uo: "and-before-that" };
 
 /**
- * A clause join on **-r** with no clause before it, which stands for an unspecified clause (joins.md#clause-joins:
- * `xar` *something happened*, `xur` *something else happened*), by its series.
- */
-const UNSPECIFIED: Record<string, string> = { a: "something", u: "something-else" };
-
-/**
  * A join word with no clause before it, which stands for a clause of its own (joins.md#clause-joins: `xal.` *nothing
  * happened*, `xual` *everything happened*): on **-l** and **-m** its standalone job (`xam` open, verb-and-stance-joins.md),
- * on **-r** an unspecified clause.
+ * on **-r** an unspecified clause by its series' label, as the glosser writes a join on **-r** (`xar` *something
+ * happened*, `xur` *something else happened*, `xer` `x-anything`, `xor` `x-whatever-ranks`; lists.ts).
  */
 export function clauseOfItsOwn(values: Record<string, string>, tables: ClassifyTables): string {
-  if (values["ending"] !== "r") return joinLeaf(values, "x", true, tables);
-  const job = values["series"] ? UNSPECIFIED[values["series"]] : undefined;
-  if (!job) throw noRule(`an unspecified clause of series ${values["series"] ?? "?"}`);
-  return `x-${job}`;
+  return joinLeaf(values, "x", true, tables);
 }
 
 /** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */

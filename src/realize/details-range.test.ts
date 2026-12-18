@@ -25,6 +25,11 @@ describe("rangeDetail", () => {
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "l", part: "z" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.attached.get("z"), ["through", "z-x"]);
   });
+  it("writes a span hook with no second end right before the predicate, with the adverbs before the verb", () => {
+    const placed = out();
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "l" }), placed, context()), true);
+    assert.deepEqual([placed.before, [...placed.attached]], [["taking-turns"], []]);
+  });
   it("makes the phrase a name for a same-role hook on -n", () => {
     const placed = out();
     assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "n", part: "d" }, HOSTED), placed, context()), true);
