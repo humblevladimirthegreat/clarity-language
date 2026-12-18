@@ -200,7 +200,7 @@ To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reciprocal | rows 75479f560030 | prose 08f8cf5dd8ab | first stamp by agent 2026-12-18
+stamp: #reciprocal | rows 1eff33490a9f | prose 08f8cf5dd8ab | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form ewu
 row reciprocal.each | word | allowed
