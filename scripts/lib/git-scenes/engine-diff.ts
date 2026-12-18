@@ -116,7 +116,7 @@ export const SCENES = defineScenes("engine-diff", {
     },
   },
   /**
-   * Main's record sequence in a unit: `unitRecord`, then the heavy lock on a fake flock busy at the first try, as
+   * `--save`'s record sequence in a unit: `unitRecord`, then the heavy lock on a fake flock busy at the first try, as
    * while a save in the parent checkout holds it. holdHeavyLock makes its git calls before it first waits, so the run
    * returns the wait. Only the replay's folder gets the record: the recording's is gone by then.
    */
@@ -133,7 +133,7 @@ export const SCENES = defineScenes("engine-diff", {
       return { fork, lock, flock, record, before, wait: holdHeavyLock(unit, { env: {}, sys: flock.sys, run: git }) };
     },
   },
-  /** `--save --reuse`'s sequence in a unit: `unitRecord` and the checkout's heavy lock, which it waits on. */
+  /** `--save --reuse`'s and `--diff`'s sequence in a unit: `unitRecord` and the checkout's heavy lock, which it waits on. */
   reuseWait: {
     ...UNIT,
     run: (c) => {

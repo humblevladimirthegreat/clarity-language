@@ -287,7 +287,7 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "4d011328b06f",
+    "hash": "f801a4f301ff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1090,6 +1090,13 @@
   },
   "scripts/lib/doc-reads.test.ts": {
     "hash": "556a722d8640",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/engine-diff-base.test.ts": {
+    "hash": "fdad9562d708",
     "reads": [
       "tsconfig.json"
     ],

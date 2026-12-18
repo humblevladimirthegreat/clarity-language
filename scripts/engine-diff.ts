@@ -30,8 +30,15 @@
  * writes the record to this checkout's tmp/state/engine-diff.json with that commit as `head` and `clean` true,
  * and the run's line to its tmp/state/engine-diff-run.json, so `--wait` here waits for it and prints it.
  *
- * A unit worktree with no tmp/state/engine-diff.json of its own reads its parent checkout's (`unitRecord`
- * of engine-diff-record.ts), which the phase's start save may still be writing.
+ * `--diff` settles on a base commit and finds or computes its record itself (scripts/lib/engine-diff-base.ts): in a
+ * unit worktree the commit it forked from, else the commit of the record the checkout holds, else the fork from
+ * `main`, or the commit `--base` names. A record held in the checkout (in a unit with none of its own, its parent's,
+ * read after the parent's heavy lock frees, since the phase's start save may still be writing it) serves when it ran
+ * on that commit or on its engine-inputs key; else the shared store's for the key; else `--diff` computes it, holding
+ * the store's compute lock, by re-running this script as a compute's child (SNAPSHOT_NEEDS_ENV set), which saves in a
+ * snapshot of the base commit (`snapshotBaseline`). It settles once, under the harness lock and before the heavy
+ * lock; the re-runs under the heavy lock read the settled base from BASE_ENV, and the diff's last line names it.
+ * `--save` in a unit with no record of its own reads the parent's under the heavy lock, as its base for `--only`.
  *
  * A run of the engines (not a reuse, nor a refusal) is a heavy run (scripts/lib/heavy-lock.mjs): it takes
  * its checkout's lock, shared with a unit worktree's owner, and a heavy-build slot, so it waits for a build
@@ -73,7 +80,6 @@ import {
   PLAN_ONLY_PATHS,
   planOnly,
   parseOnly,
-  recordProvenance,
   reusable,
   sentenceKey,
   substitutions,
@@ -83,15 +89,16 @@ import {
   unitRecord,
   type EngineRecords,
   type RecordKind,
-  type RecordOrigin,
   type SavedRecords,
   type TreeState,
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeItemOf, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
-import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, treeInputsKey } from "./lib/shared-store.js";
+import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase } from "./lib/engine-diff-base.js";
+import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
+import { engineStartCommit, snapshotBaseline, SNAPSHOT_NEEDS_ENV } from "./lib/verify-snapshot.js";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
@@ -338,17 +345,8 @@ function forkCommit(head: string): string {
   return typeof fork === "string" && fork ? fork : head;
 }
 
-/** What `--diff` needs to judge its record: the fork inside a unit worktree; outside, HEAD and the commits since the record. */
-function recordOrigin(saved: SavedRecords, head: string): RecordOrigin {
-  const recordHead = saved.head || undefined;
-  if (inUnitWorktree(ROOT)) return { recordHead, base: forkCommit(head), inWorktree: true };
-  const origin: RecordOrigin = { recordHead, base: head, inWorktree: false };
-  if (!recordHead || recordHead === head) return origin;
-  return { ...origin, since: commitsSince(recordHead) };
-}
-
 /** The commits from `recordHead` to HEAD, all and those touching the engine's inputs, through `run`; null when it is no ancestor of HEAD. */
-export function commitsSince(recordHead: string, run: GitRun = git): RecordOrigin["since"] {
+export function commitsSince(recordHead: string, run: GitRun = git): { behind: number; touching: number } | null {
   if (!run(ROOT, "merge-base", "--is-ancestor", recordHead, "HEAD").ok) return null;
   const count = (paths: string[]): number => {
     const listed = run(ROOT, "rev-list", "--count", `${recordHead}..HEAD`, ...paths);
@@ -356,30 +354,6 @@ export function commitsSince(recordHead: string, run: GitRun = git): RecordOrigi
     return listed.ok ? Number(listed.out) : 0;
   };
   return { behind: count([]), touching: count(["--", "docs/grammar", "src", "data"]) };
-}
-
-/**
- * The record check of `--diff`: exits 2 when there is no record at `record.path`, when it lacks one of `kinds`, or
- * when it is a stale copy inside a unit worktree (`recordProvenance`, which names the parent's file when the record
- * is the parent's); else the line that says where the record came from, or null.
- */
-function judgeRecord(saved: SavedRecords | undefined, record: { path: string; parent: boolean }, kinds: RecordKind[], head: string): string | null {
-  const where = record.parent ? record.path : shown(record.path);
-  if (!saved) {
-    console.error(`engine-diff: no saved run at ${where}; run --save first`);
-    process.exit(2);
-  }
-  const missing = kinds.filter((k) => !saved.kinds[k]);
-  if (missing.length) {
-    console.error(`engine-diff: the saved run has no ${missing.join(", ")}; run --save --only ${missing.join(",")} first`);
-    process.exit(2);
-  }
-  const provenance = recordProvenance({ ...recordOrigin(saved, head), ...(record.parent ? { file: record.path } : {}) });
-  if ("refuse" in provenance) {
-    console.error(provenance.refuse);
-    process.exit(2);
-  }
-  return provenance.line;
 }
 
 /** Whether this run holds the heavy lock already: the re-run under it, or a run a heavy run started. */
@@ -419,9 +393,14 @@ function writeSaved(run: Run, base: SavedRecords | undefined, tree: TreeState): 
 
 /** Writes the checkout's record, and files it in the clone's shared store when it is clean and names its inputs. */
 function writeRecord(record: SavedRecords): void {
+  writeOwn(record);
+  writeShared(record);
+}
+
+/** Writes the checkout's own record (tmp/state/engine-diff.json). */
+function writeOwn(record: SavedRecords): void {
   mkdirSync(dirname(SAVED), { recursive: true });
   writeFileSync(SAVED, JSON.stringify(record) + "\n");
-  writeShared(record);
 }
 
 /** A `check` from a reader that throws on a bad value: accepted, else `wanted`. */
@@ -463,11 +442,18 @@ const cli = defineCli({
       type: "boolean",
       help:
         "run the engines, print a count per kind of difference with five examples each, and write the full list to\n" +
-        "tmp/logs/engine-diff.txt; exit 1 on any difference (zero on an unchanged tree). Inside a unit worktree it\n" +
-        "refuses (exit 2) a record that names no `head` or one other than the fork commit (tmp/state/unit-fork.json,\n" +
-        "else HEAD): a stale copy. Outside, its last line says how far the record's `head` is behind HEAD. In a unit\n" +
-        "worktree with no record of its own, --diff and --save read the parent's only under the parent's heavy lock,\n" +
-        "so they wait for a save there",
+        "tmp/logs/engine-diff.txt; exit 1 on any difference (zero on an unchanged tree). It compares with the record of\n" +
+        "a base commit: --base, else in a unit worktree its fork commit (tmp/state/unit-fork.json, else HEAD), else the\n" +
+        "commit of the checkout's record, else the fork from main. It needs no save first: it takes the record the\n" +
+        "checkout holds (in a unit with none of its own, the parent's, after the parent's heavy lock frees) when it ran\n" +
+        "on that commit or on its engine-inputs key, else the clone's shared store's, else it computes the base once,\n" +
+        "in a snapshot of the commit under the heavy slot, and files it in the store; another checkout computing the\n" +
+        "same base meanwhile is waited for. Its last line names the base commit and where its record came from",
+    },
+    base: {
+      type: "string",
+      value: "REF",
+      help: "with --diff: compare with the record of the commit REF names instead (found or computed as for any base)",
     },
     only: {
       type: "string",
@@ -494,16 +480,59 @@ const cli = defineCli({
   exits: {
     0: "the record saved or reused, the diff found no difference, or --wait ended",
     1: "--diff found a difference",
-    2: [
-      "a bad argument",
-      "--diff with no saved record, or one that lacks a kind",
-      "--diff inside a unit worktree on a stale record",
-    ],
+    2: ["a bad argument (a --base git cannot resolve included)", "--diff's base compute failed"],
   },
 });
 
+/** The commit `--base` names; a ref git cannot resolve is a bad argument (exit 2). */
+function resolveBase(ref: string): string {
+  const named = git(ROOT, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`);
+  if (!named.ok || !named.out) cli.refuse(`--base: git cannot resolve ${ref} to a commit`);
+  return named.out;
+}
+
+/**
+ * `--diff`'s base (scripts/lib/engine-diff-base.ts): its commit (the one `--base` named, else in a unit worktree its
+ * fork, else the held record's commit, else the fork from main) and the record that serves it, found or computed and
+ * written as this checkout's own unless it is that already; resolves to the commit and the line to print last. Exits
+ * 2 when a compute fails.
+ */
+async function settleBase(named: { ref: string; sha: string } | undefined, kinds: RecordKind[], head: string): Promise<{ sha: string; line: string }> {
+  const record = unitRecord(ROOT);
+  // A parent's record may still be in the hands of a save there: wait for the parent's heavy lock to free first.
+  if (record.parent && !underHeavyLock()) waitForParentLock(heavyLockPath(ROOT));
+  const saved = readSaved(record.path);
+  const [sha, what] = named
+    ? [named.sha, `--base ${named.ref}`]
+    : inUnitWorktree(ROOT)
+      ? [forkCommit(head), "this unit's fork"]
+      : saved?.head
+        ? [saved.head, behindHead(saved.head === head ? "on HEAD" : commitsSince(saved.head))]
+        : [engineStartCommit(ROOT, head), "the fork from main"];
+  const store = sharedStoreDir(ROOT, ENGINE_DIFF_STORE);
+  try {
+    const choice = await chooseBase(sha, kinds, {
+      held: { saved, parent: record.parent },
+      key: () => treeInputsKey(ROOT, sha, PLAN_ONLY_PATHS),
+      readStore: readShared,
+      fileStore: (key, filed) => fileSharedRecord(ROOT, ENGINE_DIFF_STORE, key, filed),
+      write: writeOwn,
+      // No lock is taken under a heavy lock (heavy-lock.mjs's order): a run a heavy run started computes bare.
+      locked: (body) => (underHeavyLock() ? body() : underFlock(store && join(store, LOCK_NAME), "engine-diff --diff", body)),
+      compute: (commit) => computeBase(ROOT, commit),
+    });
+    return { sha, line: baseLine(sha, what, choice) };
+  } catch (e) {
+    if (!(e instanceof BaseComputeError)) throw e;
+    console.error(e.message);
+    process.exit(2);
+  }
+}
+
 async function main(): Promise<void> {
   const { flags, given } = cli.parse(process.argv.slice(2));
+  // A base compute's child (`computeBase`): the save alone, in a snapshot of the base commit, under the checkout lock and a slot.
+  if (process.env[SNAPSHOT_NEEDS_ENV]) process.exit(await snapshotBaseline(ROOT, () => ({ build: false, save: false })));
   const { save, diff, reuse, wait } = flags;
   if (wait) {
     if (given.length > 1) cli.refuse("--wait takes no other flag");
@@ -512,16 +541,17 @@ async function main(): Promise<void> {
   }
   if (!save && !diff) cli.refuse("give --save, --diff or --wait");
   if (reuse && (!save || diff)) cli.refuse("--reuse goes with --save, and not with --diff");
+  if (flags.base !== undefined && !diff) cli.refuse("--base goes with --diff");
+  const named = flags.base === undefined ? undefined : { ref: flags.base, sha: resolveBase(flags.base) };
   const kinds = parseOnly(flags.only);
   const jobs = parseJobs(flags.jobs, defaultJobs());
   const tree = treeState();
-  // In a unit worktree with no record of its own, the record is the parent checkout's, which a save there may
-  // still be writing: a reuse waits for that save first, and any other run reads the record only under the lock.
   const record = unitRecord(ROOT);
-  const late = record.parent && !reuse;
-  if (record.parent && reuse && !underHeavyLock()) waitForParentLock(heavyLockPath(ROOT));
-  let saved = late ? undefined : readSaved(record.path);
   if (reuse) {
+    // In a unit worktree with no record of its own, the record is the parent checkout's, which a save there may
+    // still be writing: wait for that save first.
+    if (record.parent && !underHeavyLock()) waitForParentLock(heavyLockPath(ROOT));
+    const saved = readSaved(record.path);
     const local = reusable(saved, tree, kinds) ? saved : undefined;
     const shared = local || !tree.inputs ? undefined : readShared(tree.inputs);
     const found = local ?? (reusable(shared, tree, kinds) ? shared : undefined);
@@ -534,23 +564,25 @@ async function main(): Promise<void> {
       return;
     }
   }
-  let provenance = diff && !late ? judgeRecord(saved, record, kinds, tree.head) : null;
   // A run of the engines holds the harness lock a `--wait` waits on, then is a heavy run: it re-runs this
   // script under the harness lock, the checkout lock and a heavy-build slot, and records itself in the run file.
   // The guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
   guardJob("npm run engine-diff", tmpPath("logs", "mem-guard.log"));
   await holdHarnessLock(ROOT, "engine-diff");
+  // Under the harness lock and before the heavy lock, --diff settles on its base once (a compute there holds no
+  // heavy lock while it waits); the re-runs under the heavy lock read it from BASE_ENV.
+  if (diff && !process.env[BASE_ENV]) process.env[BASE_ENV] = JSON.stringify(await settleBase(named, kinds, tree.head));
   await holdHeavyLock(ROOT);
-  if (late) {
-    // Under the parent's lock: a save there has ended, and the re-run reads the record it wrote.
-    saved = readSaved(record.path);
-    if (diff) provenance = judgeRecord(saved, record, kinds, tree.head);
-  }
+  // Under the heavy lock: --diff reads the record its base left as this checkout's own; --save in a unit with no
+  // record of its own reads the parent's, which a save there has finished writing.
+  const saved = readSaved(diff ? SAVED : record.path);
+  const base = diff ? (JSON.parse(process.env[BASE_ENV]!) as { sha: string; line: string }) : undefined;
+  if (base && !saved) throw new Error(`engine-diff: no record at ${shown(SAVED)} after the base ${base.sha.slice(0, 12)} was settled`);
   recordHarnessRun(RUN_FILE);
   const start = performance.now();
   const run = await runEngines(kinds, docExamples(), jobs);
   const total = ((performance.now() - start) / 1000).toFixed(1);
-  if (!diff) {
+  if (!base) {
     writeSaved(run, saved, tree);
     console.log(`engine-diff: saved ${shown(SAVED)} (${timingLine(run, jobs)}; ${total} s in all)`);
     return;
@@ -562,14 +594,14 @@ async function main(): Promise<void> {
   console.log(`engine-diff: ${timingLine(run, jobs)}; ${total} s in all; full list in ${shown(LOG)}`);
   if (differences.length) {
     if (save) console.log("engine-diff: not saved: the run differs from the record");
-    if (provenance) console.log(provenance);
+    console.log(base.line);
     process.exit(1);
   }
   if (save) {
     writeSaved(run, saved, tree);
     console.log(`engine-diff: saved ${shown(SAVED)}`);
   }
-  if (provenance) console.log(provenance);
+  console.log(base.line);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();

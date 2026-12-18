@@ -21,7 +21,6 @@ import {
   parseValue,
   planOnly,
   realizeValue,
-  recordProvenance,
   reusable,
   substitutions,
   summarize,
@@ -204,32 +203,6 @@ describe("engine-diff records", () => {
     assert.equal(inputsKey(() => null), null);
   });
 
-  it("refuses a stale record inside a unit worktree, and names the record's provenance outside", () => {
-    const fork = "1234567890abcdef";
-    const advice = "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).";
-    const inside = (recordHead: string | undefined, file?: string) => recordProvenance({ recordHead, base: fork, inWorktree: true, ...(file ? { file } : {}) });
-    assert.deepEqual(
-      [inside("abcdef1234567890"), inside(undefined), inside("abcdef1234567890", "/run/tmp/state/engine-diff.json"), inside(fork)],
-      [
-        { refuse: `engine-diff: the record ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
-        { refuse: `engine-diff: the record ran on an unrecorded tree, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
-        { refuse: `engine-diff: the parent checkout's record /run/tmp/state/engine-diff.json ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
-        { line: null },
-      ],
-    );
-    const outside = (recordHead: string | undefined, since?: { behind: number; touching: number } | null) =>
-      recordProvenance({ recordHead, base: fork, inWorktree: false, since });
-    assert.deepEqual(
-      [outside("abcdef1234567890", { behind: 5, touching: 2 }), outside(fork), outside("abcdef1234567890", null), outside(undefined)],
-      [
-        { line: "engine-diff: record from abcdef12, 5 commits behind HEAD, 2 touching the grammar pages, src or data" },
-        { line: "engine-diff: record from 12345678, on HEAD" },
-        { line: "engine-diff: record from abcdef12, not an ancestor of HEAD" },
-        { line: "engine-diff: record names no commit" },
-      ],
-    );
-  });
-
   it("substitutes each group form at each open position, once per sentence", () => {
     const groups = new Map([["v", ["vela", "vemo"]], ["-", ["al", "el"]]]);
     assert.deepEqual(substitutions(["za", "vela", "el"], [{ at: 1, group: "v" }, { at: 2, group: "-" }], groups), ["za vemo el", "za vela al"]);
@@ -383,7 +356,7 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     });
 
     describe("waiting on the parent's lock", { concurrency: false }, () => {
-      // Main's record sequence in a unit (`unitRecord`, then the heavy lock, then the read), in process: the lock is
+      // `--save`'s record sequence in a unit (`unitRecord`, then the heavy lock, then the read), in process: the lock is
       // taken on a fake flock that is busy at the first try, as while a save in the parent checkout holds it.
       // `holdHeavyLock` finds it through the unit's record, on recorded git.
       it("waits for a save holding the parent's lock, then reads the record it wrote", async (t) => {
@@ -406,8 +379,8 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
         assert.equal((JSON.parse(readFileSync(r.record.path, "utf8")) as { head: string }).head, r.fork);
       });
 
-      // `--save --reuse` waits before it reads: main's reuse sequence (`unitRecord`, `waitForParentLock` on the
-      // checkout's heavy lock, then the read and `reusable`), in process on a fake flock.
+      // `--save --reuse` and `--diff` wait before they read: main's reuse sequence and settleBase's (`unitRecord`,
+      // `waitForParentLock` on the checkout's heavy lock, then the read and `reusable`), in process on a fake flock.
       it("in --save --reuse, waits for a save holding the parent's lock, then reuses the record it wrote", (t) => {
         const { result: r, root } = replay(GIT, "reuseWait");
         const lock = join(root, ".git", "worktrees", "run-a", "heavy.lock");
