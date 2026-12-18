@@ -217,7 +217,15 @@ The table gives the channels with what the event goes against after `uom`. You a
 
 The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Azozon walks, contrary to habit*.
 
-The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUCED `thanam`, keep them after `uom`. Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause): `zazozon vowurol uom theyom blarl zalazun vezuvel.` is *Azozon walks, contrary to what I worked out from the fact that Alazun sleeps*. No other stance after `uom` takes `blarl`.
+The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUCED `thanam`, keep them after `uom`. Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause):
+
+> `zazozon vowurol uom theyom blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [contrary-to | [th-CLUES | bl-that-clause]] | z-Alazun | v-sleep
+>
+> "Azozon walks, contrary to what I worked out from the fact that Alazun sleeps."
+
+No other stance after `uom` takes `blarl`.
 
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
