@@ -4783,7 +4783,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "2bc17a794e46",
+    "hash": "964d51c7ba3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

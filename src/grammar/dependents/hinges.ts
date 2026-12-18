@@ -5,7 +5,8 @@
 // hinge overlay this file's pages anchor, the two retired hinge shapes, and the time hinges' class keys. A time hinge's
 // key drops its role letter (`overlay:clause_hinge:*:after`, `overlayClassKey` in src/interpret/classes.ts), so the
 // `/h/` and `/ɡ/` rows of one time root read the same key, and each cites that key's hand anchor (`dependents.md#hinges`)
-// first. No overlay set holds exactly the time roots (`overlay.clauseHinge` has 24 members), so each root has its row.
+// first. No overlay set holds exactly the time roots (`overlay.clauseHinge` has 24 members), so each root has its row, bar a
+// folded group (`members`, grammar-tables.md#rows) where two roots differ only in their cites and witnesses.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {

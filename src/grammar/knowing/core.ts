@@ -218,7 +218,7 @@ export const grammar = {
         { letters: ["h"], set: "overlay.formerClimate" },
         { letters: ["th"], family: ["content"], reading: ["ordinary"] },
       ],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, amount: { family: ["number"], body: { markers: ["ra", "ru"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
       status: "closed",
       decision: "D-10",
       advice: "Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).",

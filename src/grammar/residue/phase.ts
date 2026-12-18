@@ -47,9 +47,10 @@ export const grammar = {
   ],
   constructions: [
     // ---- the inventory (`lexicon-overlays.csv`, kind `phasal`): 12 sense forms, `/h/` on 9, `/th/` on 3, `/w/` on all 12 ----
-    // The `/h/` and `/th/` rows are written one by one: a set row over `overlay.phasal` would also write `overlay.elo*.h`
+    // The `/h/` and `/th/` rows are no `eachMember` set rows: one over `overlay.phasal` would also write `overlay.elo*.h`
     // (rejected, `retiredNotYet`) and `overlay.ave*.th` and the like (plain `/th/` lexicon roots: `thavem` is
-    // *th-emergence*), and a set row takes no subset of its set's members.
+    // *th-emergence*). They are folded groups (`members`, grammar-tables.md#rows), each naming its own members, beside
+    // the rows that differ (`overlay.avem.h`, with its `solve`, and `overlay.avel.h` before it, kept in place).
     {
       id: "overlay.avel.h",
       shape: "word",
