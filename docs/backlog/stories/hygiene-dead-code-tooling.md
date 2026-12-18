@@ -11,7 +11,7 @@
     "tooling"
   ],
   "kind": "dead-code",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Delete the 13 exports under `scripts/` that nothing imports and their own file never uses, across 8 files, none of them on the epic's always-review list.
@@ -45,3 +45,5 @@ Delete the 13 exports under `scripts/` that nothing imports and their own file n
 - `npm run -s hygiene -- --check dead-exports` lists none of the story's files.
 - `npm test` passes.
 - `npm run verify -- --changed` passes, run once, last.
+
+**Audit:** moved to review: `areas` names only `tooling`, but six of its eight files are `workflow`'s (`scripts/lib/full-runs-line.ts`, `handoff-check.ts`, `ledger-probe.ts`, `runner-api.ts`, `story-stage.ts`, `scripts/optimization-ledger.ts`) and `scripts/echo-metric.ts` is `learner`'s, and deleting exports is a major change by `backlog.md#areas`; all 13 findings reproduce.
