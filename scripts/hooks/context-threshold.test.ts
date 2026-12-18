@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
+import { CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, markerDir, markerPath, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -74,6 +74,21 @@ describe("context-threshold", () => {
       tokens = 5000;
       assert.equal(due(input(), owner, dir, context), null);
       assert.match(due(input({ session_id: "s2" }), owner, dir, context), /Hand off/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes an owner's marker where markerPath names it, in a checkout's tmp/cache/context-threshold/", () => {
+    const dir = mkdtempSync(join(tmpdir(), "context-threshold-"));
+    try {
+      assert.equal(markerDir("/co/run"), join("/co/run", "tmp", "cache", "context-threshold"));
+      assert.equal(markerDir(dirname(dirname(tmpPath("cache")))), tmpPath("cache", "context-threshold"), "the hook's own checkout's");
+      const key = "agent:a/1";
+      assert.equal(markerPath(dir, key), join(dir, "agent_a_1"), "the key made a file name");
+      assert.equal(existsSync(markerPath(dir, key)), false);
+      assert.match(due(input({ session_id: key }), owner, dir, () => 1000), /Hand off/);
+      assert.equal(existsSync(markerPath(dir, key)), true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

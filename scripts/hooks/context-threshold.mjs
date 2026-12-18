@@ -27,7 +27,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { tmpPath } from "../../src/tmp-paths.ts";
+import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
 import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
@@ -38,6 +38,23 @@ import { isOwnerSubagent, launchOf, mainRoot } from "./launch-of.mjs";
  * when it is set but empty or not a positive number; count-calls.mjs owns both, since it gives a worker the same one.
  */
 export { DEFAULT_THRESHOLD, THRESHOLD_ENV };
+
+/** The tier and folder under a checkout's `tmp/` that holds the warning's markers: `tmp/cache/context-threshold/`. */
+const MARKERS = ["cache", "context-threshold"];
+
+/**
+ * The folder of the warning's markers in the checkout at `root`: its `tmp/cache/context-threshold/`. The hook writes
+ * them in its own checkout's, `$CLAUDE_PROJECT_DIR`'s: a `-p` owner's run worktree, or the driver session's checkout
+ * for an owner that runs as its subagent.
+ */
+export function markerDir(root) {
+  return join(root, tmpRel(...MARKERS));
+}
+
+/** The marker file of owner `key` (a `-p` owner's session id, a subagent owner's agent id) in marker folder `dir`. */
+export function markerPath(dir, key) {
+  return join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+}
 
 /** The threshold `env` sets, or null when the session is no phase owner's. */
 export function threshold(env) {
@@ -86,7 +103,7 @@ export function due(input, env, dir, context = (file) => contextTokens(readTail(
   const found = owner(input, env);
   if (!found?.key) return null;
   const { limit, key, file } = found;
-  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const marker = markerPath(dir, key);
   if (existsSync(marker)) return null;
   const tokens = context(file);
   if (typeof tokens !== "number" || tokens < limit) return null;
@@ -198,7 +215,7 @@ export function chainDue(input, dir, tail = readTail) {
 
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
-  const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
+  const warned = due(input, process.env, tmpPath(...MARKERS));
   const text = warned ?? commitDue(input, process.env);
   if (text) logFire("context-threshold", "nudge", input);
   const chained = chainDue(input, tmpPath("cache", "lookup-chain"));

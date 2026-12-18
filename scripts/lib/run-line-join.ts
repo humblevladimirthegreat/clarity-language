@@ -1,6 +1,6 @@
 // Pure joins of a run log line with the data read beside it: the usage windows of a step's before/after readings,
-// how many other sessions ran during a line's span, and how long the run's checkouts waited on the heavy lock in it.
-// The callers read the files (`history`, `readHeavyRuns`); nothing here touches the disk.
+// how many other sessions ran during a line's span, and how long the run's checkouts waited on the heavy lock and for
+// a test slot in it. The callers read the files (`history`, `readHeavyRuns`, `readTestRuns`); nothing here touches the disk.
 import type { HeavyRun } from "./token-report-story.ts";
 import { type Reading, type Window, windowPoints } from "./usage-window-deltas.ts";
 
@@ -64,17 +64,31 @@ const ofRun = (checkout: string, run: string): boolean => {
 };
 
 /**
- * The milliseconds `checkout` (a run worktree) and its unit worktrees waited on the heavy lock for the runs asked for
- * inside `span`; undefined when `runs` is empty (no heavy-run log to read).
+ * The milliseconds `checkout` (a run worktree) and its unit worktrees waited on the heavy lock for the heavy runs asked
+ * for inside `span`; undefined when `runs` is empty (no heavy-run log to read). Test runs (`kind: "test"`) do not count.
  */
 export function heavyWaitMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[]): number | undefined {
+  return waitMs(span, checkout, runs, undefined);
+}
+
+/**
+ * The milliseconds `checkout` (a run worktree) and its unit worktrees waited for a test slot, measured as heavyWaitMs
+ * measures the heavy lock's wait, over the test runs (`kind: "test"`, readTestRuns) asked for inside `span`; undefined
+ * when `runs` is empty (no test run in the log to read).
+ */
+export function testWaitMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[]): number | undefined {
+  return waitMs(span, checkout, runs, "test");
+}
+
+/** The `waitedMs` summed over the rows of `runs` of `kind` that `checkout` or a unit of it asked for inside `span`; undefined when `runs` is empty. */
+function waitMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[], kind: HeavyRun["kind"]): number | undefined {
   if (!runs.length) return undefined;
   const start = Date.parse(span.start);
   const end = Date.parse(span.end);
   let total = 0;
   for (const r of runs) {
     const asked = Date.parse(r.asked);
-    if (asked >= start && asked <= end && ofRun(r.checkout, checkout) && typeof r.waitedMs === "number") total += r.waitedMs;
+    if (r.kind === kind && asked >= start && asked <= end && ofRun(r.checkout, checkout) && typeof r.waitedMs === "number") total += r.waitedMs;
   }
   return total;
 }

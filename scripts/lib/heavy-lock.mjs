@@ -57,7 +57,8 @@
 // the same ticket wait, holder files, wait lines (`waiting for a test slot`) and cap, TEST_RUN_TIMEOUT_MS (default 15
 // minutes; `0` turns it off), past which the run is stopped and exits TIMED_OUT, so a test that hangs cannot hold a
 // slot forever. A test slot differs in two things: its wait reads no memory, so no named run gives up with LOW_MEMORY
-// (a scoped check keeps its own waitForMemory before its test step), and its run is not in the heavy-run log. The run
+// (a scoped check keeps its own waitForMemory before its test step), and its run is in the heavy-run log, marked
+// `kind: "test"`, only when it waited for its slot (a run that took a free slot on its first round writes none). The run
 // under a test slot gets TEST_SLOT_HELD=1, and so does the run under a heavy slot (a full run, a build's test job), so
 // nothing under either slot asks for a test slot. TEST_SLOTS_DIR names another slots directory.
 // The test slots cannot deadlock either. A run waiting for a test slot holds nothing else machine-wide: at most its
@@ -261,7 +262,8 @@ export function heldHeavySlots(root, env = process.env) {
 }
 
 /**
- * The heavy-run log, one JSON line per heavy run: HEAVY_RUN_LOG; else, when HEAVY_SLOTS_DIR or
+ * The heavy-run log, one JSON line per heavy run, and per test run that waited for its slot, marked `kind: "test"`
+ * (a line with no `kind` is a heavy run): HEAVY_RUN_LOG; else, when HEAVY_SLOTS_DIR or
  * HEAVY_LOCK_PATH is set, `heavy-runs.jsonl` in the slots directory; else
  * `tmp/state/heavy-runs.jsonl` in the main checkout. Null outside git.
  */
@@ -469,15 +471,16 @@ export async function holdHeavyLock(root, { shared = false, env = process.env, s
  * Takes a test slot for the calling script, a run of named test files. Returns when the caller should go on itself:
  * a parent holds a test slot or a heavy slot (TEST_SLOT_HELD=1), or there is no slot to take (no flock, no git).
  * Otherwise it re-runs the script under the first test slot that frees (holdSlot), with TEST_SLOT_HELD=1, and exits
- * with the re-run's code, or TIMED_OUT when the run passed TEST_RUN_TIMEOUT_MS. It takes no checkout lock, reads no
- * memory and writes no heavy-run log. `env`, `sys` and `run` are holdHeavyLock's.
+ * with the re-run's code, or TIMED_OUT when the run passed TEST_RUN_TIMEOUT_MS. It takes no checkout lock and reads no
+ * memory; a run that waited for its slot goes in the heavy-run log marked `kind: "test"`, one that took a free slot at
+ * once does not. `env`, `sys` and `run` are holdHeavyLock's.
  */
 export async function holdTestSlot(root, { env = process.env, sys = {}, run = cleanGit.git } = {}) {
   const s = { ...REAL_SYS, ...sys };
   if (env[TEST_SLOT_HELD]) return;
   const dir = testSlotsDir(root, env, run);
   if (!dir || !hasFlock(s)) return;
-  const kind = { dir, count: testSlotCount(env), env: { ...env, [TEST_SLOT_HELD]: "1" }, slot: "a test slot", run: "test run", cap: "TEST_RUN_TIMEOUT_MS", memory: false, log: false };
+  const kind = { dir, count: testSlotCount(env), env: { ...env, [TEST_SLOT_HELD]: "1" }, slot: "a test slot", run: "test run", cap: "TEST_RUN_TIMEOUT_MS", memory: false, log: "test" };
   await underSignals(s, (guard) => holdSlot(kind, root, env, s, run, guard));
 }
 
@@ -601,7 +604,8 @@ async function holdHeavySlot(root, baseEnv, sys, git, guard) {
  * earlier waiter; between rounds it sleeps. `kind` is the heavy slots or the test slots: `dir` and `count`, the slot
  * files; `env`, the run's environment; `slot` and `run`, their names in a wait line (`a test slot`) and a stop line
  * (`test run`); `cap`, the variable of the run's time cap; `memory`, whether a free slot also waits for the memory
- * floor (memoryCheck) and gives up with LOW_MEMORY; `log`, whether the run goes in the heavy-run log. `git` runs git;
+ * floor (memoryCheck) and gives up with LOW_MEMORY; `log`, which runs go in the heavy-run log: `true`, every run;
+ * `"test"`, only a run that waited (one not taken on its first round of tries), marked `kind: "test"`. `git` runs git;
  * `guard` is the hold's signal listener (holdSignals), whose `cleanup` removes the ticket.
  */
 async function holdSlot(kind, root, baseEnv, sys, git, guard) {
@@ -622,6 +626,9 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
   guard.cleanup = dropTicket;
   let reported = 0;
   let waitedFor = "";
+  let slept = false;
+  const logged = () => kind.log === true || (kind.log === "test" && slept);
+  const mark = kind.log === "test" ? { kind: "test" } : {};
   try {
     for (;;) {
       if (guard.signal) return; // a signal came before a run or between rounds, and the hold has exited
@@ -653,7 +660,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
         }
         clearHolder(holderFile);
         dropTicket();
-        if (kind.log) logHeavyRun(root, baseEnv, { asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
+        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
         return sys.exit(code);
       }
       if (short && sys.now() - asked >= memoryWaitMs) {
@@ -662,7 +669,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
         );
         dropTicket();
         const now = sys.now();
-        if (kind.log) logHeavyRun(root, baseEnv, { asked, started: now, ended: now, exit: LOW_MEMORY, slotsHeld: taken.filter(Boolean).length, slots: count, availableMb: short.availableMb }, git);
+        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, started: now, ended: now, exit: LOW_MEMORY, slotsHeld: taken.filter(Boolean).length, slots: count, availableMb: short.availableMb }, git);
         return sys.exit(LOW_MEMORY);
       }
       const waiting = short ? "memory" : "slot";
@@ -680,6 +687,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
         waitedFor = waiting;
       }
       await sys.sleep(poll);
+      slept = true;
     }
   } finally {
     dropTicket();
@@ -858,11 +866,15 @@ function slotPollMs(env) {
   return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : DEFAULT_POLL_MS;
 }
 
-/** Appends the ended heavy run's line to the heavy-run log, found through `git`; a log that cannot be written costs only a warning. */
+/**
+ * Appends the ended run's line to the heavy-run log, found through `git`, with `run.kind` (`"test"`) when it is a test
+ * run and none when it is a heavy run; a log that cannot be written costs only a warning.
+ */
 function logHeavyRun(root, env, run, git) {
   const file = heavyRunLogPath(root, env, git);
   if (!file) return;
   const record = {
+    ...(run.kind ? { kind: run.kind } : {}),
     ...runIdentity(root),
     asked: new Date(run.asked).toISOString(),
     waitedMs: run.started - run.asked,

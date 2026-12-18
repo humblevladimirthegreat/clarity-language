@@ -9,6 +9,8 @@ import { mockGit } from "./lib/git-mock.ts";
 import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { beat, claim, heartbeatAge, launchesDir, launchNote, promptPath, requestLaunch, requestText, type LaunchRequest } from "./lib/launch-requests.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { markerDir, markerPath } from "./hooks/context-threshold.mjs";
 
 const T0 = Date.parse("2026-12-16T12:00:00.000Z");
 const at = (ms: number) => new Date(T0 + ms).toISOString();
@@ -112,11 +114,11 @@ describe("launch-driver", () => {
     assert.equal(readFileSync(file, "utf8"), "Carry out phase 2. Your launch request is `alpha-p2-old`.");
     assert.doesNotMatch(requestText(claimed!), /Carry out/, "the printed form never holds the prompt");
     const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
-    finishLaunch(dir, "alpha-p2-old", "a1", null, { now: new Date(T0 + 1000), projects: [], mainRoot: join(root, "main"), git });
+    finishLaunch(dir, "alpha-p2-old", "a1", null, { now: new Date(T0 + 1000), projects: [], mainRoot: join(root, "main"), hookRoot: join(root, "main"), git });
     assert.equal(existsSync(file), false);
   });
 
-  it("done writes the launch's line, its cost the agent's transcript tree priced as token-report prices it, and the response", () => {
+  it("done writes the launch's line, its cost the agent's transcript tree priced as token-report prices it, its peak context and warning, and the response", () => {
     const mainRoot = join(root, "main");
     const projects = join(root, "projects");
     const subs = join(projects, mainRoot.replace(/[^A-Za-z0-9]/g, "-"), "drv-1", "subagents");
@@ -137,8 +139,12 @@ describe("launch-driver", () => {
     // No repo: `done` reads only HEAD from git here, and git-line-stats' and run-line's own tests cover the line counts.
     const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
     const dirs = repoProjectDirs(mainRoot, projects);
+    // The context hook warned the owner: its marker, by agent id, in the driver session's checkout.
+    const driver = join(root, "driver");
+    mkdirSync(markerDir(driver), { recursive: true });
+    writeFileSync(markerPath(markerDir(driver), "aowner"), "warned\n");
 
-    const { found } = finishLaunch(dir, "alpha-p2-x", "aowner", null, { now: new Date(T0 + 10_000), projects: dirs, mainRoot, git, projectsRoot: projects });
+    const { found } = finishLaunch(dir, "alpha-p2-x", "aowner", null, { now: new Date(T0 + 10_000), projects: dirs, mainRoot, hookRoot: driver, git, projectsRoot: projects });
 
     const home = findAgent(dirs, "aowner")!;
     const priced = agentTree(home, "aowner").reduce((sum, t) => sum + priceTranscript(t).usd!, 0);
@@ -169,8 +175,11 @@ describe("launch-driver", () => {
         models: ["claude-opus-5-5", "claude-sonnet-5-5"],
         agents: [["worker", 1]],
         wall_ms: 10_000,
+        peak_context: 1205,
+        context_warned: true,
       },
     );
+    assert.equal(line.agents[0].peak_context, 520, "the leaf's own peak, from its transcript");
     assert.deepEqual(JSON.parse(readFileSync(join(dir, "alpha-p2-x.response.json"), "utf8")), { schema: 1, id: "alpha-p2-x", agent: "aowner", driverSession: "drv-1", end: at(10_000), error: null });
   });
 });

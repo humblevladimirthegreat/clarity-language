@@ -3,14 +3,17 @@
 // launcher (scripts/conduct.ts) writes them, and the runner's agents do.
 import { existsSync, readFileSync } from "node:fs";
 
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { markerDir, markerPath } from "../hooks/context-threshold.mjs";
+
 import { parseStoryText } from "./backlog.ts";
 import { RUN_LINE_SCHEMA } from "./full-runs-line.ts";
 import { lineKinds } from "./git-line-stats.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 import { storyFile } from "./plan-paths.ts";
-import { heavyWaitMs } from "./run-line-join.ts";
-import { agentsByType, sessionSubagents, unitCosts } from "./session-agents.ts";
-import { readHeavyRuns } from "./token-report-story.ts";
+import { heavyWaitMs, testWaitMs } from "./run-line-join.ts";
+import { agentsByType, peakContext, sessionPeakContext, sessionSubagents, unitCosts } from "./session-agents.ts";
+import { readHeavyRuns, readTestRuns } from "./token-report-story.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /**
@@ -58,13 +61,36 @@ export type EndInput = {
   projects?: string;
   /** A phase's planned unit ids, for `units`; absent for a session that runs no plan units. */
   unitIds?: readonly string[];
+  /**
+   * The session's own transcript lines, when its transcript is no `<session>.jsonl` in a project folder: an agent's
+   * under the session transport (`agentTree`'s first), for `peak_context`.
+   */
+  ownLines?: readonly string[];
+  /**
+   * The checkout whose hooks ran in the session, when it is not `cwd`: the driver session's, for an agent under the
+   * session transport. The context hook's marker is in its `tmp/` (`markerDir`).
+   */
+  hookRoot?: string;
 };
+
+/**
+ * Whether the context hook warned the owner keyed `key` (a `-p` owner's session id, a subagent owner's agent id): its
+ * marker (`markerPath`) is in the checkout `root`'s marker folder (`markerDir`).
+ */
+function contextWarned(root: string, key: string): boolean {
+  const marker: string = markerPath(markerDir(root), key);
+  return existsSync(marker);
+}
 
 /**
  * The exit fields of a session line: `wall_ms`; `commits` and `lines` (`lineKinds`) of `headStart..headEnd`, absent
  * when either head is null or git fails; `heavy_wait_ms`, the heavy-lock wait of `cwd`'s runs inside the session,
- * absent when there is no heavy-run log; `agents` (`agentsByType`), absent when no project folder holds the session; and,
- * given `unitIds`, `units` (`unitCosts`), absent likewise.
+ * absent when there is no heavy-run log; `test_wait_ms`, their test-slot wait, absent when the log holds no test run;
+ * `peak_context`, the largest context of any one call of the session's own (`ownLines`, else its transcript in a
+ * project folder), absent when it cannot be read; `context_warned`, true when the context hook warned the session as a
+ * phase owner (its marker in `hookRoot`'s, else `cwd`'s `tmp/`), absent otherwise; `agents` (`agentsByType`, each type
+ * with its `peak_context`), absent when no project folder holds the session; and, given `unitIds`, `units`
+ * (`unitCosts`), absent likewise.
  */
 export function endFields(o: EndInput): Record<string, unknown> {
   const fields: Record<string, unknown> = { wall_ms: o.end.getTime() - o.start.getTime() };
@@ -74,8 +100,14 @@ export function endFields(o: EndInput): Record<string, unknown> {
     const lines = lineKinds(o.cwd, o.headStart, o.headEnd, o.git ?? gitRaw);
     if (lines) fields["lines"] = lines;
   }
-  const wait = heavyWaitMs({ start: o.start.toISOString(), end: o.end.toISOString() }, o.cwd, readHeavyRuns(o.mainRoot));
+  const span = { start: o.start.toISOString(), end: o.end.toISOString() };
+  const wait = heavyWaitMs(span, o.cwd, readHeavyRuns(o.mainRoot));
   if (wait !== undefined) fields["heavy_wait_ms"] = wait;
+  const testWait = testWaitMs(span, o.cwd, readTestRuns(o.mainRoot));
+  if (testWait !== undefined) fields["test_wait_ms"] = testWait;
+  const peak = o.ownLines ? peakContext(o.ownLines) : sessionPeakContext(o.session, o.mainRoot, o.projects);
+  if (peak !== undefined) fields["peak_context"] = peak;
+  if (contextWarned(o.hookRoot ?? o.cwd, o.session)) fields["context_warned"] = true;
   const subs = sessionSubagents(o.session, o.mainRoot, o.projects);
   if (subs !== undefined) {
     fields["agents"] = agentsByType(subs);

@@ -59,8 +59,11 @@ export type StoryRun = {
   reports: string[];
 };
 
-/** One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock. */
-export type HeavyRun = { checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
+/**
+ * One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock, or, with
+ * `kind: "test"`, a run of named test files that waited for a test slot. A row with no `kind` is a heavy run.
+ */
+export type HeavyRun = { kind?: "test"; checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
 
 /** A transcript's model (its first API call's), its last timestamp, and its dollars (null when a model has no price). */
 export type Priced = { model: string; lastAt: string; usd: number | null };
@@ -349,13 +352,23 @@ export function windowTranscripts(mainRoot: string, window: { since: Date | null
   });
 }
 
-/** The heavy-lock rows of the main checkout's `tmp/state/heavy-runs.jsonl`; [] when it is missing. */
+/** The heavy runs of the main checkout's `tmp/state/heavy-runs.jsonl`, its test runs left out; [] when it is missing. */
 export function readHeavyRuns(mainRoot: string): HeavyRun[] {
+  return readRunLog(mainRoot).filter((o) => o.kind === undefined);
+}
+
+/** The test runs (`kind: "test"`) of the main checkout's `tmp/state/heavy-runs.jsonl`, the runs that waited for a test slot; [] when it is missing. */
+export function readTestRuns(mainRoot: string): HeavyRun[] {
+  return readRunLog(mainRoot).filter((o) => o.kind === "test");
+}
+
+/** Every row of the main checkout's `tmp/state/heavy-runs.jsonl`; [] when it is missing. */
+function readRunLog(mainRoot: string): HeavyRun[] {
   const file = path.join(mainRoot, "tmp", "state", "heavy-runs.jsonl");
   if (!fs.existsSync(file)) return [];
   return readJsonl<HeavyRun>(file).map((o, i) => {
-    if (o && typeof o.checkout === "string" && typeof o.asked === "string") return o;
-    throw new Error(`${file}:${i + 1}: not a heavy-lock row (no checkout or asked)`);
+    if (o && typeof o.checkout === "string" && typeof o.asked === "string" && (o.kind === undefined || o.kind === "test")) return o;
+    throw new Error(`${file}:${i + 1}: not a heavy-lock row (no checkout or asked, or a kind other than "test")`);
   });
 }
 

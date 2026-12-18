@@ -356,6 +356,7 @@ describe("heavy lock on a fake flock", () => {
       assert.ok(!existsSync(holderFile(0)), "the holder file goes with its run");
       assert.deepEqual(tickets(), [], "the ticket goes once the run starts");
       assert.deepEqual(logged(), [{ waitedMs: 0, ranMs: 4000, exit: 0, slotsHeld: 1, slots: 2, timedOut: undefined }]);
+      assert.equal("kind" in runLog()[0]!, false, "a heavy run's line keeps no kind");
       assert.deepEqual(errors, []);
     });
 
@@ -588,13 +589,14 @@ describe("heavy lock on a fake flock", () => {
     };
     const tickets = () => readdirSync(slotsDir).filter((name) => name.startsWith("wait-"));
 
-    it("a third run waits, saying so, until one of two slots frees; it runs with TEST_SLOT_HELD=1, reads no memory and logs no heavy run", async (t) => {
+    it("a third run waits, saying so, until one of two slots frees; it runs with TEST_SLOT_HELD=1, reads no memory and logs its run marked as a test run", async (t) => {
       fresh();
       const errors = setup(t);
       const f = fakeFlock();
       const held = [f.hold(slot(0)), f.hold(slot(1))];
       writeFileSync(join(slotsDir, "1.holder.json"), JSON.stringify({ pid: process.pid, checkout: "/co/b", command: "scripts/test.mjs a.test.ts", started: new Date(NOW - 10_000).toISOString() }));
-      const done = holdTestSlot(dir, { env: testEnv(), sys: { ...f.sys, meminfo: noMemory } });
+      const log = join(slotsDir, "runs", "heavy-runs.jsonl");
+      const done = holdTestSlot(dir, { env: testEnv(2, { HEAVY_RUN_LOG: log }), sys: { ...f.sys, meminfo: noMemory } });
       await settle();
       assert.deepEqual(errors, [`waiting for a test slot (2 of 2 in use, ${slotsDir}): slot 0 held by an unknown run; slot 1 held by /co/b (scripts/test.mjs a.test.ts), running 10s`]);
       assert.deepEqual(f.spawned(), [], "no try while both slots are taken");
@@ -612,7 +614,11 @@ describe("heavy lock on a fake flock", () => {
       run!.end(1);
       await done;
       assert.deepEqual(f.exits, [1], "the run's own code");
-      assert.deepEqual(readdirSync(slotsDir).sort(), ["0.lock", "1.holder.json", "1.lock"], "its holder file goes, and no heavy-runs.jsonl is written");
+      assert.deepEqual(readdirSync(slotsDir).sort(), ["0.lock", "1.holder.json", "1.lock", "runs"], "its holder file goes");
+      const lines = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
+      assert.deepEqual(lines.map(({ kind, asked, waitedMs, exit, slotsHeld, slots }) => ({ kind, asked, waitedMs, exit, slotsHeld, slots })), [
+        { kind: "test", asked: new Date(NOW).toISOString(), waitedMs: REPORT_MS + POLL_MS, exit: 1, slotsHeld: 2, slots: 2 },
+      ], "one line, marked as a test run, with its wait");
       held[1]!.end(0);
     });
 
@@ -640,13 +646,14 @@ describe("heavy lock on a fake flock", () => {
       assert.deepEqual(f.exits, [0]);
     });
 
-    it("stops a run past TEST_RUN_TIMEOUT_MS and exits 124; the cap is 15 minutes by default, and 0 sets none", async (t) => {
+    it("stops a run past TEST_RUN_TIMEOUT_MS and exits 124; the cap is 15 minutes by default, and 0 sets none; a run that did not wait logs nothing", async (t) => {
       for (const [cap, stoppedAt] of [["500", 500], [undefined, CAP_MS], ["0", null]] as const) {
         fresh();
         const errors = setup(t);
         const f = fakeFlock();
         // The heavy runs' cap is not the test runs': a HEAVY_RUN_TIMEOUT_MS of 1 ms stops nothing here.
-        const done = holdTestSlot(dir, { env: testEnv(1, { HEAVY_RUN_TIMEOUT_MS: "1", HEAVY_RUN_KILL_GRACE_MS: "200", ...(cap === undefined ? {} : { TEST_RUN_TIMEOUT_MS: cap }) }), sys: f.sys });
+        const log = join(slotsDir, "heavy-runs.jsonl");
+        const done = holdTestSlot(dir, { env: testEnv(1, { HEAVY_RUN_LOG: log, HEAVY_RUN_TIMEOUT_MS: "1", HEAVY_RUN_KILL_GRACE_MS: "200", ...(cap === undefined ? {} : { TEST_RUN_TIMEOUT_MS: cap }) }), sys: f.sys });
         await settle();
         const [run] = f.spawned();
         run!.ignoreTerm = true;
@@ -663,7 +670,7 @@ describe("heavy lock on a fake flock", () => {
         }
         await done;
         assert.deepEqual(f.exits, [stoppedAt === null ? 0 : TIMED_OUT], String(cap));
-        assert.deepEqual(readdirSync(slotsDir), ["0.lock"], "neither a holder file nor a heavy-run log is left");
+        assert.deepEqual(readdirSync(slotsDir), ["0.lock"], "neither a holder file nor a log line: a run that took a free slot at once is not logged");
         t.mock.timers.reset();
         t.mock.restoreAll();
       }

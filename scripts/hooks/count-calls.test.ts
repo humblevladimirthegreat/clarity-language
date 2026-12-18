@@ -11,7 +11,7 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
+import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -39,6 +39,14 @@ describe("count-calls", () => {
     assert.equal(contextTokens(tail), 52_010);
     assert.equal(contextTokens([line({ type: "user" }), "not json", line({ type: "assistant", message: {} })].join("\n")), null);
     assert.equal(contextTokens(null), null);
+  });
+
+  it("reads a whole transcript's peak context by the same measure, and null when no call has a usage", () => {
+    const call = (input: number, read: number, write: number) => JSON.stringify({ type: "assistant", message: { usage: { input_tokens: input, cache_read_input_tokens: read, cache_creation_input_tokens: write } } });
+    const lines = [call(1, 2, 3), JSON.stringify({ type: "user", message: { content: "x" } }), call(10, 80_000, 2_000), call(5, 60_000, 100)];
+    assert.equal(peakContextTokens(lines), 82_010);
+    assert.equal(peakContextTokens([JSON.stringify({ type: "user" }), JSON.stringify({ type: "assistant", message: {} })]), null);
+    assert.equal(peakContextTokens([]), null);
   });
 
   it("reads only the transcript's tail, and a missing file gives null", () => {

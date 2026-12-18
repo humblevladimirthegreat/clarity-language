@@ -366,11 +366,14 @@ export function startSampler(opts: {
   };
 }
 
-/** The heavy-run log's records; a cut-off last line is dropped, and any other line that is not a run throws. A missing file gives none. */
+/**
+ * The heavy-run log's heavy runs, its test runs (`kind: "test"`) left out; a cut-off last line is dropped, and any other
+ * line that is not a run throws. A missing file gives none.
+ */
 export function readHeavyRuns(file: string | null): HeavyRunRecord[] {
   if (file === null || !existsSync(file)) return [];
-  return readJsonl<HeavyRunRecord>(file).map((value, index) => {
-    if (!value || typeof value.asked !== "string" || typeof value.command !== "string") throw new Error(`${file}:${index + 1}: not a heavy run: ${JSON.stringify(value).slice(0, 200)}`);
-    return value;
+  return readJsonl<HeavyRunRecord>(file).filter((value, index) => {
+    if (!value || typeof value.asked !== "string" || typeof value.command !== "string" || (value.kind !== undefined && value.kind !== "test")) throw new Error(`${file}:${index + 1}: not a heavy run: ${JSON.stringify(value).slice(0, 200)}`);
+    return value.kind === undefined;
   });
 }

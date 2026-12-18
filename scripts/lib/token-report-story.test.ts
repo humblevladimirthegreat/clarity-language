@@ -15,6 +15,7 @@ import {
   phaseLines,
   priceTranscript,
   readHeavyRuns,
+  readTestRuns,
   repoProjectDirs,
   hookFireLogs,
   resolveStory,
@@ -500,6 +501,23 @@ describe("reading what must be read", () => {
       assert.throws(() => readHeavyRuns(dir), /heavy-runs\.jsonl:2: not a JSON line/);
       writeFileSync(file, `${row}\n{"command":"x"}\n`);
       assert.throws(() => readHeavyRuns(dir), /heavy-runs\.jsonl:2: not a heavy-lock row/);
+      writeFileSync(file, `${row}\n${JSON.stringify({ ...JSON.parse(row), kind: "lint" })}\n`);
+      assert.throws(() => readTestRuns(dir), /heavy-runs\.jsonl:2: not a heavy-lock row/, "a kind it does not know");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("gives the heavy runs with the test runs left out, and the test runs alone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-heavy-"));
+    try {
+      assert.deepEqual([readHeavyRuns(dir), readTestRuns(dir)], [[], []], "no log");
+      mkdirSync(join(dir, "tmp", "state"), { recursive: true });
+      const heavy = { checkout: "/c", command: "npm run build", asked: "2026-01-01T10:00:00.000Z", waitedMs: 0, ranMs: 1, exit: 0, slotsHeld: 1, slots: 1 };
+      const test = { kind: "test", checkout: "/c", command: "scripts/test.mjs a.test.ts", asked: "2026-01-01T10:01:00.000Z", waitedMs: 5000, ranMs: 1, exit: 0, slotsHeld: 2, slots: 2 };
+      writeFileSync(join(dir, "tmp", "state", "heavy-runs.jsonl"), `${JSON.stringify(heavy)}\n${JSON.stringify(test)}\n`);
+      assert.deepEqual(readHeavyRuns(dir), [heavy]);
+      assert.deepEqual(readTestRuns(dir), [test]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

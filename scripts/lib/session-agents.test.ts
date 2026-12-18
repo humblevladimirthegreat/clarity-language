@@ -5,13 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { conductorUsd, sessionAgents, unitCosts, type PricedSubagent } from "./session-agents.ts";
+import { conductorUsd, sessionAgents, sessionPeakContext, unitCosts, type PricedSubagent } from "./session-agents.ts";
 
 const MAIN_ROOT = "/work/fake-repo";
 const at = "2026-01-01T10:00:00.000Z";
 
 /** An assistant line: API call `id` of `model`, with `output` output tokens. */
 const call = (id: string, model: string, output: number) => ({ type: "assistant", timestamp: at, message: { id, model, usage: { input_tokens: 100, output_tokens: output }, content: [{ type: "text", text: "ok" }] } });
+
+/** An assistant line of API call `id` whose context is 100 input tokens and `read` cache-read tokens. */
+const ctxCall = (id: string, read: number) => ({ type: "assistant", timestamp: at, message: { id, model: "claude-opus-4", usage: { input_tokens: 100, cache_read_input_tokens: read, output_tokens: 1 }, content: [] } });
 
 const jsonl = (lines: object[]): string => lines.map((o) => JSON.stringify(o)).join("\n") + "\n";
 
@@ -21,8 +24,8 @@ describe("sessionAgents", () => {
     projects = mkdtempSync(join(tmpdir(), "ageben-session-agents-"));
     const dir = join(projects, MAIN_ROOT.replace(/[^A-Za-z0-9]/g, "-"));
     mkdirSync(dir, { recursive: true });
-    const session = (id: string, agents: { id: string; type: string; lines: object[] }[]) => {
-      writeFileSync(join(dir, `${id}.jsonl`), jsonl([call(`${id}-main`, "claude-opus-4", 500)]));
+    const session = (id: string, agents: { id: string; type: string; lines: object[] }[], main: object[] = [call(`${id}-main`, "claude-opus-4", 500)]) => {
+      writeFileSync(join(dir, `${id}.jsonl`), jsonl(main));
       const subs = join(dir, id, "subagents");
       mkdirSync(subs, { recursive: true });
       for (const a of agents) {
@@ -39,6 +42,16 @@ describe("sessionAgents", () => {
     // Another session in the same folder, whose subagents are not s1's.
     session("s2", [{ id: "w3", type: "worker", lines: [call("m5", "claude-opus-4", 1000)] }]);
     session("s3", []);
+    // Two workers of different peaks, an Explore agent with no usage, and the session's own peak, above neither.
+    session(
+      "s4",
+      [
+        { id: "w5", type: "worker", lines: [ctxCall("m6", 2_000)] },
+        { id: "w6", type: "worker", lines: [ctxCall("m7", 1_000), ctxCall("m8", 50_000)] },
+        { id: "e2", type: "Explore", lines: [{ type: "assistant", timestamp: at, message: { id: "m9", model: "claude-sonnet-4", content: [] } }] },
+      ],
+      [ctxCall("s4-a", 3_000), ctxCall("s4-b", 7_000), { type: "user", timestamp: at, message: { content: "x" } }],
+    );
   });
   after(() => rmSync(projects, { recursive: true, force: true }));
 
@@ -48,13 +61,21 @@ describe("sessionAgents", () => {
     assert.deepEqual(
       got.map(({ cost_usd, ...rest }) => rest),
       [
-        { type: "worker", count: 2, output_tokens: 90, model: "claude-opus-4" },
-        { type: "Explore", count: 1, output_tokens: 10, model: "claude-sonnet-4" },
+        { type: "worker", count: 2, output_tokens: 90, model: "claude-opus-4", peak_context: 100 },
+        { type: "Explore", count: 1, output_tokens: 10, model: "claude-sonnet-4", peak_context: 100 },
       ],
     );
     // Billed tokens are input plus 5× output: opus at $4 and sonnet at $2 per million.
     assert.ok(Math.abs((got[0]?.cost_usd ?? 0) - ((200 + 250 + 300) * 4) / 1e6) < 1e-12);
     assert.ok(Math.abs((got[1]?.cost_usd ?? 0) - (150 * 2) / 1e6) < 1e-12);
+  });
+
+  it("gives each type the largest peak context of its subagents, none for a type with no usage, and the session its own", () => {
+    const got = sessionAgents("s4", MAIN_ROOT, projects);
+    assert.deepEqual(got?.map((a) => [a.type, a.peak_context]), [["worker", 50_100], ["Explore", undefined]]);
+    assert.equal("peak_context" in got![1]!, false, "left out, not undefined");
+    assert.equal(sessionPeakContext("s4", MAIN_ROOT, projects), 7_100, "its own calls, not its subagents'");
+    assert.equal(sessionPeakContext("nope", MAIN_ROOT, projects), undefined, "no transcript to read");
   });
 
   it("gives [] for a session with no subagents, and undefined for one in no project folder", () => {

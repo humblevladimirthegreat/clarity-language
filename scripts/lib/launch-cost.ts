@@ -3,7 +3,7 @@
 // (`billedTokens` at `INPUT_USD_PER_TOKEN`), as the launch-log fields a `claude -p` result gives (`parseResult` of
 // scripts/conduct.ts). A subagent reports no cost of its own, and a hook sees only its last request, so the
 // transcripts are the only record (`agentTree` of scripts/lib/agent-tree.ts finds them).
-import { agentsByType, type PricedSubagent } from "./session-agents.ts";
+import { agentsByType, peakContext, type PricedSubagent } from "./session-agents.ts";
 import { isPriced, type Transcript, type Usage } from "./token-report-parse.ts";
 import { billedTokens, INPUT_USD_PER_TOKEN, modelFamily, priceTranscript } from "./token-report-story.ts";
 
@@ -24,7 +24,8 @@ const usd = (n: number) => Math.round(n * 1e6) / 1e6;
 /**
  * The launch-log fields of a launch whose transcripts are `tree`, the agent's own first: `cost_usd` (left out when a
  * call's model has no price), `turns` (the agent's own API calls), the token counts summed over every transcript,
- * `models` (dollars by model), and `agents`, the subagents under the agent by type (`agentsByType`). `cost_usd` is the
+ * `models` (dollars by model), and `agents`, the subagents under the agent by type (`agentsByType`, with each type's
+ * peak context). `cost_usd` is the
  * sum of `priceTranscript` over the tree: the same pricing `token-report` gives each transcript.
  */
 export function treeCost(tree: readonly Transcript[]): Record<string, unknown> {
@@ -54,7 +55,8 @@ export function treeCost(tree: readonly Transcript[]): Record<string, unknown> {
   const subs: PricedSubagent[] = tree.slice(1).map((t) => {
     const p = priceTranscript(t);
     const output = calls(t).reduce((n, c) => n + (isPriced(c.usage) ? (c.usage.output_tokens ?? 0) : 0), 0);
-    return { type: t.type, desc: t.desc, parent: t.parent, usd: p.usd, output, model: p.model || null };
+    const peak = peakContext(t.lines);
+    return { type: t.type, desc: t.desc, parent: t.parent, usd: p.usd, output, model: p.model || null, ...(peak === undefined ? {} : { peak }) };
   });
   return {
     ...(priced && total !== null ? { cost_usd: usd(total) } : {}),
