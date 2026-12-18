@@ -68,6 +68,11 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
     assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.reaction": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
   });
 
+  it("writes a sentence tone mark after the opening /y/ words, which read it as at the start (tone-marks.md#showing-your-tone)", () => {
+    const texts = ["yel ? zazozon vowurol.", "? yel zazozon vowurol.", "yel yul ? zawan vudurul.", "yalazun ? zazozon vowurol.", "! zazozon vowurol."];
+    assert.deepEqual(texts.map((text) => realized(text)), [["yel ? zazozon vowurol."], ["yel ? zazozon vowurol."], ["yel yul ? zawan vudurul."], ["yalazun ? zazozon vowurol."], ["! zazozon vowurol."]]);
+  });
+
   it("writes a fill-ask's blank first whichever role it asks for, where the fill-ask row puts it (questions.md#fill-ask)", () => {
     const texts: [string, string][] = [
       // A blank in each role, from its statement place.

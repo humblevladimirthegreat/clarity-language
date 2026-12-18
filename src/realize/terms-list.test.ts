@@ -58,4 +58,20 @@ describe("realizer: the list term entry", () => {
       "[z-cat-x | z-dog-x | z-rank/more | [bl-three | g-amount]] | v-exist: gloss does not round-trip: [z-cat-x | z-dog-x | z-rank/more | [bl-three | g-amount]] | v-exist",
     ]);
   });
+
+  it("writes a likeness word after a rank join as the shared word, with its `bl-` model when it hosts one", () => {
+    for (const text of ["zazozon zalazun zol hewem vowurol.", "zazozon zalazun zoel hewem bladozal vowurol."]) {
+      assert.deepEqual(realized(text).out, [text]);
+    }
+  });
+
+  it("writes a say word after a rank join as the shared word, from its say frame", () => {
+    const text = "zazozon vezuyol bahelan balazun baol hwubar.";
+    assert.deepEqual(realized(text).out, [text]);
+  });
+
+  it("writes a predicate list with no items as its join alone on `/ɡ/`, not as a verb", () => {
+    for (const text of ["zodozel gar.", "zodozel gul."]) assert.deepEqual(realized(text).out, [text]);
+    assert.deepEqual(realized("yol gar zodozel. gelazem.").out, ["yol zodozel gar.", "gelazem."]);
+  });
 });

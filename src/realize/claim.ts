@@ -464,20 +464,39 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
 /**
  * The opening words and the body as one gloss with their tone marks (tone-marks.md#showing-your-tone): the calls and
  * reactions first, a discourse hook right before the first act word (firm-soft.md#firm-or-soft-act), then the act words
- * and polar words, the sentence's `/x/` word (a sentence linker, sentence-linkers.md#sentence-linkers, or a topic word, topic.md#topic); a sentence mark first, and each copied mark before the first piece that carries it.
+ * and polar words, the sentence's `/x/` word (a sentence linker, sentence-linkers.md#sentence-linkers, or a topic word, topic.md#topic); a sentence mark after the opening `/y/` words that lead, which it would color for no reading, as `yel ? zazozon vowurol.` writes it (a mark after only `/y/` words colors the whole body, as one at the start does: the parser's `initial`), and each copied mark before the first piece that carries it.
  */
 function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
-  const { opening, actWords, sentenceMark } = slots;
+  const { sentenceMark } = slots;
+  const pieces = openingPieces(slots, said, body);
+  if (!sentenceMark) return withRestMarks(pieces.all, restMarks).join(" | ");
+  const lead = pieces.all.slice(0, pieces.lead);
+  if (lead.some((piece) => restMarks.has(piece))) throw noRule("a copied tone mark on an opening /y/ word before a sentence mark");
+  return [...lead, sentenceMark, ...withRestMarks(pieces.all.slice(pieces.lead), restMarks)].join(" | ");
+}
+
+/** The opening `/y/` positions: the calls and reactions, the act words, the polar words. */
+const Y_POSITIONS: ReadonlySet<OpeningPosition> = new Set(["opening", "actWords", "polar"]);
+
+/** The opening words and the body in their order, and how many of them are the `/y/` words that lead. */
+function openingPieces(slots: FrameSlots, said: LinkWords, body: readonly string[]): { all: string[]; lead: number } {
+  const { opening, actWords } = slots;
   const { front, polar, linkers } = said;
   const words: Partial<Record<OpeningPosition, readonly string[]>> = { polar, linker: linkers, body };
   // The calls and reactions, the discourse hook and the act words go where their rows place them.
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.turnWord", "sentence.leftEdge.reaction"], opening);
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Hook"], front);
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Force"], actWords);
-  const pieces = OPENING_ORDER.flatMap((position) => words[position] ?? []);
-  if (!pieces.length) throw noRule("an empty claim");
-  if (sentenceMark && (opening.length || actWords.length || polar.length)) throw noRule("a sentence tone mark before the opening /y/ words");
-  return [...(sentenceMark ? [sentenceMark] : []), ...withRestMarks(pieces, restMarks)].join(" | ");
+  const all = OPENING_ORDER.flatMap((position) => words[position] ?? []);
+  if (!all.length) throw noRule("an empty claim");
+  let lead = 0;
+  for (const position of OPENING_ORDER) {
+    const placed = words[position] ?? [];
+    if (!placed.length) continue;
+    if (!Y_POSITIONS.has(position)) break;
+    lead += placed.length;
+  }
+  return { all, lead };
 }
 
 /**

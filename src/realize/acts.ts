@@ -225,8 +225,23 @@ function actWordsOf(slots: FrameSlots): string[] {
 // ── Frame realizers (frames.ts) ──
 
 /**
+ * Whether the claim, with its act word left out, would be a greeting: one bare named citation (or the speaker word's)
+ * and nothing else, which the reader reads as a greeting when the left edge is bare (`greetingHead`, src/parse/scope.ts;
+ * word-endings.md#greeting: "To say hello or a simple goodbye, say your own name: your named citation, followed by a
+ * period."). Only the written act keeps the citation a claim's subject (`zalazun veruvol. yal alazun.`).
+ */
+function wouldGreet(slots: FrameSlots): boolean {
+  const { claim } = slots.view;
+  const name = claim.roles.z;
+  if (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) return false;
+  if (name.values?.["citation"] !== "bare" || Object.keys(claim.roles).length !== 1) return false;
+  return !claim.verb && !claim.predicate.length && !claim.details.length && !claim.clauses;
+}
+
+/**
  * The `force` family: an act word, among the opening `/y/` words in the reading's order. A lone act its row leaves
- * implied, the plain statement act, is left out (speech-moves.md#speech-act-beginner); a stacked one is written.
+ * implied, the plain statement act, is left out (speech-moves.md#speech-act-beginner: "`yal` is usually left out"); a
+ * stacked one is written, and so is one whose sentence would be a greeting without it (`wouldGreet`).
  */
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   if (frame.key === "reading:greeting") return isGreeting(frame, slots) || talkLengthGreeting(frame, slots);
@@ -234,7 +249,7 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
   if (frame.values["carried"] === "linker") return true;
-  if (slots.acts.length > 1 || !impliedAct(frame, slots.tables)) actWordsOf(slots).push(actGloss(frame, slots.tables));
+  if (slots.acts.length > 1 || !impliedAct(frame, slots.tables) || wouldGreet(slots)) actWordsOf(slots).push(actGloss(frame, slots.tables));
   return true;
 }
 

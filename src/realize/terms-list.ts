@@ -12,6 +12,8 @@ import { Unrealized } from "./gaps.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
 import { plainWord, landmarkOf, type RolePos, roleTerm, unit } from "./terms.js";
 import { besideHost } from "./rows.js";
+import { relationWord } from "./details-likeness.js";
+import { sayGloss } from "./frames-say.js";
 import type { Ending } from "./words.js";
 
 /**
@@ -36,6 +38,14 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
         // The `bl-` word on the side of its scale word that `reading.amountScale` names (`afterHost`).
         return unit(besideHost("reading.amountScale", [sharedNumberLeaf(word)], [landmarkOf(hosted, tables, style)]));
       }
+      // A likeness word as the quality a rank join places its members on (`zazozon zalazun zol hewem bladozal`), written
+      // as the likeness relation word before a verb is (details-likeness.ts), its model the `bl-` word right after it.
+      if (detail.key === "overlay:likeness:h") {
+        return relationWord(detail, "h", { degree: (d) => plainWord(d, "w", d.values["root"], tables), landmark: (term) => landmarkOf(term, tables, style) });
+      }
+      // A say word in that place (`bahelan balazun baol hwubar`) is written from the say frame the reader keeps on it,
+      // as the say word that covers a clause is (frames-say.ts).
+      if (detail.key === "wordFamily:say") return sharedSay(detail, tables);
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
       return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
@@ -62,6 +72,18 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
     endingOf: (term) => style.hostedEndings?.get(term),
   };
   return unit([hookWord(detail, hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
+}
+
+/**
+ * A SHARED say word (permission-consent.md#say-words): its one `say` frame, written by `sayGloss`. A say word with
+ * anything else on it has no rule here.
+ */
+function sharedSay(detail: MeaningDetail, tables: ClassifyTables): string {
+  const frames = detail.frames ?? [];
+  if (frames.length !== 1 || frames[0]!.family !== "say" || detail.hosted || detail.details?.length || detail.content) {
+    throw noRule("a shared say word with parts of its own");
+  }
+  return sayGloss(frames[0]!, tables);
 }
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

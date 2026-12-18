@@ -45,6 +45,12 @@ export function saidPart(view: MeaningReading): MeaningReading {
   const at = new Map(kept.map(([, index], to) => [index, to]));
   const both = (a: number, b: number): boolean => at.has(a) && at.has(b);
   const stanceLists = view.stanceLists?.filter(own);
+  // A predicate list the reply's `vul` closes says only its join (`zodozer gelazem. vul.`), which the reader reads as the
+  // predicate before with its denial: it is written as a denied verb is, since a predicate list with no items of its own
+  // is a blank on `/ɡ/` (`zodozel gar.`, terms.ts).
+  const predicate = claim.predicate.filter((term) => own(term) && !answered.has(term));
+  const verb = claim.verb && own(claim.verb) ? said(claim.verb) : deniedPlace?.hosted && !claim.verb ? joinOnly(deniedPlace.hosted, landmarks) : undefined;
+  const deniedPredicate = verb ? undefined : predicate.find((term) => said(term) !== term);
   return {
     id: view.id,
     frames: [...kept.map(([frame]) => frame), ...answered.values()],
@@ -52,9 +58,9 @@ export function saidPart(view: MeaningReading): MeaningReading {
     unordered: view.unordered.filter(([a, b]) => both(a, b)).map(([a, b]): [number, number] => [at.get(a)!, at.get(b)!]),
     ...(stanceLists?.length ? { stanceLists } : {}),
     claim: {
-      ...(claim.verb && own(claim.verb) ? { verb: said(claim.verb) } : deniedPlace?.hosted && !claim.verb ? { verb: joinOnly(deniedPlace.hosted, landmarks) } : {}),
+      ...(verb ? { verb } : deniedPredicate ? { verb: said(deniedPredicate) } : {}),
       roles: Object.fromEntries(Object.entries(claim.roles).filter(([, term]) => own(term)).map(([role, term]) => [role, said(term)])),
-      predicate: claim.predicate.filter((term) => own(term) && !answered.has(term)).map(said),
+      predicate: predicate.filter((term) => term !== deniedPredicate).map(said),
       details: claim.details.filter((detail) => own(detail) && detail !== deniedPlace),
       ...(claim.clauses ? { clauses: claim.clauses } : {}),
     },

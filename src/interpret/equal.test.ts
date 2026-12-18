@@ -165,6 +165,12 @@ describe("sameReadings: the default tables", () => {
       ["zodozel dogozel vayebel.", "dogozel zodozel vayebel.", "same"],
       ["zodozel zogozel zal dogozel vayebel.", "dogozel zodozel zogozel zal vayebel.", "same"],
       ["dogozel zal godozel vayebel.", "zal godozel dogozel vayebel.", "different"],
+      // *Something* on `-r` is a new one, as a first-mention noun is (joins.md#unspecified-member-r-phrase), so the two
+      // commute; *anything* and an *every* phrase keep their order.
+      ["yal al blar zodozel vezuvel.", "zodozel vezuvel al blar.", "same"],
+      ["dar zodozel vayebel.", "zodozel dar vayebel.", "same"],
+      ["der zodozel vayebel.", "zodozel der vayebel.", "different"],
+      ["dar zual godozel vayebel.", "zual godozel dar vayebel.", "different"],
       // FORMER right before a restrictor is no occasion: it covers the restrictor in either order
       // (residue-and-former.md#former-climate).
       [ageben("z-Azozon | h-always | v-sing | h-FORMER"), ageben("z-Azozon | h-FORMER | h-always | v-sing"), "same"],
@@ -184,6 +190,9 @@ describe("sameReadings: the default tables", () => {
       // The omitted act word brings the order `yal` would.
       [ageben("z-dog | v-walk | th-not"), ageben("y-statement | z-dog | v-walk | th-not"), "same"],
       [ageben("th-concern | z-dog | th-doubt | v-walk"), ageben("y-statement | th-concern | z-dog | th-doubt | v-walk"), "same"],
+      // The act a linker or topic carries is the later sentence's own (speech-moves.md#continue-x), as written or omitted.
+      ["yal zodozel vowurol. xezem zogozel veruvol.", "zodozel vowurol. xezem zogozel veruvol.", "same"],
+      ["yal zodozel vowurol. xazozon zazozon veruvol.", "zodozel vowurol. xazozon zazozon veruvol.", "same"],
       // A frame inside an island compares inside it, wherever the island sits.
       [ageben(island), ageben("SCOPE[h-possibility | d-untruth] | z-Ahelan | v-see"), "same"],
       [ageben(island), ageben("z-Ahelan | h-possibility | d-untruth | v-see"), "different"],

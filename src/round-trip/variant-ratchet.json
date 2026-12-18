@@ -1,5 +1,5 @@
 {
-  "anaphor:content": 1,
+  "anaphor:content": 0,
 
   "anaphor:landmark": 0,
 
@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 5,
+  "claim": 3,
 
-  "edge:force": 13,
+  "edge:force": 0,
 
   "edge:polar": 0,
 
@@ -25,7 +25,7 @@
 
   "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 2,
+  "hookJob:extraNoun": 0,
 
   "hookJob:genitive": 0,
 
@@ -59,7 +59,7 @@
 
   "joinSeries:oe:standalone": 0,
 
-  "joinSeries:u:standalone": 1,
+  "joinSeries:u:standalone": 0,
 
   "joinSeries:ua": 0,
 
@@ -117,13 +117,13 @@
 
   "shared:distribute": 0,
 
-  "shared:equative": 2,
+  "shared:equative": 0,
 
   "shared:kind": 0,
 
   "shared:ordinary": 0,
 
-  "shared:scale": 6,
+  "shared:scale": 0,
 
   "slot:dependent": 0,
 
@@ -131,9 +131,9 @@
 
   "slot:listener": 0,
 
-  "slot:newMember": 8,
+  "slot:newMember": 0,
 
-  "slot:speaker": 2,
+  "slot:speaker": 0,
 
   "slot:tag": 0,
 
@@ -141,7 +141,7 @@
 
   "unit:h": 0,
 
-  "unit:linker": 3,
+  "unit:linker": 0,
 
   "unit:writingSpan": 0,
 

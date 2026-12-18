@@ -100,8 +100,7 @@ export function enforceTones(tokens: IToken[]): { tokens: IToken[]; construction
     constructions.add(`tone.scope.${scope}`);
     const words = tonedWords(tokens, i + 1, scope);
     const at = words[0]?.at;
-    const before = tokens[i - 1];
-    const initial = scope === "rest" && (!before || before.tokenType === Period || before.tokenType === QMark || before.tokenType === Bang) && !cutShort(tokens, i + 1);
+    const initial = scope === "rest" && startsBody(tokens, i) && !cutShort(tokens, i + 1);
     if (at !== undefined) tones.push({ mark: stack.mark, names, scope, at, words, ...(initial ? { initial: true as const } : {}) });
   });
   // A mark attached to a word or span replaces a free-standing mark on that word, so a start mark that loses a word colors
@@ -113,6 +112,22 @@ export function enforceTones(tokens: IToken[]): { tokens: IToken[]; construction
     delete tone.initial;
   }
   return { tokens: kept, constructions: [...constructions], tones };
+}
+
+/**
+ * Is a free-standing mark at the start of its sentence, or after nothing in it but `/y/` turn words (an act word, a
+ * call)? Those words sit on the turn's left edge, never in the body, so the mark colors the whole body, "the words
+ * after it, up to the period" (tone-marks.md#showing-your-tone), as a mark before them does: `yal ? zazozon vowurol.`
+ * reads as `? zazozon vowurol.`.
+ */
+function startsBody(tokens: IToken[], at: number): boolean {
+  for (let i = at - 1; i >= 0; i--) {
+    const token = tokens[i]!;
+    if (token.tokenType === Period || token.tokenType === QMark || token.tokenType === Bang) return true;
+    const payload = token.payload as TokenPayload | undefined;
+    if (!payload || !isLexWordPayload(payload) || payload.pos !== "y") return false;
+  }
+  return true;
 }
 
 /** Does a free-standing mark come after this one before the period, cutting its reach short? */

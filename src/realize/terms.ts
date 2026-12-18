@@ -621,9 +621,9 @@ export function predicateTerm(term: MeaningTerm, tables: ClassifyTables, style: 
 
 /** A predicate term's words. */
 function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListStyle, fractionNext: boolean): string {
-  // A predicate list (joins.md#negation-u: `gamahum gul`): each predicate word, then the `/ɡ/` join. One with no items is
-  // a reply's lone `vul` on the predicate before (fill-ask-jobs.md#short-replies, replies.ts), written as the verb's.
-  if (term.kind === "list" && !term.members.length) return verbWord(term, tables, style);
+  // A predicate list (joins.md#negation-u: `gamahum gul`): each predicate word, then the `/ɡ/` join; one with no items is
+  // the join alone on `/ɡ/` (`zodozel gar.`, *the dog is something*). A reply's lone `vul` on the predicate before is
+  // the verb's (fill-ask-jobs.md#short-replies, replies.ts).
   if (term.kind === "list") return listGloss(term, "g", undefined, listWriters((m) => predicateTerm(m, tables), tables, style), { ...style, standalone: true });
   if (term.kind === "blank") return blankTerm(term, "g", tables, style);
   // A scope island as a predicate list's member (scope-islands.md#scope-islands: `gerulol { gamezem gul } gal`).

@@ -230,7 +230,7 @@ export const grammar = {
       message: "a resume hook (-r) points back and takes no noun on its right",
       cite: [{ anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right" }, { anchor: "in-clause-hooks.md#hook-resume", quote: "No noun on its right" }],
       accept: [{ text: "zodozel vezuvel al blohahal. zodozer veruvol ur.", teach: true }],
-      reject: ["ur blazozon zalazun vezuvel.", "zazozon vowurol ar blohahal.", "zazozon ur blazozon vowurol.", "xahom ur blazozon zalazun vezuvel.", "zazozon vowurol xam ur blazozon zalazun vezuvel."],
+      reject: ["ur blazozon zalazun vezuvel.", "zazozon vowurol ar blohahal.", "zazozon ur blazozon vowurol.", "xahom ur blazozon zalazun vezuvel.", "zazozon vowurol xam ur blazozon zalazun vezuvel.", "zazozon zodozel aer blohahal zal vowurol.", "zanal aer bluwen thagom zol garolem."],
     },
     // A stacked hook on `-r` that is not a range hook (only `ae` is left), right after a phrase, with no verb before it
     // and a verb after it. The `beforeVerb` site (enforce-structure.ts) finds the verb test, with the predicate standing
