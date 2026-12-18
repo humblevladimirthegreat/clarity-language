@@ -142,6 +142,13 @@ Engine code (the parser, the reader and the solver, the realizer, the round trip
 
 `npm run lint:form-literals` (`scripts/lint-form-literals.ts`, the build's `lint form literals`) fails a string literal in those folders that equals a member of a spelling set, outside the inventories, generated files and tests. It checks members of three letters or more (`MIN_LENGTH`), since a shorter one also matches ordinary strings; below that the [forms drill](#forms-drill) is the check. A line that must spell a form (an IPA table, a message that quotes one) carries `// form: <reason>`, and a bare `// form:` is a finding. It reads no object key: a table keyed by spelling is found by reading. `--counts` prints the matches by member length, and `--min-length N` sets the shortest member checked.
 
+### The word grammar
+<a id="word-grammar"></a>
+
+`src/parse/word.peggy` has two kinds of rule. A rule or preamble table that lists spellings (`Pos`, `Ending`, `JoinSeries`, `StandInCoda`, `Onset`, the letter names, the digit syllables, the spoken markers, the hooks a hook compound ends in) is a **generated block**: it sits between `// generated: forms <Name>` and `// /generated`, and `npm run grammar-sets -- --write` writes it from the form tables, by its entry in `WORD_BLOCKS` (`src/parse/word-blocks.ts`). Its alternatives are its members' spellings, longest first, and each returns its job's code, the default spelling, so the actions and every engine after them read the same value under any inventory. A part no `parser.*` set holds has a `form.*` table of its own: the letters (`form.letter`), the letter names, the vowel series outside a join word (`form.vowelSeries`), the marks inside a word (`form.wordMark`: hosted `l`, the role marker `w`, the seams), the plural suffix and the spoken number's other syllables (`form.numberWord`).
+
+Every other rule is **structural**: it says how the parts combine, and names the generated rules, never a letter. The build's `lint form literals` reads the file as a grammar and fails a literal or class that holds a letter outside a block, unless its line carries `// form: <reason>` (the written exponent letter `e` of a numeral is the one such line), and fails a block that differs from what `grammar-sets` writes. A new spelling rule is a new entry in `WORD_BLOCKS` and an empty pair of markers, which `--write` fills; after it, `npm run generate:word` rebuilds the parser.
+
 ## Tools
 <a id="tools"></a>
 
