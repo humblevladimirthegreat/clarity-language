@@ -33,7 +33,7 @@ import {
 } from "../src/round-trip/round-trip.js";
 import { readRatchet, writeRatchet, type RatchetName } from "../src/round-trip/ratchet-files.js";
 import type { TripCache } from "../src/round-trip/trip-cache.js";
-import { sameAsOriginal, variantCorpus, variantTrips } from "../src/round-trip/variants.js";
+import { contextRejections, sameAsOriginal, variantCorpus, variantTrips, type ContextRejection } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
@@ -139,6 +139,14 @@ const cli = defineCli({
         "the default run also counts the variants that read the same as their original (a lost distinction or an unstated\n" +
         "equivalence) and lists them in tmp/logs/round-trip-variants-same.txt",
     },
+    rejected: {
+      type: "boolean",
+      help:
+        "with --variants: instead of counts, the context candidates the parser rejects (a statement example as a question,\n" +
+        "denied, after `varn`, or with a `bl-` item later in its list; src/round-trip/variants.ts), for triage: a count per\n" +
+        "rejection id, then those with no rejection id apart, each in tmp/logs/round-trip-variants-rejected.txt. They count\n" +
+        "in no ratchet. Takes no other flag",
+    },
     "no-cache": {
       type: "boolean",
       help:
@@ -213,6 +221,8 @@ const lower = flags.lower;
 const alone = ratchet ? "--ratchet" : check ? "--check" : lower ? "--lower" : "";
 if (alone && others(alone, ...(lower ? ["--accept", "--reason"] : [])).length) cli.refuse(`${alone} takes no other flag`);
 
+if (flags.rejected && (!variants || given.length > 1)) cli.refuse("--rejected goes with --variants and no other flag");
+
 const gapsMode = flags["all-gaps"];
 if (gapsMode && others("--all-gaps", "--json").length) cli.refuse("--all-gaps takes only --json");
 if (flags.json && !gapsMode) cli.refuse("--json goes with --all-gaps");
@@ -229,6 +239,10 @@ if (gapsMode) {
 /** The trip cache: none with --no-cache, nor for --detail, whose gap sites need each trip's `error`, which it does not keep. */
 const tripCache = noCache || listFlag === "--detail" ? undefined : openTripCache();
 const tables = loadDefaultTables();
+if (flags.rejected) {
+  printRejected(contextRejections(tables, tripCache));
+  process.exit(0);
+}
 const trips = variants ? variantTrips(tables, tripCache) : roundTrip(tables, tripCache);
 
 if (listFlag === "--texts") {
@@ -351,6 +365,25 @@ function sameLines(): string[] {
   const same = sameAsOriginal(tables, tripCache);
   const file = writeLog(named("round-trip-same.txt"), same.map((v) => `${v.source}\t${v.original}\t${v.ageben}`));
   return ["", `variants that read the same as their original (gloss differs): ${same.length} of ${variantCorpus(tables, tripCache).length}, in ${file}`];
+}
+
+/**
+ * `--rejected`: the rejected context candidates' count per rejection id, most first, then those with no id, each of
+ * these shown up to `RARE`; every one in a log.
+ */
+function printRejected(rejected: readonly ContextRejection[]): void {
+  const byId = new Map<string, ContextRejection[]>();
+  const none: ContextRejection[] = [];
+  for (const r of rejected) {
+    if (r.rejection === null) none.push(r);
+    else (byId.get(r.rejection) ?? byId.set(r.rejection, []).get(r.rejection)!).push(r);
+  }
+  const groups = [...byId].sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b));
+  const line = (r: ContextRejection): string => `  ${r.source}\t${r.ageben}\t${r.message}`;
+  const noId = `no rejection id: ${none.length}`;
+  const file = writeLog(named("round-trip-rejected.txt"), [...groups.flatMap(([id, rs]) => [`${id}: ${rs.length}`, ...rs.map(line)]), noId, ...none.map(line)]);
+  const shown = [...groups.map(([id, rs]) => `${id}: ${rs.length}`), noId, ...none.slice(0, RARE).map(line)];
+  console.log([...shown, "", `${rejected.length} context candidate(s) rejected, each in ${file}`].join("\n"));
 }
 
 /** The trips behind each verdict with at most `RARE` of them (not `ok`, not skipped), so they need no `--texts` run. */
