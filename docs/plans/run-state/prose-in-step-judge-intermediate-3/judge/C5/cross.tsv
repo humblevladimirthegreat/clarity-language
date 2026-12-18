@@ -1,0 +1,6 @@
+cite	shared.scale	comparative-arity.md#full-comparative-arity	pattern = names, rank join, shared adjective naming the scale.
+cite	joinSeries.uo	comparative-arity.md#full-comparative-arity	reverse rank `uo`, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than)
+cite	shared.scale	comparative-arity.md#full-comparative-arity	Count the names before the join: 2+ = comparative, earlier above later under `zol`, later above earlier under `zuol`; 1 = superlative (`zazozon zuol gamahum.` = the least challenging); 0 = empty superlative (`zol gamahum.` = there is no most challenging; `zuol gamahum.` = no least).
+cite	number.reserved.degreeRank	comparative-arity.md#place-on-a-scale	From second on; first place = the plain superlative.
+cite	number.reserved.degreeCount	comparative-arity.md#place-on-a-scale	a factor (*twice as big*) goes on `/h/`
+cite	shared.scale	comparative-arity.md#amount-scale	Another digitless number names the scale of its own kind: `grol` by placing (`zazozon zalazun zoel grol vavurol.` = tied for place), `grul` by a negative amount, `grel` by code.

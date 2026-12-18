@@ -1,0 +1,17 @@
+cite	number.marker.scalarPos	measures-and-percent.md#measure-phrases	amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun
+cite	word.family.number	measures-and-percent.md#measure-phrases	Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters)
+cite	word.family.number	measures-and-percent.md#measure-phrases	Shorthand `bugorum g+3` = spelled `bugorum gragel`.
+cite	sentence.gPackage.G	measures-and-percent.md#measure-phrases	`/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier
+cite	number.decimal	measures-and-percent.md#percent-and-percentage-points	Half of a unit also `bozerom g+0.5`.
+cite	tone.scope.word	word-reach.md#reach-sizes	**word**: the one word it is written on: a tone mark written onto a word (`zazozon ?dodozel vayebel.` = unsure about just the dog)
+cite	tone.scope.word	word-reach.md#reach-sizes	two words of one kind on the same word → the one with the smaller reach applies to it (`! zazozon ?vowurol.` = only the walking sounds unsure)
+cite	sentence.unit.islandUnit	word-reach.md#reach-sizes	**span**: what its braces or brackets hold: an island's binder (`zazozon { hogugem zodozel gerulol } vayebel.`: `hogugem` reaches only the red dog)
+cite	sentence.unit.islandUnit	word-reach.md#boxes	its binder reaches only the island (`zazozon { hogugem zodozel gerulol } vayebel.`)
+cite	sentence.unit.hCoord	word-reach.md#earlier-covers-later	the earlier covers the later = it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem zodozel vowurol.` = the doubt worries you; `thevemem thewemum zodozel vowurol.` = the walking would worry you)
+cite	sentence.unit.hCoord	word-reach.md#earlier-covers-later	**none**: an ordinary adverb (how, when, where), a name, an *operand* word.
+cite	sentence.leftEdge.ForceStack	word-reach.md#earlier-covers-later	of two act words the first is the act really done (`yol yel vabuvul dubogal zawan.` = a request)
+cite	sentence.leftEdge.ForceStack	word-reach.md#doubling	Two different act words are not doubling: text order, the first is the act really done.
+cite	tone.mark.unsure2	word-reach.md#doubling	a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog)
+cite	sentence.unit.hCoord	word-reach.md#doubling	**nest**: the earlier covers the later, as in text order: stance words, intentions, binders (`thevemem thomam zazozon vowurol.` = the doubt covers the maybe)
+cite	linkerNoSentence	word-reach.md#past-the-period	the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r`: `alazuxan. yel zazozon vowurol. yaol alazuxun.`
+cite	linkerNoSentence	word-reach.md#past-the-period	no sentence before → a sentence that opens with a linker, a discourse hook or a polar word is not a sentence

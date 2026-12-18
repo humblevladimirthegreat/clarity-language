@@ -1,0 +1,4 @@
+comparative-arity.md#frequency-scale
+vague-amounts.md#vague-amounts
+bars.md#bars
+list-structure.md#a-word-for-the-whole-list

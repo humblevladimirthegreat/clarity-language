@@ -1,0 +1,9 @@
+- in-clause-hooks.md#hook-w: no field holds the job selection order that makes a front hook with `bl-` right after it an extra-noun hook (the engines agree).
+- in-clause-hooks.md#hook-resume: no field states how far back a point-back hook looks: `yal` or *by the way* in between, or a goodbye (the reader follows it).
+- in-clause-hooks.md#hook-resume: no field states that a point-back hook inside a quote looks only within the quote (the reader follows it).
+- ranges.md#ranges: no field holds the job selection order (landmark test) that makes a range hook with `bl-` an extra-noun hook (the engines agree).
+- compound-families.md#families-by-shape: which `x` / `th` family a word is, is `word.peggy`'s first match; no field states it.
+- compound-families.md#families-by-shape: no field states that a root is at least 3 letters, so one or two vowels left of `x` are never a root (word grammar).
+- compound-families.md#families-by-shape: no field states a role compound's stem shape (only a noun takes `x`); the parser reads the stem's last root as the event (`zwuzowuroxodozel`).
+- compound-families.md#ordinary-compound-order: a role compound inside a stack fails only the lexicon check (no rejection id), so no reject witness can state it.
+- compound-families.md#which-family-is-this: same as the line above, for the summary's exceptions sentence.
