@@ -213,6 +213,7 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", quote: "`-l` copies only the noun, never the words that described it, so you can change the description." },
         { anchor: "pronouns.md#a-new-one", quote: "**Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it." },
         { anchor: "spans-as-words.md#span-noun", quote: "Pointer on `-l` (`dwudel`) = another one of what the span holds" },
+        { anchor: "role-parts.md#reach", quote: "On `-l` (a new one) the reach changes nothing: `zwozel` = `zwuzel`." },
       ],
       accept: [
         { text: "zazozon dugedel vayebel. zalazun dwudel vayebel.", teach: true },
@@ -266,6 +267,7 @@ export const grammar = {
         { anchor: "pronouns.md#share", quote: "`zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun." },
         { anchor: "pronouns.md#share", quote: "`zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told." },
         { anchor: "pronouns.md#share", quote: "Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever)" },
+        { anchor: "role-parts.md#reach", quote: "Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft." },
       ],
       accept: [
         { text: "zazozon dalazun vabuvul. zahelan dwuzem vayebel.", teach: true },
@@ -273,6 +275,8 @@ export const grammar = {
         "zazozon dalazun vabuvul. zalazun dahelan vabuvul. zwuzam genemum.",
         "zazozon vezuyol balazun. zahelan dwubem vayebel.",
         "dalazun vabuvul. zahelan dwuzum vayebel.",
+        { text: "zazozon veduyol. zahelan dwuzem vayebel.", teach: true },
+        { text: "zazozon veduyol. zahelan dwozem vayebel.", teach: true },
       ],
       reject: [],
       differ: [
