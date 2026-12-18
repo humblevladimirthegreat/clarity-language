@@ -2,13 +2,31 @@
   "created": "2026-12-18T20:59:16.905Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-18T22:48:05.443Z"
   },
   "priority": {
     "at": "2026-12-18T20:59:16.905Z",
     "by": "ui",
     "value": 12
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-18T22:56:52.934Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: one cluster C1 (triage of 310 hygiene findings and writing up to 6 stories plus S.md, docs-only, ~60k); no fixed phases",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
