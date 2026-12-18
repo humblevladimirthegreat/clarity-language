@@ -187,6 +187,7 @@ export const grammar = {
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "on a `/z/` `/d/` `/b/` join, `-x` goes after `-r` only" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "No `-x` on a stand-in (`darlx`): what a sentence says is not a group." },
       ],
       accept: [{ text: "zarx vowurol.", teach: true }, "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
       reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol.", "darlx"],

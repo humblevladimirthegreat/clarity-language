@@ -22,6 +22,10 @@ export const grammar = {
           anchor: "stand-in-vowels.md#stand-in",
           quote: "In every other case, an inner sentence with no `/z/` word [says nothing about who does it](/no-subject#no-subject), like any sentence: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/`.",
         },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*)." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*)" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "*tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl`" },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
       noTeaching: {
@@ -32,6 +36,7 @@ export const grammar = {
       differ: [
         ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."],
         ["zazozon valom dorl vehohel.", "zazozon valom dorl zazozon vehohel."],
+        ["zazozon vezuyol balazun darl zalazun vehohel.", "zazozon vezuyol balazun dorl zalazun vehohel."],
       ],
     },
     {
@@ -63,6 +68,7 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "With `-rm`, sitting is the gist of it, or not the only thing Azozon said:" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl` the whole content, open `-rm` only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`" },
       ],
       accept: [{ text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, "zazozon vezuyol darm zalazun vehohel."],
       reject: [],
@@ -96,6 +102,7 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "a stand-in fills a participant's place → only the letters that hold one, `/z/` `/d/` `/b/`, same reason as a pointer (pronouns.md#role-pointers)" },
       ],
       accept: [{ text: "zazozon vowurol. zalazun vowurol hewem blarth.", teach: true }],
       reject: ["garl", "garth", "garm", "garn", "gaern", "zazozon gaorn vowurol."],
@@ -150,7 +157,7 @@ export const grammar = {
       status: "closed",
       decision: "D-82",
       advice: "To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).",
-      cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." },
+      cite: [{ anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." }, { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role → no stand-in ending on them either (`yarl`, `yarth`, `xarth` are not words)." }],
       accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", { text: "zazozon vezuyol darth.", teach: true }],
       reject: ["yarl", "yarth", "yarn", "xarth", "xarn", "xurth", "yarm", "yorl", "xaorn", "xaerth", "yaerth", "yarl zazozon vowurol.", "zazozon vowurol. xarth zalazun vehohel."],
     },
@@ -168,6 +175,7 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "`/x/` marks no role, so the sentence after it would have no role to fill." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading" },
       ],
       accept: [{ text: "zazozon vowurol xal zalazun vehohel.", teach: true }],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
@@ -220,6 +228,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "The sentence after `blurl` is the condition that must not hold:" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold)." },
       ],
       // After the if hinge the solver writes the condition negated, `if(neg(c(Id)), o(Id))` (translation row 5, `hinge`).
       differ: [["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
@@ -308,9 +317,26 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing follows it, so the sentence ends as usual and the content is not said again." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "With nothing of its kind said before it, `-rth` stands for content you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "In short, `-rth` looks for content of its vowel's kind, takes the latest, looks back as far as the last goodbye, and with nothing there means the content you both know." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Resume `-r` picks up one word ≠ `-rth` picks up what was said." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing of its kind before it → the content you both already know, as resume `-r` with no earlier word (`zazozon vezuyol darth.` as a first sentence)." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "One line: key = the vowel's kind of content, selector = the latest, window = the conversation since the last goodbye (a quote its own), fallback = the content you both know." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "*then* / *so* = a hinge + `blarth`." },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rth` sits anywhere since its content came before → a `blarth` pair may come first." },
       ],
-      accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }, { text: "zazozon vowurol. zarth gunugem.", teach: true }, { text: "zalazun vezuyol. zazozon vowurol thahum blarth.", teach: true }, { text: "zazozon vezuyol darth.", teach: true }],
+      accept: [
+        { text: "zalazun vehohel. zazozon vezuyol darth.", teach: true },
+        { text: "zazozon vowurol. zarth gunugem.", teach: true },
+        { text: "zalazun vezuyol. zazozon vowurol thahum blarth.", teach: true },
+        { text: "zazozon vezuyol darth.", teach: true },
+        "zalazun gadamul. zazozon vezuyol darth.",
+        "zalazun vehohel vul. zazozon vezuyol darth.",
+        "zalazun vehohel xam zazozon veruvol. zahelan vezuyol darth.",
+        { text: "zalazun vezuyol. thahum blarth thagom zazozon vowurol.", teach: true },
+      ],
       reject: [],
+      differ: [["zodozel veruvol. zazozon dodozer vayebel.", "zodozel veruvol. zazozon vayebel darth."]],
     },
     {
       id: "word.ending.rth",
@@ -337,6 +363,7 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
+        { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*)." },
       ],
       accept: ["zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.", { text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
       reject: [],
@@ -520,6 +547,22 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in", quote: "When a stand-in gives the person told an instruction, you may leave out the inner `/z/`, and the one who is to do it is then the one told, never the listener and never the outer `/z/`.", why: "the reading leaves the dependent's subject empty (`d(cl(ehohe))`), and no field states which role fills it (run-state R8, Differences 1)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "Inside a [quote](/spans#writing), the content has to be within the quoted words: `-rth` there never stands for something said before the quote.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "A [goodbye](/word-endings#greeting) ends the conversation: `-rth` after one never points to the goodbye or to anything said before it.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
+    ],
+  },
+  summaries: {
+    judged: ["stand-in-vowels.md"],
+    noise: [
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Azozon says so).", why: "the second sentence of the example's English gloss; no rule" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rl` / `-rm` hold a place for the next sentence instead.", why: "recalls the forward stand-ins of #stand-in and dependents.md, whose rows state them; no form is ruled out here" },
+    ],
+    pending: [
+      { anchor: "stand-in-vowels.md#stand-in", quote: "One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`).", why: "the reading leaves the dependent's subject empty (`zazozon vezuyol balazun dorl vehohel.`: `claim verb vehohel` with no `/z/`), and no field states which role fills it (run-state R8, Differences 1)" },
+      { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told).", why: "the reading leaves the dependent's subject empty whether or not the three hold, so no row states when the one told fills it (run-state R8, Differences 1)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Inside a quote: only within the quoted words, never what was said before the quote.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it.", why: "the reader looks back over everything said (`earlierFor`, read.ts: `derth` after a *by the way* still finds the question), a scope rule that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A greeting claims nothing → a hello is skipped; a bare name that answers a question is content.", why: "the reader passes over a greeting (`zalazun vehohel. ahelan. zazozon vezuyol darth.`: `darth` to the first sentence), by `earlierFor` (read.ts), a scope rule that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan).", why: "the reader orders so (`thahum blarth` first: `overlay:clause_hinge:th > overlay:plan:th`; last: the reverse), by the hinge family's `order: text`, whose `textCites` name this section; a family row's cite backs no sentence, and no construction row states it" },
     ],
   },
 } satisfies GrammarFile;

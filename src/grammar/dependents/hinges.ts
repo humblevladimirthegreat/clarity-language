@@ -215,6 +215,9 @@ export const grammar = {
       cite: [
         { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." },
         { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event, with no second clause, the way `thezem blalazun` names the obstacle:" },
+        { anchor: "more-hinges.md#result-hinge", quote: "*so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`" },
+        { anchor: "more-hinges.md#result-hinge", quote: "No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.`" },
+        { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows)." },
       ],
       accept: [
         { text: "zazozon welazem gadamul hahom blarl zazozor vezuvel.", teach: true },
@@ -235,6 +238,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it:" },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event" },
       ],
       noTeaching: {
         "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
@@ -304,6 +308,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "The next two sentences have the same words, apart from the hinge's first letter." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when)." },
       ],
       noTeaching: {
         "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
@@ -321,6 +326,7 @@ export const grammar = {
       cite: [
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word" },
       ],
       accept: [{ text: "zalazun dowurol gezem blozulul vayebel.", teach: true }],
       reject: [],
@@ -411,5 +417,16 @@ export const grammar = {
       { anchor: "more-hinges.md#intermediate-what-changes", quote: "With **`thovam`**, the crying is only the speaker's aim, and nobody says Alazun cries.", why: "a practice answer on the reading of `thovam`; no form is ruled out" },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["more-hinges.md"],
+    noise: [
+      { anchor: "more-hinges.md#result-hinge", quote: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
+      { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", why: "a memory cue and the root's noun reading; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "more-hinges.md#result-hinge", quote: "The result really happened.", why: "the solver leaves `hahom` unread (`noRow overlay:clause_hinge:h`), so after `zazozon vowurol hahom blarl zalazun veruvol.` the question `yel zalazun veruvol.` is unknown, as it is after `thovam`; no row reads the result as claimed" },
+      { anchor: "more-hinges.md#result-hinge", quote: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:th > overlay:clause_hinge:h`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
+    ],
   },
 } satisfies GrammarFile;

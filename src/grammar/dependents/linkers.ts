@@ -22,12 +22,16 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Linkers and topic words come only at the start of a sentence." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "They never follow a [clause join](/joins#clause-joins), and they never open the sentence after a [stand-in](/dependents#dependent-clauses), because that sentence belongs to the dependent." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent)." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`)." },
+        { anchor: "more-hinges.md#result-hinge", quote: "`xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`)" },
       ],
       accept: [
         "zalazun veruvol. xezem zazozon vowurol.",
         "zalazun veruvol. al xezem zazozon vowurol.",
         { text: "zalazun veruvol. yel xavedam zawan vebal.", teach: true },
         { text: "xazozon. xezem zalazun veruvol.", teach: true },
+        { text: "zazozon welazem hadurom vowurol. xahom zalazun veruvol.", teach: true },
       ],
       reject: [
         "zazozon xezem vowurol.",
@@ -84,6 +88,10 @@ export const grammar = {
           anchor: "word-reach.md#past-the-period",
           quote: "The sentence before has no fallback either: with none there, a linker, a discourse hook, or a polar word can't open a sentence, and a short reply is not a sentence.",
         },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it" },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves)." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "In a quote: the sentence before = a quoted sentence; the first quoted sentence has none." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read, so a sentence that opens with a linker, a discourse hook or a polar word there = not a sentence, as a short reply there is not: a conversation can't open with *yes* or *however*." },
       ],
       accept: [
         "zalazun veruvol. yaol.",
@@ -143,6 +151,8 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },
         { anchor: "joins.md#clause-joins", quote: "An `e` join (`xel`) can't start a sentence" },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "the `e` joins (`xel`, `xem`, `xer`, `xen`) may not (a finished, asserted sentence can't become one of the options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`)" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "an `e` join can't start a sentence, so a set join reaches the main sentence by going first (`zahelan veruvol xel zazozon vayebel derl zalazun vowurol.`)." },
       ],
       accept: [{ text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel. xan zazozor vowurol.", teach: true }, "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],
@@ -171,6 +181,20 @@ export const grammar = {
     ],
     pending: [
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },
+    ],
+  },
+  summaries: {
+    judged: ["sentence-linkers.md"],
+    noise: [
+      { anchor: "sentence-linkers.md#continue-x-overview", quote: "on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning).", why: "an overview of the section's table, whose rows the later sentences state; no form is ruled out" },
+      { anchor: "sentence-linkers.md#continue-x-overview", quote: "Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase.", why: "a pointer to hooks.md and proper-names.md, whose rows state the discourse hook's form and the title hook; no form is ruled out here" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "`-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`.", why: "restates the firm and soft endings of firm-soft.md, whose rows state them; no form is ruled out here" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "Then Azozon doesn't walk.).", why: "the second sentence of the example's English gloss; no rule" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "The roots keep ordinary content readings under other role letters.", why: "the linker roots read as any root does under the other letters; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "sentence-linkers.md#past-a-period", quote: "No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch.", why: "`clauseSingleItem` rejects a period after a clause join (`zazozon vowurol xam. zalazun veruvol.`), but the parser accepts a period right after a stand-in (`zazozon vezuyol balazun darl. zodozel veruvol.`), reading `darl` as a pronoun with no clause and the next sentence as a claim of its own" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker: any other `/x/` content word is a topic word", why: "the six linker roots are a parser inventory no row lists: a linker and a topic word share `token.linker`, and firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves with no witness" },
     ],
   },
 } satisfies GrammarFile;
