@@ -44,7 +44,15 @@ function requireDefault(from: Inventory): void {
 }
 
 /**
- * A part's letters under `to`: its value traded by the slot's map. A hook before an `x` seam (a hooked join's or a hook
+ * The slot whose map trades a slot's values: a feeling word's horizon is a word ending turned mid-word, which the word
+ * grammar spells from the endings (`Horizon`, word-blocks.ts; how-you-feel.md#feeling-word), so the ending map trades it.
+ */
+function slotSpelledAs(slot: TradeSlot): TradeSlot {
+  return slot === "horizon" ? "ending" : slot;
+}
+
+/**
+ * A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`). A hook before an `x` seam (a hooked join's or a hook
  * prefix's, `seamHook`) is written as such a hook is, an `-l` hook without its `l`, whatever the hook it replaces; a
  * hook word's and a hook compound's are written whole. A hooked join's hook (`joinHook`) is a hook word, so the
  * whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`).
@@ -52,7 +60,7 @@ function requireDefault(from: Inventory): void {
 function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
   const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
-  const next = hookWord ?? to.slots[part.slot as TradeSlot]?.get(part.value);
+  const next = hookWord ?? to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
   if (next === undefined || next === part.value) return part.letters;
   return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
 }

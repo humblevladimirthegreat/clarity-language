@@ -216,6 +216,17 @@ export function endingCodeSpelling(code: string, inventory: FormInventory): stri
 }
 
 /**
+ * A pronoun's (`closed.pronoun`) or an overlay sense form's spelling in `inventory` as a word writes it: the set holds
+ * its word's ending as the code the word parser gives (`uwen` *speaker*, ending `n`; `ubom` *PATTERN*, ending `m`), so
+ * the ending, and the plural `-x` after it, are written as the inventory spells that ending (`endingCodeSpelling`).
+ */
+export function endingWrittenForm(form: string, inventory: FormInventory): string {
+  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
+  invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
+  return split[1]! + endingCodeSpelling(split[2]!, inventory) + split[3]!;
+}
+
+/**
  * How `inventory` spells a join word's series and ending, after its role letter `pos`, from their codes: a bare
  * restrictor on `/h/` that `parser.TIME_JOINS` holds by its own spelling (`timeJoinCodeSpelling`), any other by its
  * series and its ending (`seriesCodeSpelling`, `endingCodeSpelling`).

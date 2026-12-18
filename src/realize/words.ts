@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingCodeSpelling, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
+import { endingCodeSpelling, endingWrittenForm, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -46,11 +46,11 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * glosses that form; undefined when the index has no such form. The form is only a key into the index: the line the
  * realizer writes is spelled from the gloss by `spell`. A pronoun's root and ending are its code, which the reader reads
  * it as (`pronounWordCode`, src/parse/word-codes.ts): where the tables' inventory spells its job otherwise (`uwen`
- * *speaker* as `uwenx`), that spelling is glossed whole.
+ * *speaker* as `uwenx`), that spelling is glossed whole, its ending as the inventory spells it.
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
   const pronoun = pronounCodeSpelling(`${root}${ending}`, tables.inventory);
-  if (pronoun !== undefined) return wordLeaf(`${pos}${pronoun}`, tables);
+  if (pronoun !== undefined) return wordLeaf(`${pos}${endingWrittenForm(pronoun, tables.inventory)}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
   // The ending is its code, written as the tables' inventory spells it, unless an overlay spelling gave it.
   const written = spelled.root === root && spelled.ending === ending ? endingCodeSpelling(ending, tables.inventory) : spelled.ending;

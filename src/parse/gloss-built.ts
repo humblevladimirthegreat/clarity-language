@@ -6,10 +6,12 @@ import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, MARKER_VOWEL, digitSyllables, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { codeInventory } from "./word-codes.js";
 
 /** Hook prefix label → the hook as it stands before the `x` seam in the given inventory (`against` → `uo`, `contrary-to` → `uom`). */
 const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
-  const concrete = formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "concrete");
+  // The word parser gives a hook prefix's hook as its code, its vowels and the code of its **-l** reading.
+  const concrete = formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "concrete");
   return Object.entries(hookExtraNoun(inventory)).reduce((map, [hook, label]) => {
     const front = hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook;
     return map.set(label, [...(map.get(label) ?? []), front]);

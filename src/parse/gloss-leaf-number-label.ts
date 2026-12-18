@@ -8,6 +8,7 @@ import { defaultFormInventory, formOfJob, membersByJob, perInventory, type FormI
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
+import { endingCodeSpelling } from "./word-codes.js";
 
 /**
  * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
@@ -175,7 +176,7 @@ export function numberLabelCandidates(core: string, index: GlossIndex): string[]
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
-    return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];
+    return [...(spoken ? [`${pos}${spoken}${endingCodeSpelling(ending, index.inventory)}`] : []), `${pos}${mark}${written.marker}${written.body}`];
   });
 }
 
@@ -195,7 +196,7 @@ function blankCandidates(core: string, inventory: FormInventory): string[] {
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}r`];
+  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}${endingCodeSpelling("r", inventory)}`];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

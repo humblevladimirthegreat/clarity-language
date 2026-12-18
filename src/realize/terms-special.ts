@@ -4,6 +4,7 @@
  */
 import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { endingWrittenForm } from "../parse/word-codes.js";
 import { termEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -18,7 +19,7 @@ export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youA
  * letter, as the gloss index glosses it.
  */
 export function pronounWordLeaf(pos: string, job: string, tables: ClassifyTables): string {
-  const out = wordLeaf(`${pos}${formOfJob(tables.inventory, "closed.pronoun", job)}`, tables);
+  const out = wordLeaf(`${pos}${endingWrittenForm(formOfJob(tables.inventory, "closed.pronoun", job), tables.inventory)}`, tables);
   if (!out) throw new Unrealized("noSpell", `no ${pos} form of the ${job} pronoun`);
   return out;
 }

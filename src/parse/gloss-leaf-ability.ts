@@ -4,6 +4,7 @@ import { glossEndings } from "./gloss-inverse.js";
 import { formOfJob } from "../forms/inventory.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
+import { endingCodeSpelling } from "./word-codes.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
 const ABILITY_VOWEL = new Map(Object.entries(ABILITY_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -32,7 +33,7 @@ export function abilityCandidates(core: string, index: GlossIndex): string[] {
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
   const abstractEnding = formOfJob(index.inventory, "parser.ENDINGS", "abstract");
   const plain = tail.host === "ABIL" ? glossEndings(index.inventory).filter((ending) => ending !== abstractEnding) : glossEndings(index.inventory);
-  const endings = leaf[2] ? ["r"] : abstract ? ["m"] : plain;
+  const endings = leaf[2] ? [endingCodeSpelling("r", index.inventory)] : abstract ? [abstractEnding] : plain;
   return roots.flatMap((root) => endings.map((ending) => `${pos}${root}x${tail.vowel}${ending}`));
 }
 

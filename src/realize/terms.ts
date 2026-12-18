@@ -6,7 +6,7 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed, joinCodeSpelling } from "../parse/word-codes.js";
+import { endingCodeSpelling, hookCodeKeyed, joinCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -501,7 +501,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
-    const say = seamGloss(`hw${reach}${part}${answer}${ending ?? ""}`, tables);
+    const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : endingCodeSpelling(ending, tables.inventory)}`, tables);
     if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
     return say;
   }

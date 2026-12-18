@@ -19,7 +19,7 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { hookedJoinHookSpellings } from "./word-codes.js";
+import { endingCodeSpelling, endingWrittenForm, hookedJoinHookSpellings } from "./word-codes.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
@@ -187,13 +187,15 @@ function sakeRoots(tables: ClassifyTables): Map<string, string> {
 /**
  * Every pronoun (`closed.pronoun`) as the tables' inventory spells it, under each role letter (and `gl-` / hosted
  * `bl-`): the root forms cover **-l/-m/-n** with no `-x`, and a trade may spell a pronoun with or without its plural
- * `-x` (`uwen` → `uwenx`, which reads as *speaker*). A resume is written on the letters before its written ending and
+ * `-x` (`uwen` → `uwenx`, which reads as *speaker*); its ending is written as the inventory spells it
+ * (`endingWrittenForm`). A resume is written on the letters before its written ending and
  * `-x` (`zawanx … dawar`), so those letters are the root its sense label resumes.
  */
 function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const form of Object.values(membersByJob(tables.inventory, "closed.pronoun"))) {
+    const written = endingWrittenForm(form, tables.inventory);
     for (const prefix of [...POS, "gl", "bl"]) {
-      const surface = `${prefix}${form}`;
+      const surface = `${prefix}${written}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -204,19 +206,21 @@ function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */
 function indexSameRoleForms(index: GlossIndex, tables: ClassifyTables): void {
-  for (const row of tables.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), row.senseForm);
+  for (const row of tables.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), endingWrittenForm(row.senseForm, tables.inventory));
 }
 
 /**
  * Every closed overlay sense form under its role letter (lexicon-overlays.csv): the root forms cover only **-l/-m/-n**,
- * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row. A `/ɡ/` overlay is
+ * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row, its ending written
+ * as the inventory spells it (`endingWrittenForm`). A `/ɡ/` overlay is
  * also indexed left-bound on `gl-` (left-bound-adjectives.md#left-bound-adjectives). A row whose gloss is a SMALLCAPS
  * label is also indexed under that label, which it takes only in context (spans-as-words.md#mention: `glegol` is
  * `gl-letters` alone and `gl-MENTION` before a cited span); the re-gloss check keeps it only where the line agrees.
  */
 function indexOverlayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const row of tables.overlays.values()) {
-    for (const surface of [`${row.pos}${row.senseForm}`, ...(row.pos === "g" ? [`gl${row.senseForm}`] : [])]) {
+    const written = endingWrittenForm(row.senseForm, tables.inventory);
+    for (const surface of [`${row.pos}${written}`, ...(row.pos === "g" ? [`gl${written}`] : [])]) {
       for (const ctx of CONTEXTS) {
         const gloss = glossOne(surface, tables, ctx);
         if (gloss) add(index.forms, gloss, surface);
@@ -270,13 +274,13 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   }
 }
 
-/** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`. */
+/** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`, the ending spelled by the inventory. */
 function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const reach of ["a", "e", "o", "u", "ao", "ae", "oe", "ua", "uo", "ue"]) {
     for (const part of ["z", "d", "b", "v"]) {
       for (const answer of ["a", "e", "o", "u"]) {
         for (const ending of ["l", "m", "r"]) {
-          const surface = `hw${reach}${part}${answer}${ending}`;
+          const surface = `hw${reach}${part}${answer}${endingCodeSpelling(ending, tables.inventory)}`;
           const gloss = glossOne(surface, tables, {});
           if (gloss) add(index.forms, gloss, surface);
         }
