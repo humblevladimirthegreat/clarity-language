@@ -213,7 +213,7 @@ form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
-  solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A). % trace able [quality] holds(able(V, Q)) :- holds(able(V, A)), asact(Q, A). % trace able
+  solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(a, A)) :- holds(Q), asact(Q, A). % trace able
   also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
