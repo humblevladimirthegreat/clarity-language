@@ -111,7 +111,7 @@ describe("run-story-cloud", () => {
     assert.deepEqual(cloudHeldBy(root, "h"), ["x", "y"]);
   });
 
-  it("a stopped story: the branch's stop in `seen`, the watcher's in `stop`, and a parked one reads as parked, with its park on its view", () => {
+  it("a stopped story: the branch's stop in `seen`, the watcher's in `stop`, and a parked one reads as awaiting decisions, with its park on its view", () => {
     const backlog = seed(story("a"), story("p"));
     seedState(root, "a", { ...P2, stop: { reason: "verify failed", at: "2026-12-07T10:30:00.000Z" }, stops: 1 }, "running");
     seedCloud(root, "a", { ...copied, stop: "stopped on run/a: verify failed" });
@@ -135,7 +135,7 @@ describe("run-story-cloud", () => {
     assert.deepEqual(parked.park, { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] });
     assert.equal("park" in viewOf(backlog, "a"), false);
     assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: null, at: COPIED });
-    assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch parked at retro, stop: parked on run/p: park`]);
+    assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch awaiting decisions at retro, stop: parked on run/p: park`]);
   });
 
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
