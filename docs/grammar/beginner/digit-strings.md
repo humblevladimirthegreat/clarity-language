@@ -122,7 +122,7 @@ Only a label with digits takes `-x`; a count does not. For *three books* the `-x
 ### Time {#time}
 <!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-` word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time | rows 5d65ff92590f | prose 58df1bba4cec | confirmed by agent 2026-12-17, prose unchanged
+stamp: #time | rows 1f1828a276bc | prose 58df1bba4cec | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.h | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
@@ -132,7 +132,7 @@ row number.calendar | word | allowed
   teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol. (dateFields)
 row number.reserved.dateFields | word | closed | rejects dateFields
-  slot: body(markers roe, groups 4..)
+  slot: family number body(markers roe, groups 4..)
   decision: D-101
   advice: Write the year as one digit group (`h_#22,7,2026`).
   also cites: digit-strings.md#time
