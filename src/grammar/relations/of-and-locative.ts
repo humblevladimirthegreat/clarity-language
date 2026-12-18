@@ -203,7 +203,6 @@ export const grammar = {
       { anchor: "of-relations.md#of-relations", quote: "Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`.", why: "names the plain nouns of the roots; no form is ruled out" },
     ],
     pending: [
-      { anchor: "locative-relations.md#locative-relations", quote: "From and to = one hook per landmark, source before goal", why: "the engine accepts the goal first: `zazozon oel bledavol vowurol ul blezahol.` reads as two extras of the clause, as source first does; only when both follow the verb does the order change the reading (`ul` right after the goal's landmark describes that landmark)" },
       { anchor: "locative-relations.md#locative-relations", quote: "Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al blabahal vehohel.`).", why: "the engine reads a hook and its `bl-` word right after the subject as an extra of the clause (where the guard sits), not as a detail of the guard's term, as it does after a `/b/` landmark" },
     ],
   },

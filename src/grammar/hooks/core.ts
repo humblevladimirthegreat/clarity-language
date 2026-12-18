@@ -263,9 +263,13 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`)" },
         { anchor: "locative-relations.md#locative-relations", quote: "*in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word)." },
         { anchor: "locative-relations.md#locative-relations", quote: "Plain `/b/` = the recipient, never a landmark" },
+        { anchor: "locative-relations.md#locative-relations", quote: "The goal may come first too, when a word such as the verb stands between the two hooks" },
+        { anchor: "locative-relations.md#locative-relations", quote: "From and to = one hook per landmark, usually source before goal" },
+        { anchor: "locative-relations.md#locative-relations", quote: "Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark." },
       ],
       accept: [
         { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
+        { text: "zazozon oel bledavol vowurol ul blezahol.", teach: true },
         { text: "zodozel vezuvel al blohahal.", teach: true },
         { text: "zazozon vowurol oel blohahal.", teach: true },
         { text: "zodozel al blohahal.", teach: true },
