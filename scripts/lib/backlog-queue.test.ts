@@ -320,6 +320,14 @@ describe("whenEachEnds", () => {
     assert.deepEqual(slots.map((s) => (s.kind === "none" ? "none" : `${s.kind} ${s.story.id}`)), ["story a"]);
   });
 
+  it("carries an idle story on, one that gave up its slot, before it starts any new story", () => {
+    const b = of(ready("u", 2, false, true), ready("i", 3, false, true), ready("a", 1));
+    const idle = (parallel: number) => whenEachEnds(b, underWayNow(b, [], stateFrom({}), new Set(), new Set(), new Set([storyId("i")])), ctx(parallel));
+    assert.deepEqual(shown(cases(b, ctx(1))), ["u: none", "i: none"], "with no idle list, each story under way holds a slot");
+    assert.deepEqual(shown(idle(1)), ["u: i"]);
+    assert.deepEqual(shown(idle(2)), ["now: i", "u: a"]);
+  });
+
   it("puts a free slot's pick first, busy in each case after it", () => {
     const b = of(ready("u", 1, false, true), ready("a", 2), ready("c", 3));
     assert.deepEqual(shown(cases(b)), ["now: a", "u: c"]);
