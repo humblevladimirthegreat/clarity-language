@@ -4,15 +4,20 @@
  */
 import { digitSyllables, NUMBER_ENDING } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import type { FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, formOfJob, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
 
-/** A code letter → its letter name (letter-names.md#letter-names). */
-const LETTER_NAME: Record<string, string> = {
-  b: "bu", d: "de", g: "go", h: "ha", z: "zu", v: "ve", r: "ro", l: "la", n: "nu", m: "me", th: "tho", w: "wa", y: "yu",
-};
+/**
+ * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
+ * as `form.letterName` spells it. A code holds its letters as the default inventory writes them.
+ */
+const letterNames = perInventory((inventory) => {
+  const out = new Map<string, string>();
+  for (const [job, name] of Object.entries(membersByJob(inventory, "form.letterName"))) out.set(formOfJob(defaultFormInventory(), "form.letter", job), name);
+  return out;
+});
 
 /** A stance `/th/` number's label → its written number (numbers.md § Number as stance). */
 const STANCE_NUMBER: Record<string, string> = {
@@ -134,7 +139,7 @@ function spokenCode(field: string, inventory: FormInventory): string | undefined
     const syllable =
       ch === "." ? "ye"
       : /\d/.test(ch) ? digitSyllables(inventory)[Number(ch)]
-      : (LETTER_NAME[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
+      : (letterNames(inventory).get(ch) ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
     if (syllable === undefined) return undefined;
     text += syllable;
   }
@@ -146,7 +151,7 @@ export function spokenNumber({ marker, body }: Written, inventory: FormInventory
   const code = marker === "_" || marker === "_#";
   const groups = body === "" ? [] : body.split(",").map((field) => (code ? spokenCode : spokenGroup)(field, inventory));
   if (groups.some((group) => group === undefined)) return undefined;
-  return spokenOfWritten(marker, inventory) + groups.join("the");
+  return spokenOfWritten(marker, inventory) + groups.join(formOfJob(inventory, "form.numberWord", "groupSeparator"));
 }
 
 /** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */

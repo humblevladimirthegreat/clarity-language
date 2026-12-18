@@ -3128,8 +3128,9 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "4fbf375987fc",
+    "hash": "36e1efb51a4c",
     "reads": [
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6568,6 +6569,14 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/word-blocks.test.ts": {
+    "hash": "3256663275c0",
+    "reads": [
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true

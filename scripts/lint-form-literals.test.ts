@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, fileFindings, formLiteralsOutput, spellingMembers } from "./lint-form-literals.ts";
+import { countsByLength, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 
 const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": { question: "yel", statement: "yal" }, "parser.SERIES": { either: "ae", one: "a" } } });
 
@@ -35,5 +37,32 @@ describe("lint-form-literals", () => {
     assert.match(lines[0]!, /^src\/parse\/x\.ts:1: form-literal: "yel" spells closed\.turn\.question;/);
     assert.deepEqual(countsByLength(findings), ["length 2: 1 literals in 1 files", "length 3: 1 literals in 1 files"]);
     assert.deepEqual(formLiteralsOutput([]), { lines: ["OK: no engine literal spells a closed form."], code: 0 });
+  });
+});
+
+describe("lint-form-literals on the word grammar", () => {
+  const grammar = readFileSync(join(import.meta.dirname, "..", WORD_GRAMMAR), "utf8");
+  /** The findings of the grammar with `from` replaced by `to`, as `line marker`. */
+  const lintGrammar = (from: string, to: string): string[] => {
+    assert.ok(grammar.includes(from), from);
+    return grammarFindings("w.peggy", grammar.replace(from, to)).map((f) => `${f.marker} ${f.value}`);
+  };
+  const plural = "PluralSuffix\n  = PluralMark { return true; }";
+
+  it("finds nothing in the tree's grammar", () => {
+    assert.deepEqual(grammarFindings(WORD_GRAMMAR, grammar), []);
+  });
+
+  it("finds a letter written in a rule outside a generated block, unless its line gives a reason", () => {
+    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; }'), ['letter = "x" { return true; }']);
+    assert.deepEqual(lintGrammar(plural, "PluralSuffix\n  = [wx] { return true; }"), ["letter = [wx] { return true; }"]);
+    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; } // form: a test'), []);
+    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; } // form:'), ['letter = "x" { return true; } // form:', "bare "]);
+  });
+
+  it("finds a generated block that differs from what the form tables write, and says how to write it", () => {
+    const findings = grammarFindings("w.peggy", grammar.replace('  / "uo" { return "uo"; }', '  / "uo" { return "ua"; }'));
+    assert.deepEqual(findings.map((f) => f.marker), ["stale"]);
+    assert.match(report(findings)[0]!, /the generated block \w+ is stale; Fix: npm run grammar-sets -- --write/);
   });
 });
