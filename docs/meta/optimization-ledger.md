@@ -3799,3 +3799,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /fixture/i`
 - **Status:** deferred: a later retro finds another leaf that wrote engine code and then stopped on fixtures or tests that `find.mjs` would have listed
 - **Runs:**
+
+### OPT-109 Nudge a phase owner to size clusters before reading their bodies
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `a2e8a7f0a`, `tips-from_runner-ui-done-panel.md` #1
+- **Cause:** in `runner-ui-done-panel` the owner read slices of every cluster's code, a leaf's included, before sizing with `outline --cluster` at calls 39-46; mapping reached 172k against a forecast of about 80k, and the leaves read 19 of the same files again (about 450k weighted avoidable)
+- **Change:** `scripts/hooks/context-threshold.mjs` (`sizeDue`: at a phase owner's eighth Read or `sed -n` slice of a code file before its first `outline --cluster` call, an advisory nudge once per owner, logged as `size-before-reading`), `scripts/hooks/context-threshold.test.ts`
+- **Expected:** about 350k weighted tokens per run whose owner maps by reading bodies before sizing
+- **Watch:** phase owners the `size-before-reading` hook fired for: whether they ran `outline --cluster` and chose leaves soon after, and how many code reads of a leaf's files they made after the fire
+- **Harm:** an owner that keeps every cluster and is pushed into an early `outline --cluster` or an extra handoff it did not need, or a fire that lands after the map is done and only adds context
+- **Probe:** `hook size-before-reading` or `phase-owner: bash /outline -- --cluster/`
+- **Status:** trial
+- **Runs:**
