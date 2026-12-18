@@ -72560,5 +72560,443 @@
       "id": "gap-classes-carry-consumers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T03:15:31.936Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:15:31.927Z",
+      "id": "size-from-runs",
+      "kind": "taken-up"
+    },
+    "seq": 4007,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:34.496Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4008,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:34.527Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "run-started"
+    },
+    "seq": 4009,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:39:07.650Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "phase-started"
+    },
+    "seq": 4010,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:39:42.230Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.92
+      },
+      "finished": "1",
+      "id": "size-from-runs",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.92
+      }
+    },
+    "seq": 4011,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:51:40.237Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "phase-started"
+    },
+    "seq": 4012,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:51:42.081Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.76
+      },
+      "finished": "2",
+      "id": "size-from-runs",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.76
+      }
+    },
+    "seq": 4013,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:51:42.217Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "finishing"
+    },
+    "seq": 4014,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:51:42.257Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:51:42.245Z",
+      "id": "size-from-runs",
+      "kind": "step-begun",
+      "main": "c28d7b5c4856b83237e3f29cea764c9ec2151450",
+      "step": "retro",
+      "tip": "978283741a2079820d90b4b2a05e87d20af9444d"
+    },
+    "seq": 4015,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:52:44.835Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4016,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:52:45.583Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:52:45.577Z",
+      "id": "trait-tables-reach-scale",
+      "kind": "taken-up"
+    },
+    "seq": 4017,
+    "subject": {
+      "id": "trait-tables-reach-scale",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:52:46.651Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-reach-scale",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4018,
+    "subject": {
+      "id": "trait-tables-reach-scale",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:52:46.672Z",
+    "by": "runner",
+    "command": {
+      "id": "trait-tables-reach-scale",
+      "kind": "run-started"
+    },
+    "seq": 4019,
+    "subject": {
+      "id": "trait-tables-reach-scale",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:04.294Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4020,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:05.988Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "after-story"
+    },
+    "seq": 4021,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:10.069Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4022,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:10.983Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "clear"
+    },
+    "seq": 4023,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:11.209Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "after-story"
+    },
+    "seq": 4024,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:54:30.020Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4025,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:11.413Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.08
+      }
+    },
+    "seq": 4026,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:11.442Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:55:11.433Z",
+      "id": "size-from-runs",
+      "kind": "step-begun",
+      "main": "c28d7b5c4856b83237e3f29cea764c9ec2151450",
+      "step": "rebase",
+      "tip": "fab94587309e572e0caf7ae5961985d8e023d13c"
+    },
+    "seq": 4027,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:11.521Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:55:11.511Z",
+      "id": "size-from-runs",
+      "kind": "step-begun",
+      "main": "c28d7b5c4856b83237e3f29cea764c9ec2151450",
+      "step": "merge",
+      "tip": "31b4709b1444af25e1ee7a0f17418c1f6214a57f"
+    },
+    "seq": 4028,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:11.730Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: size-from-runs"
+    },
+    "seq": 4029,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:11.768Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:55:11.754Z",
+      "id": "size-from-runs",
+      "kind": "step-begun",
+      "main": "4523dad65f67c9e054bb2c958de9d50572e5b22e",
+      "step": "fold",
+      "tip": "31b4709b1444af25e1ee7a0f17418c1f6214a57f"
+    },
+    "seq": 4030,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:12.183Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:55:12.172Z",
+      "id": "size-from-runs",
+      "kind": "step-begun",
+      "main": "4523dad65f67c9e054bb2c958de9d50572e5b22e",
+      "step": "cleanup",
+      "tip": "31b4709b1444af25e1ee7a0f17418c1f6214a57f"
+    },
+    "seq": 4031,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:55:12.483Z",
+    "by": "runner",
+    "command": {
+      "id": "size-from-runs",
+      "kind": "done"
+    },
+    "seq": 4032,
+    "subject": {
+      "id": "size-from-runs",
+      "kind": "story"
+    }
   }
 ]
