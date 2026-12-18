@@ -219,7 +219,7 @@ rows: 1 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.a | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-role, role-parts.md#reach
+  also cites: label-seams.md#reach-role, role-parts.md#reach, role-parts.md#reach
   accept: zwazeduyol veruvol.
   teach: zwazeduyol veruvol. ; zwazeduyol
 -->

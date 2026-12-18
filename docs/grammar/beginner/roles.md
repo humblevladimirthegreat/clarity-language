@@ -45,7 +45,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role | -n / -ln marks no name
-  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, compound-families.md#families-by-shape
+  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, role-parts.md#reach, compound-families.md#families-by-shape
   accept: zwuzeduyol
   teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
   reject: zodozwuzeduyol vezuvel.

@@ -30,7 +30,7 @@ Hooks already give you *in*, *from*, and *toward*; the other places on this page
 ### Between, across, around {#locative-relations}
 <!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word). From and to = one hook per landmark, usually source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark. The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. A hook right after the subject = an extra of the clause, where the act happens (`zagayul al blabahal vehohel.` = a guard sits in a bank); right after a `/b/` noun (another landmark, the recipient) it describes that noun. *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-` word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (right after a `/b/` noun that noun, elsewhere the act). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-` word. Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 4 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
@@ -62,7 +62,7 @@ row sentence.boundJoinTail.JoinB | placement | allowed
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 31c7d59235ec | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #locative-relations | rows 31c7d59235ec | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
@@ -73,7 +73,7 @@ row slot.boundJoin | word | allowed
   teach: zazozon vowurol hewem blal. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows c2e926ff9d60 | prose 8c13704a9f83 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #locative-relations | rows c2e926ff9d60 | prose 6250754664ee | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative

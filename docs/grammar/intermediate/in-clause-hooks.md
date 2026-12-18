@@ -50,7 +50,7 @@ row hookJob.clause | word | allowed
   slot: hook job clause
   reads: detail:hook | key hookJob:clause
   prefer: slot afterFirstPhrase | realizer rangeDetail
-  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, hooks.md#including-am-al, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#instead-el, hooks.md#instead-el, hooks.md#except-ul, hooks.md#except-ul, hooks.md#closed-open, hooks.md#closed-open, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, ranges.md#number-ranges
+  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, hooks.md#including-am-al, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#instead-el, hooks.md#instead-el, hooks.md#except-ul, hooks.md#except-ul, hooks.md#closed-open, hooks.md#closed-open, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, ranges.md#number-ranges
   accept: zalazun al zazozon vowurol.
   teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon ; zuvayal am zazozon vowurol. ; zuvayal am zazozon ul zalazun ; zuvayal ul zazozon ul zalazun vowurol. ; zuvayal al zazozon al zalazun vowurol. ; zuvayal al zazozon zalazun zal vowurol. ; zodozel el zogozel zebezel zam
 -->
