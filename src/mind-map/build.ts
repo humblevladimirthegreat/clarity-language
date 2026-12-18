@@ -14,7 +14,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { UnknownWordError, type MorphGlossContext } from "../parse/morph-gloss-tables.js";
-import { RANK_SERIES } from "../parse/series.js";
+import { rankSeries } from "../parse/series.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import type { LexWord } from "../parse/types.js";
 import type { Badge, Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
 
@@ -145,18 +146,18 @@ function frameBadge(frame: Frame): Badge {
 }
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
-function seriesBadge(series: string | undefined): string[] {
+function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [RANK_SERIES.has(series) ? "rank" : "set"];
+  return [rankSeries(inventory).has(series) ? "rank" : "set"];
 }
 
 /**
  * A list's bracket badges: its frames' labels, then *open list* when the join ends in -m (drawn from the list's own
  * values, once even when a binder frame already gives it), then its series badge.
  */
-function listBadges(list: ListTerm, frameBadges: string[]): string[] {
+function listBadges(list: ListTerm, frameBadges: string[], inventory: FormInventory): string[] {
   const open = list.values["series"] && list.values["ending"] === "m" && !frameBadges.includes("open list");
-  return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values["series"])];
+  return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values["series"], inventory)];
 }
 
 // ── The builder ─────────────────────────────────────────────────────────────
@@ -367,7 +368,8 @@ class Builder {
       from: 0,
       to: 0,
       join: list.join?.raw ?? "",
-      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map(frameLabel)),
+      // fallback: a map given no tables reads the default spellings, as the engines do
+      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map(frameLabel), this.tables?.inventory ?? defaultFormInventory()),
       shared: [],
     };
     this.bracketOf.set(list, bracket);

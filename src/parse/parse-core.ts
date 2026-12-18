@@ -69,7 +69,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
     try {
       parsed = parseSentenceTokensWithCst(tokens, tables);
     } catch (error) {
-      diagnoseParseError(tokens, error);
+      diagnoseParseError(tokens, error, tables.inventory);
       shapeSentenceFailure(error, tokens.map((token) => token.image));
       throw error;
     }

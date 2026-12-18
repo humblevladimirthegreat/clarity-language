@@ -1,6 +1,6 @@
 /** Morph-gloss label builders: hooks, joins, numbers, content words ([glosses.md](../../docs/meta/glosses.md)). */
 
-import { JOIN_SERIES } from "./series.js";
+import { joinSeriesOf } from "./series.js";
 import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, type ClassifyTables } from "./classify.js";
 import { type ExtraNounHook } from "./hook-compounds.js";
 import { type PublishedRow } from "../lexicon-search.js";
@@ -11,7 +11,7 @@ import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -105,12 +105,17 @@ export function hookedJoinHookLabel(hook: string, pos: Pos | undefined): string 
   return labelOf(HOOK_EXTRA_NOUN, hook, "hooked-join hook");
 }
 
+/** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
+export function listVerbLabel(series: string): string {
+  return labelOf(LIST_VERB, series, "list verb");
+}
+
 /**
  * A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or
  * plain join (glosses.md § Underspecification and joins). An act or polar word glosses by its job in `inventory`
- * ({@link actWordLabel}); with no inventory (the interpreter's link values) it glosses by its series ({@link seriesActLabel}).
+ * ({@link actWordLabel}), a plain join by its series' job there.
  */
-export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory?: FormInventory): string {
+export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory: FormInventory): string {
   const family = word.family;
   invariant(family.kind === "joinMarker", () => `joinMarkerLabel on a ${family.kind} word: ${word.raw}`);
   const { series } = family;
@@ -158,14 +163,14 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
     return labelOf(backContent, series, "stand-in back");
   }
 
-  if (word.reading === "listVerb") return labelOf(LIST_VERB, series, "list verb");
+  if (word.reading === "listVerb") return listVerbLabel(series);
   if (word.reading === "joinRelation") {
     if (word.pos === "h" && series === "u") return "refusing";
     return labelOf(JOIN_RELATION, series, "join-relation");
   }
 
   if (word.pos === "y") {
-    const act = inventory ? actWordLabel(word, inventory) : seriesActLabel(series, ending);
+    const act = actWordLabel(word, inventory);
     if (act !== undefined) return act;
   }
 
@@ -173,7 +178,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
     return restrictorLabel(series, ending, ctx.restrictorListed, ctx.fillAsk);
   }
 
-  return fenceJoinLabel(series, ending, word.pos, ctx);
+  return fenceJoinLabel(series, ending, word.pos, ctx, inventory);
 }
 
 /**
@@ -191,25 +196,12 @@ function actWordLabel(word: LexWord, inventory: FormInventory): string | undefin
   return undefined;
 }
 
-/** An act or polar word's gloss by its vowel series and ending, where no inventory is at hand; `undefined` for a series none spells. */
-function seriesActLabel(series: string, ending: Ending | undefined): string | undefined {
-  if (series.length === 1) {
-    if (ending === "m") return FORCE_JOB_SOFT[series] ?? labelOf(FORCE_JOB, series, "act word");
-    if (ending === "r") return FORCE_JOB_FOR_NOW[series] ?? labelOf(FORCE_JOB, series, "act word");
-    return labelOf(FORCE_JOB, series, "act word");
-  }
-  const polar = POLAR_JOB[series];
-  if (!polar) return undefined;
-  if (ending === "m") return `${polar}-soft`;
-  if (ending === "r") return `${polar}-for-now`;
-  return polar;
-}
-
 function fenceJoinLabel(
   series: string,
   ending: Ending | undefined,
   pos: Pos | undefined,
   ctx: MorphGlossContext,
+  inventory: FormInventory,
 ): string {
   if (ending === "rl" || ending === "rm") {
     const open = ending === "rm" ? ".open" : "";
@@ -248,7 +240,7 @@ function fenceJoinLabel(
   if (series === "e" && ending === "m") return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
-  const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? JOIN_SERIES[series]?.job;
+  const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? joinSeriesOf(inventory)[series]?.job;
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;

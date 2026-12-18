@@ -12,6 +12,7 @@
 import { readFileSync } from "node:fs";
 
 import type { IToken } from "chevrotain";
+import type { FormInventory } from "../forms/inventory.js";
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { passFiles } from "../find/pass.js";
@@ -71,15 +72,15 @@ const typeNames = (tokens: IToken[]): string[] => tokens.map((t) => t.tokenType.
  * on prefixes of the tokens the earlier passes left on the whole sentence, so a word an earlier pass decided from
  * later words does not count again in every pass after it.
  */
-export function measureDecisions(tokens: IToken[]): ContextDecision[] {
+export function measureDecisions(tokens: IToken[], inventory: FormInventory): ContextDecision[] {
   const n = tokens.length;
   const out: ContextDecision[] = [];
   let input = tokens;
   for (const pass of CONTEXT_PASSES) {
-    const result = pass.run(input);
+    const result = pass.run(input, inventory);
     const from = typeNames(input);
     const to = typeNames(result);
-    const prefixes = input.map((_, last) => typeNames(pass.run(input.slice(0, last + 1))));
+    const prefixes = input.map((_, last) => typeNames(pass.run(input.slice(0, last + 1), inventory)));
     for (let i = 0; i < n; i++) {
       let k = n - 1 - i;
       while (k > 0 && prefixes[i + k - 1]![i] === to[i]) k--;
@@ -172,7 +173,7 @@ export function walkContext(tables: ClassifyTables, roots: string[] = ["docs/gra
         continue;
       }
       const inText = new Set<string>();
-      for (const d of measureDecisions(tokens)) {
+      for (const d of measureDecisions(tokens, tables.inventory)) {
         const key = `${d.pass} ${d.from}→${d.to}`;
         let row = rows.get(key);
         if (!row) {

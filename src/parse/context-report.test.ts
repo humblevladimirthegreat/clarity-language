@@ -9,7 +9,7 @@ const tables = loadDefaultTables();
 function decisionsAt(text: string, word: string) {
   const tokens = contextTokens(text, tables);
   const at = tokens.findIndex((t) => t.image === word);
-  return measureDecisions(tokens).filter((d) => d.at === at);
+  return measureDecisions(tokens, tables.inventory).filter((d) => d.at === at);
 }
 
 it("a bl- word after its host is decided by the word before it, and settles at itself", () => {

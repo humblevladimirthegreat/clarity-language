@@ -1,10 +1,11 @@
 /** Reader context: word keys, the `Ctx` and `Here` records, scope copying, and the frame builders every reader group shares. */
+import { invariant } from "../assert.js";
 import { overlayKey, type ClassifyTables } from "../parse/classify.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
 import { CLOSED } from "../closed-roots.js";
 import { endsAt } from "../parse/discourse-slots.js";
 import { linkerEnglish } from "../parse/linkers.js";
-import { hookLabel, joinMarkerLabel } from "../parse/morph-gloss-labels.js";
+import { hookLabel, joinMarkerLabel, listVerbLabel } from "../parse/morph-gloss-labels.js";
 import type { NestedKind } from "../parse/boundaries.js";
 import { FRAME_KEYS, newMemberHead, type ClauseScope, type ScopeFrame } from "../parse/scope.js";
 import type {
@@ -20,7 +21,7 @@ import type {
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { jobOfForm, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 
@@ -518,7 +519,8 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
   if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
-  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {});
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, tables?.inventory ?? defaultFormInventory());
   else gloss = linkerEnglish(word);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;
   // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the
@@ -585,7 +587,8 @@ export function thing(word: LexWord): Term {
   // A list verb (`van`, `vaen`; list-verbs.md#list-verbs) is the act its join vowel names, its gloss in `values.gloss`:
   // on these verbs `-n` does not mark a name.
   if (word.reading === "listVerb") {
-    return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
+    invariant(word.family.kind === "joinMarker", () => `a list verb on a ${word.family.kind} word: ${word.raw}`);
+    return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: listVerbLabel(word.family.series) }, details: [] };
   }
   // `-n` / `-ln` marks a name unless the word's row says `reads.named: false` (join-relations.md#join-relations: "On a
   // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`). A mid-word `x` word's family

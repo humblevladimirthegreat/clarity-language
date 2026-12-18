@@ -27,7 +27,7 @@ import type { LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
-import { JOIN_SERIES } from "./series.js";
+import { joinSeriesOf } from "./series.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -181,8 +181,8 @@ const JOIN_ENDING_GLOSS: Record<string, string> = {
 const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo", "ua"]);
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
-export function joinFenceGloss(series: string, ending: string | undefined): string {
-  const job = JOIN_SERIES[series]?.english ?? `join ${series}`;
+export function joinFenceGloss(series: string, ending: string | undefined, inventory: FormInventory): string {
+  const job = joinSeriesOf(inventory)[series]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -762,9 +762,9 @@ const CLASSIFY_RULES: ClassifyRule[] = [
   { source: "standInBack", match: (word) => (isBackStandIn(word) ? { ...word, reading: "standInBack" } : undefined) },
   {
     source: "join",
-    match: (word) =>
+    match: (word, tables) =>
       isFenceJoin(word) && word.family.kind === "joinMarker"
-        ? { ...word, reading: "join", rootGloss: { concrete: joinFenceGloss(word.family.series, word.ending) } }
+        ? { ...word, reading: "join", rootGloss: { concrete: joinFenceGloss(word.family.series, word.ending, tables.inventory) } }
         : undefined,
   },
   {

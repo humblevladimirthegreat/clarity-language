@@ -28,7 +28,7 @@ function failed(text: string): { tokens: IToken[]; at: number } {
   }
   assert.ok(error instanceof SentenceParseError, `${text} parses`);
   const stopped = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
-  const tokens = markContext(input);
+  const tokens = markContext(input, tables.inventory);
   return { tokens, at: tokens.findIndex((token) => stopped && token.payload === stopped.payload) };
 }
 

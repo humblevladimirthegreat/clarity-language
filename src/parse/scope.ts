@@ -12,12 +12,12 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { fillsStandIn, isAsOfOverlay, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { actWord, BINDER_SERIES } from "./series.js";
+import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
@@ -556,7 +556,8 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // A kind reference (`zuan` + the kind on shared `/ɡ/`) names the kind itself and binds nothing
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
-        if (BINDER_SERIES.has(series)) {
+        // fallback: a scope given no tables reads the default spellings, as every engine does
+          if (binderSeries(tables?.inventory ?? defaultFormInventory()).has(series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

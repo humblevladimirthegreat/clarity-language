@@ -21,7 +21,7 @@ let lastCst: CstNode | undefined;
  * grammar rejects the tokens.
  */
 export function parseSentenceTokens(input: IToken[], tables: ClassifyTables): ParseResult {
-  const tokens = markContext(input);
+  const tokens = markContext(input, tables.inventory);
   const parser = sentenceParser();
   parser.input = tokens;
   const cst = parser.document();

@@ -84,7 +84,8 @@ import {
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
-import { BAR_SERIES, isScaleStem, RANK_SERIES } from "./series.js";
+import { barSeries, isScaleStem, rankSeries } from "./series.js";
+import type { FormInventory } from "../forms/inventory.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
@@ -132,7 +133,7 @@ function isZoneHook(token: IToken): boolean {
  * fence's bar (comparatives.md § bars), after the list's items. Its hosted tail (`/b/`, a `/b/` join, an offset amount,
  * `barl`) may sit between; so may a second stance word, which enforce rejects.
  */
-function barTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): TokenType | undefined {
   if (!isStanceWord(tokens[at]!)) return undefined;
   // The list the bar sits in: the item before it (past what describes the item, or an earlier bar), or a closed fence.
   let before = at - 1;
@@ -156,7 +157,7 @@ function barTypeAt(tokens: IToken[], at: number): TokenType | undefined {
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      if (!BAR_SERIES.has(joinSeries(tok)) || (ending !== "l" && ending !== "m")) return undefined;
+      if (!barSeries(inventory).has(joinSeries(tok)) || (ending !== "l" && ending !== "m")) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -206,20 +207,20 @@ function isLabelMarker(marker: NumberMarker): boolean {
  * shared scale ({@link HScale}, {@link BScale}), and a stance right after `uom` its zone ({@link HZone}). Neither has a `/b/` slot, so a `/b/` after one fails to parse (`slotlessHost`).
  * A stance word that is a rank fence's bar becomes {@link Bar}, or {@link FenceBar} as the first bar after a closed `ua` fence.
  */
-export function markContext(tokens: IToken[]): IToken[] {
-  return CONTEXT_PASSES.reduce((current, pass) => pass.run(current), tokens);
+export function markContext(tokens: IToken[], inventory: FormInventory): IToken[] {
+  return CONTEXT_PASSES.reduce((current, pass) => pass.run(current, inventory), tokens);
 }
 
 /** One step of {@link markContext}: a name for reports (`npm run context-report`) and the retyping it does. */
-export type ContextPass = { name: string; run: (tokens: IToken[]) => IToken[] };
+export type ContextPass = { name: string; run: (tokens: IToken[], inventory: FormInventory) => IToken[] };
 
 function retype(token: IToken, type: TokenType | undefined): IToken {
   return type ? { ...token, tokenType: type, tokenTypeIdx: type.tokenTypeIdx! } : token;
 }
 
 /** A pass that retypes each token from the whole list as the previous pass left it. */
-function eachToken(typeAt: (tokens: IToken[], at: number) => TokenType | undefined): ContextPass["run"] {
-  return (tokens) => tokens.map((token, i) => retype(token, typeAt(tokens, i)));
+function eachToken(typeAt: (tokens: IToken[], at: number, inventory: FormInventory) => TokenType | undefined): ContextPass["run"] {
+  return (tokens, inventory) => tokens.map((token, i) => retype(token, typeAt(tokens, i, inventory)));
 }
 
 /** The passes of {@link markContext}, in order; each reads the tokens as the passes before it left them. */
@@ -228,9 +229,9 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   {
     // Left to right: a word sees the words before it as this pass already retyped them.
     name: "hosted",
-    run: (tokens) => {
+    run: (tokens, inventory) => {
       const out: IToken[] = [];
-      for (const [i, token] of tokens.entries()) out.push(retype(token, hostedType(token, out, tokens.slice(i + 1))));
+      for (const [i, token] of tokens.entries()) out.push(retype(token, hostedType(token, out, tokens.slice(i + 1), inventory)));
       return out;
     },
   },
@@ -511,14 +512,14 @@ function isItemHookAt(tokens: IToken[], at: number): boolean {
   return !!tokens[next] && tokenIs(tokens[next]!, NP_JOIN[level], Bar);
 }
 
-function hostedType(token: IToken, before: IToken[], after: IToken[]): TokenType | undefined {
+function hostedType(token: IToken, before: IToken[], after: IToken[], inventory: FormInventory): TokenType | undefined {
   if (tokenIs(token, Hook)) return hostsAhead(token, after) ? HookHosting : undefined;
   const host = before.at(-1);
   if (!host) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;
   if (host.tokenType === HZone && isHolderWord(host) && isIntentionStance(token)) return HZoneHeld;
-  if (tokenIs(token, H) && isRankNounJoin(before[skipWBack(before, before.length - 1)])) return HScale;
-  if (tokenIs(token, B) && isRankNounJoin(host) && scaleNumberAhead(token)) return BScale;
+  if (tokenIs(token, H) && isRankNounJoin(before[skipWBack(before, before.length - 1)], inventory)) return HScale;
+  if (tokenIs(token, B) && isRankNounJoin(host, inventory) && scaleNumberAhead(token)) return BScale;
   const locked = !!(token.payload as LexWord | undefined)?.bl;
   // A hooked join's landmark: one `bl-` word, never a list (hooked-joins.md#hooked-joins). An `/h/` one hosts as any `/h/` word.
   // The `bl-` word is a noun, a join blank or a span (spans.md#pos: `gorel bl@<Sam>`), here and after a host below.
@@ -641,8 +642,8 @@ function isHookedNounJoin(token: IToken): boolean {
   return tokenIs(token, JoinZ, JoinD, JoinB) && family?.kind === "joinMarker" && !!family.hook;
 }
 
-function isRankNounJoin(token: IToken | undefined): boolean {
-  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && RANK_SERIES.has(joinSeries(token));
+function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
+  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(inventory).has(joinSeries(token));
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */

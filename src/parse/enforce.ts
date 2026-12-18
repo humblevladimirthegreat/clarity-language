@@ -13,6 +13,7 @@
 import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 
 import type { ClassifyTables } from "./classify.js";
+import type { FormInventory } from "../forms/inventory.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { REJECTIONS } from "../grammar/registry.js";
 import { isSequenceLinker, topicEffect } from "./linkers.js";
@@ -73,7 +74,7 @@ import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sid
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { directiveActs, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
@@ -140,7 +141,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceErrorBound(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
-  enforceLocks(markContext(tokens), tables);
+  enforceLocks(markContext(tokens, tables.inventory), tables);
 }
 
 /** The words on each side of token `i`, `before` nearest first; a token that is no word (`.`, a comma) ends a side. */
@@ -211,7 +212,7 @@ export function enforceAsideTopics(result: ParseResult, parseInside: (text: stri
 export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
-    const directive = DIRECTIVE_ACTS.has(actWord(left)?.raw ?? "");
+    const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
@@ -253,7 +254,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     },
   });
   enforceSaySpeaker(result, tables);
-  enforceDirectiveRemarks(result);
+  enforceDirectiveRemarks(result, tables.inventory);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
@@ -267,7 +268,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     },
   });
   // After every other rule: a restrictor that needs an occasion and has none (more-occasions.md#more-occasions).
-  visitResult(result, restrictorVisitor(citesOneWord(result)));
+  visitResult(result, restrictorVisitor(citesOneWord(result), tables.inventory));
 }
 
 /**
@@ -331,10 +332,10 @@ export const PAIRING_JOINS = [JoinZ, JoinD, JoinB, JoinG, JoinV];
  * (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a sentence that parses, when
  * other words stand between the two.
  */
-export function diagnoseParseError(input: IToken[], error: unknown): void {
+export function diagnoseParseError(input: IToken[], error: unknown, inventory: FormInventory): void {
   if (!(error instanceof SentenceParseError)) return;
   const failed = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
-  const tokens = markContext(input);
+  const tokens = markContext(input, inventory);
   const at = tokens.findIndex((token) => failed && token.payload === failed.payload);
   // Braces pair up within one sentence (scope-islands.md#scope-islands): the first fault in text order.
   raiseFailure(["islandStrayClose", "islandUnclosed"], tokens, at);

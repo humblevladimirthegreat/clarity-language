@@ -9,7 +9,7 @@ import {
 } from "./tokens.js";
 import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, type ClassifyTables } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
-import { actWord, isScaleStem, RANK_SERIES } from "./series.js";
+import { actWord, isScaleStem, rankSeries } from "./series.js";
 import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
 import type {
   BodyClause,
@@ -423,20 +423,20 @@ function buildNpPackage(cst: CstNode): NpPackage {
 }
 
 /** Tag a shared `/ɡ/` / `/h/` digitless `+` right after a rank join as the scale. */
-function tagScale(join: LexWord | undefined, item: GPackage | HUnit): CoordShared {
+function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : "";
   const { family } = item.word;
-  return RANK_SERIES.has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return rankSeries(tables.inventory).has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
-function buildShared(cst: CstNode | undefined, join: LexWord | undefined): CoordShared[] {
+function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {
   if (!cst) return [];
   const scale = childToken(cst, "scale");
   if (scale) return [{ kind: "scale", word: lexWordFromToken(scale), modifiers: [] }];
   const g = childNodes(cst, "gPackage");
-  if (g.length > 0) return g.map(buildGPackage).map((item) => tagScale(join, item));
+  if (g.length > 0) return g.map(buildGPackage).map((item) => tagScale(join, item, tables));
   const h = childNodes(cst, "hUnitRule")[0];
-  if (h) return [tagScale(join, buildHUnit(h))];
+  if (h) return [tagScale(join, buildHUnit(h), tables)];
   return [];
 }
 
@@ -445,7 +445,7 @@ function partJoinClose(part: CstNode, rule: string): CstNode | undefined {
   return childNodes(part, rule)[0] ?? childNodes(part, "standaloneJoin")[0];
 }
 
-function joinFromClose(close: CstNode | undefined): {
+function joinFromClose(close: CstNode | undefined, tables: ClassifyTables): {
   join?: LexWord;
   landmark?: LexWord;
   shared: CoordShared[];
@@ -469,7 +469,7 @@ function joinFromClose(close: CstNode | undefined): {
   return {
     ...(join ? { join } : {}),
     ...(landmarkTok ? { landmark: lexWordFromToken(landmarkTok) } : {}),
-    shared: buildShared(sharedCst, join),
+    shared: buildShared(sharedCst, join, tables),
     ...(factorTok ? { factor: lexWordFromToken(factorTok) } : {}),
     ...(modifiers.length > 0 ? { joinModifiers: modifiers } : {}),
   };
@@ -569,12 +569,12 @@ function isHeldBar(unit: HUnit): boolean {
   return unit.word.pos === "th" && (kind === "plan" || kind === "want") && unit.modifiers.length === 0;
 }
 
-function buildNpCoord(cst: CstNode): NpCoord {
+function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
   const parts = npCoordParts(cst);
   const built: NpCoord["parts"] = parts.map((part) => {
     if (part === cst && !NP_LIST_RULE.test(cst.name)) return { items: [{ kind: "package", package: buildNpPackage(part) }], shared: [] };
     const close = partJoinClose(part, "npJoinClose");
-    const { join, landmark, shared, joinModifiers, factor } = joinFromClose(close);
+    const { join, landmark, shared, joinModifiers, factor } = joinFromClose(close, tables);
     const packages = childNodes(part, "npConjunct").map(buildNpPackage);
     // A hook + `/b/` before the join word rides on the last item as a hosted pair, like a `/ɡ/` with its own `/b/`.
     const itemHook = childToken(part, "itemHook");
@@ -627,7 +627,7 @@ function buildVpCoord(cst: CstNode, tables: ClassifyTables): VpCoord {
   return {
     parts: parts.map((part) => {
       const close = partJoinClose(part, "vJoinClose");
-      const { join, shared, joinModifiers } = joinFromClose(close);
+      const { join, shared, joinModifiers } = joinFromClose(close, tables);
       const verbs = childTokens(part, "V");
       const hostedVerbs = childTokens(part, "B").map((b) => {
         const verb = verbs.filter((v) => v.startOffset < b.startOffset).at(-1)!;
@@ -702,13 +702,13 @@ function buildSameRolePair(cst: CstNode): Unit[] {
   return [hook, { kind: "np", coord: { level: blank.pos === "d" ? "d" : "z", parts: [{ items: [], join: blank, shared: [] }] } }];
 }
 
-function flattenHUnits(cst: CstNode): Unit[] {
+function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   const parts = coordParts(cst, "hCoord", "hCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
     const hUnits = childNodes(part, "hUnitRule").map(buildHUnit);
     const close = partJoinClose(part, "hJoinClose");
-    const { join } = joinFromClose(close);
+    const { join } = joinFromClose(close, tables);
     const lateBound = childToken(part, "lateBound");
     const last = hUnits.at(-1);
     if (lateBound && last) last.hosted = { bound: lexWordFromToken(lateBound), afterJoin: true };
@@ -719,10 +719,10 @@ function flattenHUnits(cst: CstNode): Unit[] {
   return units;
 }
 
-function buildGCoord(cst: CstNode): GCoord {
+function buildGCoord(cst: CstNode, tables: ClassifyTables): GCoord {
   return {
     parts: coordParts(cst, "gCoord", "gCoordPart").map((part) => {
-      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"));
+      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
       const items: GItem[] = childNodes(part, "gPackage").map((g) => ({ kind: "adj", adj: buildGPackage(g) }));
       return { items, ...(join ? { join } : {}), shared, ...(joinModifiers ? { joinModifiers } : {}) };
     }),
@@ -836,7 +836,7 @@ function mergeAdjLists(units: Unit[]): Unit[] {
   return out;
 }
 
-function flattenGCoord(cst: CstNode): Unit[] {
+function flattenGCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
   const parts = coordParts(cst, "gCoord", "gCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
@@ -844,7 +844,7 @@ function flattenGCoord(cst: CstNode): Unit[] {
       units.push({ kind: "predicate", adj: buildGPackage(g) });
     }
     // Keep the fence (`gul`, `gel`, …) and its shared word so neither is silently dropped.
-    const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"));
+    const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
     if (join) units.push({ kind: "predicate", adj: { word: join, modifiers: [] } });
     for (const item of shared) {
       if (item.word.pos === "g") units.push({ kind: "predicate", adj: item as GPackage });
@@ -858,17 +858,17 @@ function buildUnit(cst: CstNode, tables: ClassifyTables): Unit {
   const island = childNodes(cst, "islandUnit")[0];
   if (island) return { kind: "island", island: buildIsland(island, tables) };
   const np = npCoordCst(cst);
-  if (np) return { kind: "np", coord: buildNpCoord(np) };
+  if (np) return { kind: "np", coord: buildNpCoord(np, tables) };
   const vp = childNodes(cst, "vpCoord")[0];
   if (vp) return { kind: "vp", coord: buildVpCoord(vp, tables) };
   const g = childNodes(cst, "gCoord")[0];
   if (g) {
-    const preds = flattenGCoord(g);
+    const preds = flattenGCoord(g, tables);
     return preds[0] ?? { kind: "predicate", adj: { word: lexWordFromToken(childToken(g, "G")!), modifiers: [] } };
   }
   const h = childNodes(cst, "hCoord")[0];
   if (h) {
-    const hs = flattenHUnits(h);
+    const hs = flattenHUnits(h, tables);
     return hs[0] ?? { kind: "h", unit: { word: lexWordFromToken(childToken(h, "H")!), modifiers: [] } };
   }
   const hook = childNodes(cst, "hookUnit")[0];
@@ -882,16 +882,16 @@ function expandUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   const island = childNodes(cst, "islandUnit")[0];
   if (island) return [{ kind: "island", island: buildIsland(island, tables) }];
   const np = npCoordCst(cst);
-  if (np) return [{ kind: "np", coord: buildNpCoord(np) }];
+  if (np) return [{ kind: "np", coord: buildNpCoord(np, tables) }];
   const vp = childNodes(cst, "vpCoord")[0];
   if (vp) return [{ kind: "vp", coord: buildVpCoord(vp, tables) }];
   const g = childNodes(cst, "gCoord")[0];
   if (g) {
-    const coord = buildGCoord(g);
-    return coord.parts.some((part) => part.join) ? [{ kind: "gCoord", coord }] : flattenGCoord(g);
+    const coord = buildGCoord(g, tables);
+    return coord.parts.some((part) => part.join) ? [{ kind: "gCoord", coord }] : flattenGCoord(g, tables);
   }
   const h = childNodes(cst, "hCoord")[0];
-  if (h) return flattenHUnits(h);
+  if (h) return flattenHUnits(h, tables);
   const hook = childNodes(cst, "hookUnit")[0];
   if (hook) return [buildHookUnit(hook)];
   const pair = childNodes(cst, "sameRolePair")[0];
@@ -1021,10 +1021,10 @@ function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: I
 }
 
 /** A one-citation sentence: its phrase is the body's only unit, a noun list with no join ({@link BodyClause.fragment}). */
-function buildFragment(cst: CstNode, trailingPunct?: IToken): BodyClause {
+function buildFragment(cst: CstNode, tables: ClassifyTables, trailingPunct?: IToken): BodyClause {
   return {
     fragment: true,
-    clause: { units: [{ kind: "np", coord: buildNpCoord(cst) }] },
+    clause: { units: [{ kind: "np", coord: buildNpCoord(cst, tables) }] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
   };
 }
@@ -1073,7 +1073,7 @@ export function buildUtterances(cst: CstNode, tokens: IToken[], tables: Classify
     const next = tokens[sentence.end + 1];
     const punct = next && tokenIs(next, Period) ? next : undefined;
     if (body) utterances.at(-1)!.bodies.push(buildBodyClause(body, tables, punct));
-    if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, punct));
+    if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, tables, punct));
     if (wRun.length > 0) utterances.at(-1)!.bodies.push(buildWReply(wRun, punct));
     if (!body && !fragment && wRun.length === 0 && punct) utterances.at(-1)!.punct = punctFromToken(punct);
   }

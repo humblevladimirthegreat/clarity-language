@@ -32,7 +32,8 @@ import type {
   Unit,
   Utterance,
 } from "./types.js";
-import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES, TIME_HOOKS } from "./series.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
@@ -94,6 +95,8 @@ type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
  * and the records it builds (binds, asks, shared readings). One `Ctx` lives for one `resolve` call.
  */
 export type Ctx = {
+  /** The spellings the text is read with: the tables' inventory, or the default where a resolve is given no tables. */
+  inventory: FormInventory;
   /** The left edge of the turn being walked: a greeting is said with nothing on it (word-endings.md#greeting). */
   turnLeft?: Utterance["left"];
   /** The text is a cite's words (`ParseOptions.cite`): the cite's close ends its last sentence, so a citation there greets. */
@@ -265,11 +268,11 @@ function isJoinGap(word: LexWord): boolean {
  * The reading of a `/ɡ/` shared across a coordination, from its join word's series: scale, equative or kind; on an
  * `a` join, collective for a plural package and distributive otherwise; else ordinary.
  */
-export function classifySharedRole(join: LexWord, shared: CoordShared): SharedRole {
+export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : "";
-  if (SCALE_SERIES.has(series)) return "scale";
+  if (scaleSeries(inventory).has(series)) return "scale";
   if (series === "oe") return "equative";
-  if (KIND_SERIES.has(series)) return "kind";
+  if (kindSeries(inventory).has(series)) return "kind";
   if (series === "a") return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
@@ -1046,7 +1049,7 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
     if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
-    const timeHook = unit.word.family.kind === "hook" && TIME_HOOKS.has(unit.word.family.form);
+    const timeHook = unit.word.family.kind === "hook" && timeHooks(ctx.inventory).has(unit.word.family.form);
     for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });
 }
@@ -1258,7 +1261,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         ctx.currentTurn = undefined;
       }
       if (node.kind === "shared" && node.join) {
-        ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item), shared: node.item });
+        ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item, ctx.inventory), shared: node.item });
       }
       if (node.kind === "utterance") {
         const { left } = node.utterance;
@@ -1283,6 +1286,8 @@ function buildResolve(
 ): ResolveInfo {
   // An aside's words start from what passes in where the aside sits (spans.md#asides-th); a text or a cite from nothing.
   const ctx: Ctx = {
+    // fallback: a resolve given no tables reads the default spellings, as every engine does
+    inventory: tables?.inventory ?? defaultFormInventory(),
     ...(cite ? { cite } : {}),
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],

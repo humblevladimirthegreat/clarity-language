@@ -21,7 +21,7 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { POINT_BACK_HOOKS, TIME_HOOKS, TIME_JOINS } from "./series.js";
+import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
@@ -197,14 +197,14 @@ const HOOK_VOWELS = ["a", "ao", "o", "oe", "u", "ua", "uo", "e", "ae", "ue"];
  */
 function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   const hooks = HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
-    (hook) => !hook.endsWith("r") || POINT_BACK_HOOKS.has(hook),
+    (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
   );
   const joins = SERIES.flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
     ...["z", "d", "b", "bl"].flatMap((pos) => hooks.flatMap((hook) => joins.map((join) => spell(pos, hook, join)))),
-    ...[...TIME_HOOKS].flatMap((hook) => [...TIME_JOINS].map((join) => spell("h", hook, join))),
+    ...[...timeHooks(tables.inventory)].flatMap((hook) => [...timeJoins(tables.inventory)].map((join) => spell("h", hook, join))),
   ];
   for (const surface of surfaces) {
     for (const ctx of [{}, { fillAsk: true }, { standaloneJoin: true }] as MorphGlossContext[]) {
