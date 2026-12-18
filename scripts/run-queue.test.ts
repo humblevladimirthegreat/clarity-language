@@ -10,7 +10,7 @@ import { loadBacklog } from "./lib/backlog.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicPath, runStateDir, STORIES_DIR, storyFile, storyId, phaseName } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
-import { MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
+import { countMerge, MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { phaseArgs } from "./lib/run-queue-procs.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
@@ -651,6 +651,18 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.limits, { ...settingsOf(), ceiling: 90, stories: 0, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null, transport: "process" }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: stories limit: 1 more story may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
+  });
+
+  it("counts a merge with no stories limit without waiting on the main checkout's lock another slot holds", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 95 });
+    const tr = new QueueRun(w.deps, { resume: false });
+    let release!: () => void;
+    const held = tr.onMain(() => new Promise<void>((r) => (release = r)));
+    const counted = await Promise.race([countMerge(tr).then(() => true), new Promise<false>((r) => setTimeout(() => r(false), 200))]);
+    release();
+    await held;
+    assert.ok(counted, "countMerge waited on the lock though there is no stories limit to count");
   });
 
   it("passes over an epic whose stories are blocked, logging each block, runs the next item, then exits 3 on the blocked one", async () => {
