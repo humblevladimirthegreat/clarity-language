@@ -43,17 +43,17 @@ function requireDefault(from: Inventory): void {
 }
 
 /**
- * A part's letters under `to`: its value traded by the slot's map, a short-written hook kept short. A hooked join's
- * hook (`joinHook`) is a hook word, so the whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`), and it
- * is written as a hooked join writes a hook: an `-l` hook without its `l`.
+ * A part's letters under `to`: its value traded by the slot's map. A hook before an `x` seam (a hooked join's or a hook
+ * prefix's, `seamHook`) is written as such a hook is, an `-l` hook without its `l`, whatever the hook it replaces; a
+ * hook word's and a hook compound's are written whole. A hooked join's hook (`joinHook`) is a hook word, so the
+ * whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`).
  */
-function spellPart(part: WordPart, to: Inventory, joinHook: boolean): string {
+function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
   const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
   const next = hookWord ?? to.slots[part.slot as TradeSlot]?.get(part.value);
   if (next === undefined || next === part.value) return part.letters;
-  if (hookWord !== undefined) return writtenHookForm(next);
-  return part.slot === "hook" && part.letters !== part.value ? writtenHookForm(next) : next;
+  return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
 }
 
 /**
@@ -71,8 +71,10 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
     const sense = to.senses.get(pos + word.raw.slice(prefix.length));
     if (sense !== undefined) return prefix + sense;
   }
-  const joinHook = word.family.kind === "joinMarker" && word.family.hook !== undefined;
-  return parts.map((part) => spellPart(part, to, joinHook)).join("");
+  const family = word.family;
+  const joinHook = family.kind === "joinMarker" && family.hook !== undefined;
+  const seamHook = joinHook || (family.kind === "x" && family.xFamily === "hookPrefix");
+  return parts.map((part) => spellPart(part, to, { seamHook, joinHook })).join("");
 }
 
 /**

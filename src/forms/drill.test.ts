@@ -87,7 +87,7 @@ describe("forms drill", () => {
     }
   });
 
-  it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too", async () => {
+  it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },
       { kind: "doc", text: "zuwenx vowurol.", page: "p.md", line: 2 },
@@ -95,6 +95,8 @@ describe("forms drill", () => {
       // A holder and a lateral whose anchor is a pronoun, which the trade respells with it.
       { kind: "doc", text: "zawan vebal hal thevumayan.", page: "p.md", line: 4 },
       { kind: "doc", text: "yol vowurol zawan hewuhothawan.", page: "p.md", line: 5 },
+      // A resume of the topic pronoun, whose traded stem two pronouns share (`awan`, `awanx`): rejected on its antecedent's code.
+      { kind: "reject", text: "xazozon zalen baler vayebel.", row: "topicOfTopic", file: "src/grammar/topic.ts" },
     ]);
     const result = await drillSet("closed.pronoun", ctx);
     assert.ok(result.texts >= 4, "the trade respells the texts that use a pronoun");

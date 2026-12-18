@@ -4172,7 +4172,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "55a466d5988c",
+    "hash": "3e4c5bf04cce",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4216,7 +4216,7 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "ea52eacf3ca8",
+    "hash": "7e11f6d35393",
     "reads": [
       "docs/grammar/",
       "package.json",

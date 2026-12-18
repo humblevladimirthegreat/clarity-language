@@ -68,6 +68,9 @@ describe("respell", () => {
     assert.equal(respellWord("zual", DEFAULT_INVENTORY, SERIES_UE), "zuel");
     assert.equal(respellWord("zexual", DEFAULT_INVENTORY, SERIES_UE), "zexuel");
     assert.equal(respellWord("zexual", DEFAULT_INVENTORY, HOOK_OM), "zomxual");
+    // A hook before an `x` seam takes the written form of the hook it becomes: `em`, written whole, as `el` goes short.
+    const hookEmEl: Inventory = { name: "hook em:el", words: new Map(), senses: new Map(), slots: { hook: new Map([["em", "el"]]) } };
+    assert.equal(respellWord("zemxuam", DEFAULT_INVENTORY, hookEmEl), "zexuam");
   });
 
   it("trades a sense form at word level", () => {
