@@ -181,6 +181,7 @@ export const grammar = {
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`)." },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`)." },
         { anchor: "restrictors.md#again", quote: "Near miss: `hur` *some other time* = an occasion outside the times under discussion, with nothing about a repeat (`zodozel hur veruvol.`)." },
+        { anchor: "digitless-exponents.md#how-big", quote: "a restrictor, not a number, *sometimes*, or *when?* in a question" },
       ],
       accept: [
         { text: "zalazun veruvol har.", teach: true },

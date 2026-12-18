@@ -180,6 +180,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag lasts until reassigned or a goodbye" },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "`-m` (`zwaom`) = their parts in the latest earlier event both took part in." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-r` and `-m` both tags must already be assigned." },
+        { anchor: "spans-as-words.md#span-noun", quote: "A tag assigned inside a cite or an aside does not hold outside it" },
       ],
       accept: [
         "zwal vowurol. zwar veruvol.",

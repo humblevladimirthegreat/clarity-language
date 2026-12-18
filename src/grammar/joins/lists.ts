@@ -743,6 +743,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "a second label on `z` or `d` is not a sentence" },
         { anchor: "comparatives.md#comparatives", quote: "`zol` goes after both names, never between them like *than*." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "More items go before the join, not after it." },
+        { anchor: "try.md#trying", quote: "The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence." },
       ],
       accept: [
         { text: "zazozon zalazun zal vowurol.", teach: true },

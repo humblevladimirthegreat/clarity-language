@@ -133,6 +133,7 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
         { anchor: "number-markers.md#number-endings", quote: "Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word." },
         { anchor: "number-markers.md#number-endings", quote: "Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`)." },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Repeat a number already given → keep a digit (`drager`)." },
       ],
       accept: [
         { text: "zalazun dragel vayebel. zazozon drager vayebel.", teach: true },

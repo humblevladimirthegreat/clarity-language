@@ -212,6 +212,7 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", quote: "Common noun: writing it out (`dugedel`) says the same as `dwudel`." },
         { anchor: "pronouns.md#a-new-one", quote: "`-l` copies only the noun, never the words that described it, so you can change the description." },
         { anchor: "pronouns.md#a-new-one", quote: "**Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it." },
+        { anchor: "spans-as-words.md#span-noun", quote: "Pointer on `-l` (`dwudel`) = another one of what the span holds" },
       ],
       accept: [
         { text: "zazozon dugedel vayebel. zalazun dwudel vayebel.", teach: true },
@@ -312,6 +313,9 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "No earlier sentence with someone in that part → not a sentence." },
         { anchor: "pronouns.md#role-pointers", quote: "Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find." },
         { anchor: "topic.md#topic-resets", quote: "Carries on across it: role pointers (`zwuder` reaches across, only a goodbye ends it: `xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.` = Alazun sees the dog), whole-stem `-r`, agenda numbering (`x#N`, outline depth; one item may hold several topics), speech move and line of talk (a topic word after a period keeps the prior speech act: `yel zodozel vowurol. xazozon zazozon veruvol.` = both asked)." },
+        { anchor: "spans-as-words.md#span-noun", quote: "An aside gives role pointers nothing to point back to." },
+        { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one." },
+        { anchor: "spans-as-words.md#span-noun", quote: "A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to." },
       ],
       accept: [
         { text: "zazozon vowurol. zwuzer vehohel.", teach: true },

@@ -184,6 +184,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote." },
         { anchor: "questions.md#fill-ask", quote: "a `var` blank takes the verb alone" },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "Reply = the adjective alone, keeping its letter; only a one-noun answer to a blank that asks for a noun may drop its letter." },
+        { anchor: "digitless-exponents.md#how-many", quote: "Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence." },
       ],
       accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }, { text: "yel var zazozon. vowurol.", teach: true }],
       reject: [],

@@ -38,6 +38,7 @@ export const grammar = {
         { anchor: "joins.md#everything-ua", quote: "a phrase takes part when it brings in a new member" },
         { anchor: "joins.md#everything-ua", quote: "First-mention noun in a statement = the claim holds of one such thing" },
         { anchor: "clause.md#which-covers-which", quote: "A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun." },
+        { anchor: "feelings.md#speaker-attitude", quote: "Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.`" },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
@@ -266,6 +267,7 @@ export const grammar = {
         { anchor: "set-joins.md#named-phrase-n", quote: "clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list" },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "all clauses share one speech act" },
         { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
+        { anchor: "try.md#fallback", quote: "*try A; failing that, B* = clause join `xen` between the attempt and the backup" },
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",

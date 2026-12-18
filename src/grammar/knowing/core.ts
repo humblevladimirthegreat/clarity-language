@@ -215,6 +215,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidentiality", quote: "forecast = channel + later offset" },
         { anchor: "evidentiality.md#forecast", quote: "forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word." },
         { anchor: "evidentiality.md#forecast", quote: "Always names what it rests on; a hunch → INTUITION" },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed" },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
