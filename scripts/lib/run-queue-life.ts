@@ -20,6 +20,8 @@ import {
   type JournalEntry,
   journalEntrySchema,
   JOURNAL_STEPS,
+  type MergeChanges,
+  mergeChangesSchema,
   type NewPark,
   type Park,
   parkSchema,
@@ -91,7 +93,8 @@ const runningSchema = z.strictObject({
 /**
  * Its phases done, the merge under way: `merge` is the last of its steps that ended, and `end` the journal's entry for
  * the step of the end about to run. The phase fields stay from the run until the merge ends. A drift hold is lifted
- * before the merge, so only a planning hold may be on it.
+ * before the merge, so only a planning hold may be on it. `mergeWaitMs` sums the waits for the merge lock of the
+ * passes that waited (`addMergeWait`).
  */
 const finishingSchema = z.strictObject({
   status: z.literal("finishing"),
@@ -105,6 +108,7 @@ const finishingSchema = z.strictObject({
   costs: z.array(phaseCostSchema).optional(),
   refill: refillSchema.optional(),
   end: journalEntrySchema(JOURNAL_STEPS).optional(),
+  mergeWaitMs: z.number().optional(),
   stop: stopSchema.optional(),
   park: parkSchema.optional(),
   held: planHeld,
@@ -112,7 +116,9 @@ const finishingSchema = z.strictObject({
 
 /**
  * Merged: the history refinement and the forecasts read. No phase, merge step, journal entry, stop, park or hold is
- * left on it.
+ * left on it. A story the runner merged keeps what its merge changed on `main` (`changes`, missing when git could not
+ * say) and how long it waited for the merge lock (`mergeWaitMs`); a story merged before they were recorded, or marked
+ * done (`markDone`), has neither.
  */
 const doneSchema = z.strictObject({
   status: z.literal("done"),
@@ -123,6 +129,8 @@ const doneSchema = z.strictObject({
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
   refill: refillSchema.optional(),
+  changes: mergeChangesSchema.optional(),
+  mergeWaitMs: z.number().optional(),
 });
 
 /**
@@ -292,10 +300,14 @@ export function toFinishing(run: StoryRun<Running>): StoryRun<Finishing> {
   return withLife(run, { ...kept, status: "finishing", ...(held && held.why !== "drift" ? { held: { ...held, why: held.why } } : {}) });
 }
 
-/** A merged story: its phase, journal entry, stop, park and hold go; its history and a reload owed stay. */
-export function toDone(run: StoryRun<Finishing>): StoryRun<Done> {
-  const { status: _status, phase: _phase, rest: _rest, end: _end, stop: _stop, park: _park, held: _held, ...kept } = run.life;
-  return withLife(run, { ...kept, status: "done" });
+/**
+ * A merged story: its phase, journal entry, stop, park and hold go; its history and a reload owed stay. It records
+ * what the merge changed (`changes`, left out when git could not say) and its waits for the merge lock (`mergeWaitMs`,
+ * 0 when no pass waited).
+ */
+export function toDone(run: StoryRun<Finishing>, changes?: MergeChanges): StoryRun<Done> {
+  const { status: _status, phase: _phase, rest: _rest, end: _end, stop: _stop, park: _park, held: _held, mergeWaitMs, ...kept } = run.life;
+  return withLife(run, { ...kept, status: "done", ...(changes ? { changes } : {}), mergeWaitMs: mergeWaitMs ?? 0 });
 }
 
 /**
@@ -407,6 +419,10 @@ export function setRefill<L extends Running | Finishing>(run: StoryRun<L>, refil
   return withLife(run, { ...run.life, refill: { ...refill } });
 }
 
+/** `ms` that a pass of `run`'s merge waited for the merge lock, added to the waits of the passes before it (`mergeWaitMs`). */
+export function addMergeWait(run: StoryRun<Finishing>, ms: number): StoryRun<Finishing> {
+  return withLife(run, { ...run.life, mergeWaitMs: (run.life.mergeWaitMs ?? 0) + ms });
+}
 
 /**
  * Step `entry.step` of `run`'s end about to run, recorded in its journal (`end`): a later step, or the recorded one

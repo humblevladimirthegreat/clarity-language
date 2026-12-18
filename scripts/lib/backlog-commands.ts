@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "../../src/assert.ts";
-import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, resizeShape, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
+import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, mergeChangesSchema, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, resizeShape, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
 import { type EpicFile, epicFile, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import type { Subject } from "./backlog-store-for.ts";
 import {
@@ -33,6 +33,7 @@ import {
 import {
   addCost,
   addFinished,
+  addMergeWait,
   addSession, correctSession,
   addSpent,
   answerDecision,
@@ -110,8 +111,13 @@ export const commandSchema = z.discriminatedUnion("kind", [
    * began (`at`): its journal entry, which replaces the one before. Refused for a step before the recorded one.
    */
   z.strictObject({ kind: z.literal("step-begun"), id, step: z.enum(JOURNAL_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
-  /** A finishing story merged. Each priority it staged becomes that story's own. */
-  z.strictObject({ kind: z.literal("done"), id }),
+  /** `ms` that a pass of a finishing story's merge waited for the merge lock, added to the passes' sum (`mergeWaitMs`). */
+  z.strictObject({ kind: z.literal("merge-waited"), id, ms: z.number().nonnegative() }),
+  /**
+   * A finishing story merged, with what its merge changed on `main` when git said (`changes`). Each priority it staged
+   * becomes that story's own.
+   */
+  z.strictObject({ kind: z.literal("done"), id, changes: mergeChangesSchema.optional() }),
   /** A story finished outside the runner, from any open status, for `reason` (`backlog done`). Its staged priorities become their stories' own, as on `done`. */
   z.strictObject({ kind: z.literal("marked-done"), id, reason: z.string().trim().min(1) }),
   /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
@@ -300,6 +306,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "phase-skipped": true,
   finishing: true,
   "step-begun": true,
+  "merge-waited": true,
   done: true,
   "marked-done": true,
   "spend-recorded": true,
@@ -452,8 +459,10 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => toFinishing(narrow(r, "running")));
     case "step-begun":
       return life(c.id, (r) => beginStep(narrow(r, "finishing"), { step: c.step, main: c.main, tip: c.tip, at: c.at }));
+    case "merge-waited":
+      return life(c.id, (r) => addMergeWait(narrow(r, "finishing"), c.ms));
     case "done":
-      return finished(records, c.id, ctx.at, (r) => toDone(narrow(r, "finishing")));
+      return finished(records, c.id, ctx.at, (r) => toDone(narrow(r, "finishing"), c.changes));
     case "marked-done":
       return finished(records, c.id, ctx.at, (r) => markDone(asOpen(r)));
     case "spend-recorded":

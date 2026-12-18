@@ -12,6 +12,7 @@ import {
   parseLoadavg,
   parseMeminfo,
   parseVmstat,
+  readHeavyRuns,
   readSamples,
   startSampler,
   takeSample,
@@ -145,6 +146,17 @@ describe("the log", () => {
     assert.throws(() => trimSamples(file), /not a JSON line/);
     writeFileSync(file, `{"memTotalKb":1}\n`);
     assert.throws(() => latestSample(file), /a line that is not a sample/);
+  });
+
+  it("reads the heavy runs of the heavy-run log with its test runs left out, and none from a missing log", () => {
+    const file = join(dir, "heavy-runs.jsonl");
+    const heavy = { checkout: "/c", command: "build.mjs", asked: "2026-12-07T09:00:00.000Z", waitedMs: 0, ranMs: 1, exit: 0, slotsHeld: 1, slots: 1 };
+    const test = { ...heavy, kind: "test", command: "scripts/test.mjs a.test.ts", waitedMs: 4000 };
+    writeFileSync(file, `${JSON.stringify(heavy)}\n${JSON.stringify(test)}\n`);
+    assert.deepEqual(readHeavyRuns(file), [heavy]);
+    assert.deepEqual([readHeavyRuns(join(dir, "missing.jsonl")), readHeavyRuns(null)], [[], []]);
+    writeFileSync(file, `${JSON.stringify({ ...heavy, kind: "lint" })}\n${JSON.stringify(heavy)}\n`);
+    assert.throws(() => readHeavyRuns(file), /heavy-runs\.jsonl:1: not a heavy run/);
   });
 
   it("the status line names memory, swap and load, and any tripped signal", () => {

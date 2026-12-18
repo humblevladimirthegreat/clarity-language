@@ -48,7 +48,8 @@ export const WARNINGS = [
     applies: (path) => path === STORE_SCHEMAS,
     text:
       "store: a change to the store's schemas raises the store version and adds an upgrade step (docs/meta/procedures/backlog.md, The store): " +
-      "edit `scripts/lib/backlog-store-version.json` and `scripts/lib/backlog-store.ts` too, or say in your report why the change needs no raise.",
+      "edit `scripts/lib/backlog-store-version.json` and `scripts/lib/backlog-store.ts` too, or say in your report why the change needs no raise. " +
+      "A raise also changes the recordings of every git scene that seeds a store: run `npm run record-git -- --all --check` and record each module it names.",
   },
   {
     id: "realize",

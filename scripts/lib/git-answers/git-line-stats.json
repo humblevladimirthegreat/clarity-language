@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "cfe7dbdbcaa8b903",
+  "sceneHash": "b5e3db7fb5742305",
   "scenes": {
     "session": {
       "tree": {
@@ -166,6 +166,148 @@
           "out": "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
           "reason": "no-such-ref",
           "tree": "0c1672f8cf01728a"
+        }
+      ]
+    },
+    "merge": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/meta/x.md": "x1\nx2\nx3\n",
+          "src/a.test.ts": "t1\nt2\n",
+          "src/a.ts": "a1\nA2\na3\na4\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "d8bc5755292a80a56bf7a24336850f99cbfaf0d7",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7^1",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7"
+          ],
+          "ok": true,
+          "out": "diff --git a/src/a.test.ts b/src/a.test.ts\nnew file mode 100644\nindex 0000000..ba21892\n--- /dev/null\n+++ b/src/a.test.ts\n@@ -0,0 +1,2 @@\n+t1\n+t2\ndiff --git a/src/a.ts b/src/a.ts\nindex 2cdcdb0..894b210 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2 +2 @@ a1\n-a2\n+A2\n@@ -3,0 +4 @@ a3\n+a4\n",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7^1..d8bc5755292a80a56bf7a24336850f99cbfaf0d7^2"
+          ],
+          "ok": true,
+          "out": "2\n",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--no-color",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7^1",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7"
+          ],
+          "ok": true,
+          "out": "diff --git a/src/a.test.ts b/src/a.test.ts\nnew file mode 100644\nindex 0000000..ba21892\n--- /dev/null\n+++ b/src/a.test.ts\n@@ -0,0 +1,2 @@\n+t1\n+t2\ndiff --git a/src/a.ts b/src/a.ts\nindex 2cdcdb0..894b210 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2 +2 @@ a1\n-a2\n+A2\n@@ -3,0 +4 @@ a3\n+a4\n",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.diff.oldMoved=#010201",
+            "-c",
+            "color.diff.oldMovedAlternative=#010202",
+            "-c",
+            "color.diff.newMoved=#010203",
+            "-c",
+            "color.diff.newMovedAlternative=#010204",
+            "diff",
+            "-U0",
+            "-M",
+            "--no-ext-diff",
+            "--color=always",
+            "--color-moved=zebra",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7^1",
+            "d8bc5755292a80a56bf7a24336850f99cbfaf0d7"
+          ],
+          "ok": true,
+          "out": "\u001b[1mdiff --git a/src/a.test.ts b/src/a.test.ts\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..ba21892\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/src/a.test.ts\u001b[m\n\u001b[36m@@ -0,0 +1,2 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mt1\u001b[m\n\u001b[32m+\u001b[m\u001b[32mt2\u001b[m\n\u001b[1mdiff --git a/src/a.ts b/src/a.ts\u001b[m\n\u001b[1mindex 2cdcdb0..894b210 100644\u001b[m\n\u001b[1m--- a/src/a.ts\u001b[m\n\u001b[1m+++ b/src/a.ts\u001b[m\n\u001b[36m@@ -2 +2 @@\u001b[m \u001b[ma1\u001b[m\n\u001b[31m-a2\u001b[m\n\u001b[32m+\u001b[m\u001b[32mA2\u001b[m\n\u001b[36m@@ -3,0 +4 @@\u001b[m \u001b[ma3\u001b[m\n\u001b[32m+\u001b[m\u001b[32ma4\u001b[m\n",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "main^1^1",
+            "main^1"
+          ],
+          "ok": true,
+          "out": "diff --git a/docs/meta/x.md b/docs/meta/x.md\nindex 9e35a1c..589f40b 100644\n--- a/docs/meta/x.md\n+++ b/docs/meta/x.md\n@@ -1,0 +2,2 @@ x1\n+x2\n+x3\n",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--count",
+            "main^1^1..main^1^2"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'main^1^1..main^1^2': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "ea378a1fb15e618e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "-U0",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            "nosuch^1",
+            "nosuch"
+          ],
+          "ok": false,
+          "out": "fatal: ambiguous argument 'nosuch^1': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "reason": "no-such-ref",
+          "tree": "ea378a1fb15e618e"
         }
       ]
     },

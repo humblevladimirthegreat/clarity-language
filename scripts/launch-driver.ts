@@ -82,14 +82,18 @@ export async function waitForRequest(dir: string, timeoutMs: number, clock: Laun
   }
 }
 
-/** What `finishLaunch` reaches outside: the time, the project folders transcripts are in, and git. */
-export type FinishEnv = { now: Date; projects: readonly string[]; mainRoot: string; git?: GitRun; projectsRoot?: string };
+/**
+ * What `finishLaunch` reaches outside: the time, the project folders transcripts are in, git, and `hookRoot`, the driver
+ * session's checkout, where its hooks write the context hook's markers (REPO_ROOT: the driver runs `done` there).
+ */
+export type FinishEnv = { now: Date; projects: readonly string[]; mainRoot: string; hookRoot: string; git?: GitRun; projectsRoot?: string };
 
 /**
  * Ends launch request `id` in `dir`, run as agent `agent`: rewrites its launch-log line (`runs`, keyed by its `line`)
  * with the end fields a `claude -p` launch's line gets, its `session` the agent id, `transport` `session`, the driver
  * session, `exit` 1 when `error` is given (else 0), the cost of the agent's transcript tree (`treeCost`, none when no
- * transcript is found), the line counts from the request's `headStart`, and `endFields` from its `start`; then writes
+ * transcript is found), the line counts from the request's `headStart`, and `endFields` from its `start`, its
+ * `peak_context` from the agent's own transcript and its `context_warned` from the driver's checkout; then writes
  * the response. The prompt file `wait` wrote for a request from before prompt files goes then, since that runner
  * does not know to remove it. Returns the line's fields and whether the transcript was found. Throws a `LaunchRefusal`, writing
  * nothing, for a request the driver may not answer.
@@ -97,7 +101,9 @@ export type FinishEnv = { now: Date; projects: readonly string[]; mainRoot: stri
 export function finishLaunch(dir: string, id: string, agent: string, error: string | null, env: FinishEnv): { fields: Record<string, unknown>; found: boolean } {
   const request = answerableRequest(dir, id);
   const home = findAgent(env.projects, agent);
-  const cost = home ? treeCost(agentTree(home, agent)) : {};
+  const tree = home ? agentTree(home, agent) : [];
+  const cost = home ? treeCost(tree) : {};
+  const own = tree.find((t) => t.id === agent);
   const lineStats = sessionLineStats(request.cwd, request.headStart, env.git);
   const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   const ends = endFields({
@@ -108,6 +114,8 @@ export function finishLaunch(dir: string, id: string, agent: string, error: stri
     headStart: request.headStart,
     headEnd,
     mainRoot: env.mainRoot,
+    hookRoot: env.hookRoot,
+    ...(own ? { ownLines: own.lines } : {}),
     ...(env.projectsRoot ? { projects: env.projectsRoot } : {}),
     ...(env.git ? { git: env.git } : {}),
   });
@@ -142,7 +150,7 @@ async function main(): Promise<void> {
   const error = parsed.flags.error ?? null;
   const done = ((): ReturnType<typeof finishLaunch> => {
     try {
-      return finishLaunch(dir, id, agent, error, { now: new Date(), projects: repoProjectDirs(mainRoot), mainRoot });
+      return finishLaunch(dir, id, agent, error, { now: new Date(), projects: repoProjectDirs(mainRoot), mainRoot, hookRoot: REPO_ROOT });
     } catch (e) {
       if (!(e instanceof LaunchRefusal)) throw e;
       return cli.refuse(e.message, undefined, "done");

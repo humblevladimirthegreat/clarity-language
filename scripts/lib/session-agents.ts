@@ -1,15 +1,30 @@
 // One session's subagents, from its transcripts in this repo's project folders, grouped by type (how many ran, their
-// dollars and output tokens, the model most of them used) and, for an old run, by the plan unit each worker ran.
+// dollars and output tokens, the model most of them used, their peak context) and, for an old run, by the plan unit
+// each worker ran; and the session's own peak context.
 import fs from "node:fs";
 import path from "node:path";
 
-import { listTranscripts, type Transcript, type Usage } from "./token-report-parse.ts";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { peakContextTokens } from "../hooks/count-calls.mjs";
+import { listTranscripts, readTranscriptLines, type Transcript, type Usage } from "./token-report-parse.ts";
 import { priceTranscript, repoProjectDirs } from "./token-report-story.ts";
 import { namesUnit } from "./old-plans.ts";
 import type { AgentLine } from "./full-runs-line.ts";
 
-/** A session's subagents of one type: how many, their dollars (null when one has no price), output tokens and model. */
-export type AgentSummary = { type: string; count: number; cost_usd: number | null; output_tokens: number; model: string | null };
+/**
+ * A session's subagents of one type: how many, their dollars (null when one has no price), output tokens, model, and
+ * the largest peak context among them (absent when none has a call with a usage).
+ */
+export type AgentSummary = { type: string; count: number; cost_usd: number | null; output_tokens: number; model: string | null; peak_context?: number };
+
+/**
+ * The largest context of any one call among a transcript's lines, input plus cache read plus cache write: the context
+ * hook's measure (`peakContextTokens`, scripts/hooks/count-calls.mjs); undefined when no call has a usage.
+ */
+export function peakContext(lines: readonly string[]): number | undefined {
+  const peak: unknown = peakContextTokens(lines);
+  return typeof peak === "number" ? peak : undefined;
+}
 
 /** A transcript's output tokens: each API call's `message.usage.output_tokens`, a call counted once by `message.id`. */
 function outputTokens(t: Transcript): number {
@@ -30,15 +45,33 @@ function outputTokens(t: Transcript): number {
   return sum;
 }
 
-/** One subagent transcript of a session, priced: its type, description, parent agent (null for one the session launched itself), dollars (null when unpriced), output tokens and model. */
-export type PricedSubagent = { type: string; desc: string; parent: string | null; usd: number | null; output: number; model: string | null };
+/**
+ * One subagent transcript of a session, priced: its type, description, parent agent (null for one the session launched
+ * itself), dollars (null when unpriced), output tokens, model, and peak context (`peakContext`, absent when none).
+ */
+export type PricedSubagent = { type: string; desc: string; parent: string | null; usd: number | null; output: number; model: string | null; peak?: number };
+
+/** The first project folder of `repoProjectDirs(mainRoot, projects)` that holds session `session`'s transcript; undefined when none does. */
+function sessionDir(session: string, mainRoot: string, projects?: string): string | undefined {
+  return repoProjectDirs(mainRoot, projects).find((d) => fs.existsSync(path.join(d, `${session}.jsonl`)));
+}
+
+/**
+ * The largest context of any one call of session `session`'s own (`peakContext` of its transcript, not its
+ * subagents'); undefined when no project folder holds it (a cloud session, or an agent of the driver session) or no
+ * call has a usage.
+ */
+export function sessionPeakContext(session: string, mainRoot: string, projects?: string): number | undefined {
+  const dir = sessionDir(session, mainRoot, projects);
+  return dir === undefined ? undefined : peakContext(readTranscriptLines(path.join(dir, `${session}.jsonl`)));
+}
 
 /**
  * Session `session`'s subagent transcripts, priced, from the first project folder of `repoProjectDirs(mainRoot,
  * projects)` that holds its transcript. [] when it ran no subagent; undefined when no folder holds it (a cloud session).
  */
 export function sessionSubagents(session: string, mainRoot: string, projects?: string): PricedSubagent[] | undefined {
-  const dir = repoProjectDirs(mainRoot, projects).find((d) => fs.existsSync(path.join(d, `${session}.jsonl`)));
+  const dir = sessionDir(session, mainRoot, projects);
   if (!dir) return undefined;
   const skip = fs
     .readdirSync(dir)
@@ -48,7 +81,8 @@ export function sessionSubagents(session: string, mainRoot: string, projects?: s
   for (const t of listTranscripts(dir, { since: null, until: null, skip })) {
     if (!t.sub) continue;
     const priced = priceTranscript(t);
-    out.push({ type: t.type, desc: t.desc, parent: t.parent, usd: priced.usd, output: outputTokens(t), model: priced.model || null });
+    const peak = peakContext(t.lines);
+    out.push({ type: t.type, desc: t.desc, parent: t.parent, usd: priced.usd, output: outputTokens(t), model: priced.model || null, ...(peak === undefined ? {} : { peak }) });
   }
   return out;
 }
@@ -74,13 +108,14 @@ function totals(subs: PricedSubagent[]): { usd: number | null; output: number; m
   return { usd, output, model };
 }
 
-/** Subagents grouped by type, sorted by dollars, highest first (unpriced last). */
+/** Subagents grouped by type, sorted by dollars, highest first (unpriced last); each type's `peak_context` the largest of its subagents' peaks. */
 export function agentsByType(subs: PricedSubagent[]): AgentSummary[] {
   const groups = new Map<string, PricedSubagent[]>();
   for (const s of subs) groups.set(s.type, [...(groups.get(s.type) ?? []), s]);
   const out = [...groups].map(([type, g]): AgentSummary => {
     const t = totals(g);
-    return { type, count: g.length, cost_usd: t.usd, output_tokens: t.output, model: t.model };
+    const peaks = g.flatMap((s) => (s.peak === undefined ? [] : [s.peak]));
+    return { type, count: g.length, cost_usd: t.usd, output_tokens: t.output, model: t.model, ...(peaks.length ? { peak_context: Math.max(...peaks) } : {}) };
   });
   return out.sort((a, b) => (b.cost_usd ?? -1) - (a.cost_usd ?? -1) || a.type.localeCompare(b.type));
 }

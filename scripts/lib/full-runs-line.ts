@@ -35,8 +35,11 @@ export type UsageReading = z.infer<typeof usageReadingSchema>;
 export const kindLinesSchema = z.looseObject({ added: z.number(), removed: z.number(), moved: z.number() });
 export type KindLines = z.infer<typeof kindLinesSchema>;
 
-/** A session's subagents of one type. */
-export const agentLineSchema = z.looseObject({ type: z.string(), count: z.number(), cost_usd: z.number().nullable(), output_tokens: z.number(), model: z.string().nullable() });
+/**
+ * A session's subagents of one type; `peak_context`, the largest context of any one call among them (input plus cache
+ * read plus cache write), absent when none of their transcripts could be read.
+ */
+export const agentLineSchema = z.looseObject({ type: z.string(), count: z.number(), cost_usd: z.number().nullable(), output_tokens: z.number(), model: z.string().nullable(), peak_context: z.number().optional() });
 export type AgentLine = z.infer<typeof agentLineSchema>;
 
 /** One planned unit of a phase: its workers (continuations included), their dollars (null when none ran or one is unpriced), output tokens and model. */
@@ -120,6 +123,12 @@ export const runLineSchema = z.looseObject({
   // Time and agents
   wall_ms: z.number().optional(),
   heavy_wait_ms: z.number().optional(),
+  /** The test-slot wait of the session's checkout and its unit worktrees (`testWaitMs`), as `heavy_wait_ms` is the heavy lock's. */
+  test_wait_ms: z.number().optional(),
+  /** The largest context of any one call of the session's own, input plus cache read plus cache write; absent when its transcript could not be read. */
+  peak_context: z.number().optional(),
+  /** On a phase owner's line, when the context hook warned it (its marker under `tmp/cache/context-threshold/`). */
+  context_warned: z.literal(true).optional(),
   agents: z.array(agentLineSchema).optional(),
   // An old phase line's units and its conductor's own dollars (`cost_usd` less every subagent's)
   units: z.array(unitLineSchema).optional(),

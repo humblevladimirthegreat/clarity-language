@@ -39,8 +39,10 @@ export interface LoadSample {
   overload: string[];
 }
 
-/** One line of the heavy-run log (`heavy-runs.jsonl`), appended when a heavy run ends. */
+/** One line of the heavy-run log (`heavy-runs.jsonl`), appended when a heavy run ends, or a test run that waited for its slot. */
 export interface HeavyRunRecord {
+  /** `"test"` on a test run's line; a heavy run's line has none. */
+  kind?: "test";
   /** Absolute root of the checkout the run ran in. */
   checkout: string;
   /** The script path relative to the checkout and its arguments. */

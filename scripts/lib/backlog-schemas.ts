@@ -1,10 +1,11 @@
 /**
  * The backlog's rules that need no file: the schemas of the parts of a story's execution state (a phase's cost, a
- * step's usage and the steps it may name, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
+ * step's usage and the steps it may name, a merge's changes, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
  * importing nothing of the backlog, so that `backlog.ts`, `run-queue-life.ts`, `backlog-record.ts` and
  * `backlog-commands.ts` can read it at load time without a module cycle.
  */
 import { z } from "zod";
+import { kindLinesSchema } from "./full-runs-line.ts";
 import { type EpicFile, epicFile, type PhaseName, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import { isSpentStep, OLD_STEPS, PHASE_TEXT, type SpentStep } from "./story-stage.ts";
 
@@ -99,6 +100,21 @@ export const stepCostSchema = z.strictObject({
 
 /** A `spent` entry as a story's record holds it: its step may be an older planner's too (`OLD_STEPS`). */
 export const storedStepCostSchema = stepCostSchema.extend({ step: storedStepSchema });
+
+/**
+ * What a story's merge changed on `main` (`mergeChanges`, `git-line-stats.ts`), as a run line counts a session's: the
+ * merge commit against its first parent, so lines a rebase brought in from `main` never count, by `countDiff` and by
+ * kind (`lineKinds`), and `commits`, those the merge brought in (`<merge>^1..<merge>^2`).
+ */
+export const mergeChangesSchema = z.strictObject({
+  files_changed: z.number(),
+  lines_added: z.number(),
+  lines_removed: z.number(),
+  lines_modified: z.number(),
+  commits: z.number(),
+  lines: z.record(z.string(), kindLinesSchema),
+});
+export type MergeChanges = z.infer<typeof mergeChangesSchema>;
 
 /** Why the runner stopped on a story; cleared when the story goes on. */
 export const stopSchema = z.strictObject({ reason: z.string(), at: z.string() });

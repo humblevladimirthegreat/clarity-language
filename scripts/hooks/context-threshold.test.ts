@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
+import { CHAIN_TEXT, chainDue, codeReads, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, markerDir, markerPath, SIZE_READS, SIZE_TEXT, sizeDue, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -74,6 +74,21 @@ describe("context-threshold", () => {
       tokens = 5000;
       assert.equal(due(input(), owner, dir, context), null);
       assert.match(due(input({ session_id: "s2" }), owner, dir, context), /Hand off/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes an owner's marker where markerPath names it, in a checkout's tmp/cache/context-threshold/", () => {
+    const dir = mkdtempSync(join(tmpdir(), "context-threshold-"));
+    try {
+      assert.equal(markerDir("/co/run"), join("/co/run", "tmp", "cache", "context-threshold"));
+      assert.equal(markerDir(dirname(dirname(tmpPath("cache")))), tmpPath("cache", "context-threshold"), "the hook's own checkout's");
+      const key = "agent:a/1";
+      assert.equal(markerPath(dir, key), join(dir, "agent_a_1"), "the key made a file name");
+      assert.equal(existsSync(markerPath(dir, key)), false);
+      assert.match(due(input({ session_id: key }), owner, dir, () => 1000), /Hand off/);
+      assert.equal(existsSync(markerPath(dir, key)), true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -192,6 +207,30 @@ describe("context-threshold", () => {
       assert.equal(chainDue(a2, chains, upTo4), CHAIN_TEXT);
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("tells an owner once, at its eighth read of a code file before its first outline --cluster, and never after one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "size-before-reading-"));
+    try {
+      const read = (file_path: string, extra: object = {}) => input({ tool_name: "Read", tool_input: { file_path }, ...extra });
+      const bash = (command: string, extra: object = {}) => input({ tool_name: "Bash", tool_input: { command }, ...extra });
+      // Calls of the runner-ui-done-panel owner: three slices of a leaf's file in one command count three.
+      assert.equal(codeReads(bash("sed -n 1,40p scripts/hooks/heavy-lock.mjs; echo ---; sed -n 80,120p scripts/hooks/heavy-lock.mjs && sed -n 200,230p scripts/hooks/heavy-lock.mjs")), 3);
+      assert.equal(codeReads(read("scripts/lib/run-line.ts")), 1);
+      assert.equal(codeReads(read("docs/meta/procedures/queues.md")), 0);
+      assert.equal(codeReads(bash("sed -n 1,40p docs/meta/runs.md")), 0);
+      for (let n = 1; n < SIZE_READS; n++) assert.equal(sizeDue(read(`scripts/f${n}.ts`), owner, dir), null);
+      assert.equal(sizeDue(read("docs/a.md"), owner, dir), null, "a doc does not count");
+      assert.equal(sizeDue(read("scripts/f8.ts"), owner, dir), SIZE_TEXT);
+      assert.equal(sizeDue(read("scripts/f9.ts"), owner, dir), null, "once per owner");
+      // An owner that sizes first is never told; nor is a leaf, or a session that is no phase owner's.
+      assert.equal(sizeDue(bash("npm run -s outline -- --cluster scripts/a.ts scripts/b.ts", { session_id: "s2" }), owner, dir), null);
+      for (let n = 0; n <= SIZE_READS; n++) assert.equal(sizeDue(read(`scripts/f${n}.ts`, { session_id: "s2" }), owner, dir), null);
+      for (let n = 0; n <= SIZE_READS; n++) assert.equal(sizeDue(read(`scripts/f${n}.ts`, { agent_id: "a1", agent_type: "worker" }), owner, dir), null);
+      for (let n = 0; n <= SIZE_READS; n++) assert.equal(sizeDue(read(`scripts/f${n}.ts`, { session_id: "s3" }), {}, dir), null);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

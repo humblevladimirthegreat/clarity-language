@@ -103,9 +103,21 @@ export function readTail(file) {
 }
 
 /**
- * The context size from a transcript's tail text: `input_tokens + cache_read_input_tokens +
- * cache_creation_input_tokens` of the last assistant message's `usage`, or null when none has one.
- * Lines that do not parse (the tail's first line may be cut) are skipped.
+ * The context size of one transcript entry: `input_tokens + cache_read_input_tokens + cache_creation_input_tokens` of an
+ * assistant message's `usage`, or null when the entry is no assistant message with one.
+ */
+function entryContext(entry) {
+  if (entry?.type !== "assistant") return null;
+  const usage = entry?.message?.usage;
+  if (!usage || typeof usage !== "object") return null;
+  const parts = [usage.input_tokens, usage.cache_read_input_tokens, usage.cache_creation_input_tokens];
+  if (!parts.some((p) => typeof p === "number")) return null;
+  return parts.reduce((sum, p) => sum + (typeof p === "number" ? p : 0), 0);
+}
+
+/**
+ * The context size from a transcript's tail text: entryContext of the last assistant message with a `usage`, or null
+ * when none has one. Lines that do not parse (the tail's first line may be cut) are skipped.
  */
 export function contextTokens(tail) {
   if (typeof tail !== "string") return null;
@@ -120,14 +132,23 @@ export function contextTokens(tail) {
       if (!(error instanceof SyntaxError)) throw error;
       continue; // the tail's first line may be cut
     }
-    if (entry?.type !== "assistant") continue;
-    const usage = entry?.message?.usage;
-    if (!usage || typeof usage !== "object") continue;
-    const parts = [usage.input_tokens, usage.cache_read_input_tokens, usage.cache_creation_input_tokens];
-    if (!parts.some((p) => typeof p === "number")) continue;
-    return parts.reduce((sum, p) => sum + (typeof p === "number" ? p : 0), 0);
+    const size = entryContext(entry);
+    if (size !== null) return size;
   }
   return null;
+}
+
+/**
+ * The largest context of any one call in a whole transcript, by contextTokens' measure: the most entryContext gives
+ * among `lines`, each a JSON record (`readTranscriptLines`), or null when no assistant message has a `usage`.
+ */
+export function peakContextTokens(lines) {
+  let peak = null;
+  for (const line of lines) {
+    const size = entryContext(JSON.parse(line));
+    if (size !== null && (peak === null || size > peak)) peak = size;
+  }
+  return peak;
 }
 
 /**

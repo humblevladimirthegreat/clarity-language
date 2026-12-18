@@ -61,9 +61,9 @@ describe("prepareStore", () => {
   });
 
   it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
-    assert.equal(STORE_VERSION, 11, "the move is the checkout step from version 4");
+    assert.equal(STORE_VERSION, 12, "the move is the checkout step from version 4");
     const { failed, moved, epics, status } = replay(SCENES, "epicsMove").result;
-    assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 11, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 12, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([failed.logged, failed.version], [[], 4]);
 
     assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, STORE_VERSION, 5]);

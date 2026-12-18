@@ -6,6 +6,7 @@ import { checkoutAt } from "./checkouts.ts";
 import {
   addCost,
   addFinished,
+  addMergeWait,
   addSession,
   addSpent,
   backlogProblems,
@@ -14,6 +15,7 @@ import {
   holdFor,
   liftHold,
   type Life,
+  markDone,
   markStarted,
   markTrimmed,
   nextSpentId,
@@ -85,8 +87,8 @@ describe("the transitions", () => {
     const done = toDone(finishing);
     steps.push(todo, planned, running, moved, drifted, finishing, done);
     for (const step of steps) assert.deepEqual(issues(step), [], step.life.status);
-    assert.deepEqual(Object.keys(done.life).sort(), ["finished", "phases", "status", "takenUp"]);
-    assert.deepEqual(saveParts(done), { status: "done", state: { takenUp: "2026-12-07T10:00:00.000Z", phases: ["1", "2"], finished: ["1"] } });
+    assert.deepEqual(Object.keys(done.life).sort(), ["finished", "mergeWaitMs", "phases", "status", "takenUp"]);
+    assert.deepEqual(saveParts(done), { status: "done", state: { takenUp: "2026-12-07T10:00:00.000Z", phases: ["1", "2"], finished: ["1"], mergeWaitMs: 0 } });
   });
 
   it("hold, lift, stop and clear on the open variants", () => {
@@ -160,8 +162,25 @@ describe("the transitions", () => {
     assert.deepEqual(beginStep(finishing, entry("merge", "2026-12-08T00:00:00.000Z")).life.end, entry("merge", "2026-12-08T00:00:00.000Z"));
 
     const done = toDone(finishing);
-    assert.deepEqual(done.life, { status: "done", phases: ["1"], finished: ["1"] }, "the journal entry goes");
+    assert.deepEqual(done.life, { status: "done", phases: ["1"], finished: ["1"], mergeWaitMs: 0 }, "the journal entry goes");
     assert.deepEqual(issues(done), []);
+  });
+
+  it("sum the merge lock's waits over the passes and keep them at done with the merge's changes; a story marked done keeps neither", () => {
+    const changes = { files_changed: 2, lines_added: 7, lines_removed: 3, lines_modified: 2, commits: 2, lines: { code: { added: 7, removed: 3, moved: 0 } } };
+    const finishing = run<Finishing>("s", { status: "finishing", phases: [phaseName("1")], finished: [phaseName("1")] });
+    const waited = addMergeWait(addMergeWait(finishing, 1200), 300);
+    assert.equal(waited.life.mergeWaitMs, 1500);
+    const done = toDone(waited, changes);
+    assert.deepEqual(done.life, { status: "done", phases: ["1"], finished: ["1"], changes, mergeWaitMs: 1500 });
+    assert.deepEqual(toDone(finishing).life, { status: "done", phases: ["1"], finished: ["1"], mergeWaitMs: 0 }, "no pass waited, and git gave no changes");
+    assert.deepEqual(markDone(waited).life, { status: "done", phases: ["1"], finished: ["1"] });
+    for (const step of [waited, done]) assert.deepEqual(issues(step), [], step.life.status);
+  });
+
+  it("parse a done record from before the merge's figures were recorded, and refuse changes missing a field", () => {
+    assert.deepEqual(issues(raw("s", { status: "done", phases: ["1"], finished: ["1"] })), []);
+    assert.match(issues(raw("s", { status: "done", changes: { files_changed: 1, lines_added: 1, lines_removed: 0, lines_modified: 0, lines: {} } }))[0]!, /^changes\.commits: /);
   });
 
   it("add the history: taken up, sessions once", () => {

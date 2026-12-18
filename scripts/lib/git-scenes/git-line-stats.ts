@@ -1,9 +1,9 @@
 /**
  * The git scenes of `git-line-stats.ts` (`git-scene.ts`): the lines committed since a session's start head, by kind,
- * with a moved block, and HEAD outside git.
+ * with a moved block, HEAD outside git, and what a merge commit changed on `main`.
  */
 import { defineScenes } from "../git-scene.ts";
-import { gitHead, lineKinds, sessionLineStats } from "../git-line-stats.ts";
+import { gitHead, lineKinds, mergeChanges, sessionLineStats } from "../git-line-stats.ts";
 
 const BLOCK = Array.from({ length: 20 }, (_, i) => `  const value${i} = computeSomething(${i}, "moved block line");`);
 const lines = (...l: string[]) => [...l, ""].join("\n");
@@ -53,6 +53,29 @@ export const SCENES = defineScenes("git-line-stats", {
         badEnd: lineKinds(root, start, "nosuch", gitRaw),
       };
     },
+  },
+  /**
+   * A run branch with two commits (a code line replaced and one added, a test file of two lines), rebased onto a
+   * `main` that gained a meta page's two lines after it forked, then merged with `--no-ff` as the runner merges.
+   */
+  merge: {
+    repo: { files: { "src/a.ts": lines("a1", "a2", "a3"), "docs/meta/x.md": lines("x1") }, message: "start" },
+    setup: ({ git, commit }) => {
+      git("checkout", "-b", "run/s");
+      commit({ "src/a.ts": lines("a1", "A2", "a3", "a4") }, "s: one");
+      commit({ "src/a.test.ts": lines("t1", "t2") }, "s: two");
+      git("checkout", "main");
+      commit({ "docs/meta/x.md": lines("x1", "x2", "x3") }, "main: other");
+      git("checkout", "run/s");
+      git("rebase", "main");
+      git("checkout", "main");
+      git("merge", "--no-ff", "-m", "s: merge run/s", "run/s");
+    },
+    run: ({ root, git, gitRaw }) => ({
+      merged: mergeChanges(root, git(root, "rev-parse", "main").out, gitRaw),
+      noMerge: mergeChanges(root, "main^1", gitRaw),
+      noCommit: mergeChanges(root, "nosuch", gitRaw),
+    }),
   },
   /** A folder that is no repo: no HEAD, and no stats. */
   noRepo: { repo: null, run: ({ root, git }) => ({ head: gitHead(root, git), stats: sessionLineStats(root, null, git) }) },

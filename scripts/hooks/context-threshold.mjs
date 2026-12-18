@@ -21,13 +21,17 @@
  * subagent made one small lookup, it tells it once (per session, or per agent id for a subagent owner) to issue
  * independent lookups in one turn, and logs the fire as `lookup-chain`; it never denies. No other subagent gets it.
  *
+ * Until a phase owner's first `outline --cluster` call, it counts the owner's Reads and `sed -n` slices of code files;
+ * at the SIZE_READS-th it tells the owner once to size the clusters and choose the leaves first, and logs the fire as
+ * `size-before-reading`; it never denies.
+ *
  * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { tmpPath } from "../../src/tmp-paths.ts";
+import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
 import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
@@ -38,6 +42,23 @@ import { isOwnerSubagent, launchOf, mainRoot } from "./launch-of.mjs";
  * when it is set but empty or not a positive number; count-calls.mjs owns both, since it gives a worker the same one.
  */
 export { DEFAULT_THRESHOLD, THRESHOLD_ENV };
+
+/** The tier and folder under a checkout's `tmp/` that holds the warning's markers: `tmp/cache/context-threshold/`. */
+const MARKERS = ["cache", "context-threshold"];
+
+/**
+ * The folder of the warning's markers in the checkout at `root`: its `tmp/cache/context-threshold/`. The hook writes
+ * them in its own checkout's, `$CLAUDE_PROJECT_DIR`'s: a `-p` owner's run worktree, or the driver session's checkout
+ * for an owner that runs as its subagent.
+ */
+export function markerDir(root) {
+  return join(root, tmpRel(...MARKERS));
+}
+
+/** The marker file of owner `key` (a `-p` owner's session id, a subagent owner's agent id) in marker folder `dir`. */
+export function markerPath(dir, key) {
+  return join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+}
 
 /** The threshold `env` sets, or null when the session is no phase owner's. */
 export function threshold(env) {
@@ -86,7 +107,7 @@ export function due(input, env, dir, context = (file) => contextTokens(readTail(
   const found = owner(input, env);
   if (!found?.key) return null;
   const { limit, key, file } = found;
-  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const marker = markerPath(dir, key);
   if (existsSync(marker)) return null;
   const tokens = context(file);
   if (typeof tokens !== "number" || tokens < limit) return null;
@@ -189,21 +210,57 @@ export function chainDue(input, dir, tail = readTail) {
   const key = subagent ? input.agent_id : input?.session_id;
   const file = subagent ? transcriptPath(input) : input?.transcript_path;
   if (typeof key !== "string" || !key || typeof file !== "string" || !file) return null;
-  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const marker = markerPath(dir, key);
   if (existsSync(marker) || lookupChain(tail(file), input) < CHAIN) return null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(marker, `${new Date().toISOString()}\n`);
   return CHAIN_TEXT;
 }
 
+/** A phase owner's Reads and `sed -n` slices of code files before its first `outline --cluster` at which it is told. */
+export const SIZE_READS = 8;
+export const SIZE_TEXT =
+  "Size the clusters with `outline --cluster` and choose the leaves now: a leaf reads its files again, so read no more of a leaf's bodies.";
+const CODE = String.raw`\.(?:ts|tsx|mts|mjs|cjs|js)\b`;
+
+/** How many reads of code files tool input `input` makes: a Read of one, or each `sed -n` slice of one in a Bash command. */
+export function codeReads(input) {
+  if (input?.tool_name === "Read") return new RegExp(`${CODE}$`).test(input?.tool_input?.file_path ?? "") ? 1 : 0;
+  const command = input?.tool_name === "Bash" ? input?.tool_input?.command : undefined;
+  return typeof command === "string" ? (command.match(new RegExp(String.raw`\bsed\s+-n\s[^|;&]*?${CODE}`, "g")) ?? []).length : 0;
+}
+
+/**
+ * The size-before-reading nudge due for hook input `input` in the environment `env`, or null: only for a phase owner
+ * (`owner`), at its SIZE_READS-th read of a code file (`codeReads`) before its first `outline --cluster` call, and once
+ * per owner. Its count, then `done`, sits in the owner's marker in `dir`.
+ */
+export function sizeDue(input, env, dir) {
+  const found = owner(input, env);
+  if (!found?.key) return null;
+  const marker = markerPath(dir, found.key);
+  const seen = existsSync(marker) ? readFileSync(marker, "utf8").trim() : "0";
+  if (seen === "done") return null;
+  const command = input?.tool_name === "Bash" ? input?.tool_input?.command : undefined;
+  const sized = typeof command === "string" && /\boutline\b[^|;&]*--cluster\b/.test(command);
+  const count = Number(seen) + codeReads(input);
+  if (!sized && count === Number(seen)) return null;
+  mkdirSync(dir, { recursive: true });
+  const fire = !sized && count >= SIZE_READS;
+  writeFileSync(marker, sized || fire ? "done\n" : `${count}\n`);
+  return fire ? SIZE_TEXT : null;
+}
+
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
-  const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
+  const warned = due(input, process.env, tmpPath(...MARKERS));
   const text = warned ?? commitDue(input, process.env);
   if (text) logFire("context-threshold", "nudge", input);
   const chained = chainDue(input, tmpPath("cache", "lookup-chain"));
   if (chained) logFire("lookup-chain", "nudge", input);
-  const context = [text, chained].filter(Boolean).join("\n\n");
+  const sizing = sizeDue(input, process.env, tmpPath("cache", "size-before-reading"));
+  if (sizing) logFire("size-before-reading", "nudge", input);
+  const context = [text, chained, sizing].filter(Boolean).join("\n\n");
   if (context) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } }));
   }

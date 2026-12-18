@@ -15,7 +15,8 @@
 // fields of the result (`parseResult`: cost_usd from `total_cost_usd`, the session's subagents included, turns, api_ms,
 // token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what the
 // session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
-// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); owner_model
+// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, test_wait_ms,
+// peak_context, context_warned, agents with each type's peak_context); owner_model
 // (`ownerModel`: the model the owner was launched on); and the report's outcome and verify (`reportFields`). One
 // result line is printed at exit (`resultLine`). The owner runs at `--effort` when given, else at the story file's own
 // `effort` (`launchEffort`), which the start line records as `effort`; a story with neither is refused. It runs on
@@ -96,10 +97,11 @@ export const cli = defineCli({
     "The owner writes its report to tmp/state/full-runs/<story>-phase-<N>.md; the process's result object goes to\n" +
     "tmp/logs/conduct-<story>-phase-<N>.json, its stderr and final text to tmp/logs/conduct-<story>-phase-<N>.log. The\n" +
     "launcher appends the phase's line to tmp/state/full-runs.jsonl as the process starts, and at exit adds its end, exit,\n" +
-    "report, cost, commits and line counts, owner model and the report's outcome (each field: `RunLine` in\n" +
-    "scripts/lib/full-runs-line.ts). The owner runs at --effort when given, else at the story's own `effort`, and on\n" +
-    "--model when given, else on the story's own `model`, else on opus (fable under --fable-override); the line\n" +
-    "records both.",
+    "report, cost, commits and line counts, its heavy-lock and test-slot waits (heavy_wait_ms, test_wait_ms), its peak\n" +
+    "context (peak_context, and each agent type's), context_warned when the context hook warned the owner, owner model\n" +
+    "and the report's outcome (each field: `RunLine` in scripts/lib/full-runs-line.ts). The owner runs at --effort when\n" +
+    "given, else at the story's own `effort`, and on --model when given, else on the story's own `model`, else on opus\n" +
+    "(fable under --fable-override); the line records both.",
   args: [
     {
       name: "story",

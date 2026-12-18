@@ -7,7 +7,8 @@
 // The routes, which the page codes against (scripts/lib/runner-api.ts defines each GET body the page reads and each write's
 // body, with the schema that checks it): GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, its frontmatter with the `status`, `priority` and `skipRetro` of its record in the
-// backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
+// backlog's store, and its Markdown body), and `/api/done` (the **Done** panel's rows, scripts/lib/runner-done.ts, which
+// reads the store, the run lines and the story files and runs no git or other process);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
@@ -77,6 +78,7 @@ import {
   type ActionBody,
   type ActionRequest,
   type BacklogView,
+  type DoneBody,
   isAction,
   type LiveSession,
   type LogBody,
@@ -90,6 +92,7 @@ import {
 import { assertNever } from "../src/assert.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
+import { doneRows } from "./lib/runner-done.ts";
 import { setAdviceMark } from "./lib/advice-mark.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { liveSessions } from "./lib/live-log.ts";
@@ -505,6 +508,10 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       const name = url.searchParams.get("name") ?? "";
       const body: LogBody | null = readLog(root, name, Number(url.searchParams.get("from") ?? 0));
       return body ? { status: 200, body } : refused(404, `no log named ${JSON.stringify(name)}`);
+    }
+    case "/api/done": {
+      const body: DoneBody = doneRows(root);
+      return { status: 200, body };
     }
     case "/api/story": {
       const id = url.searchParams.get("id") ?? "";

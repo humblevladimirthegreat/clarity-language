@@ -337,7 +337,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "c729706a4bfa",
+    "hash": "22d864c49bf0",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -345,7 +345,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "03d16a8f1e68",
+    "hash": "70ea8ca285d5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -657,7 +657,7 @@
     "tracked": true
   },
   "scripts/launch-driver.test.ts": {
-    "hash": "9b55178c56cf",
+    "hash": "a2fa44c3ab5e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "904e83b8efe2",
+    "hash": "1fe0f6ffd2c0",
     "reads": [
       "tsconfig.json"
     ],
@@ -970,7 +970,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "50ed85ff4f5e",
+    "hash": "f32fc2eed78a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1189,7 +1189,7 @@
     "tracked": true
   },
   "scripts/lib/git-line-stats.test.ts": {
-    "hash": "37ba1436d548",
+    "hash": "bedfe1fc5c83",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1265,7 +1265,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "1534a9070cbf",
+    "hash": "11a1f2ebd580",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -1546,7 +1546,7 @@
     "tracked": true
   },
   "scripts/lib/machine-load.test.ts": {
-    "hash": "89cfa56d2f23",
+    "hash": "641c15571c6d",
     "reads": [
       "tsconfig.json"
     ],
@@ -1815,7 +1815,7 @@
     "tracked": true
   },
   "scripts/lib/run-line-join.test.ts": {
-    "hash": "0dd7d3537bae",
+    "hash": "ad907fd3c72b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1823,7 +1823,7 @@
     "tracked": true
   },
   "scripts/lib/run-line.test.ts": {
-    "hash": "38490c8c72a3",
+    "hash": "1e7ec06b7314",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1895,7 +1895,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-life.test.ts": {
-    "hash": "fab621c18860",
+    "hash": "b4ba67ae9fe5",
     "reads": [
       "tsconfig.json"
     ],
@@ -1911,7 +1911,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "791268971cb5",
+    "hash": "aff314e5afff",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2229,7 +2229,7 @@
     "tracked": true
   },
   "scripts/lib/runner-lock.test.ts": {
-    "hash": "23fe08e916eb",
+    "hash": "7a750355bf81",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2272,7 +2272,7 @@
     "tracked": true
   },
   "scripts/lib/session-agents.test.ts": {
-    "hash": "bdf3c4171572",
+    "hash": "391eea4eecde",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2556,7 +2556,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "bf3055db9758",
+    "hash": "2619109b45af",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3185,7 +3185,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "41c7472ea52f",
+    "hash": "f7d189de16ca",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3253,6 +3253,33 @@
     ],
     "tracked": true
   },
+  "scripts/runner-ui-done.test.ts": {
+    "hash": "869c8382d1b2",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/runner-ui/agent-selects.ts",
+      "scripts/runner-ui/backlog-panel.ts",
+      "scripts/runner-ui/cards.ts",
+      "scripts/runner-ui/controls.ts",
+      "scripts/runner-ui/dom.ts",
+      "scripts/runner-ui/done-panel.ts",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/live-log-panel.ts",
+      "scripts/runner-ui/live-log-view.ts",
+      "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/server.ts",
+      "scripts/runner-ui/settings-form.ts",
+      "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/story-marks.ts",
+      "scripts/runner-ui/story-menu-view.ts",
+      "scripts/runner-ui/story-menu.ts",
+      "scripts/runner-ui/story-viewer.ts",
+      "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/runner-ui-park.test.ts": {
     "hash": "0e6379bad930",
     "reads": [
@@ -3265,11 +3292,14 @@
     "tracked": true
   },
   "scripts/runner-ui-polls.test.ts": {
-    "hash": "5bcf5f3bea6d",
+    "hash": "4d8e316bbe60",
     "reads": [
+      "scripts/lib/agent-words.ts",
+      "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
+      "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
       "scripts/runner-ui/cards.ts",
@@ -3277,6 +3307,8 @@
       "scripts/runner-ui/controls.ts",
       "scripts/runner-ui/dom.ts",
       "scripts/runner-ui/index.html",
+      "scripts/runner-ui/live-log-panel.ts",
+      "scripts/runner-ui/live-log-view.ts",
       "scripts/runner-ui/live-stories.ts",
       "scripts/runner-ui/parks.ts",
       "scripts/runner-ui/server.ts",
@@ -3285,6 +3317,8 @@
       "scripts/runner-ui/stage-view.ts",
       "scripts/runner-ui/status-panel.ts",
       "scripts/runner-ui/story-marks.ts",
+      "scripts/runner-ui/story-menu-view.ts",
+      "scripts/runner-ui/story-menu.ts",
       "scripts/runner-ui/story-viewer.ts",
       "scripts/runner-ui/times.ts",
       "tsconfig.json"

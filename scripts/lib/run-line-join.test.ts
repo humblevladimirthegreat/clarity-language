@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { concurrent, heavyWaitMs, stepUsage } from "./run-line-join.ts";
+import { concurrent, heavyWaitMs, stepUsage, testWaitMs } from "./run-line-join.ts";
 import type { HeavyRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
@@ -72,5 +72,20 @@ describe("run line join", () => {
     assert.equal(heavyWaitMs(line, run, runs), 3000);
     assert.equal(heavyWaitMs(line, "/repo/.claude/worktrees/nothing", runs), 0);
     assert.equal(heavyWaitMs(line, run, []), undefined);
+  });
+
+  it("testWaitMs sums the test runs' waits as heavyWaitMs sums the heavy runs', and neither counts the other kind", () => {
+    const run = "/repo/.claude/worktrees/story";
+    const test = (checkout: string, min: number, waitedMs: number): HeavyRun => ({ ...heavy(checkout, min, waitedMs), kind: "test", command: "scripts/test.mjs a.test.ts" });
+    const runs = [
+      test(run, 11, 1000),
+      test("/repo/tmp/worktrees/story.C2", 12, 2000),
+      test("/repo", 13, 4000),
+      test(run, 25, 16000),
+      heavy(run, 14, 32000),
+    ];
+    assert.equal(testWaitMs(line, run, runs), 3000);
+    assert.equal(heavyWaitMs(line, run, runs), 32000);
+    assert.equal(testWaitMs(line, run, []), undefined);
   });
 });

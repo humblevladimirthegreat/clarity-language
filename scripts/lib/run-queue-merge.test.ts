@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
 import { mergeLockPath } from "./runner-lock.ts";
+import { narrow } from "./run-queue-life.ts";
 import type { World } from "./run-queue-world.ts";
 
 const DONE = "alpha: done, its story file moved to docs/backlog/done/";
@@ -14,6 +15,18 @@ const EPIC = "docs/backlog/epics/alpha-epic.md";
 
 /** The commits run in story `wt`'s run worktree, each as its arguments. */
 const branchCommits = (w: World, wt: string): string[][] => w.git.filter((g) => g.cwd === wt && g.args[0] === "commit").map((g) => g.args);
+
+/** Alpha's done life: what its merge recorded. */
+const doneLife = (w: World) => narrow(w.run("alpha"), "done").life;
+
+/** Lines by kind with `code` and `backlog` as given and every other kind at zero. */
+const byKind = (code: number, backlogRemoved: number) => {
+  const none = { added: 0, removed: 0, moved: 0 };
+  return { code: { added: code, removed: 0, moved: 0 }, test: none, grammar: none, meta: none, backlog: { added: 0, removed: backlogRemoved, moved: 0 }, data: none, generated: none, other: none };
+};
+
+/** What alpha's merge changes when its branch holds no code: its story file moved to done (a rename with no lines) and its seven-line epic deleted. */
+const MOVED_ONLY = { files_changed: 2, lines_added: 0, lines_removed: 7, lines_modified: 0, commits: 2, lines: byKind(0, 7) };
 
 describe("merge: the merge lock and a recorded retro", () => {
   it("merges a story stopped after its retro was skipped and resumed, with no second retro and no optimize", async () => {
@@ -45,6 +58,8 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
     assert.deepEqual(w.detached.filter((d) => d.includes("optimize")), []);
     assert.equal(existsSync(mergeLockPath(w.root)), false);
+    // Its work commit and its end's, the move and the epic's deletion; no wait for a free lock.
+    assert.deepEqual([doneLife(w).changes, doneLife(w).mergeWaitMs], [MOVED_ONLY, 0]);
   });
 
   it("stops the story when git refuses the commit of its last files, with the worktree as it was and nothing merged", async () => {
@@ -100,12 +115,36 @@ describe("merge: the merge lock and a recorded retro", () => {
     ]);
   });
 
+  it("sums its waits for the merge lock over two passes, each recorded as it takes the lock", async () => {
+    const { result: { w, first, second } } = await replayAsync(SCENES, "lockTwice");
+    assert.equal(first?.message, "npm run fold-run-state wt/alpha failed, so the run worktree and its run state are kept; resume to fold again");
+    assert.equal(second, null);
+    const waits = w.store.events().flatMap((e) => (e.command.kind === "merge-waited" ? [e.command.ms] : []));
+    assert.equal(waits.length, 2);
+    assert.ok(waits.every((ms) => ms >= 20), `waits ${waits.join(", ")}`);
+    assert.equal(doneLife(w).mergeWaitMs, waits[0]! + waits[1]!);
+  });
+
   it("takes over a lock whose pid is dead", async () => {
     const { result: { w, lock } } = await replayAsync(SCENES, "lockDead");
     assert.equal(w.story("alpha").status, "done");
     assert.ok(w.lines.some((l) => l.includes(`names pid ${DEAD_PID}, which is not alive; taking it over`)));
     assert.equal(w.lines.some((l) => l.includes("merge lock held")), false);
     assert.equal(lock, false);
+  });
+});
+
+describe("merge: what a merge records", () => {
+  it("counts the merge against main's tip it was made on: the code main gained after the branch forked, which the rebase brought in, is left out", async () => {
+    const { result: w } = await replayAsync(SCENES, "rebased");
+    // The branch's three code lines and its three commits; main's five-line file and its commit are not counted.
+    assert.deepEqual(doneLife(w).changes, { files_changed: 3, lines_added: 3, lines_removed: 7, lines_modified: 0, commits: 3, lines: byKind(3, 7) });
+  });
+
+  it("notes why git gave no changes, and sets the story done without them", async () => {
+    const { result: w } = await replayAsync(SCENES, "changesUnread");
+    assert.deepEqual([Object.hasOwn(doneLife(w), "changes"), doneLife(w).mergeWaitMs], [false, 0]);
+    assert.deepEqual(w.lines.filter((l) => l.includes("note:")).map((l) => l.replace(/[0-9a-f]{40}/g, "<merge>")), ["run-queue: note: alpha's change stats were not recorded: git diff <merge>^1 <merge> failed: fatal: the disk went away"]);
   });
 });
 
@@ -193,6 +232,8 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(merges(w), 1);
     assert.ok(w.lines.includes("run-queue: alpha main already holds run/alpha; the merge goes on from the fold"));
     assert.equal(existsSync(wt), false);
+    // Read from the merge commit the first pass made, as a merge in one pass reads it.
+    assert.deepEqual(doneLife(w).changes, MOVED_ONLY);
   });
 
   it("bug B: a story whose journal is at the cleanup, its worktree removed, merges and folds nothing again and removes only what is left", async () => {

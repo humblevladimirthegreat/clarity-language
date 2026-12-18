@@ -288,6 +288,80 @@ export const logsBodySchema = z.array(logEntrySchema);
 export const logBodySchema = z.object({ text: z.string(), from: z.number(), size: z.number() });
 export type LogBody = z.infer<typeof logBodySchema>;
 
+// ---- GET /api/done ----
+
+/** One kind's lines (`code`, `test`, `generated` …): added, removed and moved. */
+export const kindCountSchema = z.object({ added: z.number(), removed: z.number(), moved: z.number() });
+
+/**
+ * Change stats, a merge's (`changes` of a done record) or a step's run line's: files changed, lines added, removed and
+ * modified, commits, and lines by kind; each null when its source does not keep it.
+ */
+export const changeStatsSchema = z.object({
+  files: z.number().nullable(),
+  added: z.number().nullable(),
+  removed: z.number().nullable(),
+  modified: z.number().nullable(),
+  commits: z.number().nullable(),
+  lines: z.record(z.string(), kindCountSchema).nullable(),
+});
+export type ChangeStats = z.infer<typeof changeStatsSchema>;
+
+/**
+ * One step of a done story's breakdown, from its `spent` entry, its run line, or both (matched by step and order): its
+ * step and the run line's tag, its dollars (the entry's, else the line's `cost_usd`), window points and model, the line's
+ * wall time, lock waits, peak context (`warned` when the context hook warned its phase owner) with each agent type's
+ * peak, its change stats, whether the entry is `shared`, and a skipped step's reason. A field its sources do not keep is null.
+ */
+export const doneStepSchema = z.object({
+  step: z.string(),
+  tag: z.string().nullable(),
+  usd: z.number().nullable(),
+  points: z.number().nullable(),
+  model: z.string().nullable(),
+  wallMs: z.number().nullable(),
+  heavyWaitMs: z.number().nullable(),
+  testWaitMs: z.number().nullable(),
+  peak: z.number().nullable(),
+  warned: z.boolean(),
+  agents: z.array(z.object({ type: z.string(), peak: z.number() })),
+  changes: changeStatsSchema.nullable(),
+  shared: z.boolean(),
+  skipped: z.string().nullable(),
+});
+export type DoneStep = z.infer<typeof doneStepSchema>;
+
+/**
+ * One row of the **Done** panel (scripts/lib/runner-done.ts builds it): the story, its label (`refill`, `cloud` or
+ * `session`, null when its sources cannot tell), its epic's file name without `.md`, its done time and whether the
+ * runner merged it (a `done` event, not `marked-done`), the phases it ran and its first estimate, its spend, its merge's
+ * change stats, when it was taken up, its lock waits (each null when unrecorded), its file's model and effort (null with
+ * no file), its largest peak context and whether a phase owner was warned, its stops, and its steps in the order they ran.
+ */
+export const doneRowSchema = z.object({
+  id: z.string(),
+  label: z.enum(["refill", "cloud", "session"]).nullable(),
+  epic: z.string().nullable(),
+  doneAt: z.string(),
+  merged: z.boolean(),
+  phases: z.object({ ran: z.number().nullable(), first: z.number().nullable() }),
+  spent: z.object({ usd: z.number(), unpriced: z.number() }).nullable(),
+  changes: changeStatsSchema.nullable(),
+  takenUp: z.string().nullable(),
+  waits: z.object({ heavy: z.number().nullable(), test: z.number().nullable(), merge: z.number().nullable() }),
+  model: z.string().nullable(),
+  effort: z.string().nullable(),
+  peak: z.number().nullable(),
+  warned: z.boolean(),
+  stops: z.number(),
+  steps: z.array(doneStepSchema),
+});
+export type DoneRow = z.infer<typeof doneRowSchema>;
+
+/** `/api/done`: the stories most recently done, newest first. */
+export const doneBodySchema = z.array(doneRowSchema);
+export type DoneBody = z.infer<typeof doneBodySchema>;
+
 /** Every write's answer, and every refusal's: whether it was done, and the message in the runner's own words. */
 export const replyBodySchema = z.object({ ok: z.boolean(), message: z.string() });
 export type ReplyBody = z.infer<typeof replyBodySchema>;

@@ -1,5 +1,6 @@
 // The git line counts of one session's `tmp/state/full-runs.jsonl` line: what was committed between the HEAD it
-// started at and the HEAD it ended at.
+// started at and the HEAD it ended at; and the same counts of a story's merge commit, for its done record.
+import type { MergeChanges } from "./backlog-schemas.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 
 /** The HEAD commit of the checkout at `cwd`, or null when git cannot read it. */
@@ -146,4 +147,22 @@ export function lineKinds(cwd: string, from: string, to: string, run: GitRun = g
     out[toKind].moved += colored[i]?.moved ?? 0;
   });
   return out;
+}
+
+/**
+ * What merge commit `merge` changed on the branch it was made on, as a run line counts a session's commits: the line
+ * counts (`countDiff`) and the lines by kind (`lineKinds`) of the merge against its first parent, so the lines a rebase
+ * brought in from that branch never count, and `commits`, those the merge brought in (`<merge>^1..<merge>^2`). Or why
+ * git could not say, as for a commit that is no merge.
+ */
+export function mergeChanges(cwd: string, merge: string, run: GitRun = gitRaw): { ok: true; changes: MergeChanges } | { ok: false; why: string } {
+  const base = `${merge}^1`;
+  const diff = run(cwd, "diff", "-U0", "-M", "--no-color", "--no-ext-diff", base, merge);
+  if (!diff.ok) return { ok: false, why: `git diff ${base} ${merge} failed: ${diff.out.trim()}` };
+  const count = run(cwd, "rev-list", "--count", `${base}..${merge}^2`);
+  const commits = count.ok ? Number(count.out.trim()) : NaN;
+  if (!Number.isInteger(commits)) return { ok: false, why: `git rev-list --count ${base}..${merge}^2 failed: ${count.out.trim()}` };
+  const lines = lineKinds(cwd, base, merge, run);
+  if (lines === null) return { ok: false, why: `git diff ${base} ${merge} by kind failed` };
+  return { ok: true, changes: { ...countDiff(diff.out), commits, lines } };
 }
