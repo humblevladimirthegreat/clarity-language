@@ -4172,7 +4172,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "e8d846a6d34e",
+    "hash": "55a466d5988c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4185,6 +4185,17 @@
   "src/forms/fragments.test.ts": {
     "hash": "9cb89c274766",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/inventory-isolation.test.ts": {
+    "hash": "ba43a0222011",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4205,7 +4216,7 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "eedbe9eb5268",
+    "hash": "ea52eacf3ca8",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -6821,7 +6832,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "010e3bc3c610",
+    "hash": "f5db8c2569d0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
