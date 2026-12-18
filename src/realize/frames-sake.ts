@@ -31,14 +31,14 @@ export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
 }
 
 /**
- * True when the frame is a sake word with nothing on it but its own values, one `bl-` word and, on `/th/`, the degree
- * words before it ({@link sakeDegrees}): a stake holder (`party`), or a feeling word's urge landmark (`hosted`), each only
- * where the reader puts that `bl-` word ({@link sakeTakesParty}).
+ * True when the frame is a sake word with nothing on it but its own values, one `bl-` word and, on `/th/` or a `/w/`
+ * feeling word, the degree words before it ({@link sakeDegrees}): a stake holder (`party`), or a feeling word's urge
+ * landmark (`hosted`), each only where the reader puts that `bl-` word ({@link sakeTakesParty}).
  */
 export function isSakeWord(frame: MeaningFrame): boolean {
   if (frame.family !== "sake") return false;
   if (frame.content || frame.inner?.length || frame.occasions || frame.holderHost) return false;
-  if (frame.details?.length && (frame.values["pos"] !== "th" || !frame.details.every(plainDegree))) return false;
+  if (frame.details?.length && (!takesDegrees(frame) || !frame.details.every(plainDegree))) return false;
   if (frame.party && !sakeTakesParty(frame)) return false;
   if (frame.hosted && (frame.party || sakeTakesParty(frame))) return false;
   return Object.keys(frame.values).every((key) => SAKE_VALUES.has(key));
@@ -57,18 +57,26 @@ export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): stri
   return bl || degrees.length ? unit([...degrees, gloss, ...(bl ? [landmarkOf(bl, tables)] : [])]) : gloss;
 }
 
-/** A plain degree word (a `slot:w` degree detail with nothing on it), as the reader puts one on a sake frame (read.ts `frameDetails`). */
+/**
+ * A plain degree word (a `slot:w` degree detail with nothing on it), as the reader puts one on a sake frame (read.ts
+ * `frameDetails`, read-terms.ts `modifier`).
+ */
 function plainDegree(d: MeaningDetail): boolean {
   return d.key === "slot:w" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;
 }
 
+/** Whether the reader puts degree words on the frame: a `/th/` sake word, or a `/w/` feeling word (one with its emotion tail). */
+function takesDegrees(frame: MeaningFrame): boolean {
+  return frame.values["pos"] === "th" || (frame.values["pos"] === "w" && !!frame.values["horizon"]);
+}
+
 /**
- * The degree words on a `/th/` sake word (feelings.md#how-strong: `wamezem thawethumem`, "right before the feeling
- * word"), written right before it as a feeling stimulus's are ({@link stimulusAdjective}).
+ * The degree words on a `/th/` sake word or a `/w/` feeling word (feelings.md#feeling-strength: `wamezem thawethumem`,
+ * `wamezem wawethumem goyom`, "right before the feeling word"), written right before it.
  */
 function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
   return (frame.details ?? []).map((d) => {
-    if (frame.values["pos"] !== "th" || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
+    if (!takesDegrees(frame) || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
     return plainWord(d, "w", d.values["root"], tables);
   });
 }
@@ -104,8 +112,9 @@ export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): st
 
 /**
  * A feeling's stimulus (how-you-feel.md#feeling-word, feelings.md#how-strong): `goyom` on `/ɡ/`, the `/w/` feeling
- * words that carry it right before it, a degree word right before those (feelings.md#how-strong: "right before the
- * feeling word"), and whose stake as the `bl-` word after them (feelings.md#whose-stake).
+ * words that carry it right before it, each with the degree word that grades it right before it (feelings.md#how-strong:
+ * "before a `/w/` feeling word it grades the feeling", the reader's `modifier`), and whose stake as the `bl-` word
+ * after them (feelings.md#whose-stake).
  */
 export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
   const [own, ...feelings] = detail.frames ?? [];
@@ -113,9 +122,9 @@ export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables)
   const plain = !detail.content && !detail.hosted && !detail.values["plural"];
   const bare = own && !own.content && !own.inner?.length && !own.details?.length && !own.occasions && !own.hosted && !own.holderHost;
   if (!gloss || !plain || !bare || own.key !== detail.key || own.values["gloss"] !== gloss) throw new Unrealized("noRule", `a ${detail.key} word with more than its feeling words`);
-  const words = feelings.map((frame) => {
+  const words = feelings.flatMap((frame) => {
     if (frame.values["pos"] !== "w" || frame.party || frame.hosted || !isSakeWord(frame)) throw new Unrealized("noRule", `a ${frame.key} frame on ${detail.key}`);
-    return sakeWordGloss(frame, tables);
+    return [...sakeDegrees(frame, tables), sakeWordAlone(frame, tables)];
   });
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);

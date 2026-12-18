@@ -190,7 +190,10 @@ export const grammar = {
       // MAY, NOTIONAL, RESIDUE and FORMER name no channel, so none takes an offset from now, zero included: the hosted
       // `/b/` is a `+` / `-` number (digitless `blral`, `blrul`), or a noun with such an amount after it. A date
       // (`bl_#22,7`) and an unsigned measure are no offset. Its sites, the `hUnit` case of `structureVisitor` and
-      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar.
+      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar. Nor does
+      // a speaker attitude, a plain `/th/` word on an ordinary root (the `slot:th` key, feelings.md#speaker-attitude):
+      // hope is no way of knowing, so *hopefully … will* takes a channel for its offset (`zazozon theguyom thubom blral
+      // vowurol.`); PLAN, the channels and a sake word keep theirs.
       id: "offsetHost",
       shape: "partner",
       rejection: "offsetHost",
@@ -199,6 +202,7 @@ export const grammar = {
         { letters: ["th"], set: "overlay.notional" },
         { letters: ["h"], set: "overlay.residue" },
         { letters: ["h"], set: "overlay.formerClimate" },
+        { letters: ["th"], family: ["content"], reading: ["ordinary"] },
       ],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, amount: { family: ["number"], body: { markers: ["ra", "ru"] } } },
       status: "closed",
@@ -215,6 +219,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidentiality", quote: "forecast = channel + later offset" },
         { anchor: "evidentiality.md#forecast", quote: "forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word." },
         { anchor: "evidentiality.md#forecast", quote: "Always names what it rests on; a hunch → INTUITION" },
+        { anchor: "feelings.md#speaker-attitude", quote: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed" },
       ],
       accept: [
@@ -223,6 +228,8 @@ export const grammar = {
         "zazozon thomam bl_#22,7 vowurol.",
         "zazozon haram vowurol.",
         "zazozon helam zol guzemel.",
+        "zazozon theguyom thubom blral vowurol.",
+        "zazozon thagom blral vowurol.",
       ],
       reject: [
         "zazozon haram blugorum grugel vowurol.",
@@ -234,6 +241,8 @@ export const grammar = {
         "zazozon thomam blugorum gramol vowurol.",
         "zazozon haram blrul vowurol.",
         "zazozon helam blazurom grubal zol guzemel.",
+        "zazozon theguyom blral vowurol.",
+        "zazozon thagebem blrul vowurol.",
       ],
     },
     {

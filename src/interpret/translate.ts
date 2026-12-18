@@ -32,7 +32,7 @@ import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailR
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
-import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
+import { noteFrames, only, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
@@ -774,8 +774,11 @@ export class Translator {
   /** A checked reading's claim: its grounds, motive and `while` content around its body, then its accounting and notes. */
   claimReading(r: Checked): void {
     const { reading, frames, ctx, own } = r;
-    // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too.
-    const grounds = own?.channel.hosted && own.channel.hosted.kind !== "thing" ? groundsOf(this, reading, own.channel, ctx) : undefined;
+    // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too. Row 89
+    // (holder.md#what-the-holder-covers): so are those on a holder's seam word, beside the holder's view alone.
+    const seam = !own && frames.holder && frames.channel?.hosted?.kind === "clause" && only(frames, ["holder", "channel"]) ? frames.channel : undefined;
+    const groundsHost = own?.channel ?? seam;
+    const grounds = groundsHost?.hosted && groundsHost.hosted.kind !== "thing" ? groundsOf(this, reading, groundsHost, ctx) : undefined;
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
     const motive = motiveOf(reading, frames, ctx, !!own);
     if (motive && "reason" in motive) return this.leave(reading, motive);
@@ -802,7 +805,9 @@ export class Translator {
     if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
-      this.rule(ctx, `grounds(${grounds.text},${this.claim(reading.claim, ctx)})`, []);
+      // Row 89: on the seam word they are grounds for the holder's view, `grounds(E, view(H, T))`.
+      const claim = this.claim(reading.claim, ctx);
+      this.rule(ctx, `grounds(${grounds.text},${seam ? this.w(ctx, claim) : claim})`, []);
       poolClaim(this, grounds.reading, grounds.text, grounds.reading.claim, 1);
     }
     this.closeReading(r, !grounds && !during);

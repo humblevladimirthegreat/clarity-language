@@ -477,7 +477,7 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 ### Evidence clause (`blarl`) {#evidence-clause}
 <!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, sake on the clause (a sake word, or a feeling word for someone's sake), cause or condition: it backs the claim, is not part of it, so `zalazun vezuyol thebam thawetham.` = `zalazun vezuyol thawetham thebam.`; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`). MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidence-clause | rows 919cd270e328 | prose 790f7fd6e5a9 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #evidence-clause | rows 0e8558dadd4f | prose 790f7fd6e5a9 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -505,9 +505,10 @@ row stance.channel.grounds | predicate | allowed
   reads: link | key slot:grounds
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction
+  solve: fn groundsOf
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, evidentiality.md#deduction
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
-  teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.
+  teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zalazun vabuvul theyomazozon blarl zahelan vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 row groundsChannel | predicate | allowed | rejects groundsChannel
   slot: th {overlay.evidential} ; b standIn

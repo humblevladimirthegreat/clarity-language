@@ -1,7 +1,8 @@
 /**
- * The reader on a degree word before a `/th/` feeling word (feelings.md#how-strong: "right before the feeling word"):
- * the parse attaches it to the sake word's unit, and read.ts `frameDetails` keeps it as a `slot:w` degree detail of the
- * sake frame, the shape a `/w/` feeling word's stimulus gets (read-terms.ts `adjDetail`), so nothing is left unread.
+ * The reader on a degree word before a feeling word (feelings.md#feeling-strength: "right before the feeling word"). On
+ * `/th/` the parse attaches it to the sake word's unit, and read.ts `frameDetails` keeps it as a `slot:w` degree detail
+ * of the sake frame, so nothing is left unread. On `/w/`, before `goyom`, read-terms.ts `modifier` puts it on the
+ * feeling word's sake frame the same way, not on the stimulus: "before a `/w/` feeling word it grades the feeling".
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -21,10 +22,36 @@ function sakeFrames(text: string): { frames: string[]; unread: number } {
   return { frames, unread: reading.unread.length };
 }
 
+/** The stimulus `goyom` of the text's one reading, as its details' keys and words, then each of its feeling words' sake frames as `sakeFrames` gives them. */
+function stimulus(text: string): string[] {
+  const pred = readTurn(text, tables)[0]?.claim.predicate[0];
+  const detail = pred?.kind === "thing" ? pred.details.find((d) => d.key === "overlay:stimulus:g") : undefined;
+  assert.ok(detail, `${text}: a stimulus`);
+  const words = (d: { words: { raw: string }[] }) => d.words.map((w) => w.raw).join(" ");
+  return [
+    ...(detail.details ?? []).map((d) => `goyom: ${d.kind} ${d.key} ${words(d)}`),
+    ...(detail.frames ?? []).filter((f) => f.key === "lexReading:sake").map((f) => [f.key, words(f), ...(f.details ?? []).map((d) => `${d.kind} ${d.key} ${words(d)}`)].join(" | ")),
+  ];
+}
+
 describe("reader: a degree word before a /th/ feeling word", () => {
   it("keeps the degree word as a slot:w degree detail of the sake frame, alone and in a clause with a subject and a verb", () => {
     for (const text of ["wamezem thawethumem.", "zazozon wamezem thawethumem vowurol."]) {
       assert.deepEqual(sakeFrames(text), { frames: ["lexReading:sake | thawethumem | degree slot:w wamezem"], unread: 0 }, text);
     }
+  });
+});
+
+describe("reader: a degree word before a /w/ feeling word", () => {
+  it("grades the feeling word, a slot:w degree detail of its sake frame, not the stimulus goyom", () => {
+    assert.deepEqual(stimulus("zonal wamezem wawethumem goyom blalazun."), ["lexReading:sake | wawethumem | degree slot:w wamezem"]);
+    assert.deepEqual(stimulus("zonal wawethumem goyom blalazun."), ["lexReading:sake | wawethumem"]);
+  });
+
+  it("before each of two feeling words, grades the one right after it", () => {
+    assert.deepEqual(stimulus("zonal wamezem wawethumem wohalal wudathumum goyom."), [
+      "lexReading:sake | wawethumem | degree slot:w wamezem",
+      "lexReading:sake | wudathumum | degree slot:w wohalal",
+    ]);
   });
 });

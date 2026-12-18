@@ -35,6 +35,25 @@ describe("translate: another channel inside a holder's view (row 53, holder.md#w
   });
 });
 
+describe("translate: grounds on a holder's seam word (row 89, holder.md#what-the-holder-covers)", () => {
+  it("the grounds are yours and asserted, grounds for the holder's view", async () => {
+    const text = "zalazun vabuvul theyomazozon blarl zahelan vozumul.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(view\(azozo,abuvu\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ozumu\(z\(ahela\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(grounds\(ozumu\(z\(ahela\)\),view\(azozo,abuvu\(z\(alazu\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([text], "zahelan vozumul."), "yes");
+    assert.equal(await ask([text], "zalazun vabuvul."), "unknown");
+  });
+
+  it("grounds after another channel under the holder stay left, and the holder's", async () => {
+    const text = "zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.";
+    assert.deepEqual(left(text), ["overlay:evidential:th"]);
+    assert.equal(await ask([text], "zahelan vozumul."), "unknown");
+  });
+});
+
 describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#speaker-attitude, tone-marks.md#speech-manner)", () => {
   it("on your claim: row 1, the attitude in the notes", async () => {
     for (const text of ["zazozon theguyom vowurol.", "thagebem zazozon vowurol."]) {

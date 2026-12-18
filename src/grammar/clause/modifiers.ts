@@ -73,7 +73,7 @@ export const grammar = {
       reads: {
         class: "detail:degree",
         classKey: "slot:w",
-        classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending",
+        classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending. A plain `/w/` degree word right before a `/th/` sake word, or before a `/w/` feeling word, is a degree detail of that word's sake frame (`details`); before a `/w/` feeling word, not of the stimulus `goyom` (`feelings.md#feeling-strength`)",
       },
       // The realizer writes a plain `/w/` word by its read gloss, a resume by its root's label (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },

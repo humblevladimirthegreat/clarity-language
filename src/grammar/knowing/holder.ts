@@ -525,7 +525,6 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", quote: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
     ],
     pending: [
-      { anchor: "holder.md#what-the-holder-covers", quote: "Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`).", why: "the solver leaves the seam word's grounds unread (`left unused lexReading:standIn`), so *did Ahelan scream?* is unknown, where the same grounds on a channel with no holder answer yes" },
       { anchor: "holder.md#what-the-holder-covers", quote: "Exception, one rule for expectation words: a holder on a word that names an expectation the event goes against owns only that expectation, and the event stays your claim", why: "the `holder` × `hinge.although` pair exception states the `thezem` case, but a pair exception runs no witness, and no field names the expectation words as one kind" },
     ],
   },

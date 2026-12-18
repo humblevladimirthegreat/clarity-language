@@ -221,8 +221,9 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"], tables: Clas
 }
 
 /**
- * MAY, NOTIONAL, RESIDUE and FORMER take no offset from now, zero included (dated-channel.md#counting-from-now): the
- * row `offsetHost`, on every clause's `/h/` units and on a bar.
+ * MAY, NOTIONAL, RESIDUE, FORMER and a speaker attitude take no offset from now, zero included
+ * (dated-channel.md#counting-from-now, feelings.md#speaker-attitude): the row `offsetHost`, on every clause's `/h/` units
+ * and on a bar.
  */
 function enforceOffsetHost(word: LexWord, hosted: HUnit["hosted"], tables: ClassifyTables): void {
   if (hosted) enforceAfterRow("offsetHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);

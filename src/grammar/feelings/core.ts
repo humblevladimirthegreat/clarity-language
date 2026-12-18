@@ -42,6 +42,11 @@ export const grammar = {
         { anchor: "feelings.md#feeling-duration", quote: "last ending of a feeling word = how long the feeling itself lasts, the same *how long the effect lasts* scale as the sake word's own ending (sakes#time-horizon-endings-on-met), a gloss of the ending traits (knowing#ending-traits): `-l` pinned, SETTLED (settled in: hours, days, a mood), `-m` open, LINGERING (the middle: stays a while, then passes; the one to say when unsure, knowing#when-unsure), `-r` displaced, FLEETING (a flash or a wave that will pass)." },
         { anchor: "feelings.md#feeling-duration", quote: "Contrast: `zonal wawethumel goyom blalazun.` vs `zonal wawethumer goyom blalazun.`" },
         { anchor: "feelings.md#feeling-duration", quote: "The word uses the scale twice: the sake word's ending, mid-word = the situation (cost can be changed, is for good, or has passed); the last ending = the feeling; the two need not match: `thawethulual`, `thawethuluar`, `thawethurual`, `thawethumuar`." },
+        // A degree word right before a feeling word grades that feeling word, on `/w/` as on `/th/`: the reader puts it on
+        // the feeling word's sake frame (`modifier`, read-terms.ts; `frameDetails`, read.ts), not on the stimulus `goyom`
+        // (the `slot:w` note on `sentence.gPackage.W`, clause/modifiers.ts), so two feeling words each keep their own.
+        { anchor: "feelings.md#feeling-strength", quote: "strength = a `/w/` degree word right before the feeling word (`wamezem` slightly, `wohalal` overwhelmingly); before a `/w/` feeling word it grades the feeling, not the stimulus" },
+        { anchor: "feelings.md#feeling-strength", quote: "A `/th/` feeling word takes the degree word the same way (`wohalal thawethumoem.`)." },
         { anchor: "feelings.md#feeling-strength", quote: "Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.`" },
         { anchor: "feelings.md#feeling-suggests", quote: "MAY → the cost is predicted, not real" },
       ],
@@ -77,6 +82,10 @@ export const grammar = {
         { text: "thawethumuar.", teach: true },
         { text: "zezuyol wohalal wuwathumael goyom.", teach: true },
         { text: "zezuyol wohalal wuwathumaer goyom.", teach: true },
+        { text: "zonal wamezem wawethumem goyom blalazun.", teach: true },
+        { text: "zonal wohalal wawethumem goyom blalazun.", teach: true },
+        { text: "wohalal thawethumoem.", teach: true },
+        "zonal wamezem wawethumem wohalal wudathumum goyom.",
       ],
       reject: [],
       // The feeling word under NOTIONAL and over it read apart; after the verb it still covers a later NOTIONAL.
@@ -84,6 +93,9 @@ export const grammar = {
         ["zonal wawethumam goyom.", "zonal wawethumaem goyom."],
         ["zonal wawethumel goyom blalazun.", "zonal wawethumer goyom blalazun."],
         ["zezuyol wohalal wuwathumael goyom.", "zezuyol wohalal wuwathumaer goyom."],
+        ["zonal wamezem wawethumem goyom blalazun.", "zonal wohalal wawethumem goyom blalazun."],
+        // Each degree word grades the feeling word right after it, so swapping them changes the reading.
+        ["zonal wamezem wawethumem wohalal wudathumum goyom.", "zonal wohalal wawethumem wamezem wudathumum goyom."],
         ["thudathumum.", "thudathum."],
         ["zalazun theyum vudurul thawethumam.", "thawethumam zalazun theyum vudurul."],
         ["thudathumum.", "thudathumul."],

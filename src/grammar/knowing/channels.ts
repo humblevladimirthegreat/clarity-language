@@ -256,6 +256,19 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
       predicate: "hostedTerm",
       reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
+      // The grounds on your own channel are row 31's, on overlay.evidential.th above. On a holder's seam word they are
+      // yours too (holder.md#what-the-holder-covers): `claimReading` (translate.ts) reads them through `groundsOf` when the
+      // holder and its seam channel are the reading's only frames; grounds after another channel under the holder stay left.
+      solve: {
+        fn: "groundsOf",
+        table: {
+          row: 89,
+          title: "Grounds on a holder's seam word",
+          keys: "`overlay:evidential:th` as the seam word of `xFamily:holder`, with a hosted clause, `lexReading:standIn`",
+          anchors: "`holder.md#what-the-holder-covers`",
+          program: "*Holders* row 1 with the seam word's `via(Id, Channel)`, row 1 on the grounds, and the data `holds(grounds(E, view(H, T))) :- on(Id).` (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`: `grounds(ozumu(z(ahela)), view(azozo, abuvu(z(alazu))))`): the grounds are yours and asserted, as row 31's are. Grounds after another channel under the holder, the seam word with any other frame, and MAY as the seam word stay left",
+        },
+      },
       // The realizer writes a channel with grounds last in the body, right before its clause (`placeStanceWords`,
       // frames-stance.ts), and a forecast's offset then the stand-in word as one `bl-` pair (`offsetGroundsOf`).
       prefer: { preferSlot: "grounds", realize: "offsetGroundsOf" },
@@ -269,6 +282,8 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED." },
         { anchor: "evidentiality.md#evidence-clause", quote: "Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now." },
         { anchor: "evidentiality.md#evidence-clause", quote: "Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`)." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "except grounds on the seam word (yours)" },
         { anchor: "evidentiality.md#deduction", quote: "DEDUCED `thanam` on the conclusion + the premises after `blarl` (an evidence clause) = *P, so Q*: if the premises hold, the conclusion must hold; you assert both: `zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.` Several premises → a clause join; a join after `blarl` stays in the dependent, so every premise is grounds." },
       ],
       accept: [
@@ -278,6 +293,7 @@ export const grammar = {
         { text: "verulal thubol blral blarl zugalal gagulel.", teach: true },
         { text: "zalazun vabuvul theyom blarl zazozon thugem vozumul.", teach: true },
         { text: "zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.", teach: true },
+        { text: "zalazun vabuvul theyomazozon blarl zahelan vozumul.", teach: true },
       ],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
       differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],
