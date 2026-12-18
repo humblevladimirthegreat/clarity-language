@@ -19,8 +19,9 @@ import { parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
 import { MAP_FIELDS, mapSlot, replacePositionCore, spliceWord, type MapField } from "../find/rewrite.js";
 import { project } from "../realize/meaning.js";
-import { corpus, isPhrase, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
+import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
+import { memoByCache, type TripCache } from "./trip-cache.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
 export const VARIANT_CAP = 6;
@@ -46,16 +47,28 @@ function placedWords(text: string, tables: ClassifyTables): FoundWord[] {
   return (parsed?.words ?? []).filter((item) => item.position >= 0);
 }
 
-/** The slot domains: for each (field, family kind), the values it takes over the placed words of `texts`, sorted. */
-export function slotDomains(texts: readonly string[], tables: ClassifyTables): Map<string, string[]> {
-  const sets = new Map<string, Set<string>>();
-  for (const item of texts.flatMap((text) => placedWords(text, tables))) {
+/** A text's slot values: for each placed word and field, its domain key (`domainKey`) and value, in order. */
+function slotValues(text: string, tables: ClassifyTables): [string, string][] {
+  const out: [string, string][] = [];
+  for (const item of placedWords(text, tables)) {
     for (const field of MAP_FIELDS) {
       const value = mapSlot(item.word, field);
       if (value === undefined || !mappable(field, value)) continue;
-      const key = domainKey(item.word, field);
-      (sets.get(key) ?? sets.set(key, new Set()).get(key)!).add(value);
+      out.push([domainKey(item.word, field), value]);
     }
+  }
+  return out;
+}
+
+/**
+ * The slot domains: for each (field, family kind), the values it takes over the placed words of `texts`, sorted. With a
+ * trip cache, a text's values it holds are not parsed again.
+ */
+export function slotDomains(texts: readonly string[], tables: ClassifyTables, cache?: TripCache): Map<string, string[]> {
+  const sets = new Map<string, Set<string>>();
+  for (const text of texts) {
+    const values = cache ? cache.slots.get(text, () => slotValues(text, tables)) : slotValues(text, tables);
+    for (const [key, value] of values) (sets.get(key) ?? sets.set(key, new Set()).get(key)!).add(value);
   }
   return new Map([...sets].map(([key, set]) => [key, [...set].sort()]));
 }
@@ -91,9 +104,22 @@ function candidates(text: string, words: readonly FoundWord[], domains: Map<stri
 
 /**
  * The variant a candidate makes, or undefined when it does not read as one turn (`TurnRejected`) or has an `unread`
- * entry. A throw from the reader, `project` or the gloss of a text that read is a bug and passes through.
+ * entry. A throw from the reader, `project` or the gloss of a text that read is a bug and passes through. With a trip
+ * cache, a candidate it holds is not read: one kept becomes a variant read only when asked for (`lazyEntry`).
  */
-export function variantOf(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables): Variant | undefined {
+export function variantOf(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables, cache?: TripCache): Variant | undefined {
+  const kept = cache?.variants.find(candidate.text);
+  if (kept === null) return undefined;
+  const source = `${entry.source} (${candidate.change})`;
+  const extra = (gloss: string) => ({ original: entry.ageben, gloss, change: candidate.change });
+  if (kept !== undefined) return Object.assign(lazyEntry(candidate.text, source, () => readTurn(candidate.text, tables, entry.source), (readings) => project(readings, tables)), extra(kept));
+  const variant = freshVariant(entry, candidate, tables);
+  cache?.variants.keep(candidate.text, variant ? variant.gloss : null);
+  return variant;
+}
+
+/** {@link variantOf} with no cache. */
+function freshVariant(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables): Variant | undefined {
   let read;
   try {
     read = readTurnParsed(candidate.text, tables, entry.source);
@@ -111,13 +137,14 @@ export function variantOf(entry: CorpusEntry, candidate: Candidate, tables: Clas
 
 /**
  * An example's variants over `domains`: its candidates in turn, each kept when it reads (`variantOf`) and its gloss is
- * not in `seen` (which gains it), until `cap` are kept.
+ * not in `seen` (which gains it), until `cap` are kept. With a trip cache, its candidates and their verdicts are kept.
  */
-export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[]>, tables: ClassifyTables, seen = new Set<string>(), cap = VARIANT_CAP): Variant[] {
+export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[]>, tables: ClassifyTables, seen = new Set<string>(), cap = VARIANT_CAP, cache?: TripCache): Variant[] {
   const out: Variant[] = [];
-  for (const candidate of candidates(entry.ageben, placedWords(entry.ageben, tables), domains)) {
+  const make = (): Candidate[] => candidates(entry.ageben, placedWords(entry.ageben, tables), domains);
+  for (const candidate of cache ? cache.candidates.get(cache.candidateKey(domains, entry.ageben), make) : make()) {
     if (out.length >= cap) break;
-    const variant = variantOf(entry, candidate, tables);
+    const variant = variantOf(entry, candidate, tables, cache);
     if (!variant || seen.has(variant.gloss)) continue;
     seen.add(variant.gloss);
     out.push(variant);
@@ -125,39 +152,48 @@ export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[
   return out;
 }
 
-const cache = new WeakMap<ClassifyTables, Variant[]>();
-
-/** Every doc example's variants, at most `VARIANT_CAP` each, deduped by gloss (an original's gloss included), once per process. */
-export function variantCorpus(tables: ClassifyTables): Variant[] {
-  const cached = cache.get(tables);
-  if (cached) return cached;
-  const { entries } = corpus(tables);
-  const domains = slotDomains(entries.map((entry) => entry.ageben), tables);
-  const seen = new Set<string>();
-  for (const entry of entries) {
-    try {
-      seen.add(morphGlossLine(entry.ageben, tables, { parsed: corpusParse(entry.ageben, tables) }));
-    } catch (error) {
-      // An original the parser rejects dedupes nothing; anything else is a bug.
-      if (!isParseRejection(error)) throw error;
-    }
+/** An original's gloss, or null when the parser rejects it. */
+function originalGloss(text: string, tables: ClassifyTables): string | null {
+  try {
+    return morphGlossLine(text, tables, { parsed: corpusParse(text, tables) });
+  } catch (error) {
+    // An original the parser rejects dedupes nothing; anything else is a bug.
+    if (!isParseRejection(error)) throw error;
+    return null;
   }
-  const out = entries.flatMap((entry) => exampleVariants(entry, domains, tables, seen));
-  cache.set(tables, out);
-  return out;
+}
+
+const memo = memoByCache<Variant[]>();
+
+/**
+ * Every doc example's variants, at most `VARIANT_CAP` each, deduped by gloss (an original's gloss included), once per
+ * process; with a trip cache, each step that parses is kept by text.
+ */
+export function variantCorpus(tables: ClassifyTables, cache?: TripCache): Variant[] {
+  return memo(tables, cache, () => {
+    const { entries } = corpus(tables, cache);
+    const domains = slotDomains(entries.map((entry) => entry.ageben), tables, cache);
+    const seen = new Set<string>();
+    for (const entry of entries) {
+      const gloss = cache ? cache.glosses.get(entry.ageben, () => originalGloss(entry.ageben, tables)) : originalGloss(entry.ageben, tables);
+      if (gloss !== null) seen.add(gloss);
+    }
+    return entries.flatMap((entry) => exampleVariants(entry, domains, tables, seen, VARIANT_CAP, cache));
+  });
 }
 
 /** The round trip over the variant corpus: each variant's `Trip`, its source the example's with the change in brackets. */
-export function variantTrips(tables: ClassifyTables): Trip[] {
-  return variantCorpus(tables).map((variant) => tripEntry(variant, tables));
+export function variantTrips(tables: ClassifyTables, cache?: TripCache): Trip[] {
+  return variantCorpus(tables, cache).map((variant) => tripEntry(variant, tables, cache));
 }
 
 /**
  * The variants that read the same as their original (`sameReadings`) though their glosses differ: a lost distinction or
- * an unstated equivalence, triaged as a `different` trip is.
+ * an unstated equivalence, triaged as a `different` trip is. With a trip cache, each verdict is kept by both texts.
  */
-export function sameAsOriginal(tables: ClassifyTables): Variant[] {
-  return variantCorpus(tables).filter((variant) => sameReadings(variant.original, variant.ageben, tables).verdict === "same");
+export function sameAsOriginal(tables: ClassifyTables, cache?: TripCache): Variant[] {
+  const same = (variant: Variant): boolean => sameReadings(variant.original, variant.ageben, tables).verdict === "same";
+  return variantCorpus(tables, cache).filter((variant) => (cache ? cache.same.get(JSON.stringify([variant.original, variant.ageben]), () => same(variant)) : same(variant)));
 }
 
 /** Every variant whose gloss the bare index does not spell (`spell-docs --variants`), by the leaf it stopped on. */

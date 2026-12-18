@@ -15,6 +15,7 @@ import type { ParseResult } from "../parse/types.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
 import { type MeaningReading, project } from "../realize/meaning.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
+import { memoByCache, type TripCache } from "./trip-cache.js";
 
 /** One doc example with its readings (read as a one-turn log) and their projection. */
 export type CorpusEntry = { ageben: string; source: string; readings: Reading[]; meanings: MeaningReading[] };
@@ -94,28 +95,66 @@ export function oneTurnParse(tables: ClassifyTables): { parse: LogParse; plain: 
   return { parse, plain: () => kept };
 }
 
-const cache = new WeakMap<ClassifyTables, Corpus>();
+/**
+ * An entry whose readings (`read`) and meanings (`projectAll`) are computed when first asked for: a trip the trip cache
+ * serves asks for neither. Its fields read as a fresh entry's do.
+ */
+export function lazyEntry(ageben: string, source: string, read: () => Reading[], projectAll: (readings: Reading[]) => MeaningReading[]): CorpusEntry {
+  let readings: Reading[] | undefined;
+  let meanings: MeaningReading[] | undefined;
+  return {
+    ageben,
+    source,
+    get readings() {
+      return (readings ??= read());
+    },
+    get meanings() {
+      return (meanings ??= projectAll(this.readings));
+    },
+  };
+}
 
-/** Every doc example, read and projected once per process. */
-export function corpus(tables: ClassifyTables = loadDefaultTables()): Corpus {
-  const cached = cache.get(tables);
-  if (cached) return cached;
-  const out: Corpus = { entries: [], unparsed: [] };
-  for (const example of buildExampleIndex(GRAMMAR_DIR, tables)) {
-    let readings: Reading[];
-    try {
-      readings = readTurn(example.ageben, tables, example.source);
-    } catch (error) {
-      if (!(error instanceof TurnRejected)) throw error;
-      out.unparsed.push({ ageben: example.ageben, source: example.source, error: (error as Error).message });
-      continue; // The reader sweep reports these too.
-    }
-    try {
-      out.entries.push({ ageben: example.ageben, source: example.source, readings, meanings: project(readings, tables) });
-    } catch (error) {
-      throw new Error(`${example.source} ${example.ageben}: ${(error as Error).message}`, { cause: error });
-    }
+/** A doc example's readings projected; a throw names the example. */
+function projectExample(readings: Reading[], tables: ClassifyTables, example: { ageben: string; source: string }): MeaningReading[] {
+  try {
+    return project(readings, tables);
+  } catch (error) {
+    throw new Error(`${example.source} ${example.ageben}: ${(error as Error).message}`, { cause: error });
   }
-  cache.set(tables, out);
-  return out;
+}
+
+const memo = memoByCache<Corpus>();
+
+/**
+ * Every doc example, read and projected once per process. With a trip cache, a text whose turn it holds is not read:
+ * one that read becomes an entry read only when asked for (`lazyEntry`), one rejected an `unparsed` with its message.
+ */
+export function corpus(tables: ClassifyTables = loadDefaultTables(), cache?: TripCache): Corpus {
+  return memo(tables, cache, () => {
+    const out: Corpus = { entries: [], unparsed: [] };
+    for (const example of buildExampleIndex(GRAMMAR_DIR, tables)) {
+      const { ageben, source } = example;
+      const kept = cache?.turns.find(ageben);
+      if (kept === true) {
+        out.entries.push(lazyEntry(ageben, source, () => readTurn(ageben, tables, source), (readings) => projectExample(readings, tables, example)));
+        continue;
+      }
+      if (kept !== undefined) {
+        out.unparsed.push({ ageben, source, error: kept });
+        continue;
+      }
+      let readings: Reading[];
+      try {
+        readings = readTurn(ageben, tables, source);
+      } catch (error) {
+        if (!(error instanceof TurnRejected)) throw error;
+        cache?.turns.keep(ageben, error.message);
+        out.unparsed.push({ ageben, source, error: error.message });
+        continue; // The reader sweep reports these too.
+      }
+      cache?.turns.keep(ageben, true);
+      out.entries.push({ ageben, source, readings, meanings: projectExample(readings, tables, example) });
+    }
+    return out;
+  });
 }

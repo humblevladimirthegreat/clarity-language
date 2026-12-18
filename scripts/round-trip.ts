@@ -3,7 +3,8 @@
  * (src/round-trip/round-trip.ts), printed as counts by verdict and by the key each trip is filed under: the key of its
  * first gap or difference, the one triage starts from. Its other modes keep and check the ratchet, list the trips
  * behind a key, tally their reasons, count every gap, judge the rows' preference witnesses, and run on the variant
- * corpus. One text or one gloss: `npm run realize`.
+ * corpus. One text or one gloss: `npm run realize`. A run seeds the parser from the lookahead cache and keeps its trips in
+ * the trip cache (scripts/lib/trip-cache-file.ts); `--no-cache` runs with neither.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -11,6 +12,7 @@ import { dirname } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
+import { useLookaheadCache } from "../src/parse/lookahead-cache.js";
 import { gapSite } from "../src/realize/gaps.js";
 import { preferLines, preferWitnesses, runCase, writer } from "../src/round-trip/prefer-witnesses.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
@@ -30,11 +32,13 @@ import {
   type TripGaps,
 } from "../src/round-trip/round-trip.js";
 import { readRatchet, writeRatchet, type RatchetName } from "../src/round-trip/ratchet-files.js";
+import type { TripCache } from "../src/round-trip/trip-cache.js";
 import { sameAsOriginal, variantCorpus, variantTrips } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
+import { readTripCache, saveTripCache, tripCacheFile, tripFingerprint } from "./lib/trip-cache-file.ts";
 
 const keyWord = (word: string): boolean => !word.startsWith("--");
 const positive = (value: string) => /^[1-9]\d*$/.test(value) || "a positive whole number";
@@ -135,6 +139,14 @@ const cli = defineCli({
         "the default run also counts the variants that read the same as their original (a lost distinction or an unstated\n" +
         "equivalence) and lists them in tmp/logs/round-trip-variants-same.txt",
     },
+    "no-cache": {
+      type: "boolean",
+      help:
+        "with any of the above: run with no cache, neither seeding the parser from the lookahead cache\n" +
+        "(tmp/cache/lookahead.json) nor serving or keeping trips in the trip cache (tmp/cache/round-trip-trips.json, under\n" +
+        "--variants round-trip-variants-trips.json; docs/meta/realizer.md#trip-cache). --detail, --all-gaps and --prefer\n" +
+        "never use the trip cache",
+    },
   },
   args: [
     {
@@ -156,12 +168,15 @@ const cli = defineCli({
 });
 
 const { flags, args: files } = cli.parse(process.argv.slice(2));
-/** The flags given, but --variants. */
+/** The flags given, but --variants and --no-cache. */
 const given = Object.entries(flags)
-  .filter(([name, value]) => name !== "variants" && value !== undefined && value !== false)
+  .filter(([name, value]) => name !== "variants" && name !== "no-cache" && value !== undefined && value !== false)
   .map(([name]) => `--${name}`);
 const others = (...allowed: string[]): string[] => given.filter((name) => !allowed.includes(name));
 if (files.FILE.length && !flags.prefer) cli.refuse("a grammar FILE goes with --prefer");
+const noCache = flags["no-cache"];
+// Before the first parse: the parser starts from the DFA states an earlier run learned (docs/meta/parser-pipeline.md#lookahead-cache).
+if (!noCache) useLookaheadCache();
 if (flags.prefer) {
   if (given.length > 1 || flags.variants) cli.refuse("--prefer takes grammar files and no other flag");
   printPrefer(files.FILE);
@@ -211,8 +226,10 @@ if (gapsMode) {
   console.log(`\n${((Date.now() - started) / 1000).toFixed(1)} s`);
   process.exit(0);
 }
+/** The trip cache: none with --no-cache, nor for --detail, whose gap sites need each trip's `error`, which it does not keep. */
+const tripCache = noCache || listFlag === "--detail" ? undefined : openTripCache();
 const tables = loadDefaultTables();
-const trips = variants ? variantTrips(tables) : roundTrip(tables);
+const trips = variants ? variantTrips(tables, tripCache) : roundTrip(tables, tripCache);
 
 if (listFlag === "--texts") {
   console.log(formatTexts(tripTexts(trips, listKeys), listKeys, { counted: "trips", none: "trip" }).join("\n"));
@@ -256,10 +273,33 @@ if (diff && !before) {
 }
 
 const counts = countTrips(trips);
-const out = [...(before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)), ...rareVerdicts(trips), ...(variants ? sameLines() : []), "", `${((Date.now() - started) / 1000).toFixed(1)} s`];
+const out = [...(before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)), ...rareVerdicts(trips), ...(variants ? sameLines() : []), "", `${((Date.now() - started) / 1000).toFixed(1)} s${keptLine()}`];
 if (save) out.push(`Saved to ${writeSnapshot(SAVE, counts)}`);
 console.log(out.join("\n"));
 console.log(`Output saved to ${writeLog(named("round-trip-last.log"), out)}`);
+
+/**
+ * The mode's trip cache (docs/meta/realizer.md#trip-cache), read under the fingerprint of what a trip reads and saved
+ * at exit with the entries this run used; none, said on stderr, when the fingerprint cannot be made.
+ */
+function openTripCache(): TripCache | undefined {
+  const fingerprint = tripFingerprint();
+  if (!("key" in fingerprint)) {
+    console.error(`No trip cache: ${fingerprint.reason}`);
+    return undefined;
+  }
+  const file = tripCacheFile(named("round-trip-trips.json"));
+  const cache = readTripCache(file, fingerprint.key);
+  process.on("exit", () => saveTripCache(file, fingerprint.key, cache));
+  return cache;
+}
+
+/** For the timing line: how many trips the trip cache served. */
+function keptLine(): string {
+  if (!tripCache) return "";
+  const { hits, misses } = tripCache.trips;
+  return `, ${hits} of ${hits + misses} trips from the trip cache`;
+}
 
 /** Each matching trip in full; the first `max` on stdout (with `perKey`, at most that many from each key), all in a log file. */
 function printDetail(all: readonly Trip[], keys: readonly string[], max: number, perKey?: number): void {
@@ -308,9 +348,9 @@ function risenTexts(all: readonly Trip[], keys: readonly string[]): string[] {
 
 /** The variants that read the same as their original (`sameAsOriginal`): their count, and each in a log. */
 function sameLines(): string[] {
-  const same = sameAsOriginal(tables);
+  const same = sameAsOriginal(tables, tripCache);
   const file = writeLog(named("round-trip-same.txt"), same.map((v) => `${v.source}\t${v.original}\t${v.ageben}`));
-  return ["", `variants that read the same as their original (gloss differs): ${same.length} of ${variantCorpus(tables).length}, in ${file}`];
+  return ["", `variants that read the same as their original (gloss differs): ${same.length} of ${variantCorpus(tables, tripCache).length}, in ${file}`];
 }
 
 /** The trips behind each verdict with at most `RARE` of them (not `ok`, not skipped), so they need no `--texts` run. */
