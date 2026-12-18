@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
+import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
-import { GRAMMAR_FILES } from "./index.js";
+import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, SlotTemplate, TranslationRow } from "./types.js";
 
@@ -445,6 +445,26 @@ describe("grammar row class fields", () => {
   });
 });
 
+describe("grammar row word-kind traits", () => {
+  const kind: ConstructionRow = { ...base, id: "kindSlot", rejection: "pointerSlot", seats: ["z", "d", "b"] };
+  const reserved: ConstructionRow = { id: "reserved.kindSlot", shape: "word", status: "open", note: "n", accept: [], reject: [] };
+  const run = (...rows: ConstructionRow[]) => checkTraitRows([fileWith(...rows)]).map((f) => `${f.row}: ${f.message}`);
+
+  it("passes a word kind with its seats, its complement and a closed retired root, and the repo's files as written", () => {
+    assert.deepEqual(run(kind, { ...reserved, complementOf: "kindSlot" }, { ...reserved, id: "retiredNotYet", status: "closed", decision: "D-76", retired: true }), []);
+    assert.deepEqual(checkTraitRows(GRAMMAR_SOURCES), []);
+  });
+
+  it("reports a word kind's letters or endings written as slots, a reserved twin with its own rejection, and an open retired root", () => {
+    assert.deepEqual(run({ ...base, id: "letters", rejection: "pointerSlot", slots: [{ letters: ["z"] }], slotsList: "allowed" }, { ...base, id: "ends", rejection: "tagEnding", slots: [{ endings: ["l"] }], slotsList: "allowed" }), [
+      "letters: the letters or endings a word kind takes are its seats: write `seats`, not slots",
+      "ends: the letters or endings a word kind takes are its endings: write `endings`, not slots",
+    ]);
+    assert.deepEqual(run(kind, { ...reserved, rejection: "pointerSlot" }), ['reserved.kindSlot: a reserved row of the word kind kindSlot: write `complementOf: "kindSlot"` in place of its rejection']);
+    assert.deepEqual(run({ ...reserved, retired: true }), ["reserved.kindSlot: a retired root is closed"]);
+  });
+});
+
 describe("grammar row translation table", () => {
   const table = (row: number, title = `Row ${row}`): TranslationRow => ({ row, title, keys: "`unit:vp`", anchors: "`clause.md#who-acts`", program: "`holds(T) :- on(Id).`" });
   const solved = (id: string, ...rows: TranslationRow[]): ConstructionRow => ({ ...base, id, solve: rows.map((t) => ({ takes: ["unit:vp"], rules: [], noRule: true as const, table: t })) });
@@ -694,7 +714,7 @@ describe("grammar row fields", () => {
     const need = "a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected";
     const refuse = "slotsList goes only on a word row with a rejection, slots and no predicate";
     assert.deepEqual(fieldsOf(listed), [need]);
-    assert.deepEqual(fieldsOf({ ...listed, slotsList: "allowed" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slots: [{ letters: ["h"], endings: ["m"] }], slotsList: "allowed" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected", predicate: "isNonHostSeam" }), [refuse]);
     assert.deepEqual(fieldsOf({ ...listed, slots: [], slotsList: "allowed" }), [refuse]);
