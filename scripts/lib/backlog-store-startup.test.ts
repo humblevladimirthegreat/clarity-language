@@ -71,7 +71,7 @@ describe("prepareStore", () => {
     assert.match(moved.logged[1]!, /^there is no runner settings file at .*; the runner's settings start at their defaults$/, "the settings step logs why it imported none");
     assert.match(moved.logged[2]!, /^session build names: 0 event\(s\) rewritten$/);
     assert.equal(moved.logged[3], "no retired settings to remove");
-    assert.match(moved.logged[4]!, /from version 4 to 10$/);
+    assert.match(moved.logged[4]!, new RegExp(`from version 4 to ${STORE_VERSION}$`));
     assert.deepEqual([epics, status], [[true, true], ""]);
   });
 
