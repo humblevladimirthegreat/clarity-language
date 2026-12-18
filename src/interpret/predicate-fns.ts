@@ -11,6 +11,7 @@ import { isBarStance, isHolderSeamW, isNonHostSeam, isZoneStance, markMentions }
 import { addFeelingHost, covaryingScales } from "../parse/construction-trace.js";
 import { stackKind } from "../parse/enforce-act.js";
 import { enforcePointer } from "../parse/enforce-binding.js";
+import { enforceRecastPlace } from "../parse/enforce-recast.js";
 import { clauseHasOneIsland, islandGroupHasNoDependent, islandGroupHasNoIsland, islandGroupIsWholeClause, islandHasBinder, PREDICATES, SIDE_PREDICATES } from "../parse/enforce-rows.js";
 import {
   enforceBars,
@@ -102,6 +103,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceOffsets: { fn: enforceOffsets, stays: "field", why: "a number-body field *signed, not zero* (F3), and a slot over several sets (F4)" },
   enforceOnePerRole: { fn: enforceOnePerRole, stays: "field", why: "the hook exception in a per-role count over a unit list" },
   enforcePointer: { fn: enforcePointer, stays: "field", why: "a slot on the binding's antecedent (a role-pronoun root or a generic pronoun)" },
+  enforceRecastPlace: { fn: enforceRecastPlace, stays: "field", why: "a slot on the binding's antecedent (the lexicon kind of its root)" },
   enforceRespectively: { fn: enforceRespectively, stays: "field", why: "a partner over another list's length and its join's series" },
   enforceResult: { fn: enforceResult, stays: "field", why: "the body's fragment, a body's minimum of units and the linker's topic effect" },
   enforceSameRole: { fn: SIDE_PREDICATES["enforceSameRole"]!, stays: "field", why: "a partner exception for a clause join before the hook" },

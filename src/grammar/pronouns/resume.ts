@@ -61,6 +61,7 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "Two-root word resumes with its whole stem: `debahehar` the bedroom" },
         { anchor: "pronouns.md#resume-r", quote: "quoted words neither reach out nor are reached." },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "same-role resume (the antecedent's role letter + whole stem + `-r`) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`)." },
+        { anchor: "resume-sense.md#how-english-approximates-r", quote: "Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume." },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "*too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too)." },
         { anchor: "resume-sense.md#resume-sense", quote: "a root with two senses (concrete on `-l`, abstract on `-m`: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r` = the most recent word with that stem, whichever sense it had." },
         { anchor: "resume-sense.md#resume-sense", quote: "Pin when both senses are in the conversation: `-rl` = the concrete sense, `-rm` = the abstract sense (this `m` = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty)." },
@@ -102,6 +103,9 @@ export const grammar = {
         { text: "zazozon zalazun zal dazozor vayebel.", teach: true },
       ],
       reject: [],
+      // A `/th/` resume of a hinge is that hinge again, with its condition: `thoher` after `thohem blerulal` reads as a
+      // second `thohem blerulal` (`resumedHinge`, src/interpret/read-resumed-frame.ts).
+      same: [["zalazun vowurol thohem blerulal. zazozon vowurol thoher.", "zalazun vowurol thohem blerulal. zazozon vowurol thohem blerulal."]],
       differ: [
         ["zodozel vowurol. zodozer vehohel.", "zodozel vowurol. zodozel vehohel."],
         ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."],
@@ -254,6 +258,31 @@ export const grammar = {
       ],
     },
     {
+      // A place recast on `/h/`: a content resume on `/h/` whose antecedent is a noun of one root with lexicon kind
+      // `place`. No slot field reads the antecedent's lexicon kind, so the rule stays code (enforceRecastPlace,
+      // src/parse/enforce-recast.ts).
+      id: "recastPlaceOnH",
+      shape: "predicate",
+      rejection: "recastPlaceOnH",
+      slots: [{ letters: ["h"], endings: ["r"] }],
+      predicate: "enforceRecastPlace",
+      status: "closed",
+      decision: "D-102",
+      advice: "To say *there* of a place already named, write the hook that says where and resume the place in `/b/` (`al blohahar`).",
+      message: "/h/ names when or how, so a place is not recast on /h/: for there, write the hook and resume the place in /b/ (al blohahar)",
+      messageAt: "resume-sense.md#resuming-in-a-different-role",
+      cite: [
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "A place doesn't go on `/h/`." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "To say *there* of a place already named, write the hook that says where and resume the place in `/b/`: after `dohahal`, `al blohahar` is *in that house*." },
+        {
+          anchor: "resume-sense.md#resuming-in-a-different-role",
+          quote: "Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`.",
+        },
+      ],
+      accept: [{ text: "zanurul gugowul. zazozon vowurol hanurur.", teach: true }, "zazozon dohahal vayebel. zalazun vowurol al blohahar."],
+      reject: ["zazozon dohahal vayebel. zalazun vowurol hohahar."],
+    },
+    {
       id: "genericPlural",
       shape: "word",
       rejection: "genericPlural",
@@ -314,9 +343,7 @@ export const grammar = {
     ],
     pending: [
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` = the person actually listening, never anyone at all (generic *you* → `eyen`).", why: "a closed word's reading, which no field states" },
-      { anchor: "resume-sense.md#how-english-approximates-r", quote: "Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume.", why: "the reader leaves `thoher` unread (a `slot:th` note), so `zalazun vowurol thohem blerulal. zazozon vowurol thoher.` claims Azozon walks with no condition, not *in that case*; the `thomar` exception holds" },
       { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too).", why: "the reader takes `vazozor` as a verb of its own with no link to Azozon or to the sitting (`zazozon vehohel. zalazun vazozor.` gives `azozo(z(alazu))`), so *does the same with Azozon* is not read" },
-      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`.", why: "the parser accepts a place recast on `/h/` (`zazozon dohahal vayebel. zalazun vowurol hohahar.`, an `/h/` detail bound to the house)" },
       { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it.", why: "the reader takes `gowuror` as a plain property with no link to the earlier event (`zalazun vowurol. zazozon gowuror.` gives `isa(azozo,owuro)`), so *in the middle of that same event* is not read" },
     ],
   },

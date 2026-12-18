@@ -1,0 +1,45 @@
+/**
+ * A `/th/` resume of a hinge (resume-sense.md#how-english-approximates-r: "`thoher` after `thohem` is the same condition
+ * again"): the frame the scope stage filed as a plain stance word (`slot:th`) is the hinge again, with the same condition.
+ */
+import { classOf } from "./classes.js";
+import { frameOf, wordKey, type Here } from "./read-context.js";
+import type { Frame } from "./types.js";
+import type { Clause, LexWord } from "../parse/types.js";
+
+/** The first word of a resume chain: a resume of a resume reads as the word it resumes. */
+function firstResumed(word: LexWord, here: Here): LexWord | undefined {
+  let first = here.ctx.anaphors.get(word)?.antecedent;
+  for (const seen = new Set<LexWord>(); first?.ending === "r" && !seen.has(first); ) {
+    seen.add(first);
+    const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
+    if (!next) break;
+    first = next;
+  }
+  return first;
+}
+
+/** The `bl-` word a `/th/` word hosts in the clause it stands in, where it hosts one. */
+function hostedWord(word: LexWord, here: Here): LexWord | undefined {
+  for (const clause of here.ctx.scopes.keys() as Iterable<Clause>) {
+    for (const unit of clause.units) if (unit.kind === "h" && unit.unit.word === word) return unit.unit.hosted?.bound;
+  }
+  return undefined;
+}
+
+/**
+ * A `/th/` content resume (`thoher`) whose antecedent is a hinge (`thohem blerulal`) is that hinge again: its frame takes
+ * the hinge's key, family and values, and hosts the hinge's own condition term, one place for the condition.
+ */
+export function resumedHinge(frame: Frame, word: LexWord, here: Here): void {
+  if (frame.key !== "slot:th" || word.ending !== "r" || word.family.kind !== "content" || word.overlay) return;
+  const first = firstResumed(word, here);
+  if (!first?.overlay) return;
+  const key = wordKey(first);
+  if (classOf(key)?.cls !== "frame:hinge") return;
+  const bound = hostedWord(first, here);
+  const hosted = bound ? here.ctx.terms.get(bound) : undefined;
+  if (!hosted) return;
+  const hinge = frameOf(key, first, here);
+  Object.assign(frame, { family: hinge.family, construction: hinge.construction, key, anchor: hinge.anchor, values: hinge.values, hosted });
+}

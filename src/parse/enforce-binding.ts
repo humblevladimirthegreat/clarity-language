@@ -4,6 +4,7 @@ import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
+import { enforceRecastPlace } from "./enforce-recast.js";
 import type { AnaphorBind } from "./types.js";
 
 /**
@@ -14,6 +15,8 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
   for (const bind of anaphors) {
     if (bind.kind === "pointer") enforcePointer(bind, tables);
     enforceBindRow("tagBoundRebind", bind, tables);
+    // A place recast on `/h/`: the row `recastPlaceOnH` (pronouns/resume.ts).
+    enforceRecastPlace(bind, tables);
     if (bind.antecedent) continue;
     enforceBindRow("tagBoundExpired", bind, tables);
     enforceBindRow("numberResumeUnbound", bind, tables);
