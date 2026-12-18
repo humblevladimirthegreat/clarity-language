@@ -49,8 +49,11 @@ export const grammar = {
         { anchor: "word-endings.md#named-n-beginner", quote: "Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*." },
         { anchor: "word-endings.md#named-n-beginner", quote: "Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name)." },
         { anchor: "knowing.md#ending-traits", quote: "Not a trait: on an ordinary content word, `-l` / `-m` / `-n` pick the lexicon reading (the content scale, word-endings#named-n-beginner)." },
+        // `lowerNative` (src/parse/span-scan.ts) reads a capital outside a payload as its lowercase letter, as phonology.md teaches.
+        { anchor: "phonotactics.md#phonotactics", quote: "content word = one lowercase word (a capital reads as its lowercase letter, phonology#phonology)" },
         { anchor: "phonotactics.md#phonotactics", quote: "ending `-l` / `-m` / `-n` / `-r`" },
         { anchor: "phonotactics.md#phonotactics", quote: "word-final `-l` / `-m` / `-n` / `-r`" },
+        { anchor: "phonotactics.md#phonotactics", quote: "`-rn` (names a kind of content)" },
         { anchor: "proper-names.md#countries-traditions", quote: "country and tradition roots are a lexicon class read on the content scale" },
         { anchor: "proper-names.md#countries-traditions", quote: "A country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each." },
         { anchor: "place-name-roots.md#place-name-roots", quote: "Endings as on any country root" },
@@ -68,8 +71,13 @@ export const grammar = {
         "zazozon gazabanam.",
         // A place-name root that keeps a cluster takes them the same way (place-name-roots.md#place-name-roots).
         { text: "zazozon gavranzam.", teach: true },
+        // A capital reads as its lowercase letter (phonology.md#phonology).
+        "Zazozon vowurol.",
+        // A word in `-rn` names a kind of content (phonotactics.md#phonotactics's edge table).
+        "zarn vowurol.",
       ],
       reject: ["zazozob vowurol.", "zazozo vowurol."],
+      same: [["Zazozon vowurol.", "zazozon vowurol."]],
     },
     {
       id: "word.reading.ordinary",
@@ -536,13 +544,10 @@ export const grammar = {
       { anchor: "phonology.md#consonants", quote: "fourteen consonant letters: `b` `d` `g` `h` `z` `v` `r` `l` `n` `m` `th` `w` `y` `x`.", why: "no field states the alphabet: the word grammar rejects a letter outside it (`p` in `zapozon`, `s` in `zasozon`) with no row and no rejection id" },
       { anchor: "phonology.md#consonants", quote: "`th` is one letter written with two characters, and there is no `t`.", why: "no field states the alphabet: the word grammar rejects a lone `t` (`zatozon`) with no row and no rejection id" },
       { anchor: "phonology.md#word-edges", quote: "Inside an ordinary word (no seam, prefix or kept cluster inside it) a consonant only starts a syllable and never closes one", why: "a root-shape rule (no consonant closes a syllable inside an ordinary word); no field states a root's shape, and the word grammar reads `zabzozon`, which only the lexicon refuses" },
-      { anchor: "phonotactics.md#phonotactics", quote: "content word = one lowercase word", why: "the parser lowers native text before it reads it (`lowerNative`, src/parse/span-scan.ts), so it reads `Zazozon vowurol.` as `zazozon vowurol.`" },
-      { anchor: "phonotactics.md#phonotactics", quote: "Edge table = every word edge and every mid-word close", why: "the word grammar also ends a word in `-rn` (`zarn vowurol.`, a kind of content, stand-in-vowels.md), which the table leaves out, and reads a consonant closing a syllable inside a root (`zoburzol`), which only the lexicon refuses" },
+      { anchor: "phonotactics.md#phonotactics", quote: "Edge table = every word edge and every mid-word close", why: "the word grammar reads a consonant closing a syllable inside a root (`zoburzol`), which only the lexicon refuses; no field states a root's shape" },
       { anchor: "phonotactics.md#phonotactics", quote: "Any other consonant inside a word starts a syllable; `l` and `r` inside a root always have a vowel after them", why: "a root-shape rule; no field states a root's shape, and the word grammar reads `zoburzol`, which only the lexicon refuses" },
       { anchor: "phonotactics.md#phonotactics", quote: "Vowel stack (some short grammar words) = two vowels side by side, two syllables, alphabetical order (`u`, `a`, `o`, `e`) → six: `ua`, `uo`, `ue`, `ao`, `ae`, `oe`.", why: "the stack order is the word grammar's: it rejects a reversed stack (`yoal`) with no row and no rejection id, and no field states it" },
       { anchor: "phonotactics.md#number-word-exception", quote: "`'` only inside a code.", why: "no field states where `'` may stand: the word grammar rejects `za'zozon` with no row and no rejection id" },
-      { anchor: "proper-names.md#titled-phrases", quote: "put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase.", why: "a join on `-n` has no name reading: the reader reads `dogudal dedudal dan` as a list (`NAME[…]` is the gloss's only, joins/structure.ts); a hook on `-n` and an `@` span do name their phrase" },
-      { anchor: "proper-names.md#titled-phrases", quote: "Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise.", why: "a join on `-n` has no construction id and no name reading: the reader reads `zalazun dogudal dedudal dan vayebel.` as a list `dan(dogudal, dedudal)`, and `NAME[…]` is the gloss's only (joins/structure.ts)" },
       { anchor: "proper-names.md#multipart-names", quote: "A dictionary compound is one stem with no mid-word `x` (`zebahehal`).", why: "a dictionary word is a lexicon row (`tables.compounds`); no field states one" },
       { anchor: "place-name-roots.md#place-name-roots", quote: "a country or territory name is a root spelled from the English sound; it still starts and ends with a vowel.", why: "the shape of a place-name root is the lexicon's (`convert-word`); no field states a root's shape" },
       { anchor: "place-name-roots.md#place-name-roots", quote: "It may keep a consonant cluster from the English name (`avranza` from *France*).", why: "the shape of a place-name root is the lexicon's (`convert-word`); no field states a root's shape, and the word grammar reads a cluster in any root (`zabzozon`)" },

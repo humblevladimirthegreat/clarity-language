@@ -1,12 +1,11 @@
 // The rows of list-structure.md, rank-joins.md and set-joins.md (JN3): what the engines do today.
-// set-joins.md#named-phrase-n has no row: a list on `-n` has no construction id and no name reading (`NAME[…]` is
-// the gloss's only, gloss-structure.ts).
 //
-// Four groups. The respectively rows: the `wubam` word, its slot before a `/v/` or `/ɡ/` join, and the three rules
+// Five groups. The respectively rows: the `wubam` word, its slot before a `/v/` or `/ɡ/` join, and the three rules
 // that hold it there (`joinDetail`, `unpickedJoin`, `respectivePartner`), none run by position yet (`listLast` has no
 // site). The item hook rows: a hook + `/b/` on the item right before the join. The SHARED rows: what a word right after
 // a join reads as, by the join's series (`classifySharedRole`, resolve.ts, a table in code). The join series rows: the
-// class or frame key of `ao`, `ae`, `oe`, `uo` and `ue`; the `join.<series>` word rows are the set row of lists.ts.
+// class or frame key of `ao`, `ae`, `oe`, `uo` and `ue`; the `join.<series>` word rows are the set row of lists.ts. The
+// named list row: a list on `-n` is one name over its items (`listTerm`, read-terms.ts); it has no construction id.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -464,6 +463,35 @@ export const grammar = {
       same: [["zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."]],
       differ: [["zazozon zalazun zoel gamahum.", "zazozon zalazun zoem gamahum."]],
     },
+
+    // ---- set-joins.md#named-phrase-n: a list named by its join's `-n` ----
+    {
+      id: "reading.namedList",
+      shape: "word",
+      slots: [{ letters: ["z", "d", "b"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      reads: {
+        class: "structure",
+        classKey: "reading:namedList",
+        classAnchor: "set-joins.md#named-phrase-n",
+        classNote: "A list closed by a `/z/`, `/d/` or `/b/` join on `-n` after its items is one name over them, as a proper name is: the list term keeps its members and carries `values.title`, its role letter, as a titled hook carries `values.titleLeft` (`proper-names.md#titled-phrases`)",
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "set-joins.md#named-phrase-n", quote: "the `-n` names the whole list as one title, as it names a person" },
+        { anchor: "set-joins.md#named-phrase-n", quote: "Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle." },
+        { anchor: "set-joins.md#named-phrase-n", quote: "Members keep their usual endings unless a member is itself a name" },
+        { anchor: "proper-names.md#titled-phrases", quote: "put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase." },
+        { anchor: "proper-names.md#titled-phrases", quote: "Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise." },
+      ],
+      accept: [
+        { text: "zobodel zubudal zan", teach: true },
+        { text: "zalazun zahelan zan", teach: true },
+        "zobodel zubudal zan vagedal.",
+        { text: "zalazun dogudal dedudal dan vayebel.", teach: true },
+      ],
+      reject: [],
+      differ: [["zobodel zubudal zal vagedal.", "zobodel zubudal zan vagedal."]],
+    },
   ],
   prose: {
     judged: ["list-structure.md", "rank-joins.md", "set-joins.md"],
@@ -526,9 +554,6 @@ export const grammar = {
       { anchor: "set-joins.md#named-phrase-n", quote: "A list that is no set phrase keeps its usual join ending.", why: "advice on when to use `-n`; no form is ruled out" },
     ],
     pending: [
-      { anchor: "set-joins.md#named-phrase-n", quote: "the `-n` names the whole list as one title, as it names a person", why: "no row holds a named list: a list on `-n` has no construction id, and the reader keeps it the list term `zan(…)` with no name reading (`NAME[…]` is the gloss's only)" },
-      { anchor: "set-joins.md#named-phrase-n", quote: "Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle.", why: "no row holds a named list, and the reader gives `zan` no bundle reading: it differs from `zal` only in having no first-mention binder" },
-      { anchor: "set-joins.md#named-phrase-n", quote: "Members keep their usual endings unless a member is itself a name", why: "no row holds a named list (a list on `-n` has no construction id), so no field can state what its members take" },
     ],
   },
 } satisfies GrammarFile;

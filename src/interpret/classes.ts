@@ -162,6 +162,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "reading:covarying": FROM_ROWS,
   "reading:verbFirstItem": FROM_ROWS,
   "reading:verbSharedNoun": FROM_ROWS,
+  "reading:namedList": FROM_ROWS,
   "reading:fromTo": FROM_ROWS,
   "reading:feelingLandmark": FROM_ROWS,
   "reading:feelingStake": FROM_ROWS,

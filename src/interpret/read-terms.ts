@@ -677,12 +677,15 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
+  // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
+  // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
+  const title = join?.ending === "n" && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === "z" || join.pos === "d" || join.pos === "b") ? join.pos : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),
     members,
     shared: sharedOf(joins, here, noKind),
-    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)) } : {},
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)), ...(title ? { title } : {}) } : {},
     parts,
     ...(frames.length ? { frames } : {}),
     ...(bound ? { bound } : {}),

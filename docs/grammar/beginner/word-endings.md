@@ -33,12 +33,12 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-endings | rows 237c845801a5 | prose 94f4ad1ae122 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #word-endings | rows dbde7df09997 | prose 94f4ad1ae122 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
   reads: structure | key wordFamily:content
-  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots
+  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots
   accept: azozol
   teach: azozol ; azozom ; azozon ; zazozon ; zazozon dazabanal vayebel. ; zazozon gavranzam.
   reject: zazozob vowurol.

@@ -69,6 +69,17 @@ describe("reader (C15): values the realizer reads", () => {
     assert.deepEqual(titled("zazozon vozuyel aol bledudal."), [undefined]);
   });
 
+  it("set-joins.md#named-phrase-n: a list on a join's -n is one name over its items, titled by its role letter", () => {
+    const title = (text: string, role: "z" | "d") => {
+      const term = read(text)[0]!.claim.roles[role];
+      return term?.kind === "list" ? term.values["title"] : term?.kind;
+    };
+    assert.deepEqual(
+      [title("zobodel zubudal zan vagedal.", "z"), title("zalazun dogudal dedudal dan vayebel.", "d"), title("zobodel zubudal zal vagedal.", "z")],
+      ["z", "d", undefined],
+    );
+  });
+
   it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {
     const [named] = read("alazuxen.");
     const greeting = named!.frames.find((f) => f.key === "reading:greeting");

@@ -59,7 +59,7 @@ export function formatTerm(term: Term | undefined): string {
     case "number":
       return `number ${term.word.raw}${tail(term.details)}`;
     case "list":
-      return `${formatListTree(term)}${groupMarks(term.values)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values["role"] ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
+      return `${formatListTree(term)}${term.values["title"] ? " (named)" : ""}${groupMarks(term.values)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values["role"] ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
     case "clause":
       return `clause ${term.reading.id}`;
     case "quote":
