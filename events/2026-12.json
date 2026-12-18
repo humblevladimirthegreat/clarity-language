@@ -74207,5 +74207,574 @@
       "id": "trait-tables-boxes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T13:24:43.001Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 4100,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:43.012Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:24:43.006Z",
+      "id": "forms-literal-lint",
+      "kind": "taken-up"
+    },
+    "seq": 4101,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:45.047Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4102,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:24:45.066Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "kind": "run-started"
+    },
+    "seq": 4103,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:26:40.415Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 8
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4104,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-18T13:29:45.941Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 2,
+      "id": "runner-ui-done-panel",
+      "kind": "resize",
+      "phase": null,
+      "reason": "adds peak context recording and live lock waits on running slots",
+      "to": 3
+    },
+    "seq": 4105,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:31:27.412Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 3,
+      "id": "runner-ui-done-panel",
+      "kind": "resize",
+      "phase": null,
+      "reason": "live lock waits split out to runner-ui-live-lock-waits",
+      "to": 2
+    },
+    "seq": 4106,
+    "subject": {
+      "id": "runner-ui-done-panel",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:36:45.401Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-ui-live-stats",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 4107,
+    "subject": {
+      "id": "runner-ui-live-stats",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:38:06.038Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "phase-started"
+    },
+    "seq": 4108,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:38:12.663Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.16
+      },
+      "finished": "2",
+      "id": "phase-cap-cut",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.16
+      }
+    },
+    "seq": 4109,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:38:13.119Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "finishing"
+    },
+    "seq": 4110,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:38:13.276Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:38:13.234Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "retro",
+      "tip": "997629678d795dd25c8be47e9b4c948c3f0ecee6"
+    },
+    "seq": 4111,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:21.606Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "kind": "phase-started"
+    },
+    "seq": 4112,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:23.304Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.98
+      },
+      "finished": "1",
+      "id": "forms-literal-lint",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.98
+      }
+    },
+    "seq": 4113,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:23.468Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "kind": "finishing"
+    },
+    "seq": 4114,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:23.495Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:42:23.489Z",
+      "id": "forms-literal-lint",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "retro",
+      "tip": "6c03ac31a2d32cdd45b008a98d346f85c4fca58f"
+    },
+    "seq": 4115,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:30.650Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "phase-started"
+    },
+    "seq": 4116,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:06.974Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 48.07
+      },
+      "finished": "1",
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 48.07
+      }
+    },
+    "seq": 4117,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:10.922Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4118,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:24.478Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.76
+      }
+    },
+    "seq": 4119,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:24.501Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:43:24.495Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "rebase",
+      "tip": "08cc1673077d7df8bc9bfb7644ec482a18460bb5"
+    },
+    "seq": 4120,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:24.560Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:43:24.554Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "rebase",
+      "tip": "c5a3ed39b71c40338786d056f757dd11ab07f949"
+    },
+    "seq": 4121,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:43:26.238Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:43:26.233Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "verify",
+      "tip": "0f881f076f6a3e5fb80affd6ea7dc7065097ea7d"
+    },
+    "seq": 4122,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:14.718Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-literal-lint",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.92
+      }
+    },
+    "seq": 4123,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:14.756Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:45:14.741Z",
+      "id": "forms-literal-lint",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "rebase",
+      "tip": "8a2a62d0d0881ca38e3f3d8ab38a76b87a1f7689"
+    },
+    "seq": 4124,
+    "subject": {
+      "id": "forms-literal-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:29.732Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4125,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:29.783Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:45:29.773Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "403ef7c945fd4dec597799696add5054e3aa33df",
+      "step": "merge",
+      "tip": "0f881f076f6a3e5fb80affd6ea7dc7065097ea7d"
+    },
+    "seq": 4126,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:30.024Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:45:30.015Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "d1a932cfc32680b88a0eee457d849043b3c637e4",
+      "step": "fold",
+      "tip": "0f881f076f6a3e5fb80affd6ea7dc7065097ea7d"
+    },
+    "seq": 4127,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:30.485Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T13:45:30.475Z",
+      "id": "phase-cap-cut",
+      "kind": "step-begun",
+      "main": "d1a932cfc32680b88a0eee457d849043b3c637e4",
+      "step": "cleanup",
+      "tip": "0f881f076f6a3e5fb80affd6ea7dc7065097ea7d"
+    },
+    "seq": 4128,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T13:45:30.824Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-cap-cut",
+      "kind": "done"
+    },
+    "seq": 4129,
+    "subject": {
+      "id": "phase-cap-cut",
+      "kind": "story"
+    }
   }
 ]

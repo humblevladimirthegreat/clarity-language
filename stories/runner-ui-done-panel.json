@@ -17,6 +17,24 @@
       "phase": null,
       "reason": "adds recording the merge's change stats in the runner's merge and its resume, beside the UI panel",
       "to": 2
+    },
+    {
+      "after": null,
+      "at": "2026-12-18T13:29:45.941Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "adds peak context recording and live lock waits on running slots",
+      "to": 3
+    },
+    {
+      "after": null,
+      "at": "2026-12-18T13:31:27.412Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "live lock waits split out to runner-ui-live-lock-waits",
+      "to": 2
     }
   ],
   "skipRetro": false,
