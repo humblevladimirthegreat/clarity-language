@@ -1,13 +1,46 @@
 {
   "created": "2026-12-17T13:24:14.135Z",
   "life": {
-    "finished": [],
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.34
+      }
+    ],
+    "end": {
+      "at": "2026-12-18T22:40:19.314Z",
+      "main": "fa4e7c05dea415fdc8b5723760c1797a0e3769b0",
+      "step": "retro",
+      "tip": "087be1f9d4e3affb063e762d06f560c942f56eb6"
+    },
+    "finished": [
+      "1"
+    ],
     "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": false,
-    "status": "running",
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.34
+      }
+    ],
+    "status": "finishing",
     "takenUp": "2026-12-18T22:06:31.380Z"
   },
   "priority": {
@@ -28,6 +61,15 @@
       "phase": null,
       "reason": "same kind of work as gap-classes-normal-readings (a refactor threaded through engine call paths), which ran 2 phases of its size 4; kept at 3, not the ratio's 2, for its four realize cases and nested-content noRule trips",
       "to": 3
+    },
+    {
+      "after": null,
+      "at": "2026-12-18T22:39:58.935Z",
+      "by": "agent",
+      "from": 3,
+      "phase": "1",
+      "reason": "map forecast: C1 writers (~75k by outline --cluster: frames, frames-stance, frames-hinge, details, claim bodyPieces, frames-span), C2 clause-join and details-range (~16k), C3 contrary-to.md, realizer.md and the ratchets (~15k): ~106k in all, one context under the 300k threshold; no grammar rows changed and one engine, so no fixed phases",
+      "to": 1
     }
   ],
   "skipRetro": false,
