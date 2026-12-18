@@ -32,17 +32,17 @@ form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_C
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
 row sake.ending.e.l | word | allowed
   slot: root ending.e.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.e.m | word | allowed
   slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.e.r | word | allowed

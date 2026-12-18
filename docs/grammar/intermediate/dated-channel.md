@@ -75,7 +75,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -83,7 +83,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   decision: D-10
-  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory
+  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thugem bl_#22,7 vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
@@ -100,7 +100,7 @@ row offsetHost | partner | closed | rejects offsetHost
   partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru)]
   decision: D-10
   advice: Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, digitless-exponents.md#a-number-with-no-digits
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol.
   reject: zazozon haram blugorum grugel vowurol.

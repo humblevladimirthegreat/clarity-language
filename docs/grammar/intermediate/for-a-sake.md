@@ -44,20 +44,22 @@ rows: 4 (src/grammar/sakes/stances.ts)
 form stance.o / ending.o.l / ending.o.m / ending.o.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.o | word | allowed
   slot: root stance.o {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#motive-tho-time-horizon
+  also cites: for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.l | word | allowed
   slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
   teach: zuwen vezuyol thawethol. ; thawethol
 row sake.ending.o.m | word | allowed
   slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.r | word | allowed
   slot: root ending.o.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethor.
   teach: zuwen vezuyol thawethor.
 -->
@@ -176,7 +178,7 @@ stamp: #attachment-sites | rows aa05c1a36613 | prose a33183c65334 | confirmed by
 rows: 1 (src/grammar/sakes/stances.ts)
 row prescriptionSlot | word | allowed | rejects prescriptionSlot
   slot: th
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#attachment-sites
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zazozon vezuyol thawethem.
   reject: zewal gawethel.

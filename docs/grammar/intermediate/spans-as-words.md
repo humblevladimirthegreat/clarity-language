@@ -67,7 +67,7 @@ row overlay.egol.g | word | allowed
   slot: g root egol {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
@@ -75,7 +75,7 @@ row overlay.egon.g | word | allowed
   slot: g root egon {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
   teach: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
@@ -233,7 +233,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
-  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
+  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
 -->

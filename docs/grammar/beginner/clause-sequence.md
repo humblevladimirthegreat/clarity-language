@@ -31,7 +31,7 @@ row sequenceSeries | word | open | rejects sequenceSeries
   slot: x root o {parser.JOIN_SERIES} -n ; x root ua {parser.JOIN_SERIES} -n ; x root ue {parser.JOIN_SERIES} -n ; x root ao {parser.JOIN_SERIES} -n ; x root oe {parser.JOIN_SERIES} -n
   note: No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.
   advice: For *and then*, use `xan`.
-  also cites: clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence
+  also cites: clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, list-verbs.md#list-verbs
   accept: zazozon vehohel xan zazozor vowurol.
   teach: zazozon vehohel xan zazozor vowurol. ; zazozon vowurol xen zazozor veruvol. ; zazozon vehohel xun zazozor vowurol.
   reject: zazozon vehohel xon zazozor vowurol.
