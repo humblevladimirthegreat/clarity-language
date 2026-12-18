@@ -6,8 +6,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { after, afterEach, beforeEach, describe, it } from "node:test";
-import { Window } from "happy-dom";
+import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { calculatedPoints, formatPoints } from "./lib/calculated-points.ts";
 import { forgetStore, type StoreEvent } from "./lib/backlog-store-for.ts";
@@ -20,6 +19,7 @@ import { DONE_STORIES_DIR } from "./lib/plan-paths.ts";
 import type { Done } from "./lib/run-queue-life.ts";
 import { doneBodySchema, type DoneBody, type DoneRow } from "./lib/runner-api.ts";
 import { DONE_LIMIT, type DoneFacts, doneRow, doneSteps } from "./lib/runner-done.ts";
+import { pageWindow as window } from "./lib/runner-ui-test-dom.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import { DASH, DONE_HEADS, doneCells, stepLines } from "./runner-ui/done-view.ts";
@@ -251,15 +251,6 @@ describe("GET /api/done", () => {
 
 // ---- The panel ----
 
-const window = new Window({ url: "http://127.0.0.1/" });
-const html = readFileSync(new URL("./runner-ui/index.html", import.meta.url), "utf8");
-window.document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1]!;
-const globals = globalThis as Record<string, unknown>;
-const realFetch = globalThis.fetch;
-globals["document"] = window.document;
-globals["localStorage"] = window.localStorage;
-globals["HTMLElement"] = window.HTMLElement;
-
 /** What the stub `fetch` answers for `/api/done`; a story read answers story `id`'s file. */
 let doneAnswer: DoneRow[] = [];
 const pageFetch = (async (input: string | URL | Request) => {
@@ -277,11 +268,8 @@ const doc = window.document;
 // The console lines the polls log would only clutter the test output.
 const quiet = { warn: console.warn, error: console.error, info: console.info };
 
-after(() => {
-  globalThis.fetch = realFetch;
-  Object.assign(console, quiet);
-  void window.happyDOM.close();
-});
+/** The `fetch` each test found, put back after it. */
+let foundFetch = globalThis.fetch;
 
 /** The panel's story rows, by their story. */
 type Node = ReturnType<typeof doc.querySelector>;
@@ -294,12 +282,13 @@ const click = (node: Node): void => {
 
 describe("the Done panel", () => {
   beforeEach(() => {
+    foundFetch = globalThis.fetch;
     globalThis.fetch = pageFetch;
     console.warn = console.error = console.info = () => {};
     doneAnswer = [doneRow(FULL_FACTS), doneRow(BARE_FACTS)];
   });
   afterEach(() => {
-    globalThis.fetch = realFetch;
+    globalThis.fetch = foundFetch;
     Object.assign(console, quiet);
   });
 

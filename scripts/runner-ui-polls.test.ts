@@ -3,25 +3,18 @@
  * status is a failed poll the page shows, never a quiet keep of the last data.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { after, beforeEach, describe, it } from "node:test";
-import { Window } from "happy-dom";
+import { after, afterEach, beforeEach, describe, it } from "node:test";
 
-const window = new Window({ url: "http://127.0.0.1/" });
-const html = readFileSync(new URL("./runner-ui/index.html", import.meta.url), "utf8");
-window.document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1]!;
-const globals = globalThis as Record<string, unknown>;
-const realFetch = globalThis.fetch;
-globals["document"] = window.document;
-globals["localStorage"] = window.localStorage;
-globals["HTMLElement"] = window.HTMLElement;
+import { pageWindow as window } from "./lib/runner-ui-test-dom.ts";
 
 /** What the stub `fetch` answers next: a status and JSON body, or a rejection (the server does not answer). */
 let answer: { status: number; body: unknown } | "no answer" = { status: 200, body: {} };
-globalThis.fetch = (async () => {
+const stubFetch = (async () => {
   if (answer === "no answer") throw new TypeError("fetch failed");
   return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { "Content-Type": "application/json" } });
 }) as typeof fetch;
+/** The `fetch` each test found, put back after it. */
+let foundFetch = globalThis.fetch;
 
 // The page's modules are imported by URL, so the repo's typecheck (no DOM lib) does not follow them; the runner UI's own
 // tsconfig checks them.
@@ -36,14 +29,17 @@ const quiet = { warn: console.warn, error: console.error, info: console.info };
 console.warn = console.error = console.info = () => {};
 
 after(() => {
-  globalThis.fetch = realFetch;
   Object.assign(console, quiet);
-  void window.happyDOM.close();
 });
 
 describe("runner-ui polls", () => {
   beforeEach(() => {
+    foundFetch = globalThis.fetch;
+    globalThis.fetch = stubFetch;
     answer = { status: 200, body: {} };
+  });
+  afterEach(() => {
+    globalThis.fetch = foundFetch;
   });
 
   it("returns an error status as a failure the server answered, naming the status and its message", async () => {
