@@ -10,6 +10,7 @@ import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
+import { isPlainCount } from "./numbers.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */
 const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
@@ -39,14 +40,37 @@ export function beforeNounAdjectives(details: readonly MeaningDetail[], style: L
   return predicateAfter || hostSide("sentence.npPackage.gPackage") === "before" ? details.filter(isBareAdjective) : [];
 }
 
+/** A thing term's details written before its noun, and those after it, in order. */
+function nounSides(term: Extract<MeaningTerm, { kind: "thing" }>, style: ListStyle | undefined): { relations: MeaningDetail[]; before: MeaningDetail[]; after: MeaningDetail[] } {
+  const relations = beforeNounRelations(term.details ?? [], style);
+  const adjectivesBefore = beforeNounAdjectives(term.details ?? [], style);
+  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || adjectivesBefore.includes(d));
+  return { relations, before, after: (term.details ?? []).filter((d) => !before.includes(d)) };
+}
+
+/** A plain noun on **-l**: one unnamed, unbuilt root, which makes a minus number right after it a fraction (measures-and-percent.md#fractions). */
+const isPlainNoun = (term: Extract<MeaningTerm, { kind: "thing" }>, ending: Ending | undefined): boolean =>
+  !term.named && ending === "l" && term.stem.length === 1 && !term.values["built"];
+
+/**
+ * Whether a minus number written right after `term`'s phrase is a fraction (measures-and-percent.md#fractions), as the
+ * glosser decides it from the word before: the phrase ends in its plain noun on **-l**, or in a plain count. A count
+ * with a range ends in the range's far end, and a tag or a unit's amount after the noun ends it too; none of those is
+ * taken as a fraction's word before.
+ */
+export function endsBeforeFraction(term: MeaningTerm, ending: Ending | undefined, style?: ListStyle): boolean {
+  if (term.kind !== "thing" || term.values["reading"] === "kind" || style?.tags?.has(term)) return false;
+  const { after } = nounSides(term, style);
+  const last = after.at(-1);
+  if (!last) return isPlainNoun(term, ending);
+  return isPlainCount(last) && !last.hosted && !last.details?.length && !last.frames?.length && !last.content;
+}
+
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */
 function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style?: ListStyle): string {
   // A `/ɡl/` span goes before the noun it describes (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
   if (term.values["reading"] === "kind") return kindItself(term, pos, tables);
-  const relations = beforeNounRelations(term.details ?? [], style);
-  const adjectivesBefore = beforeNounAdjectives(term.details ?? [], style);
-  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || adjectivesBefore.includes(d));
-  const after = (term.details ?? []).filter((d) => !before.includes(d));
+  const { relations, before, after } = nounSides(term, style);
   return unit([
     ...before.map((d) =>
       relations.includes(d)
@@ -56,7 +80,7 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
           : plainWord(d, "gl", d.values["root"], tables),
     ),
     cited(withPlural(thingLeaf(term, pos, ending, tables), term.values), term.values),
-    ...adjectives(after, tables, !term.named && ending === "l" && term.stem.length === 1 && !term.values["built"]),
+    ...adjectives(after, tables, isPlainNoun(term, ending)),
   ]);
 }
 
