@@ -271,7 +271,6 @@ export const grammar = {
       ],
       accept: [
         { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
-        { text: "zazozon oel bledavol vowurol ul blezahol.", teach: true },
         { text: "zagayul al blabahal vehohel.", teach: true },
         { text: "zodozel vezuvel al blohahal.", teach: true },
         { text: "zazozon vowurol oel blohahal.", teach: true },
@@ -311,7 +310,9 @@ export const grammar = {
         { text: "zual gogozel el blohahal vehohel.", teach: true },
       ],
       reject: [],
-      same: [["zodozel vehohel em bluwen.", "zodozel em bluwen vehohel."]],
+      // The goal first says the same as the source first when a word stands between the two hooks
+      // (locative-relations.md#locative-relations); the realizer keeps the order it is given.
+      same: [["zodozel vehohel em bluwen.", "zodozel em bluwen vehohel."], ["zazozon ul blezahol vowurol oel bledavol.", "zazozon oel bledavol vowurol ul blezahol."]],
       differ: [
         ["zahelan veruvol. al blohahal zazozon vowurol.", "zahelan veruvol. al zazozon vowurol."],
         ["zazozon vowurol al blohahal em bluwen.", "zazozon al blohahal vowurol em bluwen."],
