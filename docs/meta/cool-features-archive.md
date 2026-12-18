@@ -3,6 +3,22 @@
 
 Full text of older posts to the r/conlangs Cool Features You've Added thread, moved out of [cool-features.md](cool-features.md) to save context. Newest first. Spellings and details may be out of date.
 
+### Evidentials Required for Other People's Minds
+
+In English it's easy to say things like "He thinks I'm bad" even when they haven't told you. Psychologists call the habit of treating your guess about someone's thoughts as fact "mind reading", and it's one of the classic cognitive distortions.
+
+In Ageben you can only talk about what's going on in someone else's mind by adding an evidential word. That means you can't report someone's view without also saying how you know about it.
+
+> `thuwathuruer theyomalazun.`
+>
+> th-anxious | th-CLUES-Alazun
+>
+> "I gather Alazun is anxious."
+
+The CLUES evidential is attached to Alazun (proper name) so you are saying that you are inferring from hints (e.g. body language) that Alazun is anxious, as opposed to Alazun telling you that he is anxious. Without `theyomalazun` the sentence fragment would just mean that you (the speaker) are anxious, which needs no evidential because you are the authority on your own thoughts. This also ensures the evidential is used, since omitting the evidential means it is first person, so third person evidential for views is not only grammatically necessary but would mean something different if you don't use it.
+
+Full docs: https://clarityconlang.com/grammar/holder.html#holder
+
 ### Finger Code
 
 Ageben's relatively small alphabet (14 consonants and 4 vowels) and fairly consistent CV syllable structure allows for an easy-to-learn two-handed manual phonology.

@@ -40,6 +40,9 @@ begin a driver session
 -codebase glossary
 -make the dev tooling model-agnostic
 -review suspicious use of regex (likely means we need better structure)
+-runner ui: move usage to top of runner card, also show usage since 6am for the day (local time zone)
+-runner ui read only mode that can be used by agents, server rejects all put/post/delete
+-surface cache misses due to locks/wait
 -do exhaustive (subagent led) review to reconsider closed/unassigned forms. New ideas should be written to ideas/agent-created
 -migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
 

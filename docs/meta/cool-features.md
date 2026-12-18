@@ -16,7 +16,6 @@ Not yet posted. Read the owning grammar page before drafting.
 * **Mirative** (`mirative.md`): marks "this surprised me" as the speaker's reaction, not a claim about the world. Pairs with the *may* and future-evidentiality posts.
 * **Already / still / not yet / no longer** (`already-still-yet.md`): expectation-aware aspect words that encode what you expected, not just timing.
 * **Residue and former** (`residue-and-former.md`): marks what is left over from an earlier state.
-* **Enough and too** (`bars.md`): the standard for "enough" and "too" is tied to a sake and made explicit.
 * **Ability and incapability, try and fallback** (`can-and-cant.md`, `try.md`): "can't" and "won't" can't blur together. Follow-up to Revamped Intentions.
 * **Rhetorical questions and quizzes** (`more-turn-words.md`): a question that doesn't ask for information is marked as such.
 * **Firm and soft** (`firm-soft.md`): commands, requests and statements softened or hardened by a grammatical marker.
@@ -24,6 +23,34 @@ Not yet posted. Read the owning grammar page before drafting.
 * **Cheat sheets and the English helper**: tooling that makes the language easier to learn.
 
 ## Recent posts
+
+### Enough/Too Are Measured Against a Need
+
+Ageben has no standalone word for "enough" or "too". In English, "the tea is too hot" sounds like a fact about the tea, but it's really your judgment about it relative to your need. So in Ageben you compare the amount against a need instead.
+
+The needs are the Sake words: nine psychological payoffs (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or unspecified). You put a sake word where English would put "than…", then say whether the amount is equal to what that sake needs (enough), more than it (too much), or less (not enough).
+
+> `zedudal thodethar zoel gohamul.`
+>
+> [z-tea | th-pleasure-met-immediate | z-equal-rank | g-hot]
+>
+> "The tea is hot enough to enjoy." (just right to sip)
+
+> `zedudal thodethar zol gohamul.`
+>
+> [z-tea | th-pleasure-met-immediate | z-rank/more | g-hot]
+>
+> "The tea is too hot to enjoy." (give it a minute)
+
+> `zedudal thobatham zol gohamul.`
+>
+> [z-tea | th-physical-met-for-a-while | z-rank/more | g-hot]
+>
+> "The tea is too hot to be safe." (it'll scald you)
+
+This helps remind people that something is too much/little/enough relative to some need, rather than being a property of the object itself.
+
+Full docs: https://clarityconlang.com/grammar/bars.html#sake-bars
 
 ### Mind Map Generator
 
@@ -159,25 +186,11 @@ You can't thank or apologize in Ageben without indicating which need was involve
 
 Full docs: https://clarityconlang.com/grammar/thanks-and-sorry.html
 
-### Evidentials Required for Other People's Minds
-
-In English it's easy to say things like "He thinks I'm bad" even when they haven't told you. Psychologists call the habit of treating your guess about someone's thoughts as fact "mind reading", and it's one of the classic cognitive distortions.
-
-In Ageben you can only talk about what's going on in someone else's mind by adding an evidential word. That means you can't report someone's view without also saying how you know about it.
-
-> `thuwathuruer theyomalazun.`
->
-> th-anxious | th-CLUES-Alazun
->
-> "I gather Alazun is anxious."
-
-The CLUES evidential is attached to Alazun (proper name) so you are saying that you are inferring from hints (e.g. body language) that Alazun is anxious, as opposed to Alazun telling you that he is anxious. Without `theyomalazun` the sentence fragment would just mean that you (the speaker) are anxious, which needs no evidential because you are the authority on your own thoughts. This also ensures the evidential is used, since omitting the evidential means it is first person, so third person evidential for views is not only grammatically necessary but would mean something different if you don't use it.
-
-Full docs: https://clarityconlang.com/grammar/holder.html#holder
-
 ## Older posts (summaries)
 
 Full text is in [cool-features-archive.md](cool-features-archive.md). Newest first.
+
+* **Evidentials Required for Other People's Minds**: talking about what's in someone else's mind needs an evidential saying how you know (`theyomalazun` I gather it from clues, about Alazun); leaving it off makes the sentence first person, so the evidential is both required and meaningful. Targets "mind reading".
 
 * **Finger Code**: a two-handed manual alphabet: the dominant hand counts the consonant's alphabet position (thumb adds five, hooked fingers past ten) while the other hand shows the vowel; digit names follow alphabet order (*ba* one, *do* two), for a word or two across a loud room or by tapping.
 
