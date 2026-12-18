@@ -1,7 +1,7 @@
 // The bulk mark of teaching witnesses (grammar-tables.md#teaching-witnesses), `grammar-rows --mark-teaching`: in a
 // grammar file's source, each named string literal of a row's `accept` array literal becomes
-// `{ text: <the same literal>, teach: true }`. A row is an object literal with an `id` string and an `accept` array
-// literal; the edit keeps the literal's quoting and touches no other text. Which witnesses to mark comes from
+// `{ text: <the same literal>, teach: true }`. A row is an object literal with an `id` string, or a member's entry in a
+// row's `members` object (`rowId`), and an `accept` array literal; the edit keeps the literal's quoting and touches no other text. Which witnesses to mark comes from
 // `markableWitnesses` (teaching.ts); this module only rewrites the source. `adoptTeaching` writes `--adopt-examples`:
 // a section example made a teaching witness, or a row's `noTeaching` reason.
 import ts from "typescript";
@@ -26,6 +26,22 @@ export function property(node: ts.ObjectLiteralExpression, name: string): ts.Exp
   return undefined;
 }
 
+/**
+ * The id of the row an object literal is: its `id` string, or, for the entry of key `<member>` in a row's `members`
+ * object (a folded group, grammar-tables.md#rows), the row's `memberId` with `{member}` filled. Needs a source file
+ * built with its parent nodes set.
+ */
+export function rowId(node: ts.ObjectLiteralExpression): string | undefined {
+  const id = property(node, "id");
+  if (id) return isText(id) ? id.text : undefined;
+  const entry = node.parent;
+  if (!ts.isPropertyAssignment(entry) || !(ts.isIdentifier(entry.name) || ts.isStringLiteral(entry.name)) || !ts.isObjectLiteralExpression(entry.parent)) return undefined;
+  const members = entry.parent.parent;
+  if (!ts.isPropertyAssignment(members) || !ts.isIdentifier(members.name) || members.name.text !== "members" || !ts.isObjectLiteralExpression(members.parent)) return undefined;
+  const template = property(members.parent, "memberId");
+  return template && isText(template) ? template.text.split("{member}").join(entry.name.text) : undefined;
+}
+
 /** Mark, in `text` (the source of `file`), the witnesses `marks` gives per row id. */
 export function markTeaching(file: string, text: string, marks: ReadonlyMap<string, ReadonlySet<string>>): MarkResult {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -33,12 +49,12 @@ export function markTeaching(file: string, text: string, marks: ReadonlyMap<stri
   const found = new Map<string, Set<string>>();
   const visit = (node: ts.Node): void => {
     if (ts.isObjectLiteralExpression(node)) {
-      const id = property(node, "id");
+      const id = rowId(node);
       const accept = property(node, "accept");
-      const wanted = id && isText(id) ? marks.get(id.text) : undefined;
-      if (id && isText(id) && wanted && accept && ts.isArrayLiteralExpression(accept)) {
-        const seen = found.get(id.text) ?? new Set<string>();
-        found.set(id.text, seen);
+      const wanted = id === undefined ? undefined : marks.get(id);
+      if (id !== undefined && wanted && accept && ts.isArrayLiteralExpression(accept)) {
+        const seen = found.get(id) ?? new Set<string>();
+        found.set(id, seen);
         for (const element of accept.elements) {
           if (!isText(element) || !wanted.has(element.text)) continue;
           seen.add(element.text);
@@ -95,11 +111,11 @@ export function adoptTeaching(file: string, text: string, adoptions: ReadonlyMap
   let reasons = 0;
   const visit = (node: ts.Node): void => {
     if (ts.isObjectLiteralExpression(node)) {
-      const id = property(node, "id");
+      const id = rowId(node);
       const accept = property(node, "accept");
-      const adoption = id && isText(id) ? adoptions.get(id.text) : undefined;
-      if (id && isText(id) && adoption && accept && ts.isArrayLiteralExpression(accept)) {
-        found.add(id.text);
+      const adoption = id === undefined ? undefined : adoptions.get(id);
+      if (id !== undefined && adoption && accept && ts.isArrayLiteralExpression(accept)) {
+        found.add(id);
         const elements = [...accept.elements];
         const last = elements.at(-1);
         const indent = last ? lineIndent(text, last, source) : undefined;
@@ -118,7 +134,7 @@ export function adoptTeaching(file: string, text: string, adoptions: ReadonlyMap
         }
         const existing = property(node, "noTeaching");
         const held = existing && ts.isObjectLiteralExpression(existing) ? existing : undefined;
-        if (existing && !held) throw new Error(`${file}: row ${id.text}: noTeaching is not an object literal`);
+        if (existing && !held) throw new Error(`${file}: row ${id}: noTeaching is not an object literal`);
         const have = new Set(held ? held.properties.map((p) => (p.name && (ts.isStringLiteral(p.name) || ts.isIdentifier(p.name)) ? p.name.text : "")) : []);
         const fresh = [...(adoption.reasons ?? new Map<string, string>())].filter(([anchor]) => !have.has(anchor));
         if (fresh.length) {

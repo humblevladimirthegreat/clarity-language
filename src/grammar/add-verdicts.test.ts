@@ -51,6 +51,13 @@ describe("addVerdicts", () => {
     assert.equal(result.cites, 2);
   });
 
+  it("appends a cite to a folded group's member, found by the row's memberId", () => {
+    const group = `const rows = [{ id: "overlay.phasal.h", memberId: "overlay.{member}.h", members: { aver: { cite: [{ anchor: "a.md#x", quote: "q" }] } } }];\n`;
+    const result = addVerdicts("fixture.ts", group, { ...none, cites: new Map([["overlay.aver.h", [{ anchor: "a.md#y", quote: "r" }]]]) });
+    assert.equal(result.source, group.replace(`quote: "q" }]`, `quote: "q" }, { anchor: "a.md#y", quote: "r" }]`));
+    assert.deepEqual([result.cites, result.unfound], [1, []]);
+  });
+
   it("writes a summaries object after prose, with each page and entry once", () => {
     const entry = { anchor: "a.md#x", quote: "Cue: a pointer.", why: "a memory aid; it states no rule" };
     const result = addVerdicts("fixture.ts", source, { ...none, judged: ["a.md", "a.md"], noise: [entry, entry], pending: [] });

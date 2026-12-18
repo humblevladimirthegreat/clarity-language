@@ -187,7 +187,61 @@ describe("word-kind traits", () => {
   });
 
   it("gives the readers of GRAMMAR_FILES no trait left to write", () => {
-    for (const file of GRAMMAR_FILES) for (const row of file.constructions ?? []) assert.equal(row.seats ?? row.endings ?? row.complementOf ?? row.retired, undefined, row.id);
+    for (const file of GRAMMAR_FILES)
+      for (const row of file.constructions ?? []) {
+        assert.equal(row.seats ?? row.endings ?? row.complementOf ?? row.retired ?? row.members ?? row.anaphor ?? row.sharedAfter ?? row.partner?.offset, undefined, row.id);
+        assert.equal(row.partner?.except?.some((pair) => pair.offset), row.partner?.except ? false : undefined, row.id);
+      }
+  });
+});
+
+describe("shared tables", () => {
+  const link: ConstructionRow = { id: "resolve.content.bound", shape: "reach", anaphor: { kind: "content", side: "bound" }, reads: { class: "link", classNote: "n" }, status: "allowed", cite, accept: [], reject: [] };
+
+  it("writes an anaphor row's dependsOn, class and key from its kind, and a rejected unbound row's rejection and bind", () => {
+    const [bound, open, rejected, word] = expandRows([
+      link,
+      { ...link, id: "resolve.content.unbound", anaphor: { kind: "content", side: "unbound" }, reads: { class: "link" } },
+      { id: "topicUnbound", shape: "predicate", anaphor: { kind: "topic", side: "unbound" }, status: "allowed", cite, accept: [], reject: [] },
+      { ...link, id: "resolve.pointer.bound", shape: "word", anaphor: { kind: "pointer", side: "bound" }, reads: { class: "link" } },
+    ]);
+    assert.deepEqual([bound!.dependsOn, bound!.reads], ["antecedent", { class: "link", classKey: "anaphor:content", classNote: "n" }]);
+    assert.deepEqual([open!.dependsOn, open!.reads?.classKey], ["none", "anaphor:content"]);
+    assert.deepEqual([rejected!.rejection, rejected!.bind, rejected!.dependsOn, "anaphor" in rejected!], ["topicUnbound", { kind: "topic", state: "unbound" }, undefined, false]);
+    assert.deepEqual([word!.dependsOn, word!.reads?.classKey], [undefined, "anaphor:pointer"]);
+    assert.throws(() => expandRows([{ ...link, dependsOn: "antecedent" }]), /states the dependsOn/);
+    assert.throws(() => expandRows([{ ...link, anaphor: { kind: "group", side: "unbound" } }]), /no unbound row/);
+  });
+
+  it("writes a shared item's partner and position from its series, and an offset's amount from its partner", () => {
+    const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ letters: ["g"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "a" }, status: "allowed", cite, accept: [], reject: [] }]);
+    assert.deepEqual([shared!.partner, shared!.at], [{ side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } }, ["afterListJoin"]]);
+    const number = { family: ["number" as const], body: { sign: ["+" as const] } };
+    const host = { letters: ["th" as const] };
+    const [offset] = expandRows([
+      { id: "offsetSign", shape: "partner", partner: { side: "after", need: "forbidden", adjacent: true, slot: number, offset: true, except: [{ host, partner: number, offset: true }] }, status: "allowed", cite, accept: [], reject: [] },
+    ]);
+    assert.deepEqual(offset!.partner, { side: "after", need: "forbidden", adjacent: true, slot: number, amount: number, except: [{ host, partner: number, amount: number }] });
+  });
+
+  it("writes a members row as its member rows in key order, each member's lists after the row's", () => {
+    const group: ConstructionRow = {
+      id: "overlay.phasal.h",
+      memberId: "overlay.{member}.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.phasal" }],
+      status: "allowed",
+      cite: [cite],
+      accept: ["h{member} zalazun."],
+      reject: [],
+      members: { aver: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: ["zalazun haver."] }, avel: { reader: "note" } },
+    };
+    const rows = expandRows([group]);
+    assert.deepEqual(rows.map((row) => row.id), ["overlay.aver.h", "overlay.avel.h"]);
+    assert.deepEqual(rows[0], { id: "overlay.aver.h", shape: "word", slots: [{ letters: ["h"], set: "overlay.phasal", root: "aver" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
+    assert.deepEqual([rows[1]!.reader, rows[1]!.cite], ["note", [cite]]);
+    const { memberId: _memberId, ...noId } = group;
+    assert.throws(() => expandRows([noId]), /needs a memberId/);
   });
 });
 
