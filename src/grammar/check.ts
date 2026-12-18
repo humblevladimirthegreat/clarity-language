@@ -37,6 +37,8 @@ import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
 import { invariant } from "../assert.js";
+import { isDeepStrictEqual } from "node:util";
+import { ANAPHORS } from "./anaphors.js";
 import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import {
   ACT_AGREES,
@@ -50,7 +52,9 @@ import {
   SCOPES,
   UNIT_KINDS,
   WORD_KINDS,
+  type AnaphorEntry,
   type ConstructionRow,
+  type MemberFields,
   type FamilyRow,
   type FrameFamily,
   type GrammarFile,
@@ -69,7 +73,7 @@ import { BODY_POSITIONS, OPENING_POSITIONS } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
 import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
-import type { ParseResult } from "../parse/types.js";
+import type { AnaphorKind, ParseResult } from "../parse/types.js";
 
 /** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
 const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
@@ -325,8 +329,95 @@ export function checkTraitRows(files: readonly GrammarFile[]): Finding[] {
       if (twin && twin !== row.id && (row.status === "open" || row.status === "closed")) add(row.id, `a reserved row of the word kind ${twin}: write \`complementOf: "${twin}"\` in place of its rejection`);
       if (row.retired && row.status !== "closed") add(row.id, "a retired root is closed");
     }
+    checkSharedRows(rows, add);
   }
   return findings;
+}
+
+/** The fields a folded group's member states of its own (`MemberFields`), which its rows may differ in. */
+const MEMBER_FIELDS = ["summary", "reader", "taughtAt", "cite", "noTeaching", "accept", "reject", "same", "differ"] as const satisfies readonly (keyof MemberFields)[];
+
+/** Whether an object has exactly these keys, each set. */
+const keysAre = (value: object, keys: readonly string[]): boolean => {
+  const own = Object.keys(value).filter((key) => (value as Record<string, unknown>)[key] !== undefined);
+  return own.length === keys.length && keys.every((key) => own.includes(key));
+};
+
+/** An overlay row as a folded group would read it: its member, its id's suffix, and the row with its id, the member's root and the member fields left out. */
+function overlayMember(row: ConstructionRow): { member: string; suffix: string; set: string; at: number; rest: object } | undefined {
+  if (row.members || row.eachMember) return undefined;
+  const parts = row.id.split(".");
+  if (parts.length !== 3 || parts[0] !== "overlay") return undefined;
+  const [, member, suffix] = parts as [string, string, string];
+  const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === member);
+  if (at < 0) return undefined;
+  const { id: _id, ...fields } = row;
+  const rest: Record<string, unknown> = { ...fields, slots: row.slots!.map((slot, i) => (i === at ? { ...slot, root: undefined } : slot)) };
+  for (const field of MEMBER_FIELDS) delete rest[field];
+  return { member, suffix, set: row.slots![at]!.set!, at, rest };
+}
+
+/**
+ * The shared tables' traits, on the rows as written (grammar-tables.md#rows): a row a trait would write field for field
+ * uses the trait, so it cannot drift from its table. An anaphor kind's reading or rejected unbound row (`ANAPHORS`)
+ * states `anaphor`; a partner of an item shared after a list join states `sharedAfter`; a partner (or an `except`
+ * entry) whose amount is its own slot (partner) states `offset`; two or more overlay rows next to each other that
+ * differ only in their member fold into one row with `members`, whose keys are members of its slot's set, two or more.
+ * A row that differs from what the trait writes (a `fence` reach, a rejection with no bind, a lone overlay row) is none.
+ */
+function checkSharedRows(rows: readonly ConstructionRow[], add: (row: string, message: string) => void): void {
+  for (const row of rows) {
+    if (!row.anaphor) {
+      const classKey = row.reads?.classKey;
+      const kind = classKey?.startsWith("anaphor:") ? classKey.slice("anaphor:".length) : undefined;
+      if (kind !== undefined && Object.hasOwn(ANAPHORS, kind)) {
+        const entry: AnaphorEntry = ANAPHORS[kind as AnaphorKind];
+        const side = entry.unbound === "open" && row.dependsOn === "none" ? "unbound" : row.dependsOn === entry.dependsOn ? "bound" : undefined;
+        if (side) add(row.id, `the fields of an anaphor row, kind ${kind} and side ${side}, are its kind's (ANAPHORS): write \`anaphor: { kind: "${kind}", side: "${side}" }\`, not its classKey${side === "unbound" || entry.dependsOn ? " and dependsOn" : ""}`);
+      }
+      const bound = row.bind?.kind;
+      // A kind that is in no list is checkBind's finding.
+      if (bound !== undefined && Object.hasOwn(ANAPHORS, bound) && row.rejection === row.id && (ANAPHORS[bound] as AnaphorEntry).unbound === "rejected" && isDeepStrictEqual(row.bind, { kind: bound, state: "unbound" }))
+        add(row.id, `a rejected unbound ${bound} anaphor's rejection and bind are its kind's (ANAPHORS): write \`anaphor: { kind: "${bound}", side: "unbound" }\`, not its rejection and bind`);
+    }
+    const partner = row.partner;
+    if (!row.sharedAfter && partner && isDeepStrictEqual(row.at, ["afterListJoin"]) && keysAre(partner, ["side", "need", "adjacent", "slot"])) {
+      const { slot } = partner;
+      if (partner.side === "before" && partner.need === "required" && partner.adjacent === true && slot.set !== undefined && keysAre(slot, slot.root === undefined ? ["set"] : ["set", "root"]))
+        add(row.id, `an item shared after a list join: write \`sharedAfter: { series: "${slot.set}"${slot.root === undefined ? "" : `, root: "${slot.root}"`} }\`, not its partner and at`);
+    }
+    if (partner && !partner.offset && partner.amount && isDeepStrictEqual(partner.amount, partner.slot)) add(row.id, "a partner whose amount is its slot is an offset: write `offset: true`, not its amount");
+    (partner?.except ?? []).forEach((pair, i) => {
+      if (!pair.offset && pair.amount && isDeepStrictEqual(pair.amount, pair.partner)) add(row.id, `except entry ${i + 1}'s amount is its partner, an offset: write \`offset: true\`, not its amount`);
+    });
+    if (row.members) {
+      const slot = (row.slots ?? []).find((s) => s.set !== undefined && s.root === undefined);
+      const keys = Object.keys(row.members);
+      if (keys.length < 2) add(row.id, "a folded group names two or more members: write a lone member's row as written, not `members`");
+      if (slot?.set) {
+        const members = membersOf(slot.set);
+        for (const key of keys) if (!members.includes(key)) add(row.id, `members key ${key} is no member of ${slot.set}`);
+      }
+    }
+  }
+  // Overlay rows next to each other that differ only in their member.
+  for (let i = 0; i < rows.length; ) {
+    const first = overlayMember(rows[i]!);
+    let end = i + 1;
+    if (first) {
+      const seen = new Set([first.member]);
+      for (; end < rows.length; end++) {
+        const next = overlayMember(rows[end]!);
+        if (!next || seen.has(next.member) || next.suffix !== first.suffix || next.set !== first.set || next.at !== first.at || !isDeepStrictEqual(next.rest, first.rest)) break;
+        seen.add(next.member);
+      }
+      if (end - i >= 2) {
+        const ids = rows.slice(i, end).map((row) => row.id);
+        add(rows[i]!.id, `${ids.join(", ")} differ only in their member: fold them in one row with \`memberId: "overlay.{member}.${first.suffix}"\` and \`members\``);
+      }
+    }
+    i = end;
+  }
 }
 
 /**
