@@ -1,5 +1,5 @@
 /**
- * Number words for the realizer (docs/meta/realizer.md, *Number glosses*): a number's morph-gloss leaf, written from the
+ * Number words for the realizer (docs/meta/realizer.md#leaf-labels): a number's morph-gloss leaf, written from the
  * stem the meaning view keeps and the ending its `values` record. The labels are the glosser's: the realizer rebuilds
  * the number's stem ({@link numberStem}) and writes it through `numberLabel`, `numericKindLabel`, `numberEndingSuffix`,
  * `numberBlankLabel`, `scaleLabel` and `fractionLabel`, so it writes what the glosser writes, less the surface suffix

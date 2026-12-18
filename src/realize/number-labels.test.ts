@@ -1,5 +1,5 @@
 /**
- * The realizer's number leaves are the glosser's (docs/meta/realizer.md, *Number glosses*): every number word of the doc
+ * The realizer's number leaves are the glosser's (docs/meta/realizer.md#leaf-labels): every number word of the doc
  * corpus, written from the meaning view's fields (`values.number`, `values.marker`, `values.ending`, the role letter; a
  * number term's stem), gives the leaf the glosser writes for that word, less its surface suffix (`.spelled`, `.short`).
  */
