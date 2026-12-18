@@ -118,7 +118,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
       const prev = tokens[i - 1]!;
       const prevWord = prev.payload as TokenPayload | undefined;
       // A linker opens a body: after a sentence end, or right after the turn cluster.
-      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord).branch : undefined;
+      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord, tables.inventory).branch : undefined;
       const opensBody =
         prev.image === "." ||
         branch === "force" ||
@@ -136,7 +136,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     // A join-relation is a `/ɡ/` or `/h/` word; on `/w/` it has no reading (join-relations.md#join-relations).
     enforceWordRow("reserved.wJoinRelation", payload, tables);
-    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
+    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i), tables);
     enforceUnpicked(payload, tokens, i, tables);
     enforceErrorBound(payload, tokens, i, tables);
   });
@@ -175,12 +175,12 @@ export function enforceIslandEdges(text: string): void {
  * is only that linker again (topic.md#topic; `considerLinker`, resolve.ts). *Next* and *by the way* clear the topic and
  * set none.
  */
-function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns: ReadonlySet<LexWord>): boolean {
-  const effect = topicEffect(linker);
+function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns: ReadonlySet<LexWord>, inventory: FormInventory): boolean {
+  const effect = topicEffect(linker, inventory);
   if (effect !== "return") return effect === "introduce";
   const antecedent = binds.find((bind) => bind.pronoun === linker)?.antecedent;
   if (!antecedent || antecedent.pos !== "x") return true;
-  return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns);
+  return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns, inventory);
 }
 
 /**
@@ -189,7 +189,11 @@ function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns
  * aside (`ResolveInfo.asides`), through `parseInside`: `undefined` for words that do not parse, which stay the
  * reader's to report. A sentence linker, *next* or *by the way* inside an aside sets no topic and stays allowed.
  */
-export function enforceAsideTopics(result: ParseResult, parseInside: (text: string, aside: AsideContext) => ParseResult | undefined): void {
+export function enforceAsideTopics(
+  result: ParseResult,
+  parseInside: (text: string, aside: AsideContext) => ParseResult | undefined,
+  inventory: FormInventory,
+): void {
   for (const [word, passing] of result.resolve?.asides ?? []) {
     if (word.family.kind !== "writingSpan") continue;
     const text = spanInside(word.family.payload).text;
@@ -198,7 +202,7 @@ export function enforceAsideTopics(result: ParseResult, parseInside: (text: stri
     const binds = inside.resolve?.anaphors ?? [];
     for (const { bodies } of inside.utterances) {
       for (const { linker } of bodies) {
-        if (linker && setsTopic(linker, binds, passing.linkerReturns)) throw new ConstructionError("asideTopic", linker.raw);
+        if (linker && setsTopic(linker, binds, passing.linkerReturns, inventory)) throw new ConstructionError("asideTopic", linker.raw);
       }
     }
   }
@@ -215,7 +219,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
-      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
+      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
       // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker

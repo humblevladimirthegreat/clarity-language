@@ -329,7 +329,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
-  const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word);
+  const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word, tables.inventory);
   // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x, and
   // `reserved.pluralOnPos` the words that take none (`/h/`, `/w/`, a published linker), with the same rejection.
   if (word.plural && word.pos && !holder && !topic) {

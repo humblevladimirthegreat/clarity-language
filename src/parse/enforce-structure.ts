@@ -562,9 +562,9 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     // A clause hook between two phrases of one role (hooks.md#including-am-al).
     if (unit.kind === "hook") {
       const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
-      enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides);
+      enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides, tables);
       // Two number ends of a range share one line (ranges.md#number-ranges).
-      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides);
+      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides, tables);
     }
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
@@ -910,7 +910,7 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
   result.utterances.forEach((utterance, utteranceIndex) => {
     // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
     (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
-      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
+      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body, tables.inventory) : [];
       const said = afterSentence && utteranceIndex === 0 && bodyIndex === 0;
       if (reader && !said && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
     });

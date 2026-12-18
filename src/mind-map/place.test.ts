@@ -27,7 +27,7 @@ function nodes(node: MapNode): MapNode[] {
 /** The placed map of a text, with a lookup of its one node of a label and the marker texts. */
 function place(text: string) {
   const readings = readText(text, tables);
-  const root = placeLinks(buildMap(topicStretches(readings), [], tables), linkLayer(readings));
+  const root = placeLinks(buildMap(topicStretches(readings, tables.inventory), [], tables), linkLayer(readings));
   const all = nodes(root);
   const byId = (id: string): MapNode => all.find((n) => n.id === id)!;
   const find = (label: string): MapNode => {
@@ -132,7 +132,7 @@ describe("placeLinks", () => {
 
   it("drops a link whose ends have no node, and follows none", () => {
     const readings = readText("zazozon vowurol. zwuzer vehohel.", tables);
-    const built = buildMap(topicStretches(readings), [], tables);
+    const built = buildMap(topicStretches(readings, tables.inventory), [], tables);
     const stray = { kind: "thing" };
     const layer: LinkLayer = {
       links: [

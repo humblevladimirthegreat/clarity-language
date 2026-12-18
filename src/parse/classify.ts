@@ -4,7 +4,7 @@
  * payloads). A word no rule reads is unknown (an unlisted root) or ordinary.
  */
 
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import {
   parseCompoundCsv,
   potentialCompoundSplits,
@@ -253,9 +253,11 @@ function isFenceJoin(word: MorphWord): boolean {
 function hookCompoundLexiconRoots(
   word: MorphWord,
   known?: ReadonlySet<string>,
+  inventory?: FormInventory,
 ): string[] | undefined {
   if (!known) return undefined;
-  const parts = readHookCompound(word, (root) => known.has(root));
+  invariant(inventory, "a hook compound's left root is read with an inventory, which names its hook");
+  const parts = readHookCompound(word, (root) => known.has(root), inventory);
   return parts ? [parts.leftRoot] : undefined;
 }
 
@@ -266,8 +268,9 @@ function hookCompoundLexiconRoots(
 export function lexiconContentRoots(
   word: MorphWord,
   known?: ReadonlySet<string>,
+  inventory?: FormInventory,
 ): string[] {
-  const hooked = hookCompoundLexiconRoots(word, known);
+  const hooked = hookCompoundLexiconRoots(word, known, inventory);
   if (hooked) return hooked;
   const { family } = word;
   switch (family.kind) {
@@ -319,8 +322,9 @@ export function knownLexiconRoots(tables: ClassifyTables): ReadonlySet<string> {
 export function unknownLexiconContentRoots(
   word: MorphWord,
   known: ReadonlySet<string>,
+  inventory: FormInventory,
 ): string[] {
-  return lexiconContentRoots(word, known).filter((root) => !known.has(root));
+  return lexiconContentRoots(word, known, inventory).filter((root) => !known.has(root));
 }
 
 function publishedGlossForRoots(
@@ -390,11 +394,11 @@ export function hookCompoundGloss(
       ? published.abstract || published.concrete
       : published.concrete || published.abstract);
   if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
-  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
+  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook, tables.inventory)}` };
 }
 
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
-  const parts = readHookCompound(word, (root) => tables.published.has(root));
+  const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
   const listed = tables.compounds.get(parts.stem);
   const gloss = hookCompoundGloss(parts, word.pos, tables);
@@ -694,7 +698,7 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "hookPrefix" || family.reachVowel || family.rightRoots?.length !== 1) return undefined;
   const stem: MorphWord = { ...word, family: { kind: "content", roots: family.rightRoots } };
-  const parts = readHookCompound(stem, (root) => tables.published.has(root));
+  const parts = readHookCompound(stem, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
   return { ...word, family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
 }
@@ -790,7 +794,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
     match(word, tables) {
       // A hook compound already read its left root; it is not a second published reading.
       if (hookCompoundCandidate(word) && classifyHookCompound(word, tables)) return undefined;
-      const roots = lexiconContentRoots(word, knownLexiconRoots(tables));
+      const roots = lexiconContentRoots(word, knownLexiconRoots(tables), tables.inventory);
       // A plain content word on a compound stem is a compound lemma (read above); only an `x` word fills a slot with one.
       const published = publishedGlossForRoots(tables, roots, word.family.kind === "x");
       if (!published) return undefined;
@@ -809,7 +813,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
 
 /** A word no rule reads: an unlisted root, or a plain word. */
 function classifyUnlisted(word: MorphWord, tables: ClassifyTables): LexWord {
-  const roots = lexiconContentRoots(word, knownLexiconRoots(tables));
+  const roots = lexiconContentRoots(word, knownLexiconRoots(tables), tables.inventory);
   if (roots.length > 0) {
     const potentialCompounds = potentialCompoundsFor(word, tables);
     return potentialCompounds ? { ...word, reading: "unknown", potentialCompounds } : { ...word, reading: "unknown" };

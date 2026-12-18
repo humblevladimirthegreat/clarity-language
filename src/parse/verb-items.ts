@@ -122,10 +122,10 @@ function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] 
  * A plain `/h/` adverb right after a verb list's last `/v/` join is SHARED on that join: it covers every verb
  * (verb-and-stance-joins.md#vp-clause-forms). The grammar reads it as an ordinary phrase after the list.
  */
-function joinAdverb(units: Unit[], at: number): Unit[] {
+function joinAdverb(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   const vp = units[at];
   const next = units[at + 1];
-  if (vp?.kind !== "vp" || next?.kind !== "h" || classifyToTokenType(next.unit.word) !== HPlain) return units;
+  if (vp?.kind !== "vp" || next?.kind !== "h" || classifyToTokenType(next.unit.word, tables.inventory) !== HPlain) return units;
   const last = vp.coord.parts.at(-1)!;
   if (!last.join) return units;
   last.shared = [...last.shared, next.unit];
@@ -136,7 +136,7 @@ function joinAdverb(units: Unit[], at: number): Unit[] {
 export function scopeVerbItems(units: Unit[], tables: ClassifyTables): Unit[] {
   let out = units;
   for (let at = 0; at < out.length; at++) {
-    out = joinAdverb(out, at);
+    out = joinAdverb(out, at, tables);
     if (!isVerbJoin(out[at])) continue;
     out = sharedAfter(out, at, tables);
     const before = out.length;

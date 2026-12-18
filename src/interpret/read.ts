@@ -17,6 +17,7 @@ import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import type {
   BodyCarry,
@@ -703,7 +704,8 @@ function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
 function linkerLink(word: LexWord, here: Here): Link {
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
-  const gloss = antecedent && linkerEnglish(antecedent);
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory());
   if (gloss && out.values) {
     delete out.values["root"];
     out.values["gloss"] = gloss;
@@ -1044,7 +1046,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     if (reading) reading.links.push(link("answer", "answer:answer", answer.blanks, { answer, ...(to ? { to } : {}) }));
   }
   carriedLinks(out, info?.carried ?? []);
-  if (info) carryEnds(result, info, firstOf);
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  if (info) carryEnds(result, info, firstOf, options.tables?.inventory ?? defaultFormInventory());
   pointBackLinks(out, ctx, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
@@ -1281,7 +1284,7 @@ function unforced(left: LeftEdge): LeftEdge {
  * starting a new one"): its `edge:force` frame carries `values.endsCarry` = `yes`. The resolve stage records only the
  * sentences that take a frame, so the turn is one that would have taken one had its statement word not been written.
  */
-function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]>, firstOf: ReadonlyMap<number, Reading>): void {
+function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]>, firstOf: ReadonlyMap<number, Reading>, inventory: FormInventory): void {
   const goodbyes = new Set<object>(
     (info.goodbyes ?? []).flatMap((g): object[] => {
       const utterance = result.utterances[g.utteranceIndex];
@@ -1293,7 +1296,7 @@ function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]
     const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values["series"] === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
     if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
     const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: unforced(u.left) } : u));
-    const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, info.speakers);
+    const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, inventory, info.speakers);
     if (carried.some((c) => c.utteranceIndex === ui)) force.values["endsCarry"] = "yes";
   });
 }

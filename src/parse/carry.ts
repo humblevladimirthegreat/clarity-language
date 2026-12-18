@@ -24,6 +24,7 @@
  *   *by the way* (`xavedam`); a goodbye (word-endings.md#greeting, as the resolve stage tells it from a hello).
  *   The end events and the per-speaker rule are the discourse slot table's `carriedFrame` row.
  */
+import type { FormInventory } from "../forms/inventory.js";
 import { fillsStandIn } from "./classify.js";
 import { offsetSign } from "./enforce-structure.js";
 import { boundaryCell, todayOf, type BoundaryColumn, type NestedKind } from "./boundaries.js";
@@ -156,6 +157,7 @@ export function carriedFrames(
   utterances: readonly Utterance[],
   scopes: readonly ClauseScope[],
   goodbyes: ReadonlySet<object>,
+  inventory: FormInventory,
   speakers?: readonly string[],
 ): { carried: BodyCarry[]; suppositions: CarriedFrame[] } {
   const byClause = new Map(scopes.filter((s) => !s.bodiless).map((s) => [s.clause, s]));
@@ -185,7 +187,7 @@ export function carriedFrames(
         goodbye(speaker);
         return;
       }
-      if (body.linker && linkerEnglish(body.linker) === "by-the-way" && endsAt("carriedFrame", "byTheWay")) carries.delete(speaker);
+      if (body.linker && linkerEnglish(body.linker, inventory) === "by-the-way" && endsAt("carriedFrame", "byTheWay")) carries.delete(speaker);
       const own = [...ownCarry(scope, body.clause, utteranceIndex, bodyIndex), ...nestedCarry("carryStart", body, byClause, utteranceIndex, bodyIndex)];
       const nestedEnd = endsAt("carriedFrame", "newValue") && nestedCarry("carryEnd", body, byClause, utteranceIndex, bodyIndex).length > 0;
       if (own.length === 0 && nestedEnd) carries.delete(speaker);

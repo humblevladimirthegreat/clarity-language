@@ -516,12 +516,13 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   }
   const values = wordValues(word, tables);
   const family = word.family;
+  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
+  const inventory = tables?.inventory ?? defaultFormInventory();
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
   if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
-  // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, tables?.inventory ?? defaultFormInventory());
-  else gloss = linkerEnglish(word);
+  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, inventory);
+  else gloss = linkerEnglish(word, inventory);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;
   // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the
   // root says which thing the talk is now about, or, on `-r`, which earlier one it returns to; a built noun keeps how

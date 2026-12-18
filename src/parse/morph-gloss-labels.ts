@@ -709,7 +709,7 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
     invariant(lemma, () => `hook compound ${word.hookCompound!.stem} has no English`);
     return hyphenEnglish(lemma);
   }
-  const linker = linkerEnglish(word);
+  const linker = linkerEnglish(word, tables.inventory);
   if (linker) return linker;
   if (word.pos === "y" && word.ending === "l" && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
   if (roots.length === 1) {

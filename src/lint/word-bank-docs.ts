@@ -161,9 +161,9 @@ function allowedSenses(
       add(hostLemmas, compound.abstract);
     }
   }
-  const hooked = readHookCompound(morph, (root) => tables.published.has(root));
+  const hooked = readHookCompound(morph, (root) => tables.published.has(root), tables.inventory);
   if (hooked) {
-    add(all, derivedHookGloss(hooked.hook));
+    add(all, derivedHookGloss(hooked.hook, tables.inventory));
     const listed = tables.compounds.get(hooked.stem);
     if (listed) {
       add(all, listed.concrete);

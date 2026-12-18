@@ -74,7 +74,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
       throw error;
     }
     const { result, cst } = parsed;
-    if (constructions) addCstConstructions(cst, constructions);
+    if (constructions) addCstConstructions(cst, constructions, tables.inventory);
     utterances = result.utterances;
   }
 
@@ -89,7 +89,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
       if (!isParseRejection(error) || (error instanceof ConstructionError && error.rejection === "asideTopic")) throw error;
       return undefined;
     }
-  });
+  }, tables.inventory);
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
     addReadingConstructions(result, tables, constructions, options.cite);

@@ -183,7 +183,7 @@ function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bi
   const { id } = row;
   if (!row.predicate) {
     if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
-    const picked = row.slots.some((slot) => slotMatches(slot, word, undefined, bind));
+    const picked = row.slots.some((slot) => slotMatches(slot, word, undefined, bind, tables));
     if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
     return;
   }
@@ -258,15 +258,15 @@ export type HostedParts = Pick<Placed, "amount">;
  * Whether the partner a slot and an `amount` pick out is the word after the host (`Partner.amount`): the slot picks out
  * the `/b/`, or the `/b/` is no number and `amount` picks out the number after it, the offset `offsetSign` reads.
  */
-function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts): boolean {
+function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts, tables?: ClassifyTables): boolean {
   if (after === undefined) return false;
-  if (slotMatches(slot, after)) return true;
-  return amount !== undefined && after.family.kind !== "number" && hosted.amount !== undefined && slotMatches(amount, hosted.amount);
+  if (slotMatches(slot, after, undefined, undefined, tables)) return true;
+  return amount !== undefined && after.family.kind !== "number" && hosted.amount !== undefined && slotMatches(amount, hosted.amount, undefined, undefined, tables);
 }
 
 /** Whether a partner after the host is there: `hostedFound` on its slot and amount. */
-function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts): boolean {
-  return hostedFound(partner.slot, partner.amount, after, hosted);
+function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts, tables?: ClassifyTables): boolean {
+  return hostedFound(partner.slot, partner.amount, after, hosted, tables);
 }
 
 /**
@@ -295,10 +295,10 @@ export function readAfterRow(row: ConstructionRow, placed: Placed, tables: Class
 function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables): void {
   if (!picks({ row, predicate: row.predicate ? PREDICATES[row.predicate] : undefined }, placed.word, placed.job, tables)) return;
   const partner = row.partner!;
-  const found = partnerFound(partner, placed.after, placed);
+  const found = partnerFound(partner, placed.after, placed, tables);
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
-  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job) && hostedFound(pair.partner, pair.amount, after, placed))) return;
+  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
 }
 
@@ -437,7 +437,7 @@ function picks({ row, predicate }: PlacedRow, word: LexWord, job: HookJob | unde
   if (predicate && !predicate(word, tables)) return false;
   const slots = row.slots ?? [];
   if (!slots.length) return row.shape === "partner" || predicate !== undefined;
-  return slots.some((slot) => (unit ? unitMatches(slot, unit) : slotMatches(slot, word, job)));
+  return slots.some((slot) => (unit ? unitMatches(slot, unit, tables) : slotMatches(slot, word, job, undefined, tables)));
 }
 
 /**
@@ -476,8 +476,8 @@ export function enforcePlacementRow(id: string, placed: Placed, tables: Classify
 }
 
 /** Whether a partner test on the word before holds: the word is there and the slot picks it (`required`), or not (`forbidden`). */
-function beforeHolds(partner: Partner, before: LexWord | undefined): boolean {
-  const found = before !== undefined && slotMatches(partner.slot, before);
+function beforeHolds(partner: Partner, before: LexWord | undefined, tables: ClassifyTables): boolean {
+  const found = before !== undefined && slotMatches(partner.slot, before, undefined, undefined, tables);
   return partner.need === "required" ? found : partner.need === "forbidden" ? !found : true;
 }
 
@@ -488,8 +488,8 @@ function laterUnits(row: RejectionRow, position: Position, placed: Placed): read
 }
 
 /** Whether a partner test on the units after holds: the next unit (`adjacent`) or any later one is there and the slot picks it (`required`), or not (`forbidden`). */
-function laterHolds(partner: Partner, later: readonly Unit[]): boolean {
-  const found = (partner.adjacent ? later.slice(0, 1) : later).some((unit) => unitMatches(partner.slot, unit));
+function laterHolds(partner: Partner, later: readonly Unit[], tables: ClassifyTables): boolean {
+  const found = (partner.adjacent ? later.slice(0, 1) : later).some((unit) => unitMatches(partner.slot, unit, tables));
   return partner.need === "required" ? found : partner.need === "forbidden" ? !found : true;
 }
 
@@ -497,9 +497,9 @@ function laterHolds(partner: Partner, later: readonly Unit[]): boolean {
  * `atOnly[position].skip`: from the position's unit on, the row passes over the units a skip slot picks out and reads
  * the first after them (none: the row does not run). The word before it is the last unit passed over.
  */
-function skipUnits(row: RejectionRow, position: Position, placed: Placed, skip: readonly Slot[]): Placed | undefined {
+function skipUnits(row: RejectionRow, position: Position, placed: Placed, skip: readonly Slot[], tables: ClassifyTables): Placed | undefined {
   let at = placed;
-  while (at.unit && skip.some((slot) => unitMatches(slot, at.unit!))) {
+  while (at.unit && skip.some((slot) => unitMatches(slot, at.unit!, tables))) {
     const [next, ...rest] = laterUnits(row, position, at);
     if (!next) return undefined;
     at = { word: unitWord(next) ?? at.word, job: next.kind === "hook" ? next.job : undefined, before: unitWord(at.unit!), unit: next, later: rest };
@@ -510,16 +510,16 @@ function skipUnits(row: RejectionRow, position: Position, placed: Placed, skip: 
 function runAt(entry: PlacedRow, position: Position, placed: Placed, tables: ClassifyTables): void {
   const { row } = entry;
   const only = entry.only?.[position];
-  const at = only?.skip ? skipUnits(row, position, placed, only.skip) : placed;
+  const at = only?.skip ? skipUnits(row, position, placed, only.skip, tables) : placed;
   if (!at) return;
   // `atOnly[position].when`: the row runs here only when its test on the word before, or on a later unit, holds.
   const when = only?.when;
-  if (when && !(when.side === "after" ? laterHolds(when, laterUnits(row, position, at)) : beforeHolds(when, at.before))) return;
+  if (when && !(when.side === "after" ? laterHolds(when, laterUnits(row, position, at), tables) : beforeHolds(when, at.before, tables))) return;
   if (!picks(entry, at.word, at.job, tables, at.unit)) return;
   if (row.shape === "placement") throw new ConstructionError(row.rejection, at.word.raw);
   const partner = row.partner!;
   if (partner.need === "optional") return;
-  const holds = partner.side === "after" ? laterHolds(partner, laterUnits(row, position, at)) : beforeHolds(partner, at.before);
+  const holds = partner.side === "after" ? laterHolds(partner, laterUnits(row, position, at), tables) : beforeHolds(partner, at.before, tables);
   if (!holds) throw new ConstructionError(row.rejection, at.detail ?? at.word.raw);
 }
 
@@ -542,7 +542,7 @@ function runScope(entry: PlacedRow, words: readonly LexWord[], tables: ClassifyT
   const { row } = entry;
   for (const word of words) {
     if (!picks(entry, word, undefined, tables)) continue;
-    const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other));
+    const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other, undefined, undefined, tables));
     if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
   }
 }
@@ -709,10 +709,10 @@ export function enforceUnitListHook(placed: Placed): void {
 export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean };
 
 /** How the word before and the word after agree (`Partner.agree`). A word with no letter is no partner for `letter`. */
-const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord) => boolean }> = {
+const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord, tables: ClassifyTables) => boolean }> = {
   letter: { has: (word) => !!word.pos, same: (a, b) => a.pos === b.pos },
   // A non-number end pairs with any number (parser.SPAN_ENDPOINT_KIND).
-  endpointKind: { has: () => true, same: (a, b) => !mixedSpanEnds(a, b) },
+  endpointKind: { has: () => true, same: (a, b, tables) => !mixedSpanEnds(a, b, tables.inventory) },
 };
 
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */
@@ -757,20 +757,20 @@ function sidesRow(id: string): RejectionRow {
  * `optional` partner is checked only when both are there. The error names the span: the nearest word on each side
  * that is there, around the word (`zazozon oer wemem`; `zazozon oer` with nothing after).
  */
-export function enforceSidesRow(id: string, placed: Placed, sides: Sides): void {
-  runSidesRow(sidesRow(id), placed, sides);
+export function enforceSidesRow(id: string, placed: Placed, sides: Sides, tables: ClassifyTables): void {
+  runSidesRow(sidesRow(id), placed, sides, tables);
 }
 
 /** `enforceSidesRow` on a row given whole, not by id (the tests' rows that no grammar file holds). */
-export function readSidesRow(row: ConstructionRow, placed: Placed, sides: Sides): void {
+export function readSidesRow(row: ConstructionRow, placed: Placed, sides: Sides, tables: ClassifyTables): void {
   if (row.shape !== "partner" || !row.partner || !row.rejection) throw new Error(`grammar row ${row.id}: no partner row with a rejection`);
   checkSlot(row.id, row.partner.slot);
   checkSidesRow(row as RejectionRow);
-  runSidesRow(row as RejectionRow, placed, sides);
+  runSidesRow(row as RejectionRow, placed, sides, tables);
 }
 
-function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
-  if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) return;
+function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides, tables: ClassifyTables): void {
+  if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job, undefined, tables))) return;
   if (row.predicate && !SIDE_PREDICATES[row.predicate]!(sides)) return;
   const partner = row.partner!;
   const agree = AGREE[partner.agree!];
@@ -778,12 +778,12 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
     const skip = partner.skipSide === undefined || partner.skipSide === side ? (partner.skip as readonly string[] | undefined) : undefined;
     return words.find((w) => !skip?.includes(w.pos ?? ""));
   };
-  const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word) ? word : undefined);
+  const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word, undefined, undefined, tables) ? word : undefined);
   const nearBefore = nearest(sides.before, "before");
   const nearAfter = nearest(sides.after, "after");
   const before = fits(nearBefore);
   const after = fits(nearAfter);
-  if (before && after && agree.same(before, after)) return;
+  if (before && after && agree.same(before, after, tables)) return;
   if ((!before || !after) && partner.need !== "required") return;
   // The error names the span the row compared: the word on each side that is there, and the word between them.
   throw new ConstructionError(row.rejection, [nearBefore?.raw, placed.word.raw, nearAfter?.raw].filter((raw) => raw !== undefined).join(" "));

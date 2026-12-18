@@ -1,5 +1,6 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
+import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
@@ -106,8 +107,38 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: ClassifyTables
   "parser.MEMORY_CHANNELS": overlayForm,
 };
 
-/** A set's members, from the generated tables. */
-const setMembers = (set: SetName): readonly string[] => membersOf(set);
+/** Each set's members in an inventory, built once per set. */
+const inventoryMembers = perInventory((inventory) => {
+  const built = new Map<string, readonly string[]>();
+  return (set: string): readonly string[] => {
+    if (!built.has(set)) built.set(set, Object.values(membersByJob(inventory, set)));
+    return built.get(set)!;
+  };
+});
+
+/**
+ * A set's members: the inventory's, where the site passes tables and their inventory holds the set; else the generated
+ * members, which a construction group (`parser.FORCE_CONSTRUCTIONS`) and a kind set (`parser.HOLDER_HOST_KINDS`) are in
+ * every inventory.
+ */
+function setMembers(set: SetName, tables?: ClassifyTables): readonly string[] {
+  const inventory = tables?.inventory;
+  if (inventory && Object.hasOwn(inventory.sets, set)) return inventoryMembers(inventory)(set);
+  // fallback: a site that passes no tables reads the default spellings, as every engine does
+  return membersOf(set);
+}
+
+/**
+ * A slot's `root` as its set spells it in the tables' inventory. A row writes a member as the default inventory spells
+ * it (`abel`), which names the member's job; a traded inventory spells that job its own way.
+ */
+function memberRoot(slot: Slot, tables?: ClassifyTables): string {
+  const inventory = tables?.inventory;
+  const set = slot.set!;
+  if (!inventory || !Object.hasOwn(inventory.sets, set)) return slot.root!;
+  const job = jobOfFormIn(defaultFormInventory(), set, slot.root!);
+  return job === undefined ? slot.root! : formOfJob(inventory, set, job);
+}
 
 /** The overlay tables a part or field reads: an error when the site passes none. */
 function tablesFor(what: string, tables: ClassifyTables | undefined): ClassifyTables {
@@ -193,12 +224,14 @@ function formMatches(slot: Slot, word: LexWord, tables?: ClassifyTables): boolea
   if (slot.kind === "standIn") {
     if (!isStandIn(word)) return false;
     if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;
-  } else if (slot.root !== undefined && (rootIsMember(slot) ? setPart(slot.set!, word, tables) : slotRoot(word)) !== slot.root) return false;
+  } else if (slot.root !== undefined) {
+    if (rootIsMember(slot) ? setPart(slot.set!, word, tables) !== memberRoot(slot, tables) : slotRoot(word) !== slot.root) return false;
+  }
   // A closed list of roots: the word's root, as `root` reads it, is one of them.
   if (slot.roots && !slot.roots.includes(slotRoot(word) ?? "")) return false;
   // A writing span, by the bracket that opens it (`[` in `d[azozon`).
   if (slot.bracket && !(word.family.kind === "writingSpan" && slot.bracket.includes(word.family.bracket))) return false;
-  if (slot.set !== undefined && !setMembers(slot.set).includes(setPart(slot.set, word, tables) ?? "")) return false;
+  if (slot.set !== undefined && !setMembers(slot.set, tables).includes(setPart(slot.set, word, tables) ?? "")) return false;
   // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
   if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
@@ -241,7 +274,7 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: Classify
   if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   // `set`'s twin: the part the set reads is no member; a word it reads no part of is none.
-  if (slot.notSet !== undefined && setMembers(slot.notSet).includes(setPart(slot.notSet, word, tables) ?? "")) return false;
+  if (slot.notSet !== undefined && setMembers(slot.notSet, tables).includes(setPart(slot.notSet, word, tables) ?? "")) return false;
   // The lexicon's reading, a say word's answer, and the family kind (bars.md#bars, contrary-to.md#contrary-to-stance).
   if (slot.reading && !slot.reading.includes(word.reading)) return false;
   if (slot.answer && !listed(slot.answer, word.family.kind === "say" ? word.family.answer : undefined)) return false;

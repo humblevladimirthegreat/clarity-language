@@ -17,7 +17,7 @@ function tokens(text: string) {
 describe("sentence-parser synthetic", () => {
   it("parses a lone subject-verb from classified words plus period", () => {
     const words = ["zazozon", "vuwalal"].map((w) => classify(parseWord(w), tables));
-    const stream = [...tokensFromLexWords(words), punctToken("period")];
+    const stream = [...tokensFromLexWords(words, tables.inventory), punctToken("period")];
     const result = parseSentenceTokens(stream, tables);
     assert.equal(result.utterances[0]!.bodies[0]!.clause.units.length, 2);
   });

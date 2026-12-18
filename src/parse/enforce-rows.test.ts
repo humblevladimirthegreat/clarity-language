@@ -392,15 +392,15 @@ describe("enforce-rows: the both-sides rows", () => {
 
   // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
   it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: [word("zo", "z")] })), undefined);
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [] })), "stackedHookResume");
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] })), "stackedHookResume");
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: [word("zo", "z")] }, tables)), undefined);
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [] }, tables)), "stackedHookResume");
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] }, tables)), "stackedHookResume");
   });
 
   it("names the span in its error: the word on each side that is there, around the hook", () => {
     const detail = (sides: { before: never[]; after: never[] }) => {
       let message = "";
-      assert.throws(() => enforceSidesRow("stackedHookResume", { word: oer }, sides), (error) => {
+      assert.throws(() => enforceSidesRow("stackedHookResume", { word: oer }, sides, tables), (error) => {
         message = error instanceof ConstructionError ? error.message : `not a ConstructionError: ${String(error)}`;
         return true;
       });
@@ -427,23 +427,23 @@ describe("enforce-rows: the both-sides rows", () => {
       reject: [],
     } satisfies ConstructionRow as ConstructionRow;
     const zo = [word("zo", "z")];
-    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo })), undefined);
+    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo }, tables)), undefined);
     // On the side after, a /w/ word is the partner, and it does not agree with the /z/ word before.
-    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] })), "stackedHookResume");
+    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] }, tables)), "stackedHookResume");
     const after = { ...row, partner: { ...row.partner!, skipSide: "after" as const } };
-    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] })), undefined);
-    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo })), "stackedHookResume");
+    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] }, tables)), undefined);
+    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo }, tables)), "stackedHookResume");
     const { skip: _skip, ...unskipped } = row.partner!;
-    assert.throws(() => readSidesRow({ ...row, partner: unskipped },{ word: oer }, { before: [], after: [] }), /grammar row stackedHookResume: skipSide/);
+    assert.throws(() => readSidesRow({ ...row, partner: unskipped },{ word: oer }, { before: [], after: [] }, tables), /grammar row stackedHookResume: skipSide/);
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
     const al = { raw: "al", pos: undefined, ending: "l", family: { kind: "hook", form: "al" } } as never;
     const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
-    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides)), "hookSameRole");
-    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true })), undefined);
-    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, before: [] })), undefined);
-    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "discourse" }, sides)), undefined);
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides, tables)), "hookSameRole");
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true }, tables)), undefined);
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, before: [] }, tables)), undefined);
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "discourse" }, sides, tables)), undefined);
   });
 });
 

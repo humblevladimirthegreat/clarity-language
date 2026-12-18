@@ -21,10 +21,8 @@ import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
-import { formsOf, memberForm } from "../forms/tables.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
-import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
+import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { formSet } from "./series.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
@@ -33,7 +31,7 @@ export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray
 /** One hook job (`HOOK_JOBS`), as listed in this file's header. */
 export type HookJob = (typeof HOOK_JOBS)[number];
 
-/** A range end's kind by its marker's job in `SPAN_ENDPOINT_KIND_FORMS`. */
+/** A range end's kind by its marker's job in `parser.SPAN_ENDPOINT_KIND`. */
 const SPAN_ENDPOINT_KIND_BY_JOB: Record<string, string> = {
   plus: "scalar",
   minus: "scalar",
@@ -50,33 +48,35 @@ const SPAN_ENDPOINT_KIND_BY_JOB: Record<string, string> = {
   negativeLabelSpoken: "label",
 };
 
-/** A range end's kind by its number marker (`spanEndpointKind`). */
-export const SPAN_ENDPOINT_KIND: Record<string, string> = Object.fromEntries(
-  SPAN_ENDPOINT_KIND_FORMS.members.map((member) => [memberForm(member), labelOf(SPAN_ENDPOINT_KIND_BY_JOB, member.job, "span endpoint")]),
+/** A range end's kind by its number marker in the given inventory (`spanEndpointKind`). */
+export const spanEndpointKinds = perInventory((inventory): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(membersByJob(inventory, "parser.SPAN_ENDPOINT_KIND")).map(([job, form]) => [form, labelOf(SPAN_ENDPOINT_KIND_BY_JOB, job, "span endpoint")]),
+  ),
 );
 
 /**
  * Range end kind (ranges.md#ranges): an amount (scalar), a rank, or a label / time, from the number's
  * marker, with or without digits. ±∞ is an amount and first / last place a rank. A non-number has no kind.
  */
-export function spanEndpointKind(word: LexWord | undefined): string | undefined {
+export function spanEndpointKind(word: LexWord | undefined, inventory: FormInventory): string | undefined {
   if (word?.family.kind !== "number") return undefined;
-  return SPAN_ENDPOINT_KIND[word.family.stem.marker];
+  return spanEndpointKinds(inventory)[word.family.stem.marker];
 }
 
 /** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
-export const SPAN_VOWELS = new Set(formsOf(SPAN_VOWELS_FORMS));
+export const spanVowels = formSet("parser.SPAN_VOWELS");
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
-export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
+export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  return SPAN_VOWELS.has(word.family.form.slice(0, -1));
+  return spanVowels(inventory).has(word.family.form.slice(0, -1));
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
-export function mixedSpanEnds(prev: LexWord | undefined, next: LexWord | undefined): boolean {
-  const a = spanEndpointKind(prev);
-  const b = spanEndpointKind(next);
+export function mixedSpanEnds(prev: LexWord | undefined, next: LexWord | undefined, inventory: FormInventory): boolean {
+  const a = spanEndpointKind(prev, inventory);
+  const b = spanEndpointKind(next, inventory);
   return a !== undefined && b !== undefined && a !== b;
 }
 
@@ -191,7 +191,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
     return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
   // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
-  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
+  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord, inventory)) return "span";
   // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
   // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
   if (word.ending === "r" && (!afterJoin || landmark)) return "resume";
@@ -231,7 +231,7 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
   };
   visitResult(result, {
     enter(node) {
-      if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker)))) {
+      if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker, tables.inventory)))) {
         afterTopic.add(node.body.clause);
       }
       if (node.kind === "body" && node.body.linker) afterLinker.add(node.body.clause);

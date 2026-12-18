@@ -383,7 +383,7 @@ function bindTopic(ctx: Ctx, pronoun: LexWord): void {
  */
 function isLinkerAgain(ctx: Ctx, word: LexWord): boolean {
   if (word.pos !== "x") return false;
-  return ctx.linkerReturns.has(word) || !["introduce", "return"].includes(topicEffect(word));
+  return ctx.linkerReturns.has(word) || !["introduce", "return"].includes(topicEffect(word, ctx.inventory));
 }
 
 /**
@@ -392,7 +392,7 @@ function isLinkerAgain(ctx: Ctx, word: LexWord): boolean {
  * only that linker again.
  */
 function considerLinker(ctx: Ctx, word: LexWord): void {
-  const effect = topicEffect(word);
+  const effect = topicEffect(word, ctx.inventory);
   if (effect === "none") {
     considerWord(ctx, word);
     return;
@@ -550,8 +550,8 @@ function contentFiller(clause: Clause, pred: (word: LexWord) => boolean): Filler
   return words.length > 0 ? { words } : undefined;
 }
 
-function isConsequenceLinker(word: LexWord): boolean {
-  const tag = linkerEnglish(word);
+function isConsequenceLinker(word: LexWord, inventory: FormInventory): boolean {
+  const tag = linkerEnglish(word, inventory);
   return tag === "therefore" || tag === "it-follows";
 }
 
@@ -1188,7 +1188,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (slot === "boundJoinClose" || slot === "joinModifier" || slot === "factor") return;
       if (slot === "orodo") ctx.standIn = word;
       if (slot === "linker") {
-        if (isConsequenceLinker(word)) {
+        if (isConsequenceLinker(word, ctx.inventory)) {
           ctx.pendingConsequence = true;
           ctx.consequenceHere = true;
         }
@@ -1329,7 +1329,7 @@ function buildResolve(
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
   const scope = clauseScopes(result.utterances, tables, blanks, tones, cite);
   const pairings = respectivelyPairings(result);
-  const { carried, suppositions } = carriedFrames(result.utterances, scope, ctx.goodbyes, speakers);
+  const { carried, suppositions } = carriedFrames(result.utterances, scope, ctx.goodbyes, ctx.inventory, speakers);
   return {
     anaphors: ctx.anaphors,
     ...(ctx.pointBacks.length > 0 ? { pointBacks: ctx.pointBacks } : {}),

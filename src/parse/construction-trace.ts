@@ -6,7 +6,8 @@
 
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
-import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
 import { POLAR_GROUP, RESTRICTOR_BLANK_GROUP, RESTRICTOR_GROUP } from "./construction-sets.js";
 import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
@@ -174,10 +175,10 @@ function featureConstructions(word: LexWord): string[] {
   return [];
 }
 
-function addToken(token: IToken, out: Set<string>): void {
+function addToken(token: IToken, out: Set<string>, inventory: FormInventory): void {
   const payload = token.payload as TokenPayload | undefined;
   if (!payload || !isLexWordPayload(payload)) return;
-  out.add(`token.${classifyTokenBranch(payload).branch}`);
+  out.add(`token.${classifyTokenBranch(payload, inventory).branch}`);
   for (const id of wordConstructions(payload)) out.add(id);
 }
 
@@ -337,8 +338,9 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
   const moved = new Set<CstNode>();
   for (const { unit, offset } of starts) {
     const before = tokens[tokens.findIndex((token) => token.startOffset === offset) - 1];
-    const word = tokenWord(unit.children["H"]?.[0]);
-    if (before && joins.has(before.startOffset) && word && classifyToTokenType(word) === HPlain) moved.add(unit);
+    // The token stage gave the adverb's word its token type (`classifyToTokenType`, tokens.ts).
+    const token = unit.children["H"]?.[0];
+    if (before && joins.has(before.startOffset) && token && !isCstNode(token) && token.tokenType === HPlain) moved.add(unit);
   }
   return moved;
 }
@@ -370,21 +372,25 @@ function closingGJoins(root: CstNode): Set<CstNode> {
 }
 
 /** Collect `sentence.*` / `token.*` / `word.*` IDs from one sentence CST. */
-export function addCstConstructions(node: CstNode, out: Set<string>): void {
-  addCstNode(node, out, node.name, joinAdverbUnits(node), closingGJoins(node));
+export function addCstConstructions(node: CstNode, out: Set<string>, inventory: FormInventory): void {
+  addCstNode(node, out, node.name, { moved: joinAdverbUnits(node), closes: closingGJoins(node), inventory });
 }
 
-function addMovedAdverb(unit: CstNode, out: Set<string>, moved: Set<CstNode>, closes: Set<CstNode>): void {
+/** What every node of one trace reads: the moved adverbs, the closing `/ɡ/` joins, and the inventory its words are spelled in. */
+type TraceSites = { moved: Set<CstNode>; closes: Set<CstNode>; inventory: FormInventory };
+
+function addMovedAdverb(unit: CstNode, out: Set<string>, sites: TraceSites): void {
   out.add(traceId("vJoinClose", "sharedAfterJoin"));
   out.add(traceId("sharedAfterJoin", "hUnitRule"));
-  addCstNode(unit, out, unit.name, moved, closes);
+  addCstNode(unit, out, unit.name, sites);
 }
 
-function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<CstNode>, closes: Set<CstNode>): void {
+function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceSites): void {
+  const { moved, closes } = sites;
   for (const [key, all] of Object.entries(node.children)) {
     if (TRANSPARENT_KEYS.has(key)) {
       // A right-recursive rest of the same rule: its words trace as the rule's own.
-      for (const element of all) if (isCstNode(element)) addCstNode(element, out, rule, moved, closes);
+      for (const element of all) if (isCstNode(element)) addCstNode(element, out, rule, sites);
       continue;
     }
     // A phrase that is only a moved adverb traces as the join's shared slot alone.
@@ -392,7 +398,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       if (!isCstNode(element)) return true;
       const unit = moved.has(element) ? element : key === "hCoord" ? firstHUnit(element) : undefined;
       if (!unit || !moved.has(unit) || cstTokens(element).length !== cstTokens(unit).length) return true;
-      addMovedAdverb(unit, out, moved, closes);
+      addMovedAdverb(unit, out, sites);
       return false;
     });
     if (elements.length === 0) continue;
@@ -407,8 +413,8 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       for (const element of elements) out.add(traceId(rule, isCstNode(element) ? nodeRule(element) : key));
     } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
     for (const element of elements) {
-      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : nodeRule(element), moved, closes);
-      else addToken(element, out);
+      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : nodeRule(element), sites);
+      else addToken(element, out, sites.inventory);
     }
   }
 }
