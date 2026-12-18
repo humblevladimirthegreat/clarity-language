@@ -15,6 +15,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords, type ClosedWordRow } from "../src/closed-words.ts";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.ts";
 import { hookLabel } from "../src/parse/morph-gloss-labels.js";
+import { defaultFormInventory } from "../src/forms/inventory.js";
 import { readData } from "../src/repo-paths.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,7 +67,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
     `export const HOOK_JOB_FORMS = ${objectLiteral([...hookForm], str)} as const;`,
     "",
     "/** A discourse hook job's gloss line: its form, glossed as a discourse hook (`add` → `additionally`). What the realizer writes for the job. */",
-    `export const HOOK_JOB_GLOSSES = ${objectLiteral([...hookForm].map(([job, form]) => [job, hookLabel(form, { hookJob: "discourse" })] as [string, string]), str)} as const;`,
+    `export const HOOK_JOB_GLOSSES = ${objectLiteral([...hookForm].map(([job, form]) => [job, hookLabel(form, { hookJob: "discourse" }, defaultFormInventory())] as [string, string]), str)} as const;`,
     "",
     "/** A join-relation's job by its sense form (lexicon-overlays.csv, kind `join_relation`; one job for `/ɡ/` and `/h/`). */",
     `export const JOIN_RELATION_JOBS = ${objectLiteral([...joinJob], str)} as const;`,

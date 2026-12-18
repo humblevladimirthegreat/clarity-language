@@ -1,11 +1,7 @@
 /** Morph-gloss job tables, shared types, and number words ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { type HookJob } from "./hook-jobs.js";
-import { memberForm } from "../forms/tables.js";
-import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
-import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
-import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
-import type { FormTable } from "../grammar/types.js";
+import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 
@@ -69,31 +65,38 @@ export const markedPronoun = closedDerived(
 );
 
 /**
- * Spelling → value for the members of a form table whose job `values` names, in the table's order; a job `values` lacks
- * is left out, and a value with no member throws.
+ * Spelling in `inventory` → value for the members of `set` whose job `values` names, in the set's order; a job `values`
+ * lacks is left out, and a value with no member throws.
  */
-function byForm<T>(table: FormTable, values: Readonly<Record<string, T>>): Record<string, T> {
+export function byForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<string, T> {
+  const members = membersByJob(inventory, set);
+  for (const job of Object.keys(values)) if (!Object.hasOwn(members, job)) throw new Error(`${set} has no member with job ${job}`);
   const out: Record<string, T> = {};
-  const jobs = new Set(table.members.map((member) => member.job));
-  for (const job of Object.keys(values)) if (!jobs.has(job)) throw new Error(`${table.name} has no member with job ${job}`);
-  for (const member of table.members) if (Object.hasOwn(values, member.job)) out[memberForm(member)] = values[member.job]!;
+  for (const [job, form] of Object.entries(members)) if (Object.hasOwn(values, job)) out[form] = values[job]!;
   return out;
 }
 
-/** Every member of a form table → its value by job; a member with no value throws. */
-function everyByForm<T>(table: FormTable, values: Readonly<Record<string, T>>): Record<string, T> {
-  for (const member of table.members) if (!Object.hasOwn(values, member.job)) throw new Error(`${table.name}: no value for job ${member.job}`);
-  return byForm(table, values);
+/** Every member of `set` in `inventory`, by its spelling → its value by job; a member with no value throws. */
+export function everyByForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<string, T> {
+  for (const job of Object.keys(membersByJob(inventory, set))) if (!Object.hasOwn(values, job)) throw new Error(`${set}: no value for job ${job}`);
+  return byForm(inventory, set, values);
 }
 
-/** Standalone readings ([joins.md § Vowels and endings](../../docs/grammar/joins.md#join-type-vowel-series)). */
-export const JOIN_JOB_STANDALONE: Record<string, string> = everyByForm(JOIN_JOB_STANDALONE_FORMS, {
+/** A gloss table keyed by job, read by spelling in a given inventory: every member of `set` must have a value. */
+const glossBySpelling = (set: string, values: Readonly<Record<string, string>>): ((inventory: FormInventory) => Readonly<Record<string, string>>) =>
+  perInventory((inventory) => everyByForm(inventory, set, values));
+
+/** Standalone readings by job ([joins.md § Vowels and endings](../../docs/grammar/joins.md#join-type-vowel-series)). */
+export const JOIN_JOB_STANDALONE_GLOSS: Readonly<Record<string, string>> = {
   none: "none",
   noOptions: "no-options",
   no: "no",
   everything: "everything",
   anythingGoes: "anything-goes",
-});
+};
+
+/** Standalone readings by spelling in the given inventory (`parser.JOIN_JOB_STANDALONE`). */
+export const joinJobStandalone = glossBySpelling("parser.JOIN_JOB_STANDALONE", JOIN_JOB_STANDALONE_GLOSS);
 
 /**
  * A stance join on **-r** asked under a question ([verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins)):
@@ -138,29 +141,35 @@ export const JOIN_RELATION: Record<string, string> = {
   uo: "deprioritizing",
 };
 
-/** Hook gloss by form when it glues the sentence to prior talk ([hooks.md § Glue this sentence to prior talk](../../docs/grammar/beginner/hooks.md#discourse-hooks)). */
-export const HOOK_JOB: Record<string, string> = {
-  al: "additionally",
-  am: "additionally.open",
-  an: "additionally.named",
-  ol: "in.other.words",
-  om: "in.other.words.open",
-  aol: "in.fact",
-  aom: "in.fact.open",
-  ael: "for.example",
-  aem: "for.example.open",
-  el: "instead",
-  em: "instead.open",
-  ul: "except",
-  um: "except.open",
-  ar: "going.back.to.that",
-  or: "as.I.said",
-  er: "anyway",
-  ur: "never.mind.that",
-};
+/**
+ * Hook gloss by spelling in the given inventory when it glues the sentence to prior talk
+ * ([hooks.md § Glue this sentence to prior talk](../../docs/grammar/beginner/hooks.md#discourse-hooks)): the
+ * `closed.discourseHook` jobs, and `additionallyNamed`, the *add* hook on **-n**, which `closed.discourseHook` lacks.
+ */
+export const discourseHookGloss = perInventory((inventory): Readonly<Record<string, string>> => ({
+  ...everyByForm(inventory, "closed.discourseHook", {
+    add: "additionally",
+    addOpen: "additionally.open",
+    reword: "in.other.words",
+    rewordOpen: "in.other.words.open",
+    goFurther: "in.fact",
+    goFurtherOpen: "in.fact.open",
+    instance: "for.example",
+    instanceOpen: "for.example.open",
+    replace: "instead",
+    replaceOpen: "instead.open",
+    except: "except",
+    exceptOpen: "except.open",
+    addToEarlier: "going.back.to.that",
+    restate: "as.I.said",
+    backToMain: "anyway",
+    dropLast: "never.mind.that",
+  }),
+  ...byForm(inventory, "parser.HOOK_EXTRA_NOUN", { inNamed: "additionally.named" }),
+}));
 
-/** Hook gloss by form when it sits between phrases in the clause, tried before `HOOK_JOB` ([in-clause-hooks.md](../../docs/grammar/intermediate/in-clause-hooks.md#in-clause)). */
-export const HOOK_IN_CLAUSE: Record<string, string> = everyByForm(HOOK_IN_CLAUSE_FORMS, {
+/** Hook gloss by spelling in the given inventory when it sits between phrases in the clause, tried before `discourseHookGloss` ([in-clause-hooks.md](../../docs/grammar/intermediate/in-clause-hooks.md#in-clause)). */
+export const hookInClause = glossBySpelling("parser.HOOK_IN_CLAUSE", {
   including: "including",
   includingOpen: "including.open",
   includingNamed: "including.named",
@@ -175,7 +184,7 @@ export const HOOK_IN_CLAUSE: Record<string, string> = everyByForm(HOOK_IN_CLAUSE
   exceptNamed: "except.named",
 });
 
-/** Each extra-noun hook's label by its job in `HOOK_EXTRA_NOUN_FORMS`. */
+/** Each extra-noun hook's label by its job in `parser.HOOK_EXTRA_NOUN`. */
 const EXTRA_NOUN_LABEL: Record<string, string> = {
   in: "in",
   amid: "amid",
@@ -209,11 +218,14 @@ const EXTRA_NOUN_LABEL: Record<string, string> = {
   againstNamed: "against.named",
 };
 
-/** Each extra-noun hook's label, by its series and ending ([extra-noun-hooks.md](../../docs/grammar/beginner/extra-noun-hooks.md)); the realizer reads it too (`src/realize/details.ts`). */
-export const EXTRA_NOUN: Record<string, string> = byForm(HOOK_EXTRA_NOUN_FORMS, EXTRA_NOUN_LABEL);
+/**
+ * Each extra-noun hook's label, by its spelling (series and ending) in the given inventory
+ * ([extra-noun-hooks.md](../../docs/grammar/beginner/extra-noun-hooks.md)); the realizer reads it too (`src/realize/details.ts`).
+ */
+export const extraNoun = perInventory((inventory): Readonly<Record<string, string>> => byForm(inventory, "parser.HOOK_EXTRA_NOUN", EXTRA_NOUN_LABEL));
 
-/** Hook gloss by form for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
-export const HOOK_EXTRA_NOUN: Record<string, string> = everyByForm(HOOK_EXTRA_NOUN_FORMS, {
+/** Hook gloss by spelling in the given inventory for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
+export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", {
   inThere: "in.there",
   there: "there",
   fromThere: "from.there",
@@ -271,44 +283,6 @@ export const POLAR_JOB_GLOSS: Record<string, string> = {
   thinkNot: "no-soft",
   noForNow: "no-for-now",
   wonder: "soft-question",
-};
-
-/**
- * Act word gloss by series: the firm act on **-l**, and the fallback for the other endings
- * ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). Read where no inventory is at hand: the
- * interpreter's labels and link values (`src/interpret/`); the morph gloss reads {@link TURN_JOB_GLOSS}.
- */
-export const FORCE_JOB: Record<string, string> = {
-  a: "statement",
-  o: "command",
-  e: "question",
-  u: "prohibition",
-};
-
-/** Act word gloss by series on **-m**, the soft act ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
-export const FORCE_JOB_SOFT: Record<string, string> = {
-  a: "soft-statement",
-  o: "request",
-  e: "soft-question",
-  u: "soft-prohibition",
-};
-
-/** Act words with **-r**: an act held for now (speech-moves.md § For now). */
-export const FORCE_JOB_FOR_NOW: Record<string, string> = {
-  a: "provisional-statement",
-  o: "command-for-now",
-  e: "working-question",
-  u: "hold-off",
-};
-
-/** Polar word gloss by series ([polar-inventory.md](../../docs/grammar/intermediate/polar-inventory.md#the-six-polar-words)). */
-export const POLAR_JOB: Record<string, string> = {
-  ae: "sure",
-  ue: "refuse-option",
-  ao: "yes",
-  uo: "no",
-  ua: "reject-frame",
-  oe: "decline-to-answer",
 };
 
 /** The mark on the hostless ability word's **-m** (`w-ABIL-able.abstract`, can-and-cant.md#ability-fallback). */

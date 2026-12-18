@@ -6,7 +6,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { EXTRA_NOUN, hookWord, type DetailWriters } from "./details.js";
+import { extraNoun, hookWord, type DetailWriters } from "./details.js";
 import { Unrealized } from "./gaps.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
 import { plainWord, landmarkOf, type RolePos, roleTerm, unit } from "./terms.js";
@@ -60,7 +60,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
     degree: (degree) => plainWord(degree, "w", degree.values["root"], tables),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
-  return unit([hookWord(detail, EXTRA_NOUN, writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
+  return unit([hookWord(detail, extraNoun(tables.inventory), writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
 }
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

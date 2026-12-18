@@ -2,7 +2,9 @@
  * Leaf family: number words by the structure of their label ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)),
  * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
  */
-import { DIGIT_SYLLABLE, NUMBER_ENDING } from "./gloss-numbers.js";
+import { digitSyllables, NUMBER_ENDING } from "./gloss-numbers.js";
+import type { GlossIndex } from "./gloss-inverse.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
@@ -119,30 +121,30 @@ function writtenNumbers(label: string, pos: string): Written[] {
   return [];
 }
 
-const digitSyllables = (digits: string): string =>
-  [...digits].map((digit) => (digit === "." ? "ye" : DIGIT_SYLLABLE[Number(digit)])).join("");
+const spokenDigits = (digits: string, inventory: FormInventory): string =>
+  [...digits].map((digit) => (digit === "." ? "ye" : digitSyllables(inventory)[Number(digit)])).join("");
 
 /** One group spoken: a digitless exponent after its mantissa (`1e` → `bawa`), exponent digits before it (`2e1` → `wabayado`). */
-function spokenGroup(group: string): string | undefined {
+function spokenGroup(group: string, inventory: FormInventory): string | undefined {
   const parts = group.match(/^(\d*(?:\.\d+)?)(?:e(-?)(\d*))?(%\*|%)?$/);
   if (!parts) return undefined;
   const [, mantissa = "", minus, exponent, percent] = parts;
   const sign = minus ? "wu" : "wa";
-  let text = digitSyllables(mantissa);
-  if (exponent) text = sign + digitSyllables(exponent) + (mantissa ? "ya" + text : "");
+  let text = spokenDigits(mantissa, inventory);
+  if (exponent) text = sign + spokenDigits(exponent, inventory) + (mantissa ? "ya" + text : "");
   else if (minus !== undefined) text += sign;
   return text + (percent === "%*" ? "yu" : percent ? "yo" : "");
 }
 
 /** One code field spoken: digits, the point `ye`, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
-function spokenCode(field: string): string | undefined {
+function spokenCode(field: string, inventory: FormInventory): string | undefined {
   let text = "";
   for (let i = 0; i < field.length; i++) {
     const ch = field.startsWith("th", i) ? "th" : field[i]!;
     i += ch.length - 1;
     const syllable =
       ch === "." ? "ye"
-      : /\d/.test(ch) ? DIGIT_SYLLABLE[Number(ch)]
+      : /\d/.test(ch) ? digitSyllables(inventory)[Number(ch)]
       : (LETTER_NAME[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
     if (syllable === undefined) return undefined;
     text += syllable;
@@ -151,16 +153,16 @@ function spokenCode(field: string): string | undefined {
 }
 
 /** A written number as spoken, without role letter or ending; groups take the spoken comma `the` (digitless-exponents.md#group-separator). */
-export function spokenNumber({ marker, body }: Written): string | undefined {
+export function spokenNumber({ marker, body }: Written, inventory: FormInventory): string | undefined {
   const code = marker === "_" || marker === "_#";
-  const groups = body === "" ? [] : body.split(",").map(code ? spokenCode : spokenGroup);
+  const groups = body === "" ? [] : body.split(",").map((field) => (code ? spokenCode : spokenGroup)(field, inventory));
   if (groups.some((group) => group === undefined)) return undefined;
   return MARKER_SPEECH[marker]! + groups.join("the");
 }
 
 /** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */
-export function spokenNumberStems(label: string, pos = ""): string[] {
-  return writtenNumbers(label, pos).flatMap((written) => spokenNumber(written) ?? []);
+export function spokenNumberStems(label: string, inventory: FormInventory, pos = ""): string[] {
+  return writtenNumbers(label, pos).flatMap((written) => spokenNumber(written, inventory) ?? []);
 }
 
 /**
@@ -168,7 +170,7 @@ export function spokenNumberStems(label: string, pos = ""): string[] {
  * marker and body (`g-#-e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
  */
-export function numberLabelCandidates(core: string): string[] {
+export function numberLabelCandidates(core: string, index: GlossIndex): string[] {
   const blank = blankCandidates(core);
   if (blank.length > 0) return blank;
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
@@ -178,7 +180,7 @@ export function numberLabelCandidates(core: string): string[] {
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
-    const spoken = spokenNumber(written);
+    const spoken = spokenNumber(written, index.inventory);
     return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];
   });
 }

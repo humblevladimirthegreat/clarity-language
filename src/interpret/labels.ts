@@ -4,7 +4,8 @@
  * never the parse tree. Browser-safe: no Node APIs.
  */
 import { WRITTEN_SPAN } from "../parse/morph-gloss-labels.js";
-import { ABILITY_STANCE, FORCE_JOB, FORCE_JOB_FOR_NOW, FORCE_JOB_SOFT, JOIN_JOB_STANDALONE, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
+import { ABILITY_STANCE, joinJobStandalone, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
 
@@ -45,21 +46,41 @@ export const FAMILY_LABELS: Readonly<Record<FrameFamily, string>> = {
   unknown: "frame",
 };
 
-/** The finer name a family's values give, or undefined for the family's own name. */
-function fromValues(frame: Frame): string | undefined {
+/**
+ * An act word's name by its vowel's `form.forceVowel` job: the firm act, the soft act on **-m**, the act held for now
+ * on **-r** ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act), speech-moves.md § For now).
+ */
+const FORCE_NAME: Readonly<Record<string, { firm: string; soft: string; forNow: string }>> = {
+  and: { firm: "statement", soft: "soft-statement", forNow: "provisional-statement" },
+  rankMore: { firm: "command", soft: "request", forNow: "command-for-now" },
+  orExactlyOne: { firm: "question", soft: "soft-question", forNow: "working-question" },
+  not: { firm: "prohibition", soft: "soft-prohibition", forNow: "hold-off" },
+};
+
+/** A force frame's act name from its `series` and `ending` as spelled in `inventory`; undefined for a series no act word has. */
+function forceName(series: string, ending: string | undefined, inventory: FormInventory): string | undefined {
+  const job = jobOfFormIn(inventory, "form.forceVowel", series);
+  if (job === undefined) return undefined;
+  const name = FORCE_NAME[job];
+  if (name === undefined) throw new Error(`form.forceVowel job ${job} has no act name`);
+  const endingJob = ending === undefined ? undefined : jobOfFormIn(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  return endingJob === "abstract" ? name.soft : endingJob === "resume" ? name.forNow : name.firm;
+}
+
+/** The finer name a family's values give, or undefined for the family's own name; `series` and `ending` are spelled in `inventory`. */
+function fromValues(frame: Frame, inventory: FormInventory): string | undefined {
   const v = frame.values;
   switch (frame.family) {
     case "force": {
       if (frame.key === "reading:greeting") return "greeting";
-      const table = v["ending"] === "m" ? FORCE_JOB_SOFT : v["ending"] === "r" ? FORCE_JOB_FOR_NOW : FORCE_JOB;
-      return v["series"] ? table[v["series"]] : undefined;
+      return v["series"] ? forceName(v["series"], v["ending"], inventory) : undefined;
     }
     case "say":
       return v["answer"] && SAY_ANSWER[v["answer"]] ? SAY_ANSWER[v["answer"]] : undefined;
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
-      return v["series"] ? JOIN_JOB_STANDALONE[v["series"]] : undefined;
+      return v["series"] ? joinJobStandalone(inventory)[v["series"]] : undefined;
     case "ability":
       return v["stanceVowel"] ? ABILITY_STANCE[v["stanceVowel"]]?.split("-")[0] : undefined;
     case "sake":
@@ -84,7 +105,7 @@ function fromValues(frame: Frame): string | undefined {
   }
 }
 
-/** A frame's short English name: the one its values give, else its family's (`FAMILY_LABELS`). Lowercase. */
-export function frameLabel(frame: Frame): string {
-  return words(fromValues(frame) ?? FAMILY_LABELS[frame.family]);
+/** A frame's short English name: the one its values give (spelled in `inventory`), else its family's (`FAMILY_LABELS`). Lowercase. */
+export function frameLabel(frame: Frame, inventory: FormInventory): string {
+  return words(fromValues(frame, inventory) ?? FAMILY_LABELS[frame.family]);
 }

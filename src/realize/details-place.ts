@@ -5,7 +5,7 @@
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { EXTRA_NOUN, hookWord, hostedOf, landmark, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { extraNoun, hookWord, hostedOf, landmark, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
 import { liftRanges } from "./terms-range.js";
@@ -29,14 +29,14 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
     const left = detail.values["titleLeft"];
     if (!left) throw noRule("a titled extra-noun hook with nothing before it");
     const plain = { ...detail, values: { ...detail.values, ending: "l" } };
-    const pieces = [hookWord(plain, EXTRA_NOUN, context), landmarkWord(context, hostedOf(detail))];
+    const pieces = [hookWord(plain, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
     out.named.add(left);
     return true;
   }
   // A range on the landmark's count follows the hook's bracket (terms-range.ts: `[in | [bl-room | g-_3]] | through | g-_5`).
-  const ranges = liftRanges(hostedOf(detail), context);
-  const pieces = [hookWord(detail, EXTRA_NOUN, context), landmarkWord(context, hostedOf(detail))];
+  const ranges = liftRanges(hostedOf(detail), context, context.inventory);
+  const pieces = [hookWord(detail, extraNoun(context.inventory), context), landmarkWord(context, hostedOf(detail))];
   // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first, in one bracket, as it reads
   // (`[from | bl-_9 | toward | bl-_17]`): two brackets side by side read back as that one range anyway.
   const group = context.extraNouns.at(-1);

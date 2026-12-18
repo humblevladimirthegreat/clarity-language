@@ -1,5 +1,6 @@
 /** Leaf family: fractions ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { DIGIT_SYLLABLE } from "./gloss-numbers.js";
+import { digitSyllables } from "./gloss-numbers.js";
+import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };
@@ -8,11 +9,11 @@ const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter
  * A fraction, a minus number right after a plain noun or a count (measures-and-percent.md#fractions): `g-half-of` →
  * `grudol`, `g-one-12th-of` → `g-12`, in the preferred writing first (number-markers.md#writing-style-numeric-vs-spelled).
  */
-export function fractionCandidates(core: string): string[] {
+export function fractionCandidates(core: string, index: GlossIndex): string[] {
   const fraction = core.match(/^g-(?:(half|third|quarter)|one-(\d+)(?:st|nd|rd|th))-of$/);
   if (!fraction) return [];
   const digits = fraction[1] ? FRACTION_DIGITS[fraction[1]]! : fraction[2]!;
-  const spelled = `gru${[...digits].map((digit) => DIGIT_SYLLABLE[Number(digit)]).join("")}l`;
+  const spelled = `gru${[...digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("")}l`;
   return digits.length > 1 ? [`g-${digits}`, spelled] : [spelled, `g-${digits}`];
 }
 

@@ -76,7 +76,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
   const lex = lexicon(tables);
   let forms = lex.forms.get(root);
   if (!forms) {
-    const index: GlossIndex = { forms: new Map(), roots: new Map() };
+    const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map() };
     indexRootForms(index, root, tables);
     forms = new Map();
     for (const [gloss, surfaces] of index.forms) for (const surface of surfaces) forms.set(surface, gloss);

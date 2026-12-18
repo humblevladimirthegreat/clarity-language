@@ -21,14 +21,14 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   });
 
   it("a hook form no table holds is an unknown word, and a known hook with no row for its job throws", () => {
-    assert.throws(() => hookLabel("qqq", { hookJob: "span" }), UnknownWordError);
-    assert.throws(() => hookLabel("al", { hookJob: "span" }), /no range hook gloss label for "al"/);
-    assert.throws(() => hookLabel("oel", { hookJob: "bogus" as never }), /hook job/);
-    assert.throws(() => hookedJoinHookLabel("qqq", "z"), /hooked-join hook/);
+    assert.throws(() => hookLabel("qqq", { hookJob: "span" }, tables.inventory), UnknownWordError);
+    assert.throws(() => hookLabel("al", { hookJob: "span" }, tables.inventory), /no range hook gloss label for "al"/);
+    assert.throws(() => hookLabel("oel", { hookJob: "bogus" as never }, tables.inventory), /hook job/);
+    assert.throws(() => hookedJoinHookLabel("qqq", "z", tables.inventory), /hooked-join hook/);
   });
 
   it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {
-    assert.equal(hookLabel("aor", {}), "with.it");
+    assert.equal(hookLabel("aor", {}, tables.inventory), "with.it");
   });
 
   it("a role front with an unknown reach or part throws", () => {

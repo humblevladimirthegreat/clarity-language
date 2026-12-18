@@ -154,7 +154,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
   "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // The extra-noun hook labels, one table with the glosser's (realizer.md#meaning-view).
-  "src/parse/morph-gloss-tables.ts": { names: ["EXTRA_NOUN"] },
+  "src/parse/morph-gloss-tables.ts": { names: ["extraNoun"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
   // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },

@@ -8,7 +8,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { EXTRA_NOUN } from "../parse/morph-gloss-tables.js";
+import { extraNoun } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
@@ -23,32 +23,32 @@ import { stanceWordGloss } from "./frames-stance.js";
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
- * Each hook's job in a morph gloss (glosses.md#round-trip), by its vowels and ending. The realizer writes the label
- * itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that glosses back to
- * it, so a label that drifts fails the round trip.
+ * Each range hook's job in a morph gloss (glosses.md#round-trip), by its `parser.SPAN_VOWELS` job. The realizer writes
+ * the label itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that
+ * glosses back to it, so a label that drifts fails the round trip.
  */
-export const SPAN: Record<string, string> = {
-  oel: "through",
-  oem: "through.approx",
-  oen: "through.named",
-  oer: "some.through",
-  uel: "through-excluding",
-  uem: "through-excluding.approx",
-  uen: "through-excluding.named",
-  uer: "some.through-excluding",
-  ual: "outside",
-  uam: "outside.approx",
-  uan: "outside.named",
-  uar: "some.outside",
-  uol: "strictly-between",
-  uom: "strictly-between.approx",
-  uon: "strictly-between.named",
-  uor: "some.strictly-between",
-  aol: "taking-turns",
-  aom: "taking-turns.approx",
-  aon: "taking-turns.named",
-  aor: "some.taking-turns",
+const SPAN: Readonly<Record<string, string>> = {
+  bothEndsIn: "through",
+  secondEndOut: "through-excluding",
+  outsideOnly: "outside",
+  bothEndsOut: "strictly-between",
+  inOrder: "taking-turns",
 };
+
+/** Each range hook's label by its spelling (vowels and ending) in `inventory`, for `hookWord`: -m `.approx`, -n `.named`, -r `some.`. */
+export const spanLabels = perInventory((inventory: FormInventory): Record<string, string> => {
+  const endings = membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
+  const labels: Record<string, string> = {};
+  for (const [job, vowels] of Object.entries(membersByJob(inventory, "parser.SPAN_VOWELS"))) {
+    const label = SPAN[job];
+    if (label === undefined) throw new Error(`parser.SPAN_VOWELS job ${job} has no range label`);
+    labels[`${vowels}${endings["concrete"]}`] = label;
+    labels[`${vowels}${endings["abstract"]}`] = `${label}.approx`;
+    labels[`${vowels}${endings["named"]}`] = `${label}.named`;
+    labels[`${vowels}${endings["resume"]}`] = `some.${label}`;
+  }
+  return labels;
+});
 
 /** Each in-clause hook's label by its job in `parser.HOOK_IN_CLAUSE` (in-clause-hooks.md#in-clause). */
 const IN_CLAUSE: Record<string, string> = {
@@ -77,8 +77,8 @@ export const inClauseLabels = perInventory((inventory: FormInventory): Record<st
   return labels;
 });
 
-/** Each extra-noun hook's label, the parser's table; `built.ts` reuses it for hook prefixes. */
-export { EXTRA_NOUN };
+/** Each extra-noun hook's label by its spelling in a given inventory, the parser's table; `built.ts` reuses it for hook prefixes. */
+export { extraNoun };
 
 /** What writes a detail's parts: a hosted phrase under its role letter, a hook's degree word, a landmark's ending. */
 export type DetailWriters = {
@@ -238,7 +238,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = EXTRA_NOUN[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
+  const label = extraNoun(tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

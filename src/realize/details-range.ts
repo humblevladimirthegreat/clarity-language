@@ -6,7 +6,7 @@
  */
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { detailsAt, hookWord, hostedOf, inClauseLabels, SPAN, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailsAt, hookWord, hostedOf, inClauseLabels, spanLabels, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 
 /**
@@ -31,7 +31,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
   const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === "n" && !detail.values["gloss"];
   if (named) out.named.add(part);
-  const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? SPAN : inClauseLabels(context.inventory), context);
+  const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? spanLabels(context.inventory) : inClauseLabels(context.inventory), context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));
   return true;
 }

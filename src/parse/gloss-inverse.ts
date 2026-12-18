@@ -10,9 +10,7 @@
  * re-glossed; only a line whose gloss matches the input is returned.
  */
 
-import { formsOf } from "../forms/tables.js";
-import { ENDINGS_FORMS } from "../grammar/forms/endings.js";
-import type { ParserEndingsMember } from "../grammar/sets.generated.js";
+import { type FormInventory, formsOfJobs, membersByJob, perInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
 import { sameRoleLabel } from "./morph-gloss-labels.js";
@@ -27,10 +25,16 @@ import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
-/** The endings a content root is glossed under when building the index: **-l**, **-m**, **-n**. */
-export const ENDINGS = formsOf(ENDINGS_FORMS) as readonly ParserEndingsMember[];
-const SERIES = ["a", "o", "e", "u", "ae", "ao", "oe", "ue", "ua", "uo"];
-const JOIN_ENDINGS = ["l", "m", "n", "r", "rl", "rm", "rn", "rth"];
+/** The endings a content root is glossed under when building the index, in the given inventory: **-l**, **-m**, **-n**. */
+export const glossEndings = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "parser.ENDINGS")));
+/** The join series in the given inventory, in the order the index tries them. */
+const indexSeries = perInventory((inventory): readonly string[] =>
+  formsOfJobs(inventory, "parser.JOIN_SERIES", ["and", "rank/more", "or-exactly-one", "not", "and/or", "in-order", "equal-rank", "anything-but", "everything-but", "rank/less"]),
+);
+/** Every ending a join word takes in the given inventory: the word endings less the name instance. */
+const joinEndings = perInventory((inventory): readonly string[] =>
+  Object.entries(membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS")).flatMap(([job, form]) => (job === "nameInstance" ? [] : [form])),
+);
 const CONTEXTS: MorphGlossContext[] = [
   {},
   { hookJob: "extraNoun" },
@@ -44,6 +48,8 @@ const CONTEXTS: MorphGlossContext[] = [
 
 /** Glossed word forms indexed by their gloss, for turning a morph gloss back into Ageben. */
 export type GlossIndex = {
+  /** The spellings the index was built in: the tables' inventory. */
+  inventory: FormInventory;
   /** Leaf gloss → surface forms that produce it. */
   forms: Map<string, Set<string>>;
   /** Sense label (no PoS) → content roots, for resumes. */
@@ -114,7 +120,7 @@ export function seamGloss(surface: string, tables: ClassifyTables): string | und
 
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
+  const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
   for (const root of new Set<string>([...tables.published.keys(), ...tables.compounds.keys()])) indexRootForms(index, root, tables);
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
@@ -136,7 +142,7 @@ export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
 
 /** Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
+  const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
   indexSayForms(index, tables);
@@ -175,8 +181,8 @@ function indexOverlayForms(index: GlossIndex, tables: ClassifyTables): void {
 }
 
 function indexSeriesForms(index: GlossIndex, tables: ClassifyTables): void {
-  for (const series of SERIES) {
-    for (const ending of JOIN_ENDINGS) {
+  for (const series of indexSeries(tables.inventory)) {
+    for (const ending of joinEndings(tables.inventory)) {
       // A hosted `bl-` join is a whole landmark (`hewom blar`, `zexual blual`).
       for (const prefix of [...POS, "bl", ""]) {
         const surface = `${prefix}${series}${ending}`;
@@ -199,7 +205,7 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   const hooks = HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
     (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
   );
-  const joins = SERIES.flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
+  const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
@@ -236,7 +242,7 @@ function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
  */
 export function indexRootForms(index: GlossIndex, root: string, tables: ClassifyTables): void {
   const hooked = /[lmn]$/.test(root);
-  for (const ending of hooked ? [""] : ENDINGS) {
+  for (const ending of hooked ? [""] : glossEndings(tables.inventory)) {
     for (const prefix of [...POS, "gl", "bl", ""]) {
       const surface = `${prefix}${root}${ending}`;
       const gloss = glossOne(surface, tables, {});
@@ -272,7 +278,7 @@ export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   const glosses = new Map<string, string>();
   const roots = new Set<string>([...tables.published.keys(), ...tables.compounds.keys()]);
   for (const root of roots) {
-    for (const ending of ENDINGS) {
+    for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
         const surface = `${prefix}${root}${ending}`;
         const gloss = glossOne(surface, tables, {});
@@ -331,7 +337,7 @@ function builtFrontClashes(
     const senses = new Map<string, string>();
     const front = glossOne(`z${root}x${stem}l`, tables, {})?.match(/^z-(.+)-x-/)?.[1];
     if (front) senses.set(front, `z${root}x${stem}l`);
-    for (const ending of ENDINGS) {
+    for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
         if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;
         const surface = `${prefix}${root}${ending}`;

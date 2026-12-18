@@ -5,7 +5,8 @@
  * `liftRanges` before writing it, and the count is then written without them (`withoutLifted`).
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { hookWord, hostedOf, SPAN, type DetailWriters } from "./details.js";
+import { hookWord, hostedOf, spanLabels, type DetailWriters } from "./details.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
 
@@ -23,13 +24,13 @@ function countRanges(detail: MeaningDetail): MeaningDetail[] {
  * The ranges of `term`'s counts, written as the pieces that follow the term's phrase (`through | g-five`), each its
  * span hook and its hosted number as a `/ɡ/` word; marks each lifted, so the count's leaf leaves it out.
  */
-export function liftRanges(term: MeaningTerm, writers: DetailWriters): string[] {
+export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory: FormInventory): string[] {
   const details = "details" in term ? (term.details ?? []) : [];
   return details.flatMap(countRanges).flatMap((span) => {
     const hosted = hostedOf(span);
     // The range's far end is a count like the near one: a number on `/ɡ/`, written as a role number is, on its letter.
     if (hosted.kind !== "number") throw new Unrealized("noRule", `a count's range to a ${hosted.kind}`);
-    const pieces = [hookWord(span, SPAN, writers), numberTermLeaf(hosted, "z").replace(/^z-/, "g-")];
+    const pieces = [hookWord(span, spanLabels(inventory), writers), numberTermLeaf(hosted, "z").replace(/^z-/, "g-")];
     lifted.add(span);
     return pieces;
   });

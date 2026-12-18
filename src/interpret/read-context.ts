@@ -520,7 +520,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const inventory = tables?.inventory ?? defaultFormInventory();
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
-  if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
+  if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);
   else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, inventory);
   else gloss = linkerEnglish(word, inventory);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;

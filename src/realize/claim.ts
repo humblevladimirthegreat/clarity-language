@@ -307,7 +307,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
-    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), [PLACEHOLDER]) : [];
     // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
     // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:

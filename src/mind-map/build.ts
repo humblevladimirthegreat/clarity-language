@@ -139,10 +139,10 @@ function sharedWords(reading: Reading): LexWord[] {
 }
 
 /** A frame's badge, with the frames it holds nested in `inner`, recursively. */
-function frameBadge(frame: Frame): Badge {
-  const inner = frame.inner?.map(frameBadge) ?? [];
+function frameBadge(frame: Frame, inventory: FormInventory): Badge {
+  const inner = frame.inner?.map((held) => frameBadge(held, inventory)) ?? [];
   const term = FAMILY_TERMS[frame.family]?.term;
-  return { family: frame.family, text: frameLabel(frame), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
+  return { family: frame.family, text: frameLabel(frame, inventory), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
 }
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
@@ -289,7 +289,8 @@ class Builder {
     const frames = this.frameBadges.get(node) ?? [];
     this.frameBadges.set(node, frames);
     frames.push(frame);
-    node.badges.push(frameBadge(frame));
+    // fallback: a map given no tables reads the default spellings, as every engine does
+    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory()));
   }
 
   /** A top-level frame's index in the node's badges, or -1 (a frame nested in another has no index of its own). */
@@ -364,12 +365,13 @@ class Builder {
   /** A list's members as siblings in the sink, under one bracket with the join word and its badges. */
   private list(sink: Sink, list: ListTerm, role: string | undefined, frames: Frame[]): MapNode[] {
     const members = list.members.flatMap((m) => this.term(sink, m, role));
+    // fallback: a map given no tables reads the default spellings, as the engines do
+    const inventory = this.tables?.inventory ?? defaultFormInventory();
     const bracket: Bracket = {
       from: 0,
       to: 0,
       join: list.join?.raw ?? "",
-      // fallback: a map given no tables reads the default spellings, as the engines do
-      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map(frameLabel), this.tables?.inventory ?? defaultFormInventory()),
+      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map((frame) => frameLabel(frame, inventory)), inventory),
       shared: [],
     };
     this.bracketOf.set(list, bracket);

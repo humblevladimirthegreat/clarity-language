@@ -10,8 +10,8 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -42,32 +42,40 @@ function isNameEnding(ending: Ending | undefined): boolean {
 /** Written span bracket → its gloss label: `[` cite, `(` aside, `<` opaque ([spans.md](../../docs/grammar/beginner/spans.md#writing)). */
 export const WRITTEN_SPAN: Record<string, string> = { "[": "CITE", "(": "ASIDE", "<": "OPAQUE" };
 
-/** Range hooks between two same-role words (ranges.md#ranges): -m `.approx`, -n `.named`, -r `some.`. */
-const HOOK_SPAN: Record<string, string> = {
-  oel: "through",
-  oem: "through.approx",
-  oen: "through.named",
-  oer: "some.through",
-  uel: "through-excluding",
-  uem: "through-excluding.approx",
-  uen: "through-excluding.named",
-  uer: "some.through-excluding",
-  ual: "outside",
-  uam: "outside.approx",
-  uan: "outside.named",
-  uar: "some.outside",
-  uol: "strictly-between",
-  uom: "strictly-between.approx",
-  uon: "strictly-between.named",
-  uor: "some.strictly-between",
-  aol: "taking-turns",
-  aom: "taking-turns.approx",
-  aon: "taking-turns.named",
-  aor: "some.taking-turns",
+/** A range hook's gloss by its `parser.SPAN_VOWELS` job (ranges.md#ranges). */
+const SPAN_GLOSS: Readonly<Record<string, string>> = {
+  bothEndsIn: "through",
+  secondEndOut: "through-excluding",
+  outsideOnly: "outside",
+  bothEndsOut: "strictly-between",
+  inOrder: "taking-turns",
 };
 
+/**
+ * Range hooks between two same-role words, by spelling in the given inventory (ranges.md#ranges): a span vowel and an
+ * ending, -m `.approx`, -n `.named`, -r `some.`.
+ */
+export const spanHookGloss = perInventory((inventory): Readonly<Record<string, string>> => {
+  const endings = membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
+  const out: Record<string, string> = {};
+  for (const [job, vowels] of Object.entries(membersByJob(inventory, "parser.SPAN_VOWELS"))) {
+    const gloss = labelOf(SPAN_GLOSS, job, "range hook job");
+    out[`${vowels}${endings["concrete"]}`] = gloss;
+    out[`${vowels}${endings["abstract"]}`] = `${gloss}.approx`;
+    out[`${vowels}${endings["named"]}`] = `${gloss}.named`;
+    out[`${vowels}${endings["resume"]}`] = `some.${gloss}`;
+  }
+  return out;
+});
+
 /** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
-export function hookLabel(form: string, ctx: MorphGlossContext): string {
+export function hookLabel(form: string, ctx: MorphGlossContext, inventory: FormInventory): string {
+  const [HOOK_SPAN, HOOK_EXTRA_NOUN, HOOK_JOB, HOOK_IN_CLAUSE] = [spanHookGloss, hookExtraNoun, discourseHookGloss, hookInClause].map((table) => table(inventory)) as [
+    Readonly<Record<string, string>>,
+    Readonly<Record<string, string>>,
+    Readonly<Record<string, string>>,
+    Readonly<Record<string, string>>,
+  ];
   // A hook form in no table is a word the lexicon cannot gloss; a known hook with no row for its job is a bug.
   if (![HOOK_SPAN, HOOK_EXTRA_NOUN, HOOK_JOB, HOOK_IN_CLAUSE].some((table) => Object.hasOwn(table, form))) throw new UnknownWordError(form);
   const job = ctx.hookJob;
@@ -96,13 +104,14 @@ export function hookLabel(form: string, ctx: MorphGlossContext): string {
   }
 }
 
-/** On `/h/`, a hooked join's point-back names a time (hooked-joins.md#hooked-joins-time). */
-const HOOKED_JOIN_TIME_RESUME: Record<string, string> = { ar: "within.then", er: "at.then", ur: "since.then" };
+/** On `/h/`, a hooked join's point-back names a time, by its `parser.HOOK_EXTRA_NOUN` job (hooked-joins.md#hooked-joins-time). */
+const HOOKED_JOIN_TIME_RESUME: Readonly<Record<string, string>> = { inThere: "within.then", there: "at.then", fromThere: "since.then" };
 
-/** A hooked join's hook, read off the extra-noun grid (`at`, `near`, `there`; hooked-joins.md#hooked-joins). */
-export function hookedJoinHookLabel(hook: string, pos: Pos | undefined): string {
-  if (pos === "h" && HOOKED_JOIN_TIME_RESUME[hook]) return HOOKED_JOIN_TIME_RESUME[hook];
-  return labelOf(HOOK_EXTRA_NOUN, hook, "hooked-join hook");
+/** A hooked join's hook, read off the extra-noun grid of `inventory` (`at`, `near`, `there`; hooked-joins.md#hooked-joins). */
+export function hookedJoinHookLabel(hook: string, pos: Pos | undefined, inventory: FormInventory): string {
+  const job = jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", hook);
+  if (pos === "h" && job !== undefined && Object.hasOwn(HOOKED_JOIN_TIME_RESUME, job)) return HOOKED_JOIN_TIME_RESUME[job]!;
+  return labelOf(hookExtraNoun(inventory), hook, "hooked-join hook");
 }
 
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
@@ -240,7 +249,7 @@ function fenceJoinLabel(
   if (series === "e" && ending === "m") return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
-  const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? joinSeriesOf(inventory)[series]?.job;
+  const job = (ctx.standaloneJoin ? joinJobStandalone(inventory)[series] : undefined) ?? joinSeriesOf(inventory)[series]?.job;
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;
@@ -526,7 +535,7 @@ function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables
       ).concrete
     : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
   const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
-  return [`${labelOf(HOOK_EXTRA_NOUN, family.hook, "hook prefix")}-x-${stem}${reach}`];
+  return [`${labelOf(hookExtraNoun(tables.inventory), family.hook, "hook prefix")}-x-${stem}${reach}`];
 }
 
 /** A sake word's host, stance and grain, or with an emotion horizon its urge and duration too. */
