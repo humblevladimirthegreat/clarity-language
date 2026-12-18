@@ -10,9 +10,8 @@ import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { Window } from "happy-dom";
 
 import { calculatedPoints, formatPoints } from "./lib/calculated-points.ts";
-import { forgetStore } from "./lib/backlog-store-for.ts";
+import { forgetStore, type StoreEvent } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedDump } from "./lib/backlog-store-seed.ts";
-import type { StoreEvent } from "./lib/backlog-store.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 import type { RunLine } from "./lib/full-runs-line.ts";
 import type { GitRun } from "./lib/git-run.ts";
