@@ -35,7 +35,7 @@ describe("translate: another channel inside a holder's view (row 53, holder.md#w
   });
 });
 
-describe("translate: grounds on a holder's seam word (row 89, holder.md#what-the-holder-covers)", () => {
+describe("translate: grounds on a holder's seam word (row 87, holder.md#what-the-holder-covers)", () => {
   it("the grounds are yours and asserted, grounds for the holder's view", async () => {
     const text = "zalazun vabuvul theyomazozon blarl zahelan vozumul.";
     const t = translate(logOf(text), { lexicon: tables });

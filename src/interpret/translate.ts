@@ -774,7 +774,7 @@ export class Translator {
   /** A checked reading's claim: its grounds, motive and `while` content around its body, then its accounting and notes. */
   claimReading(r: Checked): void {
     const { reading, frames, ctx, own } = r;
-    // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too. Row 89
+    // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too. Row 87
     // (holder.md#what-the-holder-covers): so are those on a holder's seam word, beside the holder's view alone.
     const seam = !own && frames.holder && frames.channel?.hosted?.kind === "clause" && only(frames, ["holder", "channel"]) ? frames.channel : undefined;
     const groundsHost = own?.channel ?? seam;
@@ -782,7 +782,7 @@ export class Translator {
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
     const motive = motiveOf(reading, frames, ctx, !!own);
     if (motive && "reason" in motive) return this.leave(reading, motive);
-    // Row 87: `hual` after the motive word marks the motive, not the act.
+    // Row 86: `hual` after the motive word marks the motive, not the act.
     const usual = motive ? usualOf(reading, frames, motive, ctx) : undefined;
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
     const during = duringOf(this, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
@@ -805,7 +805,7 @@ export class Translator {
     if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
-      // Row 89: on the seam word they are grounds for the holder's view, `grounds(E, view(H, T))`.
+      // Row 87: on the seam word they are grounds for the holder's view, `grounds(E, view(H, T))`.
       const claim = this.claim(reading.claim, ctx);
       this.rule(ctx, `grounds(${grounds.text},${seam ? this.w(ctx, claim) : claim})`, []);
       poolClaim(this, grounds.reading, grounds.text, grounds.reading.claim, 1);

@@ -101,7 +101,7 @@ export const grammar = {
         fn: "motiveRow",
         rules: [{ head: "always(sake(T, Who, S, o, E))", body: ["on(Id)"], kind: "always" }],
         table: {
-          row: 87,
+          row: 86,
           title: "A usual motive: `hual` after the motive word",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, over a bare `lexReading:restrictor` `hual`",
           anchors: "`for-a-sake.md#sake-preference`",

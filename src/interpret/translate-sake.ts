@@ -157,7 +157,7 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
   // Rows 54 and 71: your attitude or MIRATIVE beside your own motive word goes to the notes (translate-holder.ts).
-  // Row 63: the `uom` pair beside it marks the claim, as it does alone. Row 87: `hual` after it, alone.
+  // Row 63: the `uom` pair beside it marks the claim, as it does alone. Row 86: `hual` after it, alone.
   const keep: (keyof Frames)[] = frames.holder ? ["motive", "holder", "channel"] : usualOf(reading, frames, f, ctx) ? ["motive", "restrictor"] : ["motive", "attitude", "mirative", "zone"];
   if (ownChannel || !only(frames, keep) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
   if (frames.zone && besidePair(frames, f, frames.zone) === "noRow") return bad;
@@ -174,7 +174,7 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
 }
 
 /**
- * Row 87 (for-a-sake.md#sake-preference): `hual` after the motive word, the usual reason. The bare `hual` (no listed
+ * Row 86 (for-a-sake.md#sake-preference): `hual` after the motive word, the usual reason. The bare `hual` (no listed
  * occasion) that a motive word `tho` covers, on a reading with no other frame and no wrap; undefined for any other.
  */
 export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): Frame | undefined {
@@ -185,7 +185,7 @@ export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): F
   return over(reading, f, r) ? r : undefined;
 }
 
-/** The frames the claim's body reads beside a usual motive: all but its `hual`, which marks the motive (row 87). */
+/** The frames the claim's body reads beside a usual motive: all but its `hual`, which marks the motive (row 86). */
 export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
   if (!usual) return frames;
   const rest: Frames = { ...frames };
@@ -195,7 +195,7 @@ export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
 
 /**
  * Row 58's term beside the claim's: `sake(T, Who, Sake, Stance, Ending)`, inside the holder's view when there is one.
- * `Who` is the `bl-` party, else the holder, else the turn's speaker. Row 87: with a usual `hual`, row 15's marker on
+ * `Who` is the `bl-` party, else the holder, else the turn's speaker. Row 86: with a usual `hual`, row 15's marker on
  * that term too.
  */
 export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, usual?: Frame): void {

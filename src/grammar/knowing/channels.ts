@@ -262,7 +262,7 @@ export const grammar = {
       solve: {
         fn: "groundsOf",
         table: {
-          row: 89,
+          row: 87,
           title: "Grounds on a holder's seam word",
           keys: "`overlay:evidential:th` as the seam word of `xFamily:holder`, with a hosted clause, `lexReading:standIn`",
           anchors: "`holder.md#what-the-holder-covers`",

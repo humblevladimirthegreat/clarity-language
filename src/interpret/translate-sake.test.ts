@@ -57,7 +57,7 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await ask([text], "zazozon vezuyol theyomazozon."), "yes");
   });
 
-  it("row 87: `hual` after it marks the motive *always*, not the act (for-a-sake.md#sake-preference)", async () => {
+  it("row 86: `hual` after it marks the motive *always*, not the act (for-a-sake.md#sake-preference)", async () => {
     const text = "zazozon vezuyol thawethom hual.";
     const t = translate(logOf(text), { lexicon: tables });
     assert.deepEqual(t.left, []);
