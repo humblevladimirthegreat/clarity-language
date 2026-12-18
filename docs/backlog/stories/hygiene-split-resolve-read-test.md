@@ -12,7 +12,7 @@
     "engine"
   ],
   "kind": "split",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Split the two hand-written files over the 1500-line ceiling, `src/parse/resolve.ts` and `src/interpret/read.test.ts`, at clean points, by [splitting a file](../../meta/code-layout.md#splitting-a-file).
@@ -39,3 +39,5 @@ Split the two hand-written files over the 1500-line ceiling, `src/parse/resolve.
 - `npm run grammar-check` passes.
 - `npm test` passes.
 - `npm run verify -- --changed` passes, run once, last.
+
+**Audit:** moved to review: step 3's account of `src/interpret/read.test.ts` does not reproduce: `grep -n '^test(' src/interpret/read.test.ts` finds 0 lines (the tests sit in `describe(…)` blocks, at 26, 123, 138, 173, 611, …), and lines 14-171 are not only helpers (three `describe` blocks start at 26, 123 and 138, the helpers being 14-24 and 160-171); the line counts and `resolve.ts`'s banner lines do reproduce.
