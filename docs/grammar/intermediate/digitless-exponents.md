@@ -36,7 +36,7 @@ Sections named by data:
 - #how-big: 7 grammar row cites (src/grammar/)
 - #exponents: 2 construction homes, 13 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 10 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 11 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->

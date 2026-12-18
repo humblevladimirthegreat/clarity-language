@@ -18,7 +18,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #cause-sitting: 1 grammar row cite (src/grammar/)
-- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 14 grammar row cites (src/grammar/)
+- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
 - #make: 8 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- cause.md

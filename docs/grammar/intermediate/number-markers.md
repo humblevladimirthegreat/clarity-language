@@ -33,7 +33,7 @@ Sections named by data:
 - #writing-preferred-shorthand: 12 grammar row cites (src/grammar/)
 - #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
 - #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
-- #body: 2 grammar row cites (src/grammar/)
+- #body: 3 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
 - #writing-style: 1 grammar row cite (src/grammar/)
 - #letter-codes: 1 construction home, 20 grammar row cites (src/grammar/)
