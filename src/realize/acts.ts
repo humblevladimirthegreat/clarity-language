@@ -3,7 +3,7 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { actCodeForm, actCodeJob } from "../parse/act-words.js";
+import { actCodeForm, actCodeJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
