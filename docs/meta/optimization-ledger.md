@@ -156,12 +156,12 @@ Notified is none until the first notice.
 
 ### scoped-verify-before-full-verify
 
-- **Cause:** `conducting.md#quiet-verification` asks for `verify --changed` before each cluster's commit and one full `verify` at the phase's end, so the phase's last cluster is checked twice; the scoped runs also fail first on a stale read-by block that only `page-readers --write` refreshes, so owners run it again after the `--write`
-- **Estimate:** about 6 to 8.5 critical-path minutes per run, 2 retros, about 14.5 critical-path minutes in total
-- **Fix size:** small, `conducting.md#quiet-verification` (drop `--changed` for the last cluster when the full `verify` comes next, and run every `--write` the change touches before `verify --changed`); it removes a check run, so the first sketch is the user's
-- **Source:** `tips-from_rulings-comparatives-relations.md`, `tips-from_rulings-stand-ins.md`
+- **Cause:** `conducting.md#quiet-verification` asks for `verify --changed` before each cluster's commit and one full `verify` at the phase's end, so the phase's last cluster is checked twice (in a one-cluster phase every scoped run is a repeat); the scoped runs also fail first on a stale read-by block or section stamp that only a `--write` or a `--confirm` refreshes, so owners run them again after it; and a scoped run can pass where the full `verify` then fails, since `--changed` passes as expected the stale blocks its change explains and never selects the tests that read every row file through `GRAMMAR_FILES` (`solve-fns.test.ts`)
+- **Estimate:** about 2.6 to 14 critical-path minutes per run, 7 retros, about 47 critical-path minutes in total
+- **Fix size:** small, `conducting.md#quiet-verification` (drop `--changed` for the last cluster when the full `verify` comes next, and run every `--write` the change touches before `verify --changed`); the scoped check's own gaps are the story `verify-changed-owner-gaps`
+- **Source:** `tips-from_rulings-comparatives-relations.md`, `tips-from_rulings-stand-ins.md`, `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-realizer-gaps.md`, `tips-from_gap-classes-clause-composition.md`, `tips-from_trait-tables-boxes.md`, `tips-from_prose-in-step-witness-examples.md`
 - **Notified:** none
-- **Status:** open
+- **Status:** queued: verify-changed-owner-gaps
 
 ### design-decision-row-order
 
@@ -3900,4 +3900,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a cluster started on a schema alone that then needs the other cluster's code and is redone, or a schema committed early that its own cluster later changes
 - **Probe:** `report /landable once/i`
 - **Status:** deferred: a later retro finds an owner idle for 10 min or more on leaves while a cluster that needed only their schemas waited
+- **Runs:**
+
+### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-18, `545ca9fd3`, opportunity `scoped-verify-before-full-verify` (`tips-from_rulings-realizer-gaps.md` #4, `tips-from_rulings-compounds-pronouns.md` #3)
+- **Cause:** a phase's last cluster took a `verify --changed` and then the full `verify` on the same tree, and scoped runs failed first, or passed and let the full run fail, on stale read-by blocks and section stamps a `--write` or a `--confirm` refreshes; about 47 critical-path minutes over 7 retros
+- **Change:** `docs/meta/procedures/conducting.md#quiet-verification` (before the first scoped check of its own cluster the owner runs each `--write` its change touches and settles stale stamps, each committed alone; a cluster whose next check is the full `verify` takes no `verify --changed`, only its `npm test -- FILE`)
+- **Expected:** about 2.6 to 14 critical-path minutes per run: one scoped run fewer per phase, and no scoped or full run that fails only on a stale generated block
+- **Watch:** phase owners' `verify --changed` runs followed by the full `verify` with no edit between, and full `verify` runs whose first failure is a stale read-by block, grammar-rows block or stamp; and whether owners run the `--write`s before the scoped check
+- **Harm:** a full `verify` that fails on an error a scoped check would have shown sooner, costing more than the scoped run saved, or a cluster committed with a failure that a later cluster then builds on
+- **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
 - **Runs:**
