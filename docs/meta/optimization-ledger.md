@@ -138,10 +138,10 @@ Notified is none until the first notice.
 
 ### worker-lookup-chains
 
-- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M (waits on the user's call on the `regressed` OPT-065)
-- **Estimate:** about 80k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 2 retros, about 1.88M weighted tokens in total
+- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065)
+- **Estimate:** about 80k to 220k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 3 retros, about 2.1M weighted tokens in total
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
-- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`
+- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** open
 
