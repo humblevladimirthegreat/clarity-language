@@ -29,8 +29,6 @@ import type { RecastRule } from "./recast.js";
 
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 
-export { pathPages };
-
 /** A path page's markdown; throws when the page is missing. */
 export function readPage(page: string): string {
   return readRequired(join(GRAMMAR_DIR, pageRelPath(page)));

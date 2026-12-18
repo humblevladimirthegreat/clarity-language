@@ -11,20 +11,6 @@ import { readFrontMatter } from "./page-front-matter.js";
 import { checkpointFrontMatter } from "../page-contracts.js";
 import { GRAMMAR_DIR, grammarFile } from "../repo-paths.js";
 
-/** The `checkpoint` front matter key. Cells are Markdown, as the allowlist table showed them. */
-export type Checkpoint = {
-  /** Cross-doc path number (docs/meta/learning-levels.md#cross-doc-path); omitted for `—`. */
-  path?: string | number;
-  /** `exists`, `skip`, or `generate`. */
-  status: string;
-  /** The checkpoint's setting; omitted for `—` (a **skip** page). */
-  setting?: string;
-  /** What the checkpoint may test; omitted for `—`. */
-  introduces?: string;
-  /** Sibling-OK and other notes; a **skip** page's reason. */
-  notes?: string;
-};
-
 /** One page's allowlist entry. */
 export type AllowlistRow = {
   /** Page file name (`clause.md`). */

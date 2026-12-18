@@ -40,8 +40,6 @@ export function tableExamples(markdown: string): DocExample[] {
   );
 }
 
-export { splitFreeEnglish };
-
 const stripEmphasis = (text: string) => text.replace(/\*+([^*]+)\*+/g, "$1");
 
 /**
