@@ -41,6 +41,7 @@ import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
+import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
@@ -893,6 +894,9 @@ export class Translator {
     // Row 78: *each other* on a joined subject, each ordered pair of members (collectives.md#reciprocal).
     const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
     if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);
+    // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
+    const recast = recastRows(this, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
+    if (recast !== true) return recast;
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);

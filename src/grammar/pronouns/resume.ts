@@ -43,6 +43,35 @@ export const grammar = {
       // The realizer writes a resume pinned to one sense as `←` and the root in the sense it pins, with the pin marked
       // (`dodozerl` → `d-←dog.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
       prefer: { realize: "pronounLeaf" },
+      // Two recasts read past the resume's own stem (read-recast.ts marks them, translate-recast.ts writes them): a noun on
+      // `/v/` is the action of the sentence that holds the noun, with the noun's referent taking part in no role the page
+      // names; a verb on `/ɡ/` keeps the event root's `isa` and is that same event.
+      solve: [
+        {
+          fn: "recastActionOf",
+          rules: [{ head: "holds(involving(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+          table: {
+            row: 82,
+            title: "A noun recast on `/v/` is the same action again, now involving that entity",
+            keys: "`anaphor:content`, a `/v/` resume whose antecedent is a noun",
+            anchors: "`resume-sense.md#resuming-in-a-different-role`",
+            program:
+              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+          },
+        },
+        {
+          fn: "recastUnderwayOf",
+          rules: [{ head: "holds(sameevent(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+          table: {
+            row: 83,
+            title: "A verb recast on `/ɡ/` is in the middle of that same event",
+            keys: "`anaphor:content`, a `/ɡ/` resume whose antecedent is a verb",
+            anchors: "`resume-sense.md#resuming-in-a-different-role`",
+            program:
+              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -70,7 +99,9 @@ export const grammar = {
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Reaches another kind only when no word of the resume's own kind has the stem." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun → `/ɡ/`: *of that kind*, not possession." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too)." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`)." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`)." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "`/d/` resume + property = the same dog, now black." },
         { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name's stem (`zalor` = Alon Olowon)" },
@@ -97,6 +128,7 @@ export const grammar = {
         { text: "zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.", teach: true },
         { text: "zalazun vowurol. zazozon dowuror vayebel.", teach: true },
         { text: "zalazun vowurol. zalazur dodozel vayebel howuror.", teach: true },
+        "zalazun vowurol. zazozon gowuror.",
         { text: "zazozon gugowul. zalazun dugowur vayebel.", teach: true },
         "zazozon dodozel gerulol vayebel. zalazun dodozer gubulel vayebel.",
         "zalon golowon vowurol. zalor vayebel.",
@@ -343,8 +375,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` = the person actually listening, never anyone at all (generic *you* → `eyen`).", why: "a closed word's reading, which no field states" },
-      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too).", why: "the reader takes `vazozor` as a verb of its own with no link to Azozon or to the sitting (`zazozon vehohel. zalazun vazozor.` gives `azozo(z(alazu))`), so *does the same with Azozon* is not read" },
-      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it.", why: "the reader takes `gowuror` as a plain property with no link to the earlier event (`zalazun vowurol. zazozon gowuror.` gives `isa(azozo,owuro)`), so *in the middle of that same event* is not read" },
     ],
   },
 } satisfies GrammarFile;

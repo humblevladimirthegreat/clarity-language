@@ -8,7 +8,7 @@ import type { Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
 
 /** The first word of a resume chain: a resume of a resume reads as the word it resumes. */
-function firstResumed(word: LexWord, here: Here): LexWord | undefined {
+export function firstResumed(word: LexWord, here: Here): LexWord | undefined {
   let first = here.ctx.anaphors.get(word)?.antecedent;
   for (const seen = new Set<LexWord>(); first?.ending === "r" && !seen.has(first); ) {
     seen.add(first);

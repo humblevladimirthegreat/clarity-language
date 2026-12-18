@@ -169,6 +169,12 @@ export type Term =
       frames?: Frame[];
       /** The join word of a kind reference (`zuan`, universals-domains.md#kind-reference), placed with the head. */
       join?: LexWord;
+      /**
+       * A recast resume (resume-sense.md#resuming-in-a-different-role): `action`, a noun's stem on `/v/`, the same action
+       * again, now involving that noun's referent; `underway`, a verb's stem on `/ɡ/`, in the middle of that same event.
+       * `of` is the term read from the word it resumes, and `event` the reading whose claim holds that word (read-recast.ts).
+       */
+      recast?: { kind: "action" | "underway"; of: Term; event?: Reading };
     }
   | {
       kind: "speaker" | "listener" | "we";

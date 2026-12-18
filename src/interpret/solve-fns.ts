@@ -16,6 +16,7 @@ import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
 import { soResult } from "./translate-result.js";
 import { memberClaimsOf } from "./translate-members.js";
+import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
 import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
@@ -62,6 +63,8 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   ownActOf,
   prefixedKind,
   prescriptionRow,
+  recastActionOf,
+  recastUnderwayOf,
   reciprocalOf,
   reportedQuestion,
   resumedDetails,

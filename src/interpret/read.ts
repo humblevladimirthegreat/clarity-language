@@ -39,6 +39,7 @@ import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { resumedHinge } from "./read-resumed-frame.js";
+import { recastEvents, recastOf } from "./read-recast.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
@@ -587,12 +588,13 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const ability = hostlessAbilityVerb(unit.coord);
       if (ability) placeFrame(wordKey(ability), ability, here);
       else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
-      else here.reading.claim.verb = vpTerm(unit.coord, here, clause);
+      else recastOf((here.reading.claim.verb = vpTerm(unit.coord, here, clause)), here);
       return;
     }
     case "predicate": {
       const term = thing(unit.adj.word);
       if (term.kind === "thing") resumedRelation(unit.adj.word, here, term.values);
+      recastOf(term, here);
       addDetails(term, [adjDetail(unit.adj, here, clause)]);
       here.reading.claim.predicate.push(term);
       return;
@@ -1077,6 +1079,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
   shareEvents(ctx.shares, allReadings(out));
+  recastEvents(allReadings(out));
   coAgents(allReadings(out));
   return out;
 }
