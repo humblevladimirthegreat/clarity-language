@@ -3584,7 +3584,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** subagents the `guard-long-read` hook refused for a saved tool output: whether they go to their brief's inputs or a sliced Read, and whether any rereads the whole file with `limit`
 - **Harm:** a subagent that needed the whole saved answer spends extra turns, or reads it in many small slices costing more than the whole read
 - **Probe:** `hook guard-long-read`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
   - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
@@ -3604,7 +3604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
   - prose-in-step-judge-intermediate-1 2026-12-17: not exercised, its one fire was an advisory on the epic file for owner `aad391b9`, not a saved output; the owner then read all 158 lines with `limit`
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
-  - verify-changed-owner-gaps 2026-12-18: harm, guard-long-read refused the owner's whole Read of its saved story-plus-`own-phase` output (call 3, about 6k). The owner, a subagent of the driver session, needed all of it and read it whole with `limit: 200` on the next turn (call 4, 9k result), so the refusal cost one extra turn and saved nothing; the same result as the retro of verify-records-and-move-decl-fixes
+  - verify-changed-owner-gaps 2026-12-18: harm, guard-long-read refused the owner's whole Read of its saved story-plus-`own-phase` output (call 3, about 6k). The owner, a subagent of the driver session, needed all of it and read it whole with `limit: 200` on the next turn (call 4, 9k result), so the refusal cost one extra turn and saved nothing; the same result as the retro of verify-records-and-move-decl-fixes; one harm reverts it, but its revert of `52fd79652` conflicted in `scripts/hooks/guard-long-read.mjs` and its test, so it stays, for the user
 
 ### OPT-095 Session builds batch lookups past 150k context
 
