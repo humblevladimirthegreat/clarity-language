@@ -211,8 +211,19 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ahom" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      solve: {
+        fn: "soResult",
+        table: {
+          row: 79,
+          title: "The result hinge `hahom`: the result really happened",
+          keys: "`overlay:clause_hinge:h` with gloss `so-result` (`hahom`, frame:hinge), alone in the clause",
+          anchors: "`more-hinges.md#result-hinge`",
+          program: "Row 10's terms with the event as the cause: `holds(Out) :- on(Id).`, `holds(Res) :- on(Id).` and `holds(cause(Out, Res)) :- on(Id).`, the result `Res` the clause after `blarl` (`zazozon vowurol hahom blarl zalazun veruvol.`: `holds(eruvo(z(alazu)))`, `holds(cause(owuro(z(azozo)), eruvo(z(alazu))))`) or a `bl-` noun as its kind, as row 21 writes a condition (`zazozon welazem gadamul hahom blezuvel.`: `holds(cause(isa(azozo, adamu), ezuve))`). A degree word stays on the event's term. Any other frame beside the hinge, a denial, an *or* list, a `bl-` name as the result and a result clause with frames of its own stay left",
+        },
+      },
       status: "allowed",
       cite: [
+        { anchor: "more-hinges.md#result-hinge", quote: "The result really happened." },
         { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." },
         { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event, with no second clause, the way `thezem blalazun` names the obstacle:" },
         { anchor: "more-hinges.md#result-hinge", quote: "*so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`" },
@@ -425,7 +436,6 @@ export const grammar = {
       { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", why: "a memory cue and the root's noun reading; no form is ruled out" },
     ],
     pending: [
-      { anchor: "more-hinges.md#result-hinge", quote: "The result really happened.", why: "the solver leaves `hahom` unread (`noRow overlay:clause_hinge:h`), so after `zazozon vowurol hahom blarl zalazun veruvol.` the question `yel zalazun veruvol.` is unknown, as it is after `thovam`; no row reads the result as claimed" },
       { anchor: "more-hinges.md#result-hinge", quote: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:th > overlay:clause_hinge:h`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
     ],
   },

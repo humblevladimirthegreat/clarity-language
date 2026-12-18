@@ -37,13 +37,14 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 ### Result (*so … that*) {#result-hinge}
 <!-- Agent summary: *so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, same pair shape as *because*, last because the result follows (dependents.md#dependent-clauses); the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs. The result really happened. No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.` = Azozon walks, so that Alazun runs; the running is claimed). A `bl-` noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows). `hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence. Near misses: `thovam` *so that* = only your aim, outcome not claimed (`zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`); `xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`). Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #result-hinge | rows b62a35b8b6f5 | prose cab8c92ba175 | first stamp by agent 2026-12-12
+stamp: #result-hinge | rows 19f07be75680 | prose cab8c92ba175 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/dependents/hinges.ts)
 form hahom = so-result | job soResult | set overlay.clauseHinge
 row overlay.ahom.h | word | allowed
   slot: h root ahom {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
-  also cites: more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge
+  solve: fn soResult
+  also cites: more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge
   accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
   teach: zazozon welazem gadamul hahom blarl zazozor vezuvel. ; zazozon welazem hadurom vowurol hahom blarl zalazun veruvol. ; zazozon vowurol hahom blarl zalazun veruvol. ; zazozon welazem gadamul hahom blezuvel.
 -->

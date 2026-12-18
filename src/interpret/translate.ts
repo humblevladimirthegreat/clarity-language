@@ -36,6 +36,7 @@ import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translat
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, expectationHolder } from "./translate-although.js";
+import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
@@ -554,6 +555,8 @@ export class Translator {
       else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
       // Row 59: *although* (dependents.md#hinges).
       else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
+      // Row 79: the result hinge `hahom` (more-hinges.md#result-hinge).
+      else if (resultHinge(f) && !out.result) out.result = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
@@ -883,6 +886,7 @@ export class Translator {
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
+    if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
     const zone = bodyZone(this, reading, frames, ctx, open);
     if (zone && "reason" in zone) return zone;
     if (frames.hinge) {

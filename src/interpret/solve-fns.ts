@@ -13,6 +13,7 @@ import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { climateOf } from "./translate-climate.js";
+import { soResult } from "./translate-result.js";
 import { memberClaimsOf } from "./translate-members.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
@@ -64,6 +65,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   resumedDetails,
   sakeRow,
   sentenceTerm,
+  soResult,
   talkRules,
   wrapOf,
   zoneOf,
