@@ -56,3 +56,14 @@ Each post-parse pass retypes a word that stays ambiguous until a later word arri
 <a id="reshaping-stays"></a>
 
 The rules in `src/parse/sentence-build.ts` that move or retype material after the parse stay there because each decides on a word the parser has not read when a production would have to choose. Moving one into the grammar would trade a post-parse rule for a context retype.
+
+## Lookahead cache
+<a id="lookahead-cache"></a>
+
+The sentence parser predicts with ALL(*) (`src/parse/allstar/`), whose DFAs start empty in each process and take seconds to learn over the doc corpus. The lookahead cache (`src/parse/lookahead-cache.ts`, Node only) saves them to `tmp/cache/lookahead.json` and seeds a later process's parser from it. The site bundles the parser and never this module.
+
+- **Opt-in.** A process uses the cache by calling `useLookaheadCache()`, which seeds the shared parser when it is built and saves its DFAs at exit when it learned a state the file did not hold. `npm run round-trip` calls it. `grammar-check` never does: a parser reports an ALL(*) ambiguity only the first time a sentence reaches it, which a seeded parser skips.
+- **The key.** The file holds one key, a sha256 of the ATN (each state's number, type, rule and transitions, each token by its type index) and of the token vocabulary (each type's index and categories). A change to a rule or a token misses, and a file under another key is ignored and replaced at the next save, never patched. Each DFA is stored under its decision and its predicate values, so gate code is not in the key.
+- **A cache only.** A missing file, or one that does not parse as a saved cache, leaves the parser cold; any other read error throws. A save writes a temporary file and renames it, so processes saving at once leave one whole file. A save that would pass `LOOKAHEAD_CACHE_CAP` is skipped. An accept state is saved without its configs, and a seeded state builds its configs only when a prediction misses from it.
+- **Same parse.** A seeded parser parses every doc example as a cold one does, rejections included (`src/parse/lookahead-cache.test.ts`).
+- **Clearing it.** Delete `tmp/cache/lookahead.json`; the next process that opts in starts cold and saves it again.

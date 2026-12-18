@@ -5796,6 +5796,18 @@
     ],
     "tracked": true
   },
+  "src/parse/lookahead-cache.test.ts": {
+    "hash": "e8c5cb347e30",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/morph-gloss-labels.test.ts": {
     "hash": "8309b4c9948b",
     "reads": [
