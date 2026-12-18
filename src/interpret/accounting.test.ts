@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { walkAccounting } from "./accounting-walk.js";
+import { type Walk, walkAccounting } from "./accounting-walk.js";
 import { buildLog } from "./log.js";
 import { translate } from "./translate.js";
 
@@ -18,11 +18,19 @@ const logOf = (texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: 
 const program = (...texts: string[]) => translate(logOf(texts), { lexicon: tables });
 
 describe("accounting guard: grammar examples", () => {
+  let walked: Walk | undefined;
+  const walkOnce = () => (walked ??= walkAccounting(tables));
+
   it("translate() never throws, and every reading in the program used all its parts; the rest are left as unused", () => {
-    const walk = walkAccounting(tables);
+    const walk = walkOnce();
     assert.deepEqual(walk.unnamed, [], "unused names its parts");
     assert.ok(walk.kept > 1000, `the sweep reads the grammar examples (kept ${walk.kept})`);
     assert.deepEqual(walk.silent.slice(0, 20), [], `${walk.silent.length} silent drop(s)`);
+  });
+
+  it("a frame the reader carried is used by a row or named in left, never left unused (interpreter.md#discourse-slots)", () => {
+    const dropped = walkOnce().left.filter((l) => l.reason === "unused" && l.unused.some((part) => part.startsWith("link carry:")));
+    assert.deepEqual(dropped.map((l) => `${l.file}: ${l.text}: ${l.unused.join(", ")}`), []);
   });
 });
 
@@ -35,6 +43,8 @@ describe("accounting guard: the drops it catches", () => {
       [["zazozon zalazun zal vowurol."], []],
       [["zual gogozel vowurol."], []],
       [["zazozon vowurol.", "zazozorx vehohel."], []],
+      // Row 30: a channel carried to a sentence with a restrictor is used there, as on a bare one.
+      [["zalazun thevum vudurul.", "zazozon hual vozuyel."], []],
       // R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer.
       [["zazozon zalazun zal vowurol hwuval."], []],
       [["zazozon zalazun zal vowurol hwuvul."], []],

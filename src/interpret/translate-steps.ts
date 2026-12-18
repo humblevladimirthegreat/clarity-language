@@ -1,7 +1,7 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
 import { type ListTerm, claimMemberLists, memberList } from "./steps.js";
 import { althoughAlone } from "./translate-although.js";
-import { statementAct, CLIMATES, PHASE_KEYS, over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
+import { over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { readingPair } from "./translate-pairs.js";
 import { type RuleFill, type FillValues, filledHeads } from "./translate-rows.js";
@@ -11,9 +11,14 @@ import type { Reading, Link, Frame } from "./types.js";
 
 // ── Reading steps ───────────────────────────────────────────────────────────
 
-/** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
+/**
+ * R4c-8: the channel a sentence is carried to, used beside whatever frames the sentence has of its own: a bare one is
+ * row 1 too, one with a restrictor row 1 under the restrictor's row (`zalazun thevum vudurul. zazozon hual vozuyel.`).
+ * Beside a carried holder the holder's rows read it.
+ */
 export function carriedChannelOf(reading: Reading): Link | undefined {
-  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || PHASE_KEYS.has(f.key) || f.key === "overlay:mirative:th" || f.key === "hookJob:zone") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+  const carried = reading.links.filter((l) => l.kind === "carriedFrame");
+  return carried.some((l) => l.key === "carry:holder") ? undefined : carried.find((l) => l.key === "carry:channel");
 }
 
 /**

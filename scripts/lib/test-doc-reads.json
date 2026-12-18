@@ -4746,7 +4746,7 @@
     "tracked": true
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "58ada0d98555",
+    "hash": "3fa207f2448b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
