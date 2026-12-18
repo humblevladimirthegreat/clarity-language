@@ -76,8 +76,9 @@ section {
   overflow: auto;
 }
 
-/* While a story is open, the Story pane takes the whole right column and the Done panel under it is hidden
-   (`story-viewer.ts`); Close brings the panel back. */
+/* The Story pane shows only while a story is open, and then takes the whole right column, the Done panel under it
+   hidden (`story-viewer.ts`); Close hides the pane and brings the panel back. */
+#story-part[hidden],
 #done-part[hidden] {
   display: none;
 }
@@ -998,7 +999,7 @@ details.live-log .live-body > p {
 }
 
 /* The Done panel: a card per story, drawn as the backlog's items are: a raised head with its chevron, id, badges, done
-   time and Open, its summary line under them, and its breakdown while open. A merged story's edge is green. */
+   time and Open, its summary line under them, and its breakdown while open. */
 #done {
   display: flex;
   flex-direction: column;
@@ -1007,10 +1008,6 @@ details.live-log .live-body > p {
 
 .item.done-item {
   border-left: 3px solid var(--line);
-}
-
-.item.done-item.merged {
-  border-left-color: var(--ok);
 }
 
 .done-head {

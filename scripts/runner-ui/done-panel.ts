@@ -2,8 +2,8 @@
  * The runner UI page's **Done** panel, under the Story pane: the stories most recently done, read from `/api/done` with
  * each backlog poll, one card each, drawn as the backlog draws its items: a head with its chevron, its id, its badges
  * (where it ran, its epic, its stops, a context warning), its done time and its **Open** button, then a short summary
- * line (`doneFacts`). A merged story's card has a green edge. Clicking a card's head expands it into its breakdown (its
- * other facts, `detailFacts`, its lines by kind and its steps), and clicking again collapses it; several may be open,
+ * line (`doneFacts`: cost, elapsed, phases, waits, peak context, lines per dollar). Clicking a card's head expands it
+ * into its breakdown (its other facts, `detailFacts`, its lines by kind and its steps), and clicking again collapses it; several may be open,
  * and an open card stays open across polls, by story id. A card's **Open** button loads the story into the Story pane,
  * as a backlog click does, and brings the pane into view.
  */
@@ -98,7 +98,7 @@ function cardOf(row: DoneRow): HTMLElement {
     else openRows.add(row.id);
     if (lastDone) renderDone(lastDone);
   });
-  const card = el("article", `item done-item ${row.merged ? "merged" : "marked"}${open ? "" : " collapsed"}`, head);
+  const card = el("article", `item done-item${open ? "" : " collapsed"}`, head);
   card.dataset["story"] = row.id;
   if (open) card.append(breakdown(row));
   return card;

@@ -18,7 +18,7 @@ const cell = (text: string, title: string | null = null, tone: Cell["tone"] = nu
 const dash = (): Cell => cell(DASH, null, "muted");
 
 /** The row's fact names, in the order `doneCells` gives its cells. */
-export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "Stops"] as const;
+export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "L/$", "Stops"] as const;
 
 /** A row's fact names after its Story, Epic, Done and Stops, which its head shows as its id, badges and time. */
 type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" | "Stops">;
@@ -27,10 +27,10 @@ type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" |
  * The facts a row's summary line shows, each with the word before its value (null for a fact whose value says what
  * it is, `0.24 pts`); the rest wait in its breakdown (`DETAIL_HEADS`), so a closed row stays short.
  */
-const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"]];
+const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"], ["Waits", "waits"], ["Peak context", "peak"], ["L/$", "L/$"]];
 
 /** The facts a row's breakdown lists, each under its name, before its lines by kind and its steps. */
-export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Waits", "Model · effort", "Peak context"];
+export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Model · effort"];
 
 /** One fact of a row: the word before its value (null for none), its head, and its cell. */
 export type DoneFact = { word: string | null; head: string; cell: Cell };
@@ -41,12 +41,12 @@ function factsOf(row: DoneRow, heads: readonly (readonly [FactHead, string | nul
   return heads.map(([head, word]) => ({ word, head, cell: cells[DONE_HEADS.indexOf(head)]! }));
 }
 
-/** A row's summary line: its cost, its time from taken up to done, and its phases against its first estimate. */
+/** A row's summary line: its cost, its time from taken up to done, its phases against its first estimate, its lock waits, its peak context and its lines per dollar. */
 export function doneFacts(row: DoneRow): DoneFact[] {
   return factsOf(row, SUMMARY_WORDS);
 }
 
-/** A row's breakdown facts (`DETAIL_HEADS`): its merge's change stats, its lock waits, its model and effort, its peak context. */
+/** A row's breakdown facts (`DETAIL_HEADS`): its merge's change stats, its model and effort. */
 export function detailFacts(row: DoneRow): DoneFact[] {
   return factsOf(row, DETAIL_HEADS.map((head) => [head, null] as const));
 }
@@ -120,6 +120,19 @@ function waitsCell(waits: DoneRow["waits"]): Cell {
   return cell(span(kept.reduce((a, b) => a + b, 0)), title);
 }
 
+/** The kind whose lines a lines-per-dollar figure leaves out: tool-written, so it says nothing of the work. */
+const UNCOUNTED_KIND = "generated";
+
+/**
+ * The L/$ cell: lines added and removed, every kind but `generated`, per dollar spent; `—` with no lines by kind or no
+ * priced spend. Unpriced steps make it read high, so its title names them.
+ */
+function perDollarCell(changes: ChangeStats | null, spent: DoneRow["spent"]): Cell {
+  if (changes === null || changes.lines === null || spent === null || spent.usd <= 0) return dash();
+  const lines = kindRows(changes.lines).reduce((sum, [kind, added, removed]) => (kind === UNCOUNTED_KIND ? sum : sum + added + removed), 0);
+  return cell(count(Math.round(lines / spent.usd)), `${count(lines)} lines added + removed (${UNCOUNTED_KIND} left out) / ${dollarsTitle(spent)}`);
+}
+
 /** A time as a short date and time in the reader's locale, `Dec 18, 13:02`; the text itself when it does not parse. */
 function localTime(iso: string): string {
   const date = new Date(iso);
@@ -146,6 +159,7 @@ export function doneCells(row: DoneRow): Cell[] {
     waitsCell(row.waits),
     row.model === null ? dash() : cell(`${row.model} · ${row.effort ?? DASH}`),
     peakCell(row.peak, row.warned, null),
+    perDollarCell(changes, spent),
     cell(row.stops === 0 ? "" : String(row.stops)),
   ];
 }

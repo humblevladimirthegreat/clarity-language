@@ -95,9 +95,9 @@ export async function pollStory(): Promise<void> {
 let doneScroll = 0;
 
 /**
- * Shows story `id` in the Story pane, or none with null. While a story is open the pane takes the whole right column:
- * the Done panel under it is hidden, and the column scrolls back to its top. Close shows the panel again where it was
- * scrolled, its open cards still open.
+ * Shows story `id` in the Story pane, or none with null. The pane shows only while a story is open, and then takes the
+ * whole right column: the Done panel under it is hidden, and the column scrolls back to its top. Close hides the pane
+ * and shows the panel again where it was scrolled, its open cards still open.
  */
 export function openStory(id: string | null): void {
   const column = byId<HTMLElement>("right-column");
@@ -106,10 +106,11 @@ export function openStory(id: string | null): void {
   shownStory = id;
   shownKey = null;
   storyClose.hidden = id === null;
+  byId<HTMLElement>("story-part").hidden = id === null;
   done.hidden = id !== null;
   if (lastBacklog) renderBacklog(lastBacklog);
   if (id === null) {
-    storyBox.replaceChildren(el("p", "muted", "Open a story from the backlog."));
+    storyBox.replaceChildren();
     column.scrollTop = doneScroll;
   } else {
     storyBox.replaceChildren(el("p", "muted", "Loading…"));

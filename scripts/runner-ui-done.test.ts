@@ -87,7 +87,7 @@ const BARE_FACTS: DoneFacts = {
 describe("the Done panel's rows", () => {
   it("builds a row from a story with changes, spent and run lines, its cells in section 6's order", () => {
     const row = doneRow(FULL_FACTS);
-    assert.deepEqual(DONE_HEADS, ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "Stops"]);
+    assert.deepEqual(DONE_HEADS, ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "L/$", "Stops"]);
     const cells = doneCells(row);
     assert.deepEqual(cells.map((c) => c.text), [
       "full",
@@ -100,21 +100,30 @@ describe("the Done panel's rows", () => {
       "1m08s",
       "opus · xhigh",
       "182k !",
+      "113",
       "1",
     ]);
     assert.match(cells[4]!.title!, /^\$16\.00 \(1 step unpriced\)$/, "the dollars go in the cost's title");
     assert.equal(cells[5]!.title, "code +1,500 −300, 12 moved\ngenerated +328 −12, 0 moved", "the merge's lines by kind in the title");
     assert.equal(cells[7]!.title, "heavy lock: 1m00s\ntest slots: 5s\nmerge lock: 3s");
+    assert.equal(cells[10]!.title, "1,800 lines added + removed (generated left out) / $16.00 (1 step unpriced)", "L/$ counts every kind but generated");
     assert.equal(row.label, null);
   });
 
   it("shows — for each figure no source keeps on a story with no changes, spent or run lines", () => {
     const row = doneRow(BARE_FACTS);
     const cells = doneCells(row);
-    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
+    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
     assert.deepEqual(stepLines(row), [{ name: "no steps were recorded", parts: [] }]);
-    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases"], "the summary line: cost, time, phases");
-    assert.deepEqual(detailFacts(row).map((f) => [f.head, f.cell.text]), [["Changes", DASH], ["Waits", DASH], ["Model · effort", DASH], ["Peak context", DASH]], "the rest wait in the breakdown");
+    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases", "Waits", "Peak context", "L/$"], "the summary line");
+    assert.deepEqual(detailFacts(row).map((f) => [f.head, f.cell.text]), [["Changes", DASH], ["Model · effort", DASH]], "the rest wait in the breakdown");
+  });
+
+  it("reads L/$ as — with no priced spend or no lines by kind", () => {
+    const perDollar = (facts: DoneFacts): string => doneCells(doneRow(facts))[DONE_HEADS.indexOf("L/$")]!.text;
+    assert.equal(perDollar({ ...FULL_FACTS, life: { ...FULL_LIFE, spent: [{ step: "phase 1", usd: 0 }] } }), DASH, "a $0 spend");
+    assert.equal(perDollar({ ...FULL_FACTS, life: { ...FULL_LIFE, changes: { ...MERGE, lines: { generated: MERGE.lines.generated } } } }), "0", "generated lines alone count none");
+    assert.equal(perDollar({ ...FULL_FACTS, life: { ...FULL_LIFE, changes: undefined } }), DASH, "no merge changes");
   });
 
   it("labels a refill story, a cloud run and a session build, and none it cannot tell", () => {
@@ -300,14 +309,13 @@ describe("the Done panel", () => {
   it("draws a card per story: its id, badges and done time, a short summary line, and an Open button", async () => {
     await pollDone();
     const full = cardOf("full")!;
-    assert.ok(full.classList.contains("merged"), "a merged story's card has the green edge");
-    assert.ok(cardOf("bare")!.classList.contains("marked"), "one marked done has none");
+    assert.ok(!full.classList.contains("merged"), "a merged story's card has no edge of its own");
     assert.equal(full.querySelector(".done-story")!.textContent, "full");
     assert.deepEqual([...full.querySelectorAll(".done-head .badge")].map((b) => [b.textContent, b.className]), [["workflow", "badge kind-epic"], ["1 stop", "badge bad"], ["context", "badge warn"]]);
-    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2"]);
+    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2", "waits 1m08s", "peak 182k !", "L/$ 113"]);
     assert.equal(full.querySelector(".done-when button")!.textContent, "Open");
     assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-head .badge")], [], "no epic, no stops, no warning: no badges");
-    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`]);
+    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`, `waits ${DASH}`, `peak ${DASH}`, `L/$ ${DASH}`]);
   });
 
   it("expands a card on a click into its other facts, its lines by kind and its steps, keeps it open across a poll, and collapses it on a second click", async () => {
@@ -316,7 +324,7 @@ describe("the Done panel", () => {
     click(headOf("full"));
     assert.equal(detailAfter("full"), true);
     const detail = detailOf("full")!;
-    assert.deepEqual([...detail.querySelectorAll(".done-details dt")].map((dt) => dt.textContent), ["Changes", "Waits", "Model · effort", "Peak context"]);
+    assert.deepEqual([...detail.querySelectorAll(".done-details dt")].map((dt) => dt.textContent), ["Changes", "Model · effort"]);
     assert.deepEqual([...detail.querySelectorAll(".done-kinds tbody tr")].map((tr) => tr.textContent), ["code1,50030012", "generated328120"]);
     assert.deepEqual([...detail.querySelectorAll(".done-step")].map((s) => s.textContent), ["phase 1", "phase 1", "retro", "rebase", "rebase (verify)", "merge"]);
     click(headOf("bare"));
@@ -334,6 +342,8 @@ describe("the Done panel", () => {
 
   it("opens the story in the Story pane from a card's Open button, without expanding or collapsing the card, and hides the panel until Close", async () => {
     await pollDone();
+    const pane = doc.getElementById("story-part")!;
+    assert.equal(pane.hasAttribute("hidden"), true, "no story open: no Story pane");
     const open = detailAfter("full");
     click(cardOf("full")!.querySelector("button"));
     assert.equal(detailAfter("full"), open);
@@ -343,8 +353,10 @@ describe("the Done panel", () => {
     assert.match(doc.querySelector("#story .story-path")?.textContent ?? "", /done\/full\.md$/);
     const panel = doc.getElementById("done-part")!;
     assert.equal(panel.hasAttribute("hidden"), true, "the Story pane takes the column while a story is open");
+    assert.equal(pane.hasAttribute("hidden"), false, "the Story pane shows while a story is open");
     // Close calls `openStory(null)` (`page.ts`).
     openStory(null);
     assert.equal(panel.hasAttribute("hidden"), false, "Close brings the Done panel back");
+    assert.equal(pane.hasAttribute("hidden"), true, "and hides the Story pane");
   });
 });
