@@ -82537,5 +82537,317 @@
       "id": "forms-drill-all-flag",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T22:43:31.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:43:31.248Z",
+      "id": "series-gloss-index-memo",
+      "kind": "taken-up"
+    },
+    "seq": 4514,
+    "subject": {
+      "id": "series-gloss-index-memo",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:43:32.357Z",
+    "by": "runner",
+    "command": {
+      "id": "series-gloss-index-memo",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4515,
+    "subject": {
+      "id": "series-gloss-index-memo",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:43:32.386Z",
+    "by": "runner",
+    "command": {
+      "id": "series-gloss-index-memo",
+      "kind": "run-started"
+    },
+    "seq": 4516,
+    "subject": {
+      "id": "series-gloss-index-memo",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:44:34.740Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.11
+      }
+    },
+    "seq": 4517,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:44:34.799Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:44:34.789Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "cc983520ee78fb6b9c46948236726c6889262c45",
+      "step": "rebase",
+      "tip": "ff8dd52bde66a04f23b096186f05c8a028ce6f8c"
+    },
+    "seq": 4518,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:44:35.079Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:44:35.070Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "cc983520ee78fb6b9c46948236726c6889262c45",
+      "step": "rebase",
+      "tip": "20648aa7bd4d09637e20df317eba8a67daf098d9"
+    },
+    "seq": 4519,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:44:36.992Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:44:36.968Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "cc983520ee78fb6b9c46948236726c6889262c45",
+      "step": "verify",
+      "tip": "a6852fadd9ec702960b893feba9bdaab59faf385"
+    },
+    "seq": 4520,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:44:40.129Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 11
+    },
+    "seq": 4521,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-18T22:45:28.686Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene.md",
+        "kind": "epic"
+      },
+      "value": 15
+    },
+    "seq": 4522,
+    "subject": {
+      "id": "hygiene.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-18T22:46:06.426Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene.md",
+        "kind": "epic"
+      },
+      "value": 11.5
+    },
+    "seq": 4523,
+    "subject": {
+      "id": "hygiene.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-18T22:47:57.248Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4524,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:47:57.363Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:47:57.344Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "cc983520ee78fb6b9c46948236726c6889262c45",
+      "step": "merge",
+      "tip": "a6852fadd9ec702960b893feba9bdaab59faf385"
+    },
+    "seq": 4525,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:47:57.718Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:47:57.695Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "89cdc50f91cfb0b888f080a7b144d6df9a656add",
+      "step": "fold",
+      "tip": "a6852fadd9ec702960b893feba9bdaab59faf385"
+    },
+    "seq": 4526,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:47:58.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T22:47:58.452Z",
+      "id": "gap-classes-realizer-writers",
+      "kind": "step-begun",
+      "main": "89cdc50f91cfb0b888f080a7b144d6df9a656add",
+      "step": "cleanup",
+      "tip": "a6852fadd9ec702960b893feba9bdaab59faf385"
+    },
+    "seq": 4527,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T22:47:59.106Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 26,
+        "lines": {
+          "backlog": {
+            "added": 77,
+            "moved": 0,
+            "removed": 167
+          },
+          "code": {
+            "added": 144,
+            "moved": 0,
+            "removed": 89
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 9,
+            "moved": 0,
+            "removed": 1
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 28,
+            "moved": 0,
+            "removed": 12
+          },
+          "test": {
+            "added": 32,
+            "moved": 0,
+            "removed": 7
+          }
+        },
+        "lines_added": 291,
+        "lines_modified": 79,
+        "lines_removed": 276
+      },
+      "id": "gap-classes-realizer-writers",
+      "kind": "done"
+    },
+    "seq": 4528,
+    "subject": {
+      "id": "gap-classes-realizer-writers",
+      "kind": "story"
+    }
   }
 ]
