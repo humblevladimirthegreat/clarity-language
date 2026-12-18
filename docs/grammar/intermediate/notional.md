@@ -30,7 +30,7 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 <a id="notional-mood"></a>
 <!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward as a world frame (vs the ground frame of a channel or holder, evidentiality#carry-forward, which a question skips): later claims stay in the scene, a question enters it by repeating `theyum`; so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #notional-as-if-framing | rows 04aab49c6d2a | prose f76074f14e3b | confirmed by agent 2026-12-17, prose changed
+stamp: #notional-as-if-framing | rows 25bed131884b | prose f76074f14e3b | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
@@ -43,13 +43,13 @@ family notional | seat body | order text | forms overlay:notional:th/clause, ove
   boundary: outerFrames
 row resolve.carry.notional | reach | allowed
   slot: th {overlay.notional}
-  reach: priorSentence
+  depends on: priorSentence
   reads: link | key carry:notional
   accept: zazozon theyum vowurol. zazozon vehohel.
   teach: zazozon theyum vowurol. zazozon vehohel. ; zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.
 row resolve.supposition | reach | allowed
   slot: th {overlay.notional}
-  reach: priorSentence
+  depends on: priorSentence
   reads: link | key link:supposition
   accept: zazozon theyum vowurol. yel theyum vozuyel zazozon.
   teach: zazozon theyum vowurol. yel theyum vozuyel zazozon.

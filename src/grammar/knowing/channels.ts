@@ -231,7 +231,7 @@ export const grammar = {
       id: "resolve.carry.channel",
       shape: "reach",
       summary: "a channel carried to a later bare statement",
-      reach: "priorSentence",
+      dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["th"], holderKind: ["evidential"], seam: "x" }],
       reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",

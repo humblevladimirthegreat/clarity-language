@@ -49,7 +49,7 @@ export type FrameFamily =
   | "call"
   | "unknown";
 
-/** How far a frame form reaches: only `clause` forms pair. */
+/** How far a frame form reaches: only `clause` forms pair. Each value's level on the reach scale is `FRAME_REACH_LEVELS` (grammar/traits.ts). */
 export type FrameReach = "clause" | "adjective" | "list" | "noun" | "word" | "nested";
 
 /** One frame row of the classification table: the frame's family, its reach, and the anchor of the section that teaches it. */

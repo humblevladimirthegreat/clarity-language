@@ -13,7 +13,7 @@
 //   rows: N (src/grammar/FILE.ts)                    the heading's row count from one file
 //   form FORM = ENGLISH | job JOB | set SET           one per inventory member a row's slot names
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
-//     slot: …  partner: …  template: …  shape: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
+//     slot: …  partner: …  template: …  shape: …  at: …  not at: …  count: …  depends on: …  reads: …  compare: …  prefer: …
 //     same-as: …  predicate: …  solve: … (one per entry)  note: …  decision: …  advice: …  no spelling: …  also cites: …
 //     accept: …  teach: …  reject: …                  teach: each teaching witness, ` ; ` between (src/grammar/teaching.ts)
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
@@ -367,7 +367,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("count", row.count && countString(row.count));
   fact("on failure", row.onFailure && failureString(row.onFailure));
   fact("act", row.whenAct && actString(row.whenAct));
-  fact("reach", row.reach);
+  fact("depends on", row.dependsOn);
   fact("bind", row.bind && [row.bind.kind, row.bind.state].filter(Boolean).join(" "));
   fact("reads", row.reads && readsString(row.reads));
   fact("compare", row.compare && `${compareList(row.compare).join(" then ")}${row.keepEnding ? " (keeps the ending)" : ""}`);

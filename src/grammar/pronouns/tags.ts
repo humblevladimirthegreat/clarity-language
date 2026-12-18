@@ -106,7 +106,7 @@ export const grammar = {
       id: "resolve.tag.bound",
       shape: "reach",
       summary: "tag pronoun: assigned to a phrase, or recalling or sharing an assigned one",
-      reach: "antecedent",
+      dependsOn: "antecedent",
       reads: { class: "link", classKey: "anaphor:tag" },
       status: "allowed",
       cite: [
@@ -131,7 +131,7 @@ export const grammar = {
       id: "tagUnbound",
       shape: "reach",
       rejection: "tagUnbound",
-      reach: "antecedent",
+      dependsOn: "antecedent",
       bind: { kind: "tag", state: "unbound" },
       slots: [{ notEndings: ["l"] }],
       status: "allowed",

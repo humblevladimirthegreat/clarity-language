@@ -113,7 +113,7 @@ export const grammar = {
       id: "resolve.carry.holder",
       shape: "reach",
       summary: "a holder carried to a later bare statement",
-      reach: "priorSentence",
+      dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
       reads: { class: "link", classKey: "carry:holder", classNote: "A later bare statement keeps an earlier holder: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
@@ -191,7 +191,7 @@ export const grammar = {
       rejection: "holderTwice",
       slots: [{ letters: ["th"], seam: "x" }],
       partner: { side: "both", need: "forbidden", adjacent: false, slot: { letters: ["th"], seam: "x" }, scope: "clause" },
-      reach: "clause",
+      dependsOn: "clause",
       status: "allowed",
       message: "a clause has one holder: for two people's views, use two clauses",
       cite: {

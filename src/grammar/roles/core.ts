@@ -178,7 +178,7 @@ export const grammar = {
       shape: "reach",
       summary: "role -r with no earlier match",
       taughtAt: "roles.md#role-compounds",
-      reach: "none",
+      dependsOn: "none",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:role" },
       status: "allowed",

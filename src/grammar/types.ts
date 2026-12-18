@@ -130,7 +130,8 @@ export type Position = (typeof POSITIONS)[number];
  * level only; `clause` the clause's own words, not a dependent sentence, an island, a bar or a hosted word, and each
  * member of a clause join on its own; `mainClause` the body's clause only, never a member of a clause join;
  * `listPart` the items of one part of a list; `island` an island's units, nested islands included; `sentence` the
- * words between two periods; `talk` what is bound across periods.
+ * words between two periods; `talk` what is bound across periods. Each scope's level on the reach scale is
+ * `SCOPE_REACH_LEVELS` (traits.ts).
  */
 export const SCOPES = ["unitList", "clause", "mainClause", "listPart", "island", "sentence", "talk"] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -387,7 +388,7 @@ export type Partner = {
 };
 
 /** What a rule depends on beyond the word and its neighbor. */
-export type Reach = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
+export type DependsOn = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
 
 /** What the two sides of a partner agree in (`Partner.agree`). */
 export type PartnerAgree = "letter" | "endpointKind";
@@ -685,8 +686,8 @@ export type ConstructionRow = {
   atOnly?: Partial<Record<Position, AtPosition>>;
   /** A count over a scope, with or without a key. */
   count?: Count;
-  /** What the rule depends on beyond the word and its neighbor ({@link Reach}). */
-  reach?: Reach;
+  /** What the rule depends on beyond the word and its neighbor ({@link DependsOn}). */
+  dependsOn?: DependsOn;
   /**
    * A condition on the binding resolve gave the row's word (`enforce-bind-rows.ts`): the rule holds on a binding of
    * this kind in this state, whose pronoun one of the row's slots picks out where it has slots.

@@ -13,7 +13,7 @@ export const grammar = {
       id: "resolve.topic.bound",
       shape: "reach",
       summary: "topic pronoun: the one the talk is about now",
-      reach: "antecedent",
+      dependsOn: "antecedent",
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
       reads: { class: "link", classKey: "anaphor:topic" },
       status: "allowed",
