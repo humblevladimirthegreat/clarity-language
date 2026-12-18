@@ -311,7 +311,10 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   switch (word.reading) {
     case "standIn": {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
-      here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : {}));
+      // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
+      // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
+      const next = !dependent && word.ending === "rl" && !here.reading.links.some((l) => l.words.includes(word)) ? nextSentence(here) : undefined;
+      here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
     case "standInNamed": {

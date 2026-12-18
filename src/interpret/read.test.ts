@@ -332,6 +332,22 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.equal(trailing.flatMap((r) => r.links).filter((l) => l.kind === "grounds").length, 0);
   });
 
+  it("sentence-linkers.md#past-a-period: a bare stand-in before a period stands for the next sentence, as a hinge's `blarl` does", () => {
+    const standIns = (reading: Reading) => reading.links.filter((l) => l.kind === "standIn").map((l) => [l.words[0]?.raw, l.to]);
+    for (const [text, word] of [
+      ["zazozon vezuyol balazun darl. zodozel veruvol.", "darl"],
+      ["zazozon vayebel derl. zalazun vowurol.", "derl"],
+    ] as const) {
+      const [first, next] = readText(text, tables);
+      assert.deepEqual(standIns(first!), [[word, next!.id]], text);
+    }
+    // A hinge's `blarl` keeps its grounds link; its stand-in link points nowhere of its own.
+    const [hinge] = readText("zazozon vowurol thahum blarl. zalazun veruvol.", tables);
+    assert.deepEqual(standIns(hinge!), [["blarl", undefined]]);
+    // No next sentence: the stand-in points nowhere (a speaker can trail off).
+    assert.deepEqual(standIns(readText("zazozon vezuyol balazun darl.", tables)[0]!), [["darl", undefined]]);
+  });
+
   it("because-and-iff.md#unless-and-even-if, cause.md#mechanism: `thezem` and `thewom` right before a hinge share its `/b/`", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     // CAUSE: "`thewom` right before the hinge, and the trigger in the hinge's `/b/`".
