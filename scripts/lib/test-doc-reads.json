@@ -7049,7 +7049,7 @@
     "tracked": true
   },
   "src/realize/terms-list.test.ts": {
-    "hash": "d2b9432d5d54",
+    "hash": "cca68e5b33df",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
