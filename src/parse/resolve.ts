@@ -44,6 +44,7 @@ import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
+import { markerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
@@ -191,15 +192,22 @@ export type Ctx = {
   asides: Map<LexWord, AsideContext>;
 };
 
+/** Each number marker's referential identity, by its job: a written marker and its spoken form share one. */
+const MARKER_IDENTITY: Readonly<Record<NumberMarkerJob, string>> = {
+  plus: "scalarPos",
+  minus: "scalarNeg",
+  rank: "ordinalFwd",
+  rankFromEnd: "ordinalEnd",
+  negativeLabel: "negativeLabel",
+  errorBound: "errorBound",
+  label: "label",
+  labelRank: "label",
+};
+
 /** Writing / speech number markers that share referential identity. */
-export function numberMarkerIdentity(marker: NumberMarker): string {
-  if (marker === "+" || marker === "ra") return "scalarPos";
-  if (marker === "-" || marker === "ru") return "scalarNeg";
-  if (marker === "#" || marker === "ro") return "ordinalFwd";
-  if (marker === "#-" || marker === "ruo") return "ordinalEnd";
-  if (marker === "_-" || marker === "rue") return "negativeLabel";
-  if (marker === "+-" || marker === "rua") return "errorBound";
-  return "label";
+export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string {
+  const job = markerJob(marker, inventory);
+  return job ? MARKER_IDENTITY[job] : "label";
 }
 
 /**
@@ -364,7 +372,7 @@ function isContentAnaphor(word: LexWord): boolean {
 function bindNumber(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
   if (family.kind !== "number") return;
-  const identity = numberMarkerIdentity(family.stem.marker);
+  const identity = numberMarkerIdentity(family.stem.marker, ctx.inventory);
   const body = numberBodyKey(family.stem);
   const antecedent = bindLatest(
     ctx.antecedents,
@@ -1060,7 +1068,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
     ctx.antecedents.push({
       kind: "number",
       word,
-      identity: numberMarkerIdentity(word.family.stem.marker),
+      identity: numberMarkerIdentity(word.family.stem.marker, ctx.inventory),
       body: numberBodyKey(word.family.stem),
     });
   }

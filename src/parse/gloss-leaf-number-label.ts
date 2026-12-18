@@ -7,18 +7,7 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-
-/** Marker symbol → its spoken marker (number-markers.md#writing-preferred-shorthand). */
-const MARKER_SPEECH: Record<string, string> = {
-  "+": "ra",
-  "-": "ru",
-  "#": "ro",
-  "#-": "ruo",
-  "_-": "rue",
-  "+-": "rua",
-  _: "re",
-  "_#": "roe",
-};
+import { spokenOfWritten } from "./number-marker.js";
 
 /** A code letter → its letter name (letter-names.md#letter-names). */
 const LETTER_NAME: Record<string, string> = {
@@ -157,7 +146,7 @@ export function spokenNumber({ marker, body }: Written, inventory: FormInventory
   const code = marker === "_" || marker === "_#";
   const groups = body === "" ? [] : body.split(",").map((field) => (code ? spokenCode : spokenGroup)(field, inventory));
   if (groups.some((group) => group === undefined)) return undefined;
-  return MARKER_SPEECH[marker]! + groups.join("the");
+  return spokenOfWritten(marker, inventory) + groups.join("the");
 }
 
 /** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */
@@ -171,7 +160,7 @@ export function spokenNumberStems(label: string, inventory: FormInventory, pos =
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
  */
 export function numberLabelCandidates(core: string, index: GlossIndex): string[] {
-  const blank = blankCandidates(core);
+  const blank = blankCandidates(core, index.inventory);
   if (blank.length > 0) return blank;
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf || (leaf[2] && leaf[4])) return [];
@@ -197,11 +186,11 @@ const BLANK_MARKER = new Map(
  * A digitless number on **-r**, its marker alone (digitless-exponents.md#a-number-with-no-digits): a fill-ask blank under a question,
  * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
  */
-function blankCandidates(core: string): string[] {
+function blankCandidates(core: string, inventory: FormInventory): string[] {
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [`${(leaf[1] ?? "").replace(/-$/, "")}${MARKER_SPEECH[marker]}r`];
+  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}r`];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

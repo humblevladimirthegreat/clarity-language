@@ -85,7 +85,8 @@ import {
   type TokenPayload,
 } from "./tokens.js";
 import { barSeries, isScaleStem, rankSeries } from "./series.js";
-import type { FormInventory } from "../forms/inventory.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { markerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
@@ -122,9 +123,9 @@ function isIntentionStance(token: IToken): boolean {
 }
 
 /** `uom` *contrary to*: a `/th/` stance right after it is its opposing zone (contrary-to.md#contrary-to-stance). */
-function isZoneHook(token: IToken): boolean {
+function isZoneHook(token: IToken, inventory: FormInventory): boolean {
   const family = (token.payload as LexWord | undefined)?.family;
-  return tokenIs(token, Hook) && family?.kind === "hook" && family.form === "uom";
+  return tokenIs(token, Hook) && family?.kind === "hook" && jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", family.form) === "contraryTo";
 }
 
 
@@ -189,12 +190,15 @@ function factorAhead(tok: IToken): boolean {
 }
 
 /** A place in a series (`#` from the start, `#-` from the end), including kin generations. */
-function isOrdinalMarker(marker: NumberMarker): boolean {
-  return marker === "#" || marker === "ro" || marker === "#-" || marker === "ruo";
+function isOrdinalMarker(marker: NumberMarker, inventory: FormInventory): boolean {
+  const job = markerJob(marker, inventory);
+  return job === "rank" || job === "rankFromEnd";
 }
 
-function isLabelMarker(marker: NumberMarker): boolean {
-  return marker === "_" || marker === "re" || marker === "_-" || marker === "roe";
+/** A code or label, a negative one, or a date (number-markers.md#writing-preferred-shorthand). */
+function isLabelMarker(marker: NumberMarker, inventory: FormInventory): boolean {
+  const job = markerJob(marker, inventory);
+  return job === "label" || job === "negativeLabel" || job === "labelRank";
 }
 
 /**
@@ -516,7 +520,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   if (tokenIs(token, Hook)) return hostsAhead(token, after, inventory) ? HookHosting : undefined;
   const host = before.at(-1);
   if (!host) return undefined;
-  if (isStanceWord(token) && isZoneHook(host)) return HZone;
+  if (isStanceWord(token) && isZoneHook(host, inventory)) return HZone;
   if (host.tokenType === HZone && isHolderWord(host) && isIntentionStance(token)) return HZoneHeld;
   if (tokenIs(token, H) && isRankNounJoin(before[skipWBack(before, before.length - 1)], inventory)) return HScale;
   if (tokenIs(token, B) && isRankNounJoin(host, inventory) && scaleNumberAhead(token)) return BScale;
@@ -537,7 +541,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   const lockable = locked || afterHinge || (token.payload as LexWord | undefined)?.pos !== "b";
   if (lockable && tokenIs(token, Odo) && tokenIs(host, H, Factor, HScale, HZone)) return HostedOdo;
   if (locked && token.tokenType === OdoB && isLateOdoAt(before)) return LateOdo;
-  if (isAmountAt(token, before)) return Amount;
+  if (isAmountAt(token, before, inventory)) return Amount;
   if (isFactorAt(token, before)) return Factor;
   return undefined;
 }
@@ -585,7 +589,7 @@ function hostsAhead(hook: IToken, after: IToken[], inventory: FormInventory): bo
   if (!next) return false;
   const payload = next.payload as TokenPayload | undefined;
   if (partnerHolds("token.hookHosting", hook.payload as LexWord, payload && isLexWordPayload(payload) ? payload : undefined, { inventory })) return true;
-  return isZoneHook(hook) && isStanceWord(next);
+  return isZoneHook(hook, inventory) && isStanceWord(next);
 }
 
 /**
@@ -617,10 +621,10 @@ function isLateOdoAt(before: IToken[]): boolean {
 }
 
 /** A cardinal `/ɡ/` right after a hosted `/b/`, or after the join that fills that slot: the measure amount. */
-function isAmountAt(token: IToken, before: IToken[]): boolean {
+function isAmountAt(token: IToken, before: IToken[], inventory: FormInventory): boolean {
   const family = (token.payload as LexWord | undefined)?.family;
   if (!tokenIs(token, G) || family?.kind !== "number") return false;
-  if (isOrdinalMarker(family.stem.marker) || isLabelMarker(family.stem.marker)) return false;
+  if (isOrdinalMarker(family.stem.marker, inventory) || isLabelMarker(family.stem.marker, inventory)) return false;
   let i = before.length - 1;
   if (before[i]?.tokenType === JoinB) {
     i -= 1;

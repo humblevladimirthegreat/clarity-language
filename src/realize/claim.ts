@@ -480,7 +480,7 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   // The stand-in words, made before the clause frames so a hooked restrictor's clause landmark
   // (hooked-joins.md#hooked-joins-clause) is one, and before the stance words so a channel's grounds
   // (evidentiality.md#evidence-clause) is one.
-  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style));
+  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style), tables);
   slots.standInLandmark = (term) => standIns.clause(term, "bl");
   clauseFrames(slots);
   const late = placeStanceWords(slots, view.claim.clauses ? undefined : (term) => standIns.clause(term, "bl"));

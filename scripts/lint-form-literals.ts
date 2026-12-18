@@ -1,5 +1,5 @@
 // Fails on a string literal in engine code that equals a member of a spelling set
-// (docs/meta/grammar-tables.md#inventories): engine code names a closed form by its set and job, never by its spelling. The
+// (docs/meta/grammar-tables.md#by-id): engine code names a closed form by its set and job, never by its spelling. The
 // sets are every set of the default inventory (src/forms/inventory.ts): the data sets (`closed.*`, `overlay.*`) and the
 // form tables (`parser.*`, `form.*`). A member shorter than the shortest checked length also matches ordinary strings,
 // so it is left to the drill (`npm run forms -- --drill`). Read: the TypeScript and JavaScript files under the engine
@@ -130,7 +130,7 @@ export function formLiteralsOutput(findings: readonly Finding[]): { lines: strin
   const n = findings.length;
   if (!n) return { lines: ["OK: no engine literal spells a closed form."], code: 0 };
   return {
-    lines: [...report(findings), `form literals: ${n} finding${n === 1 ? "" : "s"}; name each form by its job, or mark a line that must spell one \`// form: <reason>\` (docs/meta/grammar-tables.md#inventories)`],
+    lines: [...report(findings), `form literals: ${n} finding${n === 1 ? "" : "s"}; name each form by its job, or mark a line that must spell one \`// form: <reason>\` (docs/meta/grammar-tables.md#by-id)`],
     code: 1,
   };
 }

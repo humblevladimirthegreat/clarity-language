@@ -5,14 +5,18 @@ import { describe, it } from "node:test";
 import { standInWords } from "./body-stand-in.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import type { ClassifyTables } from "../parse/classify.js";
 
 const inner = { id: "r2" } as unknown as MeaningReading;
 const view = { links: [{ kind: "standIn", key: "standIn:1", to: "r2", values: { gloss: "that" } }] } as unknown as MeaningReading;
 const clause = { kind: "clause", reading: inner } as unknown as MeaningTerm;
+/** The tables the stand-in words read: only the inventory, for the point-back ending. */
+const tables = { inventory: defaultFormInventory() } as ClassifyTables;
 
 describe("standInWords", () => {
   it("writes the stand-in word on /b/ and keeps its clause for after the body", () => {
-    const words = standInWords(view, () => "clause");
+    const words = standInWords(view, () => "clause", tables);
     assert.equal(words.phrase(clause, "b"), "b-that");
     assert.deepEqual(words.trailing, ["clause"]);
     words.check(["z-dog", "b-that"]);
@@ -20,7 +24,7 @@ describe("standInWords", () => {
   });
 
   it("writes a role's clause as its stand-in word right before the clause, after the body", () => {
-    const words = standInWords(view, () => "clause");
+    const words = standInWords(view, () => "clause", tables);
     assert.equal(words.role(clause, "d"), true);
     assert.deepEqual(words.trailing, ["d-that", "clause"]);
     words.check(["z-dog", "v-tell"]);
@@ -28,14 +32,14 @@ describe("standInWords", () => {
   });
 
   it("accepts a landmark's stand-in word on bl-", () => {
-    const words = standInWords(view, () => "clause");
+    const words = standInWords(view, () => "clause", tables);
     words.phrase(clause, "b");
     words.check(["v-walk", "[h-while.only | bl-that]"]);
   });
 
   it("writes a point-back on -rth by its link's word", () => {
     const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "rth", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
-    const words = standInWords(back, () => "clause");
+    const words = standInWords(back, () => "clause", tables);
     const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "rth" } }) as unknown as MeaningTerm;
     assert.equal(words.phrase(pronoun("a"), "d"), "d-that-same-claim");
     assert.equal(words.phrase(pronoun("a"), "bl"), "bl-that-same-claim");
@@ -43,7 +47,7 @@ describe("standInWords", () => {
   });
 
   it("leaves other phrases to the caller", () => {
-    const words = standInWords(view, () => "clause");
+    const words = standInWords(view, () => "clause", tables);
     assert.equal(words.phrase(clause, "z"), undefined);
     assert.equal(words.phrase({ kind: "thing" } as unknown as MeaningTerm, "b"), undefined);
     assert.throws(() => words.skipUnwritten(), Unrealized);

@@ -568,7 +568,7 @@ export function sensePieces(
         if (blank) return [ctx.fillAsk ? blank.ask : blank.some];
       }
       return [
-        `${numberLabel(family.stem, word.pos)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
+        `${numberLabel(family.stem, word.pos, tables.inventory)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
       ];
     case "x":
       return xPieces(word, tables, ctx.antecedent);

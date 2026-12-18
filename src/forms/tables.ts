@@ -14,6 +14,7 @@ import { DIRECTIVE_ACTS_FORMS } from "../grammar/forms/directive-acts.js";
 import { ENDINGS_FORMS } from "../grammar/forms/endings.js";
 import { EXTRA_NOUN_HOOKS_FORMS } from "../grammar/forms/extra-noun-hooks.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
+import { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
 import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
@@ -52,6 +53,7 @@ export const FORM_TABLES: readonly FormTable[] = [
   DIGIT_FORMS,
   ROLE_LETTER_FORMS,
   FORCE_VOWEL_FORMS,
+  NUMBER_MARKER_FORMS,
   HOOK_EXTRA_NOUN_FORMS,
   HOOK_IN_CLAUSE_FORMS,
   JOIN_JOB_STANDALONE_FORMS,

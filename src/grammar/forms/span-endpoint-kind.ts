@@ -1,4 +1,4 @@
-// The number markers, written and spoken, that a range end's kind is read from (ranges.md#ranges).
+// The number markers, written and spoken (the spoken ones from `form.numberMarker`), that a range end's kind is read from (ranges.md#ranges).
 import type { FormTable } from "../types.js";
 
 export const SPAN_ENDPOINT_KIND_FORMS = {
@@ -6,16 +6,16 @@ export const SPAN_ENDPOINT_KIND_FORMS = {
   members: [
     { job: "plus", form: "+" },
     { job: "minus", form: "-" },
-    { job: "plusSpoken", form: "ra" },
-    { job: "minusSpoken", form: "ru" },
+    { job: "plusSpoken", same: "form.numberMarker.plus" },
+    { job: "minusSpoken", same: "form.numberMarker.minus" },
     { job: "rank", form: "#" },
     { job: "rankFromEnd", form: "#-" },
-    { job: "rankSpoken", form: "ro" },
-    { job: "rankFromEndSpoken", form: "ruo" },
+    { job: "rankSpoken", same: "form.numberMarker.rank" },
+    { job: "rankFromEndSpoken", same: "form.numberMarker.rankFromEnd" },
     { job: "label", form: "_" },
-    { job: "labelSpoken", form: "re" },
-    { job: "labelRankSpoken", form: "roe" },
+    { job: "labelSpoken", same: "form.numberMarker.label" },
+    { job: "labelRankSpoken", same: "form.numberMarker.labelRank" },
     { job: "negativeLabel", form: "_-" },
-    { job: "negativeLabelSpoken", form: "rue" },
+    { job: "negativeLabelSpoken", same: "form.numberMarker.negativeLabel" },
   ],
 } satisfies FormTable;

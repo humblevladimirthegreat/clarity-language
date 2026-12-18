@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { defaultFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
@@ -10,7 +11,8 @@ import { project, type MeaningLink } from "./meaning.js";
 import { realize } from "./realize.js";
 
 const words = () => ({ front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[] });
-const run = (link: Partial<MeaningLink>): boolean => STAND_IN_BACK_LINKS.value(link as MeaningLink, words(), {} as ClassifyTables);
+const run = (link: Partial<MeaningLink>): boolean =>
+  STAND_IN_BACK_LINKS.value(link as MeaningLink, words(), { inventory: defaultFormInventory() } as ClassifyTables);
 
 describe("STAND_IN_BACK_LINKS", () => {
   it("is written by a point-back on -rth", () => {

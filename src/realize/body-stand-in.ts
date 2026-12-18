@@ -8,6 +8,7 @@ import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
+import { formOfJob } from "../forms/inventory.js";
 
 const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -61,7 +62,7 @@ export type StandInWords = {
  * clause in a role (stand-in-roles.md#stand-in-words: `balazun darl zalazun vehohel`, `gamahum zarl …`) is its stand-in
  * word on the role's letter, which ends the body, right before the clause.
  */
-export function standInWords(view: MeaningReading, write: (reading: MeaningReading) => string): StandInWords {
+export function standInWords(view: MeaningReading, write: (reading: MeaningReading) => string, tables: ClassifyTables): StandInWords {
   const links = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.["gloss"]);
   // A point-back with no earlier clause to tie to (`zazozon vaorn darth.` alone) is still its word; reading it ties none.
   const backs = view.links.filter((link) => link.kind === "standInBack" && link.values?.["gloss"]);
@@ -91,10 +92,11 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
   };
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the
   // role's letter; reading it ties it to the earlier clause again.
+  const back = formOfJob(tables.inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack");
   const pointBack = (term: MeaningTerm, part: string): string | undefined => {
-    if (term.kind !== "pronoun" || term.values?.["ending"] !== "rth" || term.antecedent || term.details?.length || term.frames?.length) return undefined;
+    if (term.kind !== "pronoun" || term.values?.["ending"] !== back || term.antecedent || term.details?.length || term.frames?.length) return undefined;
     if (part !== "z" && part !== "d" && part !== "b" && part !== "bl") return undefined;
-    const link = backs.find((one) => one.values!["series"] === term.values!["series"] && one.values!["ending"] === "rth");
+    const link = backs.find((one) => one.values!["series"] === term.values!["series"] && one.values!["ending"] === back);
     return link ? `${part}-${link.values!["gloss"]}` : undefined;
   };
   return {
