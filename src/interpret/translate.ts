@@ -35,6 +35,7 @@ import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { bidOf, bidRow } from "./translate-bid.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
@@ -639,6 +640,8 @@ export class Translator {
     if (sake) return sakeRow(this, reading, sake);
     const ought = prescriptionOf(reading);
     if (ought) return prescriptionRow(this, reading, ought);
+    const bid = bidOf(reading);
+    if (bid) return bidRow(this, reading, bid);
     if (clauseList(this, reading)) return;
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);

@@ -256,7 +256,10 @@ export function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
 /**
  * A greeting that says how long the speaker can talk (conversation-length.md#conversation-length: `alazuxen.`,
  * `Alazun-ask`; `uwexun.`, `speaker-passing`): the name it greets with, a bare citation, and the stance vowel's
- * label after it, the whole turn. The reader hosts the name on the frame and leaves the claim empty.
+ * label after it, the whole turn. The reader hosts the name on the frame and leaves the claim empty. A departure
+ * (`bid: departure`, the same speaker's later bid: `Azozon-minutes` leaving soon, `-ask` about to leave, `-passing`
+ * leaving now) keeps its form's label, one label per form (glosses.md#round-trip): the goodbye that makes it a departure
+ * is the conversation's, and the line reads as one again in it.
  */
 function talkLengthGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const name = frame.hosted;
@@ -264,7 +267,8 @@ function talkLengthGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   if (!length || (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) || name.values?.["citation"] !== "bare") return false;
   const { claim } = slots.view;
   if (Object.keys(claim.roles).length || claim.verb || claim.predicate.length || claim.details.length) return false;
-  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending" && k !== "stanceVowel")) return false;
+  const departure = (k: string): boolean => k === "bid" && frame.values[k] === "departure" && frame.values["stanceVowel"] !== "a";
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending" && k !== "stanceVowel" && !departure(k))) return false;
   slots.opening.push(`${roleTerm(name, "z", undefined, slots.tables)}-${length}`);
   return true;
 }

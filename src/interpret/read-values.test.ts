@@ -88,6 +88,13 @@ describe("reader (C15): values the realizer reads", () => {
     assert.equal(speaker!.frames.find((f) => f.key === "reading:greeting")?.hosted?.kind, "speaker");
   });
 
+  it("conversation-length.md: the same speaker's later bid is a departure on o, e and u; a has no departure reading", () => {
+    const bid = (text: string) => read(text).at(-1)!.frames.find((f) => f.key === "reading:greeting")?.values["bid"];
+    const later = ["o", "e", "u", "a"].map((v) => bid(`azozon. zazozon vowurol. azozox${v}n.`));
+    assert.deepEqual(later, ["departure", "departure", "departure", undefined]);
+    assert.deepEqual([bid("azozoxon."), bid("azozon. alazuxon."), bid("azozoxan. azozoxen.")], [undefined, undefined, "departure"]);
+  });
+
   it("viewpoint.md: a lateral word keeps its arrow root and anchor; facing a landmark, its reach and the landmark", () => {
     const [plain] = keyed(read("yol vowurol hewuhothazozon."), "unit:h");
     assert.deepEqual([plain?.values["built"], plain?.values["root"], plain?.values["anchor"]], ["lateral", "ewuho", "azozo"]);

@@ -12,6 +12,7 @@ import { dropAsides } from "./translate-aside.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
+import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
 import { soResult } from "./translate-result.js";
 import { memberClaimsOf } from "./translate-members.js";
@@ -43,6 +44,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   "Translator.verbJoin": methods["verbJoin"],
   abilityOf,
   although,
+  bidRow,
   clauseList,
   climateOf,
   dropAsides,

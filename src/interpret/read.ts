@@ -921,8 +921,15 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
     if (root === CLOSED.microphone) frame.hosted = { kind: "speaker", word, values: termValues(word) };
     else if (root === CLOSED.headphones) frame.hosted = { kind: "listener", word, values: termValues(word) };
     else frame.hosted = thing(word);
+    // The same speaker's later bid, which the resolve stage reads as a goodbye, is a departure on `o`, `e` or `u`
+    // (`bid: departure`, the token.greeting row's `reads.values`); `a` has no departure reading.
+    const goodbye = here.ctx.sentences.some((s) => s.utterance === here.utterance && s.body === here.body && s.goodbye);
+    if (goodbye && DEPARTURE_VOWELS.has(frame.values["stanceVowel"] ?? "")) frame.values["bid"] = "departure";
   }
 }
+
+/** The bid vowels that say how soon a goodbye leaves (conversation-length.md#conversation-length). */
+const DEPARTURE_VOWELS: ReadonlySet<string> = new Set(["o", "e", "u"]);
 
 /**
  * A lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a plain sake word in a sentence with no claim of

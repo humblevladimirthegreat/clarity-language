@@ -28,11 +28,14 @@ Inbound links: npm run page-refs -- conversation-length.md
 ### Saying how long you can talk {#conversation-length}
 <!-- Agent summary: bid = `x` + one vowel before `-n` on a greeting (your own name + period) or a call (their name under `/y/`): your offer of how much time you have; about the conversation, not a grade of the person. The four follow the size series (label-seams#size-series), most time at `a`, none at `u`. At arrival the vowel sets how long you expect the conversation to last: `a` open-ended (`SELFxan.` we can stay), `o` a few minutes (`yalazuxon.`), `e` one slot, one ask or comment (`alazuxen.`), `u` passing, just acknowledging and not opening a talk (`yalazuxun.`). At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a` has no departure reading. The other person can answer with their own bid; the lesser bid sets the shared limit, `a` > `o` > `e` > `u`. One scale throughout a conversation: a smaller level narrows the remaining time. Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x` + vowel on a `/ɡ/` word is ability). `-n` is still the named ending; without the vowel, `SELFn.` is the basic hello. Near misses: on a verb or adjective `x` + vowel is ability; a sake word takes `th` + vowel (`guwathal`); a bid sits only on a named citation or a `/y/` call with `-n`; in a clause body, a name with `x`, a vowel and `-n` is not a word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #conversation-length | rows 3e89db7df900 | prose ab9c1e601dcc | confirmed by agent 2026-12-18, prose unchanged
+stamp: #conversation-length | rows 6caa89314da8 | prose ab9c1e601dcc | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/compounds.ts)
 row token.greeting | word | allowed
   slot: -n
-  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length
+  reads: frame:force
+  solve: fn bidRow | holds(bid(Who, V, N)) :- on(Id). % trace Id
+  solve: fn bidRow | holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N, on(Id). % trace Id holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)), on(Id). % trace Id
+  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length
   accept: alazuxen.
   teach: alazuxen. ; yalazuxon. ; yalazuxun. ; aloxon golowon.
   reject: alazuxexon.
