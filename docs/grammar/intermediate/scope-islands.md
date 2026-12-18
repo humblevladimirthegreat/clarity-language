@@ -16,8 +16,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #scope-islands: 5 construction homes, 9 rejections, 1 interpreter class, 3 boundary cells, 31 grammar row cites (src/grammar/)
-- #clause-groups: 2 construction homes, 2 rejections, 8 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 9 rejections, 1 interpreter class, 3 boundary cells, 47 grammar row cites (src/grammar/)
+- #clause-groups: 2 construction homes, 2 rejections, 15 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
 -->
