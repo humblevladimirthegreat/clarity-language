@@ -72330,5 +72330,235 @@
       "id": "grammar-rows-impact",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T02:40:59.006Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T02:40:58.998Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "taken-up"
+    },
+    "seq": 3994,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:59.866Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3995,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T02:40:59.891Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "run-started"
+    },
+    "seq": 3996,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:10:50.736Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "phase-started"
+    },
+    "seq": 3997,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:10:56.838Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.24
+      },
+      "finished": "1",
+      "id": "gap-classes-carry-consumers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.24
+      }
+    },
+    "seq": 3998,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:10:56.969Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "finishing"
+    },
+    "seq": 3999,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:10:57.006Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:10:56.996Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "step-begun",
+      "main": "679d1be2fa27b2ba18f3834a9d07ecd84e827019",
+      "step": "retro",
+      "tip": "720665badf8565e1a4e9bae45741cfe0ca24491b"
+    },
+    "seq": 4000,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:25.685Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.41
+      }
+    },
+    "seq": 4001,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:25.718Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:15:25.707Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "step-begun",
+      "main": "679d1be2fa27b2ba18f3834a9d07ecd84e827019",
+      "step": "rebase",
+      "tip": "bcaac60bb5ee2a1d2b4ffecba37c6679d66ccedf"
+    },
+    "seq": 4002,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:25.843Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:15:25.831Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "step-begun",
+      "main": "679d1be2fa27b2ba18f3834a9d07ecd84e827019",
+      "step": "merge",
+      "tip": "5ab1b3d3e34ec2a28c2845c004363b8da265b464"
+    },
+    "seq": 4003,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:26.039Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:15:26.029Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "step-begun",
+      "main": "c28d7b5c4856b83237e3f29cea764c9ec2151450",
+      "step": "fold",
+      "tip": "5ab1b3d3e34ec2a28c2845c004363b8da265b464"
+    },
+    "seq": 4004,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:26.555Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T03:15:26.546Z",
+      "id": "gap-classes-carry-consumers",
+      "kind": "step-begun",
+      "main": "c28d7b5c4856b83237e3f29cea764c9ec2151450",
+      "step": "cleanup",
+      "tip": "5ab1b3d3e34ec2a28c2845c004363b8da265b464"
+    },
+    "seq": 4005,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T03:15:26.904Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "done"
+    },
+    "seq": 4006,
+    "subject": {
+      "id": "gap-classes-carry-consumers",
+      "kind": "story"
+    }
   }
 ]
