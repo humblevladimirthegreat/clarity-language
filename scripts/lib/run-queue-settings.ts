@@ -87,13 +87,14 @@ export type QueueSettings = {
   contextThreshold: number;
   /**
    * The order in which the runner starts new stories (`rankedNext`): `largest` the most phases first, `widest` the most
-   * areas first, each tie in priority order. Null, as when the settings leave it out, is plain priority order.
+   * areas first, `blocking` the most open stories waiting on it first, with the area preference skipped (`pickStory`),
+   * each tie in priority order. Null, as when the settings leave it out, is plain priority order.
    */
   prioritize: Prioritize | null;
 };
 
 /** The values of the standing key `prioritize` besides null, in the runner UI's order. */
-export const PRIORITIZE_ORDERS = ["largest", "widest"] as const;
+export const PRIORITIZE_ORDERS = ["largest", "widest", "blocking"] as const;
 export type Prioritize = (typeof PRIORITIZE_ORDERS)[number];
 
 /** The standing keys as the store holds them: null uses the default. */
@@ -231,7 +232,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   haltOnPark: () => "haltOnPark must be null, true or false",
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
   contextThreshold: () => "contextThreshold must be null or a whole number of tokens above 0",
-  prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.map((o) => `"${o}"`).join(" or ")}`,
+  prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.slice(0, -1).map((o) => `"${o}"`).join(", ")} or "${PRIORITIZE_ORDERS.at(-1)}"`,
   ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
   stories: () => "stories must be null or a whole number, at least 0",
   reload: () => "reload must be true or false",

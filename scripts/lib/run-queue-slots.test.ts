@@ -239,6 +239,24 @@ describe("run-queue-slots", () => {
     assert.equal(rankedNext(b, () => null, "widest").why, "prioritize widest: taking g (global) before a (1 area)");
   });
 
+  it("rankedNext blocking takes the ready story the most open stories wait on, through others too, ties by priority", () => {
+    const after = (...ids: string[]) => ids.map(storyId);
+    const b = checkout([
+      ready("a", { priority: 1 }),
+      ready("b", { priority: 2 }),
+      ready("c", { priority: 3 }),
+      ready("x", { priority: 4, after: after("c") }),
+      ready("y", { priority: 5, after: after("x") }),
+      ready("z", { priority: 6, after: after("b") }),
+    ]);
+    const pick = (...held: string[]) => rankedNext(b, (s) => (held.includes(s.id) ? "held" : null), "blocking").story?.id ?? null;
+    assert.equal(pick(), "c", "c unblocks x and, through it, y");
+    assert.equal(pick("c"), "b");
+    assert.equal(pick("c", "b"), "a", "no story waits on a: plain priority order");
+    assert.equal(rankedNext(b, () => null, "blocking").why, "prioritize blocking: taking c (blocks 2) before a (blocks 0)");
+    assert.equal(rankBlock(b, b.stories.find((s) => s.id === "a")!, "blocking", 1), "blocks 0 below 1");
+  });
+
   it("rankBlock never holds a refill story, and ranks a story with no size, or no areas under widest, after every story that has one", () => {
     const b = checkout([]);
     assert.equal(rankBlock(b, lone("r", { kind: REFILL_KIND, size: 1 }), "largest", 3), null);

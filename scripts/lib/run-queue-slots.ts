@@ -232,18 +232,21 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
 
 /**
  * Story `s`'s measure under `by`: its `size` in phases for `largest`, the number of its areas for `widest` (a global
- * story counts every area, `slotAreas`); null when it has none: no `size` under `largest`, neither areas nor `global`
- * under `widest`. A refill story's measure is never read (`rankBlock`).
+ * story counts every area, `slotAreas`), the number of open stories that wait on it, directly or through others, for
+ * `blocking` (`unblocks`); null when it has none: no `size` under `largest`, neither areas nor `global` under `widest`;
+ * never under `blocking`, where a story no other waits on measures 0. A refill story's measure is never read (`rankBlock`).
  */
 export function rankMeasure(backlog: Backlog, s: Story, by: Prioritize): number | null {
   if (by === "largest") return s.size;
+  if (by === "blocking") return unblocks(backlog, s.id).length;
   return s.global || declaredAreas(backlog, s) !== null ? slotAreas(backlog, s).length : null;
 }
 
-/** Story `s`'s measure as a log line names it: `size 3`, `size none`, `2 areas`, `no areas`, `global`. */
+/** Story `s`'s measure as a log line names it: `size 3`, `size none`, `2 areas`, `no areas`, `global`, `blocks 2`. */
 function measureText(backlog: Backlog, s: Story, by: Prioritize): string {
   const m = rankMeasure(backlog, s, by);
   if (by === "largest") return `size ${m ?? "none"}`;
+  if (by === "blocking") return `blocks ${m}`;
   if (s.global) return "global";
   return m === null ? "no areas" : `${m} area${m === 1 ? "" : "s"}`;
 }

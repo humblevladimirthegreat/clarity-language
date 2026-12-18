@@ -258,7 +258,7 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
  * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: a refill
  * story and a story of the standing epic it refills never run side by side), or when it is global and `parallel` is above 1
  * (`parallelBlock`); among the rest, a story whose areas are free beside the stories under way comes first
- * (`areaFirst`). A held cloud launch never holds back a story named in its own `by` (`exceptCloudHolders`), so a
+ * (`areaFirst`), except under `prioritize` `blocking`, which skips the area preference. A held cloud launch never holds back a story named in its own `by` (`exceptCloudHolders`), so a
  * parked blocker it waits for can still be resumed. Writes nothing.
  */
 export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
@@ -285,8 +285,9 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   // park still waits for it); one parked before it was taken up comes through `rankedNext`.
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
   if (back) return { pick: { kind: "back", story: back }, stopped };
-  // A story whose areas are free beside the stories under way first, then any.
-  const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => rankedNext(backlog, ex, ctx.prioritize, ctx.git));
+  // A story whose areas are free beside the stories under way first, then any; `prioritize` blocking skips the area preference.
+  const rank = (ex: HoldReason): RankedNext => rankedNext(backlog, ex, ctx.prioritize, ctx.git);
+  const { result, fallback }: { result: RankedNext; fallback?: AreaFallback } = ctx.prioritize === "blocking" ? { result: rank(held) } : areaFirst(backlog, underWay, held, rank);
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, stopped };

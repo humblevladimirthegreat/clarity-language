@@ -207,6 +207,19 @@ describe("pickStory", () => {
     assert.equal(picked(b, ctx(1, "largest")), "start big");
   });
 
+  it("starts the story the most others wait on first under `prioritize` blocking, skipping the area preference", () => {
+    const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
+    const free: Story = { ...ready("free", 2), areas: ["language"] };
+    const gate: Story = { ...ready("gate", 3), areas: ["workflow"] };
+    const b = of(busy, free, gate, sized("waits", 4, 1, ["gate"]));
+    assert.equal(picked(b, { ...ctx(2), busy: [busy] }), "start free", "the area preference: free's areas are free");
+    assert.equal(picked(b, { ...ctx(2, "largest"), busy: [busy] }), "start free", "largest keeps the area preference");
+    const { pick } = pickStory(b, { ...ctx(2, "blocking"), busy: [busy] });
+    assert.equal(pick.kind === "start" && pick.story.id, "gate", "gate shares workflow with w, but unblocks waits");
+    assert.ok(pick.kind === "start" && pick.fallback === undefined);
+    assert.equal(pick.kind === "start" && pick.result.why, "prioritize blocking: taking gate (blocks 1) before free (blocks 0)");
+  });
+
   it("starts the `forceNext` story ahead of priority order and `prioritize` once it is ready, and the plain pick while it is not", () => {
     const b = of(sized("first", 1, 1), sized("big", 2, 3), sized("forced", 3, 1), sized("waits", 4, 1, ["big"]));
     const { pick } = pickStory(b, { ...ctx(1, "largest"), forceNext: "forced" });

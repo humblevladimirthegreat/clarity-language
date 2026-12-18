@@ -59,7 +59,7 @@ describe("run-queue settings", () => {
     assert.equal(launchSettings(set, { stories: 2 })!.prioritize, "widest", "a limit flag keeps it");
     assert.equal(parseSettings('{"stories": 1, "phaseCap": 2.5}'), "phaseCap must be null or a whole number, at least 1");
     assert.equal(parseSettings('{"stories": 1, "contextThreshold": "300k"}'), "contextThreshold must be null or a whole number of tokens above 0");
-    assert.equal(parseSettings('{"stories": 1, "prioritize": "smallest"}'), 'prioritize must be null, "largest" or "widest"');
+    assert.equal(parseSettings('{"stories": 1, "prioritize": "smallest"}'), 'prioritize must be null, "largest", "widest" or "blocking"');
   });
 
   it("reads the standing keys, each null or missing one its default, and parallel 1 to 5", () => {

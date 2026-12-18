@@ -211,7 +211,7 @@ describe("runner-ui server", () => {
       [{ ceiling: 150, stories: null }, "ceiling must be null or a percentage above 0 and at most 100"],
       [{ skipRetro: "yes" }, "skipRetro must be true or false"],
       [{ transport: "pipe" }, `transport must be null, "process" or "session"`],
-      [{ prioritize: "smallest" }, `prioritize must be null, "largest" or "widest"`],
+      [{ prioritize: "smallest" }, `prioritize must be null, "largest", "widest" or "blocking"`],
       [{ parallel: 0 }, "parallel must be 1, 2, 3, 4 or 5, not 0"],
       [{ parallel: 6 }, "parallel must be 1, 2, 3, 4 or 5, not 6"],
       [{ fableOverride: 1 }, "fableOverride must be null, true or false"],
