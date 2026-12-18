@@ -20,7 +20,7 @@ import { writeFrame, type FrameSlots } from "./frames.js";
 import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
-import { liftRanges } from "./terms-range.js";
+import { afterPhrase, liftRanges } from "./terms-range.js";
 import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
 import { askedHNumberLeaf } from "./numbers.js";
@@ -317,7 +317,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
-    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), [PLACEHOLDER]) : [];
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), { pieces: [PLACEHOLDER], titled: false }) : { pieces: [], titled: false };
     // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
     // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
@@ -326,7 +326,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const lone = r === "z" && !claim.verb && Object.keys(claim.roles).length === 1;
     const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
-    return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
+    return afterPhrase(withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ranges);
   };
   // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.
   const frontRoles = placed.filter((_, i) => roles[i] !== "b");

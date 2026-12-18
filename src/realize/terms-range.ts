@@ -5,7 +5,7 @@
  * `liftRanges` before writing it, and the count is then written without them (`withoutLifted`).
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { hookWord, hostedOf, spanLabels, type DetailWriters } from "./details.js";
+import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
@@ -21,19 +21,37 @@ function countRanges(detail: MeaningDetail): MeaningDetail[] {
 }
 
 /**
+ * A count's lifted ranges: the pieces that follow the term's phrase, and whether the one range is on **-n**, which
+ * makes the phrase, its hook and its far end one name (ranges.md#ranges: `NAME[[z-cat-x | g-100yo] | taking-turns |
+ * g-50yo]`).
+ */
+export type LiftedRanges = { pieces: string[]; titled: boolean };
+
+/**
  * The ranges of `term`'s counts, written as the pieces that follow the term's phrase (`through | g-five`), each its
  * span hook and its hosted number as a `/ɡ/` word; marks each lifted, so the count's leaf leaves it out.
  */
-export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory: FormInventory): string[] {
+export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory: FormInventory): LiftedRanges {
   const details = "details" in term ? (term.details ?? []) : [];
-  return details.flatMap(countRanges).flatMap((span) => {
+  const spans = details.flatMap(countRanges);
+  const titled = spans.some((span) => span.values["ending"] === "n");
+  if (titled && spans.length > 1) throw new Unrealized("noRule", "a titled range among a count's several ranges");
+  const pieces = spans.flatMap((span) => {
     const hosted = hostedOf(span);
     // The range's far end is a count like the near one: a number on `/ɡ/`, written as a role number is, on its letter.
     if (hosted.kind !== "number") throw new Unrealized("noRule", `a count's range to a ${hosted.kind}`);
-    const pieces = [hookWord(span, spanLabels(inventory), writers), numberTermLeaf(hosted, "z").replace(/^z-/, "g-")];
+    const hook = (titled ? titledHookWord : hookWord)(span, spanLabels(inventory), writers);
+    const written = [hook, numberTermLeaf(hosted, "z").replace(/^z-/, "g-")];
     lifted.add(span);
-    return pieces;
+    return written;
   });
+  return { pieces, titled };
+}
+
+/** A phrase's written pieces with its lifted ranges after it; a titled range makes its last piece and the range one `NAME[…]`. */
+export function afterPhrase(written: string[], ranges: LiftedRanges): string[] {
+  if (!ranges.titled) return [...written, ...ranges.pieces];
+  return [...written.slice(0, -1), `NAME[${[...written.slice(-1), ...ranges.pieces].join(" | ")}]`];
 }
 
 /** A count with the ranges `liftRanges` lifted out of it left out. */

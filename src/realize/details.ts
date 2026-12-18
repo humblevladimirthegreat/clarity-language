@@ -7,8 +7,9 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { extraNoun } from "../parse/morph-gloss-tables.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
+import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
@@ -23,59 +24,13 @@ import { stanceWordGloss } from "./frames-stance.js";
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
- * Each range hook's job in a morph gloss (glosses.md#round-trip), by its `parser.SPAN_VOWELS` job. The realizer writes
- * the label itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that
- * glosses back to it, so a label that drifts fails the round trip.
+ * Each range hook's label by its spelling (vowels and ending) in an inventory, for `hookWord`: the glosser's own table
+ * (`spanHookGloss`), so the realizer writes what the glosser writes (-m `.approx`, -n `.named`, -r `some.`).
  */
-const SPAN: Readonly<Record<string, string>> = {
-  bothEndsIn: "through",
-  secondEndOut: "through-excluding",
-  outsideOnly: "outside",
-  bothEndsOut: "strictly-between",
-  inOrder: "taking-turns",
-};
+export const spanLabels = spanHookGloss;
 
-/** Each range hook's label by its spelling (vowels and ending) in `inventory`, for `hookWord`: -m `.approx`, -n `.named`, -r `some.`. */
-export const spanLabels = perInventory((inventory: FormInventory): Record<string, string> => {
-  const endings = membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
-  const labels: Record<string, string> = {};
-  for (const [job, vowels] of Object.entries(membersByJob(inventory, "parser.SPAN_VOWELS"))) {
-    const label = SPAN[job];
-    if (label === undefined) throw new Error(`parser.SPAN_VOWELS job ${job} has no range label`);
-    labels[`${vowels}${endings["concrete"]}`] = label;
-    labels[`${vowels}${endings["abstract"]}`] = `${label}.approx`;
-    labels[`${vowels}${endings["named"]}`] = `${label}.named`;
-    labels[`${vowels}${endings["resume"]}`] = `some.${label}`;
-  }
-  return labels;
-});
-
-/** Each in-clause hook's label by its job in `parser.HOOK_IN_CLAUSE` (in-clause-hooks.md#in-clause). */
-const IN_CLAUSE: Record<string, string> = {
-  including: "including",
-  includingOpen: "including.open",
-  includingNamed: "including.named",
-  rather: "rather",
-  ratherOpen: "rather.open",
-  ratherNamed: "rather.named",
-  instead: "instead",
-  insteadOpen: "instead.open",
-  insteadNamed: "instead.named",
-  except: "except",
-  exceptOpen: "except.open",
-  exceptNamed: "except.named",
-};
-
-/** Each in-clause hook's label by its spelling in `inventory` (`parser.HOOK_IN_CLAUSE`), for `hookWord`. */
-export const inClauseLabels = perInventory((inventory: FormInventory): Record<string, string> => {
-  const labels: Record<string, string> = {};
-  for (const [job, form] of Object.entries(membersByJob(inventory, "parser.HOOK_IN_CLAUSE"))) {
-    const label = IN_CLAUSE[job];
-    if (label === undefined) throw new Error(`parser.HOOK_IN_CLAUSE job ${job} has no in-clause label`);
-    labels[form] = label;
-  }
-  return labels;
-});
+/** Each in-clause hook's label by its spelling in an inventory (`parser.HOOK_IN_CLAUSE`), for `hookWord`: the glosser's `hookInClause`. */
+export const inClauseLabels = hookInClause;
 
 /** Each extra-noun hook's label by its spelling in a given inventory, the parser's table; `built.ts` reuses it for hook prefixes. */
 export { extraNoun };
@@ -109,7 +64,7 @@ export type DetailContext = DetailWriters & {
   landmark: (term: MeaningTerm) => string;
   adverb: (detail: MeaningDetail) => string;
   extraNouns: string[][];
-  /** The tables' inventory, which names an in-clause hook by its job (`inClauseLabels`). */
+  /** The tables' inventory, which labels a range or in-clause hook by its spelling (`spanLabels`, `inClauseLabels`). */
   inventory: FormInventory;
 };
 
@@ -162,7 +117,7 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 }
 
 /** A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). */
-export function hookWord(detail: MeaningDetail, table: Record<string, string>, writers: DetailWriters): string {
+export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
   const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending ?? "?"}`];
@@ -178,6 +133,16 @@ export function hookWord(detail: MeaningDetail, table: Record<string, string>, w
     return writers.restrictor(frame);
   });
   return unit([...degrees, ...besideHost("sentence.hookUnit.W", [label], restrictors)]);
+}
+
+/**
+ * A hook on **-n** right inside the `NAME[…]` it makes (proper-names.md#titled-phrases: `NAME[z-Azozon | through |
+ * z-Ahelan]`): its `hookWord`, the package carrying a lone label's `.named` (`namedInPackage`), as the glosser writes
+ * it; a hook bracketed with its degree words or restrictor keeps its own (`[w-never | taking-turns.named]`).
+ */
+export function titledHookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
+  const word = hookWord(detail, table, writers);
+  return word.startsWith("[") ? word : namedInPackage(word);
 }
 
 /**
