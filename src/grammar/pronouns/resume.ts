@@ -54,6 +54,18 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "the clause as its own sentence, then resume the noun with `-r` in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits)" },
         { anchor: "pronouns.md#resume-r", quote: "Two-root word resumes with its whole stem: `debahehar` the bedroom" },
         { anchor: "pronouns.md#resume-r", quote: "quoted words neither reach out nor are reached." },
+        { anchor: "resume-sense.md#how-english-approximates-r", quote: "same-role resume (the antecedent's role letter + whole stem + `-r`) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`)." },
+        { anchor: "resume-sense.md#how-english-approximates-r", quote: "*too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too)." },
+        { anchor: "resume-sense.md#resume-sense", quote: "a root with two senses (concrete on `-l`, abstract on `-m`: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r` = the most recent word with that stem, whichever sense it had." },
+        { anchor: "resume-sense.md#resume-sense", quote: "Pin when both senses are in the conversation: `-rl` = the concrete sense, `-rm` = the abstract sense (this `m` = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty)." },
+        { anchor: "resume-sense.md#resume-sense", quote: "A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Reaches another kind only when no word of the resume's own kind has the stem." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun → `/ɡ/`: *of that kind*, not possession." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`)." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`)." },
+        { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "`/d/` resume + property = the same dog, now black." },
       ],
       accept: [
         { text: "zazozon vowurol. zazozor vehohel.", teach: true },
@@ -67,11 +79,25 @@ export const grammar = {
         "zodozel vowurol. zodozerl vehohel.",
         { text: "zagayul vehohel. zazozon vezuyol bagayur.", teach: true },
         "zazozon vowurol. xodozel. zazozor vehohel.",
+        { text: "zalazun vowurol. zazozon vowuror.", teach: true },
+        { text: "zazozon dogozel vayebel. zazozon dodozel vayeber.", teach: true },
+        { text: "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel.", teach: true },
+        { text: "zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.", teach: true },
+        { text: "zalazun vowurol. zazozon dowuror vayebel.", teach: true },
+        { text: "zalazun vowurol. zalazur dodozel vayebel howuror.", teach: true },
+        { text: "zazozon gugowul. zalazun dugowur vayebel.", teach: true },
+        "zazozon dodozel gerulol vayebel. zalazun dodozer gubulel vayebel.",
       ],
       reject: [],
       differ: [
         ["zodozel vowurol. zodozer vehohel.", "zodozel vowurol. zodozel vehohel."],
         ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."],
+        // Plain `-r` takes the latest word with the stem, whichever sense; a pin takes its sense; a pinned resume is then the latest word.
+        ["zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozer vayebel.", "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel."],
+        [
+          "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozer vayebel.",
+          "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel.",
+        ],
       ],
     },
     {
@@ -99,6 +125,7 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation." },
         { anchor: "pronouns.md#resume-r", quote: "Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it" },
         { anchor: "pronouns.md#resume-r", quote: "One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know." },
+        { anchor: "resume-sense.md#resume-sense", quote: "Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know)." },
       ],
       // Past a goodbye (the same speaker's second greeting), and from outside a quote, a resume finds no earlier word.
       accept: [
@@ -193,9 +220,25 @@ export const grammar = {
       cite: [
         { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin." },
         { anchor: "resume-sense.md#resume-sense", quote: "So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`." },
+        { anchor: "resume-sense.md#resume-sense", quote: "Reach = plain `-r`'s: the whole conversation, either speaker, until a goodbye; a quote starts over." },
+        { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root." },
       ],
-      accept: ["zazozon vowurol. zazozor vayebel.", "zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel.", "zodozerm vayebel.", { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true }],
-      reject: ["zazozon vowurol. zazozorl vayebel.", "zazozon vowurol. zazozorm vayebel.", "zodozen vowurol. zodozerl vayebel."],
+      // A pin looks back as far as plain `-r`: past a goodbye (the same speaker's second greeting), or inside a quote, the
+      // name is out of reach and the pin is the one you both know.
+      accept: [
+        "zazozon vowurol. zazozor vayebel.",
+        "zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel.",
+        "zodozerm vayebel.",
+        { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true },
+        "azozon. zazozon vowurol. azozon. zazozorl vayebel.",
+        "zazozon vowurol. zalazun d[zazozorl vayebel] vezuyol.",
+      ],
+      reject: [
+        "zazozon vowurol. zazozorl vayebel.",
+        "zazozon vowurol. zazozorm vayebel.",
+        "zodozen vowurol. zodozerl vayebel.",
+        "zazozon vowurol. zalazun veruvol. zahelan vehohel. zazozorl vayebel.",
+      ],
     },
     {
       id: "genericPlural",
@@ -234,7 +277,7 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["pronouns.md"],
+    judged: ["pronouns.md", "resume-sense.md"],
     noise: [
       { anchor: "pronouns.md#resume-r", quote: "Cue: `r` ≈ resume.", why: "a memory cue; it states no rule" },
       { anchor: "pronouns.md#role-pointers", quote: "Shorter than a resume.", why: "compares the two forms' length; it states no rule" },
@@ -251,9 +294,17 @@ export const grammar = {
       { anchor: "pronouns.md#generic-pronoun", quote: "The speaker chooses between a general claim (`zeyen`) and their own experience.", why: "advice on what to say; no form rule" },
       { anchor: "pronouns.md#generic-pronoun", quote: "Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity.", why: "glosses `eyel` and `eyem`, whose `-l` and `-m` senses are word-endings.md's rows'" },
       { anchor: "pronouns.md#generic-pronoun", quote: "Cue: same root as `eyel` *person*.", why: "a memory cue; it states no rule" },
+      { anchor: "resume-sense.md#how-english-approximates-r", quote: "*that* pointing at a quoted title, proverb or aside → role pointer `dwuder`, not whole-stem `-r`.", why: "points to the role pointer for a quoted title or aside, which has no stem to resume; the pointer's rule is pronouns.md's, and no form is ruled out" },
+      { anchor: "resume-sense.md#resume-sense", quote: "Pinning is optional: plain `-r` when one sense has come up, or when the latest one is the one meant.", why: "usage advice: plain and pinned `-r` both parse" },
+      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun.", why: "advice on how to say English *one*; the `-l` pointer's rule is pronouns.md#a-new-one's and `/ɡ/` attachment the clause rows'" },
+      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "`dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter.", why: "advice: both forms parse, and one is shorter" },
     ],
     pending: [
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` = the person actually listening, never anyone at all (generic *you* → `eyen`).", why: "a closed word's reading, which no field states" },
+      { anchor: "resume-sense.md#how-english-approximates-r", quote: "Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume.", why: "the reader leaves `thoher` unread (a `slot:th` note), so `zalazun vowurol thohem blerulal. zazozon vowurol thoher.` claims Azozon walks with no condition, not *in that case*; the `thomar` exception holds" },
+      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too).", why: "the reader takes `vazozor` as a verb of its own with no link to Azozon or to the sitting (`zazozon vehohel. zalazun vazozor.` gives `azozo(z(alazu))`), so *does the same with Azozon* is not read" },
+      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`.", why: "the parser accepts a place recast on `/h/` (`zazozon dohahal vayebel. zalazun vowurol hohahar.`, an `/h/` detail bound to the house)" },
+      { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it.", why: "the reader takes `gowuror` as a plain property with no link to the earlier event (`zalazun vowurol. zazozon gowuror.` gives `isa(azozo,owuro)`), so *in the middle of that same event* is not read" },
     ],
   },
 } satisfies GrammarFile;

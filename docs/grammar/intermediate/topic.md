@@ -214,7 +214,7 @@ A topic pronoun with no topic set is not a sentence. Quoted words follow from th
 > "Now, about Azozon: Azozon walks. By the way, a dog runs. Back to Azozon: Azozon sits."
 
 ### What a topic change leaves alone {#topic-resets}
-<!-- Agent summary: introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic. Carries on across it: role pointers (`zwuder` reaches across, only a goodbye ends it: `xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.` = Alazun sees the dog), whole-stem `-r`, tags, agenda numbering (`x#N`, outline depth; one item may hold several topics), speech move and line of talk (a topic word after a period keeps the prior speech act: `yel zodozel vowurol. xazozon zazozon veruvol.` = both asked). -->
+<!-- Agent summary: introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic. Carries on across it: role pointers (`zwuder` reaches across, only a goodbye ends it: `xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.` = Alazun sees the dog), whole-stem `-r`, agenda numbering (`x#N`, outline depth; one item may hold several topics), speech move and line of talk (a topic word after a period keeps the prior speech act: `yel zodozel vowurol. xazozon zazozon veruvol.` = both asked). -->
 
 Introduce, return, and clear each start a new **topic stretch**: the run of sentences from that change to the next one. A topic change sets only the topic. The table shows what carries on past it, so you know what a pointer word can still reach:
 

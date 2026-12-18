@@ -147,7 +147,11 @@ export const grammar = {
       predicate: "enforceAsideTopics",
       status: "allowed",
       message: "an aside starts with your topic and takes no topic word of its own: set a topic at the start of your own sentence",
-      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }],
+      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`." }],
+      noTeaching: {
+        "topic.md#topic": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",
+        "topic.md#topic-dependents": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",
+      },
       accept: [
         "xodozel zazozon vowurol th(zalen gamezem).",
         "zazozon vowurol th(xugorom zalazun vezuvel).",
