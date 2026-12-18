@@ -26,6 +26,7 @@ begin a driver session
 -consider yael vs yaerl vs yaern
 -wordnet/wikidata equivalent
 -goal-oriented epic
+-reconsider hand-written agent summaries
 -reconsider changing -m from unstated 
 -stop at has strict option where it "stops now" when hitting time
 -allow wl- for right-placed modifier. especially useful for plus-minus-bound-on-w. also reconsider banning w numbers
@@ -34,11 +35,12 @@ begin a driver session
 -investigate botched small-stories-skip-retro
 -clearer view on what optimize is doing
 -view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
+-(after forms-word-grammar) do phase 1 of forms-word-shapes in session so that the rest of the story can be defined and sized
 -runner-ui restart button
+-codebase glossary
 -make the dev tooling model-agnostic
 -review suspicious use of regex (likely means we need better structure)
 -do exhaustive (subagent led) review to reconsider closed/unassigned forms. New ideas should be written to ideas/agent-created
--metric for lines of code added per dollar spent
 -migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
 
 epic order (used later by):
