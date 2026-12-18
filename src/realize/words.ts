@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
+import { endingCodeSpelling, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -52,9 +52,11 @@ export function leaf(pos: string, root: string, ending: Ending, tables: Classify
   const pronoun = pronounCodeSpelling(`${root}${ending}`, tables.inventory);
   if (pronoun !== undefined) return wordLeaf(`${pos}${pronoun}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
-  const surface = `${pos}${spelled.root}${spelled.ending}`;
+  // The ending is its code, written as the tables' inventory spells it, unless an overlay spelling gave it.
+  const written = spelled.root === root && spelled.ending === ending ? endingCodeSpelling(ending, tables.inventory) : spelled.ending;
+  const surface = `${pos}${spelled.root}${written}`;
   // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
-  return formsOf(spelled.root, tables).get(surface) ?? (spelled.ending === ending ? undefined : wordLeaf(surface, tables));
+  return formsOf(spelled.root, tables).get(surface) ?? (written === ending ? undefined : wordLeaf(surface, tables));
 }
 
 /**

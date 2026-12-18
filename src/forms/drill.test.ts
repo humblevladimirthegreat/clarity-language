@@ -27,6 +27,22 @@ describe("forms drill sets", () => {
     assert.equal(made.get("parser.HOOK_JOBS")!.kind, "none");
   });
 
+  it("measures a set in the slot of the set its members name, and none for letters another set's slot owns", () => {
+    const sets = {
+      "parser.JOIN_SERIES": { members: ["a", "oe", "ue"] },
+      "parser.SPAN_VOWELS": { members: ["oe", "ue"] },
+      "parser.WORD_ENDING_CONSTRUCTIONS": { members: ["l", "m", "n"] },
+      "parser.RESPECTIVELY_ENDINGS": { members: ["l", "m"] },
+    };
+    const texts = ["zoel zuel zazozon vowurol.", "zonal wawethumem goyom blalazun.", "zonal wawethulem goyom blalazun."];
+    const made = new Map(measureSets(partIndex(texts), sets).map((m) => [m.set, m]));
+    // The endings' letters are also a feeling word's horizon; the set whose members are the endings sits on the ending.
+    assert.deepEqual([made.get("parser.RESPECTIVELY_ENDINGS")!.kind, made.get("parser.RESPECTIVELY_ENDINGS")!.slot], ["slot", "ending"]);
+    // The range hooks' vowels are join series letters in a series slot, and inside a hook word no part of their own.
+    assert.equal(made.get("parser.SPAN_VOWELS")!.kind, "none");
+    assert.equal(made.get("parser.JOIN_SERIES")!.slot, "series");
+  });
+
   it("trades each member for the next, an overlay set's senses keyed by role letter", () => {
     assert.deepEqual([...cycleOf(["a", "b", "c"])], [["a", "b"], ["b", "c"], ["c", "a"]]);
     assert.equal(cycleOf(["a"]).size, 0);

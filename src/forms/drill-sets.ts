@@ -114,9 +114,35 @@ function measureOne(set: string, members: readonly string[], index: PartIndex): 
   return { set, kind: best.kind, ...(best.slot ? { slot: best.slot } : {}), members, covered: best.covered };
 }
 
+/** Whether every member of an inventory set is spelled by the set itself (no `same`). */
+function spellsOwn(set: string): boolean {
+  const inventory = defaultFormInventory();
+  return Object.hasOwn(inventory.sets, set) && Object.keys(membersByJob(inventory, set)).every((job) => spellingRoot(inventory, set, job).set === set);
+}
+
+/**
+ * Whether a slot set holds its letters in a slot another set owns: both spell their members themselves, a row slot
+ * names the owner and none names this one, so the letters in that slot are the owner's (`parser.SPAN_VOWELS`, the
+ * vowels inside a range hook word other sets spell whole, against `parser.JOIN_SERIES`), and no word part is this set's.
+ */
+function slotOwnedElsewhere(one: Omit<MadeOf, "sharedWith">, measured: ReadonlyMap<string, Omit<MadeOf, "sharedWith">>, files: readonly GrammarFile[] = GRAMMAR_FILES): boolean {
+  if (one.kind !== "slot" || !spellsOwn(one.set)) return false;
+  const named = new Set<string | undefined>(files.flatMap((file) => (file.constructions ?? []).flatMap((row) => (row.slots ?? []).map((slot) => slot.set))));
+  if (named.has(one.set)) return false;
+  return [...measured.values()].some((other) => other.set !== one.set && other.kind === "slot" && other.slot === one.slot && named.has(other.set) && spellsOwn(other.set));
+}
+
 /** Every set's made-of, measured on `index`; two sets share when a member is spelled in the same place in both. */
 export function measureSets(index: PartIndex, sets: Readonly<Record<string, { members: readonly string[] }>> = GRAMMAR_SETS): MadeOf[] {
-  const measured = Object.entries(sets).map(([set, { members }]) => measureOne(set, members, index));
+  const alone = new Map(Object.entries(sets).map(([set, { members }]) => [set, measureOne(set, members, index)]));
+  // A set whose members are another set's slot values whole (`parser.RESPECTIVELY_ENDINGS`, the endings) sits in that
+  // set's slot, whatever other slot holds the same letters (a feeling word's horizon).
+  const measured = [...alone.values()].map((one) => {
+    const root = rootSetOf(one.set);
+    const host = root && !root.start ? alone.get(root.set) : undefined;
+    if (host?.kind !== "slot" || (one.kind === "slot" && one.slot === host.slot)) return one;
+    return { set: one.set, kind: "slot" as const, slot: host.slot!, members: one.members, covered: one.members.filter((m) => index.slots.get(host.slot!)?.has(m)) };
+  }).map((one) => (slotOwnedElsewhere(one, alone) ? { set: one.set, kind: "none" as const, members: one.members, covered: [] } : one));
   const placeOf = (m: Omit<MadeOf, "sharedWith">): string => `${m.kind}:${m.slot ?? ""}`;
   return measured.map((one) => ({
     ...one,
