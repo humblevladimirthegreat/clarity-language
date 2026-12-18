@@ -319,6 +319,7 @@ clause-sequence.md f6326cb22e zazozon vehohel xaem zalazun vowurol.
 collectives.md 0129c6b4cf zazozon zalazun zal dogozelx gregel vayebelx.
 collectives.md 056b13f6f2 zazozon zalazun zal dogozelx grugel vayebelx.
 collectives.md 101a325f6d zazozonx aor zawan vowurol.
+collectives.md 1688d4316f zazozon zalazun zaol vowurol. zazozonx veruvol.
 collectives.md 170ce69759 zalazun zazozon zoel gorelx blagayulx.
 collectives.md 19a28123f7 zazozon zalazun zael dogozelx gragel vayebel.
 collectives.md 21cc9a7659 zazozon zalazun zahelan zul vayebel hewum.
@@ -326,6 +327,7 @@ collectives.md 2443a37ca8 zazozon zalazun zal dogozelx grogel vayebel.
 collectives.md 25ff522836 zavonal zuwal zoel garolem.
 collectives.md 26f2d79e33 zazozonx aol zawan vowurol.
 collectives.md 394affad80 zazozon zalazun zaol vowurol.
+collectives.md 396219cf62 zazozon zalazun zael vowurol. zazozonx veruvol.
 collectives.md 466d0a8617 zazozon zalazun zaol dogozelx gragel vayebelx.
 collectives.md 47e717951c zazozon zalazun zael vayebel hewum.
 collectives.md 57439811a7 zazozon zalazun zal dogozelx grogel vayebelx.
@@ -335,8 +337,10 @@ collectives.md 6734cc49c9 zazozon zalazun zael vowurol.
 collectives.md 6dc734671c zazozon zalazun zul vayebel hewum.
 collectives.md 747e8aeac0 zazozon zalazun zul vowurol.
 collectives.md 75c2cded36 zazozonx aom zawan vowurol.
+collectives.md 7dd034cef0 zazozon zalazun zoel vowurol. zazozonx veruvol.
 collectives.md 83eb6e0168 zazozonx al zawan vowurol.
 collectives.md 84179f0822 zazozonx aon zawan vowurol.
+collectives.md 874b4be0b9 zazozon zalazun zul vowurol. zazozonx veruvol.
 collectives.md 908290bf47 zazozon zalazun zel vowurol.
 collectives.md 9a9db82734 zazozon zalazun zahelan zael vayebel hewum.
 collectives.md 9b863854e5 zazozon zalazun zahelan zael vayebel hewul.
@@ -345,6 +349,7 @@ collectives.md a504c9554c zazozon zalazun zaol dogozelx gragel vayebel.
 collectives.md a7876d6941 zazozon zalazun zel dogozelx gragel vayebel.
 collectives.md aaa8190371 zazozon zalazun zel dogozelx gragel vayebelx.
 collectives.md ab62461fcf zavonal zuwal zael garolem.
+collectives.md afb0c61d8a zazozon zalazun zol vowurol. zazozonx veruvol.
 collectives.md afca24412d zavonal zuwal zol garolem.
 collectives.md b3daa1cc3d zalazun zazozon zul gorelx blagayulx.
 collectives.md b63ae02f1d zalazun zazozon zol gorelx blagayulx.
@@ -360,6 +365,7 @@ collectives.md e1b7ff894e zazozon zalazun zoel vowurol.
 collectives.md e3209b56f0 zazozon zalazun zol vowurol.
 collectives.md e52431ec3a zazozon zalazun zael dogozelx gragel vayebelx.
 collectives.md e61ed84749 zazozon zalazun zal dogozelx grugel vayebel.
+collectives.md ea696d0eeb zazozon zalazun zel vowurol. zazozonx veruvol.
 collectives.md f59776d453 zavonal zuwal zel garolem.
 collectives.md fd7574799e zazozon zalazun zahelan zel vayebel hewum.
 comparative-arity.md 020bb04768 zogozelx zodozelx zol grom vuzuvem.
