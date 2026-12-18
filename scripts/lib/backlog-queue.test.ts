@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -233,6 +233,33 @@ describe("pickStory", () => {
     assert.equal(picked(b, { ...ctx(1, null, { forced: stopped() }), forceNext: "forced" }), "start first", "a stopped story waits for resume");
     const r = ready("r", 9, true);
     assert.equal(picked(of(ready("a", 1), r), { ...ctx(), busy: [{ ...ready("x", 5), epic: "opt.md" }], forceNext: "r" }), "start a", "the slot checks still hold it");
+  });
+
+  it("starts a story marked last only once no other story can start, even one sharing every area, and then by priority", () => {
+    const last = (id: string, priority: number): Story => ({ ...ready(id, priority), last: true });
+    const { pick } = pickStory(of(last("z", 0), ready("a", 5)), ctx());
+    assert.equal(pick.kind === "start" && pick.story.id, "a");
+    assert.ok(pick.kind === "start" && pick.result.passedOver.some((i) => i.stories.some((s) => s.id === "z" && s.blocks.some((b) => b.text === LAST_WAITS))));
+    const only = pickStory(of(last("z", 2), last("y", 1)), ctx()).pick;
+    assert.equal(only.kind === "start" && only.story.id, "y");
+    assert.equal(only.kind === "start" && only.result.why, LAST_TAKEN);
+    const busy: Story = { ...ready("w", 1, false, true), areas: ["language", "engine"] };
+    const shares: Story = { ...ready("s", 5), areas: ["language", "engine"] };
+    const free: Story = { ...last("f", 0), areas: ["tooling"] };
+    assert.equal(picked(of(busy, shares, free), { ...ctx(2), busy: [busy] }), "start s", "a story sharing every area goes before a last one");
+    assert.equal(picked(of(last("a", 1)), { ...ctx(), forceNext: "a" }), "start a", "forceNext takes a last story");
+  });
+
+  it("starts a story marked last when every other waits on a story under way: after it, or in its epic", () => {
+    const epic: [EpicFile, EpicInfo] = [epicFile("e.md"), { name: "e.md", found: true, status: "READY", priority: 1, dependsOn: [], standing: null }];
+    const busy: Story = { ...ready("w", 1, false, true), epic: "e.md" };
+    const after: Story = { ...ready("a", 1), after: [storyId("w")] };
+    const sameEpic: Story = { ...ready("b", 1), epic: "e.md" };
+    const b: Backlog = { ...of(busy, after, sameEpic, { ...ready("z", 9), last: true }), epics: new Map([epic]) };
+    const { pick } = pickStory(b, { ...ctx(2), busy: [busy] });
+    assert.equal(pick.kind === "start" && pick.story.id, "z");
+    assert.equal(pick.kind === "start" && pick.result.why, LAST_TAKEN);
+    assert.equal(picked({ ...b, stories: b.stories.filter((s) => s.id !== "z") }, { ...ctx(2), busy: [busy] }), "none");
   });
 
   it("forceNextWaits names a forced story's blocks, or none when it is ready", () => {

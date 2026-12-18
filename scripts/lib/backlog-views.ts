@@ -255,6 +255,7 @@ export function showLines(backlog: Backlog, id: string): string[] {
   if (record.priority) out.push(`  set by   ${setBy(record.priority)}`);
   if (record.created) out.push(`  created  ${record.created}`);
   if (record.skipRetro) out.push("  retro    skipped");
+  if (record.last) out.push("  last     starts only when no other story can");
   // Each change of its size, oldest first: the first's old size is the writer's first estimate (`backlog-sizes.ts`).
   for (const c of record.sizes ?? []) out.push(clip(`  resized  ${sizeChangeText(c)}`));
   for (const [story, staged] of Object.entries(record.staged)) out.push(`  staged   ${story} ${p(staged.value)}, set by ${setBy(staged)}`);

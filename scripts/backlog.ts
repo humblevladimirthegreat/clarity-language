@@ -550,6 +550,17 @@ function reviewDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
 }
 
 /**
+ * Marks story `id` last, so the runner starts it only when no other story can start (`queues.md#last-stories`), or
+ * takes the mark off. Refused for a done story, which no pick reads. `git` finds the store.
+ */
+function setLast(root: Checkout, id: string, on: boolean, by: Who, git: GitRun): string[] {
+  if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
+  if (storeFor(root, { git }).story(storyId(id))?.life.status === "done") throw new Error(`story \`${id}\` is done, so \`last\` no longer changes it`);
+  send(root, { kind: "last-set", id, on }, by, git);
+  return [on ? `story ${id} marked last: it starts only when no other story can, by ${by}` : `story ${id}'s last mark taken off, by ${by}`];
+}
+
+/**
  * Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice
  * is then made. `git` finds the store.
  */
@@ -725,6 +736,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "doctor") return doctorRun(root, git);
     if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
+    if (args.command === "last") return { lines: setLast(root, args.id, args.on, by, git), code: 0 };
     if (args.command === "resize") return { lines: resizeStory(root, args, env, git, now), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };

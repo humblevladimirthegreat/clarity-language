@@ -126,6 +126,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   9: noAgentSettings,
   10: sizeHistory,
   11: mergeFigures,
+  12: lastMark,
 };
 
 /**
@@ -149,6 +150,13 @@ function sizeHistory(): void {}
  * that holds them.
  */
 function mergeFigures(): void {}
+
+/**
+ * The step from version 12: a story's record may hold `last`, the mark that has the runner start it only when no other
+ * story can start. Every version-12 record is already valid, so the step changes nothing; the raise keeps code that
+ * knows only version 12 from refusing a record that holds it.
+ */
+function lastMark(): void {}
 
 /**
  * The step from version 4: no table or record changes. The raise is for the checkout step of the same version

@@ -355,6 +355,19 @@ export function forceNextButton(id: string, status: string | null, elsewhere: bo
   return postButton({ text: "Next", title, path: "force-next", body: stopAfterBody(id, pressed) }, { cls: "force-next", pressed, poll: pollStatus });
 }
 
+/**
+ * Story `id`'s **Last** button, for a `todo` story not in the cloud or claimed (none for any other): pressed while its
+ * record marks it last (`on`), so the runner starts it only when no other story can start, even one sharing every area
+ * with the stories under way (`queues.md#last-stories`). A press posts `last`, which sets the mark or takes it off.
+ */
+export function lastButton(id: string, on: boolean, status: string | null, elsewhere: boolean): HTMLButtonElement | null {
+  if (status !== "todo" || elsewhere) return null;
+  const title = on
+    ? `The runner starts ${id} only when no other story can start; press to take the mark off`
+    : `Start ${id} last: the runner takes it only when no other story can start, even one sharing areas with the stories under way`;
+  return postButton({ text: "Last", title, path: "last", body: { name: id, on: !on } }, { cls: "last", pressed: on });
+}
+
 /** A story id as the button that opens the story in the viewer, on one line, cut with `…` when it does not fit. */
 export function storyOpen(id: string): HTMLButtonElement {
   const open = el("button", "story-open", id);

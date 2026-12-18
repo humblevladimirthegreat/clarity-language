@@ -2,11 +2,11 @@
  * The runner UI page's story menu: a backlog story's actions folded under one **⋯** button at the end of its line,
  * dropping down as a line of its own under it. It holds only the actions the story has now, each enabled: the cloud
  * button, **Resume**, **Skip retro**, the flags (`flagActions`) and **Move to** (`moveTargets`). One menu is open at a time; a press in it, a click outside it or Escape shuts it.
- * **Next**, **Stop after** and **Build in session** are never in it: `storyQuickActions` gives them for the story's line itself.
+ * **Next**, **Last**, **Stop after** and **Build in session** are never in it: `storyQuickActions` gives them for the story's line itself.
  */
 import type { BacklogItemView, BacklogStoryView } from "../lib/runner-api.ts";
 import { lastBacklog, pollBacklog, renderBacklog } from "./backlog-panel.ts";
-import { buildInSessionButton, cloudButton, forceNextButton, postButton, resumeStoryButton, skipRetroButton, stopAfterButton } from "./cards.ts";
+import { buildInSessionButton, cloudButton, forceNextButton, lastButton, postButton, resumeStoryButton, skipRetroButton, stopAfterButton } from "./cards.ts";
 import { el } from "./dom.ts";
 import { post } from "./server.ts";
 import { lastStatus } from "./status-panel.ts";
@@ -89,12 +89,13 @@ function moveSelect(story: BacklogStoryView, item: BacklogItemView, live: boolea
 }
 
 /**
- * Story `story`'s **Next**, **Stop after** (on every story not `done`) and **Build in session**, those it has now and
+ * Story `story`'s **Next**, **Last**, **Stop after** (on every story not `done`) and **Build in session**, those it has now and
  * enabled, shown on its line beside the **⋯**
  * rather than in its menu. `live` is whether it is under way in one of the runner's slots.
  */
 export function storyQuickActions(story: BacklogStoryView, live: boolean): HTMLButtonElement[] {
-  return [forceNextButton(story.id, story.status, live || story.cloud !== null), stopAfterButton(story.id, story.status), buildInSessionButton(story, live)].filter(
+  const elsewhere = live || story.cloud !== null;
+  return [forceNextButton(story.id, story.status, elsewhere), lastButton(story.id, story.last, story.status, elsewhere), stopAfterButton(story.id, story.status), buildInSessionButton(story, live)].filter(
     (b): b is HTMLButtonElement => b !== null && !b.disabled,
   );
 }

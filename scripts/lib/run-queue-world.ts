@@ -58,10 +58,10 @@ const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
 /**
  * Writes `story` as its file in the checkout at `root`, in the done stories' folder when it is done and among the
  * open ones when not, and nowhere else: the file holds none of what the story's record does (its status, its
- * priority, `skipRetro`).
+ * priority, `skipRetro`, `last`).
  */
 export function writeStoryFileOf(root: Checkout, story: Story): void {
-  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = story;
+  const { status, priority: _priority, skipRetro: _skipRetro, last: _last, created: _created, ...front } = story;
   // The file's schema checks the values, so a story no file can hold throws.
   const file = { ...front, done: status === "done" } as StoryFile;
   for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${story.id}.md`), { force: true });
@@ -85,7 +85,7 @@ export function backlogRoot(stories: Story[], states: Record<string, StoryState>
 
 /**
  * Adds story `story` to the backlog of a `backlogRoot` checkout, or rewrites it: its file, and its record's priority
- * and `skipRetro`. Its lifecycle becomes `state` under the story's status; with no `state`, a story whose status is
+ * `skipRetro` and `last`. Its lifecycle becomes `state` under the story's status; with no `state`, a story whose status is
  * its record's keeps the lifecycle it has. Throws for a lifecycle no story can be in.
  */
 export function putStory(root: Checkout, story: Story, state?: StoryState): void {
@@ -94,6 +94,7 @@ export function putStory(root: Checkout, story: Story, state?: StoryState): void
   if (state !== undefined || !record || record.life.status !== story.status) seedState(root, story.id, state ?? {}, story.status);
   if ((record?.priority?.value ?? null) !== (story.priority ?? null)) seedPriority(root, { kind: "story", id: story.id }, story.priority ?? null, "user");
   if ((record?.skipRetro ?? false) !== (story.skipRetro === true)) sendCommand(root, { kind: "skip-retro-set", id: story.id, on: story.skipRetro === true }, "user");
+  if ((record?.last ?? false) !== (story.last === true)) sendCommand(root, { kind: "last-set", id: story.id, on: story.last === true }, "user");
 }
 
 /** Writes the ready epic `name`'s file in the checkout at `root`. */

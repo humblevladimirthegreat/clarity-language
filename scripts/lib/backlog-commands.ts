@@ -159,6 +159,8 @@ export const commandSchema = z.discriminatedUnion("kind", [
    */
   z.strictObject({ kind: z.literal("priority-staged"), id, story: storyIdText, value: priorityValueSchema.nullable() }),
   z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
+  /** Story `id` marked last (`on`), so the runner starts it only when no other story can start, or the mark taken off; off leaves no key. */
+  z.strictObject({ kind: z.literal("last-set"), id, on: z.boolean() }),
   /**
    * Story `id`'s `size` changed (`resizeShape`, `backlog-resize.ts`): its record's `sizes` gains the change, with who
    * made it and when.
@@ -325,6 +327,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "priority-set": false,
   "priority-staged": false,
   "skip-retro-set": false,
+  "last-set": false,
   resize: false,
   "cloud-launched": false,
   "cloud-fired": false,
@@ -521,6 +524,10 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     }
     case "skip-retro-set":
       return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), skipRetro: c.on });
+    case "last-set": {
+      const { last: _last, ...record } = storyOf(records, c.id, ctx.at);
+      return withStory(records, c.id, c.on ? { ...record, last: true } : record);
+    }
     case "removed":
       return c.subject.kind === "story" ? { ...records, stories: without(records.stories, c.subject.id) } : { ...records, epics: without(records.epics, c.subject.id) };
     case "cloud-launched": {

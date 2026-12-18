@@ -91,13 +91,15 @@ export type SizeChange = z.infer<typeof sizeChangeSchema>;
  * cloud, where its session owns its lifecycle; a record with no `cloud` key is a story that is not there.
  * `sessionBuild` is on it while a session build has claimed the story, which then owns its lifecycle the same
  * way. A record holds at most one of the two. `sizes` holds each change of the story's `size` made with `resize`, oldest
- * first (`backlog-sizes.ts`); a record with none has no key.
+ * first (`backlog-sizes.ts`); a record with none has no key. `last` marks a story the runner starts only when no other
+ * story can start (`pickStory`, `queues.md#last-stories`); a record with no key is not marked.
  */
 export const storyRecordSchema = z
   .strictObject({
     life: lifeSchema,
     priority: prioritySchema.nullable(),
     skipRetro: z.boolean(),
+    last: z.boolean().optional(),
     created: z.string().nullable(),
     staged: z.record(z.string(), prioritySchema).default(() => ({})),
     cloud: cloudSchema.optional(),
