@@ -21,6 +21,11 @@ The reader's classification keys live on the rows: a construction row names the 
 
 Every family row, and every member row by its effective traits, agrees with the fields that state the same rule, and where they disagree the fix is the trait (`src/grammar/traits.test.ts`). Nothing derives from the traits yet, since the engine and the row blocks read the fields; deriving them is the idea `trait-tables.md`.
 
+- **Reach:** the one ordered scale `word` < `operand` < `span` < `clause` < `onward` < `sentence` < `talk` (`TRAIT_REACHES`, `src/grammar/traits.ts`), the values of `traits.reach`. A frame form's `reach` and a scope keep their own values, and each has its level on the scale ([positions and scopes](#positions)).
+- **Depends on:** a construction row's `dependsOn` (`DependsOn`) names what its rule reads beyond the word and its neighbor: `none`, `antecedent`, `clause`, `fence` or `priorSentence`. It is no size, so it is no reach; its block line reads `depends on:`.
+
+`expandRows` (`src/grammar/expand.ts`) writes each set row out into its member rows. The golden `src/grammar/fixtures/expand-rows.jsonl` holds every expanded row with its file, one a line, and `src/grammar/expand-rows.test.ts` fails each row that differs from it, naming the fields, so a row that a trait or a table writes out must equal the row it replaces. After a change to a row that you mean, rewrite the golden with `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` and read its diff.
+
 A row's `solve` entry is a template or a function by name (`{ fn }`), and a `fn` entry carries the rule texts and head terms its function writes, so the function keeps only the guard and what it computes. A `fn` is a key of `SOLVE_FNS` (`src/interpret/solve-fns.ts`), held as [functions that stay](#functions-that-stay) are. An entry's `table` line makes it one row of the translation table, and the rows are the table's only copy.
 
 A construction row's `prefer` states the form the realizer writes where several forms mean the same, one [canonical choice](realizer.md#canonical-choices).
@@ -98,6 +103,8 @@ Each generated row block on a grammar page carries one **stamp** line, right aft
 
 A position is a site in the parse tree where a rule runs, shared by the parser and the hook-job pass (`POSITIONS`, `src/grammar/types.ts`), and not a realizer slot. A live row with a field the parser cannot read fails every parse with an error naming the row (`src/parse/enforce-rows.test.ts`).
 
+A scope is what a partner or a count reads (`SCOPES`, `src/grammar/types.ts`). Each scope has its level on the [reach](#rows) scale (`SCOPE_REACH_LEVELS`, `src/grammar/traits.ts`): `unitList` and `listPart` are `operand`, `island` is `span`, `clause` and `mainClause` are `clause`, `sentence` is `sentence` and `talk` is `talk`. A frame form's reach (`FrameReach`, `src/parse/scope.ts`) has its level the same way (`FRAME_REACH_LEVELS`): `adjective`, `noun` and `list` are `operand`, `word` is `word`, `nested` is `span` and `clause` is `clause`. Both keep their values, since the parser's sites, the reader, the realizer and `find.mjs` branch on them, and two pairs of scopes share a level, so no rename makes them one list.
+
 ## Inventories and form tables
 <a id="inventories"></a>
 
@@ -148,7 +155,7 @@ For a family with rows, a change to what the parser accepts, rejects or how a fo
 2. Change the row (its fields, status, witnesses and cite), with the grammar-page edit, and with the engine change when the rule is not yet read from the row.
 3. Rewrite the doc examples the change breaks with `node scripts/find.mjs --from REV`, per [rewriting examples after a grammar change](procedures/read-ageben.md#rewrite-examples).
 4. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change: a difference you did not mean is a bug.
-5. Regenerate the views: `npm run grammar-rows -- --render --write`, and `npm run unassigned-rows -- --write` when a reservation row changed.
+5. Regenerate the views: `npm run grammar-rows -- --render --write`, `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` for the [expanded rows' golden](#rows), and `npm run unassigned-rows -- --write` when a reservation row changed.
 6. Confirm each section whose stamp now fails: read its prose and agent summary against the comparison, edit what no longer says what the rows do, then run `npm run grammar-rows -- --confirm PAGE#ID` ([section stamps](#stamps)).
 
 A new construction states its classification key on its row in the same change.
