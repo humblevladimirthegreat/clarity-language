@@ -362,7 +362,7 @@ describe("verifyRetiedSpans", () => {
           {
             level: "blocking",
             detail:
-              'parsed before the retie, not after: Expected "#-", "(", "+-", "<", "[", "^@", "_", "_-", "ae", "ao", "oe", "r", "re", "ua", "ue", "uo", "w", [#+\\-], [=@~], [@~], or [aeou] but "z" found.',
+              'parsed before the retie, not after: Expected "#-", "(", "+-", "<", "[", "^@", "_", "_-", "a", "ae", "ao", "e", "o", "oe", "ra", "re", "ro", "roe", "ru", "rua", "rue", "ruo", "u", "ua", "ue", "uo", "w", [#+\\-], [=@~], or [@~] but "z" found.',
           },
         ],
       ],
