@@ -130,6 +130,7 @@ export const grammar = {
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
         { anchor: "knowing.md#live-vs-memory", quote: "`thevum` MEMORY: you remember sensing it → past." },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
       ],
       accept: [
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -156,6 +157,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "After LIVE `thugem` the date is today's, since the scene is in view now" },
         { anchor: "knowing.md#live-vs-memory", quote: "`thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember." },
+        { anchor: "evidentiality.md#evidentiality", quote: "Only LIVE and MEMORY place the event in time" },
       ],
       accept: [
         { text: "zazozon thugem vowurol.", teach: true },
@@ -210,6 +212,9 @@ export const grammar = {
         { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
         { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION." },
         { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
+        { anchor: "evidentiality.md#evidentiality", quote: "forecast = channel + later offset" },
+        { anchor: "evidentiality.md#forecast", quote: "forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word." },
+        { anchor: "evidentiality.md#forecast", quote: "Always names what it rests on; a hunch → INTUITION" },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
