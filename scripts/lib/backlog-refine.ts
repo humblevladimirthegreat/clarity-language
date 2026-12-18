@@ -14,7 +14,8 @@ import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-fi
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { awaitingReview, FOLLOW_UPS_EPIC, followUpClusters, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
-import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
+import { firstEstimate, mapForecast, phasesRan } from "./backlog-sizes.ts";
+import { recordsOf, stateOf, StoreRecordError, storeFor } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_LEDGER, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { parseDecisions, refinementSummary } from "./agent-decisions.ts";
@@ -129,22 +130,31 @@ function neverLands(backlog: Backlog, s: Story, cycle: Set<string>): string[] {
   return out;
 }
 
-/** What a done story spent, from its record: the units its phases launched (a rest phase's again), the phases, and the points they used. */
+/**
+ * What a done story spent, from its record: the units its phases launched (a rest phase's again), the phases, and the
+ * points they used; then its size against its run (`planning.md#phases`): its first estimate, its map forecast when
+ * phase 1 made one, its final size and the phases it ran (`phasesRan`).
+ */
 function spent(backlog: Backlog, s: Story): string {
   let state;
+  let sizes;
   try {
     state = stateOf(backlog.root, s.id);
+    sizes = storeFor(backlog.root).story(s.id)?.sizes ?? [];
   } catch (e) {
     if (!(e instanceof StoreRecordError)) throw e;
     return "spent unknown (its record does not parse)";
   }
-  const phases = state.costs?.length ? new Set(state.costs.map((c) => c.phase)).size : state.phases?.length;
-  if (phases === undefined) return "spent unknown";
+  const forecast = mapForecast(sizes);
+  const ranPhases = phasesRan(state);
+  const measures = `; first estimate ${firstEstimate(s.size, sizes) ?? "none"}${forecast === null ? "" : `, map forecast ${forecast}`}, final size ${s.size ?? "none"}, ran ${ranPhases ?? "?"}`;
+  const phases = ranPhases ?? undefined;
+  if (phases === undefined) return `spent unknown${measures}`;
   const units = state.costs?.length ? state.costs.reduce((sum, c) => sum + c.units, 0) : undefined;
   const points = (state.spent ?? []).reduce((sum, c) => sum + (stepPoints(c) ?? 0), 0);
   const phaseWord = `${phases} phase${phases === 1 ? "" : "s"}`;
   const ran = units === undefined ? phaseWord : `${units} unit${units === 1 ? "" : "s"} in ${phaseWord}`;
-  return `spent ${ran}${points ? `, ${Math.round(points * 10) / 10} points` : ""}`;
+  return `spent ${ran}${points ? `, ${Math.round(points * 10) / 10} points` : ""}${measures}`;
 }
 
 /**

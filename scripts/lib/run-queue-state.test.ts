@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportSameFix, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -36,6 +36,18 @@ describe("run-queue-state", () => {
     const old = "HANDOFF\n- Incidents: none\n- Checks: verify: PASS\n";
     assert.equal(reportInefficient(old), "none");
     assert.equal(reportSameFix(old), "none");
+  });
+
+  it("reads phase 1's Resized line beside the other fields, and none when it says none or has none", () => {
+    const resized = "HANDOFF\n- Incidents: none\n- Checks: verify: PASS\n- Inefficient: none\n- Same fix again: none\n- Resized: 3 to 6, C2 threads a value through four engines (~180k); like it: `forms-by-id-2`\n";
+    assert.equal(reportResized(resized), "3 to 6, C2 threads a value through four engines (~180k); like it: `forms-by-id-2`");
+    assert.equal(reportOutcome(resized), "HANDOFF");
+    assert.equal(reportIncidents(resized), "none");
+    assert.equal(reportSameFix(resized), "none");
+    const kept = "DONE\n- Incidents: none\n- Checks: verify: PASS\n- Inefficient: none\n- Same fix again: none\n- Resized: `none`\n";
+    assert.equal(reportResized(kept), "none");
+    assert.equal(reportOutcome(kept), "DONE");
+    assert.equal(reportResized("HANDOFF\n- Incidents: none\n"), "none");
   });
 
   it("gives a story's cost in dollars, a step's own whether or not it shared the window", () => {

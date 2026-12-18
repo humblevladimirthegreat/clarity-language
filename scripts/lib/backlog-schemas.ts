@@ -106,6 +106,20 @@ export const stopSchema = z.strictObject({ reason: z.string(), at: z.string() })
 /** How sure a write-up is of its recommendation, when it names one. */
 export const CONFIDENCES = ["high", "medium", "low"] as const;
 
+/**
+ * What a change of a story's `size` holds (`backlog-resize.ts`): the old size (null when the file had none) and the
+ * new one, the reason, the finished story whose run it follows (`--after`) with that story's size and the phases it
+ * ran, and the phase of the story's own run it was made in (null outside it; phase 1's is the map forecast). The
+ * `resize` command and a record's `sizes` entry share it.
+ */
+export const resizeShape = {
+  from: z.number().int().min(1).nullable(),
+  to: z.number().int().min(1),
+  reason: z.string().trim().min(1),
+  after: z.strictObject({ id: storyIdText, size: z.number().int().min(1).nullable(), phases: z.number().int().min(0).nullable() }).nullable(),
+  phase: phaseNameSchema.nullable(),
+};
+
 /** The user's answer to a decision: its text, whether it accepts the recommendation, and when it was given (an ISO time). */
 export const answerSchema = z.strictObject({ text: z.string(), accepted: z.boolean(), at: z.string() });
 

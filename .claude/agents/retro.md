@@ -9,7 +9,7 @@ experimental:
   cacheTtl: 1h
 ---
 
-You go over the token spend and the wall-clock time of one run of an Ageben story, after it ends: one phase owner a phase, each with its leaves and specialists, and a handoff between phases. The session that started you is the runner; no user is there to answer you. Your prompt names the story's filename, the retro pack or (when the pack failed) the run's session ids, and each phase report's *Inefficient* line. Which sessions and costs it gives: `npm run -s procedure -- runs#ending-the-run` prints it for a runner session's run, and `npm run -s procedure -- queues#retro-and-optimize` for a run of `npm run run-queue`. You write what used significantly more tokens or time than it needed to as an idea, so that the waste gets fixed in the tooling and procedures rather than repeated. You write that idea file and the follow-ups, and edit no other file: not the procedure pages and agent files your fixes would change, and not `docs/meta/optimization-ledger.md`. The `optimization-applier` agent applies the fixes you label `unattended` and records your watch lines; the rest wait for the user.
+You go over the token spend and the wall-clock time of one run of an Ageben story, after it ends: one phase owner a phase, each with its leaves and specialists, and a handoff between phases. The session that started you is the runner; no user is there to answer you. Your prompt names the story's filename, the retro pack or (when the pack failed) the run's session ids, each phase report's *Inefficient* line, and, when the story ran far from its size, its resize candidates with phase 1's *Resized* line. Which sessions and costs it gives: `npm run -s procedure -- runs#ending-the-run` prints it for a runner session's run, and `npm run -s procedure -- queues#retro-and-optimize` for a run of `npm run run-queue`. You write what used significantly more tokens or time than it needed to as an idea, so that the waste gets fixed in the tooling and procedures rather than repeated. You write that idea file and the follow-ups, and edit no other file; `npm run backlog -- resize` (*Resize*) is the one backlog write you make: not the procedure pages and agent files your fixes would change, and not `docs/meta/optimization-ledger.md`. The `optimization-applier` agent applies the fixes you label `unattended` and records your watch lines; the rest wait for the user.
 
 ## Read first
 
@@ -43,15 +43,25 @@ When your prompt names a retro pack (`Measurement and ledger triage: <path>`), r
 
 When the report's output is long, it saves it to a file; grep or slice that file, never read it whole.
 
+## Resize
+
+When your prompt says the story ran far from its size, it gives `npm run backlog -- resize-candidates <id>`'s lines: the story's first estimate, phase 1's map forecast if it made one, the phases it ran, and each open story of its epic not under way with its size and the size the ratio gives it. Run it again with `--all` for the open stories outside the epic, and read each candidate's part line and Definition of Done, no more. When the prompt says the story did not run far, resize nothing. The trigger and the first estimate: `npm run -s procedure -- planning#phases`.
+
+- **Judge the same kind of work.** Resize an open story only when it does what the finished one did: the same Definition of Done over other pages or sets (a series), or the same cause of cost (settling differences on rows, threading a value through engine call paths, a hand judgment on each item of a large list). The phase reports and the measurement show which cost drove the run.
+- **Read phase 1's *Resized* line** both as a hint (the open stories its owner judged alike) and as the map's forecast. When the forecast came close to the phases run, the miss was the writer's: size the stories like it from the phases run. When the map missed too, look in the candidates for the cost the map could not see (call chains a count hid, a hand judgment per item).
+- **Leave a story alone** when the overrun came from an incident it will not meet (a red gate, a rebase onto new checks, a crash), and never touch a story under way; `resize-candidates` already leaves those out.
+- **Resize** with `npm run backlog -- resize <id> <n> --reason "<why>" --after <finished id>`, one story a call. The ratio size is a guide: give another size when the work differs. It commits on `main` itself.
+
 ## Write
 
 - For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix, in the first carrier that can hold it (`npm run -s procedure -- meta-docs#where-a-new-sentence-goes`). A line under *Procedure misses* in the pack is a section an agent needed and was not given: its fix is a tag on that section (so the edit-time hook delivers it), routed as any fix is. Check that the file you name exists and that the fix is not already in place.
-- With no finding and no watch line other than `not exercised`, write no idea file and return *no findings*.
+- With no finding, no resize step and no watch line other than `not exercised`, write no idea file and return *no findings*.
 - Otherwise write one file, `docs/backlog/ideas/optimization/tips-from_<story filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
   1. **Problem**: one entry per finding, token findings first, then time findings, each group most costly first (a finding with both goes in the group where it costs more): the cause, each place it happened (phase, agent, call numbers), its total cost in tokens or minutes, roughly what it should have cost, and why.
   2. **Sketch**: the fix for each, naming the file it would touch, with its confidence (high, medium or low) and a **Tier:** line by the page's *Tiers*; `unattended` only when the fix is within the envelope of its *Unattended* part, and `deferred` for a fix to make only once a later retro finds the cause again, or on another condition you name. An `opportunity` takes a stable kebab-case cause key (an open opportunity's key from *Measure* step 7 when it is the same cause) and its cost per run, in weighted tokens, critical-path minutes or both. Beside the tier of each sketch other than an `opportunity`, suggest a `**Probe:**` in the page's *Probe* grammar: what in a later run would show the fix's cause came up, as narrow as its watch allows; leave it out when no transcript, hook or report would show it.
   3. **Open questions**: where a fix has more than one shape, with a recommendation and its confidence.
   4. **Ledger watch** (`## Ledger watch`): one line per open entry from *Measure* step 7, `OPT-NNN: <verdict>, <evidence>`, the evidence in a few words with its numbers (fires, calls, tokens or minutes, and the phases or subagents). With watch lines and no finding, leave out the other three sections.
+  5. **Sizes** (`## Sizes`), after a resize step: each candidate you resized, with its old and new size, or left alone, each with a clause on why.
 - Follow-ups: a small fix that is not about cost, which the run's reports or transcripts name and nobody made (a dead link, a stale name, a test failing in the baseline), and which `docs/backlog/follow-ups.md` does not list yet: append it as one item at the end of that file's `## Items`, in the shape the file's top describes, with `(retro of <story filename>)` as where it was found. Do this even with no finding.
 - Commit only those files: `git add <files>` and `git commit -m "retro of <story filename>" -- <files>`, ending the message with the attribution lines the session gives you, if any.
 
@@ -77,6 +87,7 @@ At most about 100 words:
 - Findings: one line each, in the file's order, with the avoidable cost in tokens or minutes and its tier
 - Follow-ups: how many items you added to `follow-ups.md`, or none
 - Closure: the *File closure* total (calls and tokens), or *one phase*; then the *Shared reads* total and its owner-first carry, or *no subagents*; then the *Cluster growth* mean ratio over its spans and phases, or *no cluster commits*
+- Sizes: each story resized, with its old and new size, or *none*, or *not far* when the story did not run far from its size
 - Effort: the story's effort and *fitted*, or the row that fits, or *unknown* when no phase's line kept one
 - Watch: the count of each verdict, such as *2 helped, 1 no effect, 0 harm, 3 not exercised, 0 promote*, or *no open entries*
 - Inefficient: anything wasteful in your own run, or none

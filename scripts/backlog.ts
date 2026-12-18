@@ -27,6 +27,8 @@ import { type AgentDecision, decisionLines, parseDecisions, reviewGroups, revert
 import { writeRefill } from "./lib/backlog-refill.ts";
 import type { Who } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
+import { resize } from "./lib/backlog-resize.ts";
+import { candidatesLines, sizeHintLines, storeSizeReader } from "./lib/backlog-sizes.ts";
 import { CLUSTER_MIN, epicKinds, FOLLOW_UPS_EPIC, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
@@ -139,6 +141,8 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     rmSync(file);
     throw e;
   }
+  // The hint for sizing it (`planning.md#phases`), read from the backlog with the new file in it.
+  out.push(...sizeHintLines(loadBacklog(root, new Date(), git), args.id, storeSizeReader(root)));
   return out;
 }
 
@@ -658,6 +662,18 @@ function checkRecords(root: Checkout, git: GitRun): void {
 export type Outcome = { lines: string[]; errors: string[]; code: number };
 
 /**
+ * Changes a story's size (`resize` of backlog-resize.ts), as `--by` names or as `writerOf` says, with `--by user` and
+ * `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal throws its reason, having written nothing.
+ */
+function resizeStory(root: Checkout, args: Extract<BacklogArgs, { command: "resize" }>, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): string[] {
+  if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent resizes as \`agent\``);
+  const by = args.by ?? writerOf(env);
+  const r = resize(root, { id: args.id, size: args.size, reason: args.reason, after: args.after }, by, { git, now });
+  if (!r.ok) throw new Error(r.reason);
+  return [`resized story ${args.id} from ${r.from ?? "none"} to ${args.size}, by ${by}; committed ${r.commit.slice(0, 12)} on ${r.own ? `its run branch` : "main"}`];
+}
+
+/**
  * Runs one command on the checkout at `root`; returns its lines, the lines among them built from an error or a
  * refusal, and its exit code. A command that does not say which of its lines are errors has them all as errors when
  * it exits nonzero, and none when it exits 0. A bad command line or story id exits 2, and so does a store that cannot
@@ -709,6 +725,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "doctor") return doctorRun(root, git);
     if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
+    if (args.command === "resize") return { lines: resizeStory(root, args, env, git, now), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
@@ -745,6 +762,10 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       case "areas":
         if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree, git), code: 0 };
         return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id, git), code: 0 };
+      case "resize-candidates":
+        return { lines: candidatesLines(backlog, args.id, args.all, storeSizeReader(root)), code: 0 };
+      case "size-hint":
+        return { lines: sizeHintLines(backlog, args.id, storeSizeReader(root)), code: 0 };
       case "refine":
         return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git), code: 0 };
       case "follow-ups-prune":

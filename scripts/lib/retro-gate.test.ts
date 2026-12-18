@@ -19,6 +19,7 @@ function story(over: Partial<GateInput> = {}): GateInput {
     stops: 0,
     carryover: false,
     reports: [report("1")],
+    ranFar: false,
     ...over,
   };
 }
@@ -44,6 +45,8 @@ describe("retroGate", () => {
       ["Incidents none in any case and spacing", story({ reports: [report("1", { incidents: "  None " })] }), { skipRetro: false }, SKIP],
       ["a phase step with no report", story({ reports: [] }), { skipRetro: false }, run("phase 1 has no report")],
       ["an older story's carryover", story({ carryover: true }), { skipRetro: false }, run("an older planner handed back a carryover")],
+      ["one quiet phase on a size of 3: it ran far from its size", story({ ranFar: true }), { skipRetro: false }, run("it ran far from its size")],
+      ["skipRetro over a story that ran far", story({ ranFar: true }), { skipRetro: true }, { kind: "skip", reason: "skipRetro", log: "skipRetro in the runner's settings" }],
       ["a session build landed in one go, with no report", story({ spent: [{ step: "phase 1", usd: 3, sessionBuild: true }], reports: [] }), { skipRetro: false }, SKIP],
       ["a session build stopped and resumed", story({ spent: resumed, reports: [] }), { skipRetro: false }, run("the session build was stopped and resumed")],
     ];

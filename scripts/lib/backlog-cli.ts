@@ -55,6 +55,9 @@ export type BacklogArgs =
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
+  | { command: "resize"; id: string; size: number; reason: string; after: string | null; by: Who | null }
+  | { command: "resize-candidates"; id: string; all: boolean }
+  | { command: "size-hint"; id: string }
   | { command: "resume"; id: string }
   | { command: "forget"; id: string }
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
@@ -423,6 +426,46 @@ export const cli = defineCli({
         2: ["a bad argument", "--by user or --by ui in a Claude Code session", "not a story id, or no such story or epic", STORE_REFUSED],
       },
     },
+    resize: {
+      summary:
+        "Changes a story's `size` and records the change in the store: the one way once its file is on `main`.\n" +
+        "See `backlog.md#frontmatter-fields`. It changes the `size` line alone and commits the file alone on `main`; for\n" +
+        "the story whose run worktree it runs in, on the run branch, recording the phase (phase 1's is the map forecast).",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "size", check: wholeAbove0, help: "the new size, in phases" },
+      ],
+      flags: {
+        reason: { type: "string", value: "TEXT", help: "why, recorded with the change (required)" },
+        after: { type: "string", value: "STORY", help: "the finished story whose run the change follows, recorded with its size and phases" },
+        by: BY,
+      },
+      exits: {
+        0: "the size changed and recorded",
+        2: [
+          "a bad argument, or no --reason",
+          "--by user or --by ui in a Claude Code session",
+          "no such story, or one done, under way (but from its own run), whose file main lacks, or of that size already",
+          "the commit failed",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    "resize-candidates": {
+      summary:
+        "Whether a story ran far from its size, and the open stories to resize after it, with the ratio's sizes.\n" +
+        "See `planning.md#phases`. It writes nothing.",
+      args: [{ name: "id", help: "the finished story's id" }],
+      flags: { all: { type: "boolean", help: "also every other open story not under way, with its epic and part line" } },
+      exits: { 0: "the verdict printed", 2: ["a bad argument", "no such story", STORE_REFUSED] },
+    },
+    "size-hint": {
+      summary:
+        "The done stories like a story, for sizing it: those of its epic, and those with its areas and effort, each with\n" +
+        "its first estimate, its map forecast and the phases it ran. See `planning.md#phases`. It writes nothing.",
+      args: [{ name: "id", help: "the story's id" }],
+      exits: { 0: "the hint printed", 2: ["a bad argument", "no such story", STORE_REFUSED] },
+    },
     "skip-retro": {
       summary: "Has a story skip its retro and optimize (`on`) or run them (`off`), set in the store.",
       args: [
@@ -632,6 +675,15 @@ export function backlogArgs(line: Line): BacklogArgs {
     }
     case "skip-retro":
       return { command: "skip-retro", id: line.args.id, on: line.args.state === "on" };
+    case "resize": {
+      const reason = (line.flags.reason as string | undefined)?.trim() ?? "";
+      if (!reason) refuse("resize needs --reason TEXT");
+      return { command: "resize", id: line.args.id, size: Number(line.args.size), reason, after: (line.flags.after as string | undefined) ?? null, by: (line.flags.by as Who | undefined) ?? null };
+    }
+    case "resize-candidates":
+      return { command: "resize-candidates", id: line.args.id, all: line.flags.all };
+    case "size-hint":
+      return { command: "size-hint", id: line.args.id };
     case "resume":
       return { command: "resume", id: line.args.id };
     case "forget":

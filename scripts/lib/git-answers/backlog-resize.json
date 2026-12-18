@@ -1,0 +1,410 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "0dd669c291d80b51",
+  "scenes": {
+    "onMain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/done/2026-12-01-ran.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-busy.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-grow.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "100644 c35eee9d3ad1e53d3411a0aefa4f2ee6d853cf32 0\tdocs/backlog/stories/2026-12-01-grow.md\u0000",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-grow: size 2 to 4 (the map)",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "b96d40b4bccf44ed4b4059087d2ebaa49cf220e2",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s"
+          ],
+          "ok": true,
+          "out": "2026-12-01-grow: size 2 to 4 (the map)\nbase",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "--name-only",
+            "--format=",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/stories/2026-12-01-grow.md",
+          "tree": "febd978d3a13ca71"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/2026-12-01-busy^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "c73a397bd0dc550b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c73a397bd0dc550b"
+        }
+      ]
+    },
+    "refused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/done/2026-12-01-ran.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-busy.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-grow.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "399d34be7ab3bae9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "399d34be7ab3bae9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/2026-12-01-new.md"
+          ],
+          "ok": false,
+          "out": "fatal: path 'docs/backlog/stories/2026-12-01-new.md' exists on disk, but not in 'main'",
+          "reason": "other",
+          "tree": "399d34be7ab3bae9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "399d34be7ab3bae9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "399d34be7ab3bae9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s"
+          ],
+          "ok": true,
+          "out": "base",
+          "tree": "399d34be7ab3bae9"
+        }
+      ]
+    },
+    "ownRun": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/done/2026-12-01-ran.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-busy.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n",
+          "docs/backlog/stories/2026-12-01-grow.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "checkout",
+            "--quiet",
+            "-b",
+            "run/2026-12-01-grow"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/2026-12-01-grow",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "main:docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "100644 c35eee9d3ad1e53d3411a0aefa4f2ee6d853cf32 0\tdocs/backlog/stories/2026-12-01-grow.md\u0000",
+          "tree": "34dcd608b7190dc9"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "docs/backlog/stories/2026-12-01-grow.md\u0000",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-m",
+            "2026-12-01-grow: size 2 to 7 (the map: C1 95k, C2 40k)",
+            "--",
+            "docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "[run/2026-12-01-grow da037dd] 2026-12-01-grow: size 2 to 7 (the map: C1 95k, C2 40k)\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "da037dd74bb67d508306536f7c2031b79427f407",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "main:docs/backlog/stories/2026-12-01-grow.md"
+          ],
+          "ok": true,
+          "out": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": 2,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ]\n}\n---\nThe part.",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%s"
+          ],
+          "ok": true,
+          "out": "2026-12-01-grow: size 2 to 7 (the map: C1 95k, C2 40k)\nbase",
+          "tree": "06a0f96eec85c9cb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--show-current"
+          ],
+          "ok": true,
+          "out": "run/2026-12-01-grow",
+          "tree": "06a0f96eec85c9cb"
+        }
+      ]
+    }
+  }
+}

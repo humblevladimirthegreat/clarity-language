@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "../../src/assert.ts";
-import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
+import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, resizeShape, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
 import { type EpicFile, epicFile, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import type { Subject } from "./backlog-store-for.ts";
 import {
@@ -153,6 +153,11 @@ export const commandSchema = z.discriminatedUnion("kind", [
    */
   z.strictObject({ kind: z.literal("priority-staged"), id, story: storyIdText, value: priorityValueSchema.nullable() }),
   z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
+  /**
+   * Story `id`'s `size` changed (`resizeShape`, `backlog-resize.ts`): its record's `sizes` gains the change, with who
+   * made it and when.
+   */
+  z.strictObject({ kind: z.literal("resize"), id, ...resizeShape }),
   /** A story's or an epic's record deleted: a story turned down, an epic closed. One with no record stays so. */
   z.strictObject({ kind: z.literal("removed"), subject: subjectSchema }),
   /**
@@ -313,6 +318,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "priority-set": false,
   "priority-staged": false,
   "skip-retro-set": false,
+  resize: false,
   "cloud-launched": false,
   "cloud-fired": false,
   "cloud-stopped": false,
@@ -498,6 +504,11 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       const record = storyOf(records, c.id, ctx.at);
       const staged = c.value === null ? without(record.staged, c.story) : { ...record.staged, [c.story]: { value: c.value, by: ctx.by, at: ctx.at } };
       return withStory(records, c.id, { ...record, staged });
+    }
+    case "resize": {
+      const record = storyOf(records, c.id, ctx.at);
+      const { kind: _kind, id: _id, ...change } = c;
+      return withStory(records, c.id, { ...record, sizes: [...(record.sizes ?? []), { ...change, by: ctx.by, at: ctx.at }] });
     }
     case "skip-retro-set":
       return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), skipRetro: c.on });

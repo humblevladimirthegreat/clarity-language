@@ -77,6 +77,7 @@ HANDOFF
 - Checks: verify: PASS …
 - Inefficient: none
 - Same fix again: none
+- Resized: none
 ```
 
 - **First line:** the outcome alone. `DONE` when the story's Definition of Done holds and the handoff is deleted; `HANDOFF` when a next phase goes on from the handoff this phase wrote; `PARKED` when a decision is the user's ([a parked story](queues.md#a-parked-story)).
@@ -84,6 +85,7 @@ HANDOFF
 - **`- Checks:`** the phase's final verify line.
 - **`- Inefficient:`** anything wasteful in the phase, or `none`.
 - **`- Same fix again:`** each root-cause idea the phase wrote by [the same-fix-again rule](conducting.md#same-fix-again), or `none`. The runner reads a report with no such line as `none`.
+- **`- Resized:`** phase 1 only: the old and the new size and the cost the map found ([preflight](conducting.md#phases)), or `none`. When it resized, it also names each open story of the epic that the owner judges does the same kind of work, from their titles and Definitions of Done only, as a hint for the [retro](queues.md#retro-and-optimize), which resizes them; the owner does not.
 
 [The retro gate](queues.md#the-retro-gate) reads the first line and **Incidents:**: a phase whose report is not `DONE`, or whose **Incidents:** is missing or anything but `none`, makes the story's retro run.
 

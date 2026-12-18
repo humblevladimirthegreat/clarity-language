@@ -28,8 +28,11 @@ export function verifyFixPrompt(id: string, cwd: string, result: string): string
  * `spent`: the story's cost line (`storySpentLine`), each step's dollars. `pack`: the retro pack's
  * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the
  * session ids. `fableOverride`: the runner's setting for the run, named so Fable spend is not read as a surprise.
+ * `sizes`: when the story ran far from its size, the `resize-candidates` lines and phase 1's *Resized* line
+ * (`reportResized`), for the retro's resize step (`queues.md#retro-and-optimize`); null, and the prompt says to resize
+ * nothing, when it did not.
  */
-export function retroPrompt(id: string, sessions: string[], inefficient: string[], sameFix: string[], spent: string, pack: string | null, fableOverride: boolean): string {
+export function retroPrompt(id: string, sessions: string[], inefficient: string[], sameFix: string[], spent: string, pack: string | null, fableOverride: boolean, sizes: RetroResize | null): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran phase by phase, one phase owner a phase.`,
     pack === null ? `Session ids (phase owners, merger): ${sessions.join(", ")}` : `Measurement and ledger triage: ${pack}; read it first`,
@@ -39,8 +42,18 @@ export function retroPrompt(id: string, sessions: string[], inefficient: string[
       : "The runner's `fableOverride` setting was off.",
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
     `Same fix again lines of the phase reports, the root-cause ideas their owners wrote:\n${sameFix.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
+    sizes === null
+      ? "The story did not run far from its size: resize no story."
+      : [
+          `The story ran far from its size: resize the open stories that do the same kind of work (your resize step). \`npm run backlog -- resize-candidates ${id}\` printed:`,
+          ...sizes.candidates,
+          `Add \`--all\` for the open stories outside its epic. Phase 1's Resized line: ${sizes.resized}`,
+        ].join("\n"),
   ].join("\n\n");
 }
+
+/** The retro prompt's resize step: the `resize-candidates` lines of a story that ran far from its size, and phase 1's *Resized* line. */
+export type RetroResize = { candidates: readonly string[]; resized: string };
 
 /** The auditor's prompt: the standing epic, the refill story, and the ids of the stories the refill added (`standing-epics.md#auditor`). */
 export function auditorPrompt(epic: string, refill: string, added: string[], cwd: string): string {

@@ -755,6 +755,23 @@ describe("run-queue and the optimize launcher", () => {
     assert.equal(w.detached.length, 1, "the optimize follows");
     assert.ok(w.lines.includes("run-queue: retro for alpha runs (2 phases ran)"), w.lines.join("\n"));
     assert.ok(!w.story("alpha").spent!.some((e) => e.skipped !== undefined));
+    const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
+    assert.ok(prompt.includes("The story did not run far from its size: resize no story.") && !prompt.includes("resize-candidates"), prompt);
+  });
+
+  it("runs the retro of a quiet one-phase story that ran far from its size, naming its candidates and phase 1's Resized line", async () => {
+    const w = world(["alpha"], { phases: 1 });
+    w.usage = [10];
+    quietRun(w);
+    putStory(w.root, storyOf("alpha", { size: 3 }));
+    putStory(w.root, storyOf("beta", { epic: "alpha-epic.md", size: 2, priority: null }));
+    w.reportBody = "- Resized: none\n";
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "beta, with no priority, is left open and not ready");
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs (it ran far from its size)"), w.lines.join("\n"));
+    const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
+    const lines = ["alpha: first estimate 3, ran 1: it ran far from its size (under)", "open stories of epic alpha-epic.md:", "  beta  size 2, ratio 1"];
+    assert.ok(prompt.includes(`\`npm run backlog -- resize-candidates alpha\` printed:\n${lines.join("\n")}\nAdd \`--all\``), prompt);
+    assert.ok(prompt.includes("Phase 1's Resized line: none"), prompt);
   });
 
   it("logs the short skip line for a story with skipRetro that the gate would skip too", async () => {

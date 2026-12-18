@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "4719025eff96",
+    "hash": "3dc49f3ec1a2",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "0b16d4090929",
+    "hash": "904e83b8efe2",
     "reads": [
       "tsconfig.json"
     ],
@@ -823,11 +823,30 @@
     "tracked": true
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "93604ed644e5",
+    "hash": "5d1616d881fa",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/backlog-refine.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-resize.test.ts": {
+    "hash": "d3f580b2dd78",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/backlog-resize.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-sizes.test.ts": {
+    "hash": "cc8bb41aedf0",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -951,7 +970,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "c39e89888283",
+    "hash": "50ed85ff4f5e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1758,7 +1777,7 @@
     "tracked": true
   },
   "scripts/lib/retro-gate.test.ts": {
-    "hash": "5384b4438060",
+    "hash": "da4c4bd41010",
     "reads": [
       "tsconfig.json"
     ],
@@ -1922,7 +1941,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-prompts.test.ts": {
-    "hash": "a6810cfa192c",
+    "hash": "b72dd624ce87",
     "reads": [
       "tsconfig.json"
     ],
@@ -1995,7 +2014,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "a4e662b0c212",
+    "hash": "a0d42a4390a8",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3205,7 +3224,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "0eb44f2b308c",
+    "hash": "2a7415bdd0fc",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

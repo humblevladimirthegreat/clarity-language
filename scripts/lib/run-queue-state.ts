@@ -198,6 +198,16 @@ export function reportSameFix(report: string): string {
 }
 
 /**
+ * A phase report's *Resized* line (`runs.md#phase-report`), phase 1's resize of its own story from its map: the old and
+ * the new size, the cost the map found and the open stories like it, for the retro; `none` when the report has no such
+ * line, as a later phase's or one written before the line was asked for.
+ */
+export function reportResized(report: string): string {
+  const m = /^[-*]?[ \t]*\**Resized:?\**:?[ \t]*(.*)$/m.exec(report);
+  return m?.[1]?.trim().replace(/^`(.*)`$/, "$1").trim() || "none";
+}
+
+/**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
  * (docs/meta/procedures/runs.md#after-each-phase): every path but Markdown editor notes that are not the
  * story's handoff and that the handoff does not name, and the story's own record and log files on its branch

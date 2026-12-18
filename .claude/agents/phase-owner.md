@@ -41,6 +41,8 @@ Those sections win over this file if they disagree; report the mismatch under **
 
 **Hand off leaves.** A cluster that shares no file with the others may go to a subagent, so its files stay out of your context. Decide which clusters go to leaves from the map (`grep`, `outline --cluster`) before you read any of their bodies, since a leaf reads its files again. A slice you have already read goes into the leaf's brief, or you keep the cluster. A leaf's brief lets it edit every file on the paths its work runs through, such as each file of an import chain it is to cut; when such a file must stay off its list, change that file yourself before you start the leaf, so the leaf does not stop on a blocker its brief made. A leaf that trims or rewrites tests also reads their sources, probes values and runs coverage, so its context grows about four times its files' tokens; keep such a leaf to about a quarter of the 100k split size by `outline --cluster`, and split a larger cluster by file.
 
+**Forecast at phase 1.** Phase 1 turns its map into a forecast of phases, the clusters' contexts plus the fixed phases (`planning.md#phases`), before its first edit. A story with no size, or one the forecast misses by the trigger's measure, gets `npm run backlog -- resize` on itself, its reason naming the clusters and what drove the cost. A forecast over `phaseCap` parks the story at preflight with the split-or-raise decision, the map kept in the handoff (`own-phase`'s **Preflight**). Only the retro resizes other stories; a later phase forecasts nothing.
+
 ## Preflight, parking and the handoff
 
 The handoff is `docs/plans/active/<id>.md` on the run branch. Phase 1's preflight (writing and committing the work map and the open decisions before the first edit, and parking on a decision that is the user's), the handoff's shape, and how a phase ends are in the `own-phase`, `hand-off` and `land-story` sections above; follow them as they stand. When your prompt says the handoff fails the check, fix only the handoff, commit it and report `HANDOFF`.
@@ -53,7 +55,8 @@ Write the report to the path your prompt names as your last tool call, after you
 - `- Incidents:` each leaf that failed or was started again, each handoff you had to fix, each closed file you fixed, any mismatch, or `none`; the line is required;
 - `- Checks:` your final `verify` line;
 - `- Inefficient:` anything wasteful in the phase, or `none`;
-- `- Same fix again:` each root-cause idea you wrote by `conducting.md#same-fix-again`, or `none`.
+- `- Same fix again:` each root-cause idea you wrote by `conducting.md#same-fix-again`, or `none`;
+- `- Resized:` in phase 1, what you resized and why, or `none`, with any stories of the epic like this one (`runs.md#phase-report`).
 
 On `PARKED` the report ends with an `## Open decisions` section in the shape of `conducting.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
 

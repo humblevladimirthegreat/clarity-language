@@ -396,7 +396,7 @@ describe("backlog: new", () => {
     const { out, text, record, events, before, after } = newPriority;
     assert.equal(out.code, 0);
     assert.match(out.lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
-    assert.equal(out.lines.length, 1);
+    assert.equal(out.lines[1], "size hint for b (size none, effort high, areas tooling):", "then the hint for sizing it");
     assert.deepEqual(parseStoryFile(storyId("b"), text, false).file, { epic: "e.md", after: ["a"], related: [], effort: "high", size: null, defer_until: null, id: "b", body: "The second part.\n", done: false });
     assert.doesNotMatch(text, /status|priority/);
     assert.deepEqual(record, { life: { status: "todo" }, priority: { value: 1.5, by: "user", at: SEED_AT }, skipRetro: false, created: SEED_AT, staged: {} });
@@ -910,7 +910,7 @@ describe("backlog: priority", () => {
     assert.deepEqual(r.records, { c: null, staged: { c: { value: 2, by: "agent", at: SEED_AT } } }, "a story main does not have gets no record");
     // A story `main` has is set on its own record, from a run branch too.
     assert.deepEqual(r.setA, { lines: ["set story a to p3, by agent"], errors: [], code: 0 });
-    assert.deepEqual(r.newD, ["staged its priority on a, to be set when a is done"]);
+    assert.deepEqual(r.newD, ["staged its priority on a, to be set when a is done", "size hint for d (size none, effort high, areas tooling):", "done stories of epic e.md: none", "done stories with the same areas and effort: none"]);
     assert.deepEqual(r.events, [
       ["agent", { kind: "priority-staged", id: "a", story: "c", value: 2 }],
       ["agent", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }],

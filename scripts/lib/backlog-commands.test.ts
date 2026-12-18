@@ -422,6 +422,7 @@ const samples: Sample = (() => {
     "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" } },
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
+    resize: { from: story(todo), command: { kind: "resize", id: "s", from: 2, to: 4, reason: "the map", after: null, phase: null } },
     removed: { from: story(todo), command: { kind: "removed", subject: { kind: "story", id: "s" } } },
     "cloud-launched": { from: story(todo), command: { kind: "cloud-launched", id: "s" } },
     "cloud-fired": { from: story(todo, { cloud: launched }), command: { kind: "cloud-fired", id: "s", session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 } },
