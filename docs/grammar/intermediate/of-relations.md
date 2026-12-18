@@ -81,7 +81,7 @@ form hehugom = about | job about | set overlay.ofRelation
 row overlay.ehugom.h | word | allowed
   slot: h root ehugom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
-  also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question
+  also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-question
   accept: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.
   teach: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel. ; zazozon vezuyol. yel hehugom blar. ; zazozon vezuyol hehugom blalazun bahelan.
 -->

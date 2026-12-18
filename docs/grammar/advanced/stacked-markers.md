@@ -35,7 +35,7 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception
   accept: zanal gruodol vuzuvem.
   teach: zanal gruodol vuzuvem. ; zazozon hruodol vowurol. ; yruodol.
 -->

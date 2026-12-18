@@ -86,7 +86,7 @@ stamp: #can-xa | rows b1c0f7626732 | prose 8dc409ed2977 | confirmed by agent 202
 rows: 1 (src/grammar/intention/ability.ts)
 row abilitySlot | word | allowed | rejects abilitySlot
   slot: v|g
-  also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length, can-and-cant.md#ability, can-and-cant.md#ability
+  also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length, can-and-cant.md#ability, can-and-cant.md#ability, conversation-length.md#conversation-length
   accept: zazozon vozuyexal.
   teach: zazozon vozuyexal. ; zazozon gozuyexal. ; yalazuxon.
   reject: zodozexal vowurol.

@@ -42,12 +42,12 @@ row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception
   accept: zalazun dragel vayebel.
   teach: h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel.
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#counts
+  also cites: numbers.md#counts, phonotactics.md#number-word-exception
   accept: zalazun dragel vayebel.
   teach: zogozelx gragel vuzuvem.
 -->

@@ -233,7 +233,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
-  also cites: spans-as-words.md#one-of-a-title
+  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
 -->

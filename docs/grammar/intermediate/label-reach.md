@@ -109,6 +109,7 @@ rows: 1 (src/grammar/predication/core.ts)
 form ore
 row reading.looseIdentityHostless | word | allowed
   slot: g root ore -m
+  also cites: label-reach.md#identity-endings
   accept: zalazun danal gorem varuyol.
   teach: zahelan danal gorem varuyol.
 -->
