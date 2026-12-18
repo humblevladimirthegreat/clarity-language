@@ -147,7 +147,7 @@ export const grammar = {
       shape: "word",
       rejection: "dateFields",
       slotsList: "rejected",
-      slots: [{ body: { markers: ["roe"], groupCount: { min: 4 } } }],
+      slots: [{ family: ["number"], body: { markers: ["roe"], groupCount: { min: 4 } } }],
       status: "closed",
       decision: "D-101",
       advice: "Write the year as one digit group (`h_#22,7,2026`).",
