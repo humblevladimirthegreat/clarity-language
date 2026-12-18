@@ -17,7 +17,7 @@
 
   "claim": 3,
 
-  "edge:force": 7,
+  "edge:force": 0,
 
   "edge:polar": 0,
 
@@ -25,7 +25,7 @@
 
   "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 2,
+  "hookJob:extraNoun": 0,
 
   "hookJob:genitive": 0,
 
@@ -131,7 +131,7 @@
 
   "slot:listener": 0,
 
-  "slot:newMember": 4,
+  "slot:newMember": 0,
 
   "slot:speaker": 0,
 
@@ -141,7 +141,7 @@
 
   "unit:h": 0,
 
-  "unit:linker": 3,
+  "unit:linker": 0,
 
   "unit:writingSpan": 0,
 
