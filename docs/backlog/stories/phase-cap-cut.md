@@ -61,6 +61,8 @@ The runner merges it as any `DONE`: the full verify after the merge's rebase is 
    **Class:** blocking, Process.
    **Recommendation (medium):** (a). A park's decision can change the work already done, so a merge before the answer may land something the answer undoes; the cap's split has no such question. Revisit once the cap cut has run a few times and the parks' waiting times are measured.
 
+   **User decision (2026-12-18):** (a). A park's decision can change the work already done, so a merge before the answer may land something the answer undoes; the cap's split has no such question. Revisit once the cap cut has run a few times and the parks' waiting times are measured.
+
 ## Definition of Done
 
 - The handoff's `Work map` holds a `landable` or `not landable (<reason>)` field for each cluster, and a `Landable cut` line follows the **Status:** line; `npm run -s handoff-check` reports a handoff that lacks either, with a test for each.
