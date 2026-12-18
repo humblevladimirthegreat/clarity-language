@@ -4930,7 +4930,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "80df275d4b77",
+    "hash": "e2bea6f4d620",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
