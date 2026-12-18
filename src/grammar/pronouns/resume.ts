@@ -37,9 +37,9 @@ export const grammar = {
       id: "resolve.content.bound",
       shape: "reach",
       summary: "-r binds an earlier content word",
-      dependsOn: "antecedent",
+      anaphor: { kind: "content", side: "bound" },
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:content", classNote: "Whole-stem resume" },
+      reads: { class: "link", classNote: "Whole-stem resume" },
       // The realizer writes a resume pinned to one sense as `←` and the root in the sense it pins, with the pin marked
       // (`dodozerl` → `d-←dog.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
       prefer: { realize: "pronounLeaf" },
@@ -155,9 +155,9 @@ export const grammar = {
       id: "resolve.content.unbound",
       shape: "reach",
       summary: "-r with no earlier match (the one you both know)",
-      dependsOn: "none",
+      anaphor: { kind: "content", side: "unbound" },
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:content" },
+      reads: { class: "link" },
       // The realizer writes a pinned resume with no earlier word of its sense as `←` and the root in the sense it pins,
       // with the pin marked (`zodozerm` → `z-←loyalty.pinned`), and a built word's by its whole word (`zuoxuvuvur` →
       // `z-←against-x-fight`; `pronounLeaf`, src/realize/terms-pronoun.ts).
@@ -196,9 +196,9 @@ export const grammar = {
       shape: "reach",
       summary: "number -r binds an earlier number",
       taughtAt: "number-markers.md#number-endings",
-      dependsOn: "antecedent",
+      anaphor: { kind: "number", side: "bound" },
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:number", classNote: "A number resumed with `-r`" },
+      reads: { class: "link", classNote: "A number resumed with `-r`" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -216,9 +216,9 @@ export const grammar = {
       shape: "reach",
       summary: "role -r binds an earlier role compound",
       taughtAt: "roles.md#role-compounds",
-      dependsOn: "antecedent",
+      anaphor: { kind: "role", side: "bound" },
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:role", classNote: "Resume by role compound" },
+      reads: { class: "link", classNote: "Resume by role compound" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },

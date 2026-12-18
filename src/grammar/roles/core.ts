@@ -185,9 +185,9 @@ export const grammar = {
       shape: "reach",
       summary: "role -r with no earlier match",
       taughtAt: "roles.md#role-compounds",
-      dependsOn: "none",
+      anaphor: { kind: "role", side: "unbound" },
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:role" },
+      reads: { class: "link" },
       status: "allowed",
       // The class key's hand anchor first (`anaphor:role`, as on `resolve.role.bound`).
       cite: [

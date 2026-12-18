@@ -130,8 +130,7 @@ export const grammar = {
     {
       id: "numberResumeUnbound",
       shape: "predicate",
-      rejection: "numberResumeUnbound",
-      bind: { kind: "number", state: "unbound" },
+      anaphor: { kind: "number", side: "unbound" },
       status: "allowed",
       message: "a number -r needs an earlier number with the same marker and digits",
       cite: [

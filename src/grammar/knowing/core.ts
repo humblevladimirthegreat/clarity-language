@@ -116,7 +116,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+"] } }, amount: { family: ["number"], body: { sign: ["+"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+"] } }, offset: true },
       status: "closed",
       decision: "D-10",
       message: "an offset may not go against its word's own time (MEMORY past, LIVE now, PLAN later), and zero has no sign",
@@ -156,7 +156,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+", "-"] } }, amount: { family: ["number"], body: { sign: ["+", "-"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+", "-"] } }, offset: true },
       status: "closed",
       decision: "D-10",
       cite: [
@@ -184,7 +184,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "overlay.plan" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["-"] } }, amount: { family: ["number"], body: { sign: ["-"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["-"] } }, offset: true },
       status: "closed",
       decision: "D-10",
       cite: [
