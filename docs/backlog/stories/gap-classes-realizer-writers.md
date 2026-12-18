@@ -6,7 +6,7 @@
   ],
   "related": [],
   "effort": "high",
-  "size": 4,
+  "size": 3,
   "defer_until": null,
   "areas": [
     "engine"
