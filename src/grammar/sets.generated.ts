@@ -110,13 +110,14 @@ export type ClosedPolarJob =
   | "yesForNow";
 
 /** The members of the `closed.pronoun` set. */
-export type ClosedPronounMember = "alen" | "awan" | "awanx" | "ayan" | "ayanx" | "eyen" | "uwen" | "uwenx";
+export type ClosedPronounMember = "alen" | "awan" | "awanx" | "ayam" | "ayan" | "ayanx" | "eyen" | "uwen" | "uwenx";
 /** The job ids the `closed.pronoun` set's rows carry. */
 export type ClosedPronounJob =
   | "allOfUs"
   | "generic"
   | "listener"
   | "meAndMine"
+  | "softWe"
   | "speaker"
   | "topic"
   | "youAll"
@@ -454,6 +455,7 @@ export type ParserClosedEntriesMember =
   | "knot"
   | "lightbulb"
   | "lion"
+  | "lockAndKey"
   | "lungs"
   | "map"
   | "memo"
@@ -1384,6 +1386,7 @@ export type JobId =
   | "soResult"
   | "soThat"
   | "soThatOnly"
+  | "softWe"
   | "soleFor"
   | "speaker"
   | "startWith"
@@ -1446,8 +1449,8 @@ export const GRAMMAR_SETS = {
     ],
   },
   "closed.pronoun": {
-    members: ["alen", "awan", "awanx", "ayan", "ayanx", "eyen", "uwen", "uwenx"],
-    jobs: ["allOfUs", "generic", "listener", "meAndMine", "speaker", "topic", "youAll", "youAndMe"],
+    members: ["alen", "awan", "awanx", "ayam", "ayan", "ayanx", "eyen", "uwen", "uwenx"],
+    jobs: ["allOfUs", "generic", "listener", "meAndMine", "softWe", "speaker", "topic", "youAll", "youAndMe"],
   },
   "closed.stance": {
     members: ["yam", "yar", "yer", "yom", "yor", "yum", "yur"],
@@ -1608,10 +1611,10 @@ export const GRAMMAR_SETS = {
   "parser.CLOSED_ENTRIES": {
     members: [
       "ballot", "check", "clock", "compass", "construction", "crossedFingers", "east", "egg", "film", "fries", "gemini",
-      "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion", "lungs", "map",
-      "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest", "person", "present", "record",
-      "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan", "tool", "walk", "wave",
-      "west", "zebra",
+      "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion", "lockAndKey",
+      "lungs", "map", "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest", "person",
+      "present", "record", "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan",
+      "tool", "walk", "wave", "west", "zebra",
     ],
   },
   "parser.DIRECTIVE_ACTS": {
