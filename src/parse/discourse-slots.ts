@@ -1,15 +1,19 @@
 /**
  * The discourse slots (interpreter.md#discourse-slots): each piece of state that crosses a period, with what sets it,
  * what reads it, what ends it, whether each speaker keeps their own, and whether it reaches into a quote or an aside.
- * Nothing inside an aside sets a slot (spans.md#asides-th). Each cell
- * cites the section that states it; a cell no page states is `unstated` and keeps what the code does today, which it
- * names, as in the boundary table (interpreter.md#boundaries).
+ * Nothing inside an aside sets a slot (spans.md#asides-th). Each slot states its carry class ({@link SLOTS}, the
+ * glossary's carry values, word-reach.md#past-the-period), and {@link carryRule} gives each cell's verdict from it;
+ * {@link SLOT_CITES} keeps the section that states each derived cell, and {@link SLOT_OVERRIDES} keeps each cell the
+ * rule does not give, with its cite, or `unstated` with what the code does today where no page states it, as in the
+ * boundary table (interpreter.md#boundaries).
  *
- * Consulted by `carriedFrames` (carry.ts) for its end events and its per-speaker rule, and by the reader's
- * `pointBackLinks` (read.ts) for whether a point-back looks past a speaker change or out of a quote. The `supposition`
- * row's end events are its owner's carried NOTIONAL frame's, so `carriedFrames` keeps it (`suppositions`); its test holds
- * the two rows' end cells equal.
+ * Consulted by `carriedFrames` (carry.ts) for its end events and its per-speaker rule, by the parser's `endSlots`
+ * (resolve.ts) through {@link slotEnd}, and by the reader's `pointBackLinks` (read.ts) for whether a point-back looks
+ * past a speaker change or out of a quote. The `supposition` row's end events are its owner's carried NOTIONAL frame's,
+ * so `carriedFrames` keeps it (`suppositions`); both are `frame`, so the rule gives them the same end cells.
  */
+import { assertNever, invariant } from "../assert.js";
+import type { TraitCarry } from "../grammar/traits.js";
 
 /** The slots. */
 export type SlotId = "carriedFrame" | "topic" | "resume" | "rolePointer" | "tag" | "standInBack" | "hookResume" | "asOfResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
@@ -65,9 +69,6 @@ export type SlotRow = {
   anchors: readonly string[];
 };
 
-/** Every slot, in the table's row order. */
-export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "resume", "rolePointer", "tag", "standInBack", "hookResume", "asOfResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
-
 /** The end events, each with the English of what it is. */
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
   newValue: "a new value",
@@ -97,191 +98,222 @@ const VOCATIVE = "speech-moves.md#vocative";
 const QUOTED_PERSON = "spans.md#exact-approximate-proper";
 const SEVERAL = "collectives.md#addressing-several-people";
 
-/** Stated as passing into an aside: a back reference in it reads the value where the aside sits. */
-const asidePasses = (anchor: string): AsideCell => ({ verdict: "passes", anchor });
-const asideBlocks: AsideCell = { verdict: "blocks", anchor: ASIDES };
+/** A slot as written: its English, what sets and reads it, the sections that state it, and its carry class. */
+type SlotSource = Omit<SlotRow, "id" | "endedBy" | "kept" | "quote" | "aside"> & { carry: TraitCarry };
 
-const ends = (anchor: string): EndCell => ({ verdict: "ends", anchor });
-const keeps = (anchor: string): EndCell => ({ verdict: "keeps", anchor });
-/**
- * A goodbye ends the value for the sentences after it; the goodbye sentence itself still reads it, so you can answer,
- * agree or point back as you leave (the anchor states both).
- */
-const goodbyeEndsAfter = (anchor: string): EndCell => ({ verdict: "ends", anchor, eventSentence: { verdict: "keeps", anchor } });
-
-/** The discourse slot table. */
-export const DISCOURSE_SLOTS: readonly SlotRow[] = [
-  {
-    id: "carriedFrame",
+/** Every slot, in the table's row order, with its carry class (`TRAIT_CARRIES`, traits.ts). */
+export const SLOTS: Readonly<Record<SlotId, SlotSource>> = {
+  carriedFrame: {
     what: "the carried frame: a channel, holder or NOTIONAL, a dated channel with its offset",
     setBy: "a channel, NOTIONAL or holder on a statement's main clause",
     readBy: { what: "a later statement with no such frame of its own", links: ["carriedFrame carry:"] },
-    endedBy: {
-      newValue: ends(CARRY),
-      statementWord: ends(CARRY),
-      byTheWay: ends(CARRY),
-      next: keeps(CARRY),
-      goodbye: { verdict: "ends", anchor: CARRY, everyone: true },
-    },
-    kept: { verdict: "speaker", anchor: CARRY },
-    quote: { verdict: "blocks", anchor: CARRY },
-    aside: asideBlocks,
     anchors: [CARRY, "holder.md#naming-a-holder", NOTIONAL, "dated-channel.md#counting-from-now"],
+    carry: "frame",
   },
-  {
-    id: "topic",
+  topic: {
     what: "the topic",
     setBy: "an `/x/` introduce or return at the start of a sentence",
     readBy: { what: "the topic pronoun", links: ["anaphor anaphor:topic"] },
-    endedBy: { newValue: ends(TOPIC), statementWord: keeps(TOPIC), byTheWay: ends(TOPIC), next: ends(TOPIC), goodbye: ends(TOPIC) },
-    kept: { verdict: "shared", anchor: TOPIC },
-    quote: { verdict: "blocks", anchor: TOPIC_QUOTE },
-    aside: asidePasses(ASIDE_TOPIC),
     anchors: [TOPIC, "topic.md#topic-pronoun"],
+    carry: "thread",
   },
-  {
-    id: "resume",
+  resume: {
     what: "the latest word with each stem (a sense-pinned resume, the latest of that sense)",
     setBy: "a word with the stem, its own kind first, then any",
     readBy: { what: "a whole-stem resume on `-r` (`zazozor`, `zodozer`)", links: ["anaphor anaphor:content"] },
-    endedBy: { newValue: ends(RESUME_STEM), statementWord: keeps(RESUME_STEM), byTheWay: keeps(RESUME_STEM), next: keeps(RESUME_STEM), goodbye: ends(RESUME_STEM) },
-    kept: { verdict: "shared", anchor: RESUME_STEM },
-    quote: { verdict: "blocks", anchor: RESUME_STEM },
-    aside: asidePasses(ASIDES),
     anchors: [RESUME_STEM, "resume-sense.md#resume-sense"],
+    carry: "pointer",
   },
-  {
-    id: "rolePointer",
+  rolePointer: {
     what: "who filled each part (doer, the one it happens to, the one told) in the latest sentence with someone in it",
     setBy: "a sentence with someone in that part",
     readBy: { what: "a role pointer (`zwuzer`, `zwudar`, `zwuzur`)", links: ["anaphor anaphor:pointer"] },
-    endedBy: { newValue: ends(POINTERS), statementWord: keeps(POINTERS), byTheWay: keeps(POINTERS), next: keeps(POINTERS), goodbye: ends(POINTERS) },
-    kept: { verdict: "shared", anchor: POINTERS },
-    quote: { verdict: "blocks", anchor: POINTERS },
-    aside: asidePasses(ASIDES),
     anchors: [POINTERS],
+    carry: "pointer",
   },
-  {
-    id: "tag",
+  tag: {
     what: "the one each tag letter was given to",
     setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwal`, `zeyel zwan`)",
     readBy: { what: "a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", links: ["anaphor anaphor:tag"] },
-    endedBy: { newValue: ends(TAG), statementWord: keeps(TAG), byTheWay: keeps(TAG), next: keeps(TAG), goodbye: ends(TAG) },
-    kept: { verdict: "shared", anchor: TAG },
-    quote: { verdict: "blocks", anchor: TAG },
-    aside: asidePasses(ASIDES),
     anchors: [TAG],
+    carry: "pointer",
   },
-  {
-    id: "standInBack",
+  standInBack: {
     what: "the latest content per act vowel",
     setBy: "a sentence, by its act vowel (none states), or a dependent a stand-in of that vowel fills",
     readBy: { what: "a stand-in on `-rth`", links: ["standInBack lexReading:standInBack"] },
-    endedBy: { newValue: ends(BACK), statementWord: keeps(BACK), byTheWay: keeps(BACK), next: keeps(BACK), goodbye: goodbyeEndsAfter(BACK) },
-    kept: { verdict: "shared", anchor: BACK },
-    quote: { verdict: "blocks", anchor: BACK },
-    aside: asidePasses(ASIDES),
     anchors: [BACK],
+    carry: "pointer",
   },
-  {
-    id: "hookResume",
+  hookResume: {
     what: "the latest landmark, whatever named it (a stacked `-r` hook looks first for the latest an extra-noun hook with its vowels named; a hooked join on `/h/` takes the latest time landmark)",
     setBy: "an extra-noun hook with a landmark, a word that hosts a `bl-` word, or a hooked join with its landmark",
     readBy: { what: "an extra-noun hook on `-r` (`er`, `aor`), and a hooked join with `r` (`zerxual`, `hurxal`)", links: ["hookResume hookJob:resume", "anaphor anaphor:landmark"] },
-    endedBy: { newValue: ends(RESUME), statementWord: keeps(RESUME), byTheWay: keeps(RESUME), next: keeps(RESUME), goodbye: goodbyeEndsAfter(RESUME) },
-    kept: { verdict: "shared", anchor: RESUME },
-    quote: { verdict: "blocks", anchor: RESUME },
-    aside: asidePasses(ASIDES),
     anchors: [RESUME, "hooked-joins.md#hooked-joins-point-back"],
+    carry: "pointer",
   },
-  {
-    id: "asOfResume",
+  asOfResume: {
     what: "the latest as-of pair of each letter (`/h/`, `/ɡ/`, `/w/`, `/th/`), ledger or bookmark, with its `/b/` snapshot",
     setBy: "an as-of word on `-m` and its snapshot (`henam bl_#22,7`, `hunom …`)",
     readBy: { what: "an as-of word on `-r` of the same letter (`henar`, `hunor`)", links: ["anaphor anaphor:asOf"] },
-    endedBy: { newValue: ends(AS_OF), statementWord: keeps(AS_OF), byTheWay: keeps(AS_OF), next: keeps(AS_OF), goodbye: goodbyeEndsAfter(AS_OF) },
-    kept: { verdict: "shared", anchor: AS_OF },
-    quote: { verdict: "blocks", anchor: AS_OF },
-    aside: asidePasses(ASIDES),
     anchors: [AS_OF, "as-of.md#stance-as-of"],
+    carry: "pointer",
   },
-  {
-    id: "supposition",
+  supposition: {
     what: "the NOTIONAL supposition a question points to: the latest NOTIONAL frame still in force, by either speaker",
     setBy: "a stated reading with a NOTIONAL frame; its owner's carried NOTIONAL frame, so the owner's events end it",
     readBy: { what: "a question with a NOTIONAL frame", links: ["supposition link:supposition"] },
-    endedBy: {
-      newValue: ends(NOTIONAL_ENDS),
-      statementWord: ends(CARRY),
-      byTheWay: ends(CARRY),
-      next: keeps(CARRY),
-      goodbye: { verdict: "ends", anchor: CARRY, everyone: true },
-    },
-    kept: { verdict: "shared", anchor: NOTIONAL },
-    quote: { verdict: "blocks", anchor: NOTIONAL },
-    aside: asideBlocks,
     anchors: [NOTIONAL, NOTIONAL_ENDS, CARRY],
+    carry: "frame",
   },
-  {
-    id: "sentenceBefore",
+  sentenceBefore: {
     what: "the sentence before",
     setBy: "every sentence",
     readBy: {
       what: "a sentence linker, a discourse hook, a polar word, a short reply (its rebuilt clause, `read-reply.ts`)",
       links: ["linker unit:linker", "discourse edge:hook", "discourse hookJob:discourse", "polar edge:polar"],
     },
-    endedBy: { newValue: ends(LINKERS), statementWord: keeps(PAST), byTheWay: keeps(PAST), next: keeps(LINKERS), goodbye: goodbyeEndsAfter(PAST) },
-    kept: { verdict: "shared", anchor: PAST },
-    quote: { verdict: "blocks", anchor: PAST },
-    aside: asideBlocks,
     anchors: [LINKERS, PAST, "hooks.md#discourse-hooks", "questions.md#polar-particle"],
+    carry: "pointer",
   },
-  {
-    id: "answer",
+  answer: {
     what: "the question an answer fills",
     setBy: "a question",
     readBy: { what: "the reply right after it", links: ["answer answer:answer"] },
-    endedBy: { newValue: ends(FILL), statementWord: keeps(FILL), byTheWay: ends(FILL), next: ends(FILL), goodbye: goodbyeEndsAfter(FILL) },
-    kept: { verdict: "shared", anchor: FILL },
-    quote: { verdict: "blocks", anchor: FILL },
-    aside: asideBlocks,
     anchors: [FILL],
+    carry: "thread",
   },
-  {
-    id: "listener",
+  listener: {
     what: "who *you* is: the one the speaker last called; with no call and two people talking, the other one",
     setBy: "a call (`/y/` + a name or title in `-n`)",
     readBy: { what: "singular `awa` (*you*, `zawan`) in any role", links: ["listener slot:listener"] },
-    endedBy: {
-      newValue: ends(VOCATIVE),
-      statementWord: keeps(VOCATIVE),
-      byTheWay: keeps(VOCATIVE),
-      next: keeps(VOCATIVE),
-      goodbye: { verdict: "ends", anchor: VOCATIVE, everyone: true },
-    },
-    kept: { verdict: "speaker", anchor: VOCATIVE },
-    quote: { verdict: "blocks", anchor: QUOTED_PERSON },
-    aside: asidePasses(ASIDES),
     anchors: [VOCATIVE],
+    carry: "address",
   },
-  {
-    id: "addressees",
+  addressees: {
     what: "who *you all* is: everyone the speaker's calls named; with no call, everyone else in the conversation",
     setBy: "a call (`/y/` + a name or title in `-n`), which adds the people it names; a new call never ends the value",
     readBy: { what: "plural `awanx` (*you all*, `zawanx`) in any role", links: ["addressees slot:addressees"] },
-    endedBy: {
-      newValue: keeps(SEVERAL),
-      statementWord: keeps(SEVERAL),
-      byTheWay: keeps(SEVERAL),
-      next: keeps(SEVERAL),
-      goodbye: { verdict: "ends", anchor: SEVERAL, everyone: true },
-    },
-    kept: { verdict: "speaker", anchor: SEVERAL },
-    quote: { verdict: "blocks", anchor: SEVERAL },
-    aside: asidePasses(SEVERAL),
     anchors: [SEVERAL],
+    carry: "address",
   },
-];
+};
+
+/** Every slot, in the table's row order. */
+export const SLOT_IDS: readonly SlotId[] = Object.keys(SLOTS) as SlotId[];
+
+/** A column of the slot table: an end event, or whether the value is kept per speaker and reaches a quote or an aside. */
+export type SlotColumn = EndEvent | "kept" | "quote" | "aside";
+
+/** A cell as the class rule gives it, before its cite: what the column's cell type holds but the anchor. */
+export type CarryRuleCell =
+  | { column: EndEvent; verdict: "ends" | "keeps"; everyone?: true; eventSentence?: "keeps" }
+  | { column: "kept"; verdict: "speaker" | "shared" }
+  | { column: "quote"; verdict: "blocks" }
+  | { column: "aside"; verdict: "passes" | "blocks" };
+
+/**
+ * The carry rule (word-reach.md, `carry`): a new value ends every class; a written statement word ends only a `frame`,
+ * *next* only a `thread`, and *by the way* both. A goodbye ends every class: a `frame` or an `address` at once and every
+ * speaker's, since each speaker keeps their own; a `thread` or a `pointer` after the goodbye sentence, which still reads
+ * it, so you can answer, agree or point back as you leave. A quote starts with nothing carried, and only a `pointer` or
+ * an `address` enters your aside.
+ */
+export function carryRule(carry: TraitCarry, column: SlotColumn): CarryRuleCell {
+  const own = carry === "frame" || carry === "address";
+  switch (column) {
+    case "newValue":
+      return { column, verdict: "ends" };
+    case "statementWord":
+      return { column, verdict: carry === "frame" ? "ends" : "keeps" };
+    case "byTheWay":
+      return { column, verdict: carry === "frame" || carry === "thread" ? "ends" : "keeps" };
+    case "next":
+      return { column, verdict: carry === "thread" ? "ends" : "keeps" };
+    case "goodbye":
+      return own ? { column, verdict: "ends", everyone: true } : { column, verdict: "ends", eventSentence: "keeps" };
+    case "kept":
+      return { column, verdict: own ? "speaker" : "shared" };
+    case "quote":
+      return { column, verdict: "blocks" };
+    case "aside":
+      return { column, verdict: carry === "pointer" || carry === "address" ? "passes" : "blocks" };
+    default:
+      return assertNever(column);
+  }
+}
+
+/**
+ * The section that states each derived cell (every cell that is not an override), by slot: `all` for each column the
+ * slot names no section of its own for.
+ */
+export const SLOT_CITES: Readonly<Record<SlotId, { all: string } & Partial<Record<SlotColumn, string>>>> = {
+  carriedFrame: { all: CARRY, aside: ASIDES },
+  topic: { all: TOPIC, quote: TOPIC_QUOTE },
+  resume: { all: RESUME_STEM, aside: ASIDES },
+  rolePointer: { all: POINTERS, aside: ASIDES },
+  tag: { all: TAG, aside: ASIDES },
+  standInBack: { all: BACK, aside: ASIDES },
+  hookResume: { all: RESUME, aside: ASIDES },
+  asOfResume: { all: AS_OF, aside: ASIDES },
+  supposition: { all: CARRY, newValue: NOTIONAL_ENDS, quote: NOTIONAL, aside: ASIDES },
+  sentenceBefore: { all: PAST, newValue: LINKERS, next: LINKERS },
+  answer: { all: FILL, aside: ASIDES },
+  listener: { all: VOCATIVE, quote: QUOTED_PERSON, aside: ASIDES },
+  addressees: { all: SEVERAL },
+};
+
+/** A slot's cell, by column. */
+type CellOf<C extends SlotColumn> = C extends EndEvent ? EndCell : C extends "kept" ? KeptCell : C extends "quote" ? QuoteCell : AsideCell;
+
+/**
+ * The cells the carry rule does not give, each with its cite, and every `unstated` cell, with what the code does today.
+ * A goodbye ends a whole-stem resume, a role pointer, a tag and the topic at the goodbye sentence itself; the topic
+ * reaches into an aside and the sentence before does not; a new call adds to who *you all* is; and the supposition is
+ * shared, by either speaker.
+ */
+export const SLOT_OVERRIDES: Readonly<Partial<Record<SlotId, { [C in SlotColumn]?: CellOf<C> }>>> = {
+  topic: { goodbye: { verdict: "ends", anchor: TOPIC }, aside: { verdict: "passes", anchor: ASIDE_TOPIC } },
+  resume: { goodbye: { verdict: "ends", anchor: RESUME_STEM } },
+  rolePointer: { goodbye: { verdict: "ends", anchor: POINTERS } },
+  tag: { goodbye: { verdict: "ends", anchor: TAG } },
+  supposition: { kept: { verdict: "shared", anchor: NOTIONAL } },
+  sentenceBefore: { aside: { verdict: "blocks", anchor: ASIDES } },
+  addressees: { newValue: { verdict: "keeps", anchor: SEVERAL } },
+};
+
+/** A rule cell with its anchor, as the table writes it. */
+function citedCell(rule: CarryRuleCell, anchor: string): EndCell | KeptCell | QuoteCell | AsideCell {
+  if (rule.column === "kept" || rule.column === "quote" || rule.column === "aside") return { verdict: rule.verdict, anchor } as KeptCell | QuoteCell | AsideCell;
+  if (rule.verdict === "keeps") return { verdict: "keeps", anchor };
+  return {
+    verdict: "ends",
+    anchor,
+    ...(rule.everyone && { everyone: true as const }),
+    ...(rule.eventSentence && { eventSentence: { verdict: rule.eventSentence, anchor } }),
+  };
+}
+
+/** A cell: its override, or the carry rule's verdict with the cite map's anchor. */
+function cellOf<C extends SlotColumn>(id: SlotId, column: C): CellOf<C> {
+  const override = SLOT_OVERRIDES[id]?.[column];
+  invariant(!(override && SLOT_CITES[id][column]), `discourse-slots.ts: ${id} × ${column} is an override and has a cite in the cite map; keep one`);
+  if (override) return override as CellOf<C>;
+  return citedCell(carryRule(SLOTS[id].carry, column), SLOT_CITES[id][column] ?? SLOT_CITES[id].all) as CellOf<C>;
+}
+
+/** The discourse slot table, derived. */
+export const DISCOURSE_SLOTS: readonly SlotRow[] = SLOT_IDS.map((id) => {
+  const { carry: _carry, ...row } = SLOTS[id];
+  return {
+    id,
+    ...row,
+    endedBy: Object.fromEntries((Object.keys(END_EVENTS) as EndEvent[]).map((event) => [event, cellOf(id, event)])) as Record<EndEvent, EndCell>,
+    kept: cellOf(id, "kept"),
+    quote: cellOf(id, "quote"),
+    aside: cellOf(id, "aside"),
+  };
+});
 
 const BY_ID = new Map(DISCOURSE_SLOTS.map((row) => [row.id, row]));
 
