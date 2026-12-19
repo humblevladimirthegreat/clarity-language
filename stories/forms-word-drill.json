@@ -10,30 +10,14 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-19T01:43:40.418Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-19T01:47:54.020Z",
-            "text": "(a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back.",
-          "text": "**The phase cap: split the role letters off, or raise the cap.** The map forecasts 8 phases against the default `phaseCap` of 6. The role letters are read and written by letter across the engines, not in the drill alone, so C4 alone needs about 4 phases.\n   - (a) Split: a new story takes C4 (D1a and D2a, the role letters through the engines) and runs after this one. This story keeps C2 (ending constructions), C3 (number markers) and C5 (drill test, docs, baseline), and it lands with every set row-driven except the three role-letter sets, saving the baseline with those three still differing.\n   - (b) Raise `phaseCap` to 8 or more and keep the story whole.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back."
-        }
-      ],
-      "lifted": "2026-12-19T01:47:54.020Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
     ],
     "rest": true,
+    "sessions": [
+      "a9879e9fb6018b920"
+    ],
     "spent": [
       {
         "after": {
@@ -49,6 +33,20 @@
         "shared": true,
         "step": "phase 1",
         "usd": 4.08
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0.4
       }
     ],
     "status": "running",
@@ -68,6 +66,15 @@
       "phase": "1",
       "reason": "Phase 1's map: the role letters (parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_PLURAL_CONSTRUCTIONS) are read and written by letter across the engines, not in the drill alone: once the drill's crash was fixed, JOIN_BY_POS differs on 6991 of 8052 texts, 4893 first at realize (the realizer writes each word's role letter as its code, about 105 ${pos} template sites over about 40 files in src/realize, src/parse gloss leaves and src/interpret) and 1312 at parse (accept -> reject, not yet surveyed). Forecast: map 1, role letters about 4 (the realizer and gloss sites 2, the parse-side readers 1-2), ending constructions 1, number markers 1, the drill test, docs and baseline 1.",
       "to": 8
+    },
+    {
+      "after": null,
+      "at": "2026-12-19T03:23:42.935Z",
+      "by": "agent",
+      "from": 8,
+      "phase": "1",
+      "reason": "The user's decision 1 split C4 (the role letters through the engines, about 4 phases) off to forms-role-letters; left: the map phase, C2 (ending constructions) 1, C3 (number markers) 1, C5 (drill test, docs, baseline) 1.",
+      "to": 4
     }
   ],
   "skipRetro": false,

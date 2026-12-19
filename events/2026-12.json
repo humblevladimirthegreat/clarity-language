@@ -89643,5 +89643,374 @@
       "id": "grammar-follow-ups-2026-12-17",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T03:19:20.384Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-19T03:19:20.372Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 82,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 4862,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:23.247Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:19:23.233Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "taken-up"
+    },
+    "seq": 4863,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:25.000Z",
+    "by": "runner",
+    "command": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4864,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:25.263Z",
+    "by": "runner",
+    "command": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "run-started"
+    },
+    "seq": 4865,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:21:28.632Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "session-added",
+      "session": "a9879e9fb6018b920"
+    },
+    "seq": 4866,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:21:28.656Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "park-cleared"
+    },
+    "seq": 4867,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:21:30.348Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0.4
+      }
+    },
+    "seq": 4868,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:23:42.935Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 8,
+      "id": "forms-word-drill",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "The user's decision 1 split C4 (the role letters through the engines, about 4 phases) off to forms-role-letters; left: the map phase, C2 (ending constructions) 1, C3 (number markers) 1, C5 (drill test, docs, baseline) 1.",
+      "to": 4
+    },
+    "seq": 4869,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:25:39.770Z",
+    "by": "runner",
+    "command": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "phase-started"
+    },
+    "seq": 4870,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:25:43.584Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.96
+      },
+      "finished": "1",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.96
+      }
+    },
+    "seq": 4871,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:25:44.349Z",
+    "by": "runner",
+    "command": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "finishing"
+    },
+    "seq": 4872,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:25:44.442Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:25:44.413Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "6ab40aac9844314d2db06584d8ebdd69d3f4e698",
+      "step": "retro",
+      "tip": "a34c41a76134145d86593f4d307d48c4cbf4a9ae"
+    },
+    "seq": 4873,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:20.170Z",
+    "by": "runner",
+    "command": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.45
+      }
+    },
+    "seq": 4874,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:20.198Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:29:20.188Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "6ab40aac9844314d2db06584d8ebdd69d3f4e698",
+      "step": "rebase",
+      "tip": "ddeeeab858a81b2c9382018fc1cdef2e2ff37756"
+    },
+    "seq": 4875,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:20.306Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:29:20.299Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "6ab40aac9844314d2db06584d8ebdd69d3f4e698",
+      "step": "merge",
+      "tip": "456fe0a6952d18b3026b4aecdd80238cb8264b48"
+    },
+    "seq": 4876,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:20.454Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:29:20.446Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "fold",
+      "tip": "456fe0a6952d18b3026b4aecdd80238cb8264b48"
+    },
+    "seq": 4877,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:20.967Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:29:20.958Z",
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "cleanup",
+      "tip": "456fe0a6952d18b3026b4aecdd80238cb8264b48"
+    },
+    "seq": 4878,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:21.212Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 63,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 7,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 70,
+        "lines_modified": 6,
+        "lines_removed": 6
+      },
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "done"
+    },
+    "seq": 4879,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
   }
 ]
