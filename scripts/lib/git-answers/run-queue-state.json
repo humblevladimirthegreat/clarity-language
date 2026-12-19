@@ -142,6 +142,17 @@
           "ok": true,
           "out": "[run/alpha 8d48cd5] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
           "tree": "d277525c2f5d996e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "d277525c2f5d996e"
         }
       ]
     }

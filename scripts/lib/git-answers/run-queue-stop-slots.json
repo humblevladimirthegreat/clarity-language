@@ -769,6 +769,17 @@
           "ok": true,
           "out": "",
           "tree": "d0f6b0666e738f95"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "d0f6b0666e738f95"
         }
       ]
     }

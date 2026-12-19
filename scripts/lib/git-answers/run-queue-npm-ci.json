@@ -1623,6 +1623,17 @@
           "ok": true,
           "out": "",
           "tree": "db50f964c1f50353"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "db50f964c1f50353"
         }
       ]
     }

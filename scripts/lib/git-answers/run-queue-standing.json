@@ -3821,6 +3821,17 @@
           "ok": true,
           "out": "[run/opt-refill-2026-12-05 87c8c2c] run state of opt-refill-2026-12-05.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/opt-refill-2026-12-05/opt-refill-2026-12-05-phase-1.md",
           "tree": "2e3a6adf68cd87d3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "2e3a6adf68cd87d3"
         }
       ]
     },
@@ -4573,6 +4584,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "8b4bfe77d10adf3a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "8b4bfe77d10adf3a"
         }
       ]

@@ -1478,6 +1478,17 @@
           "ok": true,
           "out": "",
           "tree": "915c65b9d40b6705"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "915c65b9d40b6705"
         }
       ]
     },
@@ -3572,6 +3583,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "38901f73d2646683"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "38901f73d2646683"
         }
       ]

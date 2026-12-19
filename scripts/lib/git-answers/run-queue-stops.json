@@ -2536,6 +2536,17 @@
           "ok": true,
           "out": "",
           "tree": "8734d91c73c4b03e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "8734d91c73c4b03e"
         }
       ]
     },
@@ -3597,6 +3608,17 @@
           "ok": true,
           "out": "",
           "tree": "b0eadae0f40ca2c3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "b0eadae0f40ca2c3"
         }
       ]
     },
@@ -4582,6 +4604,17 @@
           "ok": true,
           "out": "",
           "tree": "8734d91c73c4b03e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "8734d91c73c4b03e"
         }
       ]
     },
@@ -5134,6 +5167,17 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "8813d95ded68ab92"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
@@ -5566,6 +5610,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "8734d91c73c4b03e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "8734d91c73c4b03e"
         }
       ]
@@ -6432,6 +6487,17 @@
           "ok": true,
           "out": "",
           "tree": "8734d91c73c4b03e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "8734d91c73c4b03e"
         }
       ]
     },
@@ -6959,6 +7025,17 @@
           "ok": true,
           "out": "c03db4135aa9f8384ddc2d55e5be0b8071b3e108",
           "tree": "8813d95ded68ab92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "8813d95ded68ab92"
         }
       ]
     },
@@ -7485,6 +7562,17 @@
           ],
           "ok": true,
           "out": "c03db4135aa9f8384ddc2d55e5be0b8071b3e108",
+          "tree": "8813d95ded68ab92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "8813d95ded68ab92"
         }
       ]

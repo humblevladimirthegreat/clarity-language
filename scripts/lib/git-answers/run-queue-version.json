@@ -2018,6 +2018,17 @@
           "ok": true,
           "out": "",
           "tree": "bcaaa683ecda9c5a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "bcaaa683ecda9c5a"
         }
       ]
     },

@@ -749,6 +749,17 @@
           "ok": true,
           "out": "",
           "tree": "12bac1bed99cb78d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "12bac1bed99cb78d"
         }
       ]
     },
@@ -1498,6 +1509,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "12bac1bed99cb78d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "12bac1bed99cb78d"
         }
       ]
@@ -2249,6 +2271,17 @@
           "ok": true,
           "out": "",
           "tree": "12bac1bed99cb78d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "12bac1bed99cb78d"
         }
       ]
     },
@@ -2810,6 +2843,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "a33dbab6a5a991ec"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "a33dbab6a5a991ec"
         }
       ]
@@ -3626,6 +3670,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "933853512134b9da"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "933853512134b9da"
         }
       ]
@@ -4600,6 +4655,17 @@
           "ok": true,
           "out": "",
           "tree": "74d368683295b71d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "74d368683295b71d"
         }
       ]
     },
@@ -5379,6 +5445,17 @@
           "ok": false,
           "out": "",
           "reason": "other",
+          "tree": "7a35bbb4719dfca2"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "7a35bbb4719dfca2"
         }
       ]
@@ -6266,6 +6343,17 @@
           "ok": true,
           "out": "",
           "tree": "dc341422b9fa9510"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "dc341422b9fa9510"
         }
       ]
     },
@@ -6568,6 +6656,17 @@
           "ok": true,
           "out": "[run/alpha 9c400c3] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
           "tree": "a33dbab6a5a991ec"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "a33dbab6a5a991ec"
         }
       ]
     },
@@ -6752,6 +6851,17 @@
           ],
           "ok": true,
           "out": "[run/alpha b904c85] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "tree": "a33dbab6a5a991ec"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "a33dbab6a5a991ec"
         },
         {
@@ -7486,6 +7596,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "02d190558097db82"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "02d190558097db82"
         }
       ]
@@ -8255,6 +8376,17 @@
           "ok": true,
           "out": "",
           "tree": "3f1874e4788791f0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "3f1874e4788791f0"
         }
       ]
     },
@@ -9021,6 +9153,17 @@
           "ok": true,
           "out": "",
           "tree": "12bac1bed99cb78d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "12bac1bed99cb78d"
         }
       ]
     },
@@ -9775,6 +9918,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "12bac1bed99cb78d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "12bac1bed99cb78d"
         }
       ]

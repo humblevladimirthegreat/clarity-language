@@ -167,6 +167,17 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "b079a782b63fac20"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "add",
@@ -888,6 +899,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "ddace417305ea1f3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "ddace417305ea1f3"
         }
       ]

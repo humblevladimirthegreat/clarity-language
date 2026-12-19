@@ -881,6 +881,39 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "66261f600d597924"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "66261f600d597924"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "66261f600d597924"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "merge-base",
@@ -1586,6 +1619,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "3b1fe1b6ddaeb1b3"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "3b1fe1b6ddaeb1b3"
         }
       ]
@@ -2456,6 +2500,17 @@
           "ok": true,
           "out": "",
           "tree": "66261f600d597924"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "66261f600d597924"
         }
       ]
     },
@@ -2603,6 +2658,17 @@
           "runner": "git",
           "cwd": "<root>",
           "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "f5c5626f8aa56f67"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
             "add",
             "answers.md"
           ],
@@ -2682,6 +2748,28 @@
           "ok": false,
           "out": "fatal: no rebase in progress",
           "reason": "other",
+          "tree": "b16546a158f22c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
+          "tree": "b16546a158f22c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "b16546a158f22c14"
         },
         {
@@ -3413,6 +3501,17 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "15e2e56036a19411"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 15 }",
           "tree": "15e2e56036a19411"
         }
       ]
