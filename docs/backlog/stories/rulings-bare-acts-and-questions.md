@@ -1,0 +1,72 @@
+---
+{
+  "epic": "agent-ideas.md",
+  "after": [
+    "forms-fragment-check"
+  ],
+  "related": [],
+  "effort": "high",
+  "size": 2,
+  "defer_until": null,
+  "areas": [
+    "language",
+    "engine",
+    "tooling"
+  ],
+  "kind": "ruling",
+  "audit": "review"
+}
+---
+Asks the user what an act word with no body means (`yer.` alone, a pair of act words alone), how the docs lint tells a named form from a sentence, and whether a written question needs its final period at the end of a text, then makes each ruling a row change with its page.
+
+**Ideas:**
+
+- `act-words-with-no-body.md`, *Act words with no body*:
+
+  > A statement, command or prohibition word alone is now refused (`yal.`: *a statement, command or prohibition word needs a body after it*, row `actNoBody`), and a question word alone reads *Huh?* (`yel.`, `reading.bareQuestion`). Three shapes still parse with no reading any page teaches:
+  >
+  > | Sentence | Parse today |
+  > |----------|-------------|
+  > | `yal yal.` | `y-statement \| y-statement` |
+  > | `yal yel.` | `y-statement \| y-question` |
+  > | `yer.` | `y-working-question` |
+  >
+  > Two things stand in the way of a plain fix:
+  >
+  > - Rejecting a pair of act words breaks about 65 inline mentions that name a pair by itself (`more-turn-words.md`, `cheat-sheets/talking.md`). The docs lint parses each backticked mention as a sentence, so it has no way to read a mention as a form (a word or pair named, not said).
+  > - `reading.bareQuestion` takes only `yel` and `yem` (`root: "e", endings: ["l", "m"]`), with no reason given for leaving out `yer`, though `questions.md#question` words its rule for any question with no body.
+
+- `engine-readings-awaiting-rulings.md`, *Engine readings that wait on a ruling*, its item 5 (item 3 went to `rulings-time-on-stance-words.md`, item 4 to `rulings-zone-stance-words.md`, items 1, 2 and 6 to `rulings-replies-ability-restrictors.md`). The idea's opening:
+
+  > Each sentence below parses, and the reader or the realizer then does something no page says it should. Probes of 2026-12-18 (`node scripts/parse.mjs`, `npm run -s realize -- view`):
+  >
+  > 5. **A question with no final period at the end of a text.** `yel zazozon vowurol` parses as a question.
+
+**State at the refill (2026-12-19):** all hold. `yal yal.` → `y-statement | y-statement`, `yal yel.` → `y-statement | y-question`, `yer.` → `y-working-question`, each with an empty claim; `yal.` → `ERROR [actNoBody]`; `yel zazozon vowurol` → `y-question | z-Azozon | v-walk`. The comment above `actNoBody` still says a bodiless pair is left alone because of the lint (`src/grammar/speech/turns.ts:350-353`). The mention count was not measured again. Page text: `questions.md#question` (line 111): "With no body at all, the question is about what was just said. `yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*"; `more-turn-words.md` gives a pair a meaning only over a body; and `questions.md#question` (line 109) states item 5: "End a written question with a period, like any sentence."
+
+**Decisions:**
+
+1. **What `yer.` alone means.** (a) The bare question with the for-now ending, *Huh, for now?*, as `yel.` and `yem.` are, by widening `reading.bareQuestion`'s endings; (b) refused, as `yar.` is, under `actNoBody`'s rule. **Recommended:** (a), medium: the page words the bare-question rule for any question word, and `yer` is one.
+2. **What a pair of act words with no body is.** (a) Refused, under `actNoBody` or a row of its own; (b) a reading (a turn of two acts, each empty). **Recommended:** (a), medium: no page gives two empty acts a meaning, and the one-word rule's reason (*alone it states, orders or forbids nothing*) holds for each word of the pair.
+3. **How the docs lint reads a mention** (needed under 2(a)). (a) A backticked form with no final period is a mention, checked as words only; (b) the page marks mentions. **Recommended:** (a), low, if a count with `node scripts/find.mjs` shows it leaves no sentence-shaped example unchecked; measure first.
+4. **A question with no final period at the end of a text.** (a) A question ends as a statement does there, whatever the pages say of a statement; (b) a question needs its period. **Recommended:** (b), high: `questions.md#question` already says "End a written question with a period, like any sentence.", so the parser is what differs from the page.
+
+**The change.** Written for the recommended picks.
+
+1. Run `npm run engine-diff -- --save --reuse` first.
+2. **The mention count** (decision 3). Count with `node scripts/find.mjs` the backticked act-word pairs with no body and no final period in `docs/grammar/`, and any sentence-shaped example with no final period the new lint rule would stop checking.
+3. **The lint** (decision 3). In `src/lint/ageben-docs.ts` (`lintAgebenSpans`, line 306; called from `scripts/lint-ageben-docs.ts:484`, `lintPage` at 428), check a backticked form with no final period as words only. Tests beside the lint's.
+4. **The pair** (decision 2). Widen `actNoBody` (`src/grammar/speech/turns.ts:350-361`) to refuse a run of act words with no body, drop the comment's lint caveat, and add reject witnesses `yal yal.` and `yal yel.`. One clause on `docs/grammar/intermediate/more-turn-words.md` (the doubled and stacked acts) saying a pair needs a body too.
+5. **`yer.`** (decision 1). Widen `reading.bareQuestion` (`src/grammar/questions/core.ts:142-153`, `endings: ["l", "m"]` at line 149) to `["l", "m", "r"]`, with an accept witness `yer.`, and name `yer.` (*Huh, for now?*) in `docs/grammar/beginner/questions.md#question` (line 111). Under (b), a reject witness under `actNoBody` instead.
+6. **The final period** (decision 4). A rejection row beside the question rows in `src/grammar/questions/core.ts` refusing a question with no final period at the end of a text, read where the parser lets a text's last sentence end without one (find it in `src/parse/`), with the reject witness `yel zazozon vowurol`; `questions.md` line 109 already teaches it. Check with `node scripts/find.mjs` that no doc example loses its period first.
+7. Run `npm run grammar-rows -- --render --write` and each other `--write` the scoped check's `fix:` line names, each committed alone.
+
+**Files:** `src/grammar/speech/turns.ts`, `src/grammar/questions/core.ts`, `src/lint/ageben-docs.ts`, `scripts/lint-ageben-docs.ts`, `docs/grammar/beginner/questions.md`, `docs/grammar/intermediate/more-turn-words.md`.
+
+## Definition of Done
+
+- `npm run engine-diff -- --diff`
+- `npm run round-trip -- --check`
+- `npm test`
+- `npm run build`
+- `npm run verify -- --changed`
