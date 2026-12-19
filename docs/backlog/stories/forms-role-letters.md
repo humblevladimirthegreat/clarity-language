@@ -7,7 +7,7 @@
   "related": [],
   "from": "forms-word-drill",
   "effort": "high",
-  "size": 4,
+  "size": 2,
   "defer_until": null,
   "areas": [
     "language",
