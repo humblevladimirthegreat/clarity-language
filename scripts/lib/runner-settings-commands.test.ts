@@ -8,7 +8,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot, seedSettings } from "./backlog-store-seed.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
-import { askFocus, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
+import { askFocus, askParallel, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { EPICS_DIR } from "./plan-paths.ts";
 
@@ -26,6 +26,7 @@ const SAMPLES: { command: SettingsCommand; after: RunnerSettings }[] = [
   { command: { kind: "settings-mark", key: "focusEpic", id: "alpha.md", on: true }, after: { ...BASE, focusEpic: "alpha.md" } },
   { command: { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, after: { ...BASE, reload: true } },
   { command: { kind: "settings-merge-counted" }, after: { ...BASE, stories: 2 } },
+  { command: { kind: "settings-parallel", parallel: 0, now: true }, after: { ...BASE, parallel: 0, parallelNow: true } },
   { command: { kind: "settings-launch", flags: { stories: 5 }, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, after: { ...BASE, ceiling: null, stories: 5 } },
 ];
 
@@ -43,6 +44,7 @@ describe("the runner's settings commands", () => {
       for (const by of SETTINGS_WRITERS[command.kind]) {
         if (command.kind === "settings-mark" && by === "runner") continue;
         if (command.kind === "settings-reload" && !["user", "ui"].includes(by)) continue;
+        if (command.kind === "settings-parallel" && by === "runner") continue;
         const root = rootWith(BASE);
         try {
           const sent = sendSettings(root, command, by);
@@ -72,6 +74,39 @@ describe("the runner's settings commands", () => {
       const refused = askFocus(root, "alpha.md", "agent");
       assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
       assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "user", "user"]);
+    } finally {
+      forgetStore(root);
+    }
+  });
+
+  it("settings-parallel sets parallel, with now parallelNow, which only the runner clears", () => {
+    const asked = applySettings(BASE, { kind: "settings-parallel", parallel: 1, now: true }, "user");
+    assert.deepEqual([asked.parallel, asked.parallelNow], [1, true]);
+    const plain = applySettings(asked, { kind: "settings-parallel", parallel: 2, now: false }, "ui");
+    assert.deepEqual([plain.parallel, plain.parallelNow], [2, true], "a plain set leaves an end at once still owed");
+    assert.deepEqual(applySettings(asked, { kind: "settings-parallel", now: false }, "runner"), { ...asked, parallelNow: false });
+    assert.throws(() => applySettings(asked, { kind: "settings-parallel", parallel: 0, now: false }, "runner"), /the runner only clears parallelNow/);
+    assert.throws(() => applySettings(asked, { kind: "settings-parallel", now: true }, "runner"), /the runner only clears parallelNow/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-parallel", now: true }, "user"), /user sets parallel with settings-parallel/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-parallel", parallel: 6, now: true }, "user"), /parallel must be 0, 1, 2, 3, 4 or 5, not 6/);
+    assert.deepEqual(applySettings(null, { kind: "settings-parallel", parallel: 0, now: false }, "user"), settingsOf({ parallel: 0 }), "no settings yet: the defaults");
+    assert.throws(() => applySettings(null, { kind: "settings-parallel", now: false }, "runner"), /the store holds no runner settings yet/);
+  });
+
+  it("askParallel sets parallel as its writer, with now parallelNow, and refuses a bad value and a Claude Code session", () => {
+    const root = rootWith(BASE);
+    try {
+      assert.deepEqual(askParallel(root, 7, true, "user"), { ok: false, message: "run-queue: parallel must be 0, 1, 2, 3, 4 or 5, not 7" });
+      const now = askParallel(root, 0, true, "user");
+      assert.ok(now.ok && now.message.startsWith("run-queue: parallel 0; the runner ends at once the steps of the stories it owes: parallel 0,"), now.message);
+      assert.deepEqual([storedSettings(root)?.parallel, storedSettings(root)?.parallelNow], [0, true]);
+      sendSettings(root, { kind: "settings-parallel", now: false }, "runner");
+      const alone = askParallel(root, 2, false, "ui");
+      assert.ok(alone.ok && alone.message.includes("no runner runs, so no step was under way to end"), alone.message);
+      assert.deepEqual([storedSettings(root)?.parallel, storedSettings(root)?.parallelNow], [2, false]);
+      const refused = askParallel(root, 1, true, "agent");
+      assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
+      assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "runner", "ui"]);
     } finally {
       forgetStore(root);
     }

@@ -1,7 +1,8 @@
 /**
  * The runner's settings in the backlog's store (docs/meta/procedures/queues.md#the-settings): read them
  * (`storedSettings`), change them with one settings command as its writer (`sendSettings`), and read who asked for a
- * pending reload and why (`pendingReload`), and set or clear the focus epic (`askFocus`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
+ * pending reload and why (`pendingReload`), set or clear the focus epic (`askFocus`), and set `parallel` with or without
+ * an end at once of the steps it owes (`askParallel`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
  * the landings' `skipRetro`) and every writer goes through here. No CLI.
  */
 import { existsSync } from "node:fs";
@@ -10,7 +11,7 @@ import type { Who } from "./backlog-record.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { epicFile, epicPath } from "./plan-paths.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { limitsLine, logStamp, type RunnerSettings, standingLine, NO_STANDING } from "./run-queue-settings.ts";
+import { isParallel, limitsLine, logStamp, parallelRefusal, type RunnerSettings, standingLine, NO_STANDING } from "./run-queue-settings.ts";
 import { type SettingsCommand, settingsOfRows } from "./runner-settings-commands.ts";
 
 /** Who a person's settings command is sent as: `user`, or `agent` in a Claude Code session (`CLAUDECODE` set), which the store refuses. */
@@ -48,6 +49,20 @@ export function askFocus(root: string, epic: string | null, by: Who): { ok: bool
   const sent = sendSettings(root, { kind: "settings-mark", key: "focusEpic", id: held, on: epic !== null }, by);
   if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
   return { ok: true, message: epic === null ? `run-queue: cleared the focus on ${held}` : `run-queue: focus ${epic}: ${standingLine(sent.settings)}` };
+}
+
+/**
+ * Sets the standing key `parallel` to `parallel` with one settings command as `by` (`settings-parallel`), whether or not
+ * a runner runs. With `now`, `parallelNow` goes on too, so a live runner ends at once the steps of the stories the
+ * lowering owes (queues.md#slots); its caller passes `now` only while a runner runs, as with none no step is under
+ * way to end. `ok` false for a value that is no `parallel`, or with the store's refusal (a Claude Code session's).
+ */
+export function askParallel(root: string, parallel: number, now: boolean, by: Who): { ok: boolean; message: string } {
+  if (!isParallel(parallel)) return { ok: false, message: `run-queue: ${parallelRefusal(parallel)}` };
+  const sent = sendSettings(root, { kind: "settings-parallel", parallel, now }, by);
+  if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
+  const said = now ? "; the runner ends at once the steps of the stories it owes" : "; no runner runs, so no step was under way to end";
+  return { ok: true, message: `run-queue: parallel ${parallel}${said}: ${standingLine(sent.settings)}` };
 }
 
 /** A reload the settings ask for: who asked (the event's writer), why (`manual`, or `story flag: <id>`), and when. */

@@ -1,7 +1,7 @@
 // The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
 // the Fable override, halt on park, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
-// and after a story, the story to take next, and the transport its agents are launched by). The backlog's store holds them, one row per key; this module is their
+// and after a story, the story to take next, the transport its agents are launched by, and an end at once of the steps a lowered parallel owes). The backlog's store holds them, one row per key; this module is their
 // shape, defaults, refusals and the pure changes the store's settings commands make (`runner-settings-commands.ts`).
 import { z } from "zod";
 
@@ -69,9 +69,11 @@ export function parallelWord(word: string | undefined): unknown {
  * `stopAt` (an ISO timestamp with its zone, as `Date.prototype.toISOString` writes it) starts no new story once that
  * moment has come, and `stopAfter` (a story id) starts none once that story is under way; neither ends a slot.
  * `forceNext` (a story id) is the story the next start takes ahead of every other, once it is ready (`pickStory`).
- * `transport` is how each agent the runner starts is launched (`TRANSPORTS`), read at each launch.
+ * `transport` is how each agent the runner starts is launched (`TRANSPORTS`), read at each launch. `parallelNow`
+ * (`--parallel N --now`, **Pause all now**) asks the runner to end at once the steps of the stories a lowered
+ * `parallel` owes (queues.md#slots); the runner clears it once it has ended them, and every launch clears it.
  */
-export type RunLimits = { ceiling: number | null; stories: number | null; reload: boolean; skipRetro: boolean; stopAt: string | null; stopAfter: string | null; forceNext: string | null; transport: Transport };
+export type RunLimits = { ceiling: number | null; stories: number | null; reload: boolean; skipRetro: boolean; stopAt: string | null; stopAfter: string | null; forceNext: string | null; transport: Transport; parallelNow: boolean };
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
@@ -157,12 +159,12 @@ export function standingOf(keys: StandingKeys): QueueSettings {
 
 /** The run keys of `settings` alone. */
 export function runKeys(settings: RunLimits): RunLimits {
-  const { ceiling, stories, reload, skipRetro, stopAt, stopAfter, forceNext, transport } = settings;
-  return { ceiling, stories, reload, skipRetro, stopAt, stopAfter, forceNext, transport };
+  const { ceiling, stories, reload, skipRetro, stopAt, stopAfter, forceNext, transport, parallelNow } = settings;
+  return { ceiling, stories, reload, skipRetro, stopAt, stopAfter, forceNext, transport, parallelNow };
 }
 
-/** Run keys with no limit, no reload, no stop, the retro on and the default transport. */
-export const NO_RUN_KEYS: RunLimits = { ceiling: null, stories: null, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null, transport: DEFAULT_TRANSPORT };
+/** Run keys with no limit, no reload, no stop, the retro on, the default transport and no end at once asked. */
+export const NO_RUN_KEYS: RunLimits = { ceiling: null, stories: null, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null, transport: DEFAULT_TRANSPORT, parallelNow: false };
 
 /** A story id, a file name in the backlog's folders: `stopAfter` and `forceNext` hold one. */
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
@@ -215,7 +217,7 @@ const flag = z.boolean().nullish().transform((v) => v ?? false);
 
 /**
  * Every key of the settings, each as the store keeps it in a row of its own. A missing or null key reads as null (a
- * standing key's default, an unset limit), `reload` and `skipRetro` as false, `transport` as `DEFAULT_TRANSPORT`; an unknown key is dropped, so the old
+ * standing key's default, an unset limit), `reload`, `skipRetro` and `parallelNow` as false, `transport` as `DEFAULT_TRANSPORT`; an unknown key is dropped, so the old
  * settings file's keys an older runner wrote are left behind at its import. `parseSettingsValue` names a refused key
  * with `SETTINGS_REFUSALS`.
  */
@@ -235,6 +237,7 @@ export const settingsSchema = z.object({
   stopAfter: orNull(z.string().regex(STORY_ID)),
   forceNext: orNull(z.string().regex(STORY_ID)),
   transport: z.enum(TRANSPORTS).nullish().transform((v) => v ?? DEFAULT_TRANSPORT),
+  parallelNow: flag,
 });
 
 /** A key of the settings. */
@@ -264,6 +267,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   stopAfter: () => "stopAfter must be null or a story id",
   forceNext: () => "forceNext must be null or a story id",
   transport: () => `transport must be null, ${TRANSPORTS.map((t) => `"${t}"`).join(" or ")}`,
+  parallelNow: () => "parallelNow must be true or false",
 };
 
 /**
@@ -319,7 +323,7 @@ export type LaunchFlags = {
  * replaces the ceiling, `stories` and `skipRetro`, so a limit not passed is unset, and keeps the stored `stopAt`,
  * `stopAfter` and `forceNext` (`clearedStops` takes off the ones that no longer apply); with neither, the stored limits stand, except that a
  * `stories` of 0 becomes null (no cap) in any launch but the one a reload makes, where a stop asked for before the
- * reload still stands. Either way the reload is cleared. `skipRetro` is set by `--skip-retro`, and `transport` by
+ * reload still stands. Either way the reload and `parallelNow` are cleared, since no step of this launch is under way to end. `skipRetro` is set by `--skip-retro`, and `transport` by
  * `--transport`; otherwise a fresh start clears each (to false, and to `DEFAULT_TRANSPORT`), and a `--resume` or a
  * reload keeps the stored one. Null when there is no limit to run with.
  */
@@ -340,7 +344,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
   if (!existing) return null;
   // A reload keeps a stop (stories 0); any other launch takes it back.
   const limits = reloaded || existing.stories !== 0 ? runKeys(existing) : { ...runKeys(existing), stories: null };
-  return { ...standing, ...limits, reload: false, skipRetro, transport };
+  return { ...standing, ...limits, reload: false, parallelNow: false, skipRetro, transport };
 }
 
 /** Where a story stands for a launch's clearing: `done`, `open` (any other status), or `missing` (no story file). */
@@ -387,12 +391,12 @@ export function phaseCapOf(settings: RunnerSettings | null): number {
 
 /**
  * One line for the log and `--status`: `ceiling 90%, stories 3 left`, then `, retro skipped`, `, reload asked`,
- * `, stop at <logStamp>`, `, stop after <id>`, `, force next <id>` and `, transport session` when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
+ * `, stop at <logStamp>`, `, stop after <id>`, `, force next <id>`, `, transport process` and `, parallel now asked` when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
  */
 export function limitsLine(limits: RunLimits, fallback: number | null = null): string {
   const unset = fallback === null ? `ceiling default (use at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%)` : `ceiling ${fallback}% (default)`;
   const ceiling = limits.ceiling === null ? unset : `ceiling ${limits.ceiling}%`;
-  return `${ceiling}, stories ${limits.stories === null ? "no cap" : `${limits.stories} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.reload ? ", reload asked" : ""}${limits.stopAt !== null ? `, stop at ${logStamp(new Date(limits.stopAt))}` : ""}${limits.stopAfter !== null ? `, stop after ${limits.stopAfter}` : ""}${limits.forceNext !== null ? `, force next ${limits.forceNext}` : ""}${limits.transport !== DEFAULT_TRANSPORT ? `, transport ${limits.transport}` : ""}`;
+  return `${ceiling}, stories ${limits.stories === null ? "no cap" : `${limits.stories} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.reload ? ", reload asked" : ""}${limits.stopAt !== null ? `, stop at ${logStamp(new Date(limits.stopAt))}` : ""}${limits.stopAfter !== null ? `, stop after ${limits.stopAfter}` : ""}${limits.forceNext !== null ? `, force next ${limits.forceNext}` : ""}${limits.transport !== DEFAULT_TRANSPORT ? `, transport ${limits.transport}` : ""}${limits.parallelNow ? ", parallel now asked" : ""}`;
 }
 
 /**

@@ -518,6 +518,7 @@ const samples: Sample = (() => {
     "settings-mark": { from: stored, command: { kind: "settings-mark", key: "stopAfter", id: "s", on: true }, subject: SETTINGS, by: "user" },
     "settings-reload": { from: stored, command: { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, subject: SETTINGS, by: "user" },
     "settings-merge-counted": { from: stored, command: { kind: "settings-merge-counted" }, subject: SETTINGS },
+    "settings-parallel": { from: stored, command: { kind: "settings-parallel", parallel: 0, now: true }, subject: SETTINGS, by: "user" },
     "settings-launch": { from: NONE, command: { kind: "settings-launch", flags: { stories: 1 }, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, subject: SETTINGS, by: "user" },
   };
 })();

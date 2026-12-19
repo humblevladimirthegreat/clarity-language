@@ -374,6 +374,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "settings-mark": false,
   "settings-reload": false,
   "settings-merge-counted": false,
+  "settings-parallel": false,
   "settings-launch": false,
 };
 
@@ -639,6 +640,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "settings-mark":
     case "settings-reload":
     case "settings-merge-counted":
+    case "settings-parallel":
     case "settings-launch":
       return { ...records, settings: rowsOfSettings(applySettings(settingsOfRows(records.settings), c, ctx.by)) };
     default:
