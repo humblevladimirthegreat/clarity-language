@@ -125,6 +125,15 @@ describe("machineLoadSummary", () => {
   it("refuses a since that is not a date", () => {
     assert.throws(() => machineLoadSummary([], [], { since: "soon" }), /not a date/);
   });
+
+  it("ends with the memory guard's line when given its records, counting those from since on", () => {
+    const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
+    const stop = { at: "2026-12-02T10:00:00.000Z", event: "stopped" as const, checkout: "/repo", command: "npm run verify", reason: "floor" as const, why: "words", stopped: 40, commands: [], procs: 40, heldMb: 14000, availableMb: 2400, limits };
+    const early = { ...stop, at: "2026-12-01T10:00:00.000Z" };
+    assert.equal(machineLoadSummary([], [], { guard: [early, stop] }).lines.at(-1), "Memory guard: 2 stops (floor 2); no job logged at its end.");
+    assert.equal(machineLoadSummary([], [], { since: "2026-12-02", guard: [early, stop] }).lines.at(-1), "Memory guard: 1 stop (floor 1); no job logged at its end.");
+    assert.match(machineLoadSummary([], []).lines.at(-1)!, /^OOM kills: /, "no guard line without its records");
+  });
 });
 
 describe("duration", () => {

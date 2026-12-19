@@ -43,6 +43,8 @@ export function renderStatus(status: RunnerStatus): void {
     ["units", unitsEntry(status.load)],
     ...adviceRows(status.load, status.parallel),
   ];
+  const guard = status.load?.guard ?? null;
+  if (guard !== null) rows.push(["guard", el("span", "warn", `memory guard: ${guard.stops} ${guard.stops === 1 ? "stop" : "stops"} (${guard.reasons}) in the last 24 h, the last at ${when(guard.last)}`)]);
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
   const lag = status.backupBehind;
   if (lag !== null) rows.push(["backup", el("span", "warn", `origin lacks ${lag.events} ${lag.events === 1 ? "event" : "events"}, the oldest from ${when(lag.oldest)}`)]);

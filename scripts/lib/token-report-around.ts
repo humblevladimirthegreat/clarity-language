@@ -6,7 +6,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { memGuardLogPath } from "./heavy-lock.mjs";
 import { duration } from "./machine-load-report.ts";
+import { readGuardRecords } from "./mem-guard-log.ts";
+import type { GuardRecord } from "./mem-guard.mjs";
 import { loadStatusLine, machineLoadLog, readSamples, type LoadSample } from "./machine-load.ts";
 import { listTranscripts, resultText, type Transcript } from "./token-report-parse.ts";
 import type { HeavyRun } from "./token-report-story.ts";
@@ -121,25 +124,19 @@ export function heavyEvents(runs: HeavyRun[], mainRoot: string, w: Window): Arou
   return out;
 }
 
-/** The entries of memory guard log `text` (of checkout `name`) in the window: an entry starts at a line that starts with an ISO time; a stop report's lines follow it, and its command lines are kept. */
-export function guardEvents(text: string, name: string, w: Window): AroundEvent[] {
-  const out: AroundEvent[] = [];
-  let entry: { at: number; lines: string[] } | null = null;
-  const close = () => {
-    if (!entry || entry.at < w.from || entry.at > w.to) return;
-    const [first = "", ...rest] = entry.lines;
-    const commands = rest.filter((l) => l.startsWith("mem-guard:   ")).map((l) => `\n      ${l.slice("mem-guard:   ".length)}`);
-    out.push({ at: entry.at, kind: "guard", text: `${name}  ${first.replace(/^mem-guard: /, "")}${commands.join("")}` });
-  };
-  for (const line of text.split("\n")) {
-    const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z) ?(.*)$/.exec(line);
-    if (m) {
-      close();
-      entry = { at: Date.parse(m[1]!), lines: m[2] ? [m[2]] : [] };
-    } else if (entry && line) entry.lines.push(line);
-  }
-  close();
-  return out;
+/**
+ * The memory guard's records in the window (its log, `mem-guard.jsonl`): a stop with its reason's words and its most
+ * common commands, and a job's end with its most processes and memory; each names its checkout as `heavyEvents` does.
+ */
+export function guardEvents(records: readonly GuardRecord[], mainRoot: string, w: Window): AroundEvent[] {
+  return records
+    .filter((r) => Date.parse(r.at) >= w.from && Date.parse(r.at) <= w.to)
+    .map((r) => {
+      const what = `${checkoutName(mainRoot, r.checkout)}  ${r.command}`;
+      const most = `at most ${r.procs} processes and ${(r.heldMb / 1024).toFixed(1)} GB, ${(r.availableMb / 1024).toFixed(1)} GB left on the machine`;
+      const text = r.event === "stopped" ? `stopped  ${what}  (${r.stopped} processes): ${r.why}${(r.commands ?? []).map((c) => `\n      ${c}`).join("")}` : `ended    ${what}  (${most})`;
+      return { at: Date.parse(r.at), kind: "guard" as const, text };
+    });
 }
 
 /** The machine-load samples in the window, each with the slots held and the checkout holding the most memory. */
@@ -154,13 +151,13 @@ export function loadEvents(samples: LoadSample[], w: Window): AroundEvent[] {
 }
 
 /** The list's lines: a header, then every event in time order, each `<time>  <kind>  <text>`. */
-export function aroundLines(at: Date, minutes: number, events: AroundEvent[], read: { sessions: number; transcripts: number; guardLogs: number; samples: boolean }): string[] {
+export function aroundLines(at: Date, minutes: number, events: AroundEvent[], read: { sessions: number; transcripts: number; guardLog: boolean; samples: boolean }): string[] {
   const w = { from: at.getTime() - minutes * 60_000, to: at.getTime() + minutes * 60_000 };
   const dated = new Date(w.from).toISOString().slice(0, 10) !== new Date(w.to).toISOString().slice(0, 10);
   const sorted = [...events].sort((a, b) => a.at - b.at || a.kind.localeCompare(b.kind));
   return [
     `What ran around ${at.toISOString()}, ${minutes} minutes each side (times UTC)`,
-    `Read ${read.sessions} sessions (${read.transcripts} transcripts), the heavy-run log, ${read.guardLogs} memory guard logs and ${read.samples ? "the machine-load samples" : "no machine-load samples"}.`,
+    `Read ${read.sessions} sessions (${read.transcripts} transcripts), the heavy-run log, ${read.guardLog ? "the memory guard log" : "no memory guard log"} and ${read.samples ? "the machine-load samples" : "no machine-load samples"}.`,
     "A call or run listed before the window's start was still running in it. `#N` is the call's number for --show <agent|main>:N-N --session <session>; a call with no result, or a background run with no end notice, was cut off.",
     "",
     ...(sorted.length ? sorted.map((e) => `${clock(e.at, dated)}  ${e.kind.padEnd(5)}  ${e.text}`) : ["Nothing ran in the window."]),
@@ -186,19 +183,19 @@ export function aroundTranscripts(dirs: string[], w: Window, skip: string[] = []
   });
 }
 
-/** The whole `--around` view: the transcripts of `dirs`, the heavy runs and samples of `mainRoot`, and the memory guard log of each checkout in `roots`. */
-export function aroundReport(o: { at: Date; minutes: number; mainRoot: string; roots: string[]; dirs: string[]; heavyRuns: HeavyRun[]; skip?: string[] }): string[] {
+/** The whole `--around` view: the transcripts of `dirs`, and the heavy runs, samples and memory guard log of `mainRoot`. */
+export function aroundReport(o: { at: Date; minutes: number; mainRoot: string; dirs: string[]; heavyRuns: HeavyRun[]; skip?: string[] }): string[] {
   const w = { from: o.at.getTime() - o.minutes * 60_000, to: o.at.getTime() + o.minutes * 60_000 };
   const dated = new Date(w.from).toISOString().slice(0, 10) !== new Date(w.to).toISOString().slice(0, 10);
   const transcripts = aroundTranscripts(o.dirs, w, o.skip);
-  const guardLogs = o.roots.map((r) => ({ name: checkoutName(o.mainRoot, r), file: path.join(r, "tmp", "logs", "mem-guard.log") })).filter((g) => fs.existsSync(g.file));
+  const guardLog = memGuardLogPath(o.mainRoot);
   const samplesFile = machineLoadLog(o.mainRoot);
   const events = [
     ...bashEvents(transcripts, w, dated),
     ...heavyEvents(o.heavyRuns, o.mainRoot, w),
-    ...guardLogs.flatMap((g) => guardEvents(fs.readFileSync(g.file, "utf8"), g.name, w)),
+    ...guardEvents(readGuardRecords(guardLog), o.mainRoot, w),
     ...loadEvents(readSamples(samplesFile, new Date(w.from)), w),
   ];
   const sessions = new Set(transcripts.map((t) => t.session)).size;
-  return aroundLines(o.at, o.minutes, events, { sessions, transcripts: transcripts.length, guardLogs: guardLogs.length, samples: fs.existsSync(samplesFile) });
+  return aroundLines(o.at, o.minutes, events, { sessions, transcripts: transcripts.length, guardLog: guardLog !== null && fs.existsSync(guardLog), samples: fs.existsSync(samplesFile) });
 }

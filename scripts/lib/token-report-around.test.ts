@@ -67,20 +67,17 @@ describe("token-report --around", () => {
     ]);
   });
 
-  it("reads a memory guard log's one-line notes and multi-line stop reports, keeping a report's commands", () => {
-    const log = [
-      `${at("17:30:00")} mem-guard: npm test ended; it had at most 40 processes`,
-      `${at("17:46:00")} mem-guard: npm run verify ended; it had at most 98 processes`,
-      at("17:47:00"),
-      "mem-guard: stopped npm test (pid 7) and all 300 of its processes: over 250 processes.",
-      "mem-guard: its most common commands:",
-      "mem-guard:   280 node --test x.test.ts",
-      "mem-guard: a full verify has about 90 processes",
-      "",
-    ].join("\n");
-    assert.deepEqual(guardEvents(log, "w1", W), [
-      { at: Date.parse(at("17:46:00")), kind: "guard", text: "w1  npm run verify ended; it had at most 98 processes" },
-      { at: Date.parse(at("17:47:00")), kind: "guard", text: "w1  stopped npm test (pid 7) and all 300 of its processes: over 250 processes.\n      280 node --test x.test.ts" },
+  it("reads the memory guard's records in the window: a stop with its reason and commands, a job's end with its peak", () => {
+    const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
+    const ended = { event: "ended" as const, command: "npm run verify", procs: 120, heldMb: 17600, availableMb: 5800, limits };
+    const records = [
+      { ...ended, at: at("17:30:00"), checkout: "/repo" },
+      { ...ended, at: at("17:46:00"), checkout: "/repo/.claude/worktrees/w1" },
+      { ...ended, at: at("17:47:00"), checkout: "/repo", event: "stopped" as const, command: "npm test", reason: "processes" as const, why: "it has 300 processes", stopped: 300, commands: ["280 × node --test x.test.ts"] },
+    ];
+    assert.deepEqual(guardEvents(records, "/repo", W), [
+      { at: Date.parse(at("17:46:00")), kind: "guard", text: "ended    w1  npm run verify  (at most 120 processes and 17.2 GB, 5.7 GB left on the machine)" },
+      { at: Date.parse(at("17:47:00")), kind: "guard", text: "stopped  main  npm test  (300 processes): it has 300 processes\n      280 × node --test x.test.ts" },
     ]);
   });
 

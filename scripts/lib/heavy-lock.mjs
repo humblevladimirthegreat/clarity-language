@@ -283,7 +283,12 @@ export function heavyRunLogPath(root, env = process.env, run = cleanGit.git) {
 export function memGuardLogPath(root, env = process.env, run = cleanGit.git) {
   if (env.MEM_GUARD_LOG) return env.MEM_GUARD_LOG;
   const runs = heavyRunLogPath(root, env, run);
-  return runs && join(dirname(runs), GUARD_LOG_FILE);
+  return runs && guardLogBeside(runs, env);
+}
+
+/** The memory guard's log for heavy-run log `runs` (memGuardLogPath), for a caller that has found that log already. */
+export function guardLogBeside(runs, env = process.env) {
+  return env.MEM_GUARD_LOG || join(dirname(runs), GUARD_LOG_FILE);
 }
 
 /**

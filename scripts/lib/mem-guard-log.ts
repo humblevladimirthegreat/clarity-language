@@ -1,0 +1,56 @@
+// The memory guard's log (`mem-guard.jsonl` beside the heavy-run log, scripts/lib/mem-guard.mjs): its records, and
+// what `npm run machine-load` and the runner's status show of them.
+import { existsSync } from "node:fs";
+import { readJsonl } from "./jsonl.ts";
+import type { GuardReason, GuardRecord } from "./mem-guard.mjs";
+
+/** The order the reasons are counted in, the machine's floor first since it stops jobs that did nothing wrong. */
+const REASONS: readonly GuardReason[] = ["floor", "memory", "processes"];
+
+/** How far back the runner's status looks for stops. */
+export const RECENT_MS = 24 * 3600_000;
+
+/** The records of the guard's log `file`, oldest first; none when there is no log yet. */
+export function readGuardRecords(file: string | null): GuardRecord[] {
+  if (file === null || !existsSync(file)) return [];
+  return readJsonl<GuardRecord>(file).map((record, index) => {
+    if (!record || typeof record.at !== "string" || (record.event !== "stopped" && record.event !== "ended")) {
+      throw new Error(`${file}:${index + 1}: not a memory guard record: ${JSON.stringify(record).slice(0, 200)}`);
+    }
+    return record;
+  });
+}
+
+/** The stops among `records` from `since` on (every one with null): how many, the count of each reason (`floor 2, memory 1`), and the last one's time. */
+export function guardStops(records: readonly GuardRecord[], since: number | null): { stops: number; reasons: string; last: string } | null {
+  const stops = records.filter((r) => r.event === "stopped" && (since === null || Date.parse(r.at) >= since));
+  if (!stops.length) return null;
+  const count = (reason: GuardReason) => stops.filter((r) => r.reason === reason).length;
+  const reasons = REASONS.filter((reason) => count(reason) > 0).map((reason) => `${reason} ${count(reason)}`).join(", ");
+  return { stops: stops.length, reasons, last: stops.at(-1)!.at };
+}
+
+/** The runner's status of the guard: its stops in the 24 hours before `now`, or null with none. */
+export function recentGuardStops(records: readonly GuardRecord[], now: Date): { stops: number; reasons: string; last: string } | null {
+  return guardStops(records, now.getTime() - RECENT_MS);
+}
+
+/** The words for `stops` stops: `3 stops (floor 2, memory 1)`. */
+export function stopsText({ stops, reasons }: { stops: number; reasons: string }): string {
+  return `${stops} ${stops === 1 ? "stop" : "stops"} (${reasons})`;
+}
+
+/**
+ * The machine-load summary's line of the guard, from `since` on: its stops by reason, and the jobs it logged at their
+ * end with the most memory one held: `Memory guard: 3 stops (floor 2, memory 1); 12 jobs logged at their end, the most
+ * held 17.6 GB (npm run verify)`.
+ */
+export function guardSummaryLine(records: readonly GuardRecord[], since: number | null): string {
+  const kept = records.filter((r) => since === null || Date.parse(r.at) >= since);
+  const stops = guardStops(kept, null);
+  const ended = kept.filter((r) => r.event === "ended");
+  const head = `Memory guard: ${stops ? stopsText(stops) : "no stops"}`;
+  if (!ended.length) return `${head}; no job logged at its end.`;
+  const most = ended.reduce((a, b) => (b.heldMb > a.heldMb ? b : a));
+  return `${head}; ${ended.length === 1 ? "1 job logged at its end" : `${ended.length} jobs logged at their end`}, the most held ${(most.heldMb / 1024).toFixed(1)} GB (${most.command}).`;
+}
