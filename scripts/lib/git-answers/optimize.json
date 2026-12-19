@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "aebb0af698dbb9e7",
+  "sceneHash": "4bdfc37d3dd09d09",
   "scenes": {
     "lands": {
       "tree": {
@@ -799,6 +799,31 @@
           ],
           "ok": true,
           "out": "HEAD is now at cc1624a base",
+          "tree": "8687fc2e30110dd6"
+        }
+      ]
+    },
+    "driverGone": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha-2.md": "tips\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha.md": "tips\n",
+          "page.md": "main's page\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "run/alpha",
           "tree": "8687fc2e30110dd6"
         }
       ]
