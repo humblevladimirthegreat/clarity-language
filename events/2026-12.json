@@ -86185,5 +86185,497 @@
       "id": "hygiene-split-resolve-read-test",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T00:28:12.864Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 4693,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:13.096Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stories": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4694,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:33.941Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-code-table",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 4695,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:29:11.347Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-code-table",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 4696,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:30:44.035Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stories": null
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4697,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:33:34.397Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-19T00:33:34.386Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 82,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 4698,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:34:36.152Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "story-stop-controls",
+        "kind": "story"
+      },
+      "value": 9.5
+    },
+    "seq": 4699,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:35:12.846Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "session-added",
+      "session": "a6ff816e6b15c827a"
+    },
+    "seq": 4700,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:35:17.149Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "step": "rebase before phase 8",
+        "usd": 0.45
+      }
+    },
+    "seq": 4701,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:37:25.222Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-code-table",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 4702,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:39:32.013Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-17",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 4703,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:39:33.594Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-follow-ups-2026-12-17",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4704,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:39:34.472Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "procedure-follow-ups-2026-12-17",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4705,
+    "subject": {
+      "id": "procedure-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:39:35.110Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "realizer-follow-ups-2026-12-17",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 4706,
+    "subject": {
+      "id": "realizer-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:39:39.121Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-follow-ups-2026-12-17",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 4707,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:51.990Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "phase-started"
+    },
+    "seq": 4708,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.623Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "priority-staged",
+      "story": "forms-word-drill",
+      "value": 4.001
+    },
+    "seq": 4709,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.643Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "8",
+        "units": 0,
+        "usd": 1.11
+      },
+      "finished": "8",
+      "id": "forms-word-grammar",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "step": "phase 8",
+        "usd": 1.11
+      }
+    },
+    "seq": 4710,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.789Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "finishing"
+    },
+    "seq": 4711,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.822Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:44:53.813Z",
+      "id": "forms-word-grammar",
+      "kind": "step-begun",
+      "main": "1c2ac28574fe137dd982c58af6589ef60fe162a7",
+      "step": "retro",
+      "tip": "895bfc5ed185d9bace1d02c63ab1871c24a04821"
+    },
+    "seq": 4712,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.862Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "skipRetro on the story",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 4713,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:53.884Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:44:53.876Z",
+      "id": "forms-word-grammar",
+      "kind": "step-begun",
+      "main": "1c2ac28574fe137dd982c58af6589ef60fe162a7",
+      "step": "rebase",
+      "tip": "895bfc5ed185d9bace1d02c63ab1871c24a04821"
+    },
+    "seq": 4714,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:54.048Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:44:54.039Z",
+      "id": "forms-word-grammar",
+      "kind": "step-begun",
+      "main": "1c2ac28574fe137dd982c58af6589ef60fe162a7",
+      "step": "merge",
+      "tip": "cdb6d325965af000c23fbf33ab2d90212d86c19f"
+    },
+    "seq": 4715,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:54.281Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:44:54.272Z",
+      "id": "forms-word-grammar",
+      "kind": "step-begun",
+      "main": "28ed2d0374002404089cd07cd01ac2e56fdbe784",
+      "step": "fold",
+      "tip": "cdb6d325965af000c23fbf33ab2d90212d86c19f"
+    },
+    "seq": 4716,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:54.710Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:44:54.703Z",
+      "id": "forms-word-grammar",
+      "kind": "step-begun",
+      "main": "28ed2d0374002404089cd07cd01ac2e56fdbe784",
+      "step": "cleanup",
+      "tip": "cdb6d325965af000c23fbf33ab2d90212d86c19f"
+    },
+    "seq": 4717,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:44:55.106Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 38,
+        "files_changed": 94,
+        "lines": {
+          "backlog": {
+            "added": 73,
+            "moved": 2,
+            "removed": 7
+          },
+          "code": {
+            "added": 5719,
+            "moved": 1408,
+            "removed": 2772
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 485,
+            "moved": 0,
+            "removed": 153
+          },
+          "test": {
+            "added": 229,
+            "moved": 2,
+            "removed": 29
+          }
+        },
+        "lines_added": 6518,
+        "lines_modified": 1403,
+        "lines_removed": 2963
+      },
+      "id": "forms-word-grammar",
+      "kind": "done"
+    },
+    "seq": 4718,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
   }
 ]

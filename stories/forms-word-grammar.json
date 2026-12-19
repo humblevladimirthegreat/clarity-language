@@ -1,6 +1,55 @@
 {
   "created": "2026-12-17T11:57:04.494Z",
   "life": {
+    "changes": {
+      "commits": 38,
+      "files_changed": 94,
+      "lines": {
+        "backlog": {
+          "added": 73,
+          "moved": 2,
+          "removed": 7
+        },
+        "code": {
+          "added": 5719,
+          "moved": 1408,
+          "removed": 2772
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 12,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 485,
+          "moved": 0,
+          "removed": 153
+        },
+        "test": {
+          "added": 229,
+          "moved": 2,
+          "removed": 29
+        }
+      },
+      "lines_added": 6518,
+      "lines_modified": 1403,
+      "lines_removed": 2963
+    },
     "costs": [
       {
         "model": "opus",
@@ -43,6 +92,12 @@
         "phase": "7",
         "units": 0,
         "usd": 6.39
+      },
+      {
+        "model": "opus",
+        "phase": "8",
+        "units": 0,
+        "usd": 1.11
       }
     ],
     "finished": [
@@ -52,9 +107,10 @@
       "4",
       "5",
       "6",
-      "7"
+      "7",
+      "8"
     ],
-    "phase": "8",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2",
@@ -65,9 +121,9 @@
       "7",
       "8"
     ],
-    "rest": false,
     "sessions": [
-      "a0523cb3fcdb38a71"
+      "a0523cb3fcdb38a71",
+      "a6ff816e6b15c827a"
     ],
     "spent": [
       {
@@ -244,9 +300,43 @@
         "shared": true,
         "step": "phase 7",
         "usd": 6.39
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "runner-13",
+        "step": "rebase before phase 8",
+        "usd": 0.45
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "runner-14",
+        "model": "opus",
+        "step": "phase 8",
+        "usd": 1.11
+      },
+      {
+        "id": "runner-15",
+        "points": 0,
+        "skipped": "skipRetro on the story",
+        "step": "retro",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-18T18:58:33.238Z"
   },
   "priority": {
