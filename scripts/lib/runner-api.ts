@@ -325,8 +325,18 @@ export type BacklogView = z.infer<typeof backlogBodySchema>;
 
 // ---- GET /api/story, /api/live, /api/logs, /api/log ----
 
-/** `/api/story?id=ID`: the story's path, its front matter (with its record's `status`, `priority` and `skipRetro`), and its Markdown body. */
-export const storyBodySchema = z.object({ path: z.string(), front: z.record(z.string(), z.unknown()), body: z.string() });
+/**
+ * A story's retro report (`scripts/lib/story-retro.ts`): its tips file's path and text as the retro wrote it, the commit that added
+ * it, and how the checkout's copy stands now.
+ */
+export const storyRetroSchema = z.object({ path: z.string(), body: z.string(), commit: z.string().nullable(), now: z.enum(["same", "trimmed", "deleted", "uncommitted"]) });
+
+/**
+ * `/api/story?id=ID`: the story's path, its front matter (with its record's `status`, `priority` and `skipRetro`), its Markdown body,
+ * and its retro report, null when it has none.
+ */
+export const storyBodySchema = z.object({ path: z.string(), front: z.record(z.string(), z.unknown()), body: z.string(), retro: storyRetroSchema.nullable() });
+export type StoryRetro = z.infer<typeof storyRetroSchema>;
 export type StoryBody = z.infer<typeof storyBodySchema>;
 
 /** One turn of a live session. */

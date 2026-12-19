@@ -817,6 +817,16 @@ button.stop-after:disabled {
   border-bottom: 1px solid var(--line);
 }
 
+.story-retro {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.story-retro > summary {
+  cursor: pointer;
+}
+
 .markdown {
   line-height: 1.5;
   overflow-wrap: anywhere;

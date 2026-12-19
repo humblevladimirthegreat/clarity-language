@@ -290,7 +290,7 @@ describe("GET /api/done with a runsRoot", () => {
 let doneAnswer: DoneRow[] = [];
 const pageFetch = (async (input: string | URL | Request) => {
   const url = new URL(String(input), "http://127.0.0.1/");
-  const body = url.pathname === "/api/done" ? doneAnswer : url.pathname === "/api/story" ? { path: `docs/backlog/done/${url.searchParams.get("id")}.md`, front: { id: url.searchParams.get("id"), status: "done" }, body: "The story." } : {};
+  const body = url.pathname === "/api/done" ? doneAnswer : url.pathname === "/api/story" ? { path: `docs/backlog/done/${url.searchParams.get("id")}.md`, front: { id: url.searchParams.get("id"), status: "done" }, body: "The story.", retro: null } : {};
   return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 }) as typeof fetch;
 

@@ -1,9 +1,10 @@
 /**
  * The runner UI page's story viewer: the story opened from a card or a backlog row, its Markdown body rendered with raw
- * HTML escaped, its facts, and its buttons, read from `/api/story` when opened and with each backlog poll.
+ * HTML escaped, its facts, its buttons, and its retro report folded under the body, read from `/api/story` when opened and with
+ * each backlog poll.
  */
 import { Marked } from "marked";
-import type { StoryBody as StoryView } from "../lib/runner-api.ts";
+import type { StoryBody as StoryView, StoryRetro } from "../lib/runner-api.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { backlogStory, cloudButton, stopAfterButton, skipRetroButton, storyMarks } from "./cards.ts";
 import { byId, safeUrl, type Child, el, fields } from "./dom.ts";
@@ -50,13 +51,39 @@ function factValue(value: unknown): Child {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
+/** How the checkout's copy of a retro stands, as the retro section's note says it. */
+const RETRO_NOW: Record<StoryRetro["now"], string> = {
+  same: "as the retro wrote it",
+  trimmed: "as the retro wrote it; the optimizer has since trimmed the file",
+  deleted: "as the retro wrote it; the optimizer has since applied it all and deleted the file",
+  uncommitted: "not committed yet",
+};
+
+/** The retro report, folded: its path, commit and note on the summary line, its Markdown inside. */
+function retroSection(retro: StoryRetro): HTMLDetailsElement {
+  const box = el("details", "story-retro");
+  const summary = el("summary", undefined, el("strong", undefined, "Retro"), " ", el("span", "muted", `${retro.path}${retro.commit ? ` @ ${retro.commit.slice(0, 9)}` : ""}, ${RETRO_NOW[retro.now]}`));
+  const body = el("div", "markdown");
+  body.innerHTML = markdown.parse(retro.body, { async: false });
+  box.append(summary, body);
+  return box;
+}
+
+/** Whether the shown story's retro section is open, kept across re-renders of the same story. */
+let retroOpen = false;
+
 function renderStory(story: StoryView): void {
   const { id, ...front } = story.front;
   const rows: [string, Child][] = Object.entries(front).map(([key, value]) => [key, factValue(value)]);
   const body = el("div", "markdown");
   body.innerHTML = markdown.parse(story.body, { async: false });
   storyActions = el("div", "buttons story-actions");
-  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), storyActions, el("div", "story-facts", fields(rows)), body);
+  const retro = story.retro ? retroSection(story.retro) : null;
+  if (retro) {
+    retro.open = retroOpen;
+    retro.addEventListener("toggle", () => (retroOpen = retro.open));
+  }
+  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), storyActions, el("div", "story-facts", fields(rows)), body, ...(retro ? [retro] : []));
   renderStoryActions();
 }
 
@@ -103,6 +130,7 @@ export function openStory(id: string | null): void {
   const column = byId<HTMLElement>("right-column");
   const done = byId<HTMLElement>("done-part");
   if (shownStory === null && id !== null) doneScroll = column.scrollTop;
+  if (id !== shownStory) retroOpen = false;
   shownStory = id;
   shownKey = null;
   storyClose.hidden = id === null;

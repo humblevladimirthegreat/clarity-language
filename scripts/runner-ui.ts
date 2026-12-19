@@ -8,7 +8,7 @@
 // The routes, which the page codes against (scripts/lib/runner-api.ts defines each GET body the page reads and each write's
 // body, with the schema that checks it): GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, its frontmatter with the `status`, `priority` and `skipRetro` of its record in the
-// backlog's store, and its Markdown body), and `/api/done` (the **Done** panel's rows, scripts/lib/runner-done.ts, which
+// backlog's store, its Markdown body, and its retro report as the retro committed it, scripts/lib/story-retro.ts), and `/api/done` (the **Done** panel's rows, scripts/lib/runner-done.ts, which
 // reads the store, the run lines and the story files and runs no git or other process);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
@@ -77,6 +77,7 @@ import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
+import { storyRetro } from "./lib/story-retro.ts";
 import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
@@ -598,7 +599,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       const id = url.searchParams.get("id") ?? "";
       const file = STORY_ID.test(id) ? storyFile(root, id) : null;
       if (file === null || !existsSync(file)) return refused(404, `no story named ${JSON.stringify(id)}`);
-      const body: StoryBody = { path: relative(root, file), ...storyParts(root, storyId(id), file) };
+      const body: StoryBody = { path: relative(root, file), ...storyParts(root, storyId(id), file), retro: storyRetro(root, id, deps.git ?? git) };
       return { status: 200, body };
     }
     default:

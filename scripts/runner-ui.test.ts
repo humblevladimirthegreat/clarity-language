@@ -41,6 +41,7 @@ import { areasMark, capSplitMark, focusPressed, globalMark, reloadMark, stopAfte
 import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
+import { TIPS_DIR } from "./optimize.ts";
 
 let root: MainCheckout;
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
@@ -62,6 +63,9 @@ let logged: string[] = [];
  * which fails a request on any call, so a write that would commit fails its request.
  */
 const noGit: GitRun = (_cwd, ...args) => {
+  // The Story pane's retro lookup reads the tips folder's history, which a test's folder has none of.
+  if (args[0] === "rev-parse" && args[1] === "HEAD") return { ok: true, out: "head" };
+  if (args[0] === "log" && args.at(-1) === TIPS_DIR) return { ok: true, out: "" };
   throw new Error(`no git call expected, got git ${args.join(" ")}`);
 };
 
@@ -194,7 +198,7 @@ describe("runner-ui server", () => {
     const got = await send("GET", "/api/story?id=lone");
     assert.equal(got.status, 200);
     const story = storyBodySchema.parse(JSON.parse(got.text));
-    assert.deepEqual([story.path, story.front["status"], story.front["priority"], story.body], [`${STORIES_DIR}/lone.md`, "todo", 1, "# Lone\n\nThe body.\n"]);
+    assert.deepEqual([story.path, story.front["status"], story.front["priority"], story.body, story.retro], [`${STORIES_DIR}/lone.md`, "todo", 1, "# Lone\n\nThe body.\n", null]);
     assert.equal((await send("GET", "/api/story?id=missing")).status, 404);
     assert.equal((await send("GET", "/api/story?id=../stories/lone")).status, 404);
   });
