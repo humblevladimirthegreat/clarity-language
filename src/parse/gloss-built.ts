@@ -6,7 +6,7 @@ import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, MARKER_VOWEL, digitSyllables, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, endingCodeSpelling } from "./word-codes.js";
+import { codeInventory, spellCode } from "./word-codes.js";
 
 /** Hook prefix label → the hook as it stands before the `x` seam in the given inventory (`against` → `uo`, `contrary-to` → `uom`). */
 const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
@@ -16,7 +16,7 @@ const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
   const abstract = formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "abstract");
   return Object.entries(hookExtraNoun(inventory)).reduce((map, [hook, label]) => {
     const vowels = (end: string) => hook.slice(0, -end.length);
-    const front = hook.endsWith(concrete) ? vowels(concrete) : hook.endsWith(abstract) ? vowels(abstract) + endingCodeSpelling(abstract, inventory) : hook;
+    const front = hook.endsWith(concrete) ? vowels(concrete) : hook.endsWith(abstract) ? vowels(abstract) + spellCode("parser.WORD_ENDING_CONSTRUCTIONS", abstract, inventory) : hook;
     return map.set(label, [...(map.get(label) ?? []), front]);
   }, new Map<string, string[]>());
 });

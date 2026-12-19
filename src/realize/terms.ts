@@ -6,7 +6,7 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingCodeSpelling, hookCodeKeyed, joinCodeSpelling } from "../parse/word-codes.js";
+import { hookCodeKeyed, spellCode } from "../parse/word-codes.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -374,7 +374,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // letter, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && series && ending ? fillAskGloss(`${pos}${joinCodeSpelling(pos, series, ending, tables.inventory)}`, tables) : undefined;
+    const gloss = pos && series && ending ? fillAskGloss(`${pos}${spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos })}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -501,7 +501,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
-    const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : endingCodeSpelling(ending, tables.inventory)}`, tables);
+    const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables);
     if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
     return say;
   }
@@ -521,7 +521,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   }
   const root = oneRoot(term, tables);
   if (built === "ability") {
-    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${endingCodeSpelling(ending ?? "", tables.inventory)}`, tables) : undefined;
+    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending ?? "", tables.inventory)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
     return able;
   }

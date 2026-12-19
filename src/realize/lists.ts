@@ -5,7 +5,7 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { codeInventory, hookCodeSpelling } from "../parse/word-codes.js";
+import { codeInventory, codeSets, spellCode } from "../parse/word-codes.js";
 import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
@@ -116,7 +116,7 @@ function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: Cl
  */
 export function hookFront(pos: string, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return pos;
-  const spelled = hookCodeSpelling(hook, tables.inventory);
+  const spelled = spellCode(codeSets("hook"), hook, tables.inventory);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
   if (jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", spelled) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
   return `${pos}-${hookedJoinHookLabel(spelled, pos as GlossPos, tables.inventory)}-x`;

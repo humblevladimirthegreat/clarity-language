@@ -2,14 +2,14 @@
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). */
 export function nameLeaf({ core, suffix, index }: Leaf): LeafForms {
   const named = core.match(/^((?:th|gl|[zdbvgwhxy])-)?([A-Z].*?)(\.instance)?$/);
   if (!named) return { forms: [] };
   return {
-    forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${endingCodeSpelling(named[3] ? "ln" : "n", index.inventory)}${suffix}`),
+    forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", named[3] ? "ln" : "n", index.inventory)}${suffix}`),
   };
 }
 

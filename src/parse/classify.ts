@@ -28,7 +28,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode, codeInventory, endingCodeSpelling, hookWordCode, seriesCodeSpelling, overlayKey, overlayWordCode, type PronounCode, pronounWordCode, timeJoinCode } from "./word-codes.js";
+import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 
@@ -118,16 +118,19 @@ function overlaySenseForm(word: MorphWord): string | null {
 }
 
 /**
- * An overlay word with its stem and ending as its job's code, the default sense form (`overlayWordCode`), so every rule
+ * An overlay word with its stem and ending as its job's code, the default sense form (`readCode`), so every rule
  * that reads the word's ending or series reads its job; the word as it is when its code is its spelling.
  */
 function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tables: ClassifyTables): MorphWord {
-  const code = overlayWordCode(kind, senseForm, tables.inventory);
-  if (!code || code.stem + code.ending === senseForm) return word;
+  const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
+  if (code === undefined || code === senseForm) return word;
+  const split = /^(.*[aeiou])([lmnr])$/.exec(code);
+  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${code}`);
+  const [stem, ending] = [split[1]!, split[2] as Ending];
   const { family } = word;
-  if (family.kind === "content") return { ...word, family: { ...family, roots: [code.stem] }, ending: code.ending };
+  if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
-  return { ...word, family: { ...family, series: code.stem }, ending: code.ending };
+  return { ...word, family: { ...family, series: stem }, ending };
 }
 
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
@@ -732,10 +735,10 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
 }
 
 /**
- * A pronoun (`closed.pronoun` of the tables' inventory) takes the root, ending and plural `-x` of its job's code
- * (`pronounWordCode`), so the gloss, the rows and the reader read its job, and a trade that gives the job a spelling
- * with or without `-x` reads no plural. `raw` keeps the word as written; undefined for any other word, or one already
- * written as its code.
+ * A pronoun (a `rootEnding` set of the code table, `closed.pronoun`) takes the root, ending and plural `-x` of its
+ * job's code (`readCode`), so the gloss, the rows and the reader read its job, and a trade that gives the job a
+ * spelling with or without `-x` reads no plural. `raw` keeps the word as written; undefined for any other word, or one
+ * already written as its code.
  */
 function pronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
@@ -756,11 +759,18 @@ function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord 
   return code && withPronounCode(word, code, { ...family, rightRoots: [code.root] });
 }
 
+/** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
+type PronounCode = { root: string; ending: Extract<Ending, "m" | "n">; plural: boolean };
+
 /** The code of a pronoun on `root` with the word's ending and plural, where the code is not how the word is written. */
 function pronounCodeOf(word: MorphWord, root: string, tables: ClassifyTables): PronounCode | undefined {
   if (word.resumeSense) return undefined;
-  const code = pronounWordCode(`${root}${word.ending ?? ""}${word.plural ? "x" : ""}`, tables.inventory);
-  return code && (code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural)) ? code : undefined;
+  const found = readCode(codeSets("rootEnding"), `${root}${word.ending ?? ""}${word.plural ? "x" : ""}`, tables.inventory);
+  if (found === undefined) return undefined;
+  const split = /^(.*[aeiou])([mn])(x?)$/.exec(found);
+  invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${found}`);
+  const code: PronounCode = { root: split[1]!, ending: split[2] as PronounCode["ending"], plural: split[3] === "x" };
+  return code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural) ? code : undefined;
 }
 
 /** The word with a pronoun code's ending and plural, and `family` built on the code's root. */
@@ -770,44 +780,47 @@ function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["
 }
 
 /**
- * A hook word of a hook set (`HOOK_CODE_SETS` of the tables' inventory) takes its job's code (`hookWordCode`), its form
- * and its ending. Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels)
- * reads its job so, against the default inventory, and a trade that respells it changes no reading. A hooked join's
- * hook needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw`
- * keeps the word as written; undefined for any other word, or one already written as its code.
+ * A hook word of a `hook` set of the code table takes its job's code (`readCode`), its form and its ending. Every
+ * rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so, against
+ * the default inventory, and a trade that respells it changes no reading. A hooked join's hook needs no shape: the
+ * word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
+ * undefined for any other word, or one already written as its code.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "hook") return undefined;
-  const code = hookWordCode(family.form, tables.inventory);
-  return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
+  const code = readCode(codeSets("hook"), family.form, tables.inventory);
+  return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
 }
 
 /**
- * A join word on `/h/` whose series and ending are a bare restrictor of the tables' inventory (`parser.TIME_JOINS`,
- * restrictors.md#restrictors: `hal`, and a time's hooked join `hamxual`) takes its job's code (`timeJoinCode`), so a
- * trade that respells it changes no reading; undefined for any other word, or one already written as its code.
+ * A join word whose series and ending are a member of a `seriesEnding` set of the code table on its role letter (a bare
+ * restrictor on `/h/`, `parser.TIME_JOINS`, restrictors.md#restrictors: `hal`, and a time's hooked join `hamxual`)
+ * takes its job's code (`readCode`), so a trade that respells it changes no reading; undefined for any other word, or
+ * one already written as its code.
  */
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
-  if (word.pos !== "h" || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  // The parser gives the series and ending as codes; `parser.TIME_JOINS` holds the restrictor by its spelling.
-  const spelled = seriesCodeSpelling(family.series, tables.inventory) + endingCodeSpelling(word.ending, tables.inventory);
-  const code = timeJoinCode(spelled, tables.inventory);
-  return code === family.series + word.ending || jobOfFormIn(tables.inventory, "parser.TIME_JOINS", spelled) === undefined ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
+  if (word.pos === undefined || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
+  const code = readCode(codeSets("seriesEnding"), family.series + word.ending, tables.inventory, { pos: word.pos });
+  return code === undefined || code === family.series + word.ending ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
 }
 
 /**
- * An act, stance or polar word (`closed.turn`, `closed.stance`, `closed.polar` of the tables' inventory) takes the
- * vowels and ending of its job's code, as the default inventory spells the job (`actWordCode`): every rule, enforce
+ * An act, stance or polar word (a `word` set of the code table: `closed.turn`, `closed.stance`, `closed.polar`) takes
+ * the vowels and ending of its job's code, as the default inventory spells the job (`readCode`): every rule, enforce
  * check and reader that reads an act word's letters reads its job so, and a trade that respells the word changes no
  * reading. `raw` keeps the word as written; undefined for any other word, or one already written as its code.
  */
 function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
-  if (word.pos !== "y" || word.family.kind !== "joinMarker") return undefined;
-  const code = actWordCode(word.raw, tables.inventory);
-  if (!code || (code.series === word.family.series && code.ending === word.ending)) return undefined;
-  return { ...word, family: { ...word.family, series: code.series }, ending: code.ending };
+  if (word.pos === undefined || word.family.kind !== "joinMarker") return undefined;
+  const code = readCode(codeSets("word"), word.raw, tables.inventory, { pos: word.pos });
+  if (code === undefined) return undefined;
+  const ending = code.slice(-1);
+  invariant(ending === "l" || ending === "m" || ending === "r", () => `an act word's default spelling ends in -l, -m or -r: ${code}`);
+  const series = code.slice(1, -1);
+  if (series === word.family.series && ending === word.ending) return undefined;
+  return { ...word, family: { ...word.family, series }, ending };
 }
 
 /** One reading a word can take. `match` builds the classified word, or returns `undefined` when the rule does not apply. */

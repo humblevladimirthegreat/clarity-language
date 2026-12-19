@@ -5,7 +5,7 @@
 import { GREETING_STANCE, specialPronoun } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /** Greeting stance label → its vowel (`minutes` → `o`), the glosser's table read backward. */
 const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -20,7 +20,7 @@ export function specialGreetingCandidates(core: string, index: GlossIndex): stri
   if (!greeting || !vowel) return [];
   return Object.entries(specialPronoun())
     .filter(([, label]) => label === greeting[1])
-    .map(([root]) => `${root}x${vowel}${endingCodeSpelling("n", index.inventory)}`);
+    .map(([root]) => `${root}x${vowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "n", index.inventory)}`);
 }
 
 /** The family's leaf entry: tried at order 165, after names with a greeting suffix (gloss-leaf-greeting.ts). */

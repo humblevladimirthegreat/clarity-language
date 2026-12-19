@@ -3,7 +3,7 @@ import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /** Greeting stance label → its vowel (`minutes` → `o`), the glosser's table read backward. */
 const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -17,7 +17,7 @@ export function greetingCandidates(core: string, index: GlossIndex): string[] {
   const root = greeting ? nameRoot(greeting[2]!) : undefined;
   const vowel = greeting ? VOWEL_BY_STANCE.get(greeting[3]!) : undefined;
   if (!greeting || !root || !vowel) return [];
-  return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}${endingCodeSpelling("n", index.inventory)}`];
+  return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "n", index.inventory)}`];
 }
 
 /** The family's leaf entry: tried at order 160 among the leaf families (gloss-leaf.ts). */

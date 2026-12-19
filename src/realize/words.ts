@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingCodeSpelling, endingWrittenForm, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
+import { codeMember, codeSets, spellCode } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, listedCompoundForm, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -45,15 +45,15 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * The leaf gloss of `root` under role letter `pos` with `ending` (`z-dog`, `v-see`, `h-haste`), as the gloss index
  * glosses that form; undefined when the index has no such form. The form is only a key into the index: the line the
  * realizer writes is spelled from the gloss by `spell`. A pronoun's root and ending are its code, which the reader reads
- * it as (`pronounWordCode`, src/parse/word-codes.ts): where the tables' inventory spells its job otherwise (`uwen`
+ * it as (`readCode`, src/parse/word-codes.ts): where the tables' inventory spells its job otherwise (`uwen`
  * *speaker* as `uwenx`), that spelling is glossed whole, its ending as the inventory spells it.
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
-  const pronoun = pronounCodeSpelling(`${root}${ending}`, tables.inventory);
-  if (pronoun !== undefined) return wordLeaf(`${pos}${endingWrittenForm(pronoun, tables.inventory)}`, tables);
+  const pronoun = codeMember("closed.pronoun", `${root}${ending}`, tables.inventory);
+  if (pronoun !== undefined && pronoun.member !== `${root}${ending}`) return wordLeaf(`${pos}${spellCode("closed.pronoun", `${root}${ending}`, tables.inventory)}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
   // The ending is its code, written as the tables' inventory spells it, unless an overlay spelling gave it.
-  const written = spelled.root === root && spelled.ending === ending ? endingCodeSpelling(ending, tables.inventory) : spelled.ending;
+  const written = spelled.root === root && spelled.ending === ending ? spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory) : spelled.ending;
   const surface = `${pos}${spelled.root}${written}`;
   // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
   return formsOf(spelled.root, tables).get(surface) ?? (written === ending ? undefined : wordLeaf(surface, tables));
@@ -61,13 +61,13 @@ export function leaf(pos: string, root: string, ending: Ending, tables: Classify
 
 /**
  * An overlay word's root and ending as the tables' inventory spells them: the reader reads an overlay word as its job's
- * code, the default sense form (`overlayWordCode`, src/parse/word-codes.ts), so the realizer writes that code as the
+ * code, the default sense form (`readCode`, src/parse/word-codes.ts), so the realizer writes that code as the
  * inventory spells its job, where an overlay row on `pos` holds the spelling (`thevum` *memory* is `thevur` when a trade
  * puts it there). Any other root and ending as they are.
  */
 export function spelledOverlayCode(pos: string, root: string, ending: string, tables: ClassifyTables): { root: string; ending: string } {
-  const form = overlayCodeSpelling(pos, `${root}${ending}`, tables.inventory, tables.overlays);
-  if (form === undefined) return { root, ending };
+  const form = codeMember(codeSets("sense"), `${root}${ending}`, tables.inventory, { pos, overlays: tables.overlays })?.member;
+  if (form === undefined || form === `${root}${ending}`) return { root, ending };
   const split = /^(.*[aeiou])([lmnr])$/.exec(form);
   if (!split) throw new Error(`an overlay sense form is a stem and a one-letter ending: ${form}`);
   return { root: split[1]!, ending: split[2]! };
@@ -120,11 +120,11 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: string, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending) return undefined;
-  const hook = values["hook"] === undefined ? undefined : hookCodeSpelling(values["hook"], tables.inventory);
+  const hook = values["hook"] === undefined ? undefined : spellCode(codeSets("hook"), values["hook"], tables.inventory);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
   // The series and ending are codes, written as the tables' inventory spells them (a bare restrictor on `/h/` by
   // `parser.TIME_JOINS`, `restrictorShape`, classify.ts).
-  const join = joinCodeSpelling(pos, series, ending, tables.inventory);
+  const join = spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos });
   const surface = `${front}${join}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

@@ -2,7 +2,7 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /** Label → its letters, from a letters → label table. */
 function byLabel(table: Record<string, string>): Map<string, string> {
@@ -34,13 +34,13 @@ export function sakeCandidates(core: string, index: GlossIndex): string[] {
       const width = grain!.split("-").length;
       if (rest.slice(0, width).join("-") !== grain) continue;
       // The grain ending, mid-word or last, and the duration ending are codes, written as the inventory spells them.
-      const stem = `${pos}${root}th${vowel}${endingCodeSpelling(ending, index.inventory)}`;
+      const stem = `${pos}${root}th${vowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`;
       const tail = rest.slice(width);
       if (tail.length === 0) out.push(stem);
       if (tail.length !== 2) continue;
       const urge = URGE.get(tail[0]!);
       const duration = DURATION.get(tail[1]!);
-      if (urge && duration) out.push(`${stem}${urge}${endingCodeSpelling(duration, index.inventory)}`);
+      if (urge && duration) out.push(`${stem}${urge}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", duration, index.inventory)}`);
     }
   }
   return out;
