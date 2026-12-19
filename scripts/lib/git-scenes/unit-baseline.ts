@@ -74,22 +74,21 @@ export const SCENES = defineScenes("unit-baseline", {
     },
   },
   /**
-   * The wait: the parent's lock busy at the first try, its baseline written before it comes free. holdHeavyLock makes
-   * its git calls before it first waits, so the run returns the wait. Only the replay's folder gets the baseline: the
-   * recording's is gone by then.
+   * The wait: the parent's lock busy at the first try, its baseline written before it comes free. The run awaits the
+   * hold, since a shared hold that ran finds the shared-hold log through git once it ends (sharedHoldLogPath).
    */
   wait: {
     repo: UNIT_REPO,
     setup: unitSetup,
-    run: (c) => {
+    run: async (c) => {
       const { root } = c;
       const { unit, fork } = unitOf(c);
       const finished = baselineText(fork, "finished");
       const lock = heavyLockPath(unit, {}, c.clean.git);
       const flock = busyFlock(() => existsSync(root) && writeBaseline(root, finished));
       const before = readUnitBaseline(unit, c.clean.git);
-      const wait = holdHeavyLock(unit, { shared: true, env: {}, sys: flock.sys, run: c.clean.git });
-      return { lock, before, finished, flock, wait };
+      await holdHeavyLock(unit, { shared: true, env: {}, sys: flock.sys, run: c.clean.git });
+      return { lock, before, finished, flock };
     },
   },
   /** A folder that is no repo: no fork. */

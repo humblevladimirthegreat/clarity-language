@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { replay } from "./git-replay.ts";
+import { replay, replayAsync } from "./git-replay.ts";
 import { BASELINE, baselineText, SCENES } from "./git-scenes/unit-baseline.ts";
 import { flockFlags } from "./heavy-lock-fake.ts";
 
@@ -51,11 +51,10 @@ describe("unit baseline", () => {
 // finds it through the unit's owner record; its git calls are made before it first waits, so the scene returns the wait.
 it("a scoped read in the unit waits for the parent's baseline and reads the finished file", async (t) => {
   const errors = t.mock.method(console, "error", () => {});
-  const { result, root } = replay(SCENES, "wait");
-  const { lock, before, finished, flock, wait } = result;
+  const { result, root } = await replayAsync(SCENES, "wait");
+  const { lock, before, finished, flock } = result;
   assert.equal(lock, join(root, ".git", "heavy.lock"), "the unit's lock is its parent's");
   assert.deepEqual(before, { path: join(root, BASELINE), text: null, warning: null }, "no baseline while the parent's runs");
-  await wait;
   assert.deepEqual(
     flock.runs.map((held) => flockFlags(held, lock)),
     [["-s", "-n", "-E", "75", lock], ["-s", lock]],

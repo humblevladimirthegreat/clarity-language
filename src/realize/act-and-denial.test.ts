@@ -3,7 +3,7 @@
  * `values.endsCarry`) and the denial a sentence-initial `xun` says (lists.ts, `values.from` = `linker`).
  */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -12,6 +12,10 @@ import { readTurn } from "../round-trip/corpus.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
+import { tablesOver, warmRealizer } from "../forms/lean-test-tables.js";
+
+// The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
+before(warmRealizer);
 
 const tables = loadDefaultTables();
 
@@ -43,10 +47,21 @@ describe("acts.ts: a written yal that ends a carried frame", () => {
 });
 
 describe("acts.ts: an act word's body order and the statement act, by the act word's job", () => {
-  /** The default tables with two of `closed.turn`'s jobs trading spellings. */
-  const traded = (a: string, b: string): ClassifyTables => {
-    const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
-    return { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", new Map([[x, y], [y, x]]), `${a} and ${b} traded`) };
+  /** The texts these tests realize under the traded inventory. */
+  const TEXTS = ["yel zazozon vabuvul dubogal.", "yol vabuvul dubogal.", "yul zalazun vezuvel.", "yal zalazun vezuvel."];
+  let swapped: ClassifyTables | undefined;
+  /**
+   * The tables with `closed.turn`'s question and command trading spellings, and its statement and prohibition, over
+   * only the lexicon rows of TEXTS: built once for both tests, since each new tables object builds its own gloss index.
+   */
+  const traded = (): ClassifyTables => {
+    if (swapped) return swapped;
+    const moves = new Map<string, string>();
+    for (const [a, b] of [["question", "command"], ["statement", "prohibition"]] as const) {
+      const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
+      moves.set(x, y).set(y, x);
+    }
+    return (swapped = tablesOver(TEXTS, movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded")));
   };
   /** The act frame the reader records for an act word: its code, the default spelling's series and ending. */
   const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });
@@ -60,19 +75,17 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
   });
 
   it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
-    const swapped = traded("question", "command");
     // `yel` spells the command: the realizer writes a command's order and the word as written.
-    assert.deepEqual(realizedUnder("yel zazozon vabuvul dubogal.", swapped), ["yel vabuvul zazozon dubogal."]);
-    assert.deepEqual(realizedUnder("yol vabuvul dubogal.", swapped), ["yol dubogal vabuvul."]);
+    assert.deepEqual(realizedUnder(TEXTS[0]!, traded()), ["yel vabuvul zazozon dubogal."]);
+    assert.deepEqual(realizedUnder(TEXTS[1]!, traded()), ["yol dubogal vabuvul."]);
   });
 
   it("tells the statement act by its job, under a traded inventory too", () => {
     assert.ok(isStatementAct(act("a", "l"), tables));
     assert.ok(!isStatementAct(act("u", "l"), tables));
     // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
-    const swapped = traded("statement", "prohibition");
-    assert.deepEqual(realizedUnder("yul zalazun vezuvel.", swapped), ["zalazun vezuvel."]);
-    assert.deepEqual(realizedUnder("yal zalazun vezuvel.", swapped), ["yal zalazun vezuvel."]);
+    assert.deepEqual(realizedUnder(TEXTS[2]!, traded()), ["zalazun vezuvel."]);
+    assert.deepEqual(realizedUnder(TEXTS[3]!, traded()), ["yal zalazun vezuvel."]);
   });
 });
 

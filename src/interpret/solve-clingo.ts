@@ -3,10 +3,24 @@
 // (src/agent/ageben.ts), so the parser there runs with nothing installed.
 import type { SolveOptions } from "./solve.js";
 
-let loading: Promise<typeof import("clingo-wasm")> | undefined;
+type Clingo = (typeof import("clingo-wasm"))["default"];
 
-/** `clingo-wasm`, imported once. */
-const clingo = async (): Promise<(typeof import("clingo-wasm"))["default"]> => (await (loading ??= import("clingo-wasm"))).default;
+let loading: Promise<Clingo> | undefined;
+
+/**
+ * `clingo-wasm`, imported once. Under Node it would pick its multithreaded build, which starts a thread pool the size of
+ * the machine at its first run, and no call asks for parallel solving (`-t`); so it is started on the single-threaded
+ * build, which also solves each call faster. A browser gets the single-threaded build unless the page is cross-origin
+ * isolated, and the web build is left to choose.
+ */
+async function load(): Promise<Clingo> {
+  const { default: clingo } = await import("clingo-wasm");
+  const entry = typeof globalThis.process?.versions?.node === "string" ? import.meta.resolve("clingo-wasm") : "";
+  if (entry.endsWith("/index.node.js")) await clingo.init(new URL("clingo.wasm", entry).href);
+  return clingo;
+}
+
+const clingo = (): Promise<Clingo> => (loading ??= load());
 
 // ── Clingo ──────────────────────────────────────────────────────────────────
 

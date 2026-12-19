@@ -860,12 +860,14 @@ await new Promise((resolve) => process.stdin.on("end", resolve));
     const a = start("A", 1000);
     started.push(a);
     await a.seen(/waiting for a heavy-build slot/);
-    const b = start("B", 50);
+    // B polls four times as often as A: often enough to overtake A if the tickets did not order them, and seldom
+    // enough that its slot probes (a flock each) stay a few, as test-processes.tsv counts them.
+    const b = start("B", 250);
     started.push(b);
     await b.seen(/waiting for a heavy-build slot .*; behind .* \(waiter\.mjs\), waiting/);
     holder.child.stdin.end();
     const first = await Promise.race([a.seen(/A ran/).then(() => "A"), b.seen(/B ran/).then(() => "B")]);
-    assert.equal(first, "A", "B, polling 20 times as often, did not overtake A");
+    assert.equal(first, "A", "B, polling four times as often, did not overtake A");
     a.child.stdin.end();
     await b.seen(/B ran/);
     b.child.stdin.end();

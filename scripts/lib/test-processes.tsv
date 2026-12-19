@@ -6,6 +6,7 @@ scripts/cheat-sheet-blocks.test.ts	1
 scripts/engine-diff-run.test.ts	2
 scripts/engine-diff.test.ts	6
 scripts/grammar-rows.test.ts	1
+scripts/hooks/check-new-skills.test.ts	1
 scripts/hooks/context-threshold.test.ts	1
 scripts/hooks/count-calls.test.ts	1
 scripts/hooks/deny-generic-agent.test.ts	1
@@ -29,7 +30,7 @@ scripts/lib/agent-bundle.test.ts	3
 scripts/lib/backlog-store-procs.test.ts	2
 scripts/lib/git-record.test.ts	12
 scripts/lib/git-run.test.ts	9
-scripts/lib/heavy-lock.test.ts	50
+scripts/lib/heavy-lock.test.ts	44
 scripts/lib/mem-guard.test.ts	2
 scripts/lib/meta-docs-commands.test.ts	3
 scripts/lib/reload-command.test.ts	1
@@ -50,7 +51,7 @@ scripts/run-queue.test.ts	1
 scripts/runner-ui-park.test.ts	1
 scripts/runner-ui.test.ts	1
 scripts/unit-worktree.test.ts	6
-scripts/verify.test.ts	8
+scripts/verify.test.ts	13
 src/browser-entries.test.ts	1
 src/define-cli.test.ts	3
 src/interpret/cli.test.ts	1

@@ -3,11 +3,13 @@
 # The @suite row is the suite record, a full run's total test-seconds: --write only lowers it, --raise-record raises it.
 # The @load rows are a shard's load seconds per test file that imports the sentence parser, and per other file.
 @suite	87
-@load-parser	0.16
-@load-other	0.03
+@load-parser	0.36
+@load-other	0.08
 scripts/engine-diff-run.test.ts	5
 scripts/hooks/diagnose-background.test.ts	3
-scripts/lib/agent-bundle.test.ts	2
+scripts/launch-driver.test.ts	5
+scripts/lib/agent-bundle.test.ts	5
+scripts/lib/backlog-store-procs.test.ts	3
 scripts/lib/heavy-lock.test.ts	2
 scripts/lint-unused-results.test.ts	2
 scripts/move-decl.test.ts	2
@@ -16,14 +18,15 @@ scripts/run-queue-parallel.test.ts	2
 scripts/run-queue.test.ts	2
 scripts/verify.test.ts	2
 src/english-helper/llm-prompt.test.ts	1
-src/game/compose.test.ts	2
-src/game/engine.test.ts	5
+src/forms/drill.test.ts	38
 src/interpret/accounting.test.ts	3
 src/interpret/cli.test.ts	3
 src/interpret/solve-rounds.test.ts	4
 src/interpret/solve.test.ts	4
 src/interpret/translate.test.ts	2
+src/interpret/view-audit.test.ts	3
 src/lexicon-published-lint.test.ts	2
 src/parse/allstar/fast-first.test.ts	3
 src/parse/gloss-inverse.test.ts	2
+src/parse/lookahead-cache.test.ts	12
 src/round-trip/round-trip-ratchet.test.ts	5

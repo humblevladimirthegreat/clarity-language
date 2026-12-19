@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "74f3bcd241807da8",
+  "sceneHash": "a88c9dcb6dd79441",
   "scenes": {
     "unit": {
       "tree": {
@@ -313,6 +313,18 @@
           "ok": true,
           "out": "<root>/.git/worktrees/U1",
           "tree": "a4c8ba8e2536cb33"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>/tmp/worktrees/U1",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "0f10f5455cd6a45f"
         }
       ]
     },

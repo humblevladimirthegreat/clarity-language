@@ -75,23 +75,32 @@ export function settingsFiles(root, home = homedir()) {
   return [join(home, ".claude", "settings.json"), join(root, ".claude", "settings.json"), join(root, ".claude", "settings.local.json")];
 }
 
+/**
+ * The check for one prompt of the hook input's session: the warning for each skill its transcript's latest listing names
+ * that no settings file of project `root` or of `home` rules on, or null. A session is checked once, once a listing is in
+ * its transcript: the check writes the marker file `<markers>/<session_id>`, and a session with one is not checked again.
+ */
+export function checkSession(input, { markers, root, home = homedir() }) {
+  const session = input?.session_id;
+  const transcript = input?.transcript_path;
+  if (typeof session !== "string" || typeof transcript !== "string" || !existsSync(transcript)) return null;
+  const marker = join(markers, session);
+  if (existsSync(marker)) return null;
+  const listing = latestListing(readFileSync(transcript, "utf8"));
+  if (listing === null) return null;
+  const ruled = ruledSkills(settingsFiles(root, home));
+  const unruled = skillNames(listing).filter((n) => !ruled.has(n));
+  mkdirSync(markers, { recursive: true });
+  writeFileSync(marker, unruled.join("\n"));
+  return warning(unruled);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    const session = input?.session_id;
-    const transcript = input?.transcript_path;
-    if (typeof session !== "string" || typeof transcript !== "string" || !existsSync(transcript)) process.exit(0);
-    const dir = process.env["CHECK_NEW_SKILLS_DIR"] ?? tmpPath("cache", "check-new-skills");
-    const marker = join(dir, session);
-    if (existsSync(marker)) process.exit(0);
-    const listing = latestListing(readFileSync(transcript, "utf8"));
-    if (listing === null) process.exit(0);
+    const markers = process.env["CHECK_NEW_SKILLS_DIR"] ?? tmpPath("cache", "check-new-skills");
     const root = process.env["CLAUDE_PROJECT_DIR"] ?? input?.cwd ?? process.cwd();
-    const ruled = ruledSkills(settingsFiles(root));
-    const unruled = skillNames(listing).filter((n) => !ruled.has(n));
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(marker, unruled.join("\n"));
-    const message = warning(unruled);
+    const message = checkSession(input, { markers, root });
     if (message) {
       logFire("check-new-skills", "warn", input);
       process.stdout.write(JSON.stringify({ systemMessage: message }));
