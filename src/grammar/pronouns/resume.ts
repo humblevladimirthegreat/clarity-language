@@ -35,7 +35,7 @@ export const grammar = {
     {
       // Resolve takes the most recent word with the whole stem (src/parse/resolve.ts); no field states the match.
       id: "resolve.content.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "-r binds an earlier content word",
       anaphor: { kind: "content", side: "bound" },
       slots: [{ endings: ["r"] }],
@@ -153,7 +153,7 @@ export const grammar = {
       // A resume with no earlier match, a name's included: the one you both know (`enforceBindings` lets it pass,
       // src/parse/enforce-binding.ts).
       id: "resolve.content.unbound",
-      shape: "reach",
+      shape: "binding",
       summary: "-r with no earlier match (the one you both know)",
       anaphor: { kind: "content", side: "unbound" },
       slots: [{ endings: ["r"] }],
@@ -193,7 +193,7 @@ export const grammar = {
     {
       // The class row of `anaphor:number`; the construction is homed on number-markers.md#number-endings.
       id: "resolve.number.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "number -r binds an earlier number",
       taughtAt: "number-markers.md#number-endings",
       anaphor: { kind: "number", side: "bound" },
@@ -213,7 +213,7 @@ export const grammar = {
     {
       // The class row of `anaphor:role`; the constructions are homed on roles.md#role-compounds.
       id: "resolve.role.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "role -r binds an earlier role compound",
       taughtAt: "roles.md#role-compounds",
       anaphor: { kind: "role", side: "bound" },

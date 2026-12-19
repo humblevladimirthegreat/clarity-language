@@ -112,7 +112,7 @@ describe("grammar block render", () => {
   });
 
   it("writes a row's bind as its kind and its state", () => {
-    const row: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const row: ConstructionRow = { id: "tagBoundRebind", shape: "binding", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
     const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines.slice(3, -2);
     assert.deepEqual([lines({ kind: "tag", state: "rebind" }), lines({ kind: "number" })], [["  bind: tag rebind"], ["  bind: number"]]);
   });

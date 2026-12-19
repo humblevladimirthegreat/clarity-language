@@ -167,7 +167,7 @@ export const grammar = {
       // (`carry:notional`) `to` the reading that set it, never a copied frame (`CARRY_ANCHOR`, read.ts; the
       // `carriedFrame` discourse slot, src/parse/discourse-slots.ts).
       id: "resolve.carry.notional",
-      shape: "reach",
+      shape: "binding",
       summary: "NOTIONAL carried to a later bare statement",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.notional" }],
@@ -188,7 +188,7 @@ export const grammar = {
       // `supposition` link (`link:supposition`) `to` that reading (`suppositionLink`, src/interpret/log.ts; the
       // `supposition` discourse slot, src/parse/discourse-slots.ts).
       id: "resolve.supposition",
-      shape: "reach",
+      shape: "binding",
       summary: "a NOTIONAL question asks inside an earlier supposition",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.notional" }],

@@ -603,7 +603,7 @@ function checkBind(row: ConstructionRow, inList: InList, field: (message: string
     const only = BIND_STATE_KIND[bind.state];
     if (only !== undefined && only !== bind.kind) field(`bind state ${bind.state} is a ${only} binding's, not a ${bind.kind} binding's`);
   }
-  if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
+  if (row.shape !== "binding" && row.shape !== "predicate") field(`bind goes on a binding or predicate row, not shape ${row.shape}`);
   if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
   if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
 }

@@ -125,7 +125,7 @@ export const grammar = {
     // A recall binds to the latest assignment of its tag (resolve.ts, `ctx.tags`); a bare `-n` recalls as `-r` does.
     {
       id: "resolve.tag.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "tag pronoun: assigned to a phrase, or recalling or sharing an assigned one",
       anaphor: { kind: "tag", side: "bound" },
       reads: { class: "link" },
@@ -164,7 +164,7 @@ export const grammar = {
     // resolve's antecedent): `bind` reads the binding, and an unbound `-l` assigns.
     {
       id: "tagUnbound",
-      shape: "reach",
+      shape: "binding",
       anaphor: { kind: "tag", side: "unbound" },
       dependsOn: "antecedent",
       slots: [{ notEndings: ["l"] }],

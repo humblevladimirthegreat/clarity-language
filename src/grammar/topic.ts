@@ -13,7 +13,7 @@ export const grammar = {
       // other speaker's `zalen` is that person too; `xeyen` stays the generic one. The holder form (`theyomalen`) binds too, but no slot names
       // a holder's right root, so the slot covers `/z/ /d/ /b/` only.
       id: "resolve.topic.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "topic pronoun: the one the talk is about now",
       anaphor: { kind: "topic", side: "bound" },
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],

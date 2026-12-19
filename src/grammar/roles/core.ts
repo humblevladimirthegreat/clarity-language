@@ -182,7 +182,7 @@ export const grammar = {
     },
     {
       id: "resolve.role.unbound",
-      shape: "reach",
+      shape: "binding",
       summary: "role -r with no earlier match",
       taughtAt: "roles.md#role-compounds",
       anaphor: { kind: "role", side: "unbound" },

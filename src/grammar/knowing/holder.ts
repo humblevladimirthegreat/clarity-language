@@ -138,7 +138,7 @@ export const grammar = {
       // (`CARRY_ANCHOR`, read.ts; the `carriedFrame` discourse slot, src/parse/discourse-slots.ts). On MAY the holder
       // carries and the MAY does not (the pending cite below).
       id: "resolve.carry.holder",
-      shape: "reach",
+      shape: "binding",
       summary: "a holder carried to a later bare statement",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],

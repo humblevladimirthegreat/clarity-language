@@ -491,9 +491,9 @@ describe("grammar row shared-table traits", () => {
   it("reports a row each shared trait would write field for field", () => {
     assert.deepEqual(
       run(
-        { ...base, id: "resolve.tag.bound", shape: "reach", dependsOn: "antecedent", reads: link("tag") },
+        { ...base, id: "resolve.tag.bound", shape: "binding", dependsOn: "antecedent", reads: link("tag") },
         { ...base, id: "resolve.pointer.bound", reads: link("pointer") },
-        { ...base, id: "resolve.role.unbound", shape: "reach", dependsOn: "none", reads: link("role") },
+        { ...base, id: "resolve.role.unbound", shape: "binding", dependsOn: "none", reads: link("role") },
         { ...base, id: "topicUnbound", shape: "predicate", rejection: "topicUnbound", bind: { kind: "topic", state: "unbound" } },
       ),
       [
@@ -528,10 +528,10 @@ describe("grammar row shared-table traits", () => {
   it("passes rows that differ from what the trait writes, and rows that use it", () => {
     assert.deepEqual(
       run(
-        { ...base, id: "resolve.tag.each", shape: "reach", dependsOn: "fence", reads: link("tag") },
+        { ...base, id: "resolve.tag.each", shape: "binding", dependsOn: "fence", reads: link("tag") },
         { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound" },
         { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound", bind: { kind: "landmark", state: "unbound" } },
-        { ...base, id: "resolve.tag.bound", shape: "reach", anaphor: { kind: "tag", side: "bound" }, reads: { class: "link" } },
+        { ...base, id: "resolve.tag.bound", shape: "binding", anaphor: { kind: "tag", side: "bound" }, reads: { class: "link" } },
         { ...base, id: "sharedSkip", shape: "partner", partner: { ...shared, skip: ["z"] }, at: ["afterListJoin"] },
         { ...base, id: "sharedAlso", shape: "partner", partner: shared, at: ["afterListJoin", "afterJoin"] },
         { ...base, id: "standIn", shape: "partner", partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] }, amount: number } },
@@ -707,15 +707,15 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ hosts: true }), ["partner slot hosts is read on a predicate or h unit: name it in unit"]);
   });
 
-  it("reads a row's bind: a kind and state from the lists, the state on its kind, on a reach or predicate row with a rejection and no predicate", () => {
-    const bound: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", bind: { kind: "tag", state: "rebind" }, status: "open", note: "no reading", accept: [], reject: [] };
+  it("reads a row's bind: a kind and state from the lists, the state on its kind, on a binding or predicate row with a rejection and no predicate", () => {
+    const bound: ConstructionRow = { id: "tagBoundRebind", shape: "binding", rejection: "tagBoundRebind", bind: { kind: "tag", state: "rebind" }, status: "open", note: "no reading", accept: [], reject: [] };
     assert.deepEqual(fieldsOf(bound), []);
     // Its id is not its rejection, so it is no rejected unbound anaphor row (that row writes `anaphor`).
     assert.deepEqual(fieldsOf({ ...bound, id: "numberUnbound.fixture", shape: "predicate", bind: { kind: "number", state: "unbound" } }), []);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "topic", state: "ownSlot" } }), ["bind state ownSlot is a pointer binding's, not a topic binding's"]);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "tag", state: "lost" } } as unknown as ConstructionRow), ["bind state lost is not in BIND_STATES"]);
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "noun" } } as unknown as ConstructionRow), ["bind kind noun is not in BIND_KINDS"]);
-    assert.deepEqual(fieldsOf({ ...bound, shape: "partner" }), ["bind goes on a reach or predicate row, not shape partner"]);
+    assert.deepEqual(fieldsOf({ ...bound, shape: "partner" }), ["bind goes on a binding or predicate row, not shape partner"]);
     assert.deepEqual(fieldsOf({ ...bound, predicate: "enforceBindings" }), ["bind goes on a row with no predicate: the reader reads the condition, not the code"]);
     assert.deepEqual(fieldsOf(omit(bound, "rejection")), ["bind goes on a row with a rejection: the reader raises it"]);
   });

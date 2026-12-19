@@ -90,7 +90,7 @@ export type RejectionStatus = {
 // ---- word and construction rows (parser) ----
 
 /** How a parser rule is shaped. */
-export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
+export type Shape = "word" | "partner" | "placement" | "binding" | "predicate";
 
 /**
  * The positions a rule may run at (a closed list; each is a site of the parse tree, the same for the parser and the
