@@ -303,13 +303,23 @@ function given(file) {
 }
 
 /**
+ * The most characters of `additionalContext` one call gives: the harness saves hook context over about 10 KB to a file
+ * and shows only a 2 KB preview, so sections past it were never read, yet were marked given.
+ */
+export const CONTEXT_CAP = 9000;
+
+/**
  * The sections tagged for `call` that `delivered` does not hold, with their keys: one block per page, its line naming
  * the page and the sections, then their lines. `lib` holds `loadMetaPages`, `parsePage`, `matchSections` and
- * `selectIds`, passed in since they are TypeScript the hook loads through tsx.
+ * `selectIds`, passed in since they are TypeScript the hook loads through tsx. A section that would take the lines past
+ * `budget` characters is named instead, with its size and the command that prints it, and left out of the keys, so a
+ * later call delivers it; its name is keyed (`named:`), so it is named once.
  */
-export function sectionsFor(lib, call, delivered) {
+export function sectionsFor(lib, call, delivered, budget = Infinity) {
   const lines = [];
   const keys = [];
+  const skipped = [];
+  let used = 0;
   for (const { file, text } of lib.loadMetaPages(call.root)) {
     if (!/\b(?:edits|runs)=/.test(text)) continue;
     const page = lib.parsePage(file, text);
@@ -319,12 +329,32 @@ export function sectionsFor(lib, call, delivered) {
     const fresh = match.printed.filter((k) => !delivered.has(key(k)));
     if (!fresh.length) continue;
     const top = fresh.filter((k) => page.sections[k].parent === null || !fresh.includes(page.sections[k].parent));
-    const ids = top.map((k) => page.sections[k].id);
-    const selection = lib.selectIds(page, ids);
-    if ("error" in selection) continue;
-    lines.push(...(lines.length ? [""] : []), `${file}: ${ids.map((id) => `#${id}`).join(", ")}, ~${selection.tokens}t`, "", ...selection.lines);
-    keys.push(...fresh.map(key));
+    const topOf = (k) => (top.includes(k) ? k : topOf(page.sections[k].parent));
+    const shown = [];
+    let tokens = 0;
+    const body = [];
+    for (const k of top) {
+      const id = page.sections[k].id;
+      const selection = lib.selectIds(page, [id]);
+      if ("error" in selection) continue;
+      const size = selection.lines.join("\n").length + 1;
+      if (used + size > budget) {
+        if (!delivered.has(`named:${key(k)}`)) {
+          skipped.push(`${file}: #${id}, ~${selection.tokens}t not shown (the hook's context cap): print it with npm run -s procedure -- ${file}#${id}`);
+          keys.push(`named:${key(k)}`);
+        }
+        continue;
+      }
+      used += size;
+      shown.push(k);
+      tokens += selection.tokens;
+      body.push(...(body.length ? [""] : []), ...selection.lines);
+    }
+    if (!shown.length) continue;
+    lines.push(...(lines.length ? [""] : []), `${file}: ${shown.map((k) => `#${page.sections[k].id}`).join(", ")}, ~${tokens}t`, "", ...body);
+    keys.push(...fresh.filter((k) => shown.includes(topOf(k))).map(key));
   }
+  if (skipped.length) lines.push(...(lines.length ? [""] : []), ...skipped);
   return { lines, keys };
 }
 
@@ -404,10 +434,12 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   const file = stateFile(dir, input);
   const delivered = given(file);
   const warnings = warningsFor(call, delivered);
-  const sections = sectionsFor(await lib(), call, delivered);
-  const text = textFor(warnings, sections);
   // Not once per session: each call to a missing script fails, and never holds a call in block mode.
   const notes = missingScriptNotes(call.runs, packageScripts(call.root));
+  // The cap less what goes beside the sections: the notes, the warnings and the sections' header.
+  const beside = textFor(warnings, { lines: ["x"] }).length + notes.join("\n").length + 4;
+  const sections = sectionsFor(await lib(), call, delivered, CONTEXT_CAP - beside);
+  const text = textFor(warnings, sections);
   if (text === null) return notes.length ? answer(notes.join("\n"), "context") : null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, JSON.stringify([...delivered, ...warnings.keys, ...sections.keys]));

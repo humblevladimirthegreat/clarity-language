@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, commandDir, missingScriptNotes, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { answer, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -106,6 +106,27 @@ describe("procedure-at-edit", () => {
     // A path no tag or warning matches: nothing.
     assert.equal(untagged, null);
     assert.match(result.script.hookSpecificOutput.additionalContext, /#editing-things/);
+  });
+
+  it("keeps its sections under the context cap, and names the rest with their size, unkeyed, once", () => {
+    const body = (id: string) => [`## ${id}`, "x".repeat(6000)];
+    const lib = {
+      loadMetaPages: () => [{ file: "docs/meta/procedures/big.md", text: "<!-- edits=a/** -->" }],
+      parsePage: () => ({ tagged: true, sections: [{ id: "one", parent: null }, { id: "two", parent: null }] }),
+      matchSections: () => ({ printed: [0, 1] }),
+      selectIds: (_page: unknown, ids: string[]) => ({ tokens: 1500, lines: body(ids[0]!) }),
+    };
+    const call = { root: "/r", edits: ["a/b.ts"], runs: [] };
+    const { lines, keys } = sectionsFor(lib, call, new Set(), CONTEXT_CAP);
+    const text = lines.join("\n");
+    assert.ok(text.length < CONTEXT_CAP);
+    assert.match(text, /^docs\/meta\/procedures\/big\.md: #one, ~1500t$/m);
+    assert.match(text, /^docs\/meta\/procedures\/big\.md: #two, ~1500t not shown \(the hook's context cap\): print it with npm run -s procedure -- docs\/meta\/procedures\/big\.md#two$/m);
+    assert.deepEqual(keys, ["named:docs/meta/procedures/big.md#two", "docs/meta/procedures/big.md#one"]);
+    // A later call delivers the one left out, and names nothing again.
+    const later = sectionsFor(lib, call, new Set(keys), CONTEXT_CAP);
+    assert.match(later.lines.join("\n"), /^docs\/meta\/procedures\/big\.md: #two, ~1500t$/m);
+    assert.deepEqual(later.keys, ["docs/meta/procedures/big.md#two"]);
   });
 
   it("warns once per session on a path rule and on a script rule, the rules a unit's brief once carried", async () => {

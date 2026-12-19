@@ -7,7 +7,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { SYSCALLS, diagnose } from "./diagnose-background.mjs";
+import { SYSCALLS, diagnose, shouldDiagnose } from "./diagnose-background.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -80,5 +80,14 @@ describe("diagnose-background", { skip }, () => {
     assert.equal(diagnose("t1", join(dir, "none.output"), 3000), null);
     const quiet = execFileSync("node", [hook], { input: JSON.stringify({ tool_response: { stdout: "ok" } }), encoding: "utf8" });
     assert.equal(quiet, "");
+  });
+});
+
+describe("which calls diagnose-background reads", () => {
+  const response = { backgroundTaskId: "t1", backgroundOutputPath: "/tmp/t1.output" };
+  it("reads a call the tool moved to the background, and not one started there", () => {
+    assert.equal(shouldDiagnose({ tool_input: { command: "npm test" }, tool_response: { ...response, timedOutAfterMs: 120000 } }), true);
+    assert.equal(shouldDiagnose({ tool_input: { command: "npm run verify", run_in_background: true }, tool_response: response }), false);
+    assert.equal(shouldDiagnose({ tool_input: { command: "ls" }, tool_response: { stdout: "ok" } }), false);
   });
 });
