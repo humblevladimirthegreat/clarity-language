@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Letter, SlotTemplate } from "../grammar/types.js";
+import type { Letter, WordShape } from "../grammar/types.js";
 import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
@@ -73,13 +73,7 @@ describe("inspectText", () => {
   });
 
   it("follows a failed word's error and an unknown root's gloss with the row its shape matches", () => {
-    const anyWord = (letter: Letter): SlotTemplate => ({
-      scope: "word",
-      positions: [
-        { name: "PoS", slot: { letters: [letter] }, min: 1, max: 1 },
-        { name: "rest", rest: true, min: 1, max: 1 },
-      ],
-    });
+    const anyWord = (letter: Letter): WordShape => ({ parts: [{ name: "PoS", glyph: [letter] }, { name: "rest", rest: true }] });
     const rows: WordShapeRow[] = [
       { id: "fixture.h", status: "open", note: "no reading yet", advice: "Write the hook in full.", wordShape: anyWord("h") },
       { id: "fixture.d", status: "closed", decision: "D-1", wordShape: anyWord("d") },

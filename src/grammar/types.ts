@@ -74,11 +74,10 @@ export type RejectionStatus = {
    */
   site?: string;
   /**
-   * The shape of the word the row rejects, as a `word` template (scope `word`; its slots name `letters` only). A word
-   * that fails the word grammar, or passes it and misses the lexicon, is matched against it, and a match reports the
-   * row. Nothing else reads it.
+   * The shape of the word the row rejects, in the shape terms ({@link WordShape}). A word that fails the word grammar,
+   * or passes it and misses the lexicon, is matched against it, and a match reports the row. Nothing else reads it.
    */
-  wordShape?: SlotTemplate;
+  wordShape?: WordShape;
   /**
    * The `wordShape` is laid only over a word that parses and misses the lexicon, never over a word the word grammar
    * rejects or the words of a sentence error: the shape is also the letters of words that parse with another reading
@@ -550,6 +549,90 @@ export type TemplateItem =
 
 /** Where a word may stand, and how many of a kind a position holds. */
 export type SlotTemplate = { scope: TemplateScope; positions: TemplateItem[] };
+
+// ---- the shape terms (grammar-tables.md#shape-terms) ----
+
+/** A glyph class a `letters` part may name in place of a set: `digit`, the digits `0` to `9`. */
+export type GlyphClass = "digit";
+
+/**
+ * One part of a word shape that reads letters itself, with an optional `name`: the label the shape's fields name it by,
+ * and reports and the rendered string show. It is exactly one of:
+ * - `set`: one member of a set (a form table, `form.*` or `parser.*`, or a data set such as `closed.turn`), all of
+ *   them, only the `jobs` named, or every one but the `notJobs`; a respelling of the set moves the part with it;
+ * - `letters`: one letter (`th` one) of a letter class: the letters a set's members (or those of its `jobs`, or all
+ *   but its `notJobs`) are spelled with, or a {@link GlyphClass};
+ * - `glyph`: one of these spellings, which no set holds (a written marker `#-`, the bracket `[`, `%*`);
+ * - `shape`: the whole of another shape, by its name (a row's id);
+ * - `root`: a content root (`V(CV)+`, `th` one letter);
+ * - `body`: a number body that the {@link NumberBody} picks out;
+ * - `rest`: any letters, at least one.
+ */
+export type ShapeAtom = { name?: string } & (
+  | { set: string; jobs?: string[]; notJobs?: string[] }
+  | { letters: string; jobs?: string[]; notJobs?: string[] }
+  | { glyph: string[] }
+  | { shape: string }
+  | { root: true }
+  | { body: NumberBody }
+  | { rest: true }
+);
+
+/**
+ * One part of a word shape: an atom, or one of these over parts.
+ * - `seq`: the parts in order; `choice`: exactly one of them;
+ * - `optional`: the part, or nothing; `repeat`: the part `min` (default 1) to `max` (default no bound) times, each time
+ *   reading at least one letter, with the `separator` part between two of them;
+ * - `followedBy`, `notFollowedBy`: a lookahead, which reads nothing: the part does, or does not, match from here on;
+ * - `capture`: the part, its text kept under its `name` for the fields;
+ * - `check`: a named function ({@link WordShape}), a predicate on the word and the place reached, which reads nothing.
+ */
+export type ShapePart =
+  | ShapeAtom
+  | { seq: ShapePart[]; name?: string }
+  | { choice: ShapePart[]; name?: string }
+  | { optional: ShapePart; name?: string }
+  | { repeat: ShapePart; min?: number; max?: number; separator?: ShapePart; name?: string }
+  | { followedBy: ShapePart }
+  | { notFollowedBy: ShapePart }
+  | { capture: ShapePart; name: string }
+  | { check: string };
+
+/**
+ * The value of one field of a word's analysis, read off the parts it names by their `name`:
+ * - `code`: the spelling the part read; `job`: the job of the set member it read;
+ * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`);
+ * - `present`: whether the part read anything (an optional `plural`);
+ * - `list`: what each time of a `repeat` read, in order (`rightRoots`); `letters`: the letters the part read, `th` one
+ *   (a tag's `vowels`);
+ * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
+ *   zone, else `l`);
+ * - `carried`: a value the member the part read carries: the spelling of the member of `from` with its job (a spoken
+ *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`);
+ * - `first`: the first of the values that is not missing, else the `default` (several parts that fill one field);
+ * - `fn`: what a named function computes from the parts `of` names.
+ */
+export type ShapeValue =
+  | { code: string }
+  | { job: string }
+  | { constant: string | number | boolean }
+  | { present: string }
+  | { list: string }
+  | { letters: string }
+  | { concat: ShapeValue[]; default?: string }
+  | { carried: string; from: string }
+  | { carried: string; values: Record<string, string> }
+  | { first: ShapeValue[]; default?: ShapeValue }
+  | { fn: string; of?: string[] };
+
+/**
+ * A word shape in the shape terms: its parts in spelling order, laid over the whole word; the fields of the word's
+ * analysis, each read off parts by their names (a field whose value is missing or empty is dropped, by one rule for
+ * every shape); `inherit`, the `shape` parts whose shapes' fields this shape takes over as its own; and its `priority`
+ * where two shapes can match one string (the higher wins). A named function (a `check` part, a `fn` value) is a key of
+ * `WORD_SHAPE_FNS` (src/parse/word-shape-fns.ts), held as the functions that stay are (grammar-tables.md#functions-that-stay).
+ */
+export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; priority?: number };
 
 /** What the reader gives for a construction. */
 export type Reads = {

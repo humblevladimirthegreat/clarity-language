@@ -173,12 +173,11 @@ export const grammar = {
       slots: [{ family: ["number"], body: {} }],
       // Shorthand with both `@` and `~` (either order) after the role letter, or first in a citation.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "marks", spell: ["@~", "~@"], min: 1, max: 1 },
-          { name: "marker", spell: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
-          { name: "body", rest: true, min: 0 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { name: "marks", glyph: ["@~", "~@"] },
+          { name: "marker", glyph: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"] },
+          { repeat: { name: "body", rest: true }, min: 0 },
         ],
       },
       status: "allowed",
@@ -200,17 +199,11 @@ export const grammar = {
       slots: [{ family: ["number"], body: {} }],
       // Shorthand with `=` and another mark (`~` or `@`), in either order.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          {
-            choice: [
-              { group: [{ name: "resume", spell: ["="], min: 1, max: 1 }, { name: "mark", spell: ["~", "@"], min: 1 }] },
-              { group: [{ name: "mark", spell: ["~", "@"], min: 1 }, { name: "resume", spell: ["="], min: 1, max: 1 }] },
-            ],
-          },
-          { name: "marker", spell: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
-          { name: "body", rest: true, min: 0 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { choice: [{ seq: [{ name: "resume", glyph: ["="] }, { repeat: { name: "mark", glyph: ["~", "@"] } }] }, { seq: [{ repeat: { name: "mark", glyph: ["~", "@"] } }, { name: "resume", glyph: ["="] }] }] },
+          { name: "marker", glyph: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"] },
+          { repeat: { name: "body", rest: true }, min: 0 },
         ],
       },
       status: "allowed",
@@ -229,12 +222,11 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: the label marker `_` with a sign `+` or `-` beside it, in either order.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-          { name: "signed label", spell: ["-_", "_+", "+_"], min: 1, max: 1 },
-          { name: "body", rest: true, min: 0 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { optional: { name: "mark", glyph: ["~", "@", "="] } },
+          { name: "signed label", glyph: ["-_", "_+", "+_"] },
+          { repeat: { name: "body", rest: true }, min: 0 },
         ],
       },
       status: "allowed",
@@ -257,17 +249,11 @@ export const grammar = {
       slots: [{ family: ["number"], body: {} }],
       // Shorthand with nothing after the marker symbol but an ending letter (`g+l`): a role letter or `=`, then the symbol.
       wordShape: {
-        scope: "word",
-        positions: [
-          {
-            choice: [
-              { group: [{ choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] }, { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 }] },
-              { name: "resume", spell: ["="], min: 1, max: 1 },
-            ],
-          },
-          { name: "marker", spell: ["+", "-", "#", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { choice: [{ seq: [{ choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] }, { optional: { name: "mark", glyph: ["~", "@", "="] } }] }, { name: "resume", glyph: ["="] }] },
+          { name: "marker", glyph: ["+", "-", "#", "_-", "+-", "#-", "_#"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       status: "allowed",
@@ -288,12 +274,11 @@ export const grammar = {
       // Shorthand: the stack `#_` for a label below zero (D-92): a stack writes its base marker first and `-` second, so
       // the label is `_-`, and `#_` would near-mirror the calendar ordinal `_#`.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-          { name: "marker", spell: ["#_"], min: 1, max: 1 },
-          { name: "body", rest: true, min: 0 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { optional: { name: "mark", glyph: ["~", "@", "="] } },
+          { name: "marker", glyph: ["#_"] },
+          { repeat: { name: "body", rest: true }, min: 0 },
         ],
       },
       status: "closed",
@@ -315,22 +300,13 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: a `_` code with `x` among its characters, read as one more character.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-          { name: "marker", spell: ["_"], min: 1, max: 1 },
-          {
-            name: "code",
-            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
-            min: 1,
-          },
-          { name: "x", spell: ["x"], min: 1, max: 1 },
-          {
-            name: "code",
-            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
-            min: 1,
-          },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { optional: { name: "mark", glyph: ["~", "@", "="] } },
+          { name: "marker", glyph: ["_"] },
+          { repeat: { name: "code", choice: [{ set: "form.letter", notJobs: ["postalveolarFricative"] }, { letters: "digit" }, { glyph: [",", "."] }] } },
+          { name: "x", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { repeat: { name: "code", choice: [{ set: "form.letter", notJobs: ["postalveolarFricative"] }, { letters: "digit" }, { glyph: [",", "."] }] } },
         ],
       },
       status: "closed",
@@ -350,42 +326,9 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // A `_` code with a comma, spoken `the`, between a letter and a digit, in either order.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          {
-            choice: [
-              {
-                group: [
-                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-                  { name: "marker", spell: ["_"], min: 1, max: 1 },
-                  { name: "code", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 0 },
-                  {
-                    choice: [
-                      { group: [{ name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 }, { name: "comma", spell: [","], min: 1, max: 1 }, { name: "digit", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], min: 1, max: 1 }] },
-                      { group: [{ name: "digit", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], min: 1, max: 1 }, { name: "comma", spell: [","], min: 1, max: 1 }, { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 }] },
-                    ],
-                  },
-                  { name: "rest", rest: true, min: 0 },
-                ],
-              },
-              {
-                group: [
-                  { name: "marker", spell: ["re"], min: 1, max: 1 },
-                  { name: "character", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 0 },
-                  {
-                    choice: [
-                      { group: [{ name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 1, max: 1 }, { name: "comma", spell: ["the"], min: 1, max: 1 }, { name: "digit", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo"], min: 1, max: 1 }] },
-                      { group: [{ name: "digit", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo"], min: 1, max: 1 }, { name: "comma", spell: ["the"], min: 1, max: 1 }, { name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 1, max: 1 }] },
-                    ],
-                  },
-                  { name: "character", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 0 },
-                  { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
-                  { name: "plural", spell: ["x"], min: 0, max: 1 },
-                ],
-              },
-            ],
-          },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { choice: [{ seq: [{ optional: { name: "mark", glyph: ["~", "@", "="] } }, { name: "marker", glyph: ["_"] }, { repeat: { name: "code", choice: [{ set: "form.letter", notJobs: ["postalveolarFricative"] }, { letters: "digit" }, { glyph: [",", "."] }] }, min: 0 }, { choice: [{ seq: [{ name: "letter", set: "form.letter", notJobs: ["postalveolarFricative"] }, { name: "comma", glyph: [","] }, { name: "digit", letters: "digit" }] }, { seq: [{ name: "digit", letters: "digit" }, { name: "comma", glyph: [","] }, { name: "letter", set: "form.letter", notJobs: ["postalveolarFricative"] }] }] }, { repeat: { name: "rest", rest: true }, min: 0 }] }, { seq: [{ name: "marker", set: "form.numberMarker", jobs: ["label"] }, { repeat: { name: "character", choice: [{ set: "form.digit" }, { set: "form.numberWord", notJobs: ["exponentDown", "exponentEnd", "percent"] }, { set: "form.letterName", notJobs: ["labialGlide", "palatalGlide"] }, { glyph: ["'u", "'a", "'o", "'e"] }] }, min: 0 }, { choice: [{ seq: [{ name: "letter", choice: [{ set: "form.letterName" }, { glyph: ["'u", "'a", "'o", "'e"] }] }, { name: "comma", set: "form.numberWord", jobs: ["groupSeparator"] }, { name: "digit", set: "form.digit" }] }, { seq: [{ name: "digit", set: "form.digit" }, { name: "comma", set: "form.numberWord", jobs: ["groupSeparator"] }, { name: "letter", choice: [{ set: "form.letterName" }, { glyph: ["'u", "'a", "'o", "'e"] }] }] }] }, { repeat: { name: "character", choice: [{ set: "form.digit" }, { set: "form.numberWord", notJobs: ["exponentDown", "exponentEnd", "percent"] }, { set: "form.letterName", notJobs: ["labialGlide", "palatalGlide"] }, { glyph: ["'u", "'a", "'o", "'e"] }] }, min: 0 }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", set: "form.pluralMark" } }] }] },
         ],
       },
       status: "allowed",
@@ -405,18 +348,13 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: a `_` code, then a signed exponent (`e-`) or a percent (`%`, `%*`).
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-          { name: "marker", spell: ["_"], min: 1, max: 1 },
-          {
-            name: "code",
-            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
-            min: 0,
-          },
-          { name: "exponent or percent", spell: ["e-", "%", "%*"], min: 1, max: 1 },
-          { name: "rest", rest: true, min: 0 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { optional: { name: "mark", glyph: ["~", "@", "="] } },
+          { name: "marker", glyph: ["_"] },
+          { repeat: { name: "code", choice: [{ set: "form.letter", notJobs: ["postalveolarFricative"] }, { letters: "digit" }, { glyph: [",", "."] }] }, min: 0 },
+          { name: "exponent or percent", glyph: ["e-", "%", "%*"] },
+          { repeat: { name: "rest", rest: true }, min: 0 },
         ],
       },
       status: "closed",
@@ -442,55 +380,9 @@ export const grammar = {
       // marker count only with a character after them.
       // `wa` and `yu` are left out of the letter names: they are also an exponent and percentage points.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          {
-            choice: [
-              {
-                group: [
-                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-                  { name: "marker", spell: ["+", "-", "#", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
-                  {
-                    choice: [
-                      {
-                        group: [
-                          { name: "digits", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "."], min: 1 },
-                          { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o"], min: 1, max: 1 },
-                        ],
-                      },
-                      { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "w", "y", "u", "a", "o"], min: 1, max: 1 },
-                      {
-                        group: [
-                          { name: "letter", spell: ["r", "l", "n", "m"], min: 1, max: 1 },
-                          { name: "character", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 },
-                        ],
-                      },
-                    ],
-                  },
-                  { name: "rest", rest: true, min: 0 },
-                ],
-              },
-              {
-                group: [
-                  { name: "marker", spell: ["ra", "ru", "ro", "roe", "rue", "ruo", "rua"], min: 1, max: 1 },
-                  {
-                    name: "character",
-                    spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"],
-                    min: 0,
-                  },
-                  { name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"], min: 1, max: 1 },
-                  {
-                    name: "character",
-                    spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"],
-                    min: 0,
-                  },
-                  { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
-                  { name: "plural", spell: ["x"], min: 0, max: 1 },
-                ],
-              },
-            ],
-          },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { choice: [{ seq: [{ optional: { name: "mark", glyph: ["~", "@", "="] } }, { name: "marker", glyph: ["+", "-", "#", "_-", "+-", "#-", "_#"] }, { choice: [{ seq: [{ repeat: { name: "digits", choice: [{ letters: "digit" }, { glyph: [",", "."] }] } }, { name: "letter", set: "form.letter", notJobs: ["frontVowel", "postalveolarFricative"] }] }, { name: "letter", set: "form.letter", notJobs: ["frontVowel", "labialNasal", "alveolarNasal", "lateral", "approximant", "postalveolarFricative"] }, { seq: [{ name: "letter", set: "form.letter", jobs: ["labialNasal", "alveolarNasal", "lateral", "approximant"] }, { name: "character", choice: [{ set: "form.letter", notJobs: ["labialNasal", "alveolarNasal", "lateral", "approximant", "postalveolarFricative"] }, { letters: "digit" }, { glyph: [",", "."] }] }] }] }, { repeat: { name: "rest", rest: true }, min: 0 }] }, { seq: [{ name: "marker", set: "form.numberMarker", notJobs: ["label"] }, { repeat: { name: "character", choice: [{ set: "form.digit" }, { set: "form.numberWord", jobs: ["decimalPoint", "groupSeparator"] }, { set: "form.letterName", notJobs: ["labialGlide", "palatalGlide"] }, { glyph: ["'u", "'a", "'o", "'e"] }] }, min: 0 }, { name: "letter", choice: [{ set: "form.letterName", notJobs: ["labialGlide", "palatalGlide"] }, { glyph: ["'u", "'a", "'o", "'e"] }] }, { repeat: { name: "character", choice: [{ set: "form.digit" }, { set: "form.numberWord", jobs: ["decimalPoint", "groupSeparator"] }, { set: "form.letterName", notJobs: ["labialGlide", "palatalGlide"] }, { glyph: ["'u", "'a", "'o", "'e"] }] }, min: 0 }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", set: "form.pluralMark" } }] }] },
         ],
       },
       status: "closed",

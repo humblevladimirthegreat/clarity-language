@@ -248,7 +248,7 @@ The last pair has no `wa` or `wu`{data-form=form.numberWord.exponentDown}. `ra`{
 <a id="quasi-n"></a>
 <!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`{data-form=form.roleLetter.joiner}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #quasi-n | rows 522d416aac6e | prose 18f0e8933ce1 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #quasi-n | rows 522d416aac6e | prose 18f0e8933ce1 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
@@ -258,11 +258,11 @@ row numeric.body.quasiN | word | allowed
   teach: zazozon druwudoxabewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #quasi-the-shape-of-a-kind | rows f1ea7c162cc9 | prose 18f0e8933ce1 | first stamp by agent 2026-12-18
+stamp: #quasi-the-shape-of-a-kind | rows afb9b57530b2 | prose 18f0e8933ce1 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.quasiZero | word | open
   slot: family x body(markers ru, tails wu)
-  shape: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
+  shape: [word] PoS:z|d|b|v|g|w|h|th|x|y NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   note: Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)
   accept: zrumoxaram vayebel.
   reject: zruwumoxaram vayebel.

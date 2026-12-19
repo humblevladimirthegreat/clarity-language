@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { GrammarFile, SlotTemplate } from "../grammar/types.js";
+import type { GrammarFile, WordShape } from "../grammar/types.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWithTables, shapeSentenceFailure } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
@@ -16,35 +16,24 @@ import { type WordShapeRow, wordShapeHit, wordShapeRowsOf, withWordShapeRows, wi
 const tables = loadDefaultTables();
 
 /** A hook prefix with two hook vowels (`geaxavuvul`). */
-const TWO_HOOK_VOWELS: SlotTemplate = {
-  scope: "word",
-  positions: [
-    { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-    { name: "HOOK", spell: ["a", "e", "o", "u"], min: 2, max: 2 },
-    { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-    { name: "ROOT", root: true, min: 1, max: 1 },
-    { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+const TWO_HOOK_VOWELS: WordShape = {
+  parts: [
+    { name: "PoS", set: "form.roleLetter", jobs: ["adjective", "subject", "object", "extraNoun", "adverb"] },
+    { repeat: { name: "HOOK", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }, min: 2, max: 2 },
+    { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+    { name: "ROOT", root: true },
+    { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
   ],
 };
 
 /** A hook compound over a three-letter root (`vanalul`). */
-const THREE_LETTER_ROOT: SlotTemplate = {
-  scope: "word",
-  positions: [
-    { name: "PoS", slot: { letters: ["v"] }, min: 1, max: 1 },
-    { name: "ROOT", spell: ["ana"], min: 1, max: 1 },
-    { name: "rest", rest: true, min: 1, max: 1 },
-  ],
+const THREE_LETTER_ROOT: WordShape = {
+  parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["verb"] }, { name: "ROOT", glyph: ["ana"] }, { name: "rest", rest: true }],
 };
 
 /** `w` + vowel + `n` (`wan`). */
-const W_JOIN: SlotTemplate = {
-  scope: "word",
-  positions: [
-    { name: "w", spell: ["w"], min: 1, max: 1 },
-    { name: "vowel", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
-    { name: "n", spell: ["n"], min: 1, max: 1 },
-  ],
+const W_JOIN: WordShape = {
+  parts: [{ name: "w", glyph: ["w"] }, { name: "vowel", letters: "form.vowelSeries" }, { name: "n", glyph: ["n"] }],
 };
 
 const ROWS: WordShapeRow[] = [
@@ -90,7 +79,7 @@ describe("wordShapeHit", () => {
       assert.deepEqual(wordShapeHit("wan"), { id: "fixture.wJoin", status: "closed", decision: "D-2" });
       assert.equal(wordShapeHit("zazozon"), undefined);
     });
-    const both: WordShapeRow[] = [{ id: "fixture.any", wordShape: { scope: "word", positions: [{ name: "all", rest: true, min: 1, max: 1 }] } }, ...ROWS];
+    const both: WordShapeRow[] = [{ id: "fixture.any", wordShape: { parts: [{ name: "all", rest: true }] } }, ...ROWS];
     withWordShapeRows(both, () => assert.equal(wordShapeHit("wan")?.id, "fixture.any"));
   });
   it("names the three-letter-root row for its cite form, which has no PoS letter", () => {

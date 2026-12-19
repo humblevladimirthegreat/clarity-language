@@ -83,6 +83,17 @@ A cited `allowed` row that enforces a rejection states a taught rule, so its rej
 
 A `noWord` row raises no rejection id, so a second pass (`wordShapeHit`, `src/parse/word-shape-rows.ts`) lays its `wordShape` over the word only after a failure, and the error keeps its class and gains the hit as its `shape`. The rows check holds each shape to its own row's rejects, and no shape matches a word on the grammar pages that parses (`src/grammar/word-shapes.test.ts`). The reservation rows are the generated entries of [unassigned and reserved forms](unassigned-reserved.md) (`src/grammar/render-reserved.test.ts`).
 
+### The shape terms
+<a id="shape-terms"></a>
+
+A word's shape is stated once, in the **shape terms** (`WordShape`, `src/grammar/types.ts`), the terms a `wordShape` is written in and the word grammar's shape rows will be. A shape is its parts in spelling order, laid over the whole word; the fields of the word's analysis, each read off parts by their names; and a priority where two shapes can match one string.
+
+- **Parts.** An atom reads letters itself, and is one of: a `set` (a form table or a data set), all its members or only some `jobs` (or all but some `notJobs`); `letters`, one letter (`th` one) of the letters a set's members are spelled with, or of a glyph class (`digit`); a `glyph`, a spelling no set holds (a written marker, a bracket); another `shape` by name (a row's id); a `root`; a number `body`; or `rest`. A list of spellings that spells members of one set names that set and those jobs, so a respelling moves the shape with the set; only a list no set spells is a glyph. The combinators are `seq`, `choice`, `optional`, `repeat` (with `min`, `max` and a `separator` part), the lookaheads `followedBy` and `notFollowedBy`, and `capture`, which keeps a part's text for the fields.
+- **Fields.** A field is a part's code or the job of the member it read, a constant, a presence flag, a list from a repeat, a part's letters as a list, a concatenation with a default, a value the member carries (its twin in another set, or a value by job), or the first of several values with a default. `inherit` takes over the fields of a `shape` part's shape. A field whose value is missing or empty is dropped, by one rule for every shape.
+- **Named functions.** A predicate after a part (a `check` part) or a field it computes (`fn`) is a key of `WORD_SHAPE_FNS` (`src/parse/word-shape-fns.ts`), held as the [functions that stay](#functions-that-stay) are.
+
+The matcher (`src/parse/word-shape.ts`) backtracks over the whole word, so it answers which shapes a string has; it fills no field and reads no priority. The rows check (`src/grammar/check-word-shape.ts`) fails a shape whose set, job, shape name or function key does not exist, or whose fields name a part the shape does not.
+
 ## Cites and verdicts
 <a id="verdicts"></a>
 

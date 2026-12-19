@@ -4,7 +4,7 @@
 // load on the first failure, from module imports only (the browser bundle reaches this file through parse-core.ts).
 import { citesOf, decisionAnchor, expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { GrammarFile, RowStatus, SlotTemplate } from "../grammar/types.js";
+import type { GrammarFile, RowStatus, WordShape } from "../grammar/types.js";
 import { wordShapeMatches } from "./word-shape.js";
 
 /** The reservation row a failed word's shape matches: what a reader is told in place of *not a word*. */
@@ -19,7 +19,7 @@ export type WordShapeHit = {
 };
 
 /** A row with a shape: its hit fields, the `word` template, and `wordShapeMiss` when it is laid over a lexicon miss only. */
-export type WordShapeRow = WordShapeHit & { wordShape: SlotTemplate; wordShapeMiss?: true };
+export type WordShapeRow = WordShapeHit & { wordShape: WordShape; wordShapeMiss?: true };
 
 /** The rows with a `wordShape`, in file order: each file's word rules, then its construction rows (expanded). */
 export function wordShapeRowsOf(files: readonly GrammarFile[]): WordShapeRow[] {

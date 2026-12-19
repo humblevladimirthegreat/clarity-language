@@ -196,7 +196,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 ### Exponents {#exponents}
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.forceVowel.orExactlyOne} for `wa` / `e-`{data-form=form.forceVowel.orExactlyOne} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa` + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a`{data-form=form.forceVowel.and} ≈ add, `u`{data-form=form.forceVowel.not} ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #exponents | rows 45cde1856c69 | prose b2da69b39e5c | confirmed by agent 2026-12-18, prose unchanged
+stamp: #exponents | rows 5f4bb084a7de | prose b2da69b39e5c | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
@@ -212,14 +212,14 @@ row number.decimal | word | allowed
   teach: bozerom g+0.5 ; g+5.2
 row number.reserved.wo | word | closed
   slot: family number body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:ra|ru|ro|rua|ruo|rue digits:ba|do|ge|hu|za|vo|re|lu|na|mo|ya|ye|the* exponent:wo rest:…+
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marker:ra|ru|ro|ruo|rue|rua (digits:(mo|ba|do|ge|hu|za|vo|re|lu|na | ya|ye|the))* exponent:wo rest:…+
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.
   reject: zazozon grawogel vayebel.
 row number.reserved.we | word | closed
   slot: family number body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:ra|ru|ro|rua|ruo|rue digits:ba|do|ge|hu|za|vo|re|lu|na|mo|ya|ye|the* exponent:we rest:…+
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marker:ra|ru|ro|ruo|rue|rua (digits:(mo|ba|do|ge|hu|za|vo|re|lu|na | ya|ye|the))* exponent:we rest:…+
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.

@@ -6,7 +6,7 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page; a `wordShape` is a `word` template whose slots name letters only, and each plain reject of its row has
+ * of its page; a `wordShape` is a word shape whose sets, jobs and named functions exist, and each plain reject of its row has
  * a word that it matches and that no other row's shape matches, and a `noWord` row with no shape has its failing reject words covered by other rows' shapes (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
@@ -110,7 +110,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
   const families = deps.families ?? files.flatMap((file) => file.families ?? []);
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
-  const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
+  const shapeNames = new Set(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).flatMap((r) => (r.wordShape ? [r.id] : [])));
+  const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape, shapeNames));
   const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
   for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
@@ -141,7 +142,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       for (const message of teachingProblems(r, sectionsOf)) add(r.id, "teach", message);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
-      checkShapeFields(r, (message) => add(r.id, "field", message));
+      checkShapeFields(r, (message) => add(r.id, "field", message), shapeNames);
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
@@ -151,7 +152,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       for (const gap of teachingGaps([r], sectionsOf).filter((g) => deps.teachingPage?.(g.page) ?? false)) add(r.id, "teach", `quotes ${gap.anchor} ("${gap.quote.replace(/\s+/g, " ")}"), but that section shows none of the row's teaching witnesses: add one, or a noTeaching reason for that anchor (grammar-tables.md#teaching-witnesses)`);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
-      checkShapeFields(r, (message) => add(r.id, "field", message));
+      checkShapeFields(r, (message) => add(r.id, "field", message), shapeNames);
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);

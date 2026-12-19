@@ -266,25 +266,13 @@ export const grammar = {
       shape: "word",
       noWord: true,
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "g", "h"] }, min: 1, max: 1 },
-          { name: "w", spell: ["w"], min: 1, max: 1 },
-          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          {
-            choice: [
-              { group: [
-                { name: "nonPart", spell: ["m", "n", "l", "r"], min: 1, max: 1 },
-                { name: "vowel", spell: ["a", "e", "o", "u"], min: 1, max: 2 },
-              ] },
-              { group: [
-                { name: "part", spell: ["th", "z", "d", "b", "h", "g", "y", "w", "x", "v"], min: 1, max: 1 },
-                { name: "vowel", spell: ["a", "e", "o", "u"], min: 2, max: 2 },
-              ] },
-            ],
-          },
-          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { name: "w", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "reach", set: "form.vowelSeries" },
+          { choice: [{ seq: [{ name: "nonPart", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }, { repeat: { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, max: 2 }] }, { seq: [{ name: "part", set: "form.roleLetter" }, { repeat: { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, min: 2, max: 2 }] }] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       status: "closed",

@@ -280,17 +280,17 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 
 #### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ending-marks-second-slot-after-pos | rows 9344fa9aeb21 | prose caa647f9983f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #ending-marks-second-slot-after-pos | rows bbeb7e244574 | prose caa647f9983f | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: family number body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
   slot: family number body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|_-|+-|#-|_# body:…*
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|_-|+-|#-|_# body:…*
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
@@ -334,11 +334,11 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 
 #### Marker (not written as `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-not-written-as-r-v | rows b3bdb37ed328 | prose 53b96bbdb144 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #marker-not-written-as-r-v | rows 2e46414f0ab6 | prose 53b96bbdb144 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: family number body(markers re)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? signed label:-_|_+|+_ body:…*
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? signed label:-_|_+|+_ body:…*
   also cites: number-markers.md#sign, number-markers.md#marker-vowel-referential-identity
   accept: zazozon debebul g_3 vozedal.
   teach: zazozon dodoral g_3 vayebel.
@@ -360,11 +360,11 @@ A [citation](/word-endings#citation-forms), the word written with no first lette
 
 #### Body
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #body | rows e72bfbba09b3 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #body | rows d5c70036a2a3 | prose e7e6039bee2d | confirmed by agent 2026-12-19, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: family number body
-  shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
+  shape: [word] (((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
   also cites: number-markers.md#body, number-markers.md#writing-preferred-shorthand
   accept: zalazun g+ vayebel.
   teach: g~+
@@ -419,7 +419,7 @@ A numeric prefix, a number built onto a content root, is always spelled out and 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba`{data-form=form.digit.one} … `mo`{data-form=form.digit.zero}); consonant = its letter name (`bu`{data-form=form.letterName.labialStop} … `me`{data-form=form.letterName.labialNasal}, `tho`{data-form=form.letterName.dentalFricative}, `wa`, `yu`), which has the opposite vowel to a digit (`bu`{data-form=form.letterName.labialStop} *b* / `ba`{data-form=form.digit.one} *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g`{data-form=form.roleLetter.adjective} + `re` + `bu`{data-form=form.letterName.labialStop} + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. `th`{data-form=form.roleLetter.stance} is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x`{data-form=form.roleLetter.joiner} is never a character → a code before `x`{data-form=form.roleLetter.joiner} = numeric prefix or plural `-x`{data-form=form.roleLetter.joiner} (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e`{data-form=form.forceVowel.orExactlyOne} = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`z_nl` = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `z@_nl` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `z=_nl` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`{data-form=form.roleLetter.extraNoun}, `d`{data-form=form.roleLetter.object}, `g`{data-form=form.roleLetter.adjective}, `z`{data-form=form.roleLetter.subject}, `v`{data-form=form.roleLetter.verb} (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #letter-codes | rows b5e309ab598a | prose 5d9f544da196 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #letter-codes | rows e621913b9256 | prose 5d9f544da196 | confirmed by agent 2026-12-19, prose unchanged
 rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
@@ -430,7 +430,7 @@ row number.code | word | allowed
   reject: zreebal vowurol.
 row number.reserved.codeX | word | closed
   slot: family number body(markers re)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? marker:_ (code:(a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th | 0|1|2|3|4|5|6|7|8|9 | ,|.))+ x:x (code:(a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th | 0|1|2|3|4|5|6|7|8|9 | ,|.))+
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
   also cites: number-markers.md#letter-codes
@@ -439,14 +439,14 @@ row number.reserved.codeX | word | closed
   reject: zazozon debebul g_1xzy vozedal.
 row number.codeComma | word | allowed
   slot: family number body(markers re)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* ((letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e)) rest:…*) | (marker:re character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ((letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e comma:the digit:ba|do|ge|hu|za|vo|re|lu|na|mo) | (digit:ba|do|ge|hu|za|vo|re|lu|na|mo comma:the letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e)) character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((mark:~|@|=? marker:_ (code:(a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th | 0|1|2|3|4|5|6|7|8|9 | ,|.))* ((letter:a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th)) rest:…*) | (marker:re (character:(mo|ba|do|ge|hu|za|vo|re|lu|na | wa|ye|yu|the | bu|de|go|ha|zu|ve|ro|la|nu|me|tho | 'u|'a|'o|'e))* ((letter:(bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu | 'u|'a|'o|'e) comma:the digit:mo|ba|do|ge|hu|za|vo|re|lu|na) | (digit:mo|ba|do|ge|hu|za|vo|re|lu|na comma:the letter:(bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu | 'u|'a|'o|'e))) (character:(mo|ba|do|ge|hu|za|vo|re|lu|na | wa|ye|yu|the | bu|de|go|ha|zu|ve|ro|la|nu|me|tho | 'u|'a|'o|'e))* ending:l|m|n|r|rl|rm|rn plural:x?))
   also cites: number-markers.md#letter-codes
   accept: zazozon debebul g_b12 vozedal.
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_b,12 vozedal.
 row number.reserved.codeExponent | word | closed
   slot: family number body(markers re)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? marker:_ (code:(a|e|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th | 0|1|2|3|4|5|6|7|8|9 | ,|.))* exponent or percent:e-|%|%* rest:…*
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
   also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, number-markers.md#letter-codes
@@ -454,7 +454,7 @@ row number.reserved.codeExponent | word | closed
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
   slot: family number body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# ((digits:0|1|2|3|4|5|6|7|8|9|,|.+ letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o) | letter:th|b|d|g|h|z|v|w|y|u|a|o | (letter:r|l|n|m character:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|w|y|u|a|o|e)) rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# (((digits:(0|1|2|3|4|5|6|7|8|9 | ,|.))+ letter:a|o|u|h|w|d|y|b|g|z|m|n|v|l|r|th) | letter:a|o|u|h|w|d|y|b|g|z|v|th | (letter:m|n|l|r character:(a|e|o|u|h|w|d|y|b|g|z|v|th | 0|1|2|3|4|5|6|7|8|9 | ,|.))) rest:…*) | (marker:ra|ru|ro|ruo|roe|rue|rua (character:(mo|ba|do|ge|hu|za|vo|re|lu|na | ye|the | bu|de|go|ha|zu|ve|ro|la|nu|me|tho | 'u|'a|'o|'e))* letter:(bu|de|go|ha|zu|ve|ro|la|nu|me|tho | 'u|'a|'o|'e) (character:(mo|ba|do|ge|hu|za|vo|re|lu|na | ye|the | bu|de|go|ha|zu|ve|ro|la|nu|me|tho | 'u|'a|'o|'e))* ending:l|m|n|r|rl|rm|rn plural:x?))
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
   also cites: number-markers.md#letter-codes

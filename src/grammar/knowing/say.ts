@@ -222,14 +222,13 @@ export const grammar = {
       noWord: true,
       // The say word's order (`sayWord`, word.peggy): `h`, `w`, reach, whose say, answer, then `-n`.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["h"] }, min: 1, max: 1 },
-          { name: "say", spell: ["w"], min: 1, max: 1 },
-          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "part", spell: ["z", "d", "b", "v"], min: 1, max: 1 },
-          { name: "answer", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "ending", spell: ["n"], min: 1, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["adverb"] },
+          { name: "say", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "reach", set: "form.vowelSeries" },
+          { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] },
+          { name: "answer", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] },
         ],
       },
       accept: [],

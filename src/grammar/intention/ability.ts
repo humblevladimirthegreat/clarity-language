@@ -298,22 +298,15 @@ export const grammar = {
       shape: "word",
       noWord: true,
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["v", "g", "h"] }, min: 1, max: 1 },
-          {
-            optional: { group: [
-              { name: "w", spell: ["w"], min: 1, max: 1 },
-              { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-              { name: "part", spell: ["th", "z", "d", "b", "h", "g", "y", "w", "x"], min: 1, max: 1 },
-            ] },
-          },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "ability", spell: ["x"], min: 1, max: 1 },
-          { name: "vowel", spell: ["a", "e", "o", "u"], min: 2, max: 2 },
-          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["verb", "adjective", "adverb"] },
+          { optional: { seq: [{ name: "w", set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", set: "form.vowelSeries" }, { name: "part", set: "form.roleLetter", notJobs: ["verb"] }] } },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { name: "ability", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { repeat: { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, min: 2, max: 2 },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       status: "open",

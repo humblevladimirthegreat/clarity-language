@@ -576,11 +576,11 @@ A `bl-` word needs its host right before it. Anywhere else, the sentence isn't w
 ### Role letters {#role-letters}
 <!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-` = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-letters | rows 66ff9e502dc6 | prose d9296fda70f8 | confirmed by agent 2026-12-15, prose changed
+stamp: #role-letters | rows 5d792a186c41 | prose d9296fda70f8 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
   slot: z|d|v|h|th|w
-  shape: [word] PoS:z|d|v|h|th|w lean:l rest:…
+  shape: [word] PoS:z|d|v|w|h|th lean:l rest:…
   note: No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.
   advice: Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.
   also cites: clause.md#role-letters

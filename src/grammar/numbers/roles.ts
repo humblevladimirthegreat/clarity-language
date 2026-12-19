@@ -410,21 +410,9 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["rao"] } }],
       // The marker stack `rao`, spoken, or `+` with `#` in either symbol order in shorthand.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          {
-            choice: [
-              { group: [{ name: "marker", spell: ["rao"], min: 1, max: 1 }, { name: "body", rest: true, min: 1 }] },
-              {
-                group: [
-                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-                  { name: "marker", spell: ["+#", "#+"], min: 1, max: 1 },
-                  { name: "body", rest: true, min: 0 },
-                ],
-              },
-            ],
-          },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { choice: [{ seq: [{ name: "marker", glyph: ["rao"] }, { repeat: { name: "body", rest: true } }] }, { seq: [{ optional: { name: "mark", glyph: ["~", "@", "="] } }, { name: "marker", glyph: ["+#", "#+"] }, { repeat: { name: "body", rest: true }, min: 0 }] }] },
         ],
       },
       status: "open",
@@ -450,11 +438,10 @@ export const grammar = {
       slots: [{ family: ["number"], body: { markers: ["rae"] } }],
       // The marker stack `rae`, spoken. In shorthand it is a signed label (`+_`), number.labelUnsigned's shape.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "marker", spell: ["rae"], min: 1, max: 1 },
-          { name: "body", rest: true, min: 1 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { name: "marker", glyph: ["rae"] },
+          { repeat: { name: "body", rest: true } },
         ],
       },
       status: "open",

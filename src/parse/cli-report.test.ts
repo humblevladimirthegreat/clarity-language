@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Letter, SlotTemplate } from "../grammar/types.js";
+import type { Letter, WordShape } from "../grammar/types.js";
 import { describeError, reportInput } from "./cli-report.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
@@ -46,14 +46,8 @@ describe("reportInput", () => {
 });
 
 /** Any word with PoS `letter` (fixture rows: no grammar row has a shape yet). */
-function anyWord(letter: Letter): SlotTemplate {
-  return {
-    scope: "word",
-    positions: [
-      { name: "PoS", slot: { letters: [letter] }, min: 1, max: 1 },
-      { name: "rest", rest: true, min: 1, max: 1 },
-    ],
-  };
+function anyWord(letter: Letter): WordShape {
+  return { parts: [{ name: "PoS", glyph: [letter] }, { name: "rest", rest: true }] };
 }
 
 const ROWS: WordShapeRow[] = [

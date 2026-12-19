@@ -1,19 +1,74 @@
-// A `word` template laid over a string the word grammar or the lexicon rejects (after-the-tables.md#words): which
-// reservation rows' shapes the string has. The template's parts are read off the raw letters, backtracking, with no
-// word grammar: `spell` a listed spelling, `root` a content root, `body` a number body the row's `NumberBody` picks out,
-// `slot` a PoS letter, `rest` any letters left.
+// A word shape laid over a string the word grammar or the lexicon rejects (after-the-tables.md#words): which
+// reservation rows' shapes the string has. The shape's parts, in the shape terms (grammar-tables.md#shape-terms), are
+// read off the raw letters, backtracking over the whole word, with no word grammar: `set` a member of a set, `letters`
+// one letter of a class, `glyph` a listed spelling, `shape` another shape, `root` a content root, `body` a number body
+// the part's `NumberBody` picks out, `rest` any letters left. The matcher answers which shapes a string has; it fills
+// no field and reads no priority, which the word grammar's generator reads.
 import { assertNever } from "../assert.js";
-import type { NumberBody, SlotTemplate, TemplateItem, TemplatePosition } from "../grammar/types.js";
+import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+import type { NumberBody, ShapeAtom, ShapePart, WordShape } from "../grammar/types.js";
+import { type DataForms, FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { bodyMatches } from "./number-body.js";
 import type { LexWord } from "./types.js";
 import { parseNumberStem } from "./word.js";
+import { WORD_SHAPE_FNS, type WordShapeFn } from "./word-shape-fns.js";
 
 /** A content root's letters: vowels, and the onsets a root reads between them (`Onset` in word.peggy). */
 const ROOT_VOWELS = "aeou";
 const ROOT_ONSETS = "hwdybgzmnvlr";
 
-/** The slot fields a `word` template reads: a PoS letter. */
-const WORD_SLOT_FIELDS = new Set(["letters"]);
+/** The letters of each glyph class a `letters` part may name. */
+export const GLYPH_CLASSES: Readonly<Record<string, readonly string[]>> = { digit: "0123456789".split("") };
+
+/** What a shape is laid with: the shapes a `shape` part may name, by name, and the named functions. */
+export type ShapeContext = { shapes?: ReadonlyMap<string, WordShape>; fns?: Readonly<Record<string, WordShapeFn>> };
+
+const SET_JOBS = new Map<string, Readonly<Record<string, string>>>(FORM_TABLES.map((table) => [table.name, formsByJob(table)]));
+
+/** Whether a set is a form table or a data set, so `setForms` reads it. */
+export function hasSet(set: string): boolean {
+  return SET_JOBS.has(set) || set in DATA_FORMS;
+}
+
+/** A set's spellings by job: a form table's, or a data set's; a set that is neither throws. */
+export function setForms(set: string): Readonly<Record<string, string>> {
+  const forms = SET_JOBS.get(set) ?? (DATA_FORMS as DataForms)[set];
+  if (!forms) throw new Error(`word shape: ${set} is neither a form table nor a data set`);
+  return forms;
+}
+
+/** The spellings of a set's members, all of them, only `jobs`, or all but `notJobs`; a job the set lacks throws. */
+export function setSpellings(set: string, jobs?: readonly string[], notJobs?: readonly string[]): string[] {
+  const forms = setForms(set);
+  for (const job of [...(jobs ?? []), ...(notJobs ?? [])]) if (!(job in forms)) throw new Error(`word shape: ${set} has no member with job ${job}`);
+  return Object.entries(forms)
+    .filter(([job]) => (!jobs || jobs.includes(job)) && !notJobs?.includes(job))
+    .map(([, form]) => form);
+}
+
+/** A word's letters, `th` one letter. */
+export function lettersOf(text: string): string[] {
+  return text.match(/th|./gsu) ?? [];
+}
+
+/** The letters a `letters` part reads: a glyph class's, or those the set's members are spelled with. */
+export function classLetters(part: { letters: string; jobs?: string[]; notJobs?: string[] }): string[] {
+  const glyphs = GLYPH_CLASSES[part.letters];
+  if (glyphs) return [...glyphs];
+  return [...new Set(setSpellings(part.letters, part.jobs, part.notJobs).flatMap(lettersOf))];
+}
+
+/** The spellings an atom reads, for a part that reads one of a list: a set's members, a class's letters, glyphs. */
+export function atomSpellings(atom: ShapeAtom): string[] | undefined {
+  if ("glyph" in atom) return atom.glyph;
+  if (!("set" in atom) && !("letters" in atom)) return undefined;
+  let spellings = SPELLINGS.get(atom);
+  if (!spellings) SPELLINGS.set(atom, (spellings = "set" in atom ? setSpellings(atom.set, atom.jobs, atom.notJobs) : classLetters(atom)));
+  return spellings;
+}
+
+// An atom's spellings, resolved once per atom: the matcher reads them at every place it tries the atom.
+const SPELLINGS = new WeakMap<ShapeAtom, string[]>();
 
 /** A cut may not fall inside `th`, which is one letter. */
 function cutOk(text: string, at: number): boolean {
@@ -42,74 +97,91 @@ function bodyEnds(text: string, from: number, body: NumberBody): number[] {
   return ends;
 }
 
-/** Where one occurrence of a position, started at `from`, may end. */
-function positionEnds(text: string, from: number, position: TemplatePosition): number[] {
-  const kinds = (["spell", "root", "body", "slot", "rest"] as const).filter((key) => position[key] !== undefined);
-  if (kinds.length !== 1) throw new Error(`word template position "${position.name}": one of spell, root, body, slot, rest (has ${kinds.join(", ") || "none"})`);
+type Next = (at: number) => boolean;
+
+/** The atoms' kinds, exactly one of which an atom has (`checkWordShape` holds a row's shape to it). */
+export const ATOM_KINDS = ["set", "letters", "glyph", "shape", "root", "body", "rest"] as const;
+
+/** An atom's one kind; an atom with none or several throws. */
+export function atomKind(atom: ShapeAtom): (typeof ATOM_KINDS)[number] {
+  const kinds = ATOM_KINDS.filter((key) => key in atom);
+  if (kinds.length !== 1) throw new Error(`word shape part ${atom.name ?? "(unnamed)"}: one of ${ATOM_KINDS.join(", ")} (has ${kinds.join(", ") || "none"})`);
+  return kinds[0]!;
+}
+
+/** Where one reading of an atom that reads letters itself (not `shape`), started at `from`, may end. */
+function atomEnds(text: string, from: number, atom: ShapeAtom): number[] {
   let ends: number[];
-  const kind = kinds[0]!;
+  const kind = atomKind(atom);
   switch (kind) {
-    case "spell":
-      ends = position.spell!.filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
+    case "set":
+    case "letters":
+    case "glyph":
+      ends = atomSpellings(atom)!.filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
       break;
     case "root":
       ends = rootEnds(text, from);
       break;
     case "body":
-      ends = bodyEnds(text, from, position.body!);
+      ends = bodyEnds(text, from, (atom as { body: NumberBody }).body);
       break;
-    case "slot": {
-      const slot = position.slot!;
-      const other = Object.keys(slot).filter((key) => !WORD_SLOT_FIELDS.has(key));
-      if (other.length || !slot.letters) throw new Error(`word template position "${position.name}": a slot reads only \`letters\` (has ${other.join(", ") || "none"})`);
-      ends = slot.letters.filter((letter) => text.startsWith(letter, from)).map((letter) => from + letter.length);
-      break;
-    }
     case "rest":
       ends = [];
       for (let end = from + 1; end <= text.length; end++) ends.push(end);
       break;
+    case "shape":
+      throw new Error("word shape: a `shape` part is laid by matchPart");
     default:
-      return assertNever(kind, "template position kind");
+      return assertNever(kind, "word shape part kind");
   }
   return [...new Set(ends)].filter((end) => cutOk(text, end));
 }
 
-type Next = (at: number) => boolean;
-
-/** `count` to `max` more occurrences of `one`, each of which reads at least one letter, then `next`. */
-function repeatFrom(at: number, count: number, min: number, max: number | undefined, one: (at: number, next: Next) => boolean, next: Next): boolean {
+/** `count` to `max` more times of `one`, each of which reads at least one letter, then `next`; `separator` between two. */
+function repeatFrom(at: number, count: number, min: number, max: number | undefined, one: (at: number, next: Next) => boolean, separator: ((at: number, next: Next) => boolean) | undefined, next: Next): boolean {
   if (count >= min && next(at)) return true;
   if (max !== undefined && count >= max) return false;
-  return one(at, (end) => end > at && repeatFrom(end, count + 1, min, max, one, next));
+  const again: Next = (end) => end > at && repeatFrom(end, count + 1, min, max, one, separator, next);
+  return count > 0 && separator ? separator(at, (sepEnd) => one(sepEnd, again)) : one(at, again);
 }
 
-function matchItem(text: string, item: TemplateItem, at: number, next: Next): boolean {
-  if ("choice" in item) return item.choice.some((alternative) => matchItem(text, alternative, at, next));
-  if ("group" in item) return matchSequence(text, item.group, 0, at, next);
-  if ("optional" in item) return matchItem(text, item.optional, at, next) || next(at);
-  if ("repeat" in item) {
-    const one = (from: number, then: Next) => matchItem(text, item.repeat, from, then);
-    return repeatFrom(at, 0, item.min ?? 1, item.max, one, next);
+function matchPart(text: string, part: ShapePart, at: number, next: Next, context: ShapeContext): boolean {
+  if ("seq" in part) return matchSequence(text, part.seq, 0, at, next, context);
+  if ("choice" in part) return part.choice.some((alternative) => matchPart(text, alternative, at, next, context));
+  if ("optional" in part) return matchPart(text, part.optional, at, next, context) || next(at);
+  if ("repeat" in part) {
+    const one = (from: number, then: Next) => matchPart(text, part.repeat, from, then, context);
+    const separator = part.separator && ((from: number, then: Next) => matchPart(text, part.separator!, from, then, context));
+    return repeatFrom(at, 0, part.min ?? 1, part.max, one, separator, next);
   }
-  if ("except" in item) throw new Error("a `word` template has no `item` with `except`");
-  const position = item;
-  const one = (from: number, then: Next) => positionEnds(text, from, position).some((end) => then(end));
-  return repeatFrom(at, 0, position.min, position.max, one, next);
+  if ("followedBy" in part) return matchPart(text, part.followedBy, at, () => true, context) && next(at);
+  if ("notFollowedBy" in part) return !matchPart(text, part.notFollowedBy, at, () => true, context) && next(at);
+  if ("capture" in part) return matchPart(text, part.capture, at, next, context);
+  if ("check" in part) {
+    const fn = (context.fns ?? WORD_SHAPE_FNS)[part.check];
+    if (!fn?.test) throw new Error(`word shape: check ${part.check} is no named function with a test (WORD_SHAPE_FNS)`);
+    return fn.test(text, at) && next(at);
+  }
+  if ("shape" in part) {
+    const shape = context.shapes?.get(part.shape);
+    if (!shape) throw new Error(`word shape: part ${part.name ?? "(unnamed)"} names the shape ${part.shape}, which is not given`);
+    return matchSequence(text, shape.parts, 0, at, next, context);
+  }
+  return atomEnds(text, at, part).some((end) => next(end));
 }
 
-function matchSequence(text: string, items: TemplateItem[], index: number, at: number, next: Next): boolean {
-  if (index === items.length) return next(at);
-  return matchItem(text, items[index]!, at, (end) => matchSequence(text, items, index + 1, end, next));
+function matchSequence(text: string, parts: readonly ShapePart[], index: number, at: number, next: Next, context: ShapeContext): boolean {
+  if (index === parts.length) return next(at);
+  return matchPart(text, parts[index]!, at, (end) => matchSequence(text, parts, index + 1, end, next, context), context);
 }
 
-/** Whether a `word` template lays over the whole of `text`, part by part (backtracking). */
-export function matchWordTemplate(template: SlotTemplate, text: string): boolean {
-  if (template.scope !== "word") throw new Error(`matchWordTemplate: a \`word\` template, not \`${template.scope}\``);
-  return matchSequence(text, template.positions, 0, 0, (end) => end === text.length);
+/** Whether a word shape lays over the whole of `text`, part by part (backtracking). */
+export function matchWordShape(shape: WordShape, text: string, context: ShapeContext = {}): boolean {
+  return matchSequence(text, shape.parts, 0, 0, (end) => end === text.length, context);
 }
 
-/** The ids of the rows whose `wordShape` lays over `text`. */
-export function wordShapeMatches(text: string, rows: { id: string; wordShape?: SlotTemplate }[]): string[] {
-  return rows.filter((row) => row.wordShape && matchWordTemplate(row.wordShape, text)).map((row) => row.id);
+/** The ids of the rows whose `wordShape` lays over `text`; a `shape` part names one of these rows by its id. */
+export function wordShapeMatches(text: string, rows: readonly { id: string; wordShape?: WordShape }[], context: ShapeContext = {}): string[] {
+  const shapes = context.shapes ?? new Map(rows.flatMap((row) => (row.wordShape ? [[row.id, row.wordShape] as const] : [])));
+  return rows.filter((row) => row.wordShape && matchWordShape(row.wordShape, text, { ...context, shapes })).map((row) => row.id);
 }

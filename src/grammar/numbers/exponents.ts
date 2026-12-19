@@ -105,13 +105,12 @@ export const grammar = {
       slots: [{ family: ["number"], body: {} }],
       // A spoken number whose exponent opens with `wo`.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "marker", spell: ["ra", "ru", "ro", "rua", "ruo", "rue"], min: 1, max: 1 },
-          { name: "digits", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "ya", "ye", "the"], min: 0 },
-          { name: "exponent", spell: ["wo"], min: 1, max: 1 },
-          { name: "rest", rest: true, min: 1 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { name: "marker", set: "form.numberMarker", notJobs: ["label", "labelRank"] },
+          { repeat: { name: "digits", choice: [{ set: "form.digit" }, { set: "form.numberWord", jobs: ["exponentEnd", "decimalPoint", "groupSeparator"] }] }, min: 0 },
+          { name: "exponent", glyph: ["wo"] },
+          { repeat: { name: "rest", rest: true } },
         ],
       },
       status: "closed",
@@ -128,13 +127,12 @@ export const grammar = {
       slots: [{ family: ["number"], body: {} }],
       // A spoken number whose exponent opens with `we`.
       wordShape: {
-        scope: "word",
-        positions: [
-          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
-          { name: "marker", spell: ["ra", "ru", "ro", "rua", "ruo", "rue"], min: 1, max: 1 },
-          { name: "digits", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "ya", "ye", "the"], min: 0 },
-          { name: "exponent", spell: ["we"], min: 1, max: 1 },
-          { name: "rest", rest: true, min: 1 },
+        parts: [
+          { optional: { choice: [{ name: "PoS", set: "form.roleLetter" }, { name: "PoS", glyph: ["bl"] }] } },
+          { name: "marker", set: "form.numberMarker", notJobs: ["label", "labelRank"] },
+          { repeat: { name: "digits", choice: [{ set: "form.digit" }, { set: "form.numberWord", jobs: ["exponentEnd", "decimalPoint", "groupSeparator"] }] }, min: 0 },
+          { name: "exponent", glyph: ["we"] },
+          { repeat: { name: "rest", rest: true } },
         ],
       },
       status: "closed",

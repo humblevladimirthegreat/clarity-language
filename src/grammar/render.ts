@@ -28,6 +28,7 @@
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
+import { atomSpellings } from "../parse/word-shape.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
@@ -49,12 +50,14 @@ import type {
   Preference,
   Reads,
   Reject,
+  ShapePart,
   Slot,
   SlotTemplate,
   SolverField,
   SolverRule,
   TemplateItem,
   WordRule,
+  WordShape,
 } from "./types.js";
 
 export const BLOCK_START = "<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)";
@@ -345,11 +348,38 @@ function formLines(rows: ConstructionRow[], inventory: Inventory, english: reado
 
 // ---------------------------------------------------------------- rows
 
-/** A row's `wordShape`; a shape laid only over a lexicon miss says so after its scope: `[word, lexicon miss]`. */
-function shapeString(r: { wordShape?: SlotTemplate; wordShapeMiss?: true }): string | undefined {
+/**
+ * A row's `wordShape` as one string, `[word] PoS:z|d seam:x|mx? ROOT:root`: a set part, a letter class or a glyph part
+ * shows its spellings, a combinator its parts in parentheses; a shape laid only over a lexicon miss says so after the
+ * scope: `[word, lexicon miss]`.
+ */
+function shapeString(r: { wordShape?: WordShape; wordShapeMiss?: true }): string | undefined {
   if (!r.wordShape) return undefined;
-  const s = templateString(r.wordShape);
-  return r.wordShapeMiss ? s.replace(/^\[word\]/, "[word, lexicon miss]") : s;
+  return `[word${r.wordShapeMiss ? ", lexicon miss" : ""}] ${r.wordShape.parts.map(partString).join(" ")}`;
+}
+
+/** One part of a word shape (shapeString): an atom `name:spellings`, or a combinator in parentheses. */
+function partString(part: ShapePart): string {
+  const named = (what: string) => ("name" in part && part.name !== undefined ? `${part.name}:${what}` : what);
+  const atomic = (p: ShapePart) => !("seq" in p || "choice" in p || "optional" in p || "repeat" in p);
+  if ("seq" in part) return named(`(${part.seq.map(partString).join(" ")})`);
+  if ("choice" in part) return named(`(${part.choice.map(partString).join(" | ")})`);
+  if ("optional" in part) return named(atomic(part.optional) ? `${partString(part.optional)}?` : `(${partString(part.optional)})?`);
+  if ("repeat" in part) {
+    const n = count({ min: part.min ?? 1, max: part.max }) || "{1,1}";
+    const one = atomic(part.repeat) ? partString(part.repeat) : `(${partString(part.repeat)})`;
+    return named(`${one}${n}${part.separator ? ` / ${partString(part.separator)}` : ""}`);
+  }
+  if ("followedBy" in part) return `&(${partString(part.followedBy)})`;
+  if ("notFollowedBy" in part) return `!(${partString(part.notFollowedBy)})`;
+  if ("capture" in part) return `${part.name}=(${partString(part.capture)})`;
+  if ("check" in part) return `check(${part.check})`;
+  if ("body" in part) return named(bodyString(part.body));
+  if ("root" in part) return named("root");
+  if ("rest" in part) return named("…");
+  if ("shape" in part) return named(`shape(${part.shape})`);
+  const what = atomSpellings(part)!.join("|");
+  return named(what.includes(" ") ? `(${what})` : what);
 }
 
 function rowLines(row: ConstructionRow): string[] {

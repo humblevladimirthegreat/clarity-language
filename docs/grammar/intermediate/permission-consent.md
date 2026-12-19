@@ -30,7 +30,7 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h`{data-form=form.roleLetter.adverb} + `w`{data-form=form.roleLetter.nextDescriber} (closed word, no root) + reach vowel (`u`{data-form=form.forceVowel.not} this stretch of doing) + whose say (`v`{data-form=form.roleLetter.verb} someone over the act and outside it; `z`{data-form=form.roleLetter.subject} the doer; `d`{data-form=form.roleLetter.object} the one it's done to; `b`{data-form=form.roleLetter.extraNoun} the recipient) + answer (`a`{data-form=form.forceVowel.and} yes, allow; `u`{data-form=form.forceVowel.not} no, forbid; `o`{data-form=form.forceVowel.rankMore} require, ask for; `e`{data-form=form.forceVowel.orExactlyOne} their call) + ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or a binding agreement; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said: tolerated, assumed, customary): the pinned / open / displaced traits of knowing#ending-traits; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes the left-unsaid reading, not the passing end (custom `hwuvor` can last). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing#when-unsure). Needs no channel; covers the whole clause (reach clause, clause#which-covers-which), like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #say-words | rows b1d7a09c5838 | prose f7e23fa4016b | confirmed by agent 2026-12-18, prose changed
+stamp: #say-words | rows 461518de5696 | prose f7e23fa4016b | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/knowing/say.ts)
 form say | set parser.WORD_FAMILY_CONSTRUCTIONS
 family say | seat body | order text | forms wordFamily:say/clause
@@ -53,7 +53,7 @@ row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
   reject: zazozon tholom vowurol.
 row reserved.sayN | word | open
   slot: h -n
-  shape: [word] PoS:h say:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:z|d|b|v answer:a|e|o|u ending:n
+  shape: [word] PoS:h say:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|v answer:a|e|o|u ending:n
   note: `-n` on a say word has no reading yet, as on other closed families.
   reject: zazozon vowurol hwuvan.
 -->
