@@ -297,7 +297,39 @@ export function tradedInventory(
   overlays: readonly OverlayRow[],
 ): Inventory | undefined {
   const cycle = cycleOf(tradedMembers(madeOf, held));
-  return movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
+  const moved = movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
+  const closed = [...closedWordMoves(madeOf.set, cycle).values()].flatMap((moves) => [...moves]);
+  return moved && closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved;
+}
+
+/** The role letters, the set every role-letter set names its members from. */
+const ROLE_LETTERS = "form.roleLetter";
+
+/**
+ * The closed words a trade of role letters moves, by set: a word's first letter is its role letter, closed words
+ * included (clause.md#role-letters: the linkers on `x`, the act, stance and polar words on `y`), so each closed word
+ * that starts with a traded letter takes that letter's new spelling, the rest kept. The trade stays a bijection on
+ * first letters, so no spelling is new, and a table that cuts the letter off such a word (`parser.LINKER_ENGLISH`)
+ * still finds it there. Empty for a trade of anything but role letters.
+ */
+export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>();
+  if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
+  const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
+  if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start && !root.end)) return out;
+  // Longest first, so a word on `th` is not read as one on `h`.
+  const letters = Object.values(membersByJob(inventory, ROLE_LETTERS)).sort((a, b) => b.length - a.length);
+  for (const [closed, words] of Object.entries(inventory.sets)) {
+    if (!closed.startsWith("closed.")) continue;
+    for (const word of Object.values(words)) {
+      const letter = letters.find((l) => word.startsWith(l));
+      const to = letter === undefined ? undefined : cycle.get(letter);
+      if (to === undefined) continue;
+      if (!out.has(closed)) out.set(closed, new Map());
+      out.get(closed)!.set(word, to + word.slice(letter!.length));
+    }
+  }
+  return out;
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */

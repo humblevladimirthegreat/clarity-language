@@ -24,6 +24,7 @@ import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { formsSource, type FormsText } from "./corpus.js";
 import {
+  closedWordMoves,
   cycleOf,
   heldBackMembers,
   measureSets,
@@ -133,14 +134,19 @@ function wordTrade(text: string, to: Inventory): Map<string, string> {
 
 /**
  * A default value as the traded inventory would give it: each run of letters that is a word the trade respells (the
- * text's own words, and the realized spelling's) written as the trade spells it. A quoted span the text does not hold
+ * text's own words, and the realized spelling's) written as the trade spells it, and each such word that holds more
+ * than letters (a number word, `bl_#22,7`, whose label a reading names) whole. A quoted span the text does not hold
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
  * it stays as it is.
  */
 function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
-  const respell = (part: string) => part.replace(/[a-z]+(?:'[a-z]+)*/g, (run) => words.get(run) ?? run);
+  const letters = "[a-z]+(?:'[a-z]+)*";
+  const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
+  const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
+  const runs = new RegExp([...escaped, letters].join("|"), "g");
+  const respell = (part: string) => part.replace(runs, (run) => words.get(run) ?? run);
   return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
 }
 
@@ -184,7 +190,8 @@ export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ct
   if (!host) return ctx.tables;
   const madeOf = ctx.madeOf.get(set);
   const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
-  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`), host, to);
+  const closed = closedWordMoves(host, cycle, ctx.tables.inventory);
+  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`, closed), host, to);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
 }
