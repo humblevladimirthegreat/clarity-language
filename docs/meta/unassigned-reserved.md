@@ -246,7 +246,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** A role compound names a participant or a quality of an event, and these slots take none. Put a role compound on `/z/`, `/d/`, `/b/` or `/ɡ/`, or use the verb itself on `/v/`. Spellings: `zazozon vwuzeduyol.`, `zazozon vowurol wwuzeduyol.`, `zazozon vowurol thwuzeduyol.`, `vwuzeduyol`; parser: `roleCompoundSlot`. Row `reserved.roleCompoundSlot`.
 - **open:** The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part. Use the ordinary `/h/` word (`howurol`). Spellings: `zazozon vowurol hwuhowurol.`, `hwuhowurol`; parser: `roleCompoundSlot`. Row `reserved.contentPartCompound`.
 - **closed ([role reach at the front](design-decisions.md#role-reach-at-the-front)):** Write the reach once, right after `w` (`zwuzeduyol`). Spellings: `zwazuduyethel vezuvel.`, `zwuzuduyethel vezuvel.`; parser: no word. Row `reserved.roleReachAfterStem`.
-- **closed ([hooked parts and the result](design-decisions.md#hooked-parts-and-the-result)):** A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one. Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook. No spelling: the rule rejects a shape. Row `reserved.roleHookedPart`.
+- **closed ([hooked parts and the result](design-decisions.md#hooked-parts-and-the-result)):** A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one. Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.roleHookedPart`.
 - **open:** It is neither an event nor a label. Use the root on `-l` as the stem (`zwuzuwel`). Spellings: `zwuzuwen vezuvel.`, `zwuzuwen`; parser: `roleCompoundStem`. Row `roleCompoundStem`.
 <!-- /generated -->
 
@@ -367,7 +367,7 @@ Source: [predication.md](/predication)
 
 <!-- generated:unassigned-rows predication -->
 - **closed ([D-33](design-decisions.md)):** Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`. Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`, `zalazun vudurul or gadamul.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
-- **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the rule rejects a shape. Row `reserved.identityEnding`.
+- **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.identityEnding`.
 <!-- /generated -->
 
 ## Closed-root endings
@@ -419,7 +419,7 @@ Source: [dependents.md](/sentence-linkers#sentence-linkers)
 
 <!-- generated:unassigned-rows dependents -->
 - **open:** A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`). Spellings: `zalazun veruvol. xezem.`, `zalazun veruvol. xrodol.`; parser: `linkerAlone`. Row `linkerAlone`.
-- **open:** Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root. Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`). No spelling: the rule rejects a shape. Row `reserved.firmLinker`.
+- **open:** Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root. Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`). No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.firmLinker`.
 - **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`. Spellings: `zazozon vowurol. xel zalazun veruvol.`, `zazozon vowurol. xem zalazun veruvol.`, `zazozon vowurol. xer zalazun veruvol.`, `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
 <!-- /generated -->
 
@@ -437,7 +437,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 <!-- generated:unassigned-rows speech -->
 - **closed ([closed root endings](design-decisions.md#closed-root-endings)):** On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`. Spellings: `yan.`, `yen.`, `yon.`, `yun.`, `yaon.`; parser: `turnSeriesCall`. Row `turnSeriesCall`.
 - **open:** No page says what a statement, command or prohibition word does with no body: nothing is stated, ordered or forbidden. Only the question word alone has a reading (`yel.`, *Huh?*). Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`). Spellings: `yal.`, `yol.`, `yul.`, `yam.`, `yel zazozon vowurol. yal.`, `yom vowurol zayan. yal.`, `yalazun yol.`; parser: `actNoBody`. Row `actNoBody`.
-- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`). No spelling: the rule rejects a shape. Row `actFillAsk`.
+- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`). No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `actFillAsk`.
 - **open:** The person called is not more or less called. Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`). Spellings: `welazem yalazun.`; parser: `turnWordModifier`. Row `turnWordModifier`.
 - **open:** A number cheer already carries its own size, and a span's inside is not graded. Leave a number cheer or a `/y/` span bare. Spellings: `yrawagel gelazem.`, `glolamam yrawagel.`, `welazem yrawagel.`, `welazem y<abc>.`, `y<abc> gelazem.`; parser: `turnWordBare`. Row `turnWordBare`.
 - **open:** Firm and soft already grade the act, and the polar word has its own strengths. Grade the act with its ending (`yom`, `yor`), not with `/w/`. Spellings: `welazem yel zazozon vowurol.`, `welazem yaol.`; parser: `turnMidSentence`. Row `reserved.wOnActOrPolar`.
@@ -551,7 +551,7 @@ Source: [speech-moves.md](/tone-marks#showing-your-tone), [intention.md](/can-an
 <!-- generated:unassigned-rows speech -->
 - **closed ([D-23](design-decisions.md)):** Write a mark at most twice. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
 - **closed ([D-23](design-decisions.md)):** Use one of `! ? % & ;`. Spellings: `~zazozon vowurol.`; parser: no word. Row `reserved.toneTilde`.
-- **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the rule rejects a shape. Row `reserved.newToneMark`.
+- **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.newToneMark`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows intention -->
