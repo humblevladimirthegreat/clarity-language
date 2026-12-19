@@ -1351,7 +1351,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "11a1f2ebd580",
+    "hash": "e8329ebc5c4f",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -1673,7 +1673,7 @@
     "tracked": true
   },
   "scripts/lib/mem-guard.test.ts": {
-    "hash": "1e5cf48978b2",
+    "hash": "f11c29bb15c0",
     "reads": [
       "tsconfig.json"
     ],

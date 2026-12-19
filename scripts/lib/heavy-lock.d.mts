@@ -56,6 +56,8 @@ export function testSlotCount(env?: NodeJS.ProcessEnv): number;
 export function testSlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** The memory guard's log: MEM_GUARD_LOG, else `mem-guard.jsonl` beside the heavy-run log; null outside git. */
+export function memGuardLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 /** `run` runs git, for the lock and slot paths. */
 export function holdHeavyLock(root: string, options?: HoldOptions & { run?: GitRun }): Promise<void>;
 /**

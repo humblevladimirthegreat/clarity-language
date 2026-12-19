@@ -567,7 +567,7 @@ async function main(): Promise<void> {
   // A run of the engines holds the harness lock a `--wait` waits on, then is a heavy run: it re-runs this
   // script under the harness lock, the checkout lock and a heavy-build slot, and records itself in the run file.
   // The guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-  guardJob("npm run engine-diff", tmpPath("logs", "mem-guard.log"));
+  guardJob("npm run engine-diff");
   await holdHarnessLock(ROOT, "engine-diff");
   // Under the harness lock and before the heavy lock, --diff settles on its base once (a compute there holds no
   // heavy lock while it waits); the re-runs under the heavy lock read it from BASE_ENV.

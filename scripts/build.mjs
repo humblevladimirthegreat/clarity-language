@@ -149,7 +149,7 @@ if (refusal) {
   process.exit(1);
 }
 // The guard stops the build, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-guardJob("npm run build", tmpPath("logs", "mem-guard.log"));
+guardJob("npm run build", { peaks: true });
 await holdHeavyLock(root);
 
 const t0 = Date.now();

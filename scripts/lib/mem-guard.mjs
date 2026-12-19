@@ -17,15 +17,21 @@
 // - the machine has less than MEM_GUARD_FLOOR_MB available (default 8% of its memory, at least 2 GB) and the job
 //   holds 1 GB or more, so a small run beside someone else's runaway is left alone.
 // To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
-// another, then SIGKILL to them all. It prints one report on the job's stderr and appends it to its log
-// (`tmp/logs/mem-guard.log`). It ends when the job has no process left; a job that came over half of a limit, and
-// every job under MEM_GUARD_PEAKS=1, then leaves one line in the log with the most processes and memory it had, so
-// the limits can be checked against real runs. MEM_GUARD=0 turns the guard off.
+// another, then SIGKILL to them all. It prints one report on the job's stderr. It ends when the job has no process left.
+//
+// Its log is one file for every checkout of the clone, `mem-guard.jsonl` beside the heavy-run log (memGuardLogPath,
+// scripts/lib/heavy-lock.mjs; MEM_GUARD_LOG names another), so a stop in a worktree outlives the worktree. It holds one
+// JSON line (guardRecord) per stopped job, and one per job that ended past half a limit, or every job that ended when
+// its guardJob asked for peaks (a full build or verify) or under MEM_GUARD_PEAKS=1: the checkout, the command, the most
+// processes and memory the job had and the least memory the machine had left, so the limits and the free memory a
+// heavy run starts with can be checked against real runs. `npm run machine-load`, the runner's status and
+// `token-report --around` read it. MEM_GUARD=0 turns the guard off.
 // Outside Linux (no /proc) there is no guard.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { memGuardLogPath } from "./heavy-lock.mjs";
 
 /** The environment variable that marks a guarded job's processes; its value is the job's id. */
 export const JOB_ENV = "MEM_GUARD_JOB";
@@ -110,11 +116,14 @@ export function jobMb(job, proc) {
 
 const gb = (mb) => `${(mb / 1024).toFixed(1)} GB`;
 
-/** Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it. */
+/**
+ * Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it. `reason` is the
+ * kind (`processes`, `memory`, `floor`), `text` the words of the report.
+ */
 export function verdict({ procs, heldMb, availableMb }, { maxProcs, maxMb, floorMb }) {
-  if (procs > maxProcs) return `it has ${procs} processes, over the limit of ${maxProcs} (MEM_GUARD_MAX_PROCS)`;
-  if (heldMb > maxMb) return `it holds ${gb(heldMb)} of memory, over the limit of ${gb(maxMb)} (MEM_GUARD_MAX_MB)`;
-  if (availableMb < floorMb && heldMb >= FLOOR_SHARE_MB) return `the machine has ${gb(availableMb)} of memory left, under the floor of ${gb(floorMb)} (MEM_GUARD_FLOOR_MB), and it holds ${gb(heldMb)}`;
+  if (procs > maxProcs) return { reason: "processes", text: `it has ${procs} processes, over the limit of ${maxProcs} (MEM_GUARD_MAX_PROCS)` };
+  if (heldMb > maxMb) return { reason: "memory", text: `it holds ${gb(heldMb)} of memory, over the limit of ${gb(maxMb)} (MEM_GUARD_MAX_MB)` };
+  if (availableMb < floorMb && heldMb >= FLOOR_SHARE_MB) return { reason: "floor", text: `the machine has ${gb(availableMb)} of memory left, under the floor of ${gb(floorMb)} (MEM_GUARD_FLOOR_MB), and it holds ${gb(heldMb)}` };
   return null;
 }
 
@@ -160,10 +169,19 @@ export function report(name, root, reason, { count, commands }) {
   ].join("\n");
 }
 
-/** The log line of a job that ended: its most processes and memory, when either came over half its limit, or `always`. */
-export function peakNote(name, { procs, heldMb }, { maxProcs, maxMb }, always = false) {
-  if (!always && procs <= maxProcs / 2 && heldMb <= maxMb / 2) return null;
-  return `mem-guard: ${name} ended; it had at most ${procs} processes (limit ${maxProcs}) and held at most ${gb(heldMb)} (limit ${gb(maxMb)})`;
+/** Whether a job that ended leaves a line in the log: when its processes or its memory came over half its limit, or `always`. */
+export function logsEnd({ procs, heldMb }, { maxProcs, maxMb }, always = false) {
+  return always || procs > maxProcs / 2 || heldMb > maxMb / 2;
+}
+
+/**
+ * One line of the guard's log, for a job that was stopped (`stop` given) or that ended: when, the job's checkout and
+ * command, the most processes and memory it had, the least memory the machine had left while it ran, and the limits;
+ * a stop adds its reason's kind and words, how many processes it stopped and their most common commands.
+ */
+export function guardRecord({ at, checkout, command, most, leastAvailableMb, limits, stop }) {
+  const stopped = stop ? { reason: stop.reason, why: stop.text, stopped: stop.count, commands: stop.commands } : {};
+  return { at, event: stop ? "stopped" : "ended", checkout, command, ...stopped, procs: most.procs, heldMb: most.heldMb, availableMb: leastAvailableMb, limits };
 }
 
 /** /proc, read by pid and file; a file that is gone or not ours to read is null. */
@@ -193,32 +211,39 @@ const realSys = {
 
 /**
  * Starts the guard for this process and everything it starts, unless an ancestor's guard already covers it
- * (MEM_GUARD_JOB is set), MEM_GUARD is `0`, or there is no /proc. `log` is the file the guard appends its report to.
- * Returns the job's id, or null when it started nothing.
+ * (MEM_GUARD_JOB is set), MEM_GUARD is `0`, or there is no /proc. `log` is the file the guard appends its records to
+ * (memGuardLogPath, null for none), `checkout` the job's checkout, and `peaks` asks for a record at the job's end
+ * whatever its peak (a full build or verify). Returns the job's id, or null when it started nothing.
  */
-export function guardJob(name, log, { env = process.env, sys = {} } = {}) {
+export function guardJob(name, { env = process.env, sys = {}, checkout = process.cwd(), log, peaks = false } = {}) {
   const { start = spawn, hasProc = () => existsSync("/proc/meminfo"), prefer = () => writeFileSync("/proc/self/oom_score_adj", OOM_SCORE_ADJ) } = sys;
   if (env[JOB_ENV] || env["MEM_GUARD"] === "0" || !hasProc()) return null;
   const job = `${process.pid}-${Date.now().toString(36)}`;
+  // Found only here, past the checks: a guarded job's scripts start no git.
+  const file = log === undefined ? memGuardLogPath(checkout, env) : log;
   // Started before the mark is set and before this process is preferred, so the guard is neither marked nor preferred.
-  start(process.execPath, [GUARD, String(process.pid), job, name, log], { detached: true, stdio: ["ignore", "ignore", "inherit"], env }).unref();
+  start(process.execPath, [GUARD, String(process.pid), job, name, file ?? "", checkout, peaks ? "1" : "0"], { detached: true, stdio: ["ignore", "ignore", "inherit"], env }).unref();
   env[JOB_ENV] = job;
   prefer();
   return job;
 }
 
 if (process.argv[1] === GUARD) {
-  const [rootArg, mark, name, log] = process.argv.slice(2);
+  const [rootArg, mark, name, log, checkout, peaks] = process.argv.slice(2);
   const root = Number(rootArg);
   const job = newJob(root, mark, process.pid);
   const limits = limitsFrom(process.env, parseMeminfo(readFileSync("/proc/meminfo", "utf8")).totalMb);
   const every = Number(process.env["MEM_GUARD_TICK_MS"]) > 0 ? Number(process.env["MEM_GUARD_TICK_MS"]) : TICK_MS;
+  const always = peaks === "1" || process.env["MEM_GUARD_PEAKS"] === "1";
   let tick = 0;
   let rootGone = false;
   const most = { procs: 0, heldMb: 0 };
-  const logged = (text) => {
+  let leastAvailableMb = Infinity;
+  const logged = (stop) => {
+    if (!log) return;
+    const record = guardRecord({ at: new Date().toISOString(), checkout, command: name, most, leastAvailableMb, limits, stop });
     mkdirSync(dirname(log), { recursive: true });
-    appendFileSync(log, text);
+    appendFileSync(log, `${JSON.stringify(record)}\n`);
   };
   const check = () => {
     const stat = rootGone ? null : realProc.read(root, "stat");
@@ -227,23 +252,24 @@ if (process.argv[1] === GUARD) {
     // Between two readings only the root is watched, so a job that ends is noticed at once.
     if (tick++ % SCAN_EVERY && !gone) return;
     if (!scan(job, realProc).size) {
-      const note = peakNote(name, most, limits, process.env["MEM_GUARD_PEAKS"] === "1");
-      if (note) logged(`${new Date().toISOString()} ${note}\n`);
+      if (most.procs && logsEnd(most, limits, always)) logged(null);
       process.exit(0);
     }
     const heldMb = jobMb(job, realProc);
+    const { availableMb } = parseMeminfo(readFileSync("/proc/meminfo", "utf8"));
     most.procs = Math.max(most.procs, job.members.size);
     most.heldMb = Math.max(most.heldMb, heldMb);
-    const { availableMb } = parseMeminfo(readFileSync("/proc/meminfo", "utf8"));
-    const reason = verdict({ procs: job.members.size, heldMb, availableMb }, limits);
-    if (!reason) return;
-    const text = report(name, root, reason, stopJob(job, realProc, realSys));
-    logged(`${new Date().toISOString()}\n${text}\n`);
+    leastAvailableMb = Math.min(leastAvailableMb, availableMb);
+    const found = verdict({ procs: job.members.size, heldMb, availableMb }, limits);
+    if (!found) return;
+    const stopped = stopJob(job, realProc, realSys);
+    const text = report(name, root, found.text, stopped);
+    logged({ ...found, ...stopped });
     try {
       process.stderr.write(`${text}\n`);
     } catch (error) {
       if (error?.code !== "EPIPE") throw error;
-      // fallback: optional data: nobody reads the job's stderr any more; the log holds the report
+      // fallback: optional data: nobody reads the job's stderr any more; the log holds the record
     }
     process.exit(0);
   };

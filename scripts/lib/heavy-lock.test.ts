@@ -25,6 +25,7 @@ import {
   holdTestSlot,
   type HeavyLockSys,
   LOW_MEMORY,
+  memGuardLogPath,
   memoryCheck,
   recordHarnessRun,
   testSlotCount,
@@ -905,6 +906,15 @@ describe("heavy lock path", () => {
     const common = Array(3).fill("rev-parse --path-format=absolute --git-common-dir");
     assert.deepEqual(result.fromGit, { main: root, slots: join(root, ".git", "heavy-slots"), log: join(root, "tmp", "state", "heavy-runs.jsonl"), calls: common });
     assert.deepEqual(result.fromEnv, { slots: "/x/heavy-slots", lockLog: "/x/heavy-slots/heavy-runs.jsonl", slotsLog: "/y/heavy-runs.jsonl", log: "/z.jsonl", calls: [] });
+  });
+
+  it("puts the memory guard's log beside the heavy-run log, unless MEM_GUARD_LOG names it", () => {
+    const git = () => {
+      throw new Error("no git: the env names every path");
+    };
+    assert.equal(memGuardLogPath("/repo", { HEAVY_RUN_LOG: "/z/heavy-runs.jsonl" }, git), "/z/mem-guard.jsonl");
+    assert.equal(memGuardLogPath("/repo", { HEAVY_SLOTS_DIR: "/x/heavy-slots" }, git), "/x/heavy-slots/mem-guard.jsonl");
+    assert.equal(memGuardLogPath("/repo", { MEM_GUARD_LOG: "/y/guard.jsonl", HEAVY_RUN_LOG: "/z/heavy-runs.jsonl" }, git), "/y/guard.jsonl");
   });
 
   it("gives no lock, main checkout, slots folder or run log outside git, and records no unit there or from there", () => {

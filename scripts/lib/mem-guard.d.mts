@@ -41,10 +41,38 @@ export function parseMeminfo(text: string): { totalMb: number; availableMb: numb
 export function newJob(root: number, mark: string, self: number): GuardedJob;
 export function scan(job: GuardedJob, proc: ProcReader): Map<number, string>;
 export function jobMb(job: GuardedJob, proc: ProcReader): number;
-export function verdict(now: { procs: number; heldMb: number; availableMb: number }, limits: GuardLimits): string | null;
+/** What stopped a job: too many processes, too much memory, or the machine under its floor. */
+export type GuardReason = "processes" | "memory" | "floor";
+export function verdict(now: { procs: number; heldMb: number; availableMb: number }, limits: GuardLimits): { reason: GuardReason; text: string } | null;
 export function commonCommands(job: GuardedJob, proc: ProcReader, most?: number): string[];
 export function stopJob(job: GuardedJob, proc: ProcReader, sys: StopSys): Stopped;
 export function report(name: string, root: number, reason: string, stopped: Stopped): string;
-export function peakNote(name: string, most: { procs: number; heldMb: number }, limits: GuardLimits, always?: boolean): string | null;
+export function logsEnd(most: { procs: number; heldMb: number }, limits: GuardLimits, always?: boolean): boolean;
+/** One line of the guard's log (`mem-guard.jsonl`). */
+export interface GuardRecord {
+  at: string;
+  event: "stopped" | "ended";
+  checkout: string;
+  command: string;
+  reason?: GuardReason;
+  why?: string;
+  stopped?: number;
+  commands?: string[];
+  /** The most processes and memory (MB) the job had, and the least memory (MB) the machine had left while it ran. */
+  procs: number;
+  heldMb: number;
+  availableMb: number;
+  limits: GuardLimits;
+}
+export function guardRecord(o: {
+  at: string;
+  checkout: string;
+  command: string;
+  most: { procs: number; heldMb: number };
+  leastAvailableMb: number;
+  limits: GuardLimits;
+  stop: ({ reason: GuardReason; text: string } & Stopped) | null;
+}): GuardRecord;
 export const realProc: ProcReader;
-export function guardJob(name: string, log: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<GuardSys> }): string | null;
+/** `log` defaults to memGuardLogPath(checkout), `checkout` to the working directory; `peaks` logs the job's end whatever its peak. */
+export function guardJob(name: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<GuardSys>; checkout?: string; log?: string | null; peaks?: boolean }): string | null;

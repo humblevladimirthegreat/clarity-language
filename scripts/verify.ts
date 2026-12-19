@@ -804,7 +804,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const refusal = scoped || options.last || options.wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
     if (refusal) throw new Error(refusal);
     // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-    if (!options.last) guardJob("npm run verify", tmpPath("logs", "mem-guard.log"));
+    if (!options.last) guardJob("npm run verify", { peaks: !scoped && !options.wait });
     if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
     await main(options);
   } catch (err) {
