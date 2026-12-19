@@ -143,6 +143,18 @@ export function firstTimestamp(lines: string[]): string {
   return "";
 }
 
+/**
+ * The first timestamp among a transcript's lines that is not on an `attachment` line (a driver session's subagent opens
+ * with one carrying the driver's start); `firstTimestamp` when every timestamped line is an attachment.
+ */
+export function firstOwnTimestamp(lines: string[]): string {
+  for (const l of lines) {
+    const o = JSON.parse(l);
+    if (o.timestamp && o.type !== "attachment") return o.timestamp;
+  }
+  return firstTimestamp(lines);
+}
+
 /** The last timestamp among a transcript's lines (each a JSON record), or "" when none has one. */
 export function lastTimestamp(lines: string[]): string {
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -212,7 +224,7 @@ export function listTranscripts(dir: string, window: { since: Date | null; until
     for (const { id, meta, lines: subLines } of subs) {
       // A subagent's first lines are its parent's, copied with their times: it starts at its Agent call in the parent.
       // fallback: optional data, an older transcript or an unread parent has no call naming it: its first timestamp
-      const start = agentCallTime(callsOf(meta.parentAgentId), id, meta.toolUseId) || firstTimestamp(subLines);
+      const start = agentCallTime(callsOf(meta.parentAgentId), id, meta.toolUseId) || firstOwnTimestamp(subLines);
       out.push({ session, sub: true, id, lines: subLines, start, desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
     }
   }
