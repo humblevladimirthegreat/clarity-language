@@ -26,8 +26,8 @@ import type { MorphWord, NumberStem } from "../parse/types.js";
  * - `tag`: a tag pronoun's tag vowel(s).
  * - `marker`: a number stem's marker as written (`+`, `_#`, `ra`, `roe`).
  * - `leftEnding`: a hook compound's cited left word's ending.
- * - `ending`: the word's ending.
- * - `resumeSense`: the `l` / `m` of a content **-rl** / **-rm** (the ending is then `r`).
+ * - `ending`: the word's ending as written: a content word's **-rl** / **-rm** whole, the composed ending the parser
+ *   reads as **-r** and a resume sense, so a trade that holds the composed endings back keeps it as written.
  * - `plural`: the plural `x`.
  * - `endingMark`: a written mark that stands for the ending (`~`, `@`, `=` on a number; `@`, `^@`, `~` on a span).
  * - `digits`: opaque: a number stem's body after its marker (digits, syllables, exponent, code fields).
@@ -52,7 +52,6 @@ export type PartSlot =
   | "marker"
   | "leftEnding"
   | "ending"
-  | "resumeSense"
   | "plural"
   | "endingMark"
   | "digits"
@@ -116,10 +115,9 @@ class Layout {
     return (word.ending ?? "").length + (word.resumeSense ?? "").length + (word.plural ? 1 : 0);
   }
 
-  /** The word's ending, its resume sense and its plural `x`, which close the word. */
+  /** The word's ending, with its resume sense as the composed ending written, and its plural `x`, which close the word. */
   tail(word: MorphWord): void {
-    if (word.ending) this.take("ending", word.ending);
-    if (word.resumeSense) this.take("resumeSense", word.resumeSense);
+    if (word.ending) this.take("ending", word.ending + (word.resumeSense ?? ""));
     if (word.plural) this.take("plural", "x");
   }
 

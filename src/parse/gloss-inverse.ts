@@ -18,13 +18,13 @@ import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
-import { parseWord, parseWords } from "./word.js";
+import { parseWords } from "./word.js";
 import { codeInventory, hookedJoinHookSpellings, overlaySetOf, readCode, spellCode } from "./word-codes.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
-import { isParseRejection } from "./try-parse.js";
+import { isParseRejection, tryParseWord } from "./try-parse.js";
 import { shapeRowsOverridden } from "./word-shape-rows.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
@@ -301,10 +301,11 @@ function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
 /**
  * A listed hook compound's stem as `inventory` writes it. One the word parser reads as a root and an ending
  * (`owurolul`: `owurolu` and **-l**) ends in that ending's code, spelled as the inventory spells it; one it reads as a
- * cited root and a hook (`owuroluel`: `owurol` and `uel`) ends in its hook, written whole.
+ * cited root and a hook (`owuroluel`: `owurol` and `uel`) ends in its hook, written whole, as does a stem that is no
+ * word on `/z/` (a number word's written form, `yragen`, which a reading on `/y/` gives as its root).
  */
 export function listedCompoundForm(stem: string, inventory: FormInventory): string {
-  if (parseWord(`z${stem}`).family.kind !== "content") return stem;
+  if (tryParseWord(`z${stem}`)?.family.kind !== "content") return stem;
   return stem.slice(0, -1) + spellCode("parser.WORD_ENDING_CONSTRUCTIONS", stem.slice(-1), inventory);
 }
 

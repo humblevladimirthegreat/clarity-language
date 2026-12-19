@@ -69,7 +69,7 @@ export type MadeOf = {
 /** The slots in the order a tie between them is settled, the order of the word's parts. */
 const SLOT_ORDER: readonly PartSlot[] = [
   "pos", "bound", "root", "seam", "series", "hook", "stance", "reach", "part", "pointer", "horizon", "locus", "answer",
-  "tag", "marker", "leftEnding", "ending", "resumeSense", "plural", "endingMark",
+  "tag", "marker", "leftEnding", "ending", "plural", "endingMark",
 ];
 
 /**
@@ -156,8 +156,9 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
 }
 
 /**
- * A member held back from its set's trade, since a row gives its spelling a second job, or a form table cuts it off
- * the start of closed words the trade leaves as written; `row` names the row, or the form tables.
+ * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
+ * member and more (a composed ending), or a form table cuts it off the start of closed words the trade leaves as
+ * written; `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -169,11 +170,11 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id; and each member a form table cuts off the start of its members
- * ({@link cutStartMembers}).
+ * before), named with the row's file and id; each composed ending ({@link composedMembers}); and each member a form
+ * table cuts off the start of its members ({@link cutStartMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = cutStartMembers();
+  const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files)];
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -184,6 +185,34 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
         if (to === undefined || to === row.reads?.to) continue;
         out.push({ set, member, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
       }
+    }
+  }
+  return out;
+}
+
+/**
+ * The composed endings, held back: in a set that spells its members itself and whose members row slots name as
+ * `endings`, each member spelled as another member and more (`parser.WORD_ENDING_CONSTRUCTIONS`: `ln` is **-l** then
+ * `n`, `rl` **-r** then `l`). A composed ending carries the jobs of its parts, so it differs from the one-letter members
+ * in more than one job, and a cycle through it would spell a one-letter ending as a composed one (**-l** as `ln`), a
+ * trade no inventory makes. The one-letter members trade among themselves; each composed one is named with the row
+ * that reads it (`reads.classKey` `ending:<member>`), else the first whose slot gives it alone, else the set.
+ */
+export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
+  const inventory = defaultFormInventory();
+  const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
+  const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => slot.endings ?? [])));
+  const out: HeldBack[] = [];
+  for (const set of Object.keys(inventory.sets)) {
+    const members = Object.values(membersByJob(inventory, set));
+    if (!spellsOwn(set) || !members.some((m) => endings.has(m))) continue;
+    for (const member of members) {
+      const part = members.find((other) => other !== member && member.startsWith(other));
+      if (part === undefined) continue;
+      const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && slot.endings[0] === member));
+      const own = alone.find(({ row }) => row.reads?.classKey === `ending:${member}`) ?? alone[0];
+      const row = own ? `${own.file}#${own.row.id}` : set;
+      out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });
     }
   }
   return out;
