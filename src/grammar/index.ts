@@ -44,6 +44,7 @@ import { grammar as numbersMeasures } from "./numbers/measures.js";
 import { grammar as numbersRoles } from "./numbers/roles.js";
 import { grammar as numbersSpecialValues } from "./numbers/special-values.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
+import { grammar as shapeRows } from "./shape-rows.js";
 import { grammar as plurality } from "./plurality.js";
 import { grammar as predicationCore } from "./predication/core.js";
 import { grammar as predicationReach } from "./predication/reach.js";
@@ -103,6 +104,7 @@ export const GRAMMAR_SOURCES: readonly GrammarFile[] = [
   residuePhase,
   hinge,
   numericPrefixes,
+  shapeRows,
   endings,
   clauseCore,
   clauseModifiers,

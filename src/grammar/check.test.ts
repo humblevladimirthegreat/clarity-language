@@ -294,7 +294,7 @@ describe("grammar row statuses", () => {
       "field: wordShape hook names the set form.none, which is neither a form table nor a data set",
       "field: wordShape digit names jobs of the glyph class digit, which has none",
       "field: wordShape repeat min 3 is above its max 2",
-      "field: wordShape other names the shape fixture.none, which no row with a wordShape is",
+      "field: wordShape other names the shape fixture.none, which is no shape given and no hand-written rule of WORD_SHAPE_FNS",
       "field: wordShape check noFn is no key of WORD_SHAPE_FNS with a test",
       "field: wordShape field lost reads the part none, which the shape does not name",
       "field: wordShape field computed names the function noFn, which is no key of WORD_SHAPE_FNS",

@@ -4918,7 +4918,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "96bd0951789c",
+    "hash": "a13debe43d07",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6762,7 +6762,7 @@
     "tracked": true
   },
   "src/parse/word-shape.test.ts": {
-    "hash": "dd62655705a9",
+    "hash": "6b25f243c5ad",
     "reads": [
       "tsconfig.json"
     ],

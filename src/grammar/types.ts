@@ -608,13 +608,14 @@ export type ShapePart =
  * - `code`: the spelling the part read; `job`: the job of the set member it read;
  * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
  * - `present`: whether the part read anything (an optional `plural`);
- * - `list`: what each time of a `repeat` read, in order (`rightRoots`); `letters`: the letters the part read, `th` one
+ * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
+ *   repeat read (a lateral's `leftRoots`); `letters`: the letters the part read, `th` one
  *   (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
  *   zone, else `l`);
  * - `carried`: a value the member the part read carries: the spelling of the member of `from` with its job (a spoken
- *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`), or, on a `glyph`
- *   part, the glyph it read (a writing mark's ending);
+ *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`), or, on a part that
+ *   reads no set's member, the text it read (a writing mark's ending);
  * - `first`: the first of the values that is not missing, else the `default` (several parts that fill one field);
  * - `given`: what a `shape` part's shape gives (its analysis), or the one `field` of it (a body's `ending`);
  * - `fn`: what a named function computes from the parts `of` names.
