@@ -166,6 +166,22 @@ describe("context-threshold", () => {
     assert.equal(lookupChain(turns([...replay.slice(1, 3), ["Edit", { file_path: "a.ts" }, 10]]), {}), 0);
   });
 
+  it("leaves an owner's opening out of the chain, as in the three opening calls of a phase owner", () => {
+    const opening: [string, object, number][] = [
+      ["Read", { file_path: "/workspaces/clarity-language/tmp/state/queues/launches/my-story-phase-owner-p1-ad56a725.prompt.md" }, 600],
+      ["Bash", { command: "npm run -s procedure -- conducting own-phase" }, 4000],
+      ["Bash", { command: "wc -l /home/u/.claude/projects/p/s1/tool-results/b44e7j0w8.txt" }, 80],
+    ];
+    assert.equal(lookupChain(turns(opening), {}), 0);
+    assert.equal(lookupChain(turns([...opening, ...replay.slice(1, 3)]), {}), 2, "the chain counts from the first lookup after it");
+    const dir = mkdtempSync(join(tmpdir(), "chain-open-"));
+    try {
+      assert.equal(chainDue(input(), dir, () => turns(opening)), null, "the opening alone does not fire");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("nudges a main session once per session at the third small lookup in a row, interactive too, and never a leaf", () => {
     const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
     try {

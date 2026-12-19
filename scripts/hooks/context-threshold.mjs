@@ -162,8 +162,21 @@ function resultSize(content) {
 }
 
 /**
+ * Whether lookup `call` is part of an owner's fixed opening, not a chain of lookups: a Read of its launch prompt
+ * (`tmp/state/queues/launches/`), a `procedure` call, or a lookup of a saved tool output (`tool-results/`).
+ */
+function isOpening(call) {
+  const target = call.name === "Bash" ? call.input?.command : call.input?.file_path ?? call.input?.path;
+  if (typeof target !== "string") return false;
+  if (call.name === "Read" && target.includes("tmp/state/queues/launches/")) return true;
+  if (call.name === "Bash" && /\bnpm run (?:-s )?procedure\b/.test(target)) return true;
+  return target.includes("tool-results/");
+}
+
+/**
  * The turns in a row, ending with the latest in transcript tail `tail`, in which the session made exactly one Bash,
  * Read or Grep call that wrote nothing and got back under SMALL_RESULT characters. A turn is one assistant message id.
+ * An opening turn (`isOpening`) ends the chain, so the once-per-session nudge waits for a real one.
  * The hook input `current` gives the latest call's result when the transcript does not hold it yet.
  */
 export function lookupChain(tail, current) {
@@ -193,7 +206,7 @@ export function lookupChain(tail, current) {
   let count = 0;
   for (const calls of [...turns.values()].reverse()) {
     const size = calls.length === 1 ? sizes.get(calls[0].id) : null;
-    if (typeof size !== "number" || size >= SMALL_RESULT || !LOOKUPS.has(calls[0].name) || isWrite(calls[0].name, calls[0].input)) break;
+    if (typeof size !== "number" || size >= SMALL_RESULT || !LOOKUPS.has(calls[0].name) || isWrite(calls[0].name, calls[0].input) || isOpening(calls[0])) break;
     count++;
   }
   return count;
