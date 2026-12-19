@@ -89385,5 +89385,263 @@
       "id": "story-stop-controls",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T03:12:13.338Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.96
+      }
+    },
+    "seq": 4851,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:12:13.365Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:12:13.358Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "optimize",
+      "tip": "8c03ca77736f80b825fd937d08cded0b7eb79929"
+    },
+    "seq": 4852,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:17:23.947Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 4853,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:17:23.973Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:17:23.966Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "rebase",
+      "tip": "45fa422ff895025a9eded4a6159e8a55b01d40d4"
+    },
+    "seq": 4854,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:17:24.055Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:17:24.048Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "rebase",
+      "tip": "52e1c85093cf341a882ec1587cc4016941e0ae49"
+    },
+    "seq": 4855,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:17:26.108Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:17:26.098Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "verify",
+      "tip": "14a38dd90cf33b5c4671a0345d1601fc89d02403"
+    },
+    "seq": 4856,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:12.532Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4857,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:12.580Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:19:12.573Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "merge",
+      "tip": "14a38dd90cf33b5c4671a0345d1601fc89d02403"
+    },
+    "seq": 4858,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:12.923Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:19:12.913Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "6ab40aac9844314d2db06584d8ebdd69d3f4e698",
+      "step": "fold",
+      "tip": "14a38dd90cf33b5c4671a0345d1601fc89d02403"
+    },
+    "seq": 4859,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:13.283Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:19:13.275Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "6ab40aac9844314d2db06584d8ebdd69d3f4e698",
+      "step": "cleanup",
+      "tip": "14a38dd90cf33b5c4671a0345d1601fc89d02403"
+    },
+    "seq": 4860,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:19:13.771Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 35,
+        "files_changed": 115,
+        "lines": {
+          "backlog": {
+            "added": 51,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 222,
+            "moved": 1,
+            "removed": 152
+          },
+          "data": {
+            "added": 4,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 32,
+            "moved": 0,
+            "removed": 23
+          },
+          "grammar": {
+            "added": 156,
+            "moved": 36,
+            "removed": 160
+          },
+          "meta": {
+            "added": 88,
+            "moved": 0,
+            "removed": 9
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 14
+          },
+          "test": {
+            "added": 142,
+            "moved": 0,
+            "removed": 60
+          }
+        },
+        "lines_added": 709,
+        "lines_modified": 293,
+        "lines_removed": 418
+      },
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "done"
+    },
+    "seq": 4861,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
   }
 ]
