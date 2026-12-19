@@ -1,4 +1,4 @@
-// The one graceful stop with two slots, a signal, a failure stop and a reload asked mid-take-up.
+// The one graceful stop with two slots, a signal, a failed usage reading's wait and a reload asked mid-take-up.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -132,25 +132,24 @@ describe("a signal", () => {
   });
 });
 
-describe("a failure stop", () => {
-  it("a failed usage reading records a stop, exits 3, and only --resume takes the story up again", async () => {
+describe("a failed usage reading", () => {
+  it("holds the story in its slot with nothing recorded, and its phase starts once a reading succeeds", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const usage = w.deps.usage;
-    w.deps.usage = () => null;
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before phase 1");
-    const sent = w.store.events({ kind: "story", id: storyId("alpha") }).map((e) => [e.by, e.command]);
-    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before phase 1" }], "the stop is the last command sent");
-    assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
-    w.deps.usage = usage;
-    // A plain launch leaves the stopped story as it is.
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before phase 1); settle it, then npm run backlog -- resume alpha")), w.lines.join("\n"));
-    assert.deepEqual(w.phases, []);
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(w.story("alpha").stop, undefined);
+    let fails = true;
+    w.deps.usage = (cwd, label) => (fails ? null : usage(cwd, label));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0);
+    const reason = "for a usage reading: the reading failed before phase 1";
+    assert.deepEqual([w.waitMarks, w.phases, w.story("alpha").stop], [[`alpha ${reason}`], [], undefined]);
+    assert.ok(plain(w).includes(`run-queue: alpha waits in its slot ${reason}: phase 1 starts once a reading succeeds`), w.lines.join("\n"));
+    const sent = w.store.events({ kind: "story", id: storyId("alpha") }).map((e) => e.command.kind);
+    assert.ok(!sent.includes("stopped"), `no stop is recorded: ${sent.join(", ")}`);
+    fails = false;
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([w.phases, w.story("alpha").status], [["alpha:1", "alpha:2"], "done"]);
   });
 });
 

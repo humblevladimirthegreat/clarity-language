@@ -22,14 +22,11 @@ export const HEARTBEAT_STALE_MS = 10 * 60_000;
 /** How often the runner looks for a response, and the driver's wait for a request. */
 export const POLL_MS = 2_000;
 /**
- * `conduct`'s exit when its launch request was given up on the driver session's side (`LaunchOutcome`): the runner
- * stops itself on it, not the story.
+ * `conduct`'s exit when its launch request was given up on the driver session's side (`LaunchOutcome`): no fault of
+ * the story's, so the runner records no stop, waits in the story's slot for a driver and launches the phase again as
+ * its rest (queues.md#the-driver-session).
  */
 export const DRIVER_EXIT = 3;
-/** What a runner stop on a missing driver session asks of the user, before a resume. */
-export const DRIVER_FIX = "open the driver session and keep its `npm run launch-driver -- wait` running (queues.md#the-driver-session)";
-/** How long a runner's start or resume waits for a driver session's heartbeat before it refuses: 5 minutes. */
-export const DRIVER_WAIT_MS = 5 * 60_000;
 /** A request id: the story, the role, a phase or tag, and a random part; what file names and prompts carry. */
 export const REQUEST_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The error a cancelled launch's response holds: what the driver passes to `done --error`, and the runner writes for one never claimed. */
@@ -374,28 +371,6 @@ export async function requestLaunch(
     }
     await clock.sleep(o.pollMs ?? POLL_MS);
   }
-}
-
-/**
- * Waits for a driver session in `dir`, as a runner's start or resume under the session transport does: null as soon as
- * one is there (`driverQuiet`), else, once `waitMs` has passed with none, why not. `onWait` is told the reason once,
- * when the first look finds none.
- */
-export async function awaitDriver(
-  dir: string,
-  o: { clock?: LaunchClock; waitMs?: number; staleMs?: number; pollMs?: number; onWait?: (reason: string) => void } = {},
-): Promise<string | null> {
-  const clock = o.clock ?? realClock;
-  const until = clock.now() + (o.waitMs ?? DRIVER_WAIT_MS);
-  let quiet = driverQuiet(dir, clock.now(), o.staleMs);
-  if (quiet === null) return null;
-  o.onWait?.(quiet);
-  while (clock.now() < until) {
-    await clock.sleep(o.pollMs ?? POLL_MS);
-    quiet = driverQuiet(dir, clock.now(), o.staleMs);
-    if (quiet === null) return null;
-  }
-  return quiet;
 }
 
 /**

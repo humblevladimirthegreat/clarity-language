@@ -170,6 +170,11 @@ describe("optimize", () => {
     ]);
   });
 
+  it("exits 3 when the driver session's side gave the applier's launch up, so the runner launches it again", async () => {
+    const { code, fake } = (await replayAsync(SCENES, "driverGone")).result;
+    assert.deepEqual([code, fake.lines], [3, ["optimize: FAIL the applier's launch was given up on the driver session's side (launch y was not taken within 10 min: no driver session claimed it)"]]);
+  });
+
   it("fails and keeps the worktree when the applier writes no result", async () => {
     const { code, fake } = (await replayAsync(SCENES, "noResult")).result;
     assert.equal(code, 1);

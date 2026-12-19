@@ -61,7 +61,8 @@ export function childEnv(): NodeJS.ProcessEnv {
 
 /**
  * How a queue agent's launch ended. `driver`, under the session transport only, is why the launch was given up on the
- * driver session's side (`LaunchOutcome`): the runner stops itself on it, not the story.
+ * driver session's side (`LaunchOutcome`): the runner records nothing, waits in the story's slot for a driver, and
+ * launches the agent again from its start (`QueueRun.logged`).
  */
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string; driver?: string };
 
@@ -388,19 +389,21 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 
 /**
  * How a phase's `conduct` ended: `line` its result line. `driver` is true when, under the session transport, its launch
- * was given up on the driver session's side (`DRIVER_EXIT`), which stops the runner, not the story.
+ * was given up on the driver session's side (`DRIVER_EXIT`): the runner records no stop, and the phase goes on as its
+ * rest under `--ended` once a driver is there (queues.md#the-driver-session).
  */
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string; driver?: boolean };
 
 /**
  * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
  * threshold, `--rest`, `--fable-override` (which turns its subagents' `opus` into `fable`), `--transport session` under
- * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, and `--fix-handoff` for the one fix of a
- * failed handoff, or `--fix-gate` for the one fix of a failed gate.
+ * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, `--ended` for the rest of
+ * a phase that ended partway, and `--fix-handoff` for the one fix of a failed handoff, or `--fix-gate` for the one fix
+ * of a failed gate.
  */
 export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.ended ? ["--ended"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
   return ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
 }
 

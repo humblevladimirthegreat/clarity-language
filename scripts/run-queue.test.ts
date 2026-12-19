@@ -23,7 +23,7 @@ import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, writeStoryFileOf } from "./lib/run-queue-world.ts";
+import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, until, writeStoryFileOf } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
 import { type Checkout, runCheckout } from "./lib/checkouts.ts";
@@ -292,6 +292,8 @@ describe("run-queue loop", () => {
     assert.deepEqual(phaseArgs("alpha", "2", launch).slice(3), [...conduct, "--rest", "--transport", "session", "--final"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }).slice(3), [...conduct, "--final", "--fix-handoff"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, final: false }).slice(3), [...conduct, "--rest", "--transport", "session"]);
+    // The rest of a phase that ended partway says so (queues.md#the-driver-session).
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, ended: true }).slice(3), [...conduct, "--rest", "--ended", "--transport", "session", "--final"]);
   });
 
   it("takes a split from the final phase's DONE: marks it, stages the parent's priority plus 0.001 or none, and adds it to each dependent's after before the merge", async () => {
@@ -492,20 +494,17 @@ describe("run-queue loop", () => {
     assert.deepEqual(r.rebases, [2]);
   });
 
-  it("stops at the window after the take-up, and runs the story on --resume", async () => {
+  it("holds the story in its slot at the window after the take-up, and runs it on once the window frees up", async () => {
     const w = world(["alpha"]);
     w.usage = [98];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    let story = w.story("alpha");
-    assert.equal(story.status, "running");
-    assert.equal(story.stop!.reason, "window: the 7-day window is at 98%, ceiling 98%. Resume after the window frees up");
-    assert.deepEqual(w.phases, []);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "a stopped story waits for --resume");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0);
+    const story = w.story("alpha");
+    assert.deepEqual([story.status, story.stop, w.phases, w.waitMarks], ["running", undefined, [], ["alpha for the ceiling: the 7-day window is at 98%, ceiling 98%"]]);
     w.usage = [5];
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    story = w.story("alpha");
-    assert.equal(story.status, "done");
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([w.story("alpha").status, w.phases], ["done", ["alpha:1", "alpha:2"]]);
   });
 
   it("a resumed agent launch passes --resume in place of a new session id", () => {
@@ -789,9 +788,14 @@ describe("run-queue loop", () => {
       const w = world(["alpha"]);
       w.usage = [used];
       w.limits = limitsOf({ stories: 1 });
-      assert.equal(await new QueueRun(w.deps, { resume: false, ...(defaultCeiling ? { defaultCeiling } : {}) }).run(), 3);
-      assert.match(w.story("alpha").stop!.reason, new RegExp(`^window: .*ceiling ${defaultCeiling ?? 98}%`));
-      assert.deepEqual(w.phases, []);
+      const run = new QueueRun(w.deps, { resume: false, ...(defaultCeiling ? { defaultCeiling } : {}) }).run();
+      await until(() => w.waitMarks.length > 0);
+      assert.deepEqual([w.waitMarks, w.phases], [[`alpha for the ceiling: the 7-day window is at ${used}%, ceiling ${defaultCeiling ?? 98}%`], []]);
+      // A stop acts on the story that waits, at its next poll, with no stop recorded.
+      w.limits = limitsOf({ stories: 0 });
+      w.tickNow();
+      assert.equal(await run, 0, w.lines.join("\n"));
+      assert.deepEqual([w.phases, w.story("alpha").stop], [[], undefined]);
     }
   });
 
@@ -986,11 +990,12 @@ describe("run-queue and the optimize launcher", () => {
 
   it("runs the retro of a one-phase story that had a stop recorded and resumed", async () => {
     const w = world(["alpha"], { phases: 1 });
-    w.usage = [98];
-    quietRun(w);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.ok(w.story("alpha").stop, "the ceiling check stopped it");
     w.usage = [10];
+    quietRun(w);
+    // Phase 1's report has no outcome, so the story stops there and its rest runs on --resume.
+    w.outcomes = [""];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(w.story("alpha").stop, "the report with no outcome stopped it");
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
     assert.equal(w.agents.filter((a) => a.role === "retro").length, 1);

@@ -46,6 +46,8 @@ export class Fake {
   /** What the applier does in its worktree before it returns. */
   onAgent: (launch: AgentLaunch) => void = () => {};
   result: unknown = RESULT;
+  /** Why the driver session's side gave the applier's launch up (`AgentRun.driver`), or null for a launch it ran. */
+  driver: string | null = null;
 
   constructor(
     readonly root: string,
@@ -75,6 +77,7 @@ export class Fake {
       agent: async (launch): Promise<AgentRun> => {
         this.launches.push(launch);
         this.onAgent(launch);
+        if (this.driver !== null) return { session: SESSION, exit: 1, result: null, log: "tmp/logs/applier.log", driver: this.driver };
         return { session: SESSION, exit: 0, result: this.result, log: "tmp/logs/applier.log" };
       },
       npm: async (cwd, script, ...args) => {
@@ -195,4 +198,9 @@ export const SCENES = defineScenes("optimize", {
   ),
   /** The applier writes no result: the worktree and the branch stay. */
   noResult: scene((c) => launch(c, (f) => (f.result = null))),
+  /** In place, the driver session's side gives the applier's launch up: the launcher says so in an exit of its own. */
+  driverGone: scene(
+    (c) => launch(c, (f) => (f.driver = "launch y was not taken within 10 min: no driver session claimed it"), { inPlace: true, transport: "session" }),
+    (s) => void s.git("checkout", "-q", "-b", "run/alpha"),
+  ),
 });

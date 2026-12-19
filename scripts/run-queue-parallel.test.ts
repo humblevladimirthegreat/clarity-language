@@ -410,23 +410,23 @@ describe("run-queue parallel slots", () => {
 
   it("a runner stop in one slot holds the other at its next phase, and --resume carries both on", async () => {
     const w = parallelWorld(["one", "two"]);
-    const usage = w.deps.usage;
-    // The usage reading before one's second phase fails: a runner stop.
-    w.deps.usage = (cwd, label) => (label === "before one.md phase 2" ? null : usage(cwd, label));
+    // one's merge is refused, a runner stop, while two's first phase still runs.
+    let refuse = true;
+    w.gitHook = (cwd, args) => (refuse && cwd === w.root && args[0] === "merge" && args[1] === "--no-ff" ? { ok: false, out: "fatal: You have not concluded your merge (MERGE_HEAD exists).", reason: "other" } : null);
     const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.story("one").stop !== undefined && w.started.includes("two:1"));
     assert.ok(await pending(run), "the run waits for two's running phase");
     releaseTwo();
     assert.equal(await run, 3, w.lines.join("\n"));
-    assert.equal(w.story("one").stop!.reason, "the usage reading failed before phase 2");
+    assert.match(w.story("one").stop!.reason, /^git merge --no-ff run\/one refused: /);
     assert.equal(w.story("two").stop, undefined, "two records no stop");
     assert.equal(w.story("two").phase, "2", "two is held at its next phase");
     assert.deepEqual(w.merges, []);
-    w.deps.usage = usage;
+    refuse = false;
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
-    assert.ok(!w.phases.slice(2).includes("two:1"), "two goes on at 2");
+    assert.ok(!w.phases.slice(3).includes("two:1"), "two goes on at 2");
   });
 
   it("logs the workers line again when parallel changes to 3 mid-run", async () => {
@@ -475,18 +475,22 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.started].sort(), ["one:1", "two:1"]);
   });
 
-  it("stops the story whose reading is at the ceiling, and lets the phase running in another slot finish", async () => {
+  it("holds the story whose reading is at the ceiling in its slot, with nothing recorded, and lets the phase running in another slot finish", async () => {
     const w = parallelWorld(["one", "two"], { phases: 1 });
     w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
-    w.usageAt = (label) => (label === "before two.md phase 1" ? { used: 11, resetsAt: 1 } : null);
+    let full = true;
+    w.usageAt = (label) => (full && label === "before two.md phase 1" ? { used: 11, resetsAt: 1 } : null);
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.story("two").stop !== undefined);
+    await until(() => w.waitMarks.length > 0 && w.started.includes("one:1"));
+    assert.deepEqual([w.waitMarks, w.started, w.story("two").stop], [["two for the ceiling: the 7-day window is at 11%, ceiling 11%"], ["one:1"], undefined]);
     release();
-    assert.equal(await run, 3, w.lines.join("\n"));
-    assert.equal(w.story("two").stop!.reason, "window: the 7-day window is at 11%, ceiling 11%. Resume after the window frees up");
-    assert.deepEqual(w.started, ["one:1"]);
-    assert.deepEqual(w.phases, ["one:1"], "one's running phase finishes");
+    await until(() => w.merges.includes("one"));
+    assert.deepEqual(w.phases, ["one:1"], "one's running phase finishes, and two still waits");
+    full = false;
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([w.phases, [...w.merges].sort()], [["one:1", "two:1"], ["one", "two"]]);
   });
 
   it("records a step taken while both slots are busy as shared, and none with one slot", async () => {
