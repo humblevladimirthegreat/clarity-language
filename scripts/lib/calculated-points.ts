@@ -19,13 +19,18 @@ export type Cells = Record<string, number>;
  * machine, which no transcript here records); without them the fit leaves 0.53 points rms per interval, near the 0.41
  * that whole-point readings allow. Fable uses about twice the window per dollar that Opus does, and a `-p` process
  * about 1.35 (opus) to 1.5 (fable) times what a driver session's subagent does; each rate is good to about ±8%.
+ * Sonnet and haiku spent too little to fit: they are taken to use the window as their price says, half and a quarter
+ * of opus's per token, so a dollar of either converts at opus's rates.
  */
+const OPUS_RATES = { session: 0.035, process: 0.047 } as const;
 export const POINTS_PER_USD: Readonly<Record<string, Readonly<Record<RateTransport, number>>>> = {
-  opus: { session: 0.035, process: 0.047 },
+  opus: OPUS_RATES,
   fable: { session: 0.066, process: 0.1 },
+  sonnet: OPUS_RATES,
+  haiku: OPUS_RATES,
 };
 
-/** The family whose rates a family with none of its own (sonnet, haiku: too little spend to fit) converts at. */
+/** The family whose rates a family this table does not know yet converts at. */
 export const FALLBACK_FAMILY = "opus";
 
 /** The transport a record that keeps no cells converts at: every record before cells were kept ran as `process`. */
@@ -41,11 +46,11 @@ export function cellOf(model: string, transport: RateTransport): string {
   return `${rateFamily(model)}/${transport}`;
 }
 
-/** The points per USD of `cell`; a family with no rates of its own at `FALLBACK_FAMILY`'s. A cell with no transport throws. */
+/** The points per USD of `cell`; a family this table does not know at `FALLBACK_FAMILY`'s. A cell with no transport throws. */
 export function rateOf(cell: string): number {
   const [family = "", transport] = cell.split("/");
   if (transport !== "process" && transport !== "session") throw new Error(`calculated points: cell ${JSON.stringify(cell)} names no transport`);
-  // fallback: sonnet and haiku spend too little to fit a rate of their own, so they convert at opus's
+  // fallback: a model family newer than this table converts at opus's until it is fitted
   const rates = POINTS_PER_USD[family] ?? POINTS_PER_USD[FALLBACK_FAMILY]!;
   return rates[transport];
 }

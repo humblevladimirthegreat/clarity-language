@@ -381,13 +381,15 @@ export function storyReadings(mainRoot: string): Reading[] {
 
 /**
  * Each model family's price per input token, fitted to `full-runs.jsonl`'s recorded `cost_usd` (opus and sonnet
- * exact on runner-one-stop and two sonnet subagents, fable within 2% on runner-one-stop's retro). A family not here
- * leaves its transcript unpriced.
+ * exact on runner-one-stop and two sonnet subagents, fable within 2% on runner-one-stop's retro; haiku not fitted). A
+ * family not here leaves its transcript unpriced.
  */
 export const INPUT_USD_PER_TOKEN: Record<string, number> = {
   opus: 4 / 1e6,
   sonnet: 2 / 1e6,
   fable: 7.5 / 1e6,
+  // Not fitted: a quarter of opus's, as its list price stands to opus's.
+  haiku: 1 / 1e6,
 };
 
 /**

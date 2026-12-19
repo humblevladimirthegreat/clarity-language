@@ -18,8 +18,8 @@ describe("calculated points", () => {
     assert.equal(formatPoints(calculatedPoints(10)), "0.47 pts");
   });
 
-  it("converts a family with no rates at opus's, and throws on a cell with no transport", () => {
-    assert.equal(rateOf("sonnet/session"), rateOf("opus/session"));
+  it("converts sonnet, haiku and a family it does not know at opus's rates, and throws on a cell with no transport", () => {
+    assert.deepEqual(["sonnet/session", "haiku/process", "newmodel/session"].map(rateOf), [0.035, 0.047, 0.035]);
     assert.throws(() => rateOf("opus"), /names no transport/);
   });
 
