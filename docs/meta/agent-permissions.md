@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the check, with exact payloads and grants over sets, is shipped in `src/agent/permissions/` and exported from the agent bundle ([ageben.ts](../../src/agent/ageben.ts)); the question to ask, reading the state back and the CLI are not built yet  
+**Status:** shipped in `src/agent/permissions/` and exported from the agent bundle ([ageben.ts](../../src/agent/ageben.ts)): the check, with exact payloads and grants over sets, the question an ask verdict carries, reading the state back, the canonical text and the CLI  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and which say word holds is the solver's [say precedence](solver.md#holders-and-say-words) ([say words](../grammar/intermediate/permission-consent.md#say-words)). This note says how a tool call becomes an act and how the check maps the solver's verdict; it teaches no form and decides no reading.
 
 The permissions check reads an Ageben log, a policy and a conversation, as an AI agent's permission state, and answers one tool call with allow, deny or ask, and the say records that decided it. Each say word in the log is one record: its answer vowel says allow, forbid, require or *their call*; its reach vowel says this act or standing; its ending says the rules, a person, or nobody. The same turns always give the same verdict. The check is no security boundary: the caller enforces what it is told.
@@ -22,6 +22,7 @@ The result:
 | `verdict` | `allow`, `deny` or `ask` |
 | `basis` | why: `allowed`, `required`, `choice` (*their call*), `forbidden`, `silence`, `beyond` (the act cannot be asked), `refused` (the solver gave no standing), `payload` (the payload or a folder cannot be written as a span) |
 | `act` | the act as Ageben, when it could be written |
+| `question` | on `ask` only, the question to put to the person, as `{ gloss, ageben }`, or the realizer's `{ gap }` ([the question](#the-question)) |
 | `say`, `test` | the solver's verdict and the last test that set a say word aside (a withdrawal, a ban, the rules over a person, stated over tacit) |
 | `records` | the turns behind the verdict, in log order: each say word that holds (`say`), and each turn that withdrew one (`withdrew`) |
 | `unread` | each turn the check could not read, with `outcome` `parse` or `beyond` and what was not read |
@@ -97,6 +98,46 @@ A solver that gives no standing (a program too large, a Clingo failure) denies, 
 
 `silence` is what the check gives when no say word settles the act: `deny` by default, or `ask`. It takes no `allow`. A library cannot tell whether a person is there to answer, so the caller turns on `ask`.
 
+## The question
+<a id="the-question"></a>
+
+When the verdict is `ask`, the result carries the question to put to the person: the act under a soft ask, in the agent's own voice, with the say word that asks the listener's leave for this act, as [say words](../grammar/intermediate/permission-consent.md#say-words) teaches asking permission (`yem zuwen vehohel hwuvam.`). For the call above it is `yem zuwen varuyol d<src/a.ts> hwuvam.` (*may I write src/a.ts?*).
+
+`questionFor` in `src/agent/permissions/question.ts` builds it from the act's [meaning view](realizer.md#meaning-view): the agent's `/z/` becomes the speaker, and the view gains the ask and the say word. The [realizer](realizer.md) writes the line, so no word is spelled by hand, and the word order is the realizer's (the verb before the span). A view the realizer cannot write comes back as its gap, `{ gap: { kind, key, detail } }`, and the caller shows the person the act instead. The person answers in Ageben, with a polar particle (`yael`) or a say-word sentence, and the caller adds the answer to the turns.
+
+## Reading the state back
+<a id="reading-back"></a>
+
+`askState(turns, question, options)` in `src/agent/permissions/readback.ts` answers a question about the state, asked in Ageben. The question is a yes / no or fill question ([questions](../grammar/beginner/questions.md#question)) about one act, with a say word; the say word's answer vowel says what is asked: `a` *may*, `u` *may not*, `o` *must*, `e` *their call*, and its reach and ending ask nothing. `options` are the check's, plus `kind` and `folders`, the facts of the act's resource as a call gives them ([sets](#sets)).
+
+| Question | Example | Answer |
+|----------|---------|--------|
+| yes / no | `yel zazozon varuyol d<src/a.ts> hwuval.` (*may Azozon write src/a.ts?*) | the act is checked as a tool call: *yes* when the verdict is what the answer vowel asks, *no* when the say words settle it otherwise, *cannot say* when silence gives it |
+| fill | `yel zar vuyugol d<ls> hwuval.` (*who may run ls?*), `yel zazozon varuyol dar hwuval.` (*what may Azozon write?*) | the interpreter's `ask`, with the say word left out of the question, finds each say record whose act fits; each act it binds is checked as a tool call, and the answer lists those that stand as asked, a name for `zar`, a span for `dar` |
+| why | `yel thahum blar zazozon varuyol d<src/a.ts> hwuval.` (*why may Azozon write src/a.ts?*) | the act is checked as a tool call, and the answer is its `records` and `test` ([the verdict](#the-verdict)) |
+
+The answer is `{ kind, reply, … }`: `kind` is `yesNo` (with `answer`, `yes`, `no` or `cannotSay`, and the check's `result`), `fill` (with `at`, the blank's letter, and `answers`, each a `call` and its `result`), or `why` (with the check's `result`). `reply` is the interpreter's shared reply, its Ageben and gloss spelled from a morph gloss as every interpreter line is: *yes*, *no* or *can't say*, a fill answer as one fragment, and *why* as the deciding records by reading id. A fill answer names only what a record names exactly: a grant over a set binds no one payload, so it adds nothing to a fill answer. A question the library cannot ask (no say word, a verb that is no action class, a role that is no name or span) is `{ kind: "unasked", why }`.
+
+## The canonical text
+<a id="canonical-text"></a>
+
+`canonicalText(turns, options)` in `src/agent/permissions/canonical.ts` prints the whole state as one text, so two states diff line by line. Each line is one say record that is [in force](interpreter.md#in-force), a reading with a say word that no later reading withdraws, in the solver fixture's line format: `Speaker: text`, the text written by the realizer from the reading's meaning view, so two spellings of one record print as one. The lines are in this order:
+
+1. by the say word's ending: the rules (`-l`), then a person (`-m`), then nobody (`-r`);
+2. then by speaker;
+3. then by the line's text.
+
+A record the realizer cannot write prints as written, after a `# gap KEY` comment line. The text holds which records are in force, not which one holds on an act: precedence is the check's. Two logs whose turns leave the same records in force print the same text, whatever their order and whatever was said and withdrawn on the way. A call rides on a record, since it names who is addressed and not the act: a later say withdraws a record whatever its call, and a line keeps the call only when the record says *you*, which the call names.
+
+## The CLI
+<a id="cli"></a>
+
+`npm run permissions -- LOG --action ACTION --payload PAYLOAD --agent NAME` reads the log file and prints the check's verdict and basis, its records and unread turns, and on `ask` the question (`src/agent/permissions/cli.ts`). The log file is in the solver fixture's line format, as a [spec](ageben-spec.md) is: one turn per line, `Name:` setting the speaker, `#` and `=` lines skipped. `--kind` and `--folder` (repeated) give the call's facts, and `--silence ask` the silence setting. Flags:
+
+- **`--state`** prints the canonical text instead.
+- **`--why`** prints the why reply too: each deciding record with its speaker and text, and the test.
+- **`--ask TEXT`** asks a question about the state instead of checking the call, and prints its answer; it takes no `--action`, `--payload` or `--agent`.
+
 ## Turns it cannot read
 
 The check fails closed: a turn it cannot read changes no verdict and is reported under `unread` by name.
@@ -106,4 +147,4 @@ The check fails closed: a turn it cannot read changes no verdict and is reported
 
 ## In the agent bundle
 
-The bundle leaves `clingo-wasm` out, and the solver imports it on its first run, so the parser in the bundle needs nothing installed. The check runs where `clingo-wasm` is installed beside the bundle; where it is not, the check denies with the basis `refused`, its reason naming the missing package.
+The bundle's `askState(turns, question, options)` and `canonicalText(turns)` are the library's with the bundle's lexicon, as its `checkPermission` is. The bundle leaves `clingo-wasm` out, and the solver imports it on its first run, so the parser in the bundle needs nothing installed. The check runs where `clingo-wasm` is installed beside the bundle; where it is not, the check denies with the basis `refused`, its reason naming the missing package.
