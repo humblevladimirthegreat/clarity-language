@@ -8,7 +8,7 @@
  * module uses no Node API.
  */
 import { defaultFormInventory, formOfJob, membersByJob, type FormInventory } from "../forms/inventory.js";
-import { HOOK_CODE_SETS } from "./word-codes.js";
+import { codeSets } from "./word-codes.js";
 
 /** What a generated alternative returns for its member: the job's code (the default spelling), the job, or a value by job. */
 type Returns = "code" | "job" | { readonly codeOf: string } | { readonly byJob: Readonly<Record<string, string>> };
@@ -92,7 +92,7 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
     name: "HookedJoinHook",
     render: (inventory) => {
       const hooks = new Map<string, string>();
-      for (const table of HOOK_CODE_SETS) {
+      for (const table of codeSets("hook")) {
         for (const { spelling, job } of longestFirst(inventory, table)) {
           const code = returned(table, job, "code");
           if (!/[lmr]$/.test(code) && !/[lmr]$/.test(spelling)) continue;

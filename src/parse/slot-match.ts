@@ -1,10 +1,12 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
+import { assertNever } from "../assert.js";
 import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
-import { hookCodeSpelling, pronounCodeSpelling, seriesCodeSpelling, joinCodeSpelling } from "./word-codes.js";
+import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
+import { codeMember, codeSets, spellCode } from "./word-codes.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -41,8 +43,8 @@ const partOf = (word: LexWord, bind?: AnaphorBind): RolePart | undefined =>
 const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !== undefined && list.includes(value);
 
 /**
- * A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members
- * spell. A sake or a hostless ability word reads its host's row (`unam` for `thunatham`, classify.ts `hostOverlay`).
+ * A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what a `sense` set's members spell.
+ * A sake or a hostless ability word reads its host's row (`unam` for `thunatham`, classify.ts `hostOverlay`).
  */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm ?? word.hostOverlay?.senseForm;
 
@@ -53,49 +55,49 @@ const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseFo
 const hookCode = (word: LexWord): string | undefined =>
   word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
 
-/** A hook's code as the tables' inventory spells it (`hookCodeSpelling`): what a hook set's members spell. */
-const hookForm = (word: LexWord, tables?: SlotTables): string | undefined => {
-  const code = hookCode(word);
-  return code === undefined || !tables?.inventory ? code : hookCodeSpelling(code, tables.inventory);
-};
+/** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
+const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: string): string | undefined =>
+  code === undefined || !tables?.inventory ? code : spellCode(codeSets(part), code, tables.inventory, pos === undefined ? undefined : { pos });
+
+/** The part of a word a code table row's members spell, its code as the tables' inventory spells it, by the row's part. */
+function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) => string | undefined {
+  switch (row.part) {
+    // An act word is a whole word (`yem`), after its role letter.
+    case "word":
+      return (word) => (word.family.kind === "joinMarker" && (row.after === undefined || row.after.includes(word.pos ?? "")) ? word.raw : undefined);
+    case "sense":
+      return overlayForm;
+    // A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`), its code (`pronounShape`,
+    // classify.ts) as the tables' inventory spells the member that holds it.
+    case "rootEnding":
+      return (word, tables) => {
+        if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
+        const code = `${word.family.roots[0]}${word.ending ?? ""}${row.plural && word.plural ? "x" : ""}`;
+        return (tables?.inventory ? codeMember(codeSets("rootEnding"), code, tables.inventory)?.member : undefined) ?? code;
+      };
+    case "series":
+      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("series", word.family.series, tables) : undefined);
+    case "ending":
+      return (word, tables) => spelled("ending", word.ending, tables);
+    // A join's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it; a join no
+    // member holds on its role letter is its series and ending so spelled, which no member's spelling then matches.
+    case "seriesEnding":
+      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", word.family.series + (word.ending ?? ""), tables, word.pos ?? "") : undefined);
+    case "hook":
+      return (word, tables) => spelled("hook", hookCode(word), tables);
+    default:
+      return assertNever(row.part);
+  }
+}
 
 /**
- * A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`), its code (`pronounShape`, classify.ts)
- * as the tables' inventory spells it: what a closed pronoun's members spell.
- */
-const pronounForm = (word: LexWord, tables?: SlotTables): string | undefined => {
-  if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  const code = `${word.family.roots[0]}${word.ending ?? ""}${word.plural ? "x" : ""}`;
-  return (tables?.inventory ? pronounCodeSpelling(code, tables.inventory) : undefined) ?? code;
-};
-
-/** A join word's series, its code (the word parser's) as the tables' inventory spells it: what every series set's members spell. */
-const seriesForm = (word: LexWord, tables?: SlotTables): string | undefined => {
-  if (word.family.kind !== "joinMarker") return undefined;
-  return tables?.inventory ? seriesCodeSpelling(word.family.series, tables.inventory) : word.family.series;
-};
-
-/**
- * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
- * (a hooked join's hook part), a join set's are a join's series and ending (a hooked join's join part). No row field
- * says which part, so the set does; a set not listed here is a build error that names the row. A part that reads the
- * overlay tables (a holder's host kind) is read with the tables the site passes, and is an error with none.
+ * The sets a slot's `set` may name, by the part of the word their members spell: each set of the code table a slot
+ * reads on a word, by its row's part (`codePartReader`), and the sets below. No row field says which part, so the set
+ * does; a set not listed here is a build error that names the row. A part that reads the overlay tables (a holder's
+ * host kind) is read with the tables the site passes, and is an error with none.
  */
 const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) => string | undefined>> = {
-  "parser.JOIN_SERIES": seriesForm,
-  // A kind join's series (`ua` in `zual`), as `parser.JOIN_SERIES` reads it.
-  "parser.KIND_SERIES": seriesForm,
-  "parser.POINT_BACK_HOOKS": hookForm,
-  // A rank join's series (`oe` in `zoel`), as `parser.JOIN_SERIES` reads it.
-  "parser.RANK_SERIES": seriesForm,
-  // A stand-in's vowel is its join series (`a` in `darl`).
-  "parser.STAND_IN_CONSTRUCTIONS": seriesForm,
-  "parser.TIME_HOOKS": hookForm,
-  // The extra-noun and discourse hooks are hook forms (`oel`, `el`), as the hook sets above.
-  "parser.EXTRA_NOUN_HOOKS": hookForm,
-  "closed.discourseHook": hookForm,
-  // A closed pronoun is a one-root content word: its root, ending and plural (`awan` in `zawan`).
-  "closed.pronoun": pronounForm,
+  ...Object.fromEntries(CODE_TABLE.filter((row) => row.slot !== false).map((row) => [row.set, codePartReader(row)])),
   // A holder's host kind (`evidential` for `thabel` in `thabelazawan`), as `holderKind` reads it.
   "parser.HOLDER_HOST_KINDS": (word, tables) => holderKind(word, tablesFor("parser.HOLDER_HOST_KINDS", tables)),
   // The directive act words are whole words (`yol`, `yum`): an act word's spelling, as `whenAct` reads it (enforce-act.ts).
@@ -103,43 +105,6 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
     word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ?? "") : undefined,
-  // A bare restrictor's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it;
-  // a join no member holds is its series and ending so spelled, which no member's spelling then matches.
-  "parser.TIME_JOINS": (word, tables) => {
-    if (word.family.kind !== "joinMarker") return undefined;
-    const ending = word.ending ?? "";
-    return tables?.inventory ? joinCodeSpelling(word.pos ?? "", word.family.series, ending, tables.inventory) : word.family.series + ending;
-  },
-  "overlay.ability": overlayForm,
-  "overlay.attempt": overlayForm,
-  "overlay.cause": overlayForm,
-  "overlay.clauseHinge": overlayForm,
-  "overlay.decision": overlayForm,
-  "overlay.evidential": overlayForm,
-  "overlay.exchange": overlayForm,
-  "overlay.formerClimate": overlayForm,
-  "overlay.identity": overlayForm,
-  "overlay.joinRelation": overlayForm,
-  "overlay.likeness": overlayForm,
-  "overlay.listVerb": overlayForm,
-  "overlay.locative": overlayForm,
-  "overlay.may": overlayForm,
-  "overlay.mention": overlayForm,
-  "overlay.mirative": overlayForm,
-  "overlay.notional": overlayForm,
-  "overlay.ofRelation": overlayForm,
-  "overlay.pairing": overlayForm,
-  "overlay.phasal": overlayForm,
-  "overlay.plan": overlayForm,
-  "overlay.proxy": overlayForm,
-  "overlay.residue": overlayForm,
-  "overlay.sake": overlayForm,
-  "overlay.stimulus": overlayForm,
-  "overlay.unpicked": overlayForm,
-  "overlay.want": overlayForm,
-  // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
-  "parser.LIVE_CHANNELS": overlayForm,
-  "parser.MEMORY_CHANNELS": overlayForm,
 };
 
 /** Each set's members in an inventory, built once per set. */

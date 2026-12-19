@@ -29,7 +29,7 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, endingCodeSpelling } from "./word-codes.js";
+import { codeInventory, spellCode } from "./word-codes.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -230,7 +230,7 @@ export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
   const code = `${word.ending ?? ""}${word.resumeSense ?? ""}`;
-  const ending = code && endingCodeSpelling(code, inventory);
+  const ending = code && spellCode("parser.WORD_ENDING_CONSTRUCTIONS", code, inventory);
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
   // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).

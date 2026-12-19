@@ -2,7 +2,7 @@
 import { digitSyllables } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };
 
@@ -15,7 +15,7 @@ export function fractionCandidates(core: string, index: GlossIndex): string[] {
   const fraction = core.match(/^g-(?:(half|third|quarter)|one-(\d+)(?:st|nd|rd|th))-of$/);
   if (!fraction) return [];
   const digits = fraction[1] ? FRACTION_DIGITS[fraction[1]]! : fraction[2]!;
-  const spelled = `gru${[...digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("")}${endingCodeSpelling("l", index.inventory)}`;
+  const spelled = `gru${[...digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("")}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "l", index.inventory)}`;
   return digits.length > 1 ? [`g-${digits}`, spelled] : [spelled, `g-${digits}`];
 }
 

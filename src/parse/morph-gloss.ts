@@ -30,7 +30,7 @@
  */
 
 import { isKindReference, isScaleShared, visitResult } from "./ast-walk.js";
-import { codeInventory, hookCodeSpelling } from "./word-codes.js";
+import { codeInventory, codeSets, spellCode } from "./word-codes.js";
 import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
 import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
@@ -548,7 +548,7 @@ export function sensePieces(
       return [ctx.hookJob === "span" ? hookLabel(family.form, ctx, codeInventory()) : hookLabel(word.raw, ctx, tables.inventory)];
     case "joinMarker": {
       const label = joinMarkerLabel(word, ctx, tables.inventory);
-      return [family.hook ? `${hookedJoinHookLabel(hookCodeSpelling(family.hook, tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
+      return [family.hook ? `${hookedJoinHookLabel(spellCode(codeSets("hook"), family.hook, tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {

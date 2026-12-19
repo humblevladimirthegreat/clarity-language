@@ -2,7 +2,7 @@
 import { membersByJob, perInventory } from "../forms/inventory.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
 export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
@@ -44,7 +44,7 @@ export function numberCandidates(core: string, index: GlossIndex): string[] {
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const syllables = [...number.digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("");
-  return [`${pos}r${vowel}${syllables}${endingCodeSpelling(ending, index.inventory)}`, `${pos}${mark}${number.marker}${number.digits}`];
+  return [`${pos}r${vowel}${syllables}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`, `${pos}${mark}${number.marker}${number.digits}`];
 }
 
 /** The forms a `-x-` sense chain leaf can be (`d-dog-x-walk`): each stem the chain names, on **-l** and **-m**, behind the leaf's role letter. */
@@ -52,7 +52,7 @@ export function compoundCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z][a-z.-]*-x-[a-z.-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
-  return chainStems(leaf[2]!, index).flatMap((stem) => ["l", "m"].map((ending) => `${pos}${stem}${endingCodeSpelling(ending, index.inventory)}`));
+  return chainStems(leaf[2]!, index).flatMap((stem) => ["l", "m"].map((ending) => `${pos}${stem}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`));
 }
 
 /** The stems (no role letter, no ending) a sense chain names: each sense's roots, joined by `x` (`dog-x-walk` → `odozexowuro`). */

@@ -2,7 +2,7 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { MARKER_VOWEL } from "./gloss-numbers.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { endingCodeSpelling } from "./word-codes.js";
+import { spellCode } from "./word-codes.js";
 
 /**
  * A mid-word `x` compound (compounds.md): its parts' senses joined at `-x-` (`z-peanut-x-butter` → `zuwedaxubudal`).
@@ -20,11 +20,11 @@ const EXPONENT_SYLLABLE: Record<string, string> = { e: "wa", "e-": "wu" };
  */
 export function digitlessCandidates(core: string, index: GlossIndex): string[] {
   const offset = core.match(/^(bl?)-(later|earlier)(\.about)?$/);
-  if (offset) return [`${offset[1]}r${offset[2] === "later" ? "a" : "u"}${endingCodeSpelling(offset[3] ? "m" : "l", index.inventory)}`];
+  if (offset) return [`${offset[1]}r${offset[2] === "later" ? "a" : "u"}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", offset[3] ? "m" : "l", index.inventory)}`];
   const exp = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([+\-#])-(e-?)(\.about)?$/);
   if (!exp) return [];
   const pos = (exp[1] ?? "").replace(/-$/, "");
-  return [`${pos}r${MARKER_VOWEL[exp[2]!]}${EXPONENT_SYLLABLE[exp[3]!]}${endingCodeSpelling(exp[4] ? "m" : "l", index.inventory)}`];
+  return [`${pos}r${MARKER_VOWEL[exp[2]!]}${EXPONENT_SYLLABLE[exp[3]!]}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", exp[4] ? "m" : "l", index.inventory)}`];
 }
 
 /** The family's leaf entry: tried at order 70 among the leaf families (gloss-leaf.ts). */

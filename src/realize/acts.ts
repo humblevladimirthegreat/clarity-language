@@ -3,7 +3,7 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { actCodeForm, actCodeJob } from "../parse/word-codes.js";
+import { actCodeJob, codeSets, spellCode } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
@@ -51,7 +51,7 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
-  const form = series && ending ? actCodeForm(series, ending, tables.inventory) : undefined;
+  const form = series && ending && actCodeJob(series, ending) ? spellCode(codeSets("word"), `y${series}${ending}`, tables.inventory) : undefined;
   const gloss = form && actGlossOf(form, tables);
   if (!gloss) throw noRule(`an act word of series ${series ?? "?"} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
@@ -66,7 +66,7 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   const { series, ending, gloss, ...rest } = link.values ?? {};
   void gloss;
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
-  const form = series && ending ? actCodeForm(series, ending, tables.inventory) : undefined;
+  const form = series && ending && actCodeJob(series, ending) ? spellCode(codeSets("word"), `y${series}${ending}`, tables.inventory) : undefined;
   const found = form && actGlossOf(form, tables);
   if (!found) throw noRule(`a polar word of series ${series ?? "?"} on -${ending ?? "?"}`);
   return found;

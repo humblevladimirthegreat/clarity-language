@@ -1,77 +1,140 @@
 /**
- * Closed words read by job: an act word (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words), a `/y/`
- * word of `closed.turn`, `closed.stance` or `closed.polar`, an overlay word, a pronoun (`closed.pronoun`) or a discourse
- * or point-back hook, is found by its spelling in the given inventory, and its letters are read as the default inventory
- * spells its job. The grammar rows and the reader's frames name such a word by those default letters (its *code*), so a
- * trade that respells it changes no reading.
+ * Words read by job (grammar-tables.md#code-table): a word of a set of the code table (`CODE_TABLE`, code-table.ts) is
+ * found by its spelling in the given inventory, and its letters are read as the default inventory spells its job. The
+ * grammar rows and the reader's frames name such a word by those default letters (its *code*), so a trade that
+ * respells it changes no reading. `readCode` reads a code, and `spellCode` writes one as an inventory spells it, each
+ * from its set's row.
  */
 import { invariant } from "../assert.js";
 import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
-import type { Ending } from "./types.js";
+import type { SetName } from "../grammar/sets.generated.js";
+import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 
-/** The sets an act word's spelling can be a member of: act words, stance words and polar words. */
-export const ACT_WORD_SETS = ["closed.turn", "closed.stance", "closed.polar"] as const;
+/** One set of the code table, or several tried in order. */
+export type CodeSets = SetName | readonly SetName[];
 
-/** An act word's set and job. */
-export type ActWordJob = { set: (typeof ACT_WORD_SETS)[number]; job: string };
+/**
+ * Where a word is read or written: its role letter, which a row's `after` must hold; and the overlay rows keyed by
+ * `overlayKey`, which a `sense` member must have a row in on that letter.
+ */
+export type CodeSite = { readonly pos?: string; readonly overlays?: ReadonlyMap<string, unknown> };
 
-/** An act word's code: its vowels and its ending as the default inventory spells its job (`yem` is `e`, `m`). */
-export type ActWordCode = { series: string; ending: Extract<Ending, "l" | "m" | "r"> };
+const setsOf = (sets: CodeSets): readonly SetName[] => (typeof sets === "string" ? [sets] : (sets as readonly SetName[]));
 
-/** The set and job of an act word's spelling in `inventory`; undefined for a spelling none of the three sets holds. */
-export function actWordJob(form: string, inventory: FormInventory): ActWordJob | undefined {
-  for (const set of ACT_WORD_SETS) {
+/** Each table's rows by set, built once per table. */
+const rowsBySet = new WeakMap<readonly CodeSetRow[], ReadonlyMap<string, CodeSetRow>>();
+
+/** The row of `set`; an error for a set the table does not hold. */
+export function codeRow(set: string, table: readonly CodeSetRow[] = CODE_TABLE): CodeSetRow {
+  let rows = rowsBySet.get(table);
+  if (!rows) rowsBySet.set(table, (rows = new Map(table.map((row) => [row.set, row]))));
+  const row = rows.get(set);
+  invariant(row, () => `the code table holds no set ${set}`);
+  return row;
+}
+
+/** The sets of a part that spell their members themselves (no `same`), in the table's order: those a code is read and spelled through. */
+export function codeSets(part: CodePart, table: readonly CodeSetRow[] = CODE_TABLE): SetName[] {
+  return table.filter((row) => row.part === part && row.same === undefined).map((row) => row.set);
+}
+
+/** Whether a row applies on a word at `at`: its role letter is one the row's `after` holds, when both are given. */
+const placedAt = (row: CodeSetRow, at: CodeSite | undefined): boolean => row.after === undefined || at?.pos === undefined || row.after.includes(at.pos);
+
+/** Whether the inventory and the default both hold the set. */
+const holds = (inventory: FormInventory, set: string): boolean => Object.hasOwn(inventory.sets, set) && Object.hasOwn(defaultFormInventory().sets, set);
+
+/** The set and job of a spelling in `inventory`, in the first of `sets` that holds it; undefined when none does. */
+export function formJob(sets: CodeSets, form: string, inventory: FormInventory): { set: SetName; job: string } | undefined {
+  for (const set of setsOf(sets)) {
+    if (!Object.hasOwn(inventory.sets, set)) continue;
     const job = jobOfFormIn(inventory, set, form);
     if (job !== undefined) return { set, job };
   }
   return undefined;
 }
 
-/** A default spelling, `y`, its vowels and a one-letter ending, as a code. */
-function codeOf(form: string): ActWordCode {
-  const ending = form.slice(-1);
-  invariant(ending === "l" || ending === "m" || ending === "r", () => `an act word's default spelling ends in -l, -m or -r: ${form}`);
-  return { series: form.slice(1, -1), ending };
-}
-
-/** The code of an act word spelled `form` in `inventory`; undefined for a spelling none of the three sets holds. */
-export function actWordCode(form: string, inventory: FormInventory): ActWordCode | undefined {
-  const found = actWordJob(form, inventory);
-  return found && codeOf(formOfJob(defaultFormInventory(), found.set, found.job));
-}
-
-/** The set and job an act word's code names; undefined for a code no act word has. */
-export function actCodeJob(series: string, ending: string): ActWordJob | undefined {
-  return actWordJob(`y${series}${ending}`, defaultFormInventory());
-}
-
-/** How `inventory` spells the act word whose code is `series` and `ending`; undefined for a code no act word has. */
-export function actCodeForm(series: string, ending: string, inventory: FormInventory): string | undefined {
-  const found = actCodeJob(series, ending);
-  return found && formOfJob(inventory, found.set, found.job);
-}
-
-/** An overlay sense form's code: the default spelling of its job, as its stem (a root or a join series) and its ending. */
-export type OverlayCode = { stem: string; ending: Extract<Ending, "l" | "m" | "n" | "r"> };
-
-/** The overlay set of an overlay row's kind (`join_relation` is `overlay.joinRelation`). */
-export function overlaySetOf(kind: string): string {
-  return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}`;
+/** The set and job a code names (its spelling in the default inventory), in the first of `sets` that holds it. */
+export function codeJob(sets: CodeSets, code: string): { set: SetName; job: string } | undefined {
+  return formJob(sets, code, defaultFormInventory());
 }
 
 /**
- * The code of an overlay row's sense form `senseForm` of kind `kind` in `inventory`: its job's default sense form, split
- * into stem and ending; undefined for a set the inventory does not hold, or a sense form its set does not.
+ * The code of a word part `form` in `inventory`: the default spelling of its job, in the first of `sets` that holds it
+ * at `at`; undefined when none does. `form` is the part as the word parser gives it, whose series and ending are
+ * already codes, so a `seriesEnding` set, which holds its members as written, is looked up with them spelled.
  */
-export function overlayWordCode(kind: string, senseForm: string, inventory: FormInventory): OverlayCode | undefined {
-  const set = overlaySetOf(kind);
-  if (!Object.hasOwn(inventory.sets, set)) return undefined;
-  const job = jobOfFormIn(inventory, set, senseForm);
-  if (job === undefined) return undefined;
-  const form = formOfJob(defaultFormInventory(), set, job);
-  const split = /^(.*[aeiou])([lmnr])$/.exec(form);
-  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${set} ${form}`);
-  return { stem: split[1]!, ending: split[2] as OverlayCode["ending"] };
+export function readCode(sets: CodeSets, form: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): string | undefined {
+  for (const set of setsOf(sets)) {
+    const row = codeRow(set, table);
+    if (!placedAt(row, at) || !holds(inventory, set)) continue;
+    const job = jobOfFormIn(inventory, set, row.part === "seriesEnding" ? partsSpelled(form, inventory, table) : form);
+    if (job !== undefined) return formOfJob(defaultFormInventory(), set, job);
+  }
+  return undefined;
+}
+
+/**
+ * The member of the first of `sets` whose job's code is `code`, as `inventory` spells it and its set holds it (a
+ * `sense` or `rootEnding` member with its ending as a code), and its set; undefined when none holds it at `at`. A
+ * `sense` member read with the overlay rows must have a row on the site's letter, one that respells the code first.
+ */
+export function codeMember(sets: CodeSets, code: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): { set: SetName; member: string } | undefined {
+  let same: { set: SetName; member: string } | undefined;
+  for (const set of setsOf(sets)) {
+    const row = codeRow(set, table);
+    if (!placedAt(row, at) || !holds(inventory, set)) continue;
+    const job = jobOfFormIn(defaultFormInventory(), set, code);
+    if (job === undefined) continue;
+    const member = formOfJob(inventory, set, job);
+    if (row.part !== "sense" || !at?.overlays) return { set, member };
+    if (at.pos === undefined || !at.overlays.has(overlayKey(at.pos, member))) continue;
+    if (member !== code) return { set, member };
+    same ??= { set, member };
+  }
+  return same;
+}
+
+/**
+ * How `inventory` writes the word part whose code is `code`, in the first of `sets` that holds it at `at`: its member,
+ * a `sense` or `rootEnding` member with its ending written as the inventory spells it. A code none holds is written by
+ * its parts: a `seriesEnding` code as its series and ending spelled, a `sense` or `rootEnding` code with its ending
+ * spelled, any other as it is.
+ */
+export function spellCode(sets: CodeSets, code: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): string {
+  const found = codeMember(sets, code, inventory, at, table);
+  const part = codeRow(found?.set ?? setsOf(sets)[0]!, table).part;
+  if (found) return part === "sense" || part === "rootEnding" ? endingWritten(found.member, inventory, table) : found.member;
+  if (part === "seriesEnding") return partsSpelled(code, inventory, table);
+  return part === "sense" || part === "rootEnding" ? endingWritten(code, inventory, table) : code;
+}
+
+/** A series and ending code (`ual`), its series and its ending spelled as `inventory` spells them. */
+function partsSpelled(code: string, inventory: FormInventory, table: readonly CodeSetRow[]): string {
+  const split = /^([aeiou]*)(.*)$/.exec(code)!;
+  return spellCode(codeSets("series", table), split[1]!, inventory, undefined, table) + spellCode(codeSets("ending", table), split[2]!, inventory, undefined, table);
+}
+
+/** A stem, an ending code and any plural `-x` (`uwen`, `ubom`), its ending written as `inventory` spells it. */
+function endingWritten(form: string, inventory: FormInventory, table: readonly CodeSetRow[]): string {
+  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
+  invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
+  return split[1]! + spellCode(codeSets("ending", table), split[2]!, inventory, undefined, table) + split[3]!;
+}
+
+/** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
+export function actWordJob(form: string, inventory: FormInventory): { set: SetName; job: string } | undefined {
+  return formJob(codeSets("word"), form, inventory);
+}
+
+/** The set and job an act word's code names; undefined for a code no act word has. */
+export function actCodeJob(series: string, ending: string): { set: SetName; job: string } | undefined {
+  return codeJob(codeSets("word"), `y${series}${ending}`);
+}
+
+/** The overlay set of an overlay row's kind (`join_relation` is `overlay.joinRelation`). */
+export function overlaySetOf(kind: string): SetName {
+  return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as SetName;
 }
 
 /** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
@@ -80,160 +143,17 @@ export function overlayKey(pos: string, senseForm: string): string {
 }
 
 /**
- * How `inventory` spells the overlay word on `pos` whose code (its job's default sense form) is `code`, when it spells
- * it otherwise and `overlays`, the overlay rows keyed by `overlayKey`, hold that spelling on `pos`; undefined for a code
- * the inventory spells as it is, as the default inventory spells every code. The realizer writes an overlay word the
- * reader read as its code this way (`spelledOverlayCode`, src/realize/words.ts).
- */
-export function overlayCodeSpelling(pos: string, code: string, inventory: FormInventory, overlays: ReadonlyMap<string, unknown>): string | undefined {
-  return overlayRespellings(inventory).get(code)?.find((form) => overlays.has(overlayKey(pos, form)));
-}
-
-/** Each overlay code that `inventory` spells otherwise, to its spellings, one per set that holds it. */
-const overlayRespellings = perInventory((inventory): ReadonlyMap<string, readonly string[]> => {
-  const out = new Map<string, string[]>();
-  const defaults = defaultFormInventory();
-  for (const set of Object.keys(inventory.sets)) {
-    if (!set.startsWith("overlay.") || !Object.hasOwn(defaults.sets, set)) continue;
-    for (const [job, code] of Object.entries(membersByJob(defaults, set))) {
-      const form = formOfJob(inventory, set, job);
-      if (form === code) continue;
-      const forms = out.get(code) ?? [];
-      forms.push(form);
-      out.set(code, forms);
-    }
-  }
-  return out;
-});
-
-/** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
-export type PronounCode = { root: string; ending: Extract<Ending, "m" | "n">; plural: boolean };
-
-/**
- * The code of a pronoun spelled `form` (a one-root content word less its role letter: root, ending and any plural
- * `-x`) in `inventory`; undefined for a spelling `closed.pronoun` does not hold. A trade may give a job a spelling with
- * or without the plural `-x` (`uwen` → `uwenx`), so the code says whether the word is plural.
- */
-export function pronounWordCode(form: string, inventory: FormInventory): PronounCode | undefined {
-  const job = jobOfFormIn(inventory, "closed.pronoun", form);
-  if (job === undefined) return undefined;
-  const code = formOfJob(defaultFormInventory(), "closed.pronoun", job);
-  const split = /^(.*[aeiou])([mn])(x?)$/.exec(code);
-  invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${code}`);
-  return { root: split[1]!, ending: split[2] as PronounCode["ending"], plural: split[3] === "x" };
-}
-
-/**
- * How `inventory` spells the pronoun whose code (its job's default spelling, root and ending and any `-x`) is `code`,
- * when it spells it otherwise; undefined for a code no pronoun has, or one the inventory spells as it is. The realizer
- * writes a pronoun the reader read as its code this way (`leaf`, src/realize/words.ts).
- */
-export function pronounCodeSpelling(code: string, inventory: FormInventory): string | undefined {
-  const job = jobOfFormIn(defaultFormInventory(), "closed.pronoun", code);
-  const form = job === undefined ? undefined : formOfJob(inventory, "closed.pronoun", job);
-  return form === code ? undefined : form;
-}
-
-/**
- * The sets a hook's spelling can be a member of: the discourse hooks, the point-back hooks, the extra-noun grid (whose
- * named and stacked hooks no closed set holds) and the range hooks on `-r` (`oer`, `uar`, `uor`). Every other hook set
- * names these sets' members.
- */
-export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook", "parser.HOOK_EXTRA_NOUN", "parser.RANGE_MEMBER_CONSTRUCTIONS"] as const;
-
-/**
- * The code of a hook spelled `form` in `inventory` (a hook word, or a hooked join's hook in its free form): its job's
- * default spelling, for a spelling `HOOK_CODE_SETS` hold; any other hook spelling is its own code.
- */
-export function hookWordCode(form: string, inventory: FormInventory): string {
-  for (const set of HOOK_CODE_SETS) {
-    const job = jobOfFormIn(inventory, set, form);
-    if (job !== undefined) return formOfJob(defaultFormInventory(), set, job);
-  }
-  return form;
-}
-
-/**
- * How `inventory` spells the hook whose code is `code` (a hook word, or a hooked join's hook in its free form): the
- * spelling of its job, for a code `HOOK_CODE_SETS` hold; any other code as it is. The realizer writes a hook the reader
- * read as its code this way.
- */
-export function hookCodeSpelling(code: string, inventory: FormInventory): string {
-  for (const set of HOOK_CODE_SETS) {
-    const job = jobOfFormIn(defaultFormInventory(), set, code);
-    if (job !== undefined) return formOfJob(inventory, set, job);
-  }
-  return code;
-}
-
-/**
- * The spellings in `inventory` of every hook a hooked join can be written with: each member of `HOOK_CODE_SETS` whose
+ * The spellings in `inventory` of every hook a hooked join can be written with: each member of the `hook` sets whose
  * code or spelling ends in **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
  */
 export function hookedJoinHookSpellings(inventory: FormInventory): string[] {
   const out = new Set<string>();
-  for (const set of HOOK_CODE_SETS) {
+  for (const set of codeSets("hook")) {
     for (const [job, spelling] of Object.entries(membersByJob(inventory, set))) {
       if (/[lmr]$/.test(formOfJob(defaultFormInventory(), set, job)) || /[lmr]$/.test(spelling)) out.add(spelling);
     }
   }
   return [...out];
-}
-
-/**
- * The code of a bare restrictor spelled `form` (its series and ending) in `inventory`: the default spelling of its
- * `parser.TIME_JOINS` job (restrictors.md#restrictors), or `form` itself for a restrictor the set does not hold.
- */
-export function timeJoinCode(form: string, inventory: FormInventory): string {
-  const job = jobOfFormIn(inventory, "parser.TIME_JOINS", form);
-  return job === undefined ? form : formOfJob(defaultFormInventory(), "parser.TIME_JOINS", job);
-}
-
-/** How `inventory` spells the bare restrictor whose code is `code` (`timeJoinCode`); any other code as it is. */
-export function timeJoinCodeSpelling(code: string, inventory: FormInventory): string {
-  const job = jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", code);
-  return job === undefined ? code : formOfJob(inventory, "parser.TIME_JOINS", job);
-}
-
-/**
- * How `inventory` spells the join series whose code is `code` (the default spelling of its `parser.JOIN_SERIES` job,
- * as the word parser gives a series, joins.md#join-type-vowel-series); any other code as it is. Every series set names
- * the join series' members, so their spellings move with them.
- */
-export function seriesCodeSpelling(code: string, inventory: FormInventory): string {
-  const job = jobOfFormIn(defaultFormInventory(), "parser.JOIN_SERIES", code);
-  return job === undefined ? code : formOfJob(inventory, "parser.JOIN_SERIES", job);
-}
-
-/**
- * How `inventory` spells the word ending whose code is `code` (the default spelling of its
- * `parser.WORD_ENDING_CONSTRUCTIONS` job, as the word parser gives an ending, word-endings.md#concrete-l); any other
- * code as it is.
- */
-export function endingCodeSpelling(code: string, inventory: FormInventory): string {
-  const job = jobOfFormIn(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", code);
-  return job === undefined ? code : formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", job);
-}
-
-/**
- * A pronoun's (`closed.pronoun`) or an overlay sense form's spelling in `inventory` as a word writes it: the set holds
- * its word's ending as the code the word parser gives (`uwen` *speaker*, ending `n`; `ubom` *PATTERN*, ending `m`), so
- * the ending, and the plural `-x` after it, are written as the inventory spells that ending (`endingCodeSpelling`).
- */
-export function endingWrittenForm(form: string, inventory: FormInventory): string {
-  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
-  invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
-  return split[1]! + endingCodeSpelling(split[2]!, inventory) + split[3]!;
-}
-
-/**
- * How `inventory` spells a join word's series and ending, after its role letter `pos`, from their codes: a bare
- * restrictor on `/h/` that `parser.TIME_JOINS` holds by its own spelling (`timeJoinCodeSpelling`), any other by its
- * series and its ending (`seriesCodeSpelling`, `endingCodeSpelling`).
- */
-export function joinCodeSpelling(pos: string, series: string, ending: string, inventory: FormInventory): string {
-  if (pos === "h" && jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", series + ending) !== undefined) return timeJoinCodeSpelling(series + ending, inventory);
-  return seriesCodeSpelling(series, inventory) + endingCodeSpelling(ending, inventory);
 }
 
 /** The inventory a code is read against: the default one, which spells every job as its code. */
@@ -246,12 +166,12 @@ const codeKeyedTables = perInventory(() => new WeakMap<object, Readonly<Record<s
 
 /**
  * A table keyed by hook spelling in `inventory` (`extraNoun`, `hookInClause`), keyed by each spelling's code instead
- * (`hookWordCode`): the realizer reads a hook the reader gave as its code here, so a table a trade respells, and one an
+ * (`readCode`): the realizer reads a hook the reader gave as its code here, so a table a trade respells, and one an
  * inventory moves itself, both read as the inventory says.
  */
 export function hookCodeKeyed(table: Readonly<Record<string, string>>, inventory: FormInventory): Readonly<Record<string, string>> {
   const tables = codeKeyedTables(inventory);
   let keyed = tables.get(table);
-  if (!keyed) tables.set(table, (keyed = Object.fromEntries(Object.entries(table).map(([form, label]) => [hookWordCode(form, inventory), label]))));
+  if (!keyed) tables.set(table, (keyed = Object.fromEntries(Object.entries(table).map(([form, label]) => [readCode(codeSets("hook"), form, inventory) ?? form, label]))));
   return keyed;
 }

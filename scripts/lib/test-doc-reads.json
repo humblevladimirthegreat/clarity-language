@@ -6582,6 +6582,13 @@
     ],
     "tracked": true
   },
+  "src/parse/word-codes.test.ts": {
+    "hash": "fc8d21b86652",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/word-grammar.test.ts": {
     "hash": "381e15f27a43",
     "reads": [
@@ -6949,7 +6956,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "e4c7b9458416",
+    "hash": "3f244d279356",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
