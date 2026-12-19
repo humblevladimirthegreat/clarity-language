@@ -93523,5 +93523,77 @@
       "id": "focus-epic",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T15:01:18.603Z",
+    "by": "session",
+    "command": {
+      "id": "focus-epic",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 5055,
+    "subject": {
+      "id": "focus-epic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:01:18.630Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T15:01:18.622Z",
+      "id": "focus-epic",
+      "kind": "session-landing-begun",
+      "main": "3f37902920a0dd06a82c3f65f020ebecde32f222",
+      "step": "pushed",
+      "tip": "c6c8f75b35def9f1807d032dcead6402fec1d3d4"
+    },
+    "seq": 5056,
+    "subject": {
+      "id": "focus-epic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:01:18.893Z",
+    "by": "session",
+    "command": {
+      "id": "focus-epic",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 5057,
+    "subject": {
+      "id": "focus-epic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:01:19.042Z",
+    "by": "session",
+    "command": {
+      "id": "focus-epic",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 5058,
+    "subject": {
+      "id": "focus-epic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:01:19.057Z",
+    "by": "session",
+    "command": {
+      "id": "focus-epic",
+      "kind": "session-ended"
+    },
+    "seq": 5059,
+    "subject": {
+      "id": "focus-epic",
+      "kind": "story"
+    }
   }
 ]

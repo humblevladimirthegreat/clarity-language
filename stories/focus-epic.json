@@ -95,23 +95,6 @@
     "by": "ui",
     "value": 0
   },
-  "sessionBuild": {
-    "claimed": "2026-12-19T14:34:13.908Z",
-    "landingBegun": {
-      "at": "2026-12-19T15:00:41.594Z",
-      "main": "8bec8ce1bc69c695c31e8aa9fd210837893e449a",
-      "step": "merged",
-      "tip": "c6c8f75b35def9f1807d032dcead6402fec1d3d4"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 70
-    },
-    "sessions": [
-      "c5ff2f16-cfff-4002-adc4-37fdc634d2fb"
-    ],
-    "worktree": ".claude/worktrees/focus-epic"
-  },
   "skipRetro": false,
   "staged": {}
 }
