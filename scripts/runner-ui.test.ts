@@ -1216,10 +1216,11 @@ describe("runner-ui page", () => {
   });
 
   it("lays the advice on parallel out as a line per number of stories, the heavy slots' busy share on each, the current one marked", () => {
-    const row = { stories: 2, seconds: 9300, overShare: 0.02, memorySamples: 1, slotBusy: 0.41, waitP90Ms: 38_800, waitRuns: 69 };
-    assert.deepEqual(adviceLines([{ ...row, stories: 3, memorySamples: 0, waitRuns: 0 }, row], 2), [
+    const row = { stories: 2, seconds: 9300, overShare: 0.02, memorySamples: 1, guardStops: 0, slotBusy: 0.41, waitP90Ms: 38_800, waitRuns: 69 };
+    assert.deepEqual(adviceLines([{ ...row, stories: 3, memorySamples: 0, waitRuns: 0 }, row, { ...row, stories: 4, guardStops: 2 }], 2), [
       { cells: ["2", "2h35m", "2% · 1 memory", "41%", "39s (69 runs)"], current: true },
       { cells: ["3", "2h35m", "2%", "41%", "—"], current: false },
+      { cells: ["4", "2h35m", "2% · 1 memory · 2 guard stops", "41%", "39s (69 runs)"], current: false },
     ]);
     assert.deepEqual(adviceLines([row], 4).at(-1), { cells: ["4", "—", "—", "—", "—"], current: true }, "the current parallel shows with no time measured");
     assert.deepEqual(adviceLines([row], 0), adviceLines([row], 9).filter((line) => !line.current), "parallel 0 marks no line and adds none");

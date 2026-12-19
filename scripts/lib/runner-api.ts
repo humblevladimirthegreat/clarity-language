@@ -211,7 +211,7 @@ export const statusBodySchema = z.object({
         verdict: z.enum(["raise", "hold", "lower"]),
         line: z.string(),
         rows: z.array(
-          z.object({ stories: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
+          z.object({ stories: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), guardStops: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
         ),
         /** The samples taken with no story under way, on their own line (`no story under way: …`). */
         idleLine: z.string(),

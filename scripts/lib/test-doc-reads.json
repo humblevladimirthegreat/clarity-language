@@ -1806,7 +1806,7 @@
     "tracked": true
   },
   "scripts/lib/parallel-advice.test.ts": {
-    "hash": "8ac71075c072",
+    "hash": "f3b31327b303",
     "reads": [
       "tsconfig.json"
     ],
@@ -2363,7 +2363,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "de06839d0a9b",
+    "hash": "9b26647b60d0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3487,7 +3487,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "2758d6829d93",
+    "hash": "c679e4f114d3",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
