@@ -234,6 +234,6 @@ export function slotLive(id: string, lock: RunnerLock | null, now: number, env: 
     context: read.context,
     memory: checkoutsMemory(env.mainRoot, checkouts, now),
     waits,
-    phaseWaits: phaseAt ? phaseWaits(files.log, checkouts, phaseAt) : null,
+    phaseWaits: phaseAt ? phaseWaits(files, checkouts, phaseAt) : null,
   };
 }

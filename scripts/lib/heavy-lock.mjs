@@ -51,6 +51,10 @@
 // start to its exit (holdSignals), so a signal reaches the script under both locks, and a signal that comes while no
 // flock runs ends the hold with 128 + its number, never a death by the signal. A process that
 // sees HEAVY_LOCK_HELD takes no lock (the build's own `npm test`, a scoped check's lints and tests).
+// A shared hold (a scoped check) appends a line when it ends to the shared-hold log beside the heavy-run log
+// (sharedHoldLogPath), in the heavy-run line's shape marked `kind: "shared"`, with no slot fields: `waitedMs` its wait
+// for an exclusive holder, `ranMs` its time holding the lock, a test-slot wait inside it included. A log of its own, so
+// no reader of the heavy-run log meets a kind it does not know.
 // A run of named test files (`npm test -- FILE`, and so a scoped check's test step) holds one of TEST_SLOTS test slots
 // (default 2), the files `0.lock` … in `test-slots/` of the common git directory (holdTestSlot), so the machine runs at
 // most that many named test runs at once, however many leaves are at work. The slot code is the heavy slots' (holdSlot):
@@ -100,6 +104,7 @@ const HARNESS_LOCK_HELD = "HARNESS_LOCK_HELD";
 const SLOTS_DIR = "heavy-slots";
 const TEST_SLOTS_DIR = "test-slots";
 const RUN_LOG_FILE = "heavy-runs.jsonl";
+const SHARED_LOG_FILE = "shared-holds.jsonl";
 /** The memory guard's log, beside the heavy-run log (memGuardLogPath). */
 const GUARD_LOG_FILE = "mem-guard.jsonl";
 /** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
@@ -275,6 +280,21 @@ export function heavyRunLogPath(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return join(heavySlotsDir(root, env, run), RUN_LOG_FILE);
   const main = mainCheckoutRoot(root, run);
   return main && join(main, "tmp", "state", RUN_LOG_FILE);
+}
+
+/**
+ * The shared-hold log, one JSON line per ended shared hold of a checkout's lock (a scoped check), marked
+ * `kind: "shared"`: `shared-holds.jsonl` in the heavy-run log's folder, so every checkout of the clone writes the one
+ * file. Null outside git.
+ */
+export function sharedHoldLogPath(root, env = process.env, run = cleanGit.git) {
+  const runs = heavyRunLogPath(root, env, run);
+  return runs && sharedLogBeside(runs);
+}
+
+/** The shared-hold log for heavy-run log `runs` (sharedHoldLogPath), for a caller that has found that log already. */
+export function sharedLogBeside(runs) {
+  return join(dirname(runs), SHARED_LOG_FILE);
 }
 
 /**
@@ -478,7 +498,7 @@ export async function holdHeavyLock(root, { shared = false, env = process.env, s
   const s = { ...REAL_SYS, ...sys };
   if (env.HEAVY_LOCK_HELD) return;
   await underSignals(s, async (guard) => {
-    if (shared) return holdLock(heavyLockPath(root, env, run), "HEAVY_LOCK_HELD", true, "a build", env, s, guard);
+    if (shared) return holdLock(heavyLockPath(root, env, run), "HEAVY_LOCK_HELD", true, "a build", env, s, guard, { root, git: run });
     if (env[CHECKOUT_HELD]) return holdHeavySlot(root, env, s, run, guard);
     const held = heavySlotsDir(root, env, run) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
     await holdLock(heavyLockPath(root, env, run), held, false, "a build or checks", env, s, guard);
@@ -581,20 +601,27 @@ export async function waitHarnessRun(root, name, file) {
 
 /**
  * Re-runs the calling script under `flock` on `lock` with `held`=1 set, and exits with its code; returns when there is
- * no lock to take. `guard` is the hold's signal listener (holdSignals).
+ * no lock to take. `guard` is the hold's signal listener (holdSignals). Given `log` (the checkout's `root` and the `git`
+ * that finds the log), a hold that ran goes in the shared-hold log (sharedHoldLogPath).
  */
-async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard) {
+async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard, log = null) {
   if (!lock || !hasFlock(sys)) return;
   if (guard.signal) return; // a signal came first, and the hold has exited
   closeSync(openSync(lock, "a"));
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
   const env = { ...baseEnv, [held]: "1" };
   const mode = shared ? ["-s"] : [];
-  let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, {}, sys, guard);
+  const asked = sys.now();
+  let started = asked;
+  const onStart = () => {
+    started = sys.now();
+  };
+  let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, { onStart }, sys, guard);
   if (run.code === BUSY && !run.started) {
     console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
-    run = await runFlock(mode, lock, command, env, {}, sys, guard);
+    run = await runFlock(mode, lock, command, env, { onStart }, sys, guard);
   }
+  if (log && run.started) logHeavyRun(log.root, baseEnv, { kind: "shared", asked, started, ended: sys.now(), exit: run.code }, log.git, sharedHoldLogPath(log.root, baseEnv, log.git));
   sys.exit(run.code);
 }
 
@@ -885,11 +912,11 @@ function slotPollMs(env) {
 }
 
 /**
- * Appends the ended run's line to the heavy-run log, found through `git`, with `run.kind` (`"test"`) when it is a test
- * run and none when it is a heavy run; a log that cannot be written costs only a warning.
+ * Appends the ended run's line to `file`, by default the heavy-run log found through `git`, with `run.kind` (`"test"`,
+ * `"shared"`) when it is a test run or a shared hold and none when it is a heavy run; a log that cannot be written costs
+ * only a warning.
  */
-function logHeavyRun(root, env, run, git) {
-  const file = heavyRunLogPath(root, env, git);
+function logHeavyRun(root, env, run, git, file = heavyRunLogPath(root, env, git)) {
   if (!file) return;
   const record = {
     ...(run.kind ? { kind: run.kind } : {}),

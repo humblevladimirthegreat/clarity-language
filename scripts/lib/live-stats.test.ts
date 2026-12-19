@@ -170,7 +170,7 @@ describe("live stats: checkouts and locks", () => {
     }
   });
 
-  it("sums the phase's heavy-lock and test-slot waits so far, and none when both are zero", () => {
+  it("sums the phase's heavy-lock and test-slot waits and its time holding the lock so far, and none when all are zero", () => {
     const f = fixture();
     try {
       const checkouts = storyCheckouts(f.root, "s1");
@@ -178,12 +178,19 @@ describe("live stats: checkouts and locks", () => {
       const log = join(f.root, "heavy-runs.jsonl");
       writeFileSync(log, [
         { checkout: wt, asked: at(-10), waitedMs: 9_000 },
-        { checkout: wt, asked: at(1), waitedMs: 60_000 },
-        { kind: "test", checkout: wt, asked: at(2), waitedMs: 30_000 },
-        { checkout: "/other", asked: at(3), waitedMs: 5_000 },
+        { checkout: wt, asked: at(1), waitedMs: 60_000, ranMs: 120_000 },
+        { kind: "test", checkout: wt, asked: at(2), waitedMs: 30_000, ranMs: 40_000 },
+        { checkout: "/other", asked: at(3), waitedMs: 5_000, ranMs: 5_000 },
       ].map(line).join(""));
-      assert.deepEqual(phaseWaits(log, checkouts, at(0)), { heavyMs: 60_000, testMs: 30_000 });
-      assert.equal(phaseWaits(log, checkouts, at(5)), null);
+      const shared = join(f.root, "shared-holds.jsonl");
+      writeFileSync(shared, [
+        { kind: "shared", checkout: wt, asked: at(-1), waitedMs: 0, ranMs: 90_000 },
+        { kind: "shared", checkout: wt, asked: at(2), waitedMs: 7_000, ranMs: 50_000 },
+        { kind: "shared", checkout: wt, asked: at(3), waitedMs: 0, ranMs: 10_000 },
+      ].map(line).join(""));
+      assert.deepEqual(phaseWaits({ log, shared }, checkouts, at(0)), { heavyMs: 60_000, testMs: 30_000, heldMs: 120_000, sharedMs: 60_000 });
+      assert.equal(phaseWaits({ log, shared }, checkouts, at(5)), null);
+      assert.deepEqual(phaseWaits({ log, shared: join(f.root, "none.jsonl") }, checkouts, at(0))?.sharedMs, 0, "no shared-hold log, no shared time");
     } finally {
       f.done();
     }

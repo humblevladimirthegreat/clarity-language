@@ -578,6 +578,25 @@ describe("heavy lock on a fake flock", () => {
     });
   });
 
+  it("logs a scoped check's shared hold once it ends: its wait for an exclusive holder and its time held, with no slot fields", async (t) => {
+    const errors = setup(t);
+    const slotsDir = mkdtempSync(join(dir, "slots-"));
+    const f = fakeFlock();
+    const holder = f.hold(heavy(), false);
+    const done = holdHeavyLock(dir, { shared: true, env: env({ HEAVY_SLOTS_DIR: slotsDir }), sys: f.sys });
+    await settle();
+    await advance(t, 3000);
+    holder.end(0);
+    await settle();
+    await advance(t, 5000);
+    f.spawned().at(-1)!.end(0);
+    await done;
+    assert.ok(!existsSync(join(slotsDir, "heavy-runs.jsonl")), "a shared hold writes no heavy-run line");
+    const lines = readFileSync(join(slotsDir, "shared-holds.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+    assert.deepEqual(lines.map(({ kind, waitedMs, ranMs, exit, slotsHeld, slots }) => ({ kind, waitedMs, ranMs, exit, slotsHeld, slots })), [{ kind: "shared", waitedMs: 3000, ranMs: 5000, exit: 0, slotsHeld: undefined, slots: undefined }]);
+    assert.deepEqual(errors, [`waiting for a build on this lock to finish (${heavy()})`]);
+  });
+
   // A run of named test files takes a test slot and no checkout lock: the heavy slots' code, on its own folder.
   describe("test slots", () => {
     let slotsDir = "";

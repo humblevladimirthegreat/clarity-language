@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { concurrent, heavyWaitMs, stepUsage, testWaitMs } from "./run-line-join.ts";
+import { concurrent, heavyHeldMs, heavyWaitMs, sharedHeldMs, stepUsage, testWaitMs } from "./run-line-join.ts";
 import type { HeavyRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
@@ -87,5 +87,22 @@ describe("run line join", () => {
     assert.equal(testWaitMs(line, run, runs), 3000);
     assert.equal(heavyWaitMs(line, run, runs), 32000);
     assert.equal(testWaitMs(line, run, []), undefined);
+  });
+
+  it("heavyHeldMs sums the heavy runs' time held and sharedHeldMs the shared holds', each counting no other kind", () => {
+    const run = "/repo/.claude/worktrees/story";
+    const ran = (r: HeavyRun, ranMs: number, kind?: "test" | "shared"): HeavyRun => ({ ...r, ranMs, ...(kind ? { kind } : {}) });
+    const runs = [
+      ran(heavy(run, 11, 1000), 60_000),
+      ran(heavy("/repo/tmp/worktrees/story.J1", 12, 0), 30_000, "shared"),
+      ran(heavy(run, 13, 0), 20_000, "shared"),
+      ran(heavy(run, 14, 0), 5_000, "test"),
+      ran(heavy("/repo", 15, 0), 7_000),
+      ran(heavy(run, 25, 0), 9_000, "shared"),
+    ];
+    assert.equal(heavyHeldMs(line, run, runs), 60_000);
+    assert.equal(sharedHeldMs(line, run, runs), 50_000);
+    assert.equal(heavyWaitMs(line, run, runs), 1000, "a shared hold's wait is no heavy-lock wait");
+    assert.equal(sharedHeldMs(line, run, []), undefined);
   });
 });

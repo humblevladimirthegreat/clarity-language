@@ -11,9 +11,9 @@ import { RUN_LINE_SCHEMA } from "./full-runs-line.ts";
 import { lineKinds } from "./git-line-stats.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 import { storyFile } from "./plan-paths.ts";
-import { heavyWaitMs, testWaitMs } from "./run-line-join.ts";
+import { heavyHeldMs, heavyWaitMs, sharedHeldMs, testWaitMs } from "./run-line-join.ts";
 import { agentsByType, peakContext, sessionPeakContext, sessionSubagents, unitCosts } from "./session-agents.ts";
-import { readHeavyRuns, readTestRuns } from "./token-report-story.ts";
+import { readHeavyRuns, readSharedRuns, readTestRuns } from "./token-report-story.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /**
@@ -86,6 +86,8 @@ function contextWarned(root: string, key: string): boolean {
  * The exit fields of a session line: `wall_ms`; `commits` and `lines` (`lineKinds`) of `headStart..headEnd`, absent
  * when either head is null or git fails; `heavy_wait_ms`, the heavy-lock wait of `cwd`'s runs inside the session,
  * absent when there is no heavy-run log; `test_wait_ms`, their test-slot wait, absent when the log holds no test run;
+ * `heavy_held_ms`, their time holding the heavy lock exclusive, absent as `heavy_wait_ms`; `shared_held_ms`, their time
+ * holding it shared (the scoped checks', summed), absent when the log holds no shared hold;
  * `peak_context`, the largest context of any one call of the session's own (`ownLines`, else its transcript in a
  * project folder), absent when it cannot be read; `context_warned`, true when the context hook warned the session as a
  * phase owner (its marker in `hookRoot`'s, else `cwd`'s `tmp/`), absent otherwise; `agents` (`agentsByType`, each type
@@ -101,10 +103,15 @@ export function endFields(o: EndInput): Record<string, unknown> {
     if (lines) fields["lines"] = lines;
   }
   const span = { start: o.start.toISOString(), end: o.end.toISOString() };
-  const wait = heavyWaitMs(span, o.cwd, readHeavyRuns(o.mainRoot));
+  const heavyRuns = readHeavyRuns(o.mainRoot);
+  const wait = heavyWaitMs(span, o.cwd, heavyRuns);
   if (wait !== undefined) fields["heavy_wait_ms"] = wait;
   const testWait = testWaitMs(span, o.cwd, readTestRuns(o.mainRoot));
   if (testWait !== undefined) fields["test_wait_ms"] = testWait;
+  const held = heavyHeldMs(span, o.cwd, heavyRuns);
+  if (held !== undefined) fields["heavy_held_ms"] = held;
+  const shared = sharedHeldMs(span, o.cwd, readSharedRuns(o.mainRoot));
+  if (shared !== undefined) fields["shared_held_ms"] = shared;
   const peak = o.ownLines ? peakContext(o.ownLines) : sessionPeakContext(o.session, o.mainRoot, o.projects);
   if (peak !== undefined) fields["peak_context"] = peak;
   if (contextWarned(o.hookRoot ?? o.cwd, o.session)) fields["context_warned"] = true;

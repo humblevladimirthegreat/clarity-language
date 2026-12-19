@@ -18,7 +18,7 @@ const cell = (text: string, title: string | null = null, tone: Cell["tone"] = nu
 const dash = (): Cell => cell(DASH, null, "muted");
 
 /** The row's fact names, in the order `doneCells` gives its cells. */
-export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "L/$", "Stops"] as const;
+export const DONE_HEADS = ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Lock held", "Model · effort", "Peak context", "L/$", "Stops"] as const;
 
 /** A row's fact names after its Story, Epic, Done and Stops, which its head shows as its id, badges and time. */
 type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" | "Stops">;
@@ -27,7 +27,7 @@ type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" |
  * The facts a row's summary line shows, each with the word before its value (null for a fact whose value says what
  * it is, `0.24 pts`); the rest wait in its breakdown (`DETAIL_HEADS`), so a closed row stays short.
  */
-const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"], ["Waits", "waits"], ["Peak context", "peak"], ["L/$", "L/$"]];
+const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"], ["Waits", "waits"], ["Lock held", "held"], ["Peak context", "peak"], ["L/$", "L/$"]];
 
 /** The facts a row's breakdown lists, each under its name, before its lines by kind and its steps. */
 export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Model · effort"];
@@ -41,7 +41,7 @@ function factsOf(row: DoneRow, heads: readonly (readonly [FactHead, string | nul
   return heads.map(([head, word]) => ({ word, head, cell: cells[DONE_HEADS.indexOf(head)]! }));
 }
 
-/** A row's summary line: its cost, its time from taken up to done, its phases against its first estimate, its lock waits, its peak context and its lines per dollar. */
+/** A row's summary line: its cost, its time from taken up to done, its phases against its first estimate, its lock waits, its time holding the heavy lock, its peak context and its lines per dollar. */
 export function doneFacts(row: DoneRow): DoneFact[] {
   return factsOf(row, SUMMARY_WORDS);
 }
@@ -120,6 +120,14 @@ function waitsCell(waits: DoneRow["waits"]): Cell {
   return cell(span(kept.reduce((a, b) => a + b, 0)), title);
 }
 
+/** The Lock held cell: the heavy lock's time held, exclusive and shared summed, each part in the title; `—` when neither is recorded. */
+function heldCell(held: DoneRow["held"]): Cell {
+  if (held.heavy === null && held.shared === null) return dash();
+  const part = (ms: number | null): string => (ms === null ? "not recorded" : span(ms));
+  const title = `exclusive (builds, full test runs, engine-diff, npm ci): ${part(held.heavy)}\nshared (scoped checks, each counted): ${part(held.shared)}`;
+  return cell(span((held.heavy ?? 0) + (held.shared ?? 0)), title);
+}
+
 /** The kind whose lines a lines-per-dollar figure leaves out: tool-written, so it says nothing of the work. */
 const UNCOUNTED_KIND = "generated";
 
@@ -157,6 +165,7 @@ export function doneCells(row: DoneRow): Cell[] {
     changes === null ? dash() : cell(changesText(changes), kindsTitle(changes.lines)),
     elapsedText === null ? dash() : cell(elapsedText, "from taken up to done"),
     waitsCell(row.waits),
+    heldCell(row.held),
     row.model === null ? dash() : cell(`${row.model} · ${row.effort ?? DASH}`),
     peakCell(row.peak, row.warned, null),
     perDollarCell(changes, spent),
@@ -172,7 +181,7 @@ function stepName(step: DoneStep): string {
   return step.tag ? `${step.step} (${step.tag})` : step.step;
 }
 
-/** One step's line: its cost (or a skipped step's reason), window points, model, duration, waits, peak context, change stats, and a `shared` mark. */
+/** One step's line: its cost (or a skipped step's reason), window points, model, duration, waits, heavy-lock time held, peak context, change stats, and a `shared` mark. */
 export function stepLine(step: DoneStep): StepLine {
   const parts: Cell[] = [];
   if (step.skipped !== null) parts.push(cell(`skipped: ${step.skipped}`, null, "muted"));
@@ -182,6 +191,8 @@ export function stepLine(step: DoneStep): StepLine {
   if (step.wallMs !== null) parts.push(cell(span(step.wallMs), "duration"));
   if (step.heavyWaitMs !== null && step.heavyWaitMs > 0) parts.push(cell(`heavy ${span(step.heavyWaitMs)}`, "heavy-lock wait"));
   if (step.testWaitMs !== null && step.testWaitMs > 0) parts.push(cell(`test ${span(step.testWaitMs)}`, "test-slot wait"));
+  const held = (step.heavyHeldMs ?? 0) + (step.sharedHeldMs ?? 0);
+  if (held > 0) parts.push(cell(`held ${span(held)}`, `heavy lock held: exclusive ${span(step.heavyHeldMs ?? 0)}, shared ${span(step.sharedHeldMs ?? 0)}`));
   if (step.peak !== null || step.warned) {
     const agents = step.agents.length === 0 ? null : step.agents.map((a) => `${a.type}: ${Math.round(a.peak / 1000)}k`).join("\n");
     parts.push(peakCell(step.peak, step.warned, agents));

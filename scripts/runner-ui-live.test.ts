@@ -65,8 +65,17 @@ describe("runner UI: a slot's live readouts", () => {
   });
 
   it("shows the phase's lock waits so far, and nothing when both are zero", () => {
+    const held = { heldMs: 0, sharedMs: 0 };
     assert.equal(row(base, "lock waits"), undefined);
-    assert.equal(row({ ...base, phaseWaits: { heavyMs: 3 * 60_000, testMs: 0 } }, "lock waits")?.text, "heavy lock 3m");
-    assert.equal(row({ ...base, phaseWaits: { heavyMs: 3 * 60_000, testMs: 30_000 } }, "lock waits")?.text, "heavy lock 3m, test slot <1m");
+    assert.equal(row({ ...base, phaseWaits: { heavyMs: 3 * 60_000, testMs: 0, ...held } }, "lock waits")?.text, "heavy lock 3m");
+    assert.equal(row({ ...base, phaseWaits: { heavyMs: 3 * 60_000, testMs: 30_000, ...held } }, "lock waits")?.text, "heavy lock 3m, test slot <1m");
+    assert.equal(row({ ...base, phaseWaits: { heavyMs: 3 * 60_000, testMs: 0, ...held } }, "lock held"), undefined);
+  });
+
+  it("shows the phase's time holding the heavy lock, exclusive and shared summed, the split in its title", () => {
+    const live = { ...base, phaseWaits: { heavyMs: 0, testMs: 0, heldMs: 4 * 60_000, sharedMs: 6 * 60_000 } };
+    assert.equal(row(live, "lock waits"), undefined);
+    assert.equal(row(live, "lock held")?.text, "10m");
+    assert.match(row(live, "lock held")?.title ?? "", /exclusive 4m .* shared 6m/);
   });
 });

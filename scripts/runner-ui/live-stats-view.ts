@@ -2,7 +2,8 @@
  * The runner UI page's live readouts on a slot's card, with no DOM (docs/meta/procedures/queues.md#the-runner-ui):
  * from `/api/status`'s `live` entry for the slot's story, the rows `now` (its owner's activity and for how long, its
  * subagent's beside `subagent`, or a lock wait in its place), `last check`, `quiet` (only once it has gone quiet),
- * `context`, `memory` and `lock waits` (the phase's so far, only when there are any). `cards.ts` draws them.
+ * `context`, `memory`, `lock waits` and `lock held` (the phase's so far, each only when there are any). `cards.ts`
+ * draws them.
  */
 import type { SlotLiveView } from "../lib/runner-api.ts";
 import type { CardRow } from "./card-row.ts";
@@ -77,7 +78,11 @@ export function liveRows(live: SlotLiveView | undefined, now: Date): CardRow[] {
   const w = live.phaseWaits;
   if (w) {
     const parts = [...(w.heavyMs ? [`heavy lock ${span(w.heavyMs, now)}`] : []), ...(w.testMs ? [`test slot ${span(w.testMs, now)}`] : [])];
-    rows.push(["lock waits", { text: parts.join(", "), title: "this phase's waits so far, from the heavy-run log" }]);
+    if (parts.length) rows.push(["lock waits", { text: parts.join(", "), title: "this phase's waits so far, from the heavy-run log" }]);
+    if (w.heldMs || w.sharedMs) {
+      const title = `this phase's time holding the heavy lock so far, over the runs that ended, from the heavy-run log: exclusive ${span(w.heldMs, now)} (builds, full test runs, engine-diff, npm ci), shared ${span(w.sharedMs, now)} (scoped checks; side by side ones each count)`;
+      rows.push(["lock held", { text: span(w.heldMs + w.sharedMs, now), title }]);
+    }
   }
   return rows;
 }

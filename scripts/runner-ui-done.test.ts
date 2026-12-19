@@ -53,7 +53,7 @@ const FULL_LIFE: Done = {
 
 /** The run lines of `full`: both phase 1 sessions, the retro, the rebase and its merger's `verify`. */
 const FULL_LINES: RunLine[] = [
-  line("full", "phase 1", "2026-12-18T10:01:00.000Z", { role: "phase", wall_ms: 600_000, heavy_wait_ms: 60_000, test_wait_ms: 5_000, peak_context: 182_400, context_warned: true, cost_usd: 10, files_changed: 10, lines_added: 100, lines_removed: 5, lines_modified: 3, commits: 4, agents: [{ type: "worker", count: 2, cost_usd: 1, output_tokens: 10, model: "sonnet", peak_context: 90_000 }] }),
+  line("full", "phase 1", "2026-12-18T10:01:00.000Z", { role: "phase", wall_ms: 600_000, heavy_wait_ms: 60_000, test_wait_ms: 5_000, heavy_held_ms: 120_000, shared_held_ms: 180_000, peak_context: 182_400, context_warned: true, cost_usd: 10, files_changed: 10, lines_added: 100, lines_removed: 5, lines_modified: 3, commits: 4, agents: [{ type: "worker", count: 2, cost_usd: 1, output_tokens: 10, model: "sonnet", peak_context: 90_000 }] }),
   line("full", "phase 1", "2026-12-18T10:20:00.000Z", { role: "phase", wall_ms: 300_000, heavy_wait_ms: 0, peak_context: 120_000, cost_usd: 5 }),
   line("full", "retro", "2026-12-18T10:30:00.000Z", { role: "retro", wall_ms: 60_000 }),
   line("full", "rebase", "2026-12-18T10:40:00.000Z", { role: "run-merger", wall_ms: 30_000, cost_usd: 0.8, files_changed: 300, commits: 120 }),
@@ -87,7 +87,7 @@ const BARE_FACTS: DoneFacts = {
 describe("the Done panel's rows", () => {
   it("builds a row from a story with changes, spent and run lines, its cells in section 6's order", () => {
     const row = doneRow(FULL_FACTS);
-    assert.deepEqual(DONE_HEADS, ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Model · effort", "Peak context", "L/$", "Stops"]);
+    assert.deepEqual(DONE_HEADS, ["Story", "Epic", "Done", "Phases", "Cost", "Changes", "Elapsed", "Waits", "Lock held", "Model · effort", "Peak context", "L/$", "Stops"]);
     const cells = doneCells(row);
     assert.deepEqual(cells.map((c) => c.text), [
       "full",
@@ -98,6 +98,7 @@ describe("the Done panel's rows", () => {
       "14 files · +1,828 −312 ~290 · 9 commits",
       "1h 00m",
       "1m08s",
+      "5m00s",
       "opus · xhigh",
       "182k !",
       "113",
@@ -106,16 +107,17 @@ describe("the Done panel's rows", () => {
     assert.match(cells[4]!.title!, /^\$16\.00 \(1 step unpriced\)$/, "the dollars go in the cost's title");
     assert.equal(cells[5]!.title, "code +1,500 −300, 12 moved\ngenerated +328 −12, 0 moved", "the merge's lines by kind in the title");
     assert.equal(cells[7]!.title, "heavy lock: 1m00s\ntest slots: 5s\nmerge lock: 3s");
-    assert.equal(cells[10]!.title, "1,800 lines added + removed (generated left out) / $16.00 (1 step unpriced)", "L/$ counts every kind but generated");
+    assert.equal(cells[8]!.title, "exclusive (builds, full test runs, engine-diff, npm ci): 2m00s\nshared (scoped checks, each counted): 3m00s");
+    assert.equal(cells[11]!.title, "1,800 lines added + removed (generated left out) / $16.00 (1 step unpriced)", "L/$ counts every kind but generated");
     assert.equal(row.label, null);
   });
 
   it("shows — for each figure no source keeps on a story with no changes, spent or run lines", () => {
     const row = doneRow(BARE_FACTS);
     const cells = doneCells(row);
-    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
+    assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
     assert.deepEqual(stepLines(row), [{ name: "no steps were recorded", parts: [] }]);
-    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases", "Waits", "Peak context", "L/$"], "the summary line");
+    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases", "Waits", "Lock held", "Peak context", "L/$"], "the summary line");
     assert.deepEqual(detailFacts(row).map((f) => [f.head, f.cell.text]), [["Changes", DASH], ["Model · effort", DASH]], "the rest wait in the breakdown");
   });
 
@@ -146,8 +148,8 @@ describe("the Done panel's rows", () => {
     const lines = stepLines(doneRow(FULL_FACTS));
     assert.deepEqual(lines.map((l) => l.name), ["phase 1", "phase 1", "retro", "rebase", "rebase (verify)", "merge"]);
     const first = lines[0]!.parts.map((p) => p.text);
-    assert.deepEqual(first, [formatPoints(calculatedPoints(10)), "3.0 window", "opus", "10m00s", "heavy 1m00s", "test 5s", "182k !", "10 files · +100 −5 ~3 · 4 commits"]);
-    assert.match(lines[0]!.parts[6]!.title!, /worker: 90k/, "each agent type's peak in the peak's title");
+    assert.deepEqual(first, [formatPoints(calculatedPoints(10)), "3.0 window", "opus", "10m00s", "heavy 1m00s", "test 5s", "held 5m00s", "182k !", "10 files · +100 −5 ~3 · 4 commits"]);
+    assert.match(lines[0]!.parts[7]!.title!, /worker: 90k/, "each agent type's peak in the peak's title");
     assert.ok(lines[1]!.parts.some((p) => p.text === "shared"), "a shared entry is marked");
     assert.deepEqual(lines[2]!.parts.map((p) => p.text), ["skipped: one phase, no incident", "1m00s"], "a skipped step's reason in place of its cost");
     assert.match(lines[3]!.parts.at(-1)!.title!, /commits it brought in from main/, "a rebase's stats say they hold main's commits");
@@ -334,10 +336,10 @@ describe("the Done panel", () => {
     assert.ok(!full.classList.contains("merged"), "a merged story's card has no edge of its own");
     assert.equal(full.querySelector(".done-story")!.textContent, "full");
     assert.deepEqual([...full.querySelectorAll(".done-head .badge")].map((b) => [b.textContent, b.className]), [["workflow", "badge kind-epic"], ["1 stop", "badge bad"], ["context", "badge warn"]]);
-    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2", "waits 1m08s", "peak 182k !", "L/$ 113"]);
+    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2", "waits 1m08s", "held 5m00s", "peak 182k !", "L/$ 113"]);
     assert.equal(full.querySelector(".done-when button")!.textContent, "Open");
     assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-head .badge")], [], "no epic, no stops, no warning: no badges");
-    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`, `waits ${DASH}`, `peak ${DASH}`, `L/$ ${DASH}`]);
+    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`, `waits ${DASH}`, `held ${DASH}`, `peak ${DASH}`, `L/$ ${DASH}`]);
   });
 
   it("expands a card on a click into its other facts, its lines by kind and its steps, keeps it open across a poll, and collapses it on a second click", async () => {
