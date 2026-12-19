@@ -2,7 +2,7 @@
   "ceiling": 80,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "forms-role-letters",
   "haltOnPark": false,
   "parallel": 2,
   "phaseCap": 8,
