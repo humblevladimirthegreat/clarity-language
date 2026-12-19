@@ -4447,6 +4447,17 @@
     ],
     "tracked": true
   },
+  "src/forms/code-respell.test.ts": {
+    "hash": "eae2e31abe66",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/drill.test.ts": {
     "hash": "aebc6dc84a83",
     "reads": [
