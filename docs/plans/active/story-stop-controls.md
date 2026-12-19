@@ -1,27 +1,27 @@
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done (C1 and C3 committed); phase 2 takes C2
+**Status:** IN PROGRESS, 2026-12-19, phase 2 done (C1, C3 and C2 committed); phase 3 takes C4
 
 **Landable cut:** C1 (no Done item holds through it yet: D5's store half is in, its runner UI half is C5's)
 
 ## Work map
 
-- D1 (pause: record field, `backlog pause` / `unpause`, the runner's hold at a step boundary, the UI control, the stage word): C1 (field, stage word: done), C2 (commands), C4 (runner hold, slot freed), C5 (UI). Open.
-- D2 (`cut --now`: end one slot, reset to the landable cluster's last commit, gate and merge with no owner, else a short owner session): C3 (stopping one slot: done), C2 (flag, warning about uncommitted work), C4 (reset, split, merge), C6 (docs). Open.
-- D3 (`abort`: tag, remove worktree, branch, handoff, run state; `--requeue` / `--remove` / `--turn-down` / `--to-idea`; `after` refusal and `--force`): C3 (stopping a phase under way: done), C2 (command), C4 (the runner's side), C6 (docs). Open.
-- D4 (`cut --rest idea` and `--rest drop`): C1 (`CUT_RESTS`: done), C2 (flag), C4 (prompt and runner), C6 (docs). Open.
+- D1 (pause: record field, `backlog pause` / `unpause`, the runner's hold at a step boundary, the UI control, the stage word): C1 (field, stage word: done), C2 (commands: done), C4 (runner hold, slot freed), C5 (UI). Open.
+- D2 (`cut --now`: end one slot, reset to the landable cluster's last commit, gate and merge with no owner, else a short owner session): C3 (stopping one slot: done), C2 (flag, warning about uncommitted work: done), C4 (reset, split, merge), C6 (docs). Open.
+- D3 (`abort`: tag, remove worktree, branch, handoff, run state; `--requeue` / `--remove` / `--turn-down` / `--to-idea`; `after` refusal and `--force`): C3 (stopping a phase under way: done), C2 (command: done), C4 (the runner's side), C6 (docs). Open.
+- D4 (`cut --rest idea` and `--rest drop`): C1 (`CUT_RESTS`, the flag: done), C2 (its words in `cut`: done), C4 (prompt and runner), C6 (docs). Open.
 - D5 (cut mark and pause as fields of the story's record, store version raised, upgrade step, shown by `--status` and the runner UI): C1 (store, upgrade, `--status`: done), C5 (runner UI). Open.
 - D6 (runner UI: Cut, Abort, Pause per slot, each confirmed and showing the **Landable cut:** line): C5. Open.
 - D7 (wording *cut by the user* in `acceptSplit`, `addSplitDependents`, `logSplitNotes`): C4. Open.
-- D8 (cloud and session builds: work there, or each refusal names what to do): C2 (refusals), C6 (docs). Open.
-- D9 (`abort --retro`): C2 (flag), C4 (the runner runs the retro). Open.
+- D8 (cloud and session builds: work there, or each refusal names what to do): C2 (refusals: done), C6 (docs). Open.
+- D9 (`abort --retro`): C2 (flag, mark: done), C4 (the runner runs the retro). Open.
 
 - C1 (D1, D4, D5): landable. Done.
 - C3 (D2, D3): not landable (a way to stop one slot that nothing calls yet). Done.
-- C2 (D1, D2, D3, D4, D8, D9): not landable (pause, `cut --now` and abort marks that the runner does not read yet).
+- C2 (D1, D2, D3, D4, D8, D9): not landable (pause, `cut --now` and abort marks that the runner does not read yet). Done.
 - C4 (D1, D2, D3, D4, D7, D9): landable (every command works from the CLI; the UI and the docs follow).
 - C5 (D1, D5, D6): landable.
 - C6 (D2, D3, D4, D8): landable (docs only).
 
-**Forecast:** C2 ~97k (phase 2), C4 ~71k and C5 ~78k (phase 3, or C5 with C6 in phase 4), C6 ~25k: three or four phases in all, under the `phaseCap` of 6.
+**Forecast:** C4 ~71k (phase 3), C5 ~78k and C6 ~25k (phase 4): four phases in all, under the `phaseCap` of 6.
 
 ## Done items that hold
 
@@ -38,40 +38,36 @@ none
 - `scripts/lib/launch-requests.ts`, `scripts/lib/launch-requests.test.ts`
 - `scripts/launch-driver.ts`, `scripts/launch-driver.test.ts`
 - `scripts/lib/run-queue-procs.test.ts`
+- `scripts/backlog.ts`, `scripts/backlog.test.ts`, `scripts/lib/backlog-cli.ts`
+- `scripts/lib/backlog-commands.ts`, `scripts/lib/backlog-commands.test.ts`
+- `scripts/lib/story-abort.ts`
+- `scripts/lib/git-scenes/cli-backlog.ts`, `scripts/lib/git-answers/cli-backlog.json`
 
 ## Clusters left
 
 In order:
 
-1. **C2 (D1, D2, D3, D4, D8, D9): the commands.** `backlog pause <id>` / `unpause <id>`; `cut --now` (says before it acts that uncommitted work in the run worktree is thrown away) and `--rest idea|drop`; `abort <id> "<reason>"` with `--requeue` (default), `--remove`, `--turn-down`, `--to-idea`, `--force`, `--retro`: it tags the branch tip `aborted/<id>/<date>`, then removes the run worktree, the branch, the handoff and the run state; refuses a story named in another's `after` without `--force`, listing them. Refusals for the cloud and session builds name what to do. `remove` and `turn-down` take a started story only through `abort`. A new module for abort's steps (`scripts/lib/story-abort.ts`) keeps `backlog.ts` small. An abort or `cut --now` of a story a live runner holds only records its mark (the runner ends the phase, C4); one no live runner holds is done by the command itself (abort), or refused for `--now` with the reason. Files:
-   - `scripts/lib/backlog-cli.ts:1-60`, `:300-340` (the `cut` command), `:640-771` (`backlogArgs`)
-   - `scripts/backlog.ts:1-80` (imports), `:180-305` (`turnDown`, `removeStory`, `cutStory`), `:740-843` (`runCommand`)
-   - `scripts/lib/backlog-commands.ts` (`CLOUD_OWNED`, `SESSION_OWNED`; an abort mark, if C2 records one, is a new command beside `cut-set`)
-   - `scripts/backlog.test.ts` (the `cut` tests at about 1219-1253; read by grep)
-   - new `scripts/lib/story-abort.ts` and its test
-2. **C4 (D1, D2, D3, D4, D7, D9): the runner.** The pause holds a story at its next step boundary and frees its slot, with no stop; the loop does not take a paused story up; `cut --now` and an abort under way end the slot with `endStoryPhase` (Facts), reset the run branch to the landable cluster's last commit (commits named `<id> C<n>:` or `<id> C<m>, C<n>:`), and then by decision 2 (a) below; `--rest idea|drop` in the cut prompt and in `acceptSplit`; *cut by the user* in place of *at the phase cap* in the three functions when the split came from a user's cut; `abort --retro` has the runner run the retro before the removal. The runner's slot facts gain `paused` for the stage word (`runner-status.ts`, which builds `SlotStageFacts`). Files:
+1. **C4 (D1, D2, D3, D4, D7, D9): the runner.** The pause holds a story at its next step boundary and frees its slot, with no stop; the loop does not take a paused story up; `cut --now` and an abort under way end the slot with `endStoryPhase` (Facts), reset the run branch to the landable cluster's last commit (commits named `<id> C<n>:` or `<id> C<m>, C<n>:`), and then by decision 2 (a) below; `--rest idea|drop` in the cut prompt and in `acceptSplit`; *cut by the user* in place of *at the phase cap* in the three functions when the split came from a user's cut; `abort --retro` has the runner run the retro before the removal. The runner's slot facts gain `paused` for the stage word (`runner-status.ts`, which builds `SlotStageFacts`). Files:
    - `scripts/lib/run-queue-phases.ts:55-125` (the cut read, the launch), `:195-215` (`clearCut` after `DONE`), `:290-310` (`cutStop`), `:385-430` (the merge steps), `:840-880` (`retro`)
+   - the abort's side: a story with an `abort` mark (Facts) is carried out by `finishAbort` once no phase of it runs: a held story's phase is ended first with `endStoryPhase`, an abort with `retro` runs the retro first (its tips file committed to `main` alone), and a marked story the runner does not hold is carried out at its next pick, or at its next start
    - `scripts/lib/run-queue-split.ts` (whole, 107 lines)
    - `scripts/conduct.ts:120-140` (`--cut`), `:195-225` (`conductArgs`, `parseArgs`), `:243-260` (`buildPrompt`); `scripts/conduct.test.ts`
    - `scripts/run-queue.ts` (the pick, by grep for `rankedNext` and `slotBlock`; where a slot runs `runPhases`, about 1100-1120)
    - `scripts/lib/run-queue-procs.ts` (open: see Open files)
    - `scripts/lib/runner-status.ts` (slot facts: `paused`)
    - `scripts/run-queue-cut.test.ts` (whole, 50 lines; still passes as it stands), or new `scripts/run-queue-stop-now.test.ts` for the new runner tests
-3. **C5 (D1, D5, D6): the runner UI.** **Cut**, **Abort** and **Pause** / **Resume** per slot, each with a confirmation that shows the handoff's **Landable cut:** line; the status body carries the cut, the pause and that line (`backlogStorySchema` gains `cut` and `paused`, as `run-queue-status.ts`'s `BacklogStoryView` already has). The server runs the `backlog` commands as it does for `resume-story`. Files:
+2. **C5 (D1, D5, D6): the runner UI.** **Cut**, **Abort** and **Pause** / **Resume** per slot, each with a confirmation that shows the handoff's **Landable cut:** line; the status body carries the cut, the pause and that line (`backlogStorySchema` gains `cut` and `paused`, as `run-queue-status.ts`'s `BacklogStoryView` already has). The server runs the `backlog` commands as it does for `resume-story`. Files:
    - `scripts/lib/runner-api.ts:95-210` (`statusSlotSchema`, `statusBodySchema`), `:225-246` (`backlogStorySchema`), `:405-532` (`ACTIONS`, `ACTION_SCHEMAS`)
    - `scripts/runner-ui.ts:220-260` (the action switch)
    - `scripts/runner-ui/cards.ts:220-360` (slot cards and their buttons), `scripts/runner-ui/story-marks.ts`, `scripts/runner-ui/stage-view.ts`
    - `scripts/runner-ui.test.ts`, `scripts/runner-ui-live.test.ts` (by grep)
-4. **C6 (D2, D3, D4, D8): the docs.** Files:
+3. **C6 (D2, D3, D4, D8): the docs.** Files:
    - `docs/meta/procedures/queues.md` (`#cutting-a-story`: the mark is now in the store, `--now`, `--rest idea|drop`; `#stops`; `#the-driver-session`: a loop step for the cancel entry, as in Facts)
    - `docs/meta/procedures/conducting.md` (`#cap-cut`: `--rest idea|drop`, the short split session)
-   - `docs/meta/procedures/backlog.md` (`#commands-and-checks`, `#turning-down`: `pause`, `abort`; `#story-state-files`: the record holds `cut` and `paused`)
+   - `docs/meta/procedures/backlog.md` (`#commands-and-checks`, `#turning-down`: `pause`, `unpause`, `abort`, and `remove` / `turn-down` of a started story only through `abort`; `#story-state-files`: the record holds `cut`, `paused` and `abort`)
 
 ## Open files
 
-- `scripts/backlog.ts`: C1 changed only `cutStory` (lines about 276-301) to write the mark through `writeCut(root, id, mark, by)` / `clearCut(root, id, by)` with no file path in its lines; C2 adds `--now`, `--rest idea|drop`, `pause`, `unpause`, `abort`, and the `remove` / `turn-down` route through `abort`.
-- `scripts/backlog.test.ts`: C1 moved the two `backlog: cut` tests (about 1219-1253) onto the store (`storeFor(root).story(storyId("r"))?.cut`); C2 adds its own tests there.
-- `scripts/lib/backlog-commands.ts` (and its test): C1 added `cut-set`, `cut-cleared`, `pause-set`; C2 may add an abort command beside them.
 - `scripts/lib/run-queue-procs.ts`: C3 tracks only `runAgent` and the `conduct` spawn by story; `runLogged`, `capture` and `npmRun` (npm ci, the gate's npm scripts, optimize, retro-pack) are not tracked by story, so `killStory` leaves them. C4 decides whether a `cut --now` during the gate must end those too (that needs a story id through `Deps` and the runner's phase loop, `scripts/lib/run-queue-phases.ts`).
 
 ## Facts
@@ -92,6 +88,10 @@ In order:
     then: npm run -s launch-driver -- done <request> --agent <its agent id> --error cancelled
   ```
   The driver stops that agent with TaskStop, then runs the `done` line; an agent that had already finished gets one `done` only. `waitForRequest` returns `WaitEntry | null`, `{ kind: "launch" | "cancel"; request }`.
+- **Abort mark** (`scripts/lib/backlog-record.ts`): `ABORT_THENS = ["requeue", "remove", "turn-down", "to-idea"]`, `AbortThen`; `abortMarkSchema` / `AbortMark` = `{ reason, then: AbortThen, force?: true, retro?: true, by: Who, at: ISO }`; `StoryRecord` gains `abort?: AbortMark`, outside `life`, under store version 14 (no upgrade step: version 14 is not on `main` yet). Commands: `{ kind: "abort-set", id, mark }` (not `OWNED_BY_SESSION`) and `{ kind: "aborted", id }` (`OWNED_BY_SESSION`): the life goes back to `todo` (`toTodo`, so `takenUp`, phases and journal go) with its stop lifted, and `cut`, `paused` and `abort` go; priority, `spent` and sessions stay.
+- **`scripts/lib/story-abort.ts`** exports `ABORT_THENS`, `AbortMark`, `AbortThen`, `readAbort(root, id, git?): AbortMark | null`, `writeAbort(root, id, mark, by, git?)`, `abortRun(root, id, mark, git, now): string[]` (tags `run/<id>`'s tip `aborted/<id>/<YYYY-MM-DD>`, then `-2`, `-3` the same day; folds the worktree's run state; `git worktree remove --force`; `git branch -D`; one commit on `main` deleting the handoff and run state where `main` has them, `<id>: aborted (<reason>), its handoff and its run state deleted`; then sends `aborted`; each git refusal throws naming what is done), `ideaPath(id)` = `docs/backlog/ideas/<id>.md`, `ideaText(storyText, id, reason, day)` and `storyToIdea(root, id, reason, by, git, now)` (one commit writing the idea and deleting the story file, then `removed`).
+- **`finishAbort(root, id, git = realGit, now = () => new Date(), given: AbortMark | null = null): string[]`**, exported from `scripts/backlog.ts`, is what the runner calls to carry out an abort mark (C4): it reads the mark when `given` is null (throws when there is none), runs `abortRun`, then requeues, or runs `removeStory` (with `{ force }`, which skips the live runner's check, so the runner may call it for a story its lock holds), `turnDown` (with `force`) or `storyToIdea`, each as `mark.by`. An outcome that fails after the run is gone throws, naming the command that finishes it.
+- **The commands** (`scripts/backlog.ts`; `BacklogArgs` in `scripts/lib/backlog-cli.ts`): `{ command: "pause"; id; on }` for `pause` / `unpause`; `cut` gains `now: boolean`; `{ command: "abort"; id; reason; then: AbortThen; force; retro }`. `cut --now` is refused unless a live runner's lock holds the story and the handoff on `refs/heads/run/<id>` (`git show`) has a **Landable cut:** value starting `C<n>` (`landableCut` of `scripts/lib/handoff-check.ts`, matched with `/^(C\d+)\b/`); it writes the mark with `now: true`. `abort` of a story the live runner holds, or with `--retro`, writes the abort mark only; any other is carried out at once by `finishAbort`. Pause and abort are refused for a story not started or done; pause also for one merging, abort for one merging in the live runner or whose branch `main` holds. Cloud and session refusals name what to do (`ownedRefusal` in `scripts/backlog.ts`).
 - `conduct --final --cut "<reason>"` makes a cut's final phase; `PhaseLaunch.cut` carries the reason.
 - The runner UI posts `POST /api/control/<action>`; `ACTIONS` and `ACTION_SCHEMAS` are in `scripts/lib/runner-api.ts`, handled in `scripts/runner-ui.ts`.
 - The default `phaseCap` is 6 and the default `contextThreshold` is 300 (thousands of tokens), `scripts/lib/run-queue-settings.ts`.
@@ -105,4 +105,7 @@ In order:
 - **An abort under way stops the phase first** (autonomous, following the story): an abort lands nothing, so a phase under way is ended at once as `cut --now` ends one (`endStoryPhase`), and the command says the work under way is thrown away before it acts.
 - **`abort --retro` runs through the runner** (autonomous, code shape): the retro needs the run worktree and, under `transport` `session`, the driver; so `--retro` records the abort for the runner, which runs the retro in the run worktree, commits its tips file to `main` alone, then removes the run. With no runner live, the command says the abort waits for the runner's next start. An abort without `--retro` of a story no live runner holds is done by the command itself.
 - **The split wording comes from the claim** (autonomous, code shape): `SplitClaim` gains whether the final phase was a user's cut, and the three functions say *cut by the user* for it; a split's record keeps the cause, so `addSplitDependents` and `logSplitNotes`, which run later, read it there.
+- **The abort mark joins version 14** (autonomous, code shape; C2): store version 14 is this story's and not on `main` yet, so the `abort` field needs no version of its own nor an upgrade step.
+- **Where an aborted story's idea goes** (autonomous, following `ideas.md#folder-and-links`; C2): `docs/backlog/ideas/<id>.md`, the root, since the user chose the abort and the idea may be a new feature; its text is the story's opening as **Problem**, its other sections as **Sketch** and its **Open decisions** as **Open questions**.
+- **Which stories abort and pause refuse** (autonomous, following the story; C2): abort refuses a story not started (`remove` or `turn-down` drops it), one done, one merging in the live runner, and one merging whose branch `main` holds already; pause refuses one paused already. `after` blocks an abort of any outcome without `--force`.
 - **Cancels are side files, not request fields** (autonomous, code shape; C3): a driver on older code passes `<id>.cancel.json` over unread instead of refusing a request it cannot parse.
