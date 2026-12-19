@@ -12,8 +12,9 @@
 //
 // The guard's job is its root process, every process that carries the mark, and every child of one of those (a child
 // started with a bare environment), found by reading /proc four times a second. It stops the job when:
-// - the job has more than MEM_GUARD_MAX_PROCS processes (default 250; a full verify has about 90);
-// - the job holds more than MEM_GUARD_MAX_MB of memory (default 60% of the machine's; a full verify holds about 12.5 GB);
+// - the job has more than MEM_GUARD_MAX_PROCS processes (default 250; a full verify has about 75);
+// - the job holds more than MEM_GUARD_MAX_MB of memory (default 60% of the machine's; a full verify holds about 12 GB,
+//   its test shards, which the build runs after its other jobs; 2026-12-19, cold, on a 31 GB machine);
 // - the machine has less than MEM_GUARD_FLOOR_MB available (default 8% of its memory, at least 2 GB) and the job
 //   holds 1 GB or more, so a small run beside someone else's runaway is left alone.
 // To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
@@ -164,7 +165,7 @@ export function report(name, root, reason, { count, commands }) {
   return [
     `mem-guard: stopped ${name} (pid ${root}) and all ${count} of its processes: ${reason}.`,
     ...(commands.length ? ["mem-guard: its most common commands:", ...commands.map((line) => `mem-guard:   ${line}`)] : []),
-    "mem-guard: a full verify has about 90 processes and holds about 12.5 GB. Look for a process that starts itself again",
+    "mem-guard: a full verify has about 75 processes and holds about 12 GB. Look for a process that starts itself again",
     "mem-guard: (docs/meta/testing.md#lean-tests, a child process that cannot multiply). The variable named above raises a limit; MEM_GUARD=0 turns the guard off.",
   ].join("\n");
 }

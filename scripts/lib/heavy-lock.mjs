@@ -122,7 +122,8 @@ const TICKET = /^wait-(\d+)-(\d+)\.json$/;
 const WAIT_REPORT_MS = 5 * 60_000;
 /**
  * The share of the machine's memory that must be available before a heavy run takes a free slot, when HEAVY_MIN_FREE_MB
- * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.6 GB, `tmp/logs/mem-guard.log`). A
+ * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.0 GB cold on 2026-12-19, with the
+ * build's tests run after its other jobs; every full run's peak is in `mem-guard.jsonl`, memGuardLogPath). A
  * full `npm test` started at 4.8 GB available froze the machine on 2026-12-13, its five shards building the parser at once.
  */
 const DEFAULT_MIN_FREE_SHARE = 0.4;
