@@ -2,7 +2,8 @@
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
-// (the port: `cli` below); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
+// (the port: `cli` below); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory, its build
+// (a hash of the three files) in its `runner-ui-build` meta tag and in every reply's `X-Runner-UI-Build` header, so a page older than the server shows it.
 //
 // The routes, which the page codes against (scripts/lib/runner-api.ts defines each GET body the page reads and each write's
 // body, with the schema that checks it): GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
@@ -51,6 +52,7 @@
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
 // write as it starts and as it is answered, with its body and its answer.
 import { execFile, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -178,15 +180,33 @@ const runCloudCancel: CloudCancel = (root, id) => runStory(root, ["scripts/run-s
 /** The default release: `tsx scripts/run-story.ts <id> --session --release` in the root, its stdout and stderr. */
 const runSessionRelease: SessionRelease = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--session", "--release"]);
 
-/** The page, its script bundled by esbuild in memory, and its style sheet, by path. */
-async function loadAssets(): Promise<Map<string, Asset>> {
+/** The header naming the build of the page this server serves (`loadAssets`); the page compares it with its own. */
+export const BUILD_HEADER = "X-Runner-UI-Build";
+
+/** The meta tag in the page's head naming the build it was served from. */
+const BUILD_META = "runner-ui-build";
+
+/**
+ * The page, its script bundled by esbuild in memory, and its style sheet, by path, and their build: the first 12 hex
+ * digits of a hash of the three, written into the page's head as the `runner-ui-build` meta tag.
+ */
+async function loadAssets(): Promise<{ assets: Map<string, Asset>; build: string }> {
   const bundled = await build({ entryPoints: [join(PAGE_DIR, "page.ts")], bundle: true, platform: "browser", format: "esm", write: false, logLevel: "silent" });
   const script = bundled.outputFiles[0]?.text ?? "";
-  return new Map<string, Asset>([
-    ["/", { type: "text/html; charset=utf-8", body: readFileSync(join(PAGE_DIR, "index.html"), "utf8") }],
+  const html = readFileSync(join(PAGE_DIR, "index.html"), "utf8");
+  const css = readFileSync(join(PAGE_DIR, "style.css"), "utf8");
+  const hash = createHash("sha256");
+  for (const text of [html, script, css]) hash.update(text).update("\0");
+  const id = hash.digest("hex").slice(0, 12);
+  const charset = '<meta charset="utf-8" />';
+  if (!html.includes(charset)) throw new Error(`runner-ui: index.html has no ${charset} to put the build after`);
+  const page = html.replace(charset, `${charset}\n    <meta name="${BUILD_META}" content="${id}" />`);
+  const assets = new Map<string, Asset>([
+    ["/", { type: "text/html; charset=utf-8", body: page }],
     ["/page.js", { type: "text/javascript; charset=utf-8", body: script }],
-    ["/style.css", { type: "text/css; charset=utf-8", body: readFileSync(join(PAGE_DIR, "style.css"), "utf8") }],
+    ["/style.css", { type: "text/css; charset=utf-8", body: css }],
   ]);
+  return { assets, build: id };
 }
 
 /** A write's answer: 200 when the runner did it, 409 with its message when it refused. */
@@ -716,7 +736,7 @@ export async function createRunnerUi(o: {
   const root = checkoutAt(o.root);
   const log = o.log ?? (() => {});
   const watch = requestWatch(log, o.verbose ?? false);
-  const assets = await loadAssets();
+  const { assets, build: pageBuild } = await loadAssets();
   const now = o.now ?? (() => new Date());
   const deps: Deps = {
     launch: o.launch ?? launchRunner,
@@ -735,6 +755,7 @@ export async function createRunnerUi(o: {
   let decided = false;
   const server = createServer((req, res) => {
     watch(req, res);
+    res.setHeader(BUILD_HEADER, pageBuild);
     handle(req, res, root, port, assets, deps).catch((e: unknown) => {
       log(`${req.method} ${req.url} threw: ${(e as Error).stack ?? String(e)}`);
       if (res.headersSent) res.end();

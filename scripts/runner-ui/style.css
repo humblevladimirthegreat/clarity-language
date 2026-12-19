@@ -112,6 +112,11 @@ section {
   font-weight: 600;
 }
 
+.banner.stale {
+  background: var(--warn);
+  color: #000;
+}
+
 .banner[hidden],
 .answer[hidden],
 .story-actions[hidden],

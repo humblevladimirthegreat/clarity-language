@@ -146,6 +146,15 @@ describe("runner-ui server", () => {
     assert.equal((await send("GET", "/style.css")).status, 200);
   });
 
+  it("names the page's build in its meta tag and in every reply's header, refusals included", async () => {
+    const page = await send("GET", "/");
+    const build = /<meta name="runner-ui-build" content="([0-9a-f]{12})" \/>/.exec(page.text)?.[1];
+    assert.equal(page.build, build);
+    assert.equal((await send("GET", "/page.js")).build, build);
+    assert.equal((await send("GET", "/api/status")).build, build);
+    assert.equal((await send("POST", "/api/control/other", "{}")).build, build);
+  });
+
   it("refuses a write without its own Origin, Host or JSON, a path the API does not have and a log the list does not name, writing nothing", async () => {
     const body = JSON.stringify({ ceiling: 80, stories: 2 });
     const got = [

@@ -32,7 +32,8 @@ export const NOW = new Date("2026-12-10T09:00:00.000Z");
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
 export const DEAD_PID = 2 ** 30;
 
-export type Got = { status: number; type: string; text: string };
+/** A reply: its status, content type, body, and the page build its `X-Runner-UI-Build` header names (null with none). */
+export type Got = { status: number; type: string; text: string; build: string | null };
 
 /** A request to the server on `port` with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
 export function sendTo(port: number, method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> {
@@ -43,7 +44,10 @@ export function sendTo(port: number, method: string, path: string, body?: string
     const req = request({ host: "127.0.0.1", port, method, path, headers: all }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (c: Buffer) => chunks.push(c));
-      res.on("end", () => resolve({ status: res.statusCode ?? 0, type: String(res.headers["content-type"] ?? ""), text: Buffer.concat(chunks).toString("utf8") }));
+      res.on("end", () => {
+        const build = res.headers["x-runner-ui-build"];
+        resolve({ status: res.statusCode ?? 0, type: String(res.headers["content-type"] ?? ""), text: Buffer.concat(chunks).toString("utf8"), build: typeof build === "string" ? build : null });
+      });
     });
     req.on("error", reject);
     req.end(body);

@@ -1,6 +1,7 @@
 /**
  * The runner UI page's server: the API's shapes as the page reads them, the banner shown while the server does not
- * answer or answers `/api/status` with an error, the console log of each path's failures, the JSON reads (`getJson`) and the writes (`post`), whose refusals it
+ * answer or answers `/api/status` with an error, or serves a newer page than this one (its build header differs from the
+ * page's `runner-ui-build` meta tag: the page says to reload, and never reloads itself), the console log of each path's failures, the JSON reads (`getJson`) and the writes (`post`), whose refusals it
  * shows.
  */
 import type { StatusSlot, Park, StatusBody, ReplyBody as Answer } from "../lib/runner-api.ts";
@@ -48,12 +49,46 @@ let answering = true;
 /** Why the last `/api/status` poll failed while the server answers, null when it read; the banner shows it. */
 let statusProblem: string | null = null;
 
-/** The banner: that the server does not answer, else that `/api/status` fails and the status shown is old; hidden with neither. */
+/** The header naming the build of the page the server serves now (`BUILD_HEADER` in scripts/runner-ui.ts). */
+const BUILD_HEADER = "X-Runner-UI-Build";
+
+/** The build this page was served from, its `runner-ui-build` meta tag; null with no tag, as in a test's DOM. */
+function ownBuild(): string | null {
+  // fallback: optional data, a page with no meta tag (a test's DOM) is never stale
+  return document.querySelector<HTMLMetaElement>('meta[name="runner-ui-build"]')?.content ?? null;
+}
+
+/** The build the server's last reply named, null before one names it. */
+let serverBuild: string | null = null;
+
+/** Whether the server now serves another build than this page's: a reload would load a newer page. */
+function pageStale(): boolean {
+  const own = ownBuild();
+  return own !== null && serverBuild !== null && own !== serverBuild;
+}
+
+/** Notes the build a reply's header names, logging once when it first differs from this page's. */
+function noteBuild(response: Response): void {
+  const build = response.headers.get(BUILD_HEADER);
+  if (build === null || build === serverBuild) return;
+  const was = pageStale();
+  serverBuild = build;
+  if (!was && pageStale()) console.warn(`${stamp()} the server serves page build ${build}, this page is ${ownBuild()}: the banner says to reload`);
+}
+
+/**
+ * The banner: that the server does not answer, else that `/api/status` fails and the status shown is old, else, in
+ * orange, that the server serves a newer page; hidden with none.
+ */
 function drawBanner(): void {
-  banner.hidden = answering && statusProblem === null;
+  const stale = answering && statusProblem === null && pageStale();
+  banner.hidden = answering && statusProblem === null && !stale;
+  banner.classList.toggle("stale", stale);
   banner.textContent = !answering
     ? "The server does not answer; retrying."
-    : `The server answers /api/status with ${statusProblem}; the status shown is from before; retrying.`;
+    : statusProblem !== null
+      ? `The server answers /api/status with ${statusProblem}; the status shown is from before; retrying.`
+      : "The server has a newer version of this page: reload it to see the current one.";
 }
 
 function serverAnswers(ok: boolean): void {
@@ -116,6 +151,7 @@ export async function getJson<T>(path: string): Promise<Fetched<T>> {
     report(path, problem);
     return { ok: false, answered: false, problem };
   }
+  noteBuild(response);
   serverAnswers(true);
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
@@ -177,6 +213,7 @@ export async function post(path: string, body: unknown): Promise<Answer> {
     answer = { ok: false, message: `the server does not answer: ${response.message}` };
     console.error(`${stamp()} ${what} failed after ${took()}: ${errorText(response)}`);
   } else {
+    noteBuild(response);
     serverAnswers(true);
     const data = (await response.json().catch((error: unknown) => {
       console.warn(`${stamp()} ${what}: HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`);
