@@ -7,14 +7,15 @@ import { before, describe, it } from "node:test";
 
 import { tradedOverlays } from "../forms/drill-sets.js";
 import { movedFormInventory } from "../forms/inventory.js";
-import { parseOverlayCsv } from "../lexicon-search.js";
-import type { ClassifyTables } from "../parse/classify.js";
+import { parseCompoundCsv } from "../lexicon-compounds.js";
+import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
+import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
-import { tablesOver, warmRealizer } from "../forms/lean-test-tables.js";
+import { warmRealizer } from "../forms/lean-test-tables.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
@@ -40,10 +41,12 @@ describe("realizer: stance bars", () => {
     const [itinerary, sketch] = [tables.inventory.sets["overlay.plan"]!["planItinerary"]!, tables.inventory.sets["overlay.plan"]!["planSketch"]!];
     const cycle = new Map([[itinerary, sketch], [sketch, itinerary]]);
     const text = `zazozon th${sketch} zol bral vavurol.`;
-    // Over only the text's lexicon rows: a new tables object builds its own gloss index, over every root it holds.
-    const traded = tablesOver([text], movedFormInventory(tables.inventory, "overlay.plan", cycle, "plan traded"), {
-      overlays: tradedOverlays("overlay.plan", cycle, parseOverlayCsv(readData("lexicon-overlays.csv"))),
-    });
+    const traded = createClassifyTablesFromRows(
+      parsePublishedCsv(readData("lexicon-published.csv")),
+      tradedOverlays("overlay.plan", cycle, parseOverlayCsv(readData("lexicon-overlays.csv"))),
+      parseCompoundCsv(readData("lexicon-compounds.csv")),
+      movedFormInventory(tables.inventory, "overlay.plan", cycle, "plan traded"),
+    );
     assert.deepEqual(realized(text, traded), [text]);
   });
 });

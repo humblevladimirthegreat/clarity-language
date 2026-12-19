@@ -18,7 +18,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { project } from "../realize/meaning.js";
-import { rowsOver, warmRealizer } from "./lean-test-tables.js";
+import { warmRealizer } from "./lean-test-tables.js";
 import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { cycleOf, tradedMembers } from "./drill-sets.js";
@@ -80,9 +80,18 @@ const CASES = [
   // An overlay set: its senses trade, so `thevum` and `thebam` gloss and realize as another evidential (the reader's
   // value of a bar is the same under both).
   { set: "overlay.evidential", texts: ["zazozon thevum zol gelazem.", "zanal thebam zuol gagebem."], differ: ["parse", "realize"] },
-] as const;
+  // The role letters /z/ and /d/: every root word is spelled otherwise, and the traded inventory realizes the roots
+  // first, so a root form one tables object's gloss index filled and another read would show.
+  { set: "form.roleLetter", cycle: ["z", "d"], texts: ["zazozon dohahal vayebel."], differ: ["parse", "read", "realize"] },
+] as const satisfies readonly { set: string; cycle?: readonly [string, string]; texts: readonly string[]; differ: readonly Stage[] }[];
 
 type Run = { set: string; text: string; traded: ClassifyTables; differ: readonly Stage[] };
+
+/** The two members a case trades, both ways, or the drill's own cycle of its set. */
+function caseCycle(c: (typeof CASES)[number], ctx: ReturnType<typeof drillContext>): Map<string, string> {
+  if ("cycle" in c) return new Map([c.cycle, [c.cycle[1], c.cycle[0]]]);
+  return cycleOf(tradedMembers(ctx.madeOf.get(c.set)!, ctx.held.filter((h) => h.set === c.set)));
+}
 
 describe("two inventories in one process", () => {
   let defaults: ClassifyTables;
@@ -91,16 +100,13 @@ describe("two inventories in one process", () => {
   const first = new Map<string, { default: Values; traded: Values }>();
 
   before(async () => {
-    const drill = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 }))));
-    defaults = drill.tables;
-    // The traded tables hold only the lexicon rows of the texts: each new tables object builds its own gloss index,
-    // over every root it holds. The default tables stay whole, so a value one leaks into the other still shows.
-    const ctx = { ...drill, ...rowsOver(CASES.flatMap((c) => c.texts)) };
+    const ctx = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 }))));
+    defaults = ctx.tables;
     for (const c of CASES) {
-      const traded = tradedTables(c.set, cycleOf(tradedMembers(ctx.madeOf.get(c.set)!, ctx.held.filter((h) => h.set === c.set))), ctx);
+      const traded = tradedTables(c.set, caseCycle(c, ctx), ctx);
       for (const text of c.texts) runs.push({ set: c.set, text, traded, differ: c.differ });
     }
-    // The act-word set's texts run under the default first, the overlay set's under the traded inventory first.
+    // The act-word set's texts run under the default first, the overlay and role-letter sets' under the traded one first.
     for (const run of runs) {
       const defaultFirst = run.set === "closed.turn";
       const a = await values(run.text, defaultFirst ? defaults : run.traded);

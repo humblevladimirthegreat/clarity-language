@@ -7,24 +7,22 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
-import type { ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables, createClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { wordParserFor } from "../parse/word-grammar.js";
+import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { project } from "./meaning.js";
-import { tablesOver, warmRealizer } from "../forms/lean-test-tables.js";
+import { warmRealizer } from "../forms/lean-test-tables.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
 
-/**
- * The tables with the role letters `a` and `b` traded, and the word parser that reads them so, over only the lexicon
- * rows of `texts`: a new tables object builds its own gloss index, over every root it holds.
- */
-function tradedTables(a: string, b: string, texts: readonly string[]): ClassifyTables {
+/** The default tables with the role letters `a` and `b` traded, and the word parser that reads them so. */
+function tradedTables(a: string, b: string): ClassifyTables {
   const inventory = movedFormInventory(defaultFormInventory(), "form.roleLetter", new Map([[a, b], [b, a]]), `role letters ${a} and ${b} traded`);
-  return tablesOver(texts, inventory, { wordParser: wordParserFor(inventory) });
+  return createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, wordParserFor(inventory));
 }
 
 /** `text` with each word that starts with role letter `a` or `b` written with the other. */
@@ -49,7 +47,7 @@ describe("role letters written by the code table", () => {
   ];
   for (const [a, b, texts] of cases) {
     it(`writes each word with its traded letter when /${a}/ and /${b}/ trade`, () => {
-      const traded = tradedTables(a, b, texts);
+      const traded = tradedTables(a, b);
       for (const text of texts) {
         const before = realized(text, tables, tables);
         const after = realized(text, tables, traded);
