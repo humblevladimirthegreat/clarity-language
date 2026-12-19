@@ -85343,5 +85343,536 @@
       "id": "grammar-quote-normalize-once",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T00:09:48.336Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:48.330Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "taken-up"
+    },
+    "seq": 4651,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:48.990Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4652,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:49.013Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "run-started"
+    },
+    "seq": 4653,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:14.792Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "phase-started"
+    },
+    "seq": 4654,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:16.540Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 30.07
+      },
+      "finished": "1",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 30.07
+      }
+    },
+    "seq": 4655,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:16.677Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "finishing"
+    },
+    "seq": 4656,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:16.716Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:15:16.706Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "audit",
+      "tip": "d028e9c5c37d369cda500f7f90b08ce876662d83"
+    },
+    "seq": 4657,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:54.975Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "session-added",
+      "session": "a85d82f0e7ffe62fd"
+    },
+    "seq": 4658,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:56.715Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 0.26
+      }
+    },
+    "seq": 4659,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:56.728Z",
+    "by": "runner",
+    "command": {
+      "auto": 0,
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "refill-recorded",
+      "written": 5
+    },
+    "seq": 4660,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:15:56.755Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:15:56.748Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "retro",
+      "tip": "d028e9c5c37d369cda500f7f90b08ce876662d83"
+    },
+    "seq": 4661,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:17:19.702Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4662,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:19:03.604Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 3,
+      "when": "after-story"
+    },
+    "seq": 4663,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:19:20.226Z",
+    "by": "ui",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 4664,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:19:43.871Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 4665,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:21:35.038Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4666,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:21:40.136Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.64
+      }
+    },
+    "seq": 4667,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:21:40.172Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:21:40.165Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "rebase",
+      "tip": "a615a2a23b3f603730b0dd0dd022d1e9fa0649a3"
+    },
+    "seq": 4668,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:21:40.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:21:40.250Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "rebase",
+      "tip": "1593e77beae66b0870649bf436a548a15b9743d6"
+    },
+    "seq": 4669,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:21:41.887Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:21:41.880Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "verify",
+      "tip": "662f86265e0e21107a5f0b1ad7d2c7769c5be139"
+    },
+    "seq": 4670,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:22:54.027Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-grammar",
+      "kind": "phase-started"
+    },
+    "seq": 4671,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:17.924Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "7",
+        "units": 0,
+        "usd": 6.39
+      },
+      "finished": "7",
+      "id": "forms-word-grammar",
+      "kind": "phase-ended",
+      "next": "8",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 6.39
+      }
+    },
+    "seq": 4672,
+    "subject": {
+      "id": "forms-word-grammar",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:36.466Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4673,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:36.524Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:24:36.515Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "merge",
+      "tip": "662f86265e0e21107a5f0b1ad7d2c7769c5be139"
+    },
+    "seq": 4674,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:36.717Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:24:36.709Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "fold",
+      "tip": "662f86265e0e21107a5f0b1ad7d2c7769c5be139"
+    },
+    "seq": 4675,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:37.121Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:24:37.113Z",
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "cleanup",
+      "tip": "662f86265e0e21107a5f0b1ad7d2c7769c5be139"
+    },
+    "seq": 4676,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:37.582Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 16,
+        "files_changed": 39,
+        "lines": {
+          "backlog": {
+            "added": 3303,
+            "moved": 413,
+            "removed": 178
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 3303,
+        "lines_modified": 1,
+        "lines_removed": 178
+      },
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "done"
+    },
+    "seq": 4677,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-17",
+      "kind": "story"
+    }
   }
 ]
