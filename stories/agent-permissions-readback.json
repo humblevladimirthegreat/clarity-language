@@ -1,13 +1,24 @@
 {
   "created": "2026-12-19T01:05:45.445Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-19T12:56:24.033Z"
+  },
+  "paused": {
+    "at": "2026-12-19T13:38:10.457Z",
+    "by": "ui"
   },
   "priority": {
     "at": "2026-12-19T01:05:45.445Z",
     "by": "agent",
     "value": 3
   },
-  "skipRetro": false,
+  "skipRetro": true,
   "staged": {}
 }

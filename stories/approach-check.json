@@ -1,0 +1,100 @@
+{
+  "created": "2026-12-19T13:19:34.843Z",
+  "life": {
+    "changes": {
+      "commits": 2,
+      "files_changed": 6,
+      "lines": {
+        "backlog": {
+          "added": 36,
+          "moved": 21,
+          "removed": 40
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 35,
+          "moved": 0,
+          "removed": 5
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 71,
+      "lines_modified": 5,
+      "lines_removed": 45
+    },
+    "finished": [],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "4c98e3cb-1db4-4da3-b122-7f200a2676d1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 6.607467399999997
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-19T13:19:34.843Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-19T13:19:34.843Z",
+    "landingBegun": {
+      "at": "2026-12-19T13:46:20.618Z",
+      "main": "d09363bc6325f0b58ba62c271c2d0645cf96c613",
+      "step": "merged",
+      "tip": "3915b870c972aa00c3caba188220f401e5be928e"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 69
+    },
+    "sessions": [
+      "4c98e3cb-1db4-4da3-b122-7f200a2676d1"
+    ],
+    "worktree": ".claude/worktrees/approach-check"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
