@@ -26,10 +26,17 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // A span hook with no second end of its own (`zazozon gadamul aol guzemel`): the `/ɡ/` word after it is the clause's
   // predicate (the row `hookJob.span`: "No second number is read as the clause's predicate"), so the hook goes right
   // before it, with the adverbs before the verb, which a verbless clause's predicate stands for. On -n it names the
-  // whole clause (`NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`), which no body rule writes.
+  // whole clause from the part the reader's `titleLeft` names (`NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`),
+  // its label carrying no `.named` of its own, as a titled hook's (`titledHookWord`); the body writes the name (claim.ts).
   if (detail.key === "hookJob:span" && !detail.hosted && !detail.content && detail.values["part"] === undefined) {
-    if (detail.values["ending"] === "n") throw new Unrealized("noRule", "a span hook on -n that names a whole clause");
-    out.before.push(hookWord(detail, spanLabels(codeInventory()), context));
+    const titled = detail.values["ending"] === "n";
+    if (titled) {
+      const left = detail.values["titleLeft"];
+      if (!left) throw new Unrealized("noRule", "a span hook on -n that names a whole clause with no titled part before it");
+      if (out.clauseName !== undefined) throw new Unrealized("noRule", "two span hooks on -n that each name the whole clause");
+      out.clauseName = left;
+    }
+    out.before.push((titled ? titledHookWord : hookWord)(detail, spanLabels(codeInventory()), context));
     return true;
   }
   const part = detail.values["part"];

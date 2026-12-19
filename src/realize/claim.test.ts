@@ -48,6 +48,10 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
+  it("writes a span hook on -n with no second end as one name over the whole clause (hooks.md#rather)", () => {
+    // `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`; on -l the hook names nothing.
+    for (const text of ["zazozon gadamul aon guzemel.", "zazozon gadamul aol guzemel."]) assert.deepEqual(realized(text), [text], text);
+  });
 });
 
 /** The grammar's prefer rows with the `preferSlot` of each row in `slots` changed. */

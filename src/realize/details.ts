@@ -52,9 +52,11 @@ export type DetailWriters = {
 /**
  * Where the claim's details go: `lead` after the subject and object, `before` right before the verb (adverbs,
  * relations), `after` it (extra nouns), `attached` right after a part, or `hinges` after the outcome, before the
- * frame hinges (time hinges, details-hinge.ts).
+ * frame hinges (time hinges, details-hinge.ts). `named` holds the parts whose piece and attached words are one name;
+ * `clauseName`, the part a name over the whole verbless clause starts at (a span hook on -n, details-range.ts), which
+ * the body writes as one name from that part's piece through the predicate (claim.ts).
  */
-export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[]; named: Set<string> };
+export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[]; named: Set<string>; clauseName?: string };
 
 /**
  * What a detail family's realizer writes with: the detail writers, a hosted term as a `bl-` landmark, a plain adverb's

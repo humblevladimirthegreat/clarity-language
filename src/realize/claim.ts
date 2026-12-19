@@ -371,6 +371,11 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
       frontRoles.splice(z, 0, ...frontRoles.splice(d, 1));
     }
   }
+  // A span hook on -n names the whole verbless clause from the part it titles (details-range.ts): that part's first
+  // written word starts the name, which the predicate ends.
+  const clauseName = details.clauseName;
+  const nameStart = clauseName === undefined ? undefined : groups[frontRoles.indexOf(clauseName as Role)]?.[0];
+  if (clauseName !== undefined && (nameStart === undefined || claim.verb || !claim.predicate.length)) throw noRule(`a span hook on -n that names a whole clause from a /${clauseName}/ part`);
   const barePieces = bare.flatMap(piece);
   const backRoles = placed.filter((_, i) => roles[i] === "b");
   const backGroups = backRoles.map(piece);
@@ -468,16 +473,29 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const positions = order === "statement" ? (style.item ? itemOrder() : STATEMENT_ORDER) : VERB_FIRST_ORDER;
   const clauseAt = positions.indexOf("standInClause");
   // Each position with its words, in order, so `realize` can move a word that reads back otherwise (placement.ts).
-  const filled: FilledPosition[] = [];
-  const fillAt = (position: BodyPosition): readonly string[] => {
-    const words = fill(position);
-    filled.push([position, words]);
-    return words;
-  };
-  const body = positions.slice(0, clauseAt).flatMap(fillAt);
+  const filled: FilledPosition[] = positions.slice(0, clauseAt).map((position) => [position, fill(position)]);
+  if (nameStart !== undefined) nameClause(filled, nameStart, predicate.at(-1)!, restMarks);
+  const body = filled.flatMap(([, words]) => words);
   standIns.check(body);
-  const whole = [...body, ...positions.slice(clauseAt).flatMap(fillAt)];
-  return { body: whole, restMarks, filled };
+  filled.push(...positions.slice(clauseAt).map((position): FilledPosition => [position, fill(position)]));
+  return { body: filled.flatMap(([, words]) => words), restMarks, filled };
+}
+
+/**
+ * The words from `first` through `last` as one name over the whole clause (a span hook on -n, details-range.ts:
+ * `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`), in the position that holds `first`; the positions after it
+ * that held the rest are left empty.
+ */
+function nameClause(filled: FilledPosition[], first: string, last: string, restMarks: ReadonlyMap<string, string>): void {
+  const words = filled.flatMap(([position, placed], at) => placed.map((word) => ({ word, at, position })));
+  const start = words.findIndex((entry) => entry.word === first);
+  const end = words.map((entry) => entry.word === last && entry.position === "predicate").lastIndexOf(true);
+  if (start < 0 || end < start) throw noRule("a span hook on -n whose clause name has no titled part before its predicate");
+  const named = words.slice(start, end + 1);
+  if (named.some((entry) => restMarks.has(entry.word))) throw noRule("a copied tone mark inside a span hook's clause name");
+  const name = `NAME[${named.map((entry) => entry.word).join(" | ")}]`;
+  const kept = [...words.slice(0, start), { word: name, at: words[start]!.at }, ...words.slice(end + 1)];
+  filled.splice(0, filled.length, ...filled.map(([position], at): FilledPosition => [position, kept.filter((entry) => entry.at === at).map((entry) => entry.word)]));
 }
 
 /**
