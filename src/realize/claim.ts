@@ -294,7 +294,19 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetails(view);
   const unshared = claim.details.filter((detail) => !sharedAdverbs.has(detail));
-  const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && !grounds.includes(detail)));
+  // An extra-noun hook whose landmark brings in a new member over a framed role goes before the roles, so the order the
+  // reader saw survives (clause.md#which-covers-which: `al bler zodozel vezuvel.`); after the verb, its member would
+  // come under the role's. A hook whose member covers no role keeps its place after the verb, and so does one a framed
+  // role covers, which no place before the roles can write (`zodozel al bler dar vayebel.`).
+  const brings = (detail: MeaningDetail, index: number): boolean => detail.hosted !== undefined && view.frames[index]?.hosted === detail.hosted;
+  const coversRole = (detail: MeaningDetail): boolean =>
+    detail.key === "hookJob:extraNoun" &&
+    view.order.some((pair) => brings(detail, pair.over) && framed.has(pair.under)) &&
+    !view.order.some((pair) => brings(detail, pair.under) && framed.has(pair.over));
+  const plain = unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && !grounds.includes(detail));
+  const details = placeAll(plain.filter((detail) => !coversRole(detail)));
+  const covering = placeAll(plain.filter(coversRole));
+  const coveringFront = [...covering.lead, ...covering.before, ...[...covering.attached.values()].flat(), ...covering.after, ...covering.hinges];
   // A frame's own adverb (a loan adverb, frames-span.ts) goes with the claim's adverbs, and moves as they do.
   details.before.push(...slots.detailsBefore);
   const asked = placeAll(unshared.filter(hostsBlank));
@@ -391,7 +403,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A predicate whose degree word is the blank is asked as a blank predicate is (digitless-exponents.md#how-big: `yel wrar gelazem zodozel`).
   const askedPredicate = (term: MeaningTerm): boolean =>
     term.kind === "blank" || ("details" in term && !!term.details?.some((d) => d.details?.some((degree) => degree.hosted?.kind === "blank")));
-  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRoles || claim.predicate.some(askedPredicate));
+  // A verb that is the blank is asked as a blank role is, first in the body (questions.md#fill-ask: `yel var zazozon`);
+  // a command's blank verb keeps its place.
+  const blankVerb = claim.verb?.kind === "blank";
+  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRoles || blankVerb || claim.predicate.some(askedPredicate));
   const order = blankFirst ? "statement" : actOrdered;
   // The blank roles' pieces, taken out of the places their roles have in a statement.
   const takeBlanks = (pieces: string[][], of: readonly Role[]): string[] => {
@@ -399,7 +414,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     pieces.splice(0, pieces.length, ...pieces.filter((_, i) => !asksRole(of[i]!)));
     return taken.flat();
   };
-  const blankLead = blankFirst && blankRoles ? [...takeBlanks(groups, frontRoles), ...takeBlanks(backGroups, backRoles)] : [];
+  const blankLead = blankFirst && (blankRoles || blankVerb) ? [...(blankVerb ? verb.splice(0) : []), ...takeBlanks(groups, frontRoles), ...takeBlanks(backGroups, backRoles)] : [];
   const questionLead = order === "question" ? (groups.shift() ?? []) : [];
   const before = groups.flat();
   const after = [...barePieces, ...backGroups.flat()];
@@ -407,7 +422,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const nextToSubject = fractionNext && !blankFirst && !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length;
   const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 && nextToSubject)));
   const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
-  const blankPredicate = blankFirst && !blankRoles ? predicate.splice(0) : [];
+  const blankPredicate = blankFirst && !blankRoles && !blankVerb ? predicate.splice(0) : [];
   // With no predicate and no noun that a `/ɡ/` word ends, the hook pairs with the number an extra noun's landmark ends
   // in, right after that extra noun (`[in | [bl-room | g-_3]] | including | g-_5`).
   for (const list of [details.lead, details.after]) {
@@ -419,9 +434,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   standIns.skipUnwritten();
   // A claim's adverb on a verb list goes before the subject, where it covers every joined verb; between the subject and
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
-  const front = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
+  const verbListFront = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
+  const front = [...coveringFront, ...verbListFront];
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, blankPredicate, standInClause: standIns.trailing };
-  // A fill-ask's blank roles go where the fill-ask row places them (`ask.fillAsk`); with none, the position is a
+  // A fill-ask's blank roles and blank verb go where the fill-ask row places them (`ask.fillAsk`); with none, the position is a
   // question's first role group (speech-moves.md#act-word-order), which no row places.
   if (blankLead.length) placeAt(core, BODY_POSITIONS, ["ask.fillAsk"], blankLead);
   // The person told goes before a speech-act verb that holds its sentence: the sentence starts right after the verb, at
@@ -436,7 +452,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   placeAt(core, BODY_POSITIONS, ["sentence.unit.vpCoord"], verb);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.predicate"], predicate);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.bCoord"], holdsSentence ? [] : after);
-  const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
+  const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: verbListFront.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);
     if (!filled) throw new Error(`bodyPieces: no core value or piece for the body position ${position}`);
