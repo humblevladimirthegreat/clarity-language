@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
+import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
+import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, SlotTemplate, TranslationRow } from "./types.js";
 
@@ -78,6 +79,15 @@ describe("grammar row check", () => {
 
   it("compares a quote with whitespace and emphasis removed", () => {
     assert.equal(normalizeQuote("A *sentence*\n ends _here_."), "Asentenceendshere.");
+  });
+
+  it("normalizes a section's text as a quote, once per section", () => {
+    const markdown = "# Page\n\n### Ends {#ends}\nA *sentence*\n ends _here_.\n";
+    const sections = { ...pageSections("page.md", markdown), markdown };
+    const section = sections.anchors.get("ends")!;
+    const first = sectionQuoteText(sections, section);
+    assert.equal(first, normalizeQuote(markdown.slice(section.offset, section.end)));
+    assert.equal(sectionQuoteText(sections, section), first);
   });
 
   it("reports a same pair that reads differently, and a differ pair that reads the same", () => {
