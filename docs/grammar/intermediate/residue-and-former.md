@@ -31,7 +31,7 @@ Sections named by data:
 - #residue: 1 overlay row, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
 - #former-climate: 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 22 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
-- #intermediate-ageben-to-english: 3 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- residue-and-former.md
 -->
