@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-19T18:31:52.227Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-19T18:34:13.798Z",
+    "by": "agent",
+    "value": 2.5
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-19T18:31:52.227Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "scoped from the drill after forms-role-letters landed: the map, the parse readers, the letters inside words and the baseline",
+      "to": 3
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

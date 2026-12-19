@@ -95581,5 +95581,489 @@
       "id": "mem-guard-stats-serial-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T18:14:46.685Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 5158,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:16:53.604Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 1,
+      "id": "runner-pause-now",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1 store mark ~30k, C2 run key ~40k, C3 end primitive ~30k, C4 runner steps ~110k (six steps to end and rerun under two transports), C5 stage and UI ~80k as a leaf, C6 docs ~25k, C7 a by-hand check; three phases",
+      "to": 3
+    },
+    "seq": 5159,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:19:11.608Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 74
+      },
+      "session": "b6f8f798-5311-49a6-b55c-70b95b32acd4",
+      "worktree": ".claude/worktrees/hygiene-test-cost-slowest"
+    },
+    "seq": 5160,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:19:59.232Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "mem-guard-floor-and-admission",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 5161,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:30:48.544Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "now"
+    },
+    "seq": 5162,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:31:25.491Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "phase-started"
+    },
+    "seq": 5163,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:31:52.227Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "forms-role-letter-readers",
+      "kind": "resize",
+      "phase": null,
+      "reason": "scoped from the drill after forms-role-letters landed: the map, the parse readers, the letters inside words and the baseline",
+      "to": 3
+    },
+    "seq": 5164,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:31:55.235Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.44
+      },
+      "finished": "1",
+      "id": "runner-pause-now",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "cells": {
+          "opus/session": 6.44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.44
+      }
+    },
+    "seq": 5165,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:34:13.798Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-role-letter-readers",
+        "kind": "story"
+      },
+      "value": 2.5
+    },
+    "seq": 5166,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:34:14.673Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-fragment-hand-tags",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 5167,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:36:21.884Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "clear"
+    },
+    "seq": 5168,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:36:22.413Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "now"
+    },
+    "seq": 5169,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:40:49.228Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-shapes",
+      "kind": "phase-started"
+    },
+    "seq": 5170,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:42:35.878Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.29
+      },
+      "finished": "1",
+      "id": "forms-word-shapes",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "cells": {
+          "opus/session": 8.29
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 8.29
+      }
+    },
+    "seq": 5171,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:56:46.188Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "gloss-index-lazy-roots",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 5172,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:49.849Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 10.493952200000003
+      }
+    },
+    "seq": 5173,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:49.949Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "finishing"
+    },
+    "seq": 5174,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:49.983Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:49.967Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "step-begun",
+      "main": "0edb2b126125174e3644b7338a51c20580a9a29f",
+      "step": "rebase",
+      "tip": "c2b36f3eee7dfae40e93991dbfaa9905cc3d9586"
+    },
+    "seq": 5175,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:50.016Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:50.005Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-landing-begun",
+      "main": "0edb2b126125174e3644b7338a51c20580a9a29f",
+      "step": "merged",
+      "tip": "c2b36f3eee7dfae40e93991dbfaa9905cc3d9586"
+    },
+    "seq": 5176,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:50.053Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:50.038Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "step-begun",
+      "main": "0edb2b126125174e3644b7338a51c20580a9a29f",
+      "step": "rebase",
+      "tip": "c2b36f3eee7dfae40e93991dbfaa9905cc3d9586"
+    },
+    "seq": 5177,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:50.162Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:50.151Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "step-begun",
+      "main": "0edb2b126125174e3644b7338a51c20580a9a29f",
+      "step": "merge",
+      "tip": "be9efa7d683a9786537939add46978fa24abf5e7"
+    },
+    "seq": 5178,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:50.306Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:50.298Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "step-begun",
+      "main": "2c8b9feedd653a4fbc336495af82db68384a19a0",
+      "step": "fold",
+      "tip": "be9efa7d683a9786537939add46978fa24abf5e7"
+    },
+    "seq": 5179,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:50.810Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:50.801Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "step-begun",
+      "main": "2c8b9feedd653a4fbc336495af82db68384a19a0",
+      "step": "cleanup",
+      "tip": "be9efa7d683a9786537939add46978fa24abf5e7"
+    },
+    "seq": 5180,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:51.399Z",
+    "by": "session",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 19,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 112,
+            "moved": 1,
+            "removed": 25
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 32,
+            "moved": 0,
+            "removed": 15
+          },
+          "test": {
+            "added": 92,
+            "moved": 4,
+            "removed": 48
+          }
+        },
+        "lines_added": 236,
+        "lines_modified": 54,
+        "lines_removed": 88
+      },
+      "id": "hygiene-test-cost-slowest",
+      "kind": "done"
+    },
+    "seq": 5181,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
   }
 ]
