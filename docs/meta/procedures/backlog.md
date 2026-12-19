@@ -106,7 +106,7 @@ A story in an epic also waits on each epic named on its epic's **Depends on:** l
 <a id="story-state-files"></a>
 <!-- when: edits=scripts/lib/backlog-store*.ts, scripts/lib/backlog-schemas.ts; runs=run-queue -->
 
-**The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, `last`, and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park), each epic's priority and park, and the [runner's settings](queues.md#the-settings), one row per key. `scripts/lib/backlog-record.ts` has the record's fields.
+**The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, `last`, the user's `cut`, `paused` and `abort` marks ([cutting a story](queues.md#cutting-a-story)), and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park), each epic's priority and park, and the [runner's settings](queues.md#the-settings), one row per key. `scripts/lib/backlog-record.ts` has the record's fields.
 
 - **Where a story is built.** A record holds at most one of two parts. Its `cloud` part is there while the story runs [in the cloud](cloud-runs.md#a-story-in-the-cloud) or waits for a held launch. Its `sessionBuild` part is there while a session build has claimed the story ([session builds](session-builds.md)). While either part is there, that session owns the story's run fields: the store takes a command that changes them only from the cloud's watcher or the claim's own commands (the writer `session`), and refuses it from anyone else, the runner and `backlog` included.
 
@@ -160,7 +160,7 @@ A story is ready only with a priority, and the priority is the user's word that 
 
 - **the user**, in refinement or in [the runner UI](queues.md#the-runner-ui); a [refill](standing-epics.md#refill) story gets its priority this way, as any lone story;
 - **the [auditor](standing-epics.md#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`);
-- **the runner**, for a story cut at the phase cap ([`capSplit`](#frontmatter-fields)), the one priority the agent side of a run sets: its parent's plus 0.001, staged when it takes the split and the new story's own once the parent is done, so the rest ranks right after its parent's place (the user's priority on the parent covers the work it moved). A parent with no priority gives it none, and it waits on one ([the cut at the phase cap](conducting.md#cap-cut)).
+- **the runner**, for a story cut at the phase cap ([`capSplit`](#frontmatter-fields)), the one priority the agent side of a run sets: its parent's plus 0.001, staged when it takes the split and the new story's own once the parent is done, so the rest ranks right after its parent's place (the user's priority on the parent covers the work it moved). A parent with no priority gives it none, and it waits on one ([the cut at the phase cap](conducting.md#cap-cut)). The rest story a [cut now](queues.md#cutting-a-story) writes is taken as such a split, and gets its priority the same way.
 
 `npm run backlog -- priority <id|epic file> <n|none>` is the one way to set a story's or an epic's priority, and `new --priority` sets it the same way. The record keeps who set it, from `--by`. With none, a Claude Code session (`CLAUDECODE` set) writes as `agent` and any other shell as `user`, and such a session is refused `--by user` and `--by ui`. `skip-retro <id> on|off` sets `skipRetro`, and `last <id> on|off` the [last](queues.md#last-stories) mark, under the same rule.
 
@@ -216,6 +216,8 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 
 Turning down means "never propose this again". To drop a story that has not started for any other reason, such as merging it into another, use `npm run backlog -- remove <id> "<reason>" [--merged-into <id>]`: it deletes the story file in one commit on `main`, `<id>: removed (<reason>)`, then removes its record from the store, and writes no `## Turned down` line. With `--merged-into`, the story it was merged into takes its priority when it has none. It refuses a story that has started, one in the cloud, claimed by a session build or held by the live runner, and one another story names in `after`.
 
+A story that has started is removed or turned down only through `npm run backlog -- abort <id> "<reason>" --remove` or `--turn-down`, which first removes its run ([cutting a story](queues.md#cutting-a-story)); `--to-idea` cuts it back to an idea, and `--requeue`, the default, leaves it `todo`.
+
 ## Follow-ups
 <a id="follow-ups"></a>
 <!-- when: task=add-follow-up; edits=docs/backlog/follow-ups.md -->
@@ -238,7 +240,7 @@ Turning down means "never propose this again". To drop a story that has not star
 <a id="commands-and-checks"></a>
 <!-- when: task=ask-next, refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts; runs=backlog -->
 
-`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new`, `skip-retro` and `last`, [turning down](#turning-down) for `turn-down` and `remove`, [cutting a story](queues.md#cutting-a-story) for `cut`, [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [sizing a story](planning.md#phases) for `size-hint` and `resize-candidates`, [the store](#story-state-files) for `resize`, `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, [answering a decision](#decide) for `decide`, and [agent decisions](#agent-decisions) for `review`. `migrate --write` is refused while a runner is alive.
+`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new`, `skip-retro` and `last`, [turning down](#turning-down) for `turn-down` and `remove`, [cutting a story](queues.md#cutting-a-story) for `cut`, `pause`, `unpause` and `abort`, [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [sizing a story](planning.md#phases) for `size-hint` and `resize-candidates`, [the store](#story-state-files) for `resize`, `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, [answering a decision](#decide) for `decide`, and [agent decisions](#agent-decisions) for `review`. `migrate --write` is refused while a runner is alive.
 
 `new`, `turn-down`, `remove`, `forget`, `close-epic`, `decide` and `review` write as `agent` in a Claude Code session, as `user` otherwise.
 
