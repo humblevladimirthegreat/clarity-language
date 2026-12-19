@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { treeDesign } from "./cost.js";
-import { checkTable, DIMENSION_TABLES, familyDimensions, inferFromJobs } from "./dimensions.js";
+import { checkTable, departures, DIMENSION_TABLES, familyDimensions, inferFromJobs, ruleVariants } from "./dimensions.js";
 
 const design = treeDesign();
 
@@ -14,6 +14,22 @@ describe("a paradigm's dimensions", () => {
     assert.deepEqual(Object.fromEntries(Object.entries(p!.dimensions[1]!.values).map(([k, v]) => [k, v.english])), { l: "plain", n: "named" });
     assert.deepEqual(Object.fromEntries(Object.entries(p!.dimensions[0]!.values).map(([k, v]) => [k, v.job])), { a: "in", e: "at", u: "from" });
     assert.deepEqual(p!.departs, ["closed.fixture.around"]);
+  });
+
+  it("counts departures against the base's paradigm, under the base's rules or one transposition of two keys", () => {
+    const base = new Map([["in", "al"], ["inNamed", "an"], ["at", "el"], ["atNamed", "en"], ["from", "ul"], ["around", "un"], ["amid", "am"]]);
+    const [p] = inferFromJobs("fixture", "closed.fixture", base);
+    const count = (byJob: [string, string][]) => departures(p!, { files: [], sets: new Map([["closed.fixture", new Map([...base, ...byJob])]]) });
+    assert.equal(ruleVariants(p!).length, 1 + 3 + 1);
+    assert.deepEqual(count([]).members, ["closed.fixture.around"]);
+    assert.deepEqual(count([["in", "an"], ["inNamed", "al"]]).members, ["closed.fixture.in", "closed.fixture.inNamed", "closed.fixture.around"]);
+    const swapped = count([["in", "an"], ["inNamed", "al"], ["at", "en"], ["atNamed", "el"], ["from", "un"], ["around", "ul"]]);
+    assert.deepEqual(swapped.members, ["closed.fixture.around"]);
+    assert.deepEqual(swapped.variant.swap, { dimension: 1, keys: ["l", "n"] });
+  });
+
+  it("finds the tree's own rules the best description of each paradigm", () => {
+    for (const f of familyDimensions(design)) for (const p of f.paradigms) assert.deepEqual(departures(p, design).members.sort(), [...p.departs].sort(), `${f.family} ${p.name}`);
   });
 
   it("holds each literal table to its family's sets and accept witnesses", () => {

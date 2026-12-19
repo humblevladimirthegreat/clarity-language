@@ -38,7 +38,7 @@ export function tooLarge(program: string, options: SolveOptions): string | undef
 }
 
 export type Raw =
-  | { ok: true; unsat: boolean; witnesses: string[][]; more: boolean }
+  | { ok: true; unsat: boolean; witnesses: string[][]; costs: number[][]; more: boolean }
   | { ok: false; why: string };
 
 /** How many solved calls {@link call} keeps: a job asks the same program again (a question's worlds, then its consequences). */
@@ -47,15 +47,18 @@ const SOLVED_KEPT = 512;
 /** Solved calls by models, arguments and program, oldest first: Clingo gives one program the same answer every time. */
 const solved = new Map<string, Raw & { ok: true }>();
 
-/** One Clingo call: every witness printed, whether the program had no world, and whether more models were left. */
+/**
+ * One Clingo call: every witness printed, with its costs under the program's `#minimize` levels (highest priority
+ * first; none without one), whether the program had no world, and whether more models were left.
+ */
 export async function call(program: string, models: number, args: string[]): Promise<Raw> {
   const key = `${models}\n${args.join(" ")}\n${program}`;
   const kept = solved.get(key);
-  if (kept) return { ...kept, witnesses: kept.witnesses.map((w) => [...w]) };
+  if (kept) return { ...kept, witnesses: kept.witnesses.map((w) => [...w]), costs: kept.costs.map((c) => [...c]) };
   const raw = await solve(program, models, args);
   if (raw.ok) {
     if (solved.size >= SOLVED_KEPT) solved.delete(solved.keys().next().value!);
-    solved.set(key, { ...raw, witnesses: raw.witnesses.map((w) => [...w]) });
+    solved.set(key, { ...raw, witnesses: raw.witnesses.map((w) => [...w]), costs: raw.costs.map((c) => [...c]) });
   }
   return raw;
 }
@@ -65,12 +68,14 @@ async function solve(program: string, models: number, args: string[]): Promise<R
     const result = (await (await clingo()).run(program, models, args)) as {
       Result: string;
       Error?: string;
-      Call?: ({ Witnesses?: { Value: string[] }[] } | null)[];
+      Call?: ({ Witnesses?: { Value: string[]; Costs?: number[] }[] } | null)[];
       Models?: { More?: string };
     };
     if (result.Result === "ERROR") return { ok: false, why: `The solver failed: ${result.Error ?? "unknown error"}.` };
-    const witnesses = (result.Call?.[0]?.Witnesses ?? []).map((w) => w.Value);
-    return { ok: true, unsat: result.Result === "UNSATISFIABLE", witnesses, more: result.Models?.More === "yes" };
+    const found = result.Call?.[0]?.Witnesses ?? [];
+    // fallback: a program with no `#minimize` prints no costs.
+    const costs = found.map((w) => w.Costs ?? []);
+    return { ok: true, unsat: result.Result === "UNSATISFIABLE", witnesses: found.map((w) => w.Value), costs, more: result.Models?.More === "yes" };
     // fallback: clingo-wasm throws when it cannot run a program (a WebAssembly abort); every job reports it as `refused`.
   } catch (error) {
     return { ok: false, why: `The solver failed: ${error instanceof Error ? error.message : String(error)}.` };
