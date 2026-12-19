@@ -25,7 +25,7 @@ import { isSceneFile } from "./lib/git-scene.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
-import { guardJob } from "./lib/mem-guard.mjs";
+import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
@@ -427,6 +427,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   const lints = [...jobs.slice(0, jobs.length - tests.length), ...(built?.jobs ?? [])];
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
+  noteGuardedJob({ testFiles: scope.tests.length, lintJobs: lints.length, pages: scope.pages.length, corpus: scope.corpus, wave, since: since !== undefined });
   // The lints run side by side, so they wait for the same free-memory floor as the tests.
   if (lints.length && !(await waitForMemory("a scoped check's lints"))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the lints (HEAVY_MEMORY_WAIT_MS)\n`);
@@ -807,7 +808,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const refusal = scoped || options.last || options.wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
     if (refusal) throw new Error(refusal);
     // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-    if (!options.last) guardJob("npm run verify", { peaks: !scoped && !options.wait });
+    // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
+    if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
     if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
     await main(options);
   } catch (err) {

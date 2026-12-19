@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { commonCommands, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, parseMeminfo, parseStat, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
+import { commonCommands, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
 
@@ -156,6 +156,20 @@ describe("a job that ended", () => {
       reason: "floor", why: "the machine has 2.4 GB of memory left", stopped: 41, commands: ["8 × node --test"],
       procs: 120, heldMb: 17600, availableMb: 5800, limits,
     });
+    assert.deepEqual(guardRecord({ ...base, stop: null, note: { testFiles: 3, corpus: false } }).note, { testFiles: 3, corpus: false });
+  });
+
+  it("takes a note only from the file MEM_GUARD_NOTE names", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mem-guard-note-"));
+    try {
+      const file = notePath(join(dir, "mem-guard.jsonl"), "9-a");
+      noteGuardedJob({ testFiles: 2 }, {});
+      assert.equal(existsSync(file), false);
+      noteGuardedJob({ testFiles: 2 }, { [NOTE_ENV]: file });
+      assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), { testFiles: 2 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -213,6 +227,7 @@ describe("guardJob", () => {
     const job = guardJob("npm test", { env, sys, checkout: "/repo", log: "/logs/mem-guard.jsonl", peaks: true });
     assert.match(job ?? "", new RegExp(`^${process.pid}-`));
     assert.equal(env[JOB_ENV], job);
+    assert.equal(env[NOTE_ENV], notePath("/logs/mem-guard.jsonl", job!));
     assert.deepEqual(order, ["start", "unref", "prefer"]);
     assert.deepEqual(started[0]!.args.slice(1), [String(process.pid), job, "npm test", "/logs/mem-guard.jsonl", "/repo", "1"]);
     assert.match(started[0]!.args[0]!, /scripts\/lib\/mem-guard\.mjs$/);
@@ -240,6 +255,8 @@ describe("the memory guard as a process", { skip: process.platform === "linux" ?
       const root = spawn("sh", ["-c", "sleep 60 & setsid sleep 60 & env -i sleep 60 & echo started; wait"], { stdio: ["ignore", "pipe", "ignore"], env: { PATH: process.env["PATH"], [JOB_ENV]: mark } });
       // All three are started before the guard is, so its first reading already finds the job over its limit.
       await once(root.stdout, "data");
+      const note = notePath(log, mark);
+      noteGuardedJob({ testFiles: 4 }, { [NOTE_ENV]: note });
       const guard = spawn(process.execPath, [join(import.meta.dirname, "mem-guard.mjs"), String(root.pid), mark, "the test job", log, "/repo", "0"], {
         stdio: ["ignore", "ignore", "pipe"],
         env: { PATH: process.env["PATH"], MEM_GUARD_MAX_PROCS: "3", MEM_GUARD_TICK_MS: "5" },
@@ -252,6 +269,7 @@ describe("the memory guard as a process", { skip: process.platform === "linux" ?
       const records = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
       assert.equal(records.length, 1);
       assert.deepEqual([records[0]!["event"], records[0]!["checkout"], records[0]!["command"], records[0]!["reason"], records[0]!["stopped"], records[0]!["procs"]], ["stopped", "/repo", "the test job", "processes", 4, 4]);
+      assert.deepEqual([records[0]!["note"], existsSync(note)], [{ testFiles: 4 }, false]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

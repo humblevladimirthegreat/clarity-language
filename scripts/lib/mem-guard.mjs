@@ -23,14 +23,16 @@
 // Its log is one file for every checkout of the clone, `mem-guard.jsonl` beside the heavy-run log (memGuardLogPath,
 // scripts/lib/heavy-lock.mjs; MEM_GUARD_LOG names another), so a stop in a worktree outlives the worktree. It holds one
 // JSON line (guardRecord) per stopped job, and one per job that ended past half a limit, or every job that ended when
-// its guardJob asked for peaks (a full build or verify) or under MEM_GUARD_PEAKS=1: the checkout, the command, the most
-// processes and memory the job had and the least memory the machine had left, so the limits and the free memory a
-// heavy run starts with can be checked against real runs. `npm run machine-load`, the runner's status and
+// its guardJob asked for peaks (a full build or verify, a scoped check) or under MEM_GUARD_PEAKS=1: the checkout, the
+// command, the most processes and memory the job had and the least memory the machine had left, so the limits and the
+// free memory a heavy run starts with can be checked against real runs. A job can add a `note` to its line: guardJob
+// names a note file in MEM_GUARD_NOTE, a process of the job writes it with noteGuardedJob (a scoped check: how many
+// test files and lint jobs it ran), and the guard reads it into the line and removes it when the job ends. `npm run machine-load`, the runner's status and
 // `token-report --around` read it. MEM_GUARD=0 turns the guard off.
 // Outside Linux (no /proc) there is no guard.
 import { spawn } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { memGuardLogPath } from "./heavy-lock.mjs";
 
@@ -43,6 +45,11 @@ const SCAN_EVERY = 5;
 const FLOOR_SHARE_MB = 1024;
 /** The `oom_score_adj` of a job's processes (0 is the default; higher dies first). */
 const OOM_SCORE_ADJ = "500";
+
+/** The environment variable that names the job's note file (noteGuardedJob). */
+export const NOTE_ENV = "MEM_GUARD_NOTE";
+/** The folder of note files, beside the guard's log. */
+const NOTES_DIR = "mem-guard-notes";
 
 const GUARD = fileURLToPath(import.meta.url);
 
@@ -180,9 +187,38 @@ export function logsEnd({ procs, heldMb }, { maxProcs, maxMb }, always = false) 
  * command, the most processes and memory it had, the least memory the machine had left while it ran, and the limits;
  * a stop adds its reason's kind and words, how many processes it stopped and their most common commands.
  */
-export function guardRecord({ at, checkout, command, most, leastAvailableMb, limits, stop }) {
+export function guardRecord({ at, checkout, command, most, leastAvailableMb, limits, stop, note = null }) {
   const stopped = stop ? { reason: stop.reason, why: stop.text, stopped: stop.count, commands: stop.commands } : {};
-  return { at, event: stop ? "stopped" : "ended", checkout, command, ...stopped, procs: most.procs, heldMb: most.heldMb, availableMb: leastAvailableMb, limits };
+  return { at, event: stop ? "stopped" : "ended", checkout, command, ...stopped, procs: most.procs, heldMb: most.heldMb, availableMb: leastAvailableMb, limits, ...(note ? { note } : {}) };
+}
+
+/** The note file of job `job` whose guard logs to `log`: `mem-guard-notes/<job>.json` beside the log. */
+export function notePath(log, job) {
+  return join(dirname(log), NOTES_DIR, `${job}.json`);
+}
+
+/**
+ * Writes `fields` as the note of the guarded job this process belongs to, which its guard adds to the job's line in
+ * its log; a later note replaces an earlier one. Does nothing when no guard logs this job (MEM_GUARD_NOTE unset).
+ */
+export function noteGuardedJob(fields, env = process.env) {
+  const file = env[NOTE_ENV];
+  if (!file) return;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(fields)}\n`);
+}
+
+/** The note in `file`, removed once read, or null when the job wrote none. */
+function takeNote(file) {
+  if (!file || !existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) { // fallback: optional data: a note cut short (the job was stopped as it wrote it) adds nothing to the line
+    if (!(error instanceof SyntaxError)) throw error;
+    return null;
+  } finally {
+    rmSync(file, { force: true });
+  }
 }
 
 /** /proc, read by pid and file; a file that is gone or not ours to read is null. */
@@ -214,7 +250,8 @@ const realSys = {
  * Starts the guard for this process and everything it starts, unless an ancestor's guard already covers it
  * (MEM_GUARD_JOB is set), MEM_GUARD is `0`, or there is no /proc. `log` is the file the guard appends its records to
  * (memGuardLogPath, null for none), `checkout` the job's checkout, and `peaks` asks for a record at the job's end
- * whatever its peak (a full build or verify). Returns the job's id, or null when it started nothing.
+ * whatever its peak (a full build or verify, a scoped check). With a log, it names the job's note file in
+ * MEM_GUARD_NOTE (noteGuardedJob). Returns the job's id, or null when it started nothing.
  */
 export function guardJob(name, { env = process.env, sys = {}, checkout = process.cwd(), log, peaks = false } = {}) {
   const { start = spawn, hasProc = () => existsSync("/proc/meminfo"), prefer = () => writeFileSync("/proc/self/oom_score_adj", OOM_SCORE_ADJ) } = sys;
@@ -225,6 +262,7 @@ export function guardJob(name, { env = process.env, sys = {}, checkout = process
   // Started before the mark is set and before this process is preferred, so the guard is neither marked nor preferred.
   start(process.execPath, [GUARD, String(process.pid), job, name, file ?? "", checkout, peaks ? "1" : "0"], { detached: true, stdio: ["ignore", "ignore", "inherit"], env }).unref();
   env[JOB_ENV] = job;
+  if (file) env[NOTE_ENV] = notePath(file, job);
   prefer();
   return job;
 }
@@ -240,9 +278,10 @@ if (process.argv[1] === GUARD) {
   let rootGone = false;
   const most = { procs: 0, heldMb: 0 };
   let leastAvailableMb = Infinity;
+  const note = log ? notePath(log, mark) : null;
   const logged = (stop) => {
     if (!log) return;
-    const record = guardRecord({ at: new Date().toISOString(), checkout, command: name, most, leastAvailableMb, limits, stop });
+    const record = guardRecord({ at: new Date().toISOString(), checkout, command: name, most, leastAvailableMb, limits, stop, note: takeNote(note) });
     mkdirSync(dirname(log), { recursive: true });
     appendFileSync(log, `${JSON.stringify(record)}\n`);
   };
@@ -254,6 +293,7 @@ if (process.argv[1] === GUARD) {
     if (tick++ % SCAN_EVERY && !gone) return;
     if (!scan(job, realProc).size) {
       if (most.procs && logsEnd(most, limits, always)) logged(null);
+      else takeNote(note);
       process.exit(0);
     }
     const heldMb = jobMb(job, realProc);
