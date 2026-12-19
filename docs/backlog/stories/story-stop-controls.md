@@ -26,3 +26,15 @@ The rest of stopping a story under way, after `backlog cut` (`queues.md#cutting-
 - **Wording.** The runner's log line and commit message for a split taken from a user's cut say *cut by the user*, not *at the phase cap* (`acceptSplit`, `addSplitDependents`, `logSplitNotes` in `scripts/lib/run-queue-split.ts`).
 - **Cloud and session builds.** `cut`, `abort` and pause work on a story in the cloud and on one claimed by a session build, or each refusal names what to do instead.
 - An aborted story's retro is optional (`--retro`), so the tokens it spent can still be looked at.
+
+## Open decisions
+
+1. **How `cut --now` and an abort end a phase under the driver session.** The story ends the phase by killing the slot's process group, which exists only under the `-p` transport. Under `transport` `session`, the default, the phase owner is a subagent of the driver session, and the runner has no way to end it.
+   - (a) A cancel on the launch request: the runner marks the phase's request cancelled, `launch-driver wait` returns it, and the driver stops that agent (the TaskStop tool) and runs `launch-driver done <request> --error cancelled`; the runner waits for that `done` (stopping itself after 10 minutes without one), then cuts. Under `-p`, the slot's process groups are killed. The driver's loop in `queues.md#the-driver-session` gains this step.
+   - (b) A hook stop: a PreToolUse hook denies every tool call of the story's agents (owner and leaves, found by their launch request) once the story is cut now, telling them to end their turn; the runner waits for the phase to end, then cuts. No change to the driver; under `-p` the process groups are killed as well.
+   - (c) `--now` and an abort under way work only under `-p`; under the session transport they are refused, naming plain `cut` (at the phase's end) or stopping the agent in the driver session by hand.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for.
+
+   **User decision (2026-12-19):** (a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for.
