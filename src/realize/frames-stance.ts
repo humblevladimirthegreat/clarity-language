@@ -4,7 +4,7 @@
  */
 
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
+import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
 import { leafOf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
@@ -22,6 +22,7 @@ import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
+import { degreeSpan } from "./details-g-span.js";
 
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word
@@ -89,7 +90,7 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
   if (frame.family === "sake") return frame.values["pos"] === "th" && isSakeWord(frame);
-  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.some((d) => !isWordAside(d)) || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (tone-marks.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
   if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
@@ -132,7 +133,25 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * digitless stance number on **-r** is the blank (frames-number.ts).
  */
 export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters, holder?: MeaningFrame, grounds?: ClauseTerm, asked = false): string {
-  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, writers, holder, grounds, asked)));
+  const asides = (frame.details ?? []).filter(isWordAside).map((d) => degreeSpan(d, tables)!);
+  return unit([...asides, ...unpickedPieces(frame, (own) => bareStanceWordGloss(asideless(own), tables, writers, holder, grounds, asked))]);
+}
+
+/**
+ * A `w(…)` aside before the stance word (spans.md#asides-th: on "the next `/ɡ/`, `/h/`, or `/th/` word"), which the
+ * reader keeps as an aside detail of its frame and {@link stanceWordGloss} writes right before the word, as an `/h/`
+ * word's is written (terms.ts, `degreeSpan`).
+ */
+function isWordAside(detail: MeaningDetail): boolean {
+  return detail.key === "unit:writingSpan" && detail.values["pos"] === "w" && detail.values["side"] === undefined && detail.kind === "aside";
+}
+
+/** The frame without its `w(…)` asides, which {@link stanceWordGloss} writes before the word. */
+function asideless(frame: MeaningFrame): MeaningFrame {
+  if (!frame.details?.some(isWordAside)) return frame;
+  const { details, ...rest } = frame;
+  const own = details.filter((d) => !isWordAside(d));
+  return own.length ? { ...rest, details: own } : rest;
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */

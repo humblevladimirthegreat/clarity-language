@@ -120,6 +120,12 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(residue!), ["residue>occasion clause.md#which-covers-which"]);
   });
 
+  it("a restrictor in a verb list's shared units takes the /h/ word the join shares as its occasion (restrictors.md#only-when-never-hal)", () => {
+    const occasions = (scope: ClauseScope) => scope.frames.map((f) => `${f.key} ${f.word.raw}: ${(f.occasions ?? []).map((w) => w.raw).join(" ")}`);
+    const [shared] = scopeOf("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]");
+    assert.deepEqual(occasions(shared!), ["lexReading:restrictor hal: herulal"]);
+  });
+
   it("MAY right before a /th/ word cites the phasal rule", () => {
     const [scope] = scopeOf("z-Alazun | th-MAY | th-not-yet | v-departure");
     assert.deepEqual(scope!.order[0]!.anchors, ["clause.md#which-covers-which", "already-still-yet.md#stage-of-change"]);

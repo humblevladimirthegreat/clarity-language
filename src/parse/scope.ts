@@ -20,7 +20,7 @@ import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairR
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
+import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 
 /**
@@ -501,15 +501,18 @@ function isHRestrictor(unit: Unit | undefined): boolean {
  * Each `/h/` restrictor's occasion list: the unbroken run of occasion words on `/h/` right before it, which it ends the
  * way a join word ends a list (restrictors.md#only-when-never-hal). A word of another role, an earlier restrictor, or an
  * `/h/` frame word (`isHFrameWord`: FORMER, RESIDUE, an as-of word …) ends the run: that word keeps its own reading and
- * pairs with the restrictor by text order (residue-and-former.md#former-climate).
+ * pairs with the restrictor by text order (residue-and-former.md#former-climate). `lead` is the `/h/` word a list's join
+ * shares right before the units (a verb list's shared units, `… val herulal hal`), which starts the first unit's run
+ * as any unit before it would (enforce-structure.ts `enforceListRestrictors`).
  */
-export function restrictorOccasions(units: readonly Unit[]): Map<LexWord, LexWord[]> {
+export function restrictorOccasions(units: readonly Unit[], lead?: HUnit): Map<LexWord, LexWord[]> {
   const out = new Map<LexWord, LexWord[]>();
-  units.forEach((unit, k) => {
+  const run: readonly Unit[] = lead ? [{ kind: "h", unit: lead }, ...units] : units;
+  run.forEach((unit, k) => {
     if (unit.kind !== "h" || !isHRestrictor(unit)) return;
     const list: LexWord[] = [];
     for (let j = k - 1; j >= 0; j--) {
-      const before = units[j];
+      const before = run[j];
       if (before?.kind !== "h" || before.unit.word.pos !== "h" || isHRestrictor(before)) break;
       if (isHFrameWord(before)) break;
       list.unshift(before.unit.word);
@@ -517,6 +520,41 @@ export function restrictorOccasions(units: readonly Unit[]): Map<LexWord, LexWor
     if (list.length) out.set(unit.unit.word, list);
   });
   return out;
+}
+
+/**
+ * The `/h/` frames of one unit list, each restrictor with its occasion list (`restrictorOccasions`); `lead` is the
+ * shared `/h/` word before a verb list's shared units, and `restrictorsOnly` keeps only the restrictors' frames.
+ */
+function hFrames(units: readonly Unit[], tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>, lead?: HUnit, restrictorsOnly = false): ScopeFrame[] {
+  const frames: ScopeFrame[] = [];
+  const occasions = restrictorOccasions(units, lead);
+  const listed = new Set([...occasions.values()].flat());
+  for (const unit of units) {
+    if (unit.kind !== "h" || listed.has(unit.unit.word)) continue;
+    // An asked restrictor with occasions before it (`yel heyaham hanurul hor zayan vowurol.`, more-occasions.md) keeps
+    // its frame, which holds the list the listener picks from; a bare one is the blank.
+    for (const found of wordFrames(unit.unit, tables, occasions.has(unit.unit.word) ? NO_BLANKS : blanks)) {
+      if (restrictorsOnly && found.key !== "lexReading:restrictor") continue;
+      const list = occasions.get(found.word);
+      frames.push(list && found.key === "lexReading:restrictor" ? { ...found, occasions: list } : found);
+    }
+  }
+  return frames;
+}
+
+/**
+ * The restrictor frames among a verb list's shared units (verb-and-stance-joins.md#vp-clause-forms), the last `/h/`
+ * word its join shares (not a scale) leading their occasion run (restrictors.md#only-when-never-hal: `zazozon vowurol
+ * veruvol val herulal hal`).
+ */
+function sharedRestrictorFrames(coord: VpCoord, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
+  return coord.parts.flatMap((part) => {
+    if (!part.sharedUnits) return [];
+    const last = part.shared.at(-1);
+    const lead = last && !isScaleShared(last) && isSharedHUnit(last) && last.word.pos === "h" ? last : undefined;
+    return hFrames(part.sharedUnits, tables, blanks, lead, true);
+  });
 }
 
 function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
@@ -529,18 +567,11 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
     const member = head ? frame("slot:newMember", head) : undefined;
     if (member) frames.push(member);
   }
-  const occasions = restrictorOccasions(clause.units);
-  const listed = new Set([...occasions.values()].flat());
+  const own = new Set(hFrames(clause.units, tables, blanks));
   clause.units.forEach((unit) => {
-    if (unit.kind === "h" && !listed.has(unit.unit.word)) {
-      // An asked restrictor with occasions before it (`yel heyaham hanurul hor zayan vowurol.`, more-occasions.md) keeps
-      // its frame, which holds the list the listener picks from; a bare one is the blank.
-      for (const found of wordFrames(unit.unit, tables, occasions.has(unit.unit.word) ? NO_BLANKS : blanks)) {
-        const list = occasions.get(found.word);
-        frames.push(list && found.key === "lexReading:restrictor" ? { ...found, occasions: list } : found);
-      }
-    }
+    if (unit.kind === "h") frames.push(...[...own].filter((f) => f.word === unit.unit.word));
     if (unit.kind === "vp") {
+      frames.push(...sharedRestrictorFrames(unit.coord, tables, blanks));
       const verb = hostlessAbilityVerb(unit.coord);
       const ability = verb ? frame("overlay:ability:h", verb) : undefined;
       if (ability) frames.push(ability);
