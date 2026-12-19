@@ -38,3 +38,14 @@ Each fix opens its set as a row of the table `forms-code-table` builds: the word
 - `src/parse/word.test.ts` passes with no test changed.
 - `npm run engine-diff -- --diff` gives zero differences.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **The phase cap: split the role letters off, or raise the cap.** The map forecasts 8 phases against the default `phaseCap` of 6. The role letters are read and written by letter across the engines, not in the drill alone, so C4 alone needs about 4 phases.
+   - (a) Split: a new story takes C4 (D1a and D2a, the role letters through the engines) and runs after this one. This story keeps C2 (ending constructions), C3 (number markers) and C5 (drill test, docs, baseline), and it lands with every set row-driven except the three role-letter sets, saving the baseline with those three still differing.
+   - (b) Raise `phaseCap` to 8 or more and keep the story whole.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back.
+
+   **User decision (2026-12-19):** (a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back.
