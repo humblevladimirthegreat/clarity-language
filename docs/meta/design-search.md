@@ -100,6 +100,38 @@ A paradigm's dimensions say which exponent marks which value ([not searchable](#
 
 A family with no paradigm either way is *not searchable*, and `familyDimensions` names why: its rows name no inventory set, or no job suffix and no table marks a value in its sets.
 
+### Pins
+<a id="pins"></a>
+
+What never moves is data, in `data/design-search-pins.json`, so adding or lifting a pin is a one-line change; `scripts/lib/design-search/pins.ts` reads it (`readPins`) and resolves it against a design (`resolvePins`). Each pin has a `why`, which a refusal prints.
+
+| Pin | Holds |
+|-----|-------|
+| `phonotactics` | the phonotactics rules of the program ([phonotactics](../grammar/intermediate/phonotactics.md)) |
+| `orthography` | every letter is a letter of the alphabet (`form.letter`): lowercase, `th` one letter, no `t` |
+| `roleLetters` | the ten part-of-speech letters keep their meaning: every member spelled by `form.roleLetter` keeps its spelling, and no other job takes a role letter |
+| `nameRoot` | the root the language's name is tied to (the published row of its `sense`) and the name, which no job takes |
+| `claritish` | each form of the `forms` column of `data/claritish-keywords.csv`: no job takes one, and every member that sits in one at a place of the [form space](#form-space) keeps its spelling |
+| `closed` | a *closed* cell: a move that needs one is *blocked by* its decision, and stops there; reopening it is the user's |
+
+### The program
+<a id="program"></a>
+
+`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the form tables, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
+
+Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrity constraint, `:- refused(_,_,_,_).`, leaves a breaking candidate no world:
+
+| Kind | Refuses |
+|------|---------|
+| `orthography` | a letter outside the alphabet |
+| `phonotactics` | three vowels in a row, two that are not a vowel stack, consonants side by side inside the vowels, more than one letter before the first vowel, an ending that closes no word |
+| `taken` | a spelling whose cell is *taken* |
+| `collision` | a spelling another member keeps, or two members given one spelling |
+| `pin` | a pinned member respelled, or a pinned spelling given to another job |
+| `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
+
+`checkCandidate` runs the program over the spaces of the families that name a traded set, each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
+
 ## Spending
 <a id="spending"></a>
 

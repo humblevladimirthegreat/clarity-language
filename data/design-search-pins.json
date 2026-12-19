@@ -1,0 +1,31 @@
+{
+  "pins": [
+    {
+      "pin": "phonotactics",
+      "why": "the phonology never moves (phonotactics.md#phonotactics)"
+    },
+    {
+      "pin": "orthography",
+      "why": "the orthography invariants never move: each letter of the alphabet, lowercase, `th` one letter and no `t`"
+    },
+    {
+      "pin": "roleLetters",
+      "why": "the ten part-of-speech letters and what each means never move"
+    },
+    {
+      "pin": "nameRoot",
+      "sense": "glasses",
+      "why": "the root the language's name is tied to never moves (language-name.md)"
+    },
+    {
+      "pin": "claritish",
+      "file": "data/claritish-keywords.csv",
+      "column": "forms",
+      "why": "a form a Claritish lesson drops into English carries a sounds-like keyword"
+    },
+    {
+      "pin": "closed",
+      "why": "a closed cell is the user's to reopen"
+    }
+  ]
+}

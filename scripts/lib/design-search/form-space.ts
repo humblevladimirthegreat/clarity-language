@@ -202,8 +202,23 @@ function reservationOf(entries: readonly ReservedEntry[], spelling: string, prob
   return entries.find((e) => e.status === "closed" && names(e)) ?? entries.find((e) => e.status === "open" && names(e));
 }
 
+let keyCache: { keys: ReturnType<typeof memberKeys>; bands: ReturnType<typeof keyBands> } | undefined;
+/** The tree's member keys and key bands, read once a process: they come from the rows, which a run never changes. */
+function treeKeys(): NonNullable<typeof keyCache> {
+  keyCache ??= { keys: memberKeys(), bands: keyBands() };
+  return keyCache;
+}
+
 /** What the space needs beside the design: the parser, the frequency table and the lexicon, so a test can pass its own. */
-export type SpaceOptions = { parses?: (text: string) => boolean; table: RateTable; stems?: ReadonlyMap<string, string> };
+export type SpaceOptions = {
+  parses?: (text: string) => boolean;
+  table: RateTable;
+  stems?: ReadonlyMap<string, string>;
+  /** The member keys and key bands, where not the tree's. */
+  keys?: { keys: ReturnType<typeof memberKeys>; bands: ReturnType<typeof keyBands> };
+  /** Spellings to add to a set's space, by set: a candidate's new spellings. */
+  extra?: Readonly<Record<string, readonly string[]>>;
+};
 
 /** The space of one family: each set its rows name, with its frame and its cells. */
 export function familySpace(design: Design, family: string, options: SpaceOptions): SetSpace[] {
@@ -212,8 +227,7 @@ export function familySpace(design: Design, family: string, options: SpaceOption
   const files = design.files.filter((f: GrammarFile) => familyOf(f) === family);
   const rows = expandFiles(files).flatMap((f) => f.constructions ?? []);
   const entries = reservedEntries(files);
-  const keys = memberKeys();
-  const bands = keyBands();
+  const { keys, bands } = options.keys ?? treeKeys();
   const out: SetSpace[] = [];
   for (const set of familySets(design).get(family) ?? []) {
     const byJob = design.sets.get(set)!;
@@ -229,7 +243,8 @@ export function familySpace(design: Design, family: string, options: SpaceOption
       continue;
     }
     const position = frame.place === "word" || frame.place === "ending" ? frame.place : `${frame.place}:${frame.lead}`;
-    const cells = spaceSpellings(members).map((spelling): Cell => {
+    const spellings = [...new Set([...spaceSpellings(members), ...(options.extra?.[set] ?? []).filter((f) => splitForm(f))])].sort();
+    const cells = spellings.map((spelling): Cell => {
       const probe = framed(frame, spelling);
       const cell: Cell = { family, set, position, spelling, state: "free", probe, ...splitForm(spelling)! };
       const job = jobOf.get(spelling);

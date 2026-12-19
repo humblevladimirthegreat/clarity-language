@@ -30,7 +30,7 @@ describe("the form space", () => {
     } as GrammarFile;
     const design: Design = { files: [file], sets: new Map([["closed.fixture", new Map([["in", "al"], ["amid", "am"], ["at", "el"]])]]) };
     const parses = (t: string) => /^(al|am|el|ol) /.test(t);
-    const space = familySpace(design, "fixture", { parses, table, stems: new Map([["aol", "root aol (fixture)"]]) });
+    const space = familySpace(design, "fixture", { parses, table, stems: new Map([["aol", "root aol (fixture)"]]), keys: { keys: new Map(), bands: new Map() } });
     const state = new Map(space[0]!.cells.map((c) => [c.spelling, c]));
     assert.equal(space[0]!.position, "word");
     assert.equal(state.get("al")!.state, "live");
