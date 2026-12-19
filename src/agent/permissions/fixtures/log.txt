@@ -1,0 +1,5 @@
+# A policy and a conversation, in the solver fixture's line format (docs/meta/agent-permissions.md#cli).
+Policy: zazozon d<src/a.ts> varuyol hwuval.
+= Azozon may write src/a.ts, by the rules.
+Ahelan: yazozon zawan d<src/b.ts> varuyol hwuvum.
+= Azozon, you may not write src/b.ts, I say.
