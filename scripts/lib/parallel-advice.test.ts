@@ -76,6 +76,20 @@ describe("parallelAdvice", () => {
     assert.equal(parallelAdvice(samples(6, 1), [run(0)], 3, NOW).heavyLine, "2 slots, busy not measured at 3 stories · 1 run · wait p90 0 ms · 0 waited over 1 min");
   });
 
+  it("gives no lowering advice at parallel 0, even on a memory signal or a heavy run that gave up", () => {
+    const lines = [parallelAdvice(samples(12, 0, { overloaded: 1, overload: ["memory"] }), [run(600_000, 69)], 0, NOW), parallelAdvice([], [], 0, NOW)].map((a) => [a.verdict, a.line]);
+    assert.deepEqual(lines, [
+      ["hold", "hold: parallel 0 starts no story, so there is nothing to lower"],
+      ["hold", "hold: parallel 0 starts no story, so there is nothing to lower"],
+    ]);
+  });
+
+  it("shows the samples with no story under way as their own line, apart from the rows for 1 or more stories", () => {
+    const advice = parallelAdvice([...samples(6, 0, { endMin: 60, overloaded: 1, overload: ["memory", "load"], availableGb: 12 }), ...samples(6, 1)], [], 1, NOW);
+    assert.deepEqual([advice.rows.map((r) => [r.stories, r.seconds]), advice.idleLine], [[[1, 3600]], "no story under way: 1h 00m in 24h, 17% overloaded (load), 1 memory signal, available memory p10 12.0 GB"]);
+    assert.equal(parallelAdvice(samples(6, 1), [], 1, NOW).idleLine, "no story under way: no time measured in 24h");
+  });
+
   it("reads from the mark when one is set, and counts only the heavy runs at the latest run's slots", () => {
     const mark = new Date(NOW.getTime() - 90 * 60_000);
     const advice = parallelAdvice(samples(24, 2), [run(120_000, 0, 1), run(0), run(5_000)], 2, NOW, mark);

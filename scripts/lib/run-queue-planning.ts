@@ -147,17 +147,16 @@ export function liftHold(tr: QueueRun, id: string): boolean {
 }
 
 /**
- * A lowered `parallel` at story `id`'s fresh phase `next` (`queues.md#slots`): while more slots run than it allows, the
- * story gives up its slot. Slots already giving theirs up are not counted, so only as many go as `parallel` is below
- * the slots busy, the first to reach a phase boundary. Nothing is recorded: the story stays under way off a slot, and
- * the runner carries it on before any new story once a slot frees.
+ * A lowered `parallel` at story `id`'s fresh phase `next` (`queues.md#slots`): while the lowering still owes slots
+ * (`QueueRun.owedSlot`), the story gives up its slot, so only as many go as the lowered value is below the stories in
+ * slots and the claims, the first to reach a phase boundary; a claim alone frees none. Nothing is recorded: the story
+ * stays under way off a slot, and the runner carries it on before any new story once there is room.
  */
 export async function yieldOverParallel(tr: QueueRun, id: string, next: string): Promise<void> {
-  const { parallel } = tr.settings;
-  const staying = tr.busy.filter((s) => !tr.leaving.has(s.id)).length;
-  if (staying <= parallel) return;
+  const why = tr.owedSlot();
+  if (why === null) return;
   tr.leaving.add(id);
-  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot before ${next}: parallel is ${parallel} and ${staying} stories are under way; it goes on before any new story once a slot frees`);
+  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot before ${next}: ${why}; it goes on before any new story once a slot frees`);
 }
 
 // ── The run's start ──

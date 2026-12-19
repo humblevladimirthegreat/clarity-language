@@ -39,8 +39,8 @@ export type { Transport };
 /** The transport with no `transport` set: `session`, each agent a subagent of the driver session (queues.md#the-driver-session). */
 export const DEFAULT_TRANSPORT: Transport = "session";
 
-/** The values `parallel` may take: how many stories may be under way at once. */
-export const PARALLEL_VALUES = [1, 2, 3, 4, 5] as const;
+/** The values `parallel` may take: how many stories may be under way at once; at 0 the runner starts none and stays up (queues.md#standing-keys). */
+export const PARALLEL_VALUES = [0, 1, 2, 3, 4, 5] as const;
 export type Parallel = (typeof PARALLEL_VALUES)[number];
 
 /** Whether `value` is one of `PARALLEL_VALUES`. */
@@ -53,7 +53,7 @@ export function isParallel(value: unknown): value is Parallel {
  * the runner UI. The value shows as JSON, so a string `"2"` is told from the number; a missing one shows as `nothing`.
  */
 export function parallelRefusal(value: unknown): string {
-  return `parallel must be 1, 2, 3, 4 or 5, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
+  return `parallel must be 0, 1, 2, 3, 4 or 5, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
 }
 
 /** A command-line word as a `parallel` value: a whole number as that number, any other word as itself. */
@@ -75,7 +75,7 @@ export type RunLimits = { ceiling: number | null; stories: number | null; reload
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
-  /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the settings leave it out. */
+  /** How many stories may be under way at once, 0 to 5; `DEFAULT_PARALLEL` when the settings leave it out. */
   parallel: Parallel;
   /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the settings leave it out. */
   fableOverride: boolean;

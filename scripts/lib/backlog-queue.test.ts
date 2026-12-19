@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { rmSync } from "node:fs";
+import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, PARALLEL_ZERO, pickStory, queueAhead, sharedAreasText, type SlotPick, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { nextLines, queueLines } from "./backlog-views.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedSessionBuild, seedSettings } from "./backlog-store-seed.ts";
+import type { MainCheckout } from "./checkouts.ts";
+import { limitsOf } from "./run-queue-world.ts";
+import type { Parallel } from "./run-queue-settings.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -90,7 +98,7 @@ describe("underWayNow", () => {
     const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
     const shares: Story = { ...ready("a", 2), areas: ["workflow", "tooling"] };
     const free: Story = { ...ready("b", 3), areas: ["language"] };
-    const slots = fillSlots(of(busy, shares, free), { ...ctx(2), busy: [busy] });
+    const slots = fillSlots(of(busy, shares, free), { ...ctx(2), busy: [busy] }, []);
     assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["w", "b"]);
     const pick = slots[1]!;
     assert.ok(pick.kind === "story" && !pick.fallback);
@@ -101,7 +109,7 @@ describe("underWayNow", () => {
     const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow", "language"] };
     const a: Story = { ...ready("a", 2), areas: ["language"] };
     const b: Story = { ...ready("b", 3), areas: ["workflow"] };
-    const slots = fillSlots(of(busy, a, b), { ...ctx(2), busy: [busy] });
+    const slots = fillSlots(of(busy, a, b), { ...ctx(2), busy: [busy] }, []);
     const pick = slots[1]!;
     assert.ok(pick.kind === "story");
     assert.equal(pick.story.id, "a");
@@ -115,7 +123,7 @@ describe("underWayNow", () => {
     const both: Story = { ...ready("a", 2), areas: ["language", "engine"] };
     const one: Story = { ...ready("b", 3), areas: ["language"] };
     const oneLater: Story = { ...ready("c", 4), areas: ["engine", "tooling"] };
-    const pick = fillSlots(of(busy, both, one, oneLater), { ...ctx(2), busy: [busy] })[1]!;
+    const pick = fillSlots(of(busy, both, one, oneLater), { ...ctx(2), busy: [busy] }, [])[1]!;
     assert.ok(pick.kind === "story");
     assert.equal(pick.story.id, "b");
     assert.deepEqual(pick.fallback?.shares, [{ area: "language", with: "w" }]);
@@ -138,12 +146,12 @@ describe("underWayNow", () => {
   });
 
   it("fillSlots: starts a story beside a refill story it picks, but not one of the epic it refills", () => {
-    const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), ctx(2));
+    const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), ctx(2), []);
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
       ["r", "a"],
     );
-    const own = fillSlots(of(ready("r", 1, true), { ...ready("o", 2), epic: "opt.md" }), ctx(2));
+    const own = fillSlots(of(ready("r", 1, true), { ...ready("o", 2), epic: "opt.md" }), ctx(2), []);
     assert.deepEqual(
       own.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
       ["r", "no story passes the slot checks"],
@@ -152,7 +160,7 @@ describe("underWayNow", () => {
 
   it("fillSlots: starts a refill story beside a story under way", () => {
     const busy = ready("b", 0.5, false, true);
-    const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), { ...ctx(2), busy: [busy] });
+    const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), { ...ctx(2), busy: [busy] }, []);
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
       ["b", "r"],
@@ -322,7 +330,7 @@ describe("pickStory", () => {
       const run = of_("f0", 1, "f.md", true);
       const b = world([of_("a", 1, "t.md"), run, of_("f2", 2)], { parallel: "yes" });
       assert.equal(picked(b, focused({ ...ctx(2), busy: [run] })), "start f2");
-      const slots = fillSlots(world([of_("a", 1, "t.md"), of_("f1", 1), of_("f2", 2)], { parallel: "yes" }), focused(ctx(2)));
+      const slots = fillSlots(world([of_("a", 1, "t.md"), of_("f1", 1), of_("f2", 2)], { parallel: "yes" }), focused(ctx(2)), []);
       assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["f1", "f2"]);
     });
 
@@ -455,7 +463,7 @@ describe("whenEachEnds", () => {
     const b = of(ready("u", 1, false, true), ready("a", 2));
     const states = { u: stopped() };
     const now = under(b, states);
-    const slots = fillSlots(b, { ...ctx(1, null, states), busy: now.inSlot });
+    const slots = fillSlots(b, { ...ctx(1, null, states), busy: now.inSlot }, []);
     assert.deepEqual(slots.map((s) => (s.kind === "none" ? "none" : `${s.kind} ${s.story.id}`)), ["story a"]);
   });
 
@@ -487,5 +495,82 @@ describe("whenEachEnds", () => {
     assert.equal(ends?.story, u2);
     assert.deepEqual(picks.map((p) => p.story.id), [line.pick.story.id]);
     assert.equal(picks[0]!.story.id, "s");
+  });
+});
+
+describe("the room: parallel 0 and the session builds' claims", () => {
+  /** A story a session build claimed. Never ready, since the pure pick reads the claims from the empty store and would start it. */
+  const claimed = (id: string): Story => ({ ...story(id, "todo"), priority: null });
+  const under = (b: Backlog, claims: readonly Story[] = []) => underWayNow(b, [], stateFrom({}), new Set(), new Set(claims.map((s) => s.id)));
+  /** Each case as `<story in a slot, or now>: <pick, or none with why>`. */
+  const shown = (cases: NextCase[]): string[] => cases.map((c) => `${c.kind === "now" ? "now" : c.ends.id}: ${c.kind === "stopped" ? "stopped" : c.pick.kind === "none" ? `none, ${c.pick.reason}` : c.pick.story.id}`);
+  const slotIds = (slots: SlotPick[]): string[] => slots.map((s) => (s.kind === "none" ? "none" : s.story.id));
+  const u = ready("u", 1, false, true);
+
+  it("counts each claim against parallel in every slot and case, and a claim past it ends no story in a slot", () => {
+    const c = claimed("c");
+    const b = of(u, c, ready("a", 2), ready("d", 3));
+    assert.deepEqual([3, 2, 1].map((parallel) => slotIds(fillSlots(b, { ...ctx(parallel), busy: [u] }, [c]))), [["u", "a"], ["u"], ["u"]]);
+    assert.deepEqual(shown(whenEachEnds(b, under(b), ctx(2))), ["now: a", "u: d"], "with no claim, a slot is free now");
+    assert.deepEqual(shown(whenEachEnds(b, under(b, [c]), ctx(2))), ["u: a"]);
+    assert.deepEqual(shown(whenEachEnds(b, under(b, [c]), ctx(1))), ["u: none, session builds hold parallel 1 (c)"]);
+    const v = ready("v", 1, false, true);
+    const two = of(u, v, c, ready("a", 2));
+    const full = "none, the stories in slots and the session builds (c) fill parallel 2";
+    assert.deepEqual(shown(whenEachEnds(two, under(two, [c]), ctx(2))), [`u: ${full}`, `v: ${full}`]);
+    const alone = of(c, ready("a", 2));
+    assert.deepEqual(shown(whenEachEnds(alone, under(alone, [c]), ctx(1))), ["now: none, session builds hold parallel 1 (c)"]);
+  });
+
+  it("starts nothing at parallel 0: no free slot, every case none with why, and an empty forecast", () => {
+    const b = of(u, ready("a", 2));
+    assert.deepEqual(slotIds(fillSlots(b, { ...ctx(0), busy: [u] }, [])), ["u"]);
+    assert.deepEqual(shown(whenEachEnds(b, under(b), ctx(0))), [`u: none, ${PARALLEL_ZERO}`]);
+    const idle = of(ready("a", 2));
+    assert.deepEqual(shown(whenEachEnds(idle, under(idle), ctx(0))), [`now: none, ${PARALLEL_ZERO}`]);
+    assert.deepEqual(forecast(b, under(b), 3, ctx(0)), { ends: { story: u, why: "the one story in a slot", pick: { kind: "none", result: null, reason: PARALLEL_ZERO } }, picks: [], none: null });
+  });
+
+  describe("next's views, from a store", () => {
+    let root: MainCheckout | null = null;
+    const clean = (): void => {
+      if (root === null) return;
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+      root = null;
+    };
+    afterEach(clean);
+    /** A backlog of `stories` at a fresh checkout whose store holds them and `parallel`, and a session build's claim on each of `claims`; the last one's checkout is removed first. */
+    const at = (stories: Story[], parallel: Parallel, claims: string[] = []): Backlog => {
+      clean();
+      root = tempCheckout("backlog-queue-");
+      seedRoot(root, stories, Object.fromEntries(stories.filter((s) => s.status === "running").map((s) => [s.id, { phases: ["1"], phase: "1" }])));
+      seedSettings(root, limitsOf({}, { parallel }));
+      for (const id of claims) seedSessionBuild(root, id);
+      return { ...of(...stories), root };
+    };
+    const views = (b: Backlog) => ({
+      next: nextLines(b, false),
+      explain: nextLines(b, true),
+      count: queueLines(b, { explain: false, count: 2, slots: false, parallel: null }),
+      slots: queueLines(b, { explain: false, count: 2, slots: true, parallel: null }),
+    });
+
+    it("say at parallel 0 that nothing starts, in `next`, `--explain`, `--count` and `--slots`", () => {
+      const zero = `no story is listed: ${PARALLEL_ZERO}`;
+      assert.deepEqual(views(at([u, ready("a", 2)], 0)), {
+        next: [`when u ends: none, ${PARALLEL_ZERO}`],
+        explain: [`when u ends: none, ${PARALLEL_ZERO}`],
+        count: ["under way: u (lone, p1)", zero],
+        slots: ["parallel 0 (settings)", "slot 1: u (lone, p1, areas none) under way", `no free slot: ${PARALLEL_ZERO}`, zero],
+      });
+      assert.deepEqual(views(at([ready("a", 2)], 0)).next, [`now: none, ${PARALLEL_ZERO}`]);
+    });
+
+    it("count a claim against parallel, naming it in `--slots`", () => {
+      const held = "session builds hold parallel 1 (c)";
+      const { next, slots } = views(at([{ ...story("c", "running") }, ready("a", 2)], 1, ["c"]));
+      assert.deepEqual([next, slots], [[`now: none, ${held}`], ["parallel 1 (settings)", "session build: c (lone, p1, areas none), counted against parallel", `no free slot: ${held}`, "then:", "1. a (lone, p2)", "then no story is ready"]]);
+    });
   });
 });

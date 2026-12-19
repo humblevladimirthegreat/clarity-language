@@ -17,7 +17,7 @@ import { liveRows } from "./live-stats-view.ts";
 import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
-import { storyFactRows, storyCardView, stageAge, idleWhyRow } from "./stage-view.ts";
+import { storyFactRows, storyCardView, stageAge, idleWhyRow, nextEndsRow, nextNoneWhy } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
 import { type StopControl, stopControls, withReason } from "./stop-controls.ts";
 import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed, focusPressed } from "./story-marks.ts";
@@ -155,12 +155,14 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 }
 
 /**
- * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, its live readouts (`liveRows`), and last its
+ * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop, hold and what it waits
+ * for, its live readouts (`liveRows`), and last its
  * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free, with why the
- * runner starts nothing in it (`slotHold`, as the runner logged it: a reload, a raised store version, a stop) when it
- * gives one. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
- * last one card per idle story (violet, `awaiting slot`) with why it has none (`idleWhyRow`), labelled `no slot`, or
- * `next` (yellow) for one whose park is lifted.
+ * runner starts nothing in it (`slotHold`, as the runner logged it: a reload, a raised store version, a stop; or with
+ * every slot empty, why it idles, `idleReason`) when it gives one. Then, whether or not the runner runs, the card of
+ * each story it starts next (`nextCards`), and
+ * last one card per idle story (violet, `awaiting slot`) with why it has none (`idleWhyRow`, the session builds'
+ * claims counted against `parallel`), labelled `no slot`, or `next` (yellow) for one whose park is lifted.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
@@ -170,7 +172,7 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     const next = back(s.id);
     const label = next ? el("span", "slot-label", "next") : el("span", "slot-label", "no slot");
     if (next) label.title = nextTitle([next]);
-    const why = idleWhyRow(status.running, status.parallel, status.running ? status.stories.length : 0);
+    const why = idleWhyRow(status.running, status.parallel, status.running ? status.stories.length : 0, status.sessionBuilds.length);
     // The runner's next pick stays yellow, whatever its stage's own tone.
     return storyCard(s, label, true, status.running, [why], next ? "next" : null);
   });
@@ -184,7 +186,7 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     const slot = status.stories[i];
     const label = el("span", "slot-label", count > 1 ? `slot ${i + 1}` : "story");
     if (!slot) {
-      const why = status.slotHold ?? null;
+      const why = status.slotHold ?? status.idleReason ?? null;
       const free = el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free")));
       if (why !== null) free.append(el("div", "free-why warn", why));
       box.append(free);
@@ -202,13 +204,16 @@ export function slotCards(status: RunnerStatus): HTMLElement {
 /**
  * One card per story the runner starts next in one of `next`'s cases (`BacklogView.next`), from the last backlog poll,
  * in the order of its first case (`nextCard`). None before the backlog loads, for a case that starts nothing, or for a
- * story that already has a card (`cardedIds`).
+ * story that already has a card (`cardedIds`); but when the pick now starts nothing for want of room (`nextNoneWhy`:
+ * `parallel 0 starts no story`), one `next` card with no story says why.
  */
 function nextCards(status: RunnerStatus): HTMLElement[] {
   const carded = cardedIds(status);
   const cases = lastBacklog?.next ?? [];
   const ids = [...new Set(cases.flatMap((c) => (c.id === null || carded.has(c.id) ? [] : [c.id])))];
-  return ids.flatMap((id) => nextCard(id, cases.filter((c) => c.id === id)) ?? []);
+  const none = nextNoneWhy(cases);
+  const blocked = none === null ? [] : [el("div", "slot next-up", el("div", "slot-head", el("span", "slot-label", "next"), el("span", "muted", "none")), el("div", "free-why", none))];
+  return [...blocked, ...ids.flatMap((id) => nextCard(id, cases.filter((c) => c.id === id)) ?? [])];
 }
 
 /**
@@ -249,7 +254,7 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   rows.push(...live);
   // `next`'s case for this story: what the runner starts when it ends.
   const ends = lastBacklog?.next.find((c) => c.ends === slot.id);
-  if (ends) rows.push(["next when this ends", ends.id === null ? { text: "none", tone: "muted" } : { text: ends.id }]);
+  if (ends) rows.push(nextEndsRow(ends));
   const buttons = [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), ...stopControls(slot, idle).map(stopButton)];
   const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons, rows });
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));

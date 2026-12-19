@@ -22,8 +22,9 @@ const statusBox = byId<HTMLDivElement>("status");
 export let lastStatus: RunnerStatus | null = null;
 
 /**
- * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), the `load` and `units` rows from the
- * last load sample, the `parallel`, `measured` (with its table) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), an `idle` row naming why
+ * the runner idles with no story in its slots while it does (`idleReason`), the `load` and `units` rows from the
+ * last load sample, the `parallel`, `measured` (with its table and the line of the samples with no story under way) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -35,6 +36,7 @@ export function renderStatus(status: RunnerStatus): void {
   const rows: [string | null, Child | Child[]][] = [
     ["usage", usageEntry(status.usage, status.settings)],
     ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
+    ...(status.idleReason === null ? [] : [["idle", status.idleReason] as [string, Child]]),
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
@@ -98,13 +100,14 @@ function loadEntry(load: RunnerStatus["load"]): HTMLElement {
 /**
  * The advice on `parallel` from the last day of load samples and heavy runs, or from the mark: the verdict (orange
  * for `lower`, green for `raise`), the window with its "Measure from now" button (and "Last 24h", which clears a mark),
- * under it a table of each number of stories under way (`adviceTable`), and the heavy slots' line: how busy they are at
+ * under it a table of each number of stories under way (`adviceTable`) and, muted, the samples taken with no story
+ * under way (`idleLine`), and the heavy slots' line: how busy they are at
  * the current `parallel`, and the heavy runs' waits at the current `HEAVY_SLOTS` (orange when a heavy run gave up or
  * timed out, or an OOM kill happened). None with no load sample.
  */
 function adviceRows(load: RunnerStatus["load"], parallel: number): [string | null, Child[]][] {
   if (load === null) return [];
-  const { since, verdict, line, rows, heavyLine, failures } = load.advice;
+  const { since, verdict, line, rows, idleLine, heavyLine, failures } = load.advice;
   const tone = verdict === "lower" ? "warn" : verdict === "raise" ? "running" : undefined;
   const window = since === null ? el("span", "muted", "last 24h") : el("span", undefined, `since ${when(since)} (${elapsed(since, new Date()) ?? "?"})`);
   const buttons = [markButton("Measure from now", "Read the advice from now on, leaving the earlier samples out; no log line is removed", true)];
@@ -113,6 +116,7 @@ function adviceRows(load: RunnerStatus["load"], parallel: number): [string | nul
     ["parallel", [el("span", tone, line)]],
     ["measured", [window, " ", ...buttons]],
     [null, [adviceTable(rows, parallel)]],
+    [null, [el("span", "muted", idleLine)]],
     ["heavy slots", [el("span", failures ? "warn" : undefined, heavyLine)]],
   ];
 }

@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { finishLaunch, waitForRequest } from "./launch-driver.ts";
+import { driverWait, finishLaunch, IDLE_FILE, idleWaits, RUNNER_GONE_MS, turnText, waitForRequest, type RunnerView } from "./launch-driver.ts";
 import { mockGit } from "./lib/git-mock.ts";
 import { agentTree, findAgent } from "./lib/agent-tree.ts";
-import { beat, CANCEL_ERROR, cancelStoryLaunches, cancelText, claim, heartbeatAge, launchesDir, launchNote, promptPath, requestLaunch, requestText, type LaunchRequest } from "./lib/launch-requests.ts";
+import { beat, CANCEL_ERROR, cancelStoryLaunches, cancelText, claim, HEARTBEAT_STALE_MS, heartbeatAge, launchesDir, launchNote, POLL_MS, promptPath, requestLaunch, requestText, withPromptFile, type LaunchRequest } from "./lib/launch-requests.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "./hooks/context-threshold.mjs";
@@ -220,5 +220,110 @@ describe("launch-driver", () => {
     assert.equal(JSON.parse(readFileSync(join(dir, "alpha-p2-run.response.json"), "utf8")).error, "cancelled");
     assert.equal((await waitForRequest(dir, 0, { now: () => now, sleep: async () => {} }, 7))?.request.id, "beta-p1-new", "the cancel is printed once, and beta's launches go on");
     assert.equal(existsSync(join(dir, "beta-merge-run.response.json")), false);
+  });
+
+  describe("the driver's wait", () => {
+    const MIN = 60_000;
+    const WAIT = 50 * MIN;
+    const busy: RunnerView = { alive: true, stories: ["alpha"], transport: "session" };
+    const idle: RunnerView = { alive: true, stories: [], transport: "session" };
+    const gone: RunnerView = { alive: false, stories: [], transport: "session" };
+    let now: number;
+    const clock = { now: () => now, sleep: async (ms: number) => void (now += ms) };
+    /** A wait from `now`, the runner at each poll `view(ms since the wait began)`. */
+    const wait = async (view: (ms: number) => RunnerView = () => idle) => {
+      const begin = now;
+      return driverWait(dir, WAIT, { clock, runner: () => view(now - begin), pid: 7 });
+    };
+    beforeEach(() => {
+      now = T0;
+      beat(dir, new Date(now), 7);
+    });
+
+    it("prints each line of the driver's table", () => {
+      const r = request("alpha-p2-x", 0, "runs.jsonl");
+      assert.equal(turnText({ kind: "launch", request: withPromptFile(dir, r) }, 50), requestText(withPromptFile(dir, r)));
+      assert.equal(turnText({ kind: "cancel", request: r }, 50), cancelText(r));
+      assert.equal(turnText({ kind: "busy" }, 50), "launch-driver: no request in 50 min; run wait again");
+      assert.equal(turnText({ kind: "idle", wait: 2 }, 50), "launch-driver: no request in 50 min; the runner is idle (wait 2 of 3); run wait again");
+      assert.equal(turnText({ kind: "idle-end" }, 50), "launch-driver: no request in 50 min; the runner has been idle for 3 waits; end the session once no agent you started is running");
+      assert.equal(turnText({ kind: "gone" }, 50), "launch-driver: the runner is not running; end the session once no agent you started is running");
+      assert.equal(turnText({ kind: "none" }, 50), "launch-driver: no request in 50 min; the runner is not running; end the session once no agent you started is running");
+    });
+
+    it("counts idle waits in a row under `session`, ends the session at the third, and counts afresh after it", async () => {
+      assert.deepEqual(await wait(), { kind: "idle", wait: 1 });
+      assert.equal(now, T0 + WAIT, "an idle wait runs its whole time");
+      assert.equal(idleWaits(dir), 1);
+      assert.equal(readFileSync(join(dir, IDLE_FILE), "utf8"), '{"idleWaits":1}\n', "the count beside the heartbeat");
+      assert.deepEqual(await wait(), { kind: "idle", wait: 2 });
+      assert.deepEqual(await wait(), { kind: "idle-end" });
+      assert.equal(idleWaits(dir), 0);
+      assert.deepEqual(await wait(), { kind: "idle", wait: 1 });
+    });
+
+    it("a wait that sees a story in a slot, even once, is busy and sets the count back to 0", async () => {
+      await wait();
+      await wait();
+      assert.deepEqual(await wait((ms) => (ms === 10 * MIN ? busy : idle)), { kind: "busy" });
+      assert.equal(idleWaits(dir), 0);
+      assert.deepEqual(await wait(), { kind: "idle", wait: 1 });
+    });
+
+    it("a request or a cancel sets the count back to 0", async () => {
+      const runs = join(root, "runs.jsonl");
+      for (const ends of ["request", "cancel"]) {
+        await wait();
+        await wait();
+        const r = request(`alpha-p2-${ends}`, 0, runs);
+        writeFileSync(join(dir, `${r.id}.request.json`), JSON.stringify(r));
+        if (ends === "cancel") {
+          claim(dir, r.id, new Date(now));
+          await cancelStoryLaunches(dir, "alpha", { clock, waitMs: 0 });
+        }
+        const turn = await wait();
+        assert.equal(turn.kind, ends === "request" ? "launch" : "cancel");
+        assert.equal(idleWaits(dir), 0, ends);
+      }
+    });
+
+    it("a wait begun with the heartbeat quiet, a new driver session, counts from 0", async () => {
+      await wait();
+      await wait();
+      now += HEARTBEAT_STALE_MS + MIN;
+      assert.deepEqual(await wait(), { kind: "idle", wait: 1 });
+    });
+
+    it("returns at once when a runner it saw alive stays gone for 2 minutes, and sets the count back to 0", async () => {
+      await wait();
+      const begin = now;
+      assert.deepEqual(await wait((ms) => (ms < 5 * MIN ? idle : gone)), { kind: "gone" });
+      assert.equal(now - begin, 5 * MIN + RUNNER_GONE_MS, "2 minutes after the first poll that saw it gone");
+      assert.equal(idleWaits(dir), 0);
+    });
+
+    it("a gap under 2 minutes, a reload's restart, ends no wait", async () => {
+      const gap = (ms: number) => (ms >= 5 * MIN && ms < 5 * MIN + RUNNER_GONE_MS - POLL_MS ? gone : idle);
+      assert.deepEqual(await wait(gap), { kind: "idle", wait: 1 });
+      assert.equal(now, T0 + WAIT);
+    });
+
+    it("a gap open at the deadline is waited out: the runner back, or gone for 2 minutes", async () => {
+      const back = (ms: number) => (ms >= WAIT - MIN && ms < WAIT + MIN ? gone : busy);
+      assert.deepEqual(await wait(back), { kind: "busy" });
+      assert.equal(now, T0 + WAIT + MIN, "the wait ran a minute past its time");
+      const begin = now;
+      assert.deepEqual(await wait((ms) => (ms < WAIT - MIN ? busy : gone)), { kind: "gone" });
+      assert.equal(now - begin, WAIT + MIN);
+    });
+
+    it("prints the runner not running at the deadline when none was alive all along, or one ran under `process`", async () => {
+      await wait();
+      assert.deepEqual(await wait(() => gone), { kind: "none" });
+      assert.equal(now, T0 + 2 * WAIT);
+      assert.equal(idleWaits(dir), 0);
+      assert.deepEqual(await wait(() => ({ ...busy, transport: "process" })), { kind: "none" });
+      assert.deepEqual(await wait(() => ({ ...idle, transport: "process" })), { kind: "none" });
+    });
   });
 });

@@ -17,6 +17,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
 import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
+import { DRIVER_EXIT } from "./lib/launch-requests.ts";
 import { git, type GitResult } from "./lib/git-run.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
@@ -197,6 +198,12 @@ async function apply(arg: string, deps: Deps): Promise<number> {
 
   const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
+  // A launch the driver session's side gave up is no fault of the tips: an exit of its own, on which the runner waits
+  // for a driver and launches the applier again from its start (queues.md#the-driver-session).
+  if (run.driver !== undefined) {
+    log(`optimize: FAIL the applier's launch was given up on the driver session's side (${run.driver})${deps.inPlace ? "" : `; left ${where}`}`);
+    return DRIVER_EXIT;
+  }
   if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
   const result = run.result;
   const report = (): void => {
@@ -308,6 +315,7 @@ export const cli = defineCli({
       "`git worktree remove` or `git branch -d` refused",
     ],
     2: ["a bad argument", "a tips file named by path or file name that does not exist: `optimize: FAIL no file at <path>`"],
+    3: "under `--transport session`, the applier's launch was given up on the driver session's side: `optimize: FAIL the applier's launch was given up …`, out of place naming the branch and the worktree, which it leaves",
     130: "stopped by Ctrl-C or SIGTERM (the applier's process group too; the lock left names a dead pid, which the next launcher takes)",
   },
 });

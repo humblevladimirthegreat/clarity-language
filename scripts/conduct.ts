@@ -53,6 +53,7 @@ import { EFFORTS, OWNER_MODEL, reportOutcome, type SessionUsd } from "./lib/run-
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
+import { parseWorktrees } from "./lib/worktree-gc.ts";
 import { DRIVER_EXIT, launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./lib/launch-requests.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
@@ -77,9 +78,10 @@ export function versionAtLeast(text: string, min: string): boolean {
 
 /**
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
- * story's own then, `launchEffort` and `launchModel`).
+ * story's own then, `launchEffort` and `launchModel`). `ended` is `--ended`, present only when given; `left` is the
+ * unit worktrees the story's leaves left (`leftWorktrees`), which the launcher finds under `--ended`.
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
+export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -89,6 +91,7 @@ const storyName = (story: string): string => basename(story).replace(/\.md$/, ""
 const TWO_FIXES = "--fix-handoff and --fix-gate are two different fixes; give one";
 const CUT_ALONE = "--cut makes the phase a cut's final phase, so it goes with --final";
 const REST_ALONE = "--cut-rest says where a cut's rest goes, so it goes with --cut";
+const ENDED_ALONE = "--ended says the phase that ended partway goes on as its rest, so it goes with --rest";
 
 /** Where a user's cut sends its rest besides a new story (`backlog cut --rest`): cut back to an idea, or dropped. */
 export const CUT_BACK_RESTS = ["idea", "drop"] as const;
@@ -127,6 +130,13 @@ export const cli = defineCli({
       help:
         "the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing report,\n" +
         "a stop, or a park the user has answered)",
+    },
+    ended: {
+      type: "boolean",
+      help:
+        "with --rest, the phase ended partway with no report (its driver session lost under it): the prompt adds that\n" +
+        "the run worktree is as it was left, its uncommitted edits never checked, and names each unit worktree the\n" +
+        "story's leaves left, with its branch and whether it holds uncommitted changes (`conducting.md#resuming`)",
     },
     final: {
       type: "boolean",
@@ -198,6 +208,7 @@ export const cli = defineCli({
       "a bad argument (one line on stderr says which)",
       "no story file",
       "the story sets no `effort` and no --effort is given, or its front matter does not read",
+      "under --ended, git could not list the unit worktrees the story's leaves left",
       `the claude on PATH is older than ${MIN_CLAUDE} or could not run`,
       "the process exited 2",
     ],
@@ -215,6 +226,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     name: storyName(args.story),
     phase: args.phase,
     rest: flags.rest,
+    ...(flags.ended ? { ended: true } : {}),
     final: flags.final,
     ...(flags.cut === undefined ? {} : { cut: flags.cut.trim() }),
     ...(flags["cut-rest"] === undefined ? {} : { cutRest: flags["cut-rest"] as CutBackRest }),
@@ -235,6 +247,7 @@ export function parseArgs(argv: readonly string[]): ConductArgs {
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) throw new CliRefusal(TWO_FIXES);
   if (parsed.flags.cut !== undefined && !parsed.flags.final) throw new CliRefusal(CUT_ALONE);
   if (parsed.flags["cut-rest"] !== undefined && parsed.flags.cut === undefined) throw new CliRefusal(REST_ALONE);
+  if (parsed.flags.ended && !parsed.flags.rest) throw new CliRefusal(ENDED_ALONE);
   return conductArgs(parsed);
 }
 
@@ -246,6 +259,35 @@ function cutRestText(rest: CutBackRest | undefined): string {
   if (rest === "idea") return "the rest cut back to an idea in `docs/backlog/ideas/agent-created/` (`ideas.md#dropping-and-cutting-back`) in place of a new story, so the report names no `- Split:`, and this story's Definition of Done trimmed to the items that hold, as at the phase cap.";
   if (rest === "drop") return "the rest dropped, with no new story and no idea, so the report names no `- Split:`; this story's Definition of Done is trimmed to the items that hold, as at the phase cap.";
   return "the rest moving into a new story, as at the phase cap.";
+}
+
+/** A unit worktree a story's leaves left: its path, its branch, and whether it holds uncommitted changes. */
+export type LeftWorktree = { path: string; branch: string; changed: boolean };
+
+/**
+ * The unit worktrees story `name`'s leaves left, as `git worktree list --porcelain` from `root` names them
+ * (`parseWorktrees`): each one on a branch `unit/<name>.<unit>`, and whether `git status --porcelain` there shows
+ * uncommitted changes. `run` runs git; a git that fails throws.
+ */
+export function leftWorktrees(root: string, name: string, run: GitRun = git): LeftWorktree[] {
+  const list = run(root, "worktree", "list", "--porcelain");
+  if (!list.ok) throw new Error(`git worktree list failed: ${list.out}`);
+  return parseWorktrees(list.out)
+    .filter((entry) => !entry.prunable && entry.branch?.startsWith(`unit/${name}.`))
+    .map((entry) => {
+      const status = run(entry.path, "status", "--porcelain");
+      if (!status.ok) throw new Error(`git status failed in ${entry.path}: ${status.out}`);
+      return { path: entry.path, branch: entry.branch!, changed: status.out.trim() !== "" };
+    });
+}
+
+/** What a rest's prompt adds under `--ended`: the phase ended partway, and each unit worktree its leaves left. */
+function endedText(left: readonly LeftWorktree[]): string {
+  const kept = " The phase ended partway, with no report: the run worktree is as it was left, its uncommitted edits included, and those edits were never checked.";
+  const rule = "`conducting.md#resuming` has the rule.";
+  if (!left.length) return `${kept} Its leaves left no unit worktree. ${rule}`;
+  const each = left.map((wt) => `\`${wt.path}\` on \`${wt.branch}\`, ${wt.changed ? "uncommitted changes" : "clean"}`).join("; ");
+  return `${kept} Its leaves left these unit worktrees: ${each}. Take up each as it stands, continuing or relaunching that leaf from it, and remove none; ${rule}`;
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -261,7 +303,8 @@ export function handoffRel(name: string): string {
 /**
  * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
  * its first edit; a later phase starts from it), a rest's note, a fix's issues, the last phase's note (`--final`, for a
- * fresh phase, a rest and either fix alike), its session id, and its report's path.
+ * fresh phase, a rest and either fix alike), its session id, and its report's path. A rest under `--ended` adds that
+ * the phase ended partway and names each unit worktree in `args.left`.
  * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
  * `reportPath` is where the launcher looks for the report: a session launch passes its absolute path, since the driver
  * session's own checkout is not the run worktree the launcher checks.
@@ -288,7 +331,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
       ? `No handoff exists yet: map the story and write the handoff at \`${handoff}\` before your first edit, with the decisions it leaves open.`
       : `Start from the handoff at \`${handoff}\` and the commits before it.`;
   const rest = args.rest
-    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.`
+    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.${args.ended ? endedText(args.left ?? []) : ""}`
     : "";
   return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest}${final} ${report}`;
 }
@@ -546,6 +589,7 @@ async function main(): Promise<void> {
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) cli.refuse(TWO_FIXES);
   if (parsed.flags.cut !== undefined && !parsed.flags.final) cli.refuse(CUT_ALONE);
   if (parsed.flags["cut-rest"] !== undefined && parsed.flags.cut === undefined) cli.refuse(REST_ALONE);
+  if (parsed.flags.ended && !parsed.flags.rest) cli.refuse(ENDED_ALONE);
   const given = conductArgs(parsed);
   const root = checkoutAt(REPO_ROOT);
   const story = storyFile(root, given.name);
@@ -567,7 +611,16 @@ async function main(): Promise<void> {
     console.error(`conduct: story ${given.name} sets no \`effort\`; set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields), or give --effort`);
     process.exit(2);
   }
-  const args: LaunchArgs = { ...given, effort, model };
+  let left: LeftWorktree[] = [];
+  if (given.ended) {
+    try {
+      left = leftWorktrees(REPO_ROOT, given.name);
+    } catch (e) {
+      console.error(`conduct: could not list the unit worktrees story ${given.name}'s leaves left: ${(e as Error).message}`);
+      process.exit(2);
+    }
+  }
+  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), effort, model };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));

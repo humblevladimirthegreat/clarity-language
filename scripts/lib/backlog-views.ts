@@ -2,7 +2,7 @@
 import { relative } from "node:path";
 import { declaredAreas } from "./backlog-areas.ts";
 import { loadFiles } from "./backlog-files.ts";
-import { whenEachEnds, type NextCase, forceNextWaits, focusUnderWay, focusWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText } from "./backlog-queue.ts";
+import { whenEachEnds, type NextCase, forceNextWaits, focusUnderWay, focusWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText, PARALLEL_ZERO, roomBlock } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
@@ -85,6 +85,8 @@ function bareLines(backlog: Backlog, only: Extract<NextCase, { kind: "now" }>, e
   const { pick } = only;
   const open = backlog.stories.some((s) => s.status !== "done");
   const over = explain ? only.skipped.map(skippedText) : [];
+  // No room (`roomBlock`): `parallel` 0, or the session builds' claims fill it; no pick ran.
+  if (pick.kind === "none" && pick.result === null) return [...over, `now: none, ${pick.reason}`];
   if (pick.kind === "story") {
     if (!explain) return [pickText(pick)];
     if (pick.result === null) return [...over, pickText(pick)];
@@ -154,7 +156,7 @@ function explainLines(pick: SlotPick): string[] {
  * each story it would carry on, the running runner's stories under way with no slot (`runnerIdleIds`), the ones in the
  * cloud, and the ones claimed by a session build; `all` lists every one.
  */
-function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
+export function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
   const now = underWayOf(backlog, lock, (s) => stateOf(backlog.root, s.id), runnerIdleIds(backlog, storeReads(backlog.root)));
   return { ...now, all: allUnderWay(now) };
@@ -164,31 +166,38 @@ function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
  * `next --count` and `next --slots`: with `--slots`, the runner's slots (`parallel` from the flag, else the settings
  * file) and what each holds or would start; then, with `--count N`, the next N stories after those, each counted as
  * merged before the next. With no `--slots`, the list starts from `next`'s cases (`forecast`): each free slot's pick,
- * then the pick of the case of the story in a slot it expects to end first, which a line above the list names.
+ * then the pick of the case of the story in a slot it expects to end first, which a line above the list names. The
+ * session builds' claims count against `parallel` (`roomOf`): `--slots` names them, and a line says when no slot is
+ * free for want of room (`roomBlock`). At `parallel` 0 the list holds no story, and its last line says why.
  */
 export function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
   const now = underWayAt(backlog);
   const ctx = pickContext(backlog);
   let taken = now.all;
+  let parallel: number = ctx.parallel;
   if (args.slots) {
-    let parallel: number = args.parallel ?? ctx.parallel;
+    parallel = args.parallel ?? ctx.parallel;
     let source = "--parallel";
     if (args.parallel === null) {
       const settings = storedSettings(backlog.root, { readOnly: true });
       source = settings === null ? "default, no settings in the store" : settings.parallel === null ? "default" : "settings";
     }
     out.push(`parallel ${parallel} (${source})`);
-    const slots = fillSlots(backlog, { ...ctx, parallel, busy: now.inSlot });
+    const slots = fillSlots(backlog, { ...ctx, parallel, busy: now.inSlot }, now.sessionBuilds);
     slots.forEach((slot, i) => {
       const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${slotText(backlog, slot)} under way` : `${slotText(backlog, slot)} next${sharedText(slot)}`;
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
+    for (const story of now.sessionBuilds) out.push(`session build: ${slotText(backlog, { kind: "under-way", story })}, counted against parallel`);
+    const full = roomBlock(parallel, now.inSlot.length, now.sessionBuilds);
+    if (full) out.push(`no free slot: ${full.reason}`);
     taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...now.cloud];
     if (slots.some(isRefillPick)) return out;
   } else for (const story of [...now.inSlot, ...now.stopped]) out.push(`under way: ${pickText({ kind: "under-way", story })}`);
   if (args.count === null) return out;
+  if (parallel === 0) return [...out, `no story is listed: ${PARALLEL_ZERO}`];
   let ahead: QueuePick[];
   if (args.slots) ahead = queueAhead(backlog, args.count, taken, ctx).picks;
   else {

@@ -7,7 +7,7 @@
 // (`areaFirst`) is part of it. Pure functions over a loaded backlog and its store.
 // The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and a session's claim's
 // slot checks.
-import { assertNever } from "../../src/assert.ts";
+import { assertNever, invariant } from "../../src/assert.ts";
 import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
 import { type Area, AREAS } from "./story-areas.ts";
@@ -447,15 +447,39 @@ export function pickSettings(root: string): { parallel: number; prioritize: Prio
   return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null, forceNext: settings?.forceNext ?? null, focusEpic: settings?.focusEpic ?? null };
 }
 
+/** Why no slot starts a story at `parallel` 0 (`queues.md#standing-keys`), as every view of the next story says it. */
+export const PARALLEL_ZERO = "parallel 0 starts no story";
+
+/**
+ * The runner's room (`queues.md#slots`): `parallel` less the stories in its slots (`inSlots`) and the stories a
+ * session build claimed (`claims`, `UnderWay.sessionBuilds`). A free slot starts a story only while it is above 0, and
+ * a room below 0 ends nothing: the stories under way run on.
+ */
+export const roomOf = (parallel: number, inSlots: number, claims: readonly Story[]): number => parallel - inSlots - claims.length;
+
+/**
+ * A free slot that starts nothing for want of room, with why, for every view of the next story: at `parallel` 0
+ * (`PARALLEL_ZERO`), or once the session builds' `claims` with the `inSlots` stories in slots fill `parallel`, naming
+ * them. Null while the room is above 0, and when the stories in slots fill it with no claim, which each view words itself.
+ * Its `result` is null, since no pick ran.
+ */
+export function roomBlock(parallel: number, inSlots: number, claims: readonly Story[]): EmptySlot | null {
+  if (parallel === 0) return { kind: "none", result: null, reason: PARALLEL_ZERO };
+  if (!claims.length || roomOf(parallel, inSlots, claims) > 0) return null;
+  const ids = claims.map((s) => s.id).join(", ");
+  return { kind: "none", result: null, reason: inSlots ? `the stories in slots and the session builds (${ids}) fill parallel ${parallel}` : `session builds hold parallel ${parallel} (${ids})` };
+}
+
 /**
  * What each of the runner's `parallel` slots holds or would start now: the stories `ctx.busy` first, one slot each
- * (all of them, even past `parallel`), then for each free slot the runner's pick (`pickStory`) with the stories in the
- * slots before it busy, so the slot checks and the area preference count them.
+ * (all of them, even past `parallel`), then for each unit of room (`roomOf`, the session builds' `claims` counted) the
+ * runner's pick (`pickStory`) with the stories in the slots before it busy, so the slot checks and the area preference
+ * count them. At `parallel` 0, or with no room, it lists only the stories busy.
  */
-export function fillSlots(backlog: Backlog, ctx: PickContext): SlotPick[] {
+export function fillSlots(backlog: Backlog, ctx: PickContext, claims: readonly Story[]): SlotPick[] {
   const slots: SlotPick[] = ctx.busy.map((story) => ({ kind: "under-way", story }));
   const taken: Story[] = [...ctx.busy];
-  while (slots.length < ctx.parallel) {
+  while (roomOf(ctx.parallel, slots.length, claims) > 0) {
     const slot = slotPick(pickStory(backlog, { ...ctx, busy: taken }).pick, taken.length ? "no story passes the slot checks" : "no story is ready");
     slots.push(slot);
     if (slot.kind === "story") taken.push(slot.story);
@@ -529,14 +553,19 @@ function skippedFor(backlog: Backlog, still: readonly Story[]): Skipped[] {
  * every idle story has a slot. A story in the cloud and a session's claim stay under way in every case and have none
  * of their own.
  * Each stopped story (`now.stopped`) has a `stopped` case last, with no slot behind it. A case whose story ends while
- * the others still fill `parallel` slots starts nothing.
+ * the others still fill `parallel` slots starts nothing, nor does one whose slot the session builds' claims take
+ * (`roomBlock`), nor any at `parallel` 0; with no story in a slot and no room, the one `now` case says why.
  */
 export function whenEachEnds(backlog: Backlog, now: UnderWay, ctx: Omit<PickContext, "busy">): NextCase[] {
-  const { inSlot } = now;
+  const { inSlot, sessionBuilds: claims } = now;
   const under = allUnderWay(now);
-  const free = fillSlots(backlog, { ...ctx, busy: inSlot }).slice(inSlot.length);
+  const free = fillSlots(backlog, { ...ctx, busy: inSlot }, claims).slice(inSlot.length);
   const stopped = now.stopped.map((ends): NextCase => ({ kind: "stopped", ends }));
-  if (!inSlot.length) return [{ kind: "now", pick: free[0]!, skipped: skippedFor(backlog, under) }, ...stopped];
+  if (!inSlot.length) {
+    const pick = free[0] ?? roomBlock(ctx.parallel, 0, claims);
+    invariant(pick !== undefined && pick !== null, `whenEachEnds: no free slot and no room block at parallel ${ctx.parallel}`);
+    return [{ kind: "now", pick, skipped: skippedFor(backlog, under) }, ...stopped];
+  }
   const starts = free.filter((p) => p.kind === "story");
   const nowStories = starts.map((p) => p.story);
   const nowPicks = starts.length ? starts : free.slice(0, 1);
@@ -544,10 +573,8 @@ export function whenEachEnds(backlog: Backlog, now: UnderWay, ctx: Omit<PickCont
   for (const ends of inSlot) {
     const view = asMerged(backlog, new Set([ends.id]));
     const busy = [...inSlot.filter((s) => s !== ends), ...nowStories];
-    const pick: SlotPick =
-      busy.length >= ctx.parallel
-        ? { kind: "none", result: null, reason: "the other stories still fill every slot" }
-        : slotPick(pickStory(view, { ...ctx, busy }).pick, busy.length ? "no story passes the slot checks" : "no story is ready");
+    const full = roomBlock(ctx.parallel, busy.length, claims) ?? (busy.length >= ctx.parallel ? { kind: "none", result: null, reason: "the other stories still fill every slot" } : null);
+    const pick: SlotPick = full ?? slotPick(pickStory(view, { ...ctx, busy }).pick, busy.length ? "no story passes the slot checks" : "no story is ready");
     cases.push({ kind: "ends", ends, pick, skipped: skippedFor(view, [...under.filter((s) => s !== ends), ...nowStories]) });
   }
   return [...cases, ...stopped];
@@ -580,7 +607,8 @@ export type Forecast = { ends: { story: Story; why: string; pick: SlotPick } | n
  * The next `count` stories as `next --count` lists them, starting from `whenEachEnds`'s cases so its first pick is
  * always one of `next`'s lines: each `now` case's story, then the pick of the case of the story in a slot expected to
  * end first (`firstToEnd`), then `queueAhead` after every story under way and each of those, all counted as merged.
- * A refill story ends the list.
+ * A refill story ends the list. At `parallel` 0 no case starts a story, and the list ends empty: nothing starts until
+ * `parallel` is raised. A room the session builds' claims fill is not counted past them: they count as merged too.
  */
 export function forecast(backlog: Backlog, now: UnderWay, count: number, ctx: Omit<PickContext, "busy">): Forecast {
   const cases = whenEachEnds(backlog, now, ctx);
@@ -588,6 +616,7 @@ export function forecast(backlog: Backlog, now: UnderWay, count: number, ctx: Om
   const first = firstToEnd(now.inSlot, ctx.stateOf);
   const endCase = first ? cases.find((c) => c.kind === "ends" && c.ends === first.story) : undefined;
   const ends = first && endCase?.kind === "ends" ? { ...first, pick: endCase.pick } : null;
+  if (ctx.parallel === 0) return { ends, picks: [], none: null };
   if (ends?.pick.kind === "story") picks.push(ends.pick);
   const refill = picks.findIndex((p) => p.story.kind === REFILL_KIND);
   if (refill >= 0 || picks.length >= count) return { ends, picks: picks.slice(0, refill >= 0 ? Math.min(refill + 1, count) : count), none: null };

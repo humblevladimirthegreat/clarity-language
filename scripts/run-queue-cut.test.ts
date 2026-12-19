@@ -37,7 +37,7 @@ describe("run-queue: a cut story (queues.md#cutting-a-story)", () => {
     const w = world(["alpha"], { phases: 3 });
     w.usage = [10];
     writeCut(w.root, "alpha", MARK);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1"]);
     assert.match(w.story("alpha").stop?.reason ?? "", /^story alpha was cut \(scope grew\) at phase 1, which handed off without reaching a landable cut, so nothing merged: its handoff's \*\*Landable cut:\*\* line says: .*`npm run backlog -- cut alpha --clear`/);
     assert.equal(readCut(w.root, "alpha")?.phase, "1");

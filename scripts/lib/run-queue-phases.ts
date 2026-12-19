@@ -22,7 +22,6 @@ import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
-import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, checkerAgent, contextTokens, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
@@ -30,7 +29,8 @@ import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportInciden
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
-import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
+import { DRIVER_WAIT, optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
+import { DRIVER_EXIT } from "./launch-requests.ts";
 import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
@@ -74,7 +74,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // it; a pause holds the story here, before a phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
     const marked = marks(() => readCut(tr.deps.root, id));
     if (marked?.now && (await cutNow(tr, id, cwd, phase, marked)) === "landed") continue;
-    await pauseHold(tr, id, `phase ${phase}${story.life.rest ? " (rest)" : ""}`);
+    const at = `phase ${phase}${story.life.rest ? " (rest)" : ""}`;
+    await pauseHold(tr, id, at);
     const { phaseCap } = tr.settings;
     // A cut (`backlog cut`, queues.md#cutting-a-story) makes the next phase the story's final one; a phase after the
     // cut's stops the story, since the cut phase handed off without reaching a landable cut.
@@ -95,21 +96,36 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // Read once, so the driver check and the owner's launch agree: a change of `transport` between the two would
     // otherwise send a launch to a driver no check had found (queues.md#the-driver-session).
     const transport = sessionTransport(tr);
-    // Under the session transport every launch goes through the driver session: with none there, the runner stops
-    // before the phase's rebase, which may launch the run merger, and its owner (queues.md#the-driver-session).
-    if (transport.transport) {
-      const quiet = tr.deps.driver();
-      if (quiet !== null) return tr.stop(id, `no driver session before phase ${phase}: ${quiet}; ${DRIVER_FIX}`, "runner");
-    }
+    // The rebase needs no driver session: a conflict's run merger waits for one in the slot (`QueueRun.logged`).
     await tr.mode.rebaseBeforePhase(tr, id, cwd, phase);
+    // A failed reading, the ceiling and a missing driver session each hold the story in its slot with nothing
+    // recorded, for a poll at a time (`waitHere`): each poll is a pass of its own, which reads the marks, the
+    // settings and the reading again. A cloud run stops the runner on the first two, as its one story ends the run.
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
-    if (!before) return tr.stop(id, `the usage reading failed before phase ${phase}`, "runner");
+    if (!before) {
+      if (!tr.mode.idles) return tr.stop(id, `the usage reading failed before phase ${phase}`, "runner");
+      await waitHere(tr, id, at, `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
+      continue;
+    }
     // The ceiling check (queues.md#the-window), before each phase, the story's first included: the phase starts only
     // while the reading is below the ceiling. It forecasts nothing; a phase running in another slot finishes, so a run
-    // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings
-    // stops a running story at its next phase.
+    // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings holds
+    // a running story at its next phase, and raising it lets a waiting story go on within a poll.
     const { ceiling } = tr.limits;
-    if (before.used >= ceiling) return tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`, "runner");
+    if (before.used >= ceiling) {
+      const window = `the 7-day window is at ${before.used}%, ceiling ${ceiling}%`;
+      if (!tr.mode.idles) return tr.stop(id, `window: ${window}. Resume after the window frees up`, "runner");
+      await waitHere(tr, id, at, `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
+      continue;
+    }
+    // Under the session transport every agent launches through the driver session: with none there, the story waits
+    // for one (queues.md#the-driver-session).
+    const quiet = transport.transport ? tr.deps.driver() : null;
+    if (quiet !== null) {
+      await waitHere(tr, id, at, DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
+      continue;
+    }
+    tr.waitOver(id);
     tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
     // Resolved once, so the launch and the phase's records agree on the owner's model: the story's own `model` on
     // main, over `fableOverride`; else `OWNER_MODEL` through `fableOverride`.
@@ -128,7 +144,9 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const cutHere = cut?.phase === phase;
     const final = phaseNumber(phase) === phaseCap || cutHere;
     const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
-    const launch: PhaseLaunch = { rest, final, ...cutFields, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+    // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
+    const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
+    const launch: PhaseLaunch = { rest, ...partway, final, ...cutFields, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const ending = transport.transport ?? "process";
@@ -140,11 +158,15 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (!entry) throw new Error(`${id} phase ${phase}: its usage entry is missing`);
     const spent = { ...entry, model };
     if (!run.ok || run.report === null) {
-      tr.apply({ kind: "spend-recorded", id, spent });
+      // A launch the driver session's side gave up ended the phase partway, with no report, and is no fault of the
+      // story's: its spend is marked `interrupted` and nothing else is recorded, so the breaker counts nothing.
+      tr.apply({ kind: "spend-recorded", id, spent: run.driver ? { ...spent, interrupted: true } : spent });
       // A phase an abort or a cut `--now` ended: the top of the loop carries the mark out.
       if (stopNowNamed(tr, id)) continue;
-      // A launch the driver session's side gave up is no fault of the story's: every story's would fail the same way.
-      if (run.driver) return tr.stop(id, `phase ${phase} was not launched: ${tr.deps.driver() ?? "the driver session gave its launch request up"} (${run.line}); ${DRIVER_FIX}`, "runner");
+      if (run.driver) {
+        await endedWait(tr, id, phase, `phase ${phase} was given up on the driver session's side (${run.line})`);
+        continue;
+      }
       return tr.stop(id, `phase ${phase} failed: ${run.line}`, "story");
     }
     const outcome = reportOutcome(run.report);
@@ -198,16 +220,28 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const first = handsOff(outcome) ? await check() : null;
     if (first?.issues.length) {
       tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
-      tr.begin(id, cwd, phaseStep(phase, true));
       tr.deps.step(id, "fix");
-      const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
+      // A mark that came while the fix waited for a driver leaves the phase as it is, for the loop's top.
+      if (!(await fixDriver(tr, id, phase, transport, () => record({ next: null })))) continue;
+      tr.begin(id, cwd, phaseStep(phase, true));
+      // The fix follows the phase's report: nothing of it ended partway, whatever the phase's own launch said.
+      const { ended: _ended, ...owner } = launch;
+      const fixLaunch = { ...owner, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
       const fix = await watched(tr, id, ending, tr.deps.phase(cwd, id, phase, fixLaunch));
       queueRunSession(tr, id, fix.session);
       const fixed = tr.spend(id, false).entry;
-      if (fixed) fixes.push({ ...fixed, model });
+      if (fixed) fixes.push({ ...fixed, model, ...(fix.driver ? { interrupted: true as const } : {}) });
       // A fix an abort or a cut `--now` ended: the phase stays as it is, and the top of the loop carries the mark out.
       if (!fix.ok && stopNowNamed(tr, id)) {
         record({ next: null });
+        continue;
+      }
+      // A fix the driver session's side gave up ended partway, as a phase's launch does: the phase stays as it is, and
+      // goes on as its rest under `--ended`, whose handoff the check and the gate then read again.
+      if (fix.driver) {
+        record({ next: null });
+        tr.deps.step(id, null);
+        await endedWait(tr, id, phase, `phase ${phase}'s fix was given up on the driver session's side (${fix.line})`);
         continue;
       }
       await dirtyCheck();
@@ -242,6 +276,8 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
+  /** With `rest`, the phase ended partway, with no report, when its driver was lost (`--ended`, queues.md#an-ended-phase). */
+  ended?: boolean | undefined;
   /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
   final: boolean;
   /** The reason of the user's cut (`backlog cut`), for the phase it makes final (`--cut`). */
@@ -273,6 +309,58 @@ function marks<T>(read: () => T): T | undefined {
 /** Whether story `id` has a mark that ends its phase at once (`stopNowOf`); a mark that does not read counts, so the top of the loop stops on it. */
 function stopNowNamed(tr: QueueRun, id: string): boolean {
   return marks(() => stopNowOf(tr, id)) !== null;
+}
+
+/**
+ * Story `id` waits in its slot before `at` for `reason`, the words after *waiting* (`QueueRun.waitInSlot`), with
+ * nothing recorded, for one poll; the caller's next pass of `runPhases` reads the marks, the settings and the reading
+ * again. A stop or a reload asked meanwhile acts on it first, a rest's included, since no step of it runs.
+ */
+async function waitHere(tr: QueueRun, id: string, at: string, reason: string, line: string): Promise<void> {
+  await tr.checkStop(id, at, true);
+  await tr.waitInSlot(id, reason, line);
+}
+
+/**
+ * Story `id`'s phase `phase`, or its fix, ended partway when the driver session's side gave its launch up (`what`):
+ * the story waits in its slot, the phase as it is, and a later pass launches it as its rest under `--ended`
+ * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (queues.md#an-ended-phase).
+ */
+async function endedWait(tr: QueueRun, id: string, phase: PhaseName, what: string): Promise<void> {
+  await waitHere(tr, id, `phase ${phase} (rest)`, DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);
+}
+
+/**
+ * Whether story `run`'s phase `phase` ended partway when it last ran: its last `spent` entry is the phase owner's or
+ * its fix's, marked `interrupted`. Read from the record, so a rest after a stop or a reload goes out under `--ended` too.
+ */
+function endedPartway(run: StoryRun<Running>, phase: PhaseName): boolean {
+  const last = run.life.spent?.at(-1);
+  return last?.interrupted === true && (last.step === phaseStep(phase) || last.step === phaseStep(phase, true));
+}
+
+/**
+ * Waits in story `id`'s slot, with nothing recorded, until a driver session is there for phase `phase`'s fix: at once
+ * under the process transport (`transport`) or with one there. An abort or a cut `--now` that comes meanwhile ends
+ * the wait with false, and a stop or a reload asked meanwhile ends the slot (`checkStop`), each after `leave` records
+ * the phase as it is, so the phase goes on as its rest.
+ */
+async function fixDriver(tr: QueueRun, id: string, phase: PhaseName, transport: { transport?: "session" }, leave: () => void): Promise<boolean> {
+  for (let quiet = transport.transport ? tr.deps.driver() : null; quiet !== null; quiet = tr.deps.driver()) {
+    if (stopNowNamed(tr, id)) {
+      leave();
+      return false;
+    }
+    try {
+      await tr.checkStop(id, `phase ${phase} (rest)`, true);
+    } catch (e) {
+      leave();
+      throw e;
+    }
+    await tr.waitInSlot(id, DRIVER_WAIT, `${quiet}; phase ${phase}'s fix launches once its heartbeat is fresh`);
+  }
+  tr.waitOver(id);
+  return true;
 }
 
 /** A phase's number: `3` for `3` (or an older plan's `P3`); 0 when it names none. */
@@ -965,7 +1053,8 @@ function retroSucceeded(retro: RetroRun): boolean {
 
 /**
  * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --model <model> --in-place <id>`), waited for:
- * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
+ * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner;
+ * under the session transport it first waits for a driver session, and runs again when the driver's side gave it up.
  * Skipped, and logged, while another slot is busy, and skipped while the settings' `skipRetro` is set, even
  * after a retro that ran before it was set.
  */
@@ -986,8 +1075,15 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
   const model = resolveModel("opus", tr.settings);
   const transport = sessionTransport(tr).transport ? ["--transport", "session"] : [];
-  const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
-  tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
+  // Under the session transport the applier launches through the driver session: the story waits in its slot for one,
+  // and an applier whose launch the driver's side gave up (`DRIVER_EXIT`) launches again from its start once one is.
+  for (;;) {
+    if (transport.length) await tr.driverFor(id, "the optimization applier");
+    const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
+    tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
+    if (!transport.length || exit !== DRIVER_EXIT) break;
+    await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
+  }
   tr.spend(id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }

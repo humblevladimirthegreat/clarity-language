@@ -3,7 +3,8 @@
 // `--force "<reason>"`, `--again`, `--footprint <paths…>`, `--stop` or `--release`. The claim checks the story as the
 // cloud launch does, runs the doctor, runs the slot checks against every story under way and refuses on a block
 // (exit 2, the blocking stories grouped by kind) unless the user's `--force` passes it, makes and seeds the run
-// worktree, does a refill's take-up commit, and writes the record's `sessionBuild` part (`session-claimed`, writer `session`).
+// worktree, does a refill's take-up commit, and writes the record's `sessionBuild` part (`session-claimed`, writer `session`),
+// then says in one line when the claim leaves the runner no room, which ends nothing (`noRoomLine`).
 // The other modes read or write that part: `--again` adds a session to a stopped claim, `--footprint` warns of overlaps
 // with the stories under way, `--stop` and `--release` record the build's cost (`recordSessionBuildCost`) and then mark the
 // claim stopped or drop it. A release of a claim with no commits puts the story back to `todo` and removes its worktree and
@@ -14,6 +15,8 @@ import { join, relative } from "node:path";
 
 import { type Backlog, loadBacklog, type Story } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
+import { pickSettings, roomOf } from "./backlog-queue.ts";
+import { underWayAt } from "./backlog-views.ts";
 import { doctor, type DoctorLine } from "./backlog-doctor.ts";
 import type { Forced, SessionBuild } from "./backlog-record.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -296,7 +299,24 @@ async function claim(root: Checkout, args: SessionBuildArgs, session: string, de
   send(root, { kind: "session-claimed", id, session, worktree: wt, reading: deps.reading(`before ${id}.md session`), ...(forced ? { forced } : {}) });
   if (forced) deps.log(`run-story: ${id} claimed by force beside ${forced.by.join(", ")} (${forced.why})`);
   deps.log(`run-story: ${id} claimed by session ${session}; run worktree ${worktreePath(id, root)}`);
+  const full = noRoomLine(loadBacklog(root, deps.now()), id);
+  if (full !== null) deps.log(full);
   return 0;
+}
+
+/**
+ * The line a claim of story `id` prints when it leaves the runner no room (`roomOf` at 0 or below, `queues.md#slots`)
+ * beside other stories under way: the runner starts no story until there is room again, and the stories in its slots
+ * and the other claims run on, each named, since a claim ends nothing. Null while room is left, or with no other story
+ * in a slot or claimed.
+ */
+export function noRoomLine(backlog: Backlog, id: string): string | null {
+  const now = underWayAt(backlog);
+  const { parallel } = pickSettings(backlog.root);
+  if (roomOf(parallel, now.inSlot.length, now.sessionBuilds) > 0) return null;
+  const beside = [...now.inSlot, ...now.sessionBuilds].filter((s) => s.id !== id);
+  if (!beside.length) return null;
+  return `run-story: ${id}'s claim leaves no room under parallel ${parallel}, so the runner starts no story until there is room again; the stories under way run on: ${beside.map((s) => s.id).join(", ")}`;
 }
 
 /**

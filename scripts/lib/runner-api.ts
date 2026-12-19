@@ -138,6 +138,8 @@ export const statusSlotSchema = z.object({
   skipRetro: z.boolean(),
   since: z.string().nullable(),
   paused: z.boolean(),
+  /** Why it waits in its slot before an agent launch, in the words after *waiting* (`for the driver session`), null when it does not. */
+  wait: z.string().nullable(),
   cut: cutViewSchema.nullable(),
   landable: z.string().nullable(),
 });
@@ -210,6 +212,8 @@ export const statusBodySchema = z.object({
         rows: z.array(
           z.object({ stories: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
         ),
+        /** The samples taken with no story under way, on their own line (`no story under way: …`). */
+        idleLine: z.string(),
         heavyLine: z.string(),
         failures: z.boolean(),
       }),
@@ -219,6 +223,8 @@ export const statusBodySchema = z.object({
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),
   slotHold: z.string().nullable(),
+  /** Why the runner idles with no story in its slots while it runs (`parallel 0 starts no story`), null otherwise. */
+  idleReason: z.string().nullable(),
   backupBehind: z.object({ events: z.number(), oldest: z.string() }).nullable(),
   reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
   doctor: z.array(doctorLineSchema),
@@ -305,13 +311,13 @@ export type BacklogItemView = z.infer<typeof backlogItemSchema>;
 
 /**
  * `/api/backlog`: the open top-level items by priority, the ledger's open opportunities, and `next`, what the runner
- * starts when each story in a slot ends: `ends` null for a pick now, `id` null for a case that starts nothing
- * (`nextViews` in run-queue-status.ts).
+ * starts when each story in a slot ends: `ends` null for a pick now, `id` null for a case that starts nothing, and
+ * `why` the reason when it starts nothing for want of room (`parallel 0 starts no story`; `nextViews` in run-queue-status.ts).
  */
 export const backlogBodySchema = z.object({
   items: z.array(backlogItemSchema),
   opportunities: z.array(z.string()),
-  next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable(), back: z.literal(true).optional() })),
+  next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable(), back: z.literal(true).optional(), why: z.string().optional() })),
 });
 export type BacklogView = z.infer<typeof backlogBodySchema>;
 

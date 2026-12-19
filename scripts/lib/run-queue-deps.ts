@@ -32,6 +32,10 @@ export type QueueDepsOptions = {
   stopAfter(id: string | null): void;
   /** Told why a free slot starts no story (the lock's `hold` line); null clears it. Left out, nothing records it. */
   hold?(reason: string | null): void;
+  /** Told why the runner idles with no story in its slots (the lock's `idle` line); null clears it. Left out, nothing records it. */
+  idle?(reason: string | null): void;
+  /** Told what a story waits for in its slot before an agent launch (the lock's `wait` lines); null clears it. Left out, nothing records it. */
+  wait?(id: string, reason: string | null): void;
   /** True once a signal asked for a graceful stop. */
   stopRequested(): boolean;
   unitCap: number;
@@ -81,6 +85,8 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     mergeWait: opts.mergeWait,
     stopAfter: opts.stopAfter,
     hold: opts.hold ?? (() => {}),
+    idle: opts.idle ?? (() => {}),
+    wait: opts.wait ?? (() => {}),
     runnerCode: () => runnerCode(root),
     driver: () => driverQuiet(launchesDir(root), Date.now()),
   };

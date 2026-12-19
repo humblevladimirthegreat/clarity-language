@@ -12,8 +12,8 @@
 // effect there. A run needs a limit in the store or on the command line.
 //
 // Before each story the runner carries on a story already under way (a stopped one only on a resume), then a story parked mid-run whose decisions are settled, else asks
-// `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story: make the run worktree, run each phase through `conduct` (a phase owner)
+// `next`, logging each item passed over with its blocks; with none to start and no slot busy it idles, polling, and
+// logs why once each time the reason changes, its blocks included (queues.md#idling). For each story: make the run worktree, run each phase through `conduct` (a phase owner)
 // once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
@@ -62,7 +62,7 @@ import { assertNever } from "../src/assert.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { pickStory, type PickRead, sharedAreasText } from "./lib/backlog-queue.ts";
+import { pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -105,11 +105,11 @@ import { askFocus, pendingReload, reloadLine, sendSettings, type SettingsSent, s
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, focusEpicOf, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
-import { cloudHeldBy } from "./lib/run-story-cloud.ts";
-import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
+import { cloudHeldBy, cloudIds } from "./lib/run-story-cloud.ts";
+import { claimIds, elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
+import { askReload, askStop, DRIVER_WAIT, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
 import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
@@ -121,7 +121,6 @@ import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
 import { finishMarks } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
-import { awaitDriver, DRIVER_FIX, DRIVER_WAIT_MS, launchesDir } from "./lib/launch-requests.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
@@ -158,8 +157,11 @@ export type Deps = {
   capture(cwd: string, command: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }>;
   /** Waits `ms` before a retry. */
   pause(ms: number): void;
-  /** Settles after `ms` without keeping the process alive: the loop's wait between reads of a raised `parallel`. */
-  tick(ms: number): Promise<void>;
+  /**
+   * Settles after `ms`: the loop's wait between reads of a raised `parallel`, which keeps the process alive only when
+   * `alive` (the idle runner's poll, and a story's wait in its slot, with no child process running).
+   */
+  tick(ms: number, alive?: boolean): Promise<void>;
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
   /**
@@ -189,6 +191,10 @@ export type Deps = {
   stopAfter(id: string | null): void;
   /** Told why a free slot starts no story (`logHold`), for the lock's `hold` line; null once a slot may take one again. */
   hold(reason: string | null): void;
+  /** Told why the runner idles with no story in its slots (`QueueRun.idle`), for the lock's `idle` line; null once it leaves idle. */
+  idle(reason: string | null): void;
+  /** Told what story `id` waits for in its slot before an agent launch (`QueueRun.waitInSlot`), for the lock's `wait` line; null once it launches. */
+  wait(id: string, reason: string | null): void;
   /** This machine's leaf cap (scripts/lib/unit-cap.ts): the most leaves a phase owner runs at once. */
   unitCap: number;
   /** The subagents an agent's session started since `since`, for the log. */
@@ -197,7 +203,7 @@ export type Deps = {
   runnerCode(): string[];
   /**
    * Why no driver session is there now to take a launch request in `root` (`driverQuiet`), null while one is: read
-   * under the session transport before each phase (queues.md#the-driver-session).
+   * under the session transport before each agent launch (queues.md#the-driver-session).
    */
   driver(): string | null;
 };
@@ -349,7 +355,14 @@ export class QueueRun {
     if (JSON.stringify(runKeys(read)) !== JSON.stringify(runKeys(this.current))) this.deps.log(`run-queue: limits: ${limitsLine(read, this.defaultCeiling)}`);
     if (JSON.stringify(standingKeys(read)) !== JSON.stringify(standingKeys(this.current))) this.deps.log(`run-queue: settings: ${standingLine(read)}`);
     const parallel = standingOf(read).parallel;
-    if (parallel > 1 && standingOf(this.current).parallel !== parallel) this.deps.log(`run-queue: ${workersLine(parallel, this.deps.unitCap)}`);
+    const was = standingOf(this.current).parallel;
+    if (parallel > 1 && was !== parallel) this.deps.log(`run-queue: ${workersLine(parallel, this.deps.unitCap)}`);
+    // A lowered `parallel` owes the slots it is below the stories in slots and the claims (`owedSlot`); with no slot
+    // busy nothing is owed, since a story starts only while room is left.
+    if (parallel < was && this.busy.length) {
+      const staying = this.busy.filter((s) => !this.leaving.has(s.id)).length;
+      this.owed = Math.max(0, staying + this.claims(loadBacklog(this.deps.root, this.deps.now())).length - parallel);
+    }
     this.current = read;
     this.countedOut = false;
     return read;
@@ -368,8 +381,10 @@ export class QueueRun {
   /**
    * `base` with every agent and npm run announced when it starts and when it ends, with its log path and elapsed
    * time, so a long step shows what is running. Every checker, merger and retro launch, and the verify,
-   * pass through here. An agent that started subagents then has them listed. An agent whose launch the driver
-   * session's side gave up (`AgentRun.driver`) stops the runner here, whatever step launched it.
+   * pass through here. An agent that started subagents then has them listed. Under the session transport an agent
+   * launches only once a driver session is there: till then its story waits in its slot (`driverFor`). An agent whose
+   * launch the driver session's side gave up (`AgentRun.driver`) is no fault of the story's and records nothing: the
+   * story waits for a driver again, and the agent launches again from its start.
    */
   logged(base: Deps): Deps {
     const elapsed = (since: Date) => duration(base.now().getTime() - since.getTime());
@@ -383,14 +398,19 @@ export class QueueRun {
       log,
       agent: async (launch) => {
         const what = `${launch.id} ${launch.role}${launch.tag ? `[${launch.tag}]` : ""}`;
-        const since = base.now();
-        log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
-        const run = await base.agent(launch);
-        log(`run-queue: ${what} finished, exit ${run.exit}${run.result === null ? ", no result file" : ""}, ${elapsed(since)}`);
-        // A launch the driver session's side gave up is no fault of the story's: every launch after it would fail too.
-        if (run.driver !== undefined) return this.stop(launch.id, `the ${launch.role} was not launched: ${run.driver}; ${DRIVER_FIX}`, "runner");
-        this.logSubagents(out, what, since, base.subagents(launch.cwd, run.session, since));
-        return run;
+        for (;;) {
+          if (launch.transport === "session") await this.driverFor(launch.id, `the ${launch.role}`);
+          const since = base.now();
+          log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
+          const run = await base.agent(launch);
+          log(`run-queue: ${what} finished, exit ${run.exit}${run.result === null ? ", no result file" : ""}, ${elapsed(since)}`);
+          if (run.driver === undefined) {
+            this.logSubagents(out, what, since, base.subagents(launch.cwd, run.session, since));
+            return run;
+          }
+          // Every launch would fail the same way till a driver is back, so the story waits a poll, with no stop.
+          await this.waitInSlot(launch.id, DRIVER_WAIT, `the ${launch.role} was given up on the driver session's side (${run.driver}); it launches again from its start once a driver session is there`);
+        }
       },
       npm: async (cwd, script, ...args) => {
         const what = `npm run ${[script, ...args].join(" ")}`;
@@ -489,13 +509,16 @@ export class QueueRun {
   }
 
   /**
-   * Runs stories until none is open, or `stories` reads 0 (the limit counted down, a stop on request, or a signal),
-   * which ends each slot at its next step boundary or the run between stories, with no stop recorded (0); it stops
-   * (3), no open story is ready (3, with no stop recorded), or a reload in the settings ends it at a phase or story
-   * boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot (`fill`); the loop waits for whichever
-   * slot finishes first and handles its end (`settle`), or for `parallel` to rise (`raised`), when it fills again. Once a slot's end ends the run, no new story starts, and the
-   * run returns when no slot is busy. A store at another version than this code ends the run where it is, with nothing
-   * recorded (`endOnVersionClash`).
+   * Runs stories until `stories` reads 0 (the limit counted down, a stop on request, or a signal), which ends each slot
+   * at its next step boundary or the run between stories, with no stop recorded (0); a passed `stopAt` or a fired
+   * `stopAfter` ends it with no slot busy (0); it stops (3), or a reload in the settings or a raised store version ends
+   * it at a phase or story boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot, less the session
+   * builds' claims (`fill`, `roomOf`); the loop waits for whichever slot finishes first and handles its end, or for
+   * `parallel` to rise (`raised`), when it fills again. With no slot busy and nothing that may start, the local runner
+   * idles (queues.md#starting-stopping-resuming): it polls every `PARALLEL_POLL_MS`, starting a story once one may
+   * and acting on what ends the run at once. Once a slot's end ends the run, no new story starts, and the run returns
+   * when no slot is busy. A store at another version than this code ends the run where it is, with nothing recorded
+   * (`endOnVersionClash`).
    */
   run(): Promise<number> {
     return endOnVersionClash(() => this.loop(), (line) => this.deps.log(line));
@@ -509,7 +532,13 @@ export class QueueRun {
     let spent = false;
     for (;;) {
       if (exit === null) exit = await this.fill();
+      if (!this.busy.length && exit === null) {
+        // Idle (`fill` said why): the next poll fills again, or ends the run on what came meanwhile.
+        await this.deps.tick(PARALLEL_POLL_MS, true);
+        continue;
+      }
       if (!this.busy.length) {
+        this.idle(null);
         clearFiredStop(this);
         if (spent) this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
         return exit!;
@@ -524,6 +553,7 @@ export class QueueRun {
       stopHold(this, null);
       this.busy.splice(this.busy.indexOf(slot), 1);
       this.leaving.delete(slot.id);
+      this.waits.delete(slot.id);
       try {
         const ended = this.mode.exit(ok, error);
         if (ended !== null) return ended;
@@ -577,10 +607,11 @@ export class QueueRun {
   }
 
   /**
-   * Reads the settings every `PARALLEL_POLL_MS` until `parallel` rises above the slots busy and above the lowest
-   * value read since `fill` last ran, or a free slot could take a story (`RunMode.mayStart`), then settles null; `cancel`
-   * ends the reads once a slot ends first. A slot left free for want of a ready story is asked again only once one is
-   * ready, so the reads log nothing while none is.
+   * Reads the settings every `PARALLEL_POLL_MS` until `parallel` rises above the lowest value read since `fill` last
+   * ran with room left (`roomOf`, the session builds' claims counted), or a free slot could take a story
+   * (`RunMode.mayStart`), then settles null; `cancel` ends the reads once a slot ends first. A slot left free for want
+   * of a ready story or of room is asked again only once one is ready and there is room, so the reads log nothing
+   * while none is.
    */
   raised(): { woke: Promise<null>; cancel(): void } {
     let floor: number = standingOf(this.current).parallel;
@@ -590,9 +621,13 @@ export class QueueRun {
         await this.deps.tick(PARALLEL_POLL_MS);
         if (!live) return null;
         const parallel = this.settings.parallel;
-        if (parallel > floor && parallel > this.busy.length) return null;
+        const backlog = loadBacklog(this.deps.root, this.deps.now());
+        const claims = this.claims(backlog);
+        this.clampOwed(claims.length);
+        const room = roomOf(parallel, this.busy.length, claims) > 0;
+        if (parallel > floor && room) return null;
         floor = Math.min(floor, parallel);
-        if (parallel > this.busy.length && this.mode.mayStart(this, loadBacklog(this.deps.root, this.deps.now()))) return null;
+        if (room && this.mode.mayStart(this, backlog)) return null;
       }
     })();
     return {
@@ -604,51 +639,44 @@ export class QueueRun {
   }
 
   /**
-   * Starts stories while a slot is free: the first always, another while fewer than `parallel` (read again here) are
-   * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings ask
-   * for no reload and no merge asked for one. A passed `stopAt` or a fired `stopAfter` holds every story not in a
-   * slot, one carried on or taken up again included (`stopHold`). Returns null once no more may start now, or the run's exit code when it ends here:
-   * with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying why, as
-   * `checkStop`'s does; 0 when a stop holds the start, `stopsEnd`). A stopped story is never picked unless `--resume`
-   * clears its stop (`pickNext`, `resumable`).
+   * Starts stories while a slot is free and room is left (`roomOf`: `parallel`, read again here, less the stories in
+   * slots and the session builds' claims), while `stories`, when set, is above the number busy (a signal reads it as
+   * 0), and while the settings ask for no reload and no merge asked for one. A claim that leaves no room ends no slot:
+   * the stories in slots run on, and the hold line says why none starts beside them. A passed `stopAt` or a fired
+   * `stopAfter` holds every story not in a slot, one carried on or taken up again included (`stopHold`). Returns null
+   * once no more may start now, or the run's exit code when it ends here with none busy (`emptyEnd`). With none busy
+   * and none to start, the local runner idles, saying why (`RunMode.none`, `noneReady`), and the loop polls; a cloud
+   * run's ends. A stopped story is never picked unless `--resume` clears its stop (`pickNext`, `resumable`).
    */
   async fill(): Promise<number | null> {
     for (;;) {
       const busy = this.busy.length;
+      const backlog = loadBacklog(this.deps.root, this.deps.now());
+      const { parallel } = this.settings;
+      // A cloud run is its one story, whatever `parallel` says: only the local runner counts room.
+      const claims = this.mode.idles ? this.claims(backlog) : [];
+      this.clampOwed(claims.length);
+      const room = this.mode.idles ? roomOf(parallel, busy, claims) : 1;
+      const block = this.mode.idles ? roomBlock(parallel, busy, claims) : null;
       if (busy) {
         const { stories, reload } = this.refreshLimits();
-        const full = busy >= this.settings.parallel;
         const raised = this.storeRaised();
-        if (full || (stories !== null && stories <= busy) || reload || raised) {
-          if (!full) this.logHold(heldReason(reload ? this.reloadWhy() : null, raised, stories));
+        if (room <= 0 || (stories !== null && stories <= busy) || reload || raised) {
+          // The stories in slots filling `parallel` alone say nothing: that is the slots' own count.
+          if (room > 0 || block !== null) this.logHold(room > 0 ? heldReason(reload ? this.reloadWhy() : null, raised, stories) : block!.reason);
           return null;
         }
       }
-      const backlog = loadBacklog(this.deps.root, this.deps.now());
       if (this.resume) clearParkedStops(this, backlog);
-      const id = this.mode.pick(this, backlog);
-      if (!id) {
-        if (!busy) return this.mode.none(this, backlog);
-        if (busy < this.settings.parallel) this.logHold("no ready story");
-        return null;
+      const id = block !== null ? null : this.mode.pick(this, backlog);
+      if (!busy && (id !== null || this.mode.idles)) {
+        const ended = this.emptyEnd(backlog, id);
+        if (ended !== null) return ended;
       }
-      if (!busy) {
-        // Checked before the next story's stop too, so a stopped story is left as it is. Between stories nothing is
-        // half done, so `stories` 0 ends the run here with no stop recorded.
-        const { stories, reload } = this.refreshLimits();
-        if (stories === 0) {
-          this.deps.log(`run-queue: ${this.storiesEnd().why}; ${id} is next`);
-          this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
-          return 0;
-        }
-        // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
-        // A merged story's reload flag set `reload`, so the next story runs on its code; so does a raised store version.
-        const raised = this.storeRaised();
-        if ((reload || raised) && !stopOf(this.get(id).life)) {
-          if (raised) this.deps.log(`run-queue: main holds a store version above this runner's; starting again before ${id}`);
-          if (reload) this.deps.log(`run-queue: ${this.reloadWhy()}; starting again before ${id}`);
-          return RELOAD_EXIT;
-        }
+      if (!id) {
+        if (!busy) return this.mode.none(this, backlog, block?.reason ?? null);
+        this.logHold("no ready story");
+        return null;
       }
       let resumed = false;
       const { life } = this.get(id);
@@ -663,14 +691,15 @@ export class QueueRun {
       const unblocked = lifted && status !== "todo";
       // A passed `stopAt` or a fired `stopAfter` holds every story not in a slot, one carried on or taken up again
       // included: the stories in a slot go on to their merge, and the next launch carries the rest on.
-      const hold = stopHold(this, backlog);
+      // With none busy, `emptyEnd` read the hold.
+      const hold = busy ? stopHold(this, backlog) : null;
       if (hold !== null) {
-        if (!busy) return stopsEnd(this, hold, id);
         this.logHold(hold);
         return null;
       }
       if (this.held !== null) this.deps.hold(null);
       this.held = null;
+      this.idle(null);
       // `--resume` clears only the stop: a park goes with its last answer, and the take-up below.
       if (stop) {
         // `pickNext` passes over a stop this run may not clear, a stop beside a lifted park too.
@@ -687,6 +716,132 @@ export class QueueRun {
       forceNextTaken(this, id);
       this.start(id, resumed, unblocked);
     }
+  }
+
+  /**
+   * What ends the run at a `fill` with no slot busy, `id` the story picked or null with none: `stories` 0 (0, its end
+   * line saying why, as `checkStop`'s does); a pending reload or a store version `main` holds above this runner's
+   * (RELOAD_EXIT), unless `id` is a stopped story `--resume` takes up, which the reloaded runner would not carry; a
+   * passed `stopAt` or a fired `stopAfter` (0, `stopsEnd`). Null when none does. Read at each poll while the runner
+   * idles too, so each is acted on at once.
+   */
+  emptyEnd(backlog: Backlog, id: string | null): number | null {
+    // Between stories nothing is half done, so `stories` 0 ends the run here with no stop recorded. Checked before the
+    // next story's stop too, so a stopped story is left as it is.
+    const { stories, reload } = this.refreshLimits();
+    if (stories === 0) {
+      this.deps.log(`run-queue: ${this.storiesEnd().why}${id === null ? "" : `; ${id} is next`}`);
+      this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
+      return 0;
+    }
+    // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
+    // A merged story's reload flag set `reload`, so the next story runs on its code; so does a raised store version.
+    const raised = this.storeRaised();
+    if ((reload || raised) && (id === null || !stopOf(this.get(id).life))) {
+      const before = id === null ? "" : ` before ${id}`;
+      if (raised) this.deps.log(`run-queue: main holds a store version above this runner's; starting again${before}`);
+      if (reload) this.deps.log(`run-queue: ${this.reloadWhy()}; starting again${before}`);
+      return RELOAD_EXIT;
+    }
+    // A passed `stopAt` or a fired `stopAfter` holds every story not in a slot: the next launch carries the rest on.
+    const hold = stopHold(this, backlog);
+    return hold === null ? null : stopsEnd(this, hold, id);
+  }
+
+  /**
+   * Says why the runner idles with no story in its slots, `reason` as `--status` shows it after `idle: ` and `lines`
+   * what the log adds: the log says both once each time either changes, and the lock (`deps.idle`) the reason once
+   * each time it changes. A null `reason` ends the idle, as a story starts or the run ends. Null, for `RunMode.none`.
+   */
+  idle(reason: string | null, lines: string[] = []): null {
+    if (reason === null) {
+      if (this.idled !== null) this.deps.idle(null);
+      this.idled = null;
+      return null;
+    }
+    const text = lines.join("\n");
+    if (this.idled?.reason === reason && this.idled.lines === text) return null;
+    if (this.idled?.reason !== reason) this.deps.idle(reason);
+    this.idled = { reason, lines: text };
+    this.deps.log(`run-queue: idle: ${reason}`);
+    for (const line of lines) this.deps.log(line);
+    return null;
+  }
+
+  /** The idle reason and lines `idle` last logged, so each is logged once each time it changes; null while not idle. */
+  private idled: { reason: string; lines: string } | null = null;
+
+  /**
+   * The stories a session build claimed (`UnderWay.sessionBuilds`: open, and not in the cloud), which count against
+   * `parallel` as the stories in slots do (queues.md#slots).
+   */
+  claims(backlog: Backlog): Story[] {
+    const claimed = new Set(claimIds(backlog));
+    const cloud = new Set(cloudIds(backlog));
+    return backlog.stories.filter((s) => s.status !== "done" && claimed.has(s.id) && !cloud.has(s.id));
+  }
+
+  /**
+   * The slots a lowered `parallel` still owes (queues.md#slots): at the read that lowered it, the stories in slots not
+   * already leaving plus the claims, less the new value; `owedSlot` takes them off as stories give their slots up.
+   */
+  private owed = 0;
+
+  /**
+   * Whether a story at its fresh phase gives up its slot for a lowered `parallel` (`yieldOverParallel`): while slots
+   * are owed (`owed`, brought down first by `clampOwed`). Takes one off and says why; null when none is owed.
+   */
+  owedSlot(): string | null {
+    if (this.owed <= 0) return null;
+    const { parallel } = this.settings;
+    const staying = this.busy.filter((s) => !this.leaving.has(s.id)).length;
+    const claims = this.claims(loadBacklog(this.deps.root, this.deps.now())).length;
+    this.clampOwed(claims);
+    if (this.owed === 0) return null;
+    this.owed--;
+    return `parallel is ${parallel} and ${staying} stories are under way${claims ? ` beside ${claims} ${claims === 1 ? "session build" : "session builds"}` : ""}`;
+  }
+
+  /**
+   * Brings the slots owed down to what the stories staying in slots and the `claims` are over `parallel` now, at each
+   * read of the claims (`fill`, `raised`'s polls, `owedSlot`): a claim released meanwhile lowers what is owed, and a
+   * claim made later adds nothing to it.
+   */
+  private clampOwed(claims: number): void {
+    if (this.owed <= 0) return;
+    const staying = this.busy.filter((s) => !this.leaving.has(s.id)).length;
+    this.owed = Math.max(0, Math.min(this.owed, staying + claims - this.settings.parallel));
+  }
+
+  /** What each story in a slot waits for before an agent launch, as `waitInSlot` last wrote it, by id. */
+  private readonly waits = new Map<string, string>();
+
+  /**
+   * Story `id` waits in its slot for one poll, with nothing recorded, for `reason`, the words after *waiting* as
+   * `--status` shows them (`DRIVER_WAIT`, a ceiling, a usage reading): the lock's `wait` line and the log, with `line`
+   * after the reason, say it once each time it changes. `waitOver` ends it.
+   */
+  async waitInSlot(id: string, reason: string, line: string): Promise<void> {
+    if (this.waits.get(id) !== reason) {
+      this.waits.set(id, reason);
+      this.deps.wait(id, reason);
+      this.deps.log(`run-queue: ${id} waits in its slot ${reason}: ${line}`);
+    }
+    await this.deps.tick(PARALLEL_POLL_MS, true);
+  }
+
+  /** Ends story `id`'s wait in its slot (`waitInSlot`), as its agent launches; nothing while it waits for none. */
+  waitOver(id: string): void {
+    if (this.waits.delete(id)) this.deps.wait(id, null);
+  }
+
+  /**
+   * Waits in story `id`'s slot until a driver session is there to take `what`'s launch (`deps.driver`), with nothing
+   * recorded (queues.md#the-driver-session); at once while one is. The caller asks under the session transport only.
+   */
+  async driverFor(id: string, what: string): Promise<void> {
+    for (let quiet = this.deps.driver(); quiet !== null; quiet = this.deps.driver()) await this.waitInSlot(id, DRIVER_WAIT, `${quiet}; ${what} launches once its heartbeat is fresh`);
+    this.waitOver(id);
   }
 
   /**
@@ -758,15 +913,15 @@ export class QueueRun {
   }
 
   /**
-   * Whether a `fill` now would start a story in a free slot, read without logging a pick: a slot is free under
-   * `parallel`, no `stories` limit, reload, raised store version or stop holds the start (`startHold`), and `pickStory`
-   * gives a story. The probe `raised` makes at each read, so a slot left free for want of a ready story fills once one
+   * Whether a `fill` now would start a story in a free slot, read without logging a pick: room is left under
+   * `parallel` (`roomOf`, the session builds' claims counted), no `stories` limit, reload, raised store version or
+   * stop holds the start (`startHold`), and `pickStory` gives a story. The probe `raised` makes at each read, so a slot left free for want of a ready story fills once one
    * is ready: a refill or a session build landing, a cloud story ending, a priority set.
    */
   mayStart(backlog: Backlog): boolean {
     const busy = this.busy.length;
     const limits = this.refreshLimits();
-    if (busy >= this.settings.parallel || (limits.stories !== null && limits.stories <= busy) || limits.reload || this.storeRaised()) return false;
+    if (roomOf(this.settings.parallel, busy, this.claims(backlog)) <= 0 || (limits.stories !== null && limits.stories <= busy) || limits.reload || this.storeRaised()) return false;
     if (startHold(limits, { now: this.deps.now(), underWay: this.busy.map((s) => s.id), fired: this.fired }).hold !== null) return false;
     return this.pickRead(backlog).pick.kind !== "none";
   }
@@ -783,29 +938,31 @@ export class QueueRun {
   }
 
   /**
-   * With no ready story: exits 3 printing each parked or stopped story and why each open story waits, or 0 when none is open or
-   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`). A story held in the cloud (the
-   * `held` of its cloud entry in the store) holds back each story beside it but those named in its own `by` (`exceptCloudHolders`), as in `pick`.
+   * With no slot busy and no story to start: idles (`idle`), saying why, with what `--status` lists where there is
+   * any, logged once each time it changes. `block` is why no room is left (`roomBlock`) when that is why, and no pick
+   * ran. Else `no open story`; `every story left is paused`; or `no ready story`, with each parked, stopped or paused
+   * story and why each open story waits, or that each is in the cloud or waits on one. A story held in the cloud (the
+   * `held` of its cloud entry in the store) holds back each story beside it but those named in its own `by`
+   * (`exceptCloudHolders`), as in `pick`. Null: the local runner never ends for want of a story.
    */
-  noneReady(backlog: Backlog): number {
-    if (!backlog.stories.some((s) => s.status !== "done")) {
-      this.deps.log("run-queue: the backlog is done, no open story");
-      this.deps.log(`run-queue: the backlog used ${this.spentLine()} in all`);
-      return 0;
-    }
-    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.get(s.id)).filter((r) => openPark(r.life));
-    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${parkLine(r.life)!}`);
-    if (parked.length) this.deps.log('run-queue: a parked story goes on once each decision is answered with npm run backlog -- decide <id> <n> "<answer>"; launch again then (no --resume needed)');
+  noneReady(backlog: Backlog, block: string | null): null {
+    if (block !== null) return this.idle(block);
+    const open = backlog.stories.filter((s) => s.status !== "done");
+    if (!open.length) return this.idle("no open story", ["run-queue: the backlog is done, no open story", `run-queue: the backlog used ${this.spentLine()} in all`]);
+    const lines: string[] = [];
+    const parked = open.map((s) => this.get(s.id)).filter((r) => openPark(r.life));
+    for (const r of parked) lines.push(`run-queue: ${r.id} is parked (${r.life.status}): ${parkLine(r.life)!}`);
+    if (parked.length) lines.push('run-queue: a parked story goes on once each decision is answered with npm run backlog -- decide <id> <n> "<answer>"; the runner takes it up then');
     // As in `pick`: a story in the cloud or claimed by a session build, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = elsewhere(backlog);
     // A stopped story in the cloud is its session's, and its landing reads the stop: only a local one waits here.
-    const stopped = backlog.stories.filter((s) => s.status !== "done" && cloud(s) === null).map((s) => this.get(s.id)).filter((r) => stopOf(r.life) !== undefined && !openPark(r.life));
-    for (const r of stopped) this.deps.log(`run-queue: ${r.id} is stopped (${r.life.status}): ${stopOf(r.life)!.reason}`);
-    if (stopped.length) this.deps.log("run-queue: a stopped story goes on once it is settled and npm run backlog -- resume <id> clears its stop; launch again then, or launch with --resume");
-    const paused = backlog.stories.filter((s) => s.status !== "done" && s.paused !== undefined && cloud(s) === null);
-    for (const s of paused) this.deps.log(`run-queue: ${s.id} is paused (${s.status}), by ${s.paused!.by} at ${s.paused!.at}`);
-    if (paused.length) this.deps.log("run-queue: a paused story goes on once npm run backlog -- unpause <id> takes its pause off; launch again then");
-    const inCloudNow = elsewhereIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
+    const stopped = open.filter((s) => cloud(s) === null).map((s) => this.get(s.id)).filter((r) => stopOf(r.life) !== undefined && !openPark(r.life));
+    for (const r of stopped) lines.push(`run-queue: ${r.id} is stopped (${r.life.status}): ${stopOf(r.life)!.reason}`);
+    if (stopped.length) lines.push("run-queue: a stopped story goes on once it is settled and npm run backlog -- resume <id> clears its stop; the runner takes it up then");
+    const paused = open.filter((s) => s.paused !== undefined && cloud(s) === null);
+    for (const s of paused) lines.push(`run-queue: ${s.id} is paused (${s.status}), by ${s.paused!.by} at ${s.paused!.at}`);
+    if (paused.length) lines.push("run-queue: a paused story goes on once npm run backlog -- unpause <id> takes its pause off; the runner takes it up then");
+    const inCloudNow = elsewhereIds(backlog).flatMap((id) => open.filter((s) => s.id === id));
     const cloudHeld = cloudHeldBy(backlog);
     const beside = (s: Story): string | null => {
       const around = exceptCloudHolders(inCloudNow, cloudHeld, s);
@@ -814,11 +971,10 @@ export class QueueRun {
     const parallel = this.settings.parallel;
     const exclude = (s: Story): string | null => cloud(s) ?? parallelBlock(s, parallel) ?? beside(s);
     // A story in the cloud lands by itself: when every open story is there or waits only on one, nothing waits on the user.
-    const cloudOnly = !parked.length && !stopped.length && !paused.length && backlog.stories.every((s) => s.status === "done" || cloud(s) !== null || (beside(s) !== null && readiness(backlog, s).ready));
-    if (cloudOnly) this.deps.log("run-queue: open stories, but each is in the cloud or waits on one; launch again once it lands:");
-    else this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
-    for (const line of explainNext(next(backlog, { exclude })).split("\n")) this.deps.log(`run-queue:   ${line}`);
-    return cloudOnly ? 0 : 3;
+    const cloudOnly = !parked.length && !stopped.length && !paused.length && open.every((s) => cloud(s) !== null || (beside(s) !== null && readiness(backlog, s).ready));
+    lines.push(cloudOnly ? "run-queue: open stories, but each is in the cloud or waits on one; the runner starts one once it lands:" : "run-queue: open stories, but none ready; the runner starts one once their blocks are settled:");
+    for (const line of explainNext(next(backlog, { exclude })).split("\n")) lines.push(`run-queue:   ${line}`);
+    return this.idle(open.every((s) => s.paused !== undefined) ? "every story left is paused" : "no ready story", lines);
   }
 
   /** The usage over every story's record. */
@@ -1360,16 +1516,8 @@ async function main(): Promise<void> {
   }
   console.log(`run-queue: settings: ${standingLine(sent.settings)}`);
   console.log(`run-queue: limits: ${limitsLine(sent.settings, runCeiling)}`);
-  // Under the session transport every agent is the driver session's to start: the run waits for its heartbeat a while,
-  // then refuses, so no story is stopped for a driver that was never opened (queues.md#the-driver-session).
-  if (sent.settings.transport === "session") {
-    const quiet = await awaitDriver(launchesDir(REPO_ROOT), { onWait: (why) => console.log(`run-queue: transport session: ${why}; waiting up to ${DRIVER_WAIT_MS / 60_000} min for its heartbeat`) });
-    if (quiet !== null) {
-      console.error(`run-queue: transport session: ${quiet}; ${DRIVER_FIX}, then launch again`);
-      rmSync(lock, { force: true });
-      process.exit(2);
-    }
-  }
+  // Under the session transport the start needs no driver session: a story waits in its slot for one before each
+  // agent launch (`QueueRun.driverFor`, queues.md#the-driver-session).
   let asked = false;
   // Set once the sampler starts, just before the run.
   let stopSampler = (): void => {};
@@ -1386,7 +1534,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

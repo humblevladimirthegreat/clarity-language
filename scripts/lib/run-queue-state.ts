@@ -58,6 +58,8 @@ export type StepCost = {
   skipped?: string | undefined;
   /** The resolved model of the step's agent: the phase owner's on a phase step (an older one's conductor's), the planner's on an older story's planning and trim; missing on other steps and older entries. */
   model?: string | undefined;
+  /** Set on a phase owner's or a fix's step that ended partway, with no report, because its driver was lost: its spend is what it used before it ended. */
+  interrupted?: true | undefined;
 };
 
 /**

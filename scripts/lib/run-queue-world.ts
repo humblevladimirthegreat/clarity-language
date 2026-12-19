@@ -176,8 +176,18 @@ export type World = {
    */
   captureHook: ((cwd: string, command: string, args: string[]) => { code: number | null; stdout: string; stderr: string } | null) | null;
   pauses: number[];
-  /** Each wait the loop began for a raised `parallel`, its `ms`. */
+  /** Each wait the loop began for a raised `parallel`, an idle poll or a story's wait in its slot, its `ms`. */
   ticks: number[];
+  /**
+   * True (the default) to end the run once it idles, as a signal would, so a test whose stories are all done or
+   * blocked ends: its first idle reason sets the world's signal, and the idle poll ends at once. A launch (a new
+   * `QueueRun`) clears that signal. False to keep the run idling, its polls ended by `tickNow`.
+   */
+  endIdle: boolean;
+  /** Each idle reason the run reported (the lock's `idle` line), `-` for a cleared one. */
+  idleMarks: string[];
+  /** Each wait in a slot the run reported (the lock's `wait` lines), `<id> <reason>`, `<id> -` for a cleared one. */
+  waitMarks: string[];
   /** Ends the waits begun so far: the loop then reads `parallel` again. A wait never ends otherwise. */
   tickNow(): void;
   /** Ends the waits between reads of a running phase's marks begun so far (`deps.stopPoll`); a wait never ends otherwise. */
@@ -326,6 +336,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     captureHook: null,
     pauses: [],
     ticks: [],
+    endIdle: true,
+    idleMarks: [],
+    waitMarks: [],
     tickNow: () => {
       for (const end of waiting.splice(0)) end();
     },
@@ -381,6 +394,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   };
   w.limits = limitsOf({ ceiling: 98 }, opts.settings);
   let stop = false;
+  /** Set by the run's first idle reason while `endIdle` holds: a signal, which the next launch clears. */
+  let idleStop = false;
   const mergedBranches = new Set<string>();
   const text = (cwd: string, path: string): string | null => (existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null);
   /**
@@ -572,10 +587,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     pause: (ms) => w.pauses.push(ms),
     tick: (ms) => {
       w.ticks.push(ms);
+      // An idle run that `endIdle` ends reads its signal at once.
+      if (idleStop) return Promise.resolve();
       return new Promise((resolve) => waiting.push(resolve));
     },
     // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
-    stopRequested: () => stop && w.signalAfterPhase !== null,
+    stopRequested: () => (stop && w.signalAfterPhase !== null) || idleStop,
     endPhase: async (id, transport) => {
       w.ended.push(`${id} ${transport}`);
       killed.add(id);
@@ -593,8 +610,17 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     phaseStart: (id, keep) => w.phaseMarks.push(`${id} ${keep ? "keep" : "new"}`),
     mergeWait: (id, since) => w.mergeWaitMarks.push(`${id} ${since ? "wait" : "-"}`),
     hold: () => {},
+    idle: (reason) => {
+      w.idleMarks.push(reason ?? "-");
+      if (reason !== null && w.endIdle) idleStop = true;
+    },
+    wait: (id, reason) => w.waitMarks.push(`${id} ${reason ?? "-"}`),
     stopAfter: (id) => w.firedMarks.push(id ?? "-"),
-    runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
+    // Read once at each launch (`QueueRun`'s constructor), which has had no signal from an idle before it.
+    runnerCode: () => {
+      idleStop = false;
+      return ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"];
+    },
     driver: () => w.driverQuiet,
   };
   return w;

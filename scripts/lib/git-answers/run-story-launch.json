@@ -160,7 +160,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "1dd789d8471dfd8cc993d7d049676010cd967596",
+          "out": "fec15168b2e761bccd7871ba211e3a533c2f9aae",
           "tree": "2e1e2cadd3bfd029"
         },
         {
@@ -168,14 +168,14 @@
           "cwd": "<tmp>/run-branch-clean-XXXXXX",
           "args": [
             "commit-tree",
-            "1dd789d8471dfd8cc993d7d049676010cd967596",
+            "fec15168b2e761bccd7871ba211e3a533c2f9aae",
             "-p",
             "17835e6e7492544cecc8916fa9a8ee7e827cb776",
             "-m",
             "clean: the record at the launch"
           ],
           "ok": true,
-          "out": "6cd525623d968c47de563b12cd65dd9aab95f35d",
+          "out": "d2f0feff23446d653669abadaab5314fadf0f94c",
           "tree": "2e1e2cadd3bfd029"
         },
         {
@@ -184,7 +184,7 @@
           "args": [
             "push",
             "origin",
-            "6cd525623d968c47de563b12cd65dd9aab95f35d:refs/heads/run/clean"
+            "d2f0feff23446d653669abadaab5314fadf0f94c:refs/heads/run/clean"
           ],
           "ok": true,
           "out": "",
@@ -381,7 +381,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "3921512f9d4d142c324b086d3ebe56600e00516e",
+          "out": "04abdcccab6223dd3679c1dbb27dbedf83c8bc57",
           "tree": "44e0818612269e7f"
         },
         {
@@ -389,14 +389,14 @@
           "cwd": "<tmp>/run-branch-x-XXXXXX",
           "args": [
             "commit-tree",
-            "3921512f9d4d142c324b086d3ebe56600e00516e",
+            "04abdcccab6223dd3679c1dbb27dbedf83c8bc57",
             "-p",
             "9670ef9fbe68b7962a959672d24ae88603b10ab1",
             "-m",
             "x: the record at the launch"
           ],
           "ok": true,
-          "out": "ac19c7eea3e83ea403f50b8d2db9f8b6b8d673ed",
+          "out": "7908d90ae65f1e9a944eca5e3cc3be0a6ce1d66d",
           "tree": "44e0818612269e7f"
         },
         {
@@ -405,7 +405,7 @@
           "args": [
             "push",
             "origin",
-            "ac19c7eea3e83ea403f50b8d2db9f8b6b8d673ed:refs/heads/run/x"
+            "7908d90ae65f1e9a944eca5e3cc3be0a6ce1d66d:refs/heads/run/x"
           ],
           "ok": true,
           "out": "",
@@ -593,7 +593,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "a2e997b6190a9c0d6414e95bb187abde19665cd0",
+          "out": "f973d6bcb425094969fe44f68111dfe2aaf03755",
           "tree": "d5e6131144b483db"
         },
         {
@@ -601,14 +601,14 @@
           "cwd": "<tmp>/run-branch-g-XXXXXX",
           "args": [
             "commit-tree",
-            "a2e997b6190a9c0d6414e95bb187abde19665cd0",
+            "f973d6bcb425094969fe44f68111dfe2aaf03755",
             "-p",
             "f9d46759baa4ad7fc67841f9cb6f64c5200b61bb",
             "-m",
             "g: the record at the launch"
           ],
           "ok": true,
-          "out": "b461ed6c3fad4f61cf7dd042342ac85d7443ac71",
+          "out": "c0cd6654dc087db7900e28bbab4fd49931124720",
           "tree": "d5e6131144b483db"
         },
         {
@@ -617,7 +617,7 @@
           "args": [
             "push",
             "origin",
-            "b461ed6c3fad4f61cf7dd042342ac85d7443ac71:refs/heads/run/g"
+            "c0cd6654dc087db7900e28bbab4fd49931124720:refs/heads/run/g"
           ],
           "ok": true,
           "out": "",
@@ -757,7 +757,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "058cfd600d721a6cf55186989510424e6c2e7983",
+          "out": "33994577dc22177574b5de2e7e8bc732953ad0be",
           "tree": "d5e6131144b483db"
         },
         {
@@ -765,14 +765,14 @@
           "cwd": "<tmp>/run-branch-a-XXXXXX",
           "args": [
             "commit-tree",
-            "058cfd600d721a6cf55186989510424e6c2e7983",
+            "33994577dc22177574b5de2e7e8bc732953ad0be",
             "-p",
             "f9d46759baa4ad7fc67841f9cb6f64c5200b61bb",
             "-m",
             "a: the record at the launch"
           ],
           "ok": true,
-          "out": "923f0b03d293f61f2725cb1750cf68a5dd05a131",
+          "out": "ed812696eecaf944ab6e8f626749bc731f4241a1",
           "tree": "d5e6131144b483db"
         },
         {
@@ -781,7 +781,7 @@
           "args": [
             "push",
             "origin",
-            "923f0b03d293f61f2725cb1750cf68a5dd05a131:refs/heads/run/a"
+            "ed812696eecaf944ab6e8f626749bc731f4241a1:refs/heads/run/a"
           ],
           "ok": true,
           "out": "",

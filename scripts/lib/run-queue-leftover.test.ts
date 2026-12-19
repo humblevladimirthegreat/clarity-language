@@ -38,7 +38,7 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
 
   it("removes it on a resume after a stop that came after the last phase's DONE report", async () => {
     const { result: r } = await replayAsync(SCENES, "refusedOnce");
-    assert.deepEqual(r.codes, [3, 0]);
+    assert.deepEqual(r.codes, [0, 0]);
     assert.ok(r.w.lines.includes("run-queue: STOPPED at alpha (running): git rm of the plan its last phase left behind refused: error: the following file has local modifications:\n    docs/plans/active/alpha.md\n(use --cached to keep the file, or -f to force removal)"), r.w.lines.join("\n"));
     assert.equal(r.w.story("alpha").stop, undefined);
     assert.deepEqual(r.w.phases, ["alpha:1", "alpha:2"]);

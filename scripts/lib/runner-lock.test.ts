@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { alive, isRunning, lockPath, lockText, mergeLockPath, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
+import { alive, DRIVER_WAIT, isRunning, lockPath, lockText, mergeLockPath, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
 
 const roots: string[] = [];
 
@@ -112,6 +112,28 @@ describe("runner lock", () => {
     assert.equal(readLock(root)?.hold, "main holds a store version above this runner's; the runner reloads once they merge");
     held.hold(null);
     assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^hold/m);
+  });
+
+  it("writes why the runner idles and why a story waits in its slot as lines that read back, writes nothing for the same reason again, and drops a wait with its story", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stories(["s1", "s2"]);
+    held.idle("no ready story");
+    held.wait("s1", DRIVER_WAIT);
+    held.wait("s2", "for the ceiling");
+    assert.match(readFileSync(lockPath(root), "utf8"), /^idle no ready story\nwait s1 for the driver session\nwait s2 for the ceiling\n$/m);
+    assert.deepEqual([readLock(root)?.idle, readLock(root)?.waits], ["no ready story", { s1: "for the driver session", s2: "for the ceiling" }]);
+    rmSync(lockPath(root));
+    held.idle("no ready story");
+    held.wait("s1", DRIVER_WAIT);
+    assert.equal(existsSync(lockPath(root)), false, "the same reason again writes nothing");
+    held.wait("s1", null);
+    held.stories(["s1"]);
+    assert.equal(readLock(root)?.waits, undefined, "s2's wait goes with its slot");
+    held.idle(null);
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^(idle|wait)/m);
+    writeFileSync(lockPath(root), "42\nwait s3\n");
+    assert.equal(readLock(root)?.waits, undefined, "a wait line with no reason is passed over");
   });
 
   it("keeps the fired mark and the merges for a reload's child, drops the stale-code note, and drops the mark for a fresh launch", () => {

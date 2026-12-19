@@ -1,6 +1,7 @@
 /**
  * The git scenes of `worktree-gc.ts` (`git-scene.ts`): gc's plan over one worktree per case it tells apart and its
- * apply, the tool branches no worktree uses, and a worktree still in its idle window. The recorder dates every commit
+ * apply, the tool branches no worktree uses, a worktree still in its idle window, and a running story's unit worktree
+ * left with uncommitted changes. The recorder dates every commit
  * and reflog entry 2026-01-01, so each run's `now` is fixed from that day.
  */
 import { existsSync, mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
@@ -110,6 +111,22 @@ export const SCENES = defineScenes("worktree-gc", {
       const applied = applyBranches(root, entries, clean.gitRaw);
       const left = git(root, "branch", "--list", "exp/*", "feature").out.replace(/[ *+]/g, "").trim();
       return { plan, applied, left };
+    },
+  },
+  /** Story `story-a`'s unit worktree, left with an uncommitted change by a phase that ended partway, idle 10 days; gc plans and applies at a launch. */
+  ended: {
+    repo: BASE,
+    setup: (s) => {
+      mkdirSync(join(s.root, "tmp", "worktrees"), { recursive: true });
+      s.git("worktree", "add", "-q", "-b", "unit/story-a.C1", "tmp/worktrees/story-a.C1");
+      writeFileSync(join(s.root, "tmp/worktrees/story-a.C1/a.txt"), "changed\n");
+    },
+    run: ({ root, clean }) => {
+      const now = new Date(RECORDED + 10 * DAY);
+      const entries = planGc(options(root, now, clean.gitRaw));
+      const plan = gcLines(root, entries);
+      applyGc(root, entries, now, removing(clean.gitRaw));
+      return { plan, kept: existsSync(join(root, "tmp/worktrees/story-a.C1/a.txt")) };
     },
   },
   /** A worktree whose last commit is hours old. */

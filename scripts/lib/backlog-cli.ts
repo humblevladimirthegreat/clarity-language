@@ -126,8 +126,8 @@ export const cli = defineCli({
         parallel: {
           type: "string",
           value: "N",
-          check: (text) => isParallel(parallelWord(text)) || "a whole number 1 to 5",
-          help: "with --slots only: N slots (1 to 5) in place of the runner's `parallel` setting (default 1)",
+          check: (text) => isParallel(parallelWord(text)) || "a whole number 0 to 5",
+          help: "with --slots only: N slots (0 to 5) in place of the runner's `parallel` setting (default 1)",
         },
       },
       exits: {

@@ -167,7 +167,8 @@ describe("backlog: parseArgs", () => {
 
   it("refuses a bad number, --parallel without --slots, and an empty reason", () => {
     for (const n of ["0", "1.5", "x"]) assert.throws(() => parseArgs(["next", "--count", n]), /--count wants a whole number above 0/);
-    for (const n of ["0", "6"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), /--parallel wants a whole number 1 to 5/);
+    for (const n of ["6", "1.5"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), /--parallel wants a whole number 0 to 5/);
+    assert.equal((parseArgs(["next", "--slots", "--parallel", "0"]) as { parallel: number | null }).parallel, 0);
     assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "5"]), { command: "next", explain: false, count: null, slots: true, parallel: 5 });
     assert.deepEqual(parseArgs(["next", "--explain", "--count", "4", "--slots", "--parallel", "3"]), { command: "next", explain: true, count: 4, slots: true, parallel: 3 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /--parallel goes with --slots/);

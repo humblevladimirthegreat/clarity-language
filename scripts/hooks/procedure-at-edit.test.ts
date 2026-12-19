@@ -142,6 +142,14 @@ describe("procedure-at-edit", () => {
     assert.match(grammar.hookSpecificOutput.additionalContext, /^grammar-markdown: /);
   });
 
+  it("warns an edit of a test file or the runner's fake world to bound each test with --test-timeout", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "npm-test-file");
+    assert.ok(warning.applies("scripts/lib/run-queue-world.ts"));
+    assert.ok(warning.applies("scripts/run-queue.test.ts"));
+    assert.ok(!warning.applies("scripts/lib/run-queue-settings.ts"));
+    assert.match(warning.text, /--test-timeout=20000/);
+  });
+
   it("warns an edit of the test packer to predict its shards before a full run", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-shards");
     assert.ok(warning.applies("scripts/lib/test-shards.ts"));

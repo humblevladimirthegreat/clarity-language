@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "9bcd27587764e951",
+  "sceneHash": "20894da6506881a7",
   "scenes": {
     "units": {
       "tree": {
@@ -32,6 +32,50 @@
           ],
           "ok": true,
           "out": "<root>/.git",
+          "tree": "908e8ea19b2b6b83"
+        }
+      ]
+    },
+    "left": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/a",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/a\nHEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nbranch refs/heads/run/a\n\nworktree <root>/tmp/worktrees/a.C1\nHEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nbranch refs/heads/unit/a.C1\n\nworktree <root>/tmp/worktrees/a.C2\nHEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nbranch refs/heads/unit/a.C2\n\nworktree <root>/tmp/worktrees/b.C1\nHEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nbranch refs/heads/unit/b.C1",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/tmp/worktrees/a.C1",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "M a.md",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/tmp/worktrees/a.C2",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
           "tree": "908e8ea19b2b6b83"
         }
       ]

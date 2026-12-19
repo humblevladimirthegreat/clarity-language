@@ -21,9 +21,12 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
  * phase's), one line per such story; `merge-wait <id> <ISO time>`, since when story `id` has waited for the merge lock
  * (`mergeWait`), one line per waiting story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (`queues.md#stop-keys`): the
- * settings' `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
- * and `merged` and `stories` empty in a lock that has no such line; `steps`, `phaseAt`, `mergeWait`, `stale` and `stopAfter` are left
- * out when there is no `step`, `phase-at`, `merge-wait`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
+ * settings' `stopAfter` story, once the runner has seen it under way, so no new story starts; `hold <reason>`, why a
+ * free slot beside the stories under way starts no story; `idle <reason>`, why the runner idles with no story in its
+ * slots (`parallel 0 starts no story`, `no ready story`); `wait <id> <reason>`, why story `id` waits in its slot before
+ * an agent launch, in the words after *waiting* (`DRIVER_WAIT`), one line per such story. `started` is null
+ * and `merged` and `stories` empty in a lock that has no such line; `steps`, `phaseAt`, `mergeWait`, `stale`, `stopAfter`, `hold`, `idle` and `waits` are left
+ * out when there is no `step`, `phase-at`, `merge-wait`, `stale`, `stop-after`, `hold`, `idle` or `wait` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
  * left out where /proc gives no start. The file stays
  * text; the object built from its lines goes through `runnerLockSchema`.
  */
@@ -50,7 +53,12 @@ const runnerLockSchema = z.object({
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
   stopAfter: z.string().nullable().optional(),
   hold: z.string().optional(),
+  idle: z.string().optional(),
+  waits: z.record(z.string(), z.string()).optional(),
 });
+
+/** The words of a `wait` line for a story that waits in its slot for the driver session before an agent launch. */
+export const DRIVER_WAIT = "for the driver session";
 
 /** The schema of the object built from the merge lock's first line: the holder's pid, 0 when it names none yet. */
 const mergeLockSchema = z.object({ pid: z.number().int().nonnegative() });
@@ -299,8 +307,8 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
  * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
  * instead of naming them, and gives no ids; a `step` line naming no known step is passed over, and its time is kept only
- * when it is an ISO time; a `phase-at` or `merge-wait` line with no ISO time is passed over. A lock with no
- * `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
+ * when it is an ISO time; a `phase-at` or `merge-wait` line with no ISO time is passed over, and so is a `wait` line
+ * with no reason after its id. A lock with no `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
  */
 export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
   const file = lockPath(root);
@@ -327,6 +335,8 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
     else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
     else if (key === "stop-after" && values[0]) lock.stopAfter = values[0];
     else if (key === "hold" && values.length) lock.hold = values.join(" ");
+    else if (key === "idle" && values.length) lock.idle = values.join(" ");
+    else if (key === "wait" && values.length > 1) (lock.waits ??= {})[values[0]!] = values.slice(1).join(" ");
   }
   const parsed = runnerLockSchema.safeParse(lock);
   return parsed.success ? { ok: true, lock: parsed.data } : { ok: false, why: unusable(file, parsed.error) };
@@ -351,6 +361,8 @@ export function lockText(lock: RunnerLock): string {
   if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
   if (lock.stopAfter) lines.push(`stop-after ${lock.stopAfter}`);
   if (lock.hold) lines.push(`hold ${lock.hold.replace(/\s+/g, " ")}`);
+  if (lock.idle) lines.push(`idle ${lock.idle.replace(/\s+/g, " ")}`);
+  for (const [id, why] of Object.entries(lock.waits ?? {})) lines.push(`wait ${id} ${why.replace(/\s+/g, " ")}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -362,13 +374,20 @@ function clearStep(lock: RunnerLock, id: string): void {
   if (lock.stepAt && Object.keys(lock.stepAt).length === 0) delete lock.stepAt;
 }
 
-/** Drops all story `id` has in `lock` as a story under way (its step, phase start and merge wait), and the maps once empty. */
+/** Drops all story `id` has in `lock` as a story under way (its step, phase start, merge wait and wait in its slot), and the maps once empty. */
 function clearStory(lock: RunnerLock, id: string): void {
   clearStep(lock, id);
   if (lock.phaseAt) delete lock.phaseAt[id];
   if (lock.mergeWait) delete lock.mergeWait[id];
   if (lock.phaseAt && Object.keys(lock.phaseAt).length === 0) delete lock.phaseAt;
   if (lock.mergeWait && Object.keys(lock.mergeWait).length === 0) delete lock.mergeWait;
+  clearWait(lock, id);
+}
+
+/** Drops why story `id` waits in its slot from `lock`, and the map once empty. */
+function clearWait(lock: RunnerLock, id: string): void {
+  if (lock.waits) delete lock.waits[id];
+  if (lock.waits && Object.keys(lock.waits).length === 0) delete lock.waits;
 }
 
 /** Writes the lock under `root`, through its schema: a lock a read would refuse throws, naming the issues. */
@@ -402,6 +421,13 @@ export type HeldLock = {
   stopAfter(id: string | null): void;
   /** Records why a free slot starts no story (the lock's `hold` line); null clears it. */
   hold(reason: string | null): void;
+  /** Records why the runner idles with no story in its slots (the lock's `idle` line); null clears it. The same reason again writes nothing. */
+  idle(reason: string | null): void;
+  /**
+   * Records why story `id` waits in its slot before an agent launch (the lock's `wait` line), in the words after
+   * *waiting* (`DRIVER_WAIT`); null clears it, and so does the story leaving its slot (`stories`). The same reason again writes nothing.
+   */
+  wait(id: string, reason: string | null): void;
   /** Leaves the lock to the launcher `ppid` on a reload, keeping the start, the merged ids and the fired mark. */
   handOver(ppid: number): void;
 };
@@ -429,7 +455,7 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     },
     stories: (ids) => {
       lock.stories = [...ids];
-      const known = new Set([...Object.keys(lock.steps ?? {}), ...Object.keys(lock.phaseAt ?? {}), ...Object.keys(lock.mergeWait ?? {})]);
+      const known = new Set([...Object.keys(lock.steps ?? {}), ...Object.keys(lock.phaseAt ?? {}), ...Object.keys(lock.mergeWait ?? {}), ...Object.keys(lock.waits ?? {})]);
       for (const id of known) if (!ids.includes(id)) clearStory(lock, id);
       writeLock(root, lock);
     },
@@ -467,6 +493,18 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     hold: (reason) => {
       if (reason === null) delete lock.hold;
       else lock.hold = reason;
+      writeLock(root, lock);
+    },
+    idle: (reason) => {
+      if ((lock.idle ?? null) === reason) return;
+      if (reason === null) delete lock.idle;
+      else lock.idle = reason;
+      writeLock(root, lock);
+    },
+    wait: (id, reason) => {
+      if ((lock.waits?.[id] ?? null) === reason) return;
+      if (reason === null) clearWait(lock, id);
+      else (lock.waits ??= {})[id] = reason;
       writeLock(root, lock);
     },
     handOver: (ppid) => writeLock(root, { ...withStart(ppid), started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),
