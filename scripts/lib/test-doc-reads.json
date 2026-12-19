@@ -666,7 +666,7 @@
     "tracked": true
   },
   "scripts/lib/agent-bundle.test.ts": {
-    "hash": "5b73dd22f6d9",
+    "hash": "9f8a633d8d05",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -3459,6 +3459,17 @@
   "scripts/verify.test.ts": {
     "hash": "24d468c9cd22",
     "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/agent/permissions/check.test.ts": {
+    "hash": "0eb0d2666f6c",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],

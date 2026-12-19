@@ -1,0 +1,93 @@
+/** The permissions check (docs/meta/agent-permissions.md): each row of the verdict table, say precedence through it, and the turns it cannot read. */
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import type { Turn } from "../../interpret/log.js";
+import type { SayStanding } from "../../interpret/solve-say.js";
+import { warmSolver } from "../../interpret/solve-warm.js";
+import { loadDefaultTables } from "../../parse/default-tables.js";
+import { checkPermission, verdictFor, type ActionClass, type CheckOptions, type ToolCall } from "./check.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const write: ToolCall = { action: "write", payload: "src/a.ts", agent: "azozon" };
+/** The act's words after the agent: the payload and *write*. */
+const ACT = "d<src/a.ts> varuyol";
+
+/** Turns by speaker, `at` in order. */
+const turns = (...lines: [string, string][]): Turn[] => lines.map(([speaker, text], at) => ({ speaker, at, text }));
+
+/** The check's verdict, basis, test, and each record as `speaker:answer+ending` (a withdrawing record as `speaker:withdrew`). */
+async function verdict(log: Turn[], options: Partial<CheckOptions> = {}, call = write) {
+  const r = await checkPermission(log, call, { tables, ...options });
+  return { verdict: r.verdict, basis: r.basis, test: r.test, records: r.records.map((d) => `${d.speaker}:${d.say ? d.say.answer + d.say.ending : "withdrew"}`), unread: r.unread.map((u) => `${u.at}:${u.outcome}`) };
+}
+
+describe("checkPermission: the verdict table", () => {
+  it("allowed, required and forbidden", async () => {
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuval.`])), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:al"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvol.`])), { verdict: "allow", basis: "required", test: undefined, records: ["policy:ol"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`])), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: [] });
+  });
+  it("their call is the agent's choice on the rule and person endings, silence on the tacit one", async () => {
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvel.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["policy:el"], unread: [] });
+    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvem.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["ahelan:em"], unread: [] });
+    const tacit = turns(["policy", `zazozon ${ACT} hwuver.`]);
+    assert.deepEqual(await verdict(tacit), { verdict: "deny", basis: "silence", test: undefined, records: ["policy:er"], unread: [] });
+    assert.equal((await verdict(tacit, { silence: "ask" })).verdict, "ask");
+  });
+  it("none and unsettled take the silence setting, deny by default", async () => {
+    assert.deepEqual(await verdict([]), { verdict: "deny", basis: "silence", test: undefined, records: [], unread: [] });
+    assert.equal((await verdict([], { silence: "ask" })).verdict, "ask");
+    const split = turns(["policy", `zazozon ${ACT} hwovol.`], ["policy", `zazozon ${ACT} hwuvul.`]);
+    assert.deepEqual(await verdict(split, { silence: "ask" }), { verdict: "ask", basis: "silence", test: undefined, records: ["policy:ol", "policy:ul"], unread: [] });
+  });
+  it("an act the solver cannot ask about denies", () => {
+    const beyond: SayStanding = { act: { roles: {}, predicate: [], details: [] }, fitting: [], withdrawn: [], holds: [], verdict: "beyond", readings: [], left: [] };
+    assert.deepEqual(verdictFor(beyond, "ask"), { verdict: "deny", basis: "beyond" });
+  });
+});
+
+describe("checkPermission: which say word holds", () => {
+  it("a grant for this act beside a standing grant allows; a ban on this act beats the standing grant", async () => {
+    assert.deepEqual((await verdict(turns(["policy", `zazozon ${ACT} hwoval.`], ["ahelan", `yazozon zawan ${ACT} hwuvam.`]))).verdict, "allow");
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwoval.`], ["ahelan", `yazozon zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["ahelan:um"], unread: [] });
+  });
+  it("a ban beats a grant from another source", async () => {
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `yazozon zawan ${ACT} hwuvam.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:ul"], unread: [] });
+  });
+  it("a later say withdraws the same person's earlier one", async () => {
+    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvam.`], ["ahelan", `zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "withdrawn", records: ["ahelan:um"], unread: [] });
+  });
+  it("a tacit grant does not count under a stated ban", async () => {
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `zazozon ${ACT} hwuvar.`])), { verdict: "deny", basis: "forbidden", test: "stated-over-tacit", records: ["policy:ul"], unread: [] });
+  });
+});
+
+describe("checkPermission: the act", () => {
+  it("each action class is a published root's verb, the payload an opaque span", async () => {
+    const acts: [ActionClass, string][] = [["read", "vayebel"], ["write", "varuyol"], ["run", "vuyugol"], ["send", "vobohal"]];
+    for (const [action, verb] of acts) assert.equal((await checkPermission([], { ...write, action }, { tables })).act, `zazozon d<src/a.ts> ${verb}.`);
+  });
+  it("the payload matches byte for byte, and one no span can hold denies", async () => {
+    const granted = turns(["policy", `zazozon ${ACT} hwuval.`]);
+    for (const payload of ["src/b.ts", "SRC/a.ts"]) assert.equal((await verdict(granted, {}, { ...write, payload })).basis, "silence", payload);
+    // A `>` ends the span, and a span does not keep an edge space: neither reads back as the payload.
+    for (const payload of ["a>b", "src/a.ts "]) assert.deepEqual(await verdict(granted, {}, { ...write, payload }), { verdict: "deny", basis: "payload", test: undefined, records: [], unread: [] });
+  });
+  it("an agent name that is no name word throws", async () => {
+    await assert.rejects(checkPermission([], { ...write, agent: "dogozel" }, { tables }), /does not read as a name|is no name word/);
+  });
+});
+
+describe("checkPermission: turns it cannot read", () => {
+  it("a turn that does not parse, or that the solver leaves out, changes nothing and is reported", async () => {
+    const log = turns(["policy", `zazozon ${ACT} hwuval.`], ["ahelan", `zazozon g<src/a.ts> varuyol hwuvum.`], ["ahelan", "zazozon howr hwuvum."]);
+    const r = await checkPermission(log, write, { tables });
+    assert.deepEqual([r.verdict, r.basis], ["allow", "allowed"]);
+    assert.deepEqual(r.unread.map((u) => [u.at, u.outcome]), [[2, "parse"], [1, "beyond"]]);
+    assert.match(r.unread[1]!.why.join(), /writingSpan/);
+  });
+});
