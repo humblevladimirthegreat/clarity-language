@@ -227,13 +227,14 @@ describe("forms drill", () => {
   });
 
   it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
-    // Traded role letters (`z` → `v`), which the realizer still writes by their letters, four times over.
-    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon vowurol.", page: "p.md", line })));
+    // Traded role letters, under which the parser still reads a join's letter as written (`val`, a verb join, as
+    // `wal`), four times over.
+    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon val.", page: "p.md", line })));
     const capped = await drillSet("parser.JOIN_BY_POS", ctx);
     assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
     const all = await drillSet("parser.JOIN_BY_POS", ctx, true);
     assert.deepEqual([all.differ, all.first.length, all.rest?.map((d) => d.source)], [4, 3, ["p.md:4"]]);
-    assert.equal(resultLines(all).filter((line) => line.startsWith("  realize ")).length, 4);
+    assert.equal(resultLines(all).filter((line) => line.startsWith("  parse ")).length, 4);
   });
 
   it("logs each first difference with the line where the two values part", () => {
