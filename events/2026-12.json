@@ -96065,5 +96065,77 @@
       "id": "hygiene-test-cost-slowest",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T19:05:54.330Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 5182,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:54.359Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T19:05:54.350Z",
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-landing-begun",
+      "main": "2c8b9feedd653a4fbc336495af82db68384a19a0",
+      "step": "pushed",
+      "tip": "c2b36f3eee7dfae40e93991dbfaa9905cc3d9586"
+    },
+    "seq": 5183,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:54.618Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 5184,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:54.748Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 5185,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:05:54.761Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "session-ended"
+    },
+    "seq": 5186,
+    "subject": {
+      "id": "hygiene-test-cost-slowest",
+      "kind": "story"
+    }
   }
 ]

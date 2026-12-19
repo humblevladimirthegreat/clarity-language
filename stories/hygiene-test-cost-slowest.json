@@ -78,23 +78,6 @@
     "takenUp": "2026-12-19T18:19:11.608Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-19T18:19:11.608Z",
-    "landingBegun": {
-      "at": "2026-12-19T19:05:50.005Z",
-      "main": "0edb2b126125174e3644b7338a51c20580a9a29f",
-      "step": "merged",
-      "tip": "c2b36f3eee7dfae40e93991dbfaa9905cc3d9586"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 75
-    },
-    "sessions": [
-      "b6f8f798-5311-49a6-b55c-70b95b32acd4"
-    ],
-    "worktree": ".claude/worktrees/hygiene-test-cost-slowest"
-  },
   "skipRetro": false,
   "staged": {}
 }
