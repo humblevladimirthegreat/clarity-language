@@ -4060,3 +4060,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook guard-long-read` or `phase-owner: bash /tool-results\//`
 - **Status:** trial
 - **Runs:**
+
+### OPT-117 A resume after the user's decisions loads apply-user-decision
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `3e04a7949`, `tips-from_forms-word-drill.md` #3
+- **Cause:** in `forms-word-drill` P1's second launch, after the user's decisions, needed `conducting.md#open-decisions`, which `own-phase resume` leaves out, and fetched it in a later call (under 10k weighted)
+- **Change:** `.claude/agents/phase-owner.md` (the *At the start* line: when the prompt says the user decided, also add `apply-user-decision`)
+- **Expected:** under 10k weighted tokens per resume after a park
+- **Watch:** phase owners resumed after the user's decisions: whether their first procedure call names `apply-user-decision`, and whether they still pull `conducting#open-decisions` on its own later
+- **Harm:** owners that load `apply-user-decision` on a resume with no decisions, carrying sections they never use
+- **Probe:** `phase-owner: bash /conducting#open-decisions/` or `phase-owner: bash /apply-user-decision/`
+- **Status:** trial
+- **Runs:**
