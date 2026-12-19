@@ -134,8 +134,12 @@ export function pronounCodeSpelling(code: string, inventory: FormInventory): str
   return form === code ? undefined : form;
 }
 
-/** The sets a hook's spelling can be a member of: the discourse hooks and the point-back hooks. */
-export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook"] as const;
+/**
+ * The sets a hook's spelling can be a member of: the discourse hooks, the point-back hooks, the extra-noun grid (whose
+ * named and stacked hooks no closed set holds) and the range hooks on `-r` (`oer`, `uar`, `uor`). Every other hook set
+ * names these sets' members.
+ */
+export const HOOK_CODE_SETS = ["closed.discourseHook", "closed.pointBackHook", "parser.HOOK_EXTRA_NOUN", "parser.RANGE_MEMBER_CONSTRUCTIONS"] as const;
 
 /**
  * The code of a hook spelled `form` in `inventory` (a hook word, or a hooked join's hook in its free form): its job's
@@ -160,6 +164,76 @@ export function hookCodeSpelling(code: string, inventory: FormInventory): string
     if (job !== undefined) return formOfJob(inventory, set, job);
   }
   return code;
+}
+
+/**
+ * The spellings in `inventory` of every hook a hooked join can be written with: each member of `HOOK_CODE_SETS` whose
+ * code or spelling ends in **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
+ */
+export function hookedJoinHookSpellings(inventory: FormInventory): string[] {
+  const out = new Set<string>();
+  for (const set of HOOK_CODE_SETS) {
+    for (const [job, spelling] of Object.entries(membersByJob(inventory, set))) {
+      if (/[lmr]$/.test(formOfJob(defaultFormInventory(), set, job)) || /[lmr]$/.test(spelling)) out.add(spelling);
+    }
+  }
+  return [...out];
+}
+
+/**
+ * The code of a bare restrictor spelled `form` (its series and ending) in `inventory`: the default spelling of its
+ * `parser.TIME_JOINS` job (restrictors.md#restrictors), or `form` itself for a restrictor the set does not hold.
+ */
+export function timeJoinCode(form: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(inventory, "parser.TIME_JOINS", form);
+  return job === undefined ? form : formOfJob(defaultFormInventory(), "parser.TIME_JOINS", job);
+}
+
+/** How `inventory` spells the bare restrictor whose code is `code` (`timeJoinCode`); any other code as it is. */
+export function timeJoinCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.TIME_JOINS", job);
+}
+
+/**
+ * How `inventory` spells the join series whose code is `code` (the default spelling of its `parser.JOIN_SERIES` job,
+ * as the word parser gives a series, joins.md#join-type-vowel-series); any other code as it is. Every series set names
+ * the join series' members, so their spellings move with them.
+ */
+export function seriesCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.JOIN_SERIES", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.JOIN_SERIES", job);
+}
+
+/**
+ * How `inventory` spells the word ending whose code is `code` (the default spelling of its
+ * `parser.WORD_ENDING_CONSTRUCTIONS` job, as the word parser gives an ending, word-endings.md#concrete-l); any other
+ * code as it is.
+ */
+export function endingCodeSpelling(code: string, inventory: FormInventory): string {
+  const job = jobOfFormIn(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", code);
+  return job === undefined ? code : formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", job);
+}
+
+/**
+ * A pronoun's (`closed.pronoun`) or an overlay sense form's spelling in `inventory` as a word writes it: the set holds
+ * its word's ending as the code the word parser gives (`uwen` *speaker*, ending `n`; `ubom` *PATTERN*, ending `m`), so
+ * the ending, and the plural `-x` after it, are written as the inventory spells that ending (`endingCodeSpelling`).
+ */
+export function endingWrittenForm(form: string, inventory: FormInventory): string {
+  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
+  invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
+  return split[1]! + endingCodeSpelling(split[2]!, inventory) + split[3]!;
+}
+
+/**
+ * How `inventory` spells a join word's series and ending, after its role letter `pos`, from their codes: a bare
+ * restrictor on `/h/` that `parser.TIME_JOINS` holds by its own spelling (`timeJoinCodeSpelling`), any other by its
+ * series and its ending (`seriesCodeSpelling`, `endingCodeSpelling`).
+ */
+export function joinCodeSpelling(pos: string, series: string, ending: string, inventory: FormInventory): string {
+  if (pos === "h" && jobOfFormIn(defaultFormInventory(), "parser.TIME_JOINS", series + ending) !== undefined) return timeJoinCodeSpelling(series + ending, inventory);
+  return seriesCodeSpelling(series, inventory) + endingCodeSpelling(ending, inventory);
 }
 
 /** The inventory a code is read against: the default one, which spells every job as its code. */

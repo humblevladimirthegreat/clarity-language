@@ -3,7 +3,8 @@
   "epic": "design-search.md",
   "after": [
     "forms-word-grammar",
-    "design-search-cost"
+    "design-search-cost",
+    "forms-word-drill"
   ],
   "related": [],
   "effort": "high",

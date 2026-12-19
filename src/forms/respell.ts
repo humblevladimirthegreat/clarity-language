@@ -7,6 +7,7 @@ import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.j
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
+import { actWordJob, codeInventory } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
@@ -43,7 +44,15 @@ function requireDefault(from: Inventory): void {
 }
 
 /**
- * A part's letters under `to`: its value traded by the slot's map. A hook before an `x` seam (a hooked join's or a hook
+ * The slot whose map trades a slot's values: a feeling word's horizon is a word ending turned mid-word, which the word
+ * grammar spells from the endings (`Horizon`, word-blocks.ts; how-you-feel.md#feeling-word), so the ending map trades it.
+ */
+function slotSpelledAs(slot: TradeSlot): TradeSlot {
+  return slot === "horizon" ? "ending" : slot;
+}
+
+/**
+ * A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`). A hook before an `x` seam (a hooked join's or a hook
  * prefix's, `seamHook`) is written as such a hook is, an `-l` hook without its `l`, whatever the hook it replaces; a
  * hook word's and a hook compound's are written whole. A hooked join's hook (`joinHook`) is a hook word, so the
  * whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`).
@@ -51,19 +60,32 @@ function requireDefault(from: Inventory): void {
 function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
   const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
-  const next = hookWord ?? to.slots[part.slot as TradeSlot]?.get(part.value);
-  if (next === undefined || next === part.value) return part.letters;
+  const next = hookWord ?? to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
+  if (next === undefined || next === part.value) return seamHook && !joinHook && part.slot === "hook" ? prefixZone(part.letters, to) : part.letters;
   return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
+}
+
+/**
+ * A hook prefix's hook as `to` spells it when the hook itself is not traded: an `m` before the seam is the hook's
+ * **-m** (hook-compounds.md#hook-prefixes: `gemxohahal` *near the house*), which the word grammar reads as the abstract
+ * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
+ */
+function prefixZone(letters: string, to: Inventory): string {
+  const zone = letters.endsWith("m") ? to.slots.ending?.get("m") : undefined;
+  return zone === undefined ? letters : letters.slice(0, -1) + zone;
 }
 
 /**
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
  * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
- * the whole-word rule.
+ * the whole-word rule. An act, stance or polar word is a closed word spelled whole, whatever series its vowels are, so
+ * only the whole-word rule respells it. A bare restrictor that `parser.TIME_JOINS` spells (`hual`) is its series and
+ * ending, so a trade of either respells it as any join word (the drill's traded tables spell that set so too).
  */
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
   if (whole !== undefined) return whole;
+  if (actWordJob(word.raw, codeInventory())) return word.raw;
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
@@ -74,7 +96,24 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
   const family = word.family;
   const joinHook = family.kind === "joinMarker" && family.hook !== undefined;
   const seamHook = joinHook || (family.kind === "x" && family.xFamily === "hookPrefix");
-  return parts.map((part) => spellPart(part, to, { seamHook, joinHook })).join("");
+  // A hooked join's join after the seam is spelled as the join word on its role letter is (`hamxual` as `hual`).
+  const join = joinHook ? hookedJoinJoin(parts, to) : undefined;
+  return parts
+    .map((part) => {
+      if (join && part.slot === "series") return join;
+      if (join && part.slot === "ending") return "";
+      return spellPart(part, to, { seamHook, joinHook });
+    })
+    .join("");
+}
+
+/** A hooked join's series and ending as the sense rule spells the join word on its role letter, or undefined. */
+function hookedJoinJoin(parts: readonly WordPart[], to: Inventory): string | undefined {
+  if (to.senses.size === 0) return undefined;
+  const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");
+  const at = parts.findIndex((part) => part.slot === "series");
+  if (at < 0 || parts[at + 1]?.slot !== "ending") return undefined;
+  return to.senses.get(pos + parts[at]!.letters + parts[at + 1]!.letters);
 }
 
 /**
@@ -87,12 +126,28 @@ export function respellWord(raw: string, from: Inventory, to: Inventory): string
   return spellParts(wordParts(word), word, to);
 }
 
-/** One word of a text and where it sits: `text.slice(start, start + word.length)`, lowered as the parser reads it. */
-export type TextWord = { word: string; start: number };
+/**
+ * One word of a text and where it sits: `text.slice(start, start + word.length)`, lowered as the parser reads it;
+ * `inSpan` for a word inside a cite or aside span, which may quote a fragment that is no word (`d[odoze]`).
+ */
+export type TextWord = { word: string; start: number; inSpan?: true };
 
 /**
- * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: a writing span
- * is one word, and island braces, tone marks and a trailing end mark are not part of any word.
+ * The words inside a cite or aside span: its text's words, each less the editorial close marks after it (`#`, `|`,
+ * span-nesting.md#close-forms-complete-editorial-close-all) and an aside the close mark ends unclosed (`th(hugowul |`).
+ */
+function spanWords(text: string): TextWord[] {
+  return textWords(text).flatMap(({ word, start }) => {
+    const open = /^(?:th|[bg]l|[zdbvgwhxy])?[@~]*\(/.exec(word)?.[0].length ?? 0;
+    const bare = word.slice(open).replace(/[#|]+$/, "");
+    return bare ? [{ word: bare, start: start + open, inSpan: true as const }] : [];
+  });
+}
+
+/**
+ * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: an opaque span
+ * (`<…>`) is one word, a cite or aside span's words (`d[ zalazun … ]`, spans.md#writing, spans.md#asides-th) are
+ * words of the text, and island braces, tone marks and a trailing end mark are not part of any word.
  */
 export function textWords(text: string): TextWord[] {
   const lowered = lowerNative(text);
@@ -114,7 +169,10 @@ export function textWords(text: string): TextWord[] {
     }
     const spanEnd = writingSpanEnd(lowered, i);
     if (spanEnd !== undefined) {
-      words.push({ word: lowered.slice(i, spanEnd), start: i });
+      // A cite or aside span (`d[…]`, `th(…)`) holds Ageben words, the parser's own; an opaque payload (`<…>`) is one word.
+      const open = i + lowered.slice(i, spanEnd).search(/[[(<]/);
+      if (lowered[open] === "<") words.push({ word: lowered.slice(i, spanEnd), start: i });
+      else for (const inner of spanWords(lowered.slice(open + 1, spanEnd - 1))) words.push({ ...inner, start: open + 1 + inner.start });
       i = spanEnd;
       continue;
     }

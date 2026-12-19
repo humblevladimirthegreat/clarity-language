@@ -1,13 +1,14 @@
-// The join vowels that stand alone as a word, each with its reading (joins.md#join-type-vowel-series).
+// The join vowels that stand alone as a word, each with its reading (joins.md#join-type-vowel-series): join series
+// members, read standalone.
 import type { FormTable } from "../types.js";
 
 export const JOIN_JOB_STANDALONE_FORMS = {
   name: "parser.JOIN_JOB_STANDALONE",
   members: [
-    { job: "none", form: "a" },
-    { job: "noOptions", form: "e" },
-    { job: "no", form: "u" },
-    { job: "everything", form: "ua" },
-    { job: "anythingGoes", form: "ue" },
+    { job: "none", same: "parser.JOIN_SERIES.and" },
+    { job: "noOptions", same: "parser.JOIN_SERIES.or-exactly-one" },
+    { job: "no", same: "parser.JOIN_SERIES.not" },
+    { job: "everything", same: "parser.JOIN_SERIES.everything-but" },
+    { job: "anythingGoes", same: "parser.JOIN_SERIES.anything-but" },
   ],
 } satisfies FormTable;

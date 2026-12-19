@@ -5,6 +5,7 @@
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
 import { assertNever } from "../assert.js";
+import { codeInventory } from "../parse/word-codes.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
@@ -148,7 +149,7 @@ function frameBadge(frame: Frame, inventory: FormInventory): Badge {
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [rankSeries(inventory).has(series) ? "rank" : "set"];
+  return [rankSeries(codeInventory()).has(series) ? "rank" : "set"];
 }
 
 /**

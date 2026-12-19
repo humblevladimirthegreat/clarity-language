@@ -14,7 +14,7 @@ import {
 } from "./tokens.js";
 import type { IToken } from "chevrotain";
 import type { LexWord, PunctKind } from "./types.js";
-import { parseWordStream } from "./word.js";
+import { parseWordStream, type WordParser } from "./word.js";
 
 /** One piece of a split utterance: a word's text, an island edge `{` / `}`, a tone mark, or an end mark. */
 export type TokenizeSegment =
@@ -101,11 +101,11 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
   return segments;
 }
 
-function parseMorphWords(segments: TokenizeSegment[]): MorphWord[] {
+function parseMorphWords(segments: TokenizeSegment[], parser: WordParser): MorphWord[] {
   const wordTexts = segments
     .filter((s): s is { kind: "word"; text: string } => s.kind === "word")
     .map((s) => s.text);
-  return parseWordStream(wordTexts);
+  return parseWordStream(wordTexts, parser);
 }
 
 /** Each word segment's sentence, counted by the end marks before it. */
@@ -125,7 +125,7 @@ export function sentenceIndexes(segments: TokenizeSegment[]): number[] {
  */
 export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[] {
   const segments = segmentUtterance(text);
-  const morphWords = parseMorphWords(segments);
+  const morphWords = parseMorphWords(segments, tables.wordParser);
   const classified = markSameRoleWords(classifyAll(morphWords, tables), sentenceIndexes(segments), tables);
 
   const tokens: IToken[] = [];

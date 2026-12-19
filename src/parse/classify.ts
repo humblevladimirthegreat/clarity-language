@@ -28,7 +28,9 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { actWordCode, hookWordCode, overlayKey, overlayWordCode, type PronounCode, pronounWordCode } from "./word-codes.js";
+import { actWordCode, codeInventory, endingCodeSpelling, hookWordCode, seriesCodeSpelling, overlayKey, overlayWordCode, type PronounCode, pronounWordCode, timeJoinCode } from "./word-codes.js";
+import { spellsWordsAsDefault } from "./word-blocks.js";
+import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -80,6 +82,8 @@ export type ClassifyTables = {
   hostlessAbilityRoot: string | null;
   /** The spelling inventory the engines run on: every closed form by its set and job (`src/forms/inventory.ts`). */
   inventory: FormInventory;
+  /** The word parser that spells words as `inventory` does: the generated default, or one built in memory (word-grammar.ts). */
+  wordParser: WordParser;
 };
 
 export { overlayKey } from "./word-codes.js";
@@ -150,9 +154,9 @@ function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInv
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== "h" && pos !== "w") return false;
-  const series = jobOfFormIn(inventory, "parser.JOIN_SERIES", family.series);
+  const series = jobOfFormIn(codeInventory(), "parser.JOIN_SERIES", family.series);
   if (series === undefined) return false;
-  const close = jobOfFormIn(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  const close = jobOfFormIn(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(series));
 }
 
@@ -169,7 +173,7 @@ const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
 export function joinFenceGloss(series: string, ending: string | undefined, inventory: FormInventory): string {
-  const job = joinSeriesOf(inventory)[series]?.english ?? `join ${series}`;
+  const job = joinSeriesOf(codeInventory())[series]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -190,7 +194,7 @@ export function standInKind(word: MorphWord, inventory: FormInventory = defaultF
   const { series } = word.family;
   if (word.pos !== "v" && STAND_IN_SERIES.has(series)) {
     if (word.ending === "rl" || word.ending === "rm") return "forward";
-    if (word.ending === formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
+    if (word.ending === formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
@@ -419,23 +423,37 @@ function finishTables(
   overlays: Map<string, OverlayRow>,
   compounds: Map<string, CompoundRow>,
   inventory: FormInventory,
+  wordParser: WordParser | undefined,
 ): ClassifyTables {
   const overlayList = [...overlays.values()];
   const sakeRoots = sakeRootsFromOverlays(overlayList);
   const sakeGloss = sakeGlossFromOverlays(overlayList);
   const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList);
-  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory };
+  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory, wordParser: wordParser ?? defaultWordParserFor(inventory) };
+}
+
+/**
+ * The generated default parser, for an inventory whose word grammar is the default's; an inventory that spells a part of
+ * a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and tests reach.
+ */
+function defaultWordParserFor(inventory: FormInventory): WordParser {
+  if (!spellsWordsAsDefault(inventory)) {
+    throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/parse/word-grammar.ts`);
+  }
+  return DEFAULT_WORD_PARSER;
 }
 
 /**
  * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
- * compounds) and the spelling inventory, the default one when none is given.
+ * compounds) and the spelling inventory, the default one when none is given, with the word parser that spells words as
+ * the inventory does: the generated default when none is given, which throws for an inventory whose words differ.
  */
 export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
   inventory: FormInventory = defaultFormInventory(),
+  wordParser?: WordParser,
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
   const overlayRows = parseOverlayCsv(overlayCsv);
@@ -451,7 +469,7 @@ export function createClassifyTables(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory, wordParser);
 }
 
 /** Build the classification tables from rows already parsed; the same as `createClassifyTables` without the CSV step. */
@@ -460,6 +478,7 @@ export function createClassifyTablesFromRows(
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
   inventory: FormInventory = defaultFormInventory(),
+  wordParser?: WordParser,
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
   for (const row of publishedRows) {
@@ -471,7 +490,7 @@ export function createClassifyTablesFromRows(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory, wordParser);
 }
 
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
@@ -702,6 +721,7 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
     actWordShape(word, tables) ??
     pronounShape(word, tables) ??
     hookShape(word, tables) ??
+    restrictorShape(word, tables) ??
     tailLateral(word, tables) ??
     landmarkLateral(word) ??
     labelReach(word, tables) ??
@@ -750,23 +770,31 @@ function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["
 }
 
 /**
- * A discourse or point-back hook (`closed.discourseHook`, `closed.pointBackHook` of the tables' inventory), and a
- * hooked join's hook, takes its job's code (`hookWordCode`): a hook word its form and ending, a hooked join its hook.
- * Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so,
- * against the default inventory, and a trade that respells it changes no reading. `raw` keeps the word as written;
- * undefined for any other word, or one already written as its code.
+ * A hook word of a hook set (`HOOK_CODE_SETS` of the tables' inventory) takes its job's code (`hookWordCode`), its form
+ * and its ending. Every rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels)
+ * reads its job so, against the default inventory, and a trade that respells it changes no reading. A hooked join's
+ * hook needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw`
+ * keeps the word as written; undefined for any other word, or one already written as its code.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
-  if (family.kind === "hook") {
-    const code = hookWordCode(family.form, tables.inventory);
-    return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
-  }
-  if (family.kind === "joinMarker" && family.hook !== undefined) {
-    const code = hookWordCode(family.hook, tables.inventory);
-    return code === family.hook ? undefined : { ...word, family: { ...family, hook: code } };
-  }
-  return undefined;
+  if (family.kind !== "hook") return undefined;
+  const code = hookWordCode(family.form, tables.inventory);
+  return code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
+}
+
+/**
+ * A join word on `/h/` whose series and ending are a bare restrictor of the tables' inventory (`parser.TIME_JOINS`,
+ * restrictors.md#restrictors: `hal`, and a time's hooked join `hamxual`) takes its job's code (`timeJoinCode`), so a
+ * trade that respells it changes no reading; undefined for any other word, or one already written as its code.
+ */
+function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const family = word.family;
+  if (word.pos !== "h" || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
+  // The parser gives the series and ending as codes; `parser.TIME_JOINS` holds the restrictor by its spelling.
+  const spelled = seriesCodeSpelling(family.series, tables.inventory) + endingCodeSpelling(word.ending, tables.inventory);
+  const code = timeJoinCode(spelled, tables.inventory);
+  return code === family.series + word.ending || jobOfFormIn(tables.inventory, "parser.TIME_JOINS", spelled) === undefined ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
 }
 
 /**

@@ -12,7 +12,8 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { codeInventory } from "./word-codes.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
@@ -557,7 +558,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
         // fallback: a scope given no tables reads the default spellings, as every engine does
-          if (binderSeries(tables?.inventory ?? defaultFormInventory()).has(series)) {
+          if (binderSeries(codeInventory()).has(series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

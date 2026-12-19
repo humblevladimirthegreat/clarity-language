@@ -1,6 +1,7 @@
 /** Before parsing: `markContext` retypes tokens by what comes after them, with the lookahead and word tests it uses. */
 
 import type { IToken, TokenType } from "chevrotain";
+import { codeInventory } from "./word-codes.js";
 import {
   B,
   D,
@@ -158,7 +159,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      if (!barSeries(inventory).has(joinSeries(tok)) || (ending !== "l" && ending !== "m")) return undefined;
+      if (!barSeries(codeInventory()).has(joinSeries(tok)) || (ending !== "l" && ending !== "m")) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -647,7 +648,7 @@ function isHookedNounJoin(token: IToken): boolean {
 }
 
 function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
-  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(inventory).has(joinSeries(token));
+  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(codeInventory()).has(joinSeries(token));
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */

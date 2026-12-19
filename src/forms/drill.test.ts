@@ -27,6 +27,22 @@ describe("forms drill sets", () => {
     assert.equal(made.get("parser.HOOK_JOBS")!.kind, "none");
   });
 
+  it("measures a set in the slot of the set its members name, and none for letters another set's slot owns", () => {
+    const sets = {
+      "parser.JOIN_SERIES": { members: ["a", "oe", "ue"] },
+      "parser.SPAN_VOWELS": { members: ["oe", "ue"] },
+      "parser.WORD_ENDING_CONSTRUCTIONS": { members: ["l", "m", "n"] },
+      "parser.RESPECTIVELY_ENDINGS": { members: ["l", "m"] },
+    };
+    const texts = ["zoel zuel zazozon vowurol.", "zonal wawethumem goyom blalazun.", "zonal wawethulem goyom blalazun."];
+    const made = new Map(measureSets(partIndex(texts), sets).map((m) => [m.set, m]));
+    // The endings' letters are also a feeling word's horizon; the set whose members are the endings sits on the ending.
+    assert.deepEqual([made.get("parser.RESPECTIVELY_ENDINGS")!.kind, made.get("parser.RESPECTIVELY_ENDINGS")!.slot], ["slot", "ending"]);
+    // The range hooks' vowels are join series letters in a series slot, and inside a hook word no part of their own.
+    assert.equal(made.get("parser.SPAN_VOWELS")!.kind, "none");
+    assert.equal(made.get("parser.JOIN_SERIES")!.slot, "series");
+  });
+
   it("trades each member for the next, an overlay set's senses keyed by role letter", () => {
     assert.deepEqual([...cycleOf(["a", "b", "c"])], [["a", "b"], ["b", "c"], ["c", "a"]]);
     assert.equal(cycleOf(["a"]).size, 0);
@@ -87,6 +103,50 @@ describe("forms drill", () => {
     }
   });
 
+  it("drills a sample of the parser's hook sets: a named or stacked hook by its code, a hooked join's hook, a bare restrictor after h", async () => {
+    const ctx = drillContext([
+      // Hooked joins whose hooks the trades move onto other endings (`doxar` for, `domxar` used by, `zemxar` near).
+      { kind: "doc", text: "doxar bluwen vuzuvem.", page: "p.md", line: 1 },
+      { kind: "doc", text: "domxar bluwen vuzuvem.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zemxar bledohel vehohel.", page: "p.md", line: 3 },
+      // Stacked hooks in a range (`oel`, `uel`, `oer`, `uor`), and a named hook between phrases (`en`).
+      { kind: "doc", text: "zrazal oel zrawal", page: "p.md", line: 4 },
+      { kind: "doc", text: "zruwal uel zrazal", page: "p.md", line: 5 },
+      { kind: "doc", text: "dedudal en dogudal", page: "p.md", line: 6 },
+      { kind: "doc", text: "zazozon dogozelx gragel oer grazal vayebel.", page: "p.md", line: 11 },
+      { kind: "doc", text: "zazozon uor zahelan vezuvel.", page: "p.md", line: 12 },
+      // Bare restrictors on /h/, asked and in a time's hooked join, beside the hook `al` they share letters with.
+      { kind: "doc", text: "zazozon vazuvol har.", page: "p.md", line: 7 },
+      { kind: "doc", text: "zazozon vazuvol hal.", page: "p.md", line: 13 },
+      { kind: "doc", text: "zazozon vozuyel hemxar blozulul.", page: "p.md", line: 14 },
+      { kind: "doc", text: "yel har zodozel veruvol.", page: "p.md", line: 8 },
+      { kind: "doc", text: "zazozon vozuyel hamxual blozulul.", page: "p.md", line: 9 },
+      { kind: "doc", text: "zodozel vezuvel al blohahal.", page: "p.md", line: 10 },
+    ]);
+    for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE", "parser.RANGE_MEMBER_CONSTRUCTIONS", "parser.TIME_JOINS"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
+  it("drills a sample of the series sets: a bare restrictor moves with its series, a blank in a whether-clause stays one", async () => {
+    const ctx = drillContext([
+      // A blank inside `derl` (fill-ask-roles.md#blank-in-dependent), read by the stand-in's series code.
+      { kind: "doc", text: "zazozon vanam derl zar vowurol.", page: "p.md", line: 1 },
+      // Bare restrictors (`hual` always, `har` sometimes), which `parser.TIME_JOINS` spells as their series and ending.
+      { kind: "doc", text: "yel zahelan vowurol vul. har.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zazozon hual vowurol.", page: "p.md", line: 3 },
+      { kind: "doc", text: "zazozon vowurol herulal huel.", page: "p.md", line: 4 },
+      { kind: "reject", text: "zazozon vowurol huel.", row: "bareRestrictor", file: "src/grammar/restrictors/occasions.ts" },
+    ]);
+    for (const set of ["parser.KIND_SERIES", "parser.SEQUENCE_SERIES"]) {
+      const result = await drillSet(set, ctx);
+      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
+      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    }
+  });
+
   it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },
@@ -104,14 +164,11 @@ describe("forms drill", () => {
   });
 
   it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
-    // A hooked join whose traded hook (`um` → `ur`) the realizer has no spelling for, four times over, and one on `ur`.
-    const ctx = drillContext([
-      ...[1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zumxual blayan vezuvel.", page: "p.md", line })),
-      { kind: "doc", text: "zurxual blayan vezuvel.", page: "p.md", line: 5 },
-    ]);
-    const capped = await drillSet("closed.discourseHook", ctx);
+    // Traded role letters (`z` → `v`), which the realizer still writes by their letters, four times over.
+    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon vowurol.", page: "p.md", line })));
+    const capped = await drillSet("parser.JOIN_BY_POS", ctx);
     assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
-    const all = await drillSet("closed.discourseHook", ctx, true);
+    const all = await drillSet("parser.JOIN_BY_POS", ctx, true);
     assert.deepEqual([all.differ, all.first.length, all.rest?.map((d) => d.source)], [4, 3, ["p.md:4"]]);
     assert.equal(resultLines(all).filter((line) => line.startsWith("  realize ")).length, 4);
   });

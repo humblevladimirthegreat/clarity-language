@@ -4,6 +4,7 @@
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { joinCodeSpelling } from "../parse/word-codes.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
 
@@ -26,7 +27,7 @@ function standInGlosses(tables: ClassifyTables): Map<string, string> {
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: string, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending || !/^r[lmn]$/.test(ending) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${pos}${series}${ending}`);
+  const gloss = standInGlosses(tables).get(`${pos}${joinCodeSpelling(pos, series, ending, tables.inventory)}`);
   return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
 }
 

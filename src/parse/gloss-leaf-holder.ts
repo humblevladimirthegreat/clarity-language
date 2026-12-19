@@ -2,6 +2,10 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
+import { endingCodeSpelling } from "./word-codes.js";
+
+/** The endings a holder's host word takes, as codes (holder.md#naming-whose-view-a-sentence-gives). */
+const HOST_ENDINGS = ["l", "m", "r"];
 
 /**
  * A stance word with a holder seam (holder.md#naming-a-holder): the channel or MAY word keeps its own **-l**, **-m** or
@@ -13,7 +17,12 @@ export function holderCandidates(core: string, index: GlossIndex): string[] {
   const parts = core.split("-");
   const out: string[] = [];
   for (let k = 2; k < parts.length; k++) {
-    const words = [...(index.forms.get(parts.slice(0, k).join("-")) ?? [])].filter((form) => /^th.*[lmr]$/.test(form));
+    // The host is read inside the word's root, by its overlay sense form (`seamHosts`, classify.ts), so its ending is
+    // written as its code, whatever the inventory spells a word's own ending as.
+    const words = [...(index.forms.get(parts.slice(0, k).join("-")) ?? [])].flatMap((form) => {
+      const code = form.startsWith("th") ? HOST_ENDINGS.find((one) => form.endsWith(endingCodeSpelling(one, index.inventory))) : undefined;
+      return code === undefined ? [] : [form.slice(0, -endingCodeSpelling(code, index.inventory).length) + code];
+    });
     if (words.length === 0) continue;
     const holders = leafCandidates(`z-${parts.slice(k).join("-")}`, index, false).filter((form) => form.startsWith("z"));
     for (const word of words) for (const holder of holders) out.push(word + holder.slice(1));

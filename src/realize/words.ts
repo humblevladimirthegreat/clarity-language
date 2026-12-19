@@ -5,8 +5,8 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeSpelling, overlayCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
-import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { endingCodeSpelling, endingWrittenForm, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
+import { fillAskGloss, indexRootForms, listedCompoundForm, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -46,15 +46,17 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * glosses that form; undefined when the index has no such form. The form is only a key into the index: the line the
  * realizer writes is spelled from the gloss by `spell`. A pronoun's root and ending are its code, which the reader reads
  * it as (`pronounWordCode`, src/parse/word-codes.ts): where the tables' inventory spells its job otherwise (`uwen`
- * *speaker* as `uwenx`), that spelling is glossed whole.
+ * *speaker* as `uwenx`), that spelling is glossed whole, its ending as the inventory spells it.
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
   const pronoun = pronounCodeSpelling(`${root}${ending}`, tables.inventory);
-  if (pronoun !== undefined) return wordLeaf(`${pos}${pronoun}`, tables);
+  if (pronoun !== undefined) return wordLeaf(`${pos}${endingWrittenForm(pronoun, tables.inventory)}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
-  const surface = `${pos}${spelled.root}${spelled.ending}`;
+  // The ending is its code, written as the tables' inventory spells it, unless an overlay spelling gave it.
+  const written = spelled.root === root && spelled.ending === ending ? endingCodeSpelling(ending, tables.inventory) : spelled.ending;
+  const surface = `${pos}${spelled.root}${written}`;
   // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
-  return formsOf(spelled.root, tables).get(surface) ?? (spelled.ending === ending ? undefined : wordLeaf(surface, tables));
+  return formsOf(spelled.root, tables).get(surface) ?? (written === ending ? undefined : wordLeaf(surface, tables));
 }
 
 /**
@@ -87,10 +89,11 @@ export function wordLeaf(surface: string, tables: ClassifyTables): string | unde
 
 /**
  * The leaf gloss of a listed hook compound under `pos` (hook-compounds.md#hook-compounds: `vowurolul`, `v-leave`): its
- * stem already ends in its hook, so the form is the role letter and the stem.
+ * stem already ends in its hook, so the form is the role letter and the stem, its last letter the ending as the
+ * inventory spells it.
  */
 export function listedLeaf(pos: string, stem: string, tables: ClassifyTables): string | undefined {
-  return formsOf(stem, tables).get(`${pos}${stem}`);
+  return formsOf(stem, tables).get(`${pos}${listedCompoundForm(stem, tables.inventory)}`);
 }
 
 /** A root's glossed forms, form → leaf gloss, from the gloss index. */
@@ -119,6 +122,9 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const hook = values["hook"] === undefined ? undefined : hookCodeSpelling(values["hook"], tables.inventory);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
-  const surface = `${front}${series}${ending}`;
+  // The series and ending are codes, written as the tables' inventory spells them (a bare restrictor on `/h/` by
+  // `parser.TIME_JOINS`, `restrictorShape`, classify.ts).
+  const join = joinCodeSpelling(pos, series, ending, tables.inventory);
+  const surface = `${front}${join}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

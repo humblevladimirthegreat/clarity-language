@@ -1,9 +1,4 @@
 {{
-  const SPEECH_DIGITS = {
-    ba: "1", do: "2", ge: "3", hu: "4", za: "5",
-    vo: "6", re: "7", lu: "8", na: "9", mo: "0",
-  };
-
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
   // say word's (`hwazam`), never a pointer.
   function bodyPosOk(pos, body) {
@@ -53,38 +48,10 @@
     };
   }
 
-  function parseSpeechDigits(text) {
-    let out = "";
-    let i = 0;
-    while (i < text.length) {
-      const two = text.slice(i, i + 2);
-      if (SPEECH_DIGITS[two]) {
-        out += SPEECH_DIGITS[two];
-        i += 2;
-        continue;
-      }
-      throw new Error("invalid speech digit: " + text.slice(i));
-    }
-    return out;
-  }
-
-  // Letter names for code characters (phonology.md#letter-names): a digit letter takes the opposite of its digit vowel.
-  const LETTER_NAMES = {
-    bu: "b", de: "d", go: "g", ha: "h", zu: "z", ve: "v", ro: "r", la: "l", nu: "n", me: "m",
-    tho: "th", wa: "w", yu: "y",
+  // The written marker of a spoken one, by the spoken marker's job (number-markers.md#body).
+  const WRITTEN_MARKERS = {
+    plus: "+", minus: "-", rank: "#", rankFromEnd: "#-", label: "_", labelRank: "_", negativeLabel: "_-", errorBound: "+-",
   };
-
-  function writingMarkerFromSpeechV(v) {
-    if (v === "oe") return "_";
-    if (v === "uo") return "#-";
-    if (v === "ue") return "_-";
-    if (v === "ua") return "+-";
-    if (v === "a") return "+";
-    if (v === "u") return "-";
-    if (v === "o") return "#";
-    if (v === "e") return "_";
-    return "#-";
-  }
 
   // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
   // any marker, and any mantissa, several digits or a decimal, on a hyperbole's marker `+`, `-`, `#` (`gewa` = `3e`,
@@ -177,12 +144,13 @@ function foldBareExponent(stem) {
     return out;
   }
 
-  const EXTRA_NOUN_HOOKS = [
-    "aol", "aom", "ael", "aem", "oel", "oem", "ual", "uam", "uol", "uom", "uel", "uem",
-    "al", "am", "ol", "om", "el", "em", "ul", "um",
-  ];
+  // generated: forms EXTRA_NOUN_HOOKS
+  const EXTRA_NOUN_HOOKS = { "ael": "ael", "aem": "aem", "aol": "aol", "aom": "aom", "oel": "oel", "oem": "oem", "ual": "ual", "uam": "uam", "uel": "uel", "uem": "uem", "uol": "uol", "uom": "uom", "al": "al", "am": "am", "el": "el", "em": "em", "ol": "ol", "om": "om", "ul": "ul", "um": "um" };
+  // /generated
+  // generated: forms ROOT_LETTERS
   const ROOT_VOWELS = "aeou";
   const ROOT_CONS = "hwdybgzmnvlr";
+  // /generated
 
   function isVcvRoot(root) {
     if (!root || root.length % 2 === 0) return false;
@@ -198,15 +166,14 @@ function foldBareExponent(stem) {
   function splitHookCompound(cite) {
     let body = cite;
     if (body.charAt(body.length - 1) === "x") body = body.slice(0, -1);
-    for (let h = 0; h < EXTRA_NOUN_HOOKS.length; h++) {
-      const hook = EXTRA_NOUN_HOOKS[h];
+    for (const hook of Object.keys(EXTRA_NOUN_HOOKS)) {
       if (body.length < hook.length + 4 || body.slice(-hook.length) !== hook) continue;
       const leftCite = body.slice(0, -hook.length);
       const leftEnding = leftCite.charAt(leftCite.length - 1);
       if (leftEnding !== "l" && leftEnding !== "m") continue;
       const leftRoot = leftCite.slice(0, -1);
       if (!isVcvRoot(leftRoot) || leftRoot.length < 3) continue;
-      return { leftRoot: leftRoot, leftEnding: leftEnding, hook: hook };
+      return { leftRoot: leftRoot, leftEnding: leftEnding, hook: EXTRA_NOUN_HOOKS[hook] };
     }
     return null;
   }
@@ -247,18 +214,18 @@ probe_citation = word:citation EOF { return word; }
 probe_numberStem = s:PoslessNumberStem EOF { return s; }
 
 probe_prefixedX
-  = "g" "l" body:xWord EOF {
+  = pos:AdjectivePos HostedMark body:xWord EOF {
       return makeWord(text(), {
-        pos: "g",
+        pos,
         gl: true,
         ending: body.ending,
         plural: body.plural,
         family: body.family,
       });
     }
-  / "b" "l" body:xWord EOF {
+  / pos:ExtraNounPos HostedMark body:xWord EOF {
       return makeWord(text(), {
-        pos: "b",
+        pos,
         bl: true,
         ending: body.ending,
         plural: body.plural,
@@ -275,18 +242,18 @@ probe_prefixedX
     }
 
 probe_prefixedPlain
-  = "g" "l" body:plainContent EOF {
+  = pos:AdjectivePos HostedMark body:plainContent EOF {
       return makeWord(text(), {
-        pos: "g",
+        pos,
         gl: true,
         ending: body.ending,
         plural: body.plural,
         family: body.family,
       });
     }
-  / "b" "l" body:plainContent EOF {
+  / pos:ExtraNounPos HostedMark body:plainContent EOF {
       return makeWord(text(), {
-        pos: "b",
+        pos,
         bl: true,
         ending: body.ending,
         plural: body.plural,
@@ -303,9 +270,9 @@ probe_prefixedPlain
     }
 
 probe_prefixedJoin
-  = "g" "l" body:joinMarker EOF {
+  = pos:AdjectivePos HostedMark body:joinMarker EOF {
       return makeWord(text(), {
-        pos: "g",
+        pos,
         gl: true,
         ending: body.ending,
         plural: body.plural,
@@ -324,11 +291,11 @@ probe_prefixedJoin
 // ── Writing bracket atoms (`[]` `()`; `<>` is foreign / opaque) ────────
 
 writingSpan
-  = "g" "l" marks:WritingMarks? bracketed:BracketedPayload WordEnd
+  = pos:AdjectivePos HostedMark marks:WritingMarks? bracketed:BracketedPayload WordEnd
     &{ return !(bracketed.bracket === "[" || bracketed.bracket === "(") || bracketed.payload.trim() !== "="; }
     {
       return makeWord(text(), {
-        pos: "g",
+        pos,
         gl: true,
         ending: spanEnding(marks),
         family: writingSpanFamily(bracketed.bracket, bracketed.payload, marks),
@@ -442,8 +409,26 @@ WritingCodeField
   / chars:$(Digit* "." (CodeLetter / Digit)+) { return { code: chars }; }
   / chars:$((CodeLetter / Digit)+) { return { code: chars }; }
 
+// generated: forms CodeLetter
 CodeLetter
-  = "th" / [bdghzvrlnmwy] / [uaoe]
+  = "th" { return "th"; }
+  / "b" { return "b"; }
+  / "d" { return "d"; }
+  / "g" { return "g"; }
+  / "h" { return "h"; }
+  / "z" { return "z"; }
+  / "v" { return "v"; }
+  / "r" { return "r"; }
+  / "l" { return "l"; }
+  / "n" { return "n"; }
+  / "m" { return "m"; }
+  / "w" { return "w"; }
+  / "y" { return "y"; }
+  / "u" { return "u"; }
+  / "a" { return "a"; }
+  / "o" { return "o"; }
+  / "e" { return "e"; }
+// /generated
 
 WritingNumberBody
   = digitless:WritingDigitlessExp NumberBodyEnd {
@@ -477,8 +462,8 @@ WritingDigitGroup
     }
 
 WritingExponent
-  = "e-" digits:Digit+ { return { sign: "wu", digits: digits.join("") }; }
-  / "e" digits:Digit+ { return { sign: "wa", digits: digits.join("") }; }
+  = "e-" digits:Digit+ { return { sign: "wu", digits: digits.join("") }; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "e" digits:Digit+ { return { sign: "wa", digits: digits.join("") }; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
 
 WritingMantissa
   = int:Digit+ "." frac:Digit+ {
@@ -499,73 +484,72 @@ WritingPercent
   / "%" { return "yo"; }
 
 WritingDigitlessExp
-  = "0e-" { return "0e-"; }
-  / "0e" { return "0e"; }
-  / "1e-" { return "1e-"; }
-  / "1e" { return "1e"; }
-  / "e-" digits:Digit+ { return "e-" + digits.join(""); }
-  / "e-" { return "e-"; }
-  / "e" digits:Digit+ { return "e" + digits.join(""); }
-  / "e" { return "e"; }
+  = "0e-" { return "0e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "0e" { return "0e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "1e-" { return "1e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "1e" { return "1e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "e-" digits:Digit+ { return "e-" + digits.join(""); } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "e-" { return "e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "e" digits:Digit+ { return "e" + digits.join(""); } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
+  / "e" { return "e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
 
 Digit = [0-9]
 
 // Speech-style: PoS + r + V + groups + ending. Marker normalizes to writing glyphs.
 SpeechNumberStem
-  = "re" !"o" body:SpeechCodeBody {
+  = LabelMarker !BackVowel body:SpeechCodeBody {
       return { marker: "_", groups: body };
     }
-  / "r" v:SpeechMarkerV body:SpeechDigitGroups
+  / marker:SpeechMarker body:SpeechDigitGroups
     digitless:SpeechDigitlessTail? {
-      const stem = { marker: writingMarkerFromSpeechV(v), groups: body.groups };
-      if (v === "oe") stem.calendarOrdinal = true;
+      const stem = { marker: WRITTEN_MARKERS[marker], groups: body.groups };
+      if (marker === "labelRank") stem.calendarOrdinal = true;
       if (digitless) foldDigitlessTail(stem, digitless);
       else foldBareExponent(stem);
       return stem;
     }
 
-SpeechMarkerV
-  = "oe" / "ue" / "uo" / "ua" / [aeou]
 
 // Groups after the first are opened by the separator `the` (digitless-exponents.md#group-separator).
 SpeechDigitGroups
-  = head:SpeechDigitGroup tail:("the" g:SpeechDigitGroup { return g; })* {
+  = head:SpeechDigitGroup tail:(GroupSeparator g:SpeechDigitGroup { return g; })* {
       return { groups: [head, ...tail] };
     }
   / "" { return { groups: [] }; }
 
 // A spoken code: one syllable per character, fields split by `the`. A vowel character follows a break `'`.
 SpeechCodeBody
-  = head:SpeechCodeField tail:("the" f:SpeechCodeField { return f; })* &{ return codeFieldsOk([head, ...tail]); } { return [head, ...tail]; }
+  = head:SpeechCodeField tail:(GroupSeparator f:SpeechCodeField { return f; })* &{ return codeFieldsOk([head, ...tail]); } { return [head, ...tail]; }
   / "" { return []; }
 
 SpeechCodeField
   = m:SpeechMantissa !SpeechCodeLetter { return compactGroup({ mantissa: m.digits, decimal: m.decimal }); }
   // After `ye` a code holds letters (`grebamobayenavemel`), as the written field after its point does.
-  / int:SpeechDigitSeq? "ye" frac:(SpeechCodeLetter / s:SpeechDigitSyllable { return SPEECH_DIGITS[s]; })+ {
-      return { code: (int ? parseSpeechDigits(int) : "") + "." + frac.join("") };
+  / int:SpeechDigitSeq? DecimalPoint frac:(SpeechCodeLetter / SpeechDigitSyllable)+ {
+      return { code: (int || "") + "." + frac.join("") };
     }
-  / chars:(SpeechCodeLetter / s:SpeechDigitSyllable { return SPEECH_DIGITS[s]; })+ { return { code: chars.join("") }; }
+  / chars:(SpeechCodeLetter / SpeechDigitSyllable)+ { return { code: chars.join("") }; }
 
+// A letter of a spoken code: its letter name, or a vowel after a break `'` (letter-names.md#letter-names).
 SpeechCodeLetter
-  = name:("tho" / "bu" / "de" / "go" / "ha" / "zu" / "ve" / "ro" / "la" / "nu" / "me" / "wa" / "yu") { return LETTER_NAMES[name]; }
-  / "'" v:[uaoe] { return v; }
+  = LetterName
+  / "'" v:Vowel { return v; }
 
 SpeechDigitGroup
-  = sign:("wa" / "wu") expDigits:SpeechDigitSeq "ya" mantissa:SpeechMantissa percent:SpeechPercent? {
+  = sign:ExponentSign expDigits:SpeechDigitSeq ExponentEnd mantissa:SpeechMantissa percent:SpeechPercent? {
       return compactGroup({
         exponentSign: sign,
-        exponentDigits: parseSpeechDigits(expDigits),
+        exponentDigits: expDigits,
         mantissa: mantissa.digits,
         decimal: mantissa.decimal,
         hasJa: true,
         percent,
       });
     }
-  / sign:("wa" / "wu") expDigits:SpeechDigitSeq percent:SpeechPercent? {
+  / sign:ExponentSign expDigits:SpeechDigitSeq percent:SpeechPercent? {
       return compactGroup({
         exponentSign: sign,
-        exponentDigits: parseSpeechDigits(expDigits),
+        exponentDigits: expDigits,
         percent,
       });
     }
@@ -578,45 +562,54 @@ SpeechDigitGroup
     }
 
 SpeechMantissa
-  = int:SpeechDigitSeq "ye" frac:SpeechDigitSeq {
-      return { digits: parseSpeechDigits(int) + "." + parseSpeechDigits(frac), decimal: true };
+  = int:SpeechDigitSeq DecimalPoint frac:SpeechDigitSeq {
+      return { digits: int + "." + frac, decimal: true };
     }
-  / "ye" frac:SpeechDigitSeq {
-      return { digits: "." + parseSpeechDigits(frac), decimal: true };
+  / DecimalPoint frac:SpeechDigitSeq {
+      return { digits: "." + frac, decimal: true };
     }
   / digits:SpeechDigitSeq {
-      return { digits: parseSpeechDigits(digits) };
+      return { digits };
     }
 
+// generated: forms SpeechPercent
 SpeechPercent
   = "yu" { return "yu"; }
   / "yo" { return "yo"; }
+// /generated
 
+// The digits of a run of digit syllables.
 SpeechDigitSeq
   = syll:SpeechDigitSyllable+ { return syll.join(""); }
 
+// generated: forms SpeechDigitSyllable
 SpeechDigitSyllable
-  = "ba" / "do" / "ge" / "hu" / "za" / "vo" / "re" / "lu" / "na" / "mo"
+  = "mo" { return "0"; }
+  / "ba" { return "1"; }
+  / "do" { return "2"; }
+  / "ge" { return "3"; }
+  / "hu" { return "4"; }
+  / "za" { return "5"; }
+  / "vo" { return "6"; }
+  / "re" { return "7"; }
+  / "lu" { return "8"; }
+  / "na" { return "9"; }
+// /generated
 
-// After the marker: wa/wu alone, or mantissa 0/1 + wa/wu (zero×exp / hyperbole)
+// After the marker: an exponent sign alone, or the digit 0 or 1 and a sign (zero×exp / hyperbole).
 SpeechDigitlessTail
-  = "mowa" { return "0e"; }
-  / "mowu" { return "0e-"; }
-  / "bawa" { return "1e"; }
-  / "bawu" { return "1e-"; }
-  / "wa" { return "e"; }
-  / "wu" { return "e-"; }
+  = digit:DigitZeroOrOne? sign:ExponentSign { return (digit || "") + (sign === "wa" ? "e" : "e-"); }
 
 // PoS-less number stem (numeric prefix left half). Spelled CV only:
 // shorthand (`+3`, `#e`) is for free numbers, never inside a numeric prefix. The stacked markers `ua` (±) and `oe`
 // (calendar ordinal) give no prefix (unassigned-reserved.md#numeric-prefixes).
 PoslessNumberStem
-  = "re" !"o" body:SpeechCodeBody {
+  = LabelMarker !BackVowel body:SpeechCodeBody {
       return { marker: "_", groups: body };
     }
-  / "r" !("ua" / "oe") v:SpeechMarkerV body:SpeechDigitGroups
+  / !StackedMarker marker:SpeechMarker body:SpeechDigitGroups
     digitless:SpeechDigitlessTail? {
-      const stem = { marker: writingMarkerFromSpeechV(v), groups: body.groups };
+      const stem = { marker: WRITTEN_MARKERS[marker], groups: body.groups };
       if (digitless) foldDigitlessTail(stem, digitless);
       else foldBareExponent(stem);
       return stem;
@@ -633,33 +626,32 @@ hook
     }
 
 HookForm
-  = ("ao" / "ae" / "oe" / "ua" / "uo" / "ue" / [aeou]) [lmn] { return text(); }
-  / ("ao" / "ae" / "oe" / "ua" / "uo" / "ue" / [aeou]) "r" { return text(); }
+  = SeriesVowels HookEnding { return text(); }
 
 // ── Prefixed words (PoS + body) ─────────────────────────────────────────────
 
 prefixedWord
-  = "g" "l" body:PrefixedBody {
+  = pos:AdjectivePos HostedMark body:PrefixedBody {
       return makeWord(text(), {
-        pos: "g",
+        pos,
         gl: true,
         ending: body.ending,
         plural: body.plural,
         family: body.family,
       });
     }
-  / "b" "l" body:PrefixedBody &{ return blBodyOk(body); } {
+  / pos:ExtraNounPos HostedMark body:PrefixedBody &{ return blBodyOk(body); } {
       return makeWord(text(), {
-        pos: "b",
+        pos,
         bl: true,
         ending: body.ending,
         plural: body.plural,
         family: body.family,
       });
     }
-  / "h" body:sayWord {
+  / pos:AdverbPos body:sayWord {
       return makeWord(text(), {
-        pos: "h",
+        pos,
         ending: body.ending,
         plural: body.plural,
         family: body.family,
@@ -688,7 +680,7 @@ PrefixedBody
 // vowel, so a `w` right after the role letter is always this marker. A stacked vowel is two tags at once
 // (`zwaor` *A and O*). enforce.ts keeps the slots and endings.
 tagWord
-  = "w" vowels:("ao" / "ae" / "oe" / "ua" / "uo" / "ue" / [aeou]) ending:Ending plural:PluralSuffix? WordEnd {
+  = RoleMarker vowels:SeriesVowels ending:Ending plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -701,7 +693,7 @@ tagWord
 // `w` + label reach + whose say (`z` / `d` / `b` / `v`) + answer vowel + **-l** / **-m** / **-r** (`hwavam`, `hwadum`).
 // A consonant after the reach vowel keeps it apart from a tag (`zwar`). Only on `/h/`: elsewhere the shape is a role pointer's.
 sayWord
-  = "w" reach:SeamVowel part:[zdbv] answer:[aeou] ending:[lmr] plural:PluralSuffix? WordEnd {
+  = RoleMarker reach:SeamVowel part:SayPart answer:Vowel ending:SayEnding plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -727,7 +719,7 @@ xWord
 // ends; a compound's stem goes on (`zwuzer` against `zwuzerayel`). Content parts (`h` `g` `th` `w` `y` `x` `v`)
 // follow the same shape (roles.md#content-of-the-event); `v` is pointers only.
 RolePointer
-  = "w" reach:SeamVowel part:RolePart pointerV:[aeou] end:[rlm] plural:PluralSuffix? WordEnd {
+  = RoleMarker reach:SeamVowel part:RolePart pointerV:Vowel end:PointerEnding plural:PluralSuffix? WordEnd {
       return {
         ending: end,
         plural: !!plural,
@@ -745,7 +737,7 @@ RolePointer
 // stance vowel) on `/ɡ/` only (`gwezuduyexal` *can be a teacher*, intention.md#role-ability). Reach is written once,
 // at the front: no `th` seam after the stem. `v` forms no compounds (the event noun is the stem itself).
 RoleCompound
-  = "w" reach:SeamVowel part:RoleCompoundPart root:ContentRoot rest:("x" r:ContentRoot { return r; })* ability:("x" v:[aeou] { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
+  = RoleMarker reach:SeamVowel part:RoleCompoundPart root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ability:(CompoundSeam v:Vowel { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
       const fields = {
         leftRoots: [],
         reachVowel: reach,
@@ -761,14 +753,33 @@ RoleCompound
     }
 
 // Part consonant: the slot or quality the word names (roles.md#role-compounds, roles.md#content-of-the-event).
+// generated: forms RolePart
 RolePart
   = "th" { return "th"; }
-  / [zdbhgywxv]
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "h" { return "h"; }
+  / "g" { return "g"; }
+  / "y" { return "y"; }
+  / "w" { return "w"; }
+  / "x" { return "x"; }
+  / "v" { return "v"; }
+// /generated
 
 // A role compound names a participant or a quality of a named event; `v` would only repeat the stem as an event noun.
+// generated: forms RoleCompoundPart
 RoleCompoundPart
   = "th" { return "th"; }
-  / [zdbhgywx]
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "h" { return "h"; }
+  / "g" { return "g"; }
+  / "y" { return "y"; }
+  / "w" { return "w"; }
+  / "x" { return "x"; }
+// /generated
 
 // Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).
 // Plain `x` is the hook's **-l** reading, `mx` its **-m** zone (`guemxewulel` *headwind*). No root has `x` and every
@@ -776,7 +787,7 @@ RoleCompoundPart
 // compound (`guexahehaxowurel`) and take label reach after it (`zuexavuvuthel`). A hook-compound citation as the
 // stem (`guexowurelul` *anti-leaving*) parses as one long root here, and classify.ts splits it, as on a plain word.
 HookPrefix
-  = vowels:HookPrefixVowels zone:"m"? "x" root:ContentRoot rest:("x" r:ContentRoot { return r; })* reach:("th" v:SeamVowel { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
+  = vowels:HookPrefixVowels zone:HookZoneEnding? CompoundSeam root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* reach:(ReachSeam v:SeamVowel { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
       const fields = {
         leftRoots: [],
         hook: vowels + (zone ? "m" : "l"),
@@ -792,17 +803,17 @@ HookPrefix
 
 // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
 HookPrefixVowels
-  = "ao" / "ae" / "oe" / "ua" / "ue" / "uo" / [aeou]
+  = SeriesVowels
 
 // Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
 SeamVowel
-  = "ao" / "ae" / "oe" / "ua" / "ue" / "uo" / [aeou]
+  = SeriesVowels
 
 // Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion
 // tail = horizon letter + urge hook vowel(s) (field `locus`), then the duration ending (how-you-feel.md#feeling-word).
 // On a non-sake host the tailed shape is a viewpoint lateral (classify.ts).
 ValueCompound
-  = host:CompoundHost "th" stanceV:SeamVowel tail:(h:[lmr] l:("ao" / "ae" / "oe" / "ua" / "uo" / "ue" / [aeou]) { return [h, l]; })? ending:Ending plural:PluralSuffix? WordEnd {
+  = host:CompoundHost ReachSeam stanceV:SeamVowel tail:(h:Horizon l:SeriesVowels { return [h, l]; })? ending:Ending plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -817,7 +828,7 @@ ValueCompound
 // Viewpoint lateral: direction + `th` + whose facing counts (viewpoint.md#a-side-of-a-facing-person).
 // **-r** resumes the anchor (`hewezathuzozer` *on Uzozen's left*).
 LateralCompound
-  = dir:ContentRoot "th" anchor:CompoundHost ending:Ending plural:PluralSuffix? WordEnd {
+  = dir:ContentRoot ReachSeam anchor:CompoundHost ending:Ending plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -830,7 +841,7 @@ LateralCompound
 
 // Ability (or conversation-length bid on a name): host + `x` + vowel.
 AbilityCompound
-  = host:CompoundHost "x" stanceV:[aeou] ending:Ending plural:PluralSuffix? WordEnd {
+  = host:CompoundHost CompoundSeam stanceV:Vowel ending:Ending plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -842,7 +853,7 @@ AbilityCompound
     }
 
 CompoundHost
-  = first:ContentRoot rest:("x" r:ContentRoot { return r; })* {
+  = first:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* {
       return [first].concat(rest);
     }
 
@@ -850,13 +861,13 @@ CompoundHost
 // The body starts with `r`, which no root, hook vowel, or role marker does, and number words hold no `x`, so the
 // first `x` after the body is the seam. The stem may be an ordinary compound; its last root is the kind.
 NumericPrefix
-  = stem:PoslessNumberStem &{ return numericBodyOk(stem); } approx:"m"? "x" root:ContentRoot rest:("x" r:ContentRoot { return r; })* ending:NumericEnding plural:PluralSuffix? WordEnd {
+  = stem:PoslessNumberStem &{ return numericBodyOk(stem); } seam:(ApproximateSeam / CompoundSeam) root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ending:NumericEnding plural:PluralSuffix? WordEnd {
       const fields = {
         leftRoots: [],
         rightRoots: [root, ...rest],
         numberStem: stem,
       };
-      if (approx) fields.approx = true;
+      if (seam === "mx") fields.approx = true;
       return {
         ending,
         plural: !!plural,
@@ -865,7 +876,7 @@ NumericPrefix
     }
 
 OrdinaryCompound
-  = left:ContentRoot "x" right:ContentRoot rest:("x" r:ContentRoot { return r; })* ending:NounEnding plural:PluralSuffix? WordEnd {
+  = left:ContentRoot CompoundSeam right:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ending:NounEnding plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
@@ -897,7 +908,7 @@ hookCompound
     }
 
 HookCompoundCite
-  = chars:$([aeou] [aeouhwdybgzmnvlr]+)
+  = chars:$(Vowel (Vowel / Onset)+)
     &{ return splitHookCompound(chars) != null; }
     { return chars; }
 
@@ -908,13 +919,53 @@ HookCompoundCite
 // hook prefix has a root (vowel, consonant, vowel), and this has only vowels and an ending, so the two never meet.
 // The join's **-n** and stand-in codas have no reading here, nor `l` or `n` before the seam.
 hookedJoin
-  = vowels:HookPrefixVowels hookEnd:[mr]? "x" series:JoinSeries ending:[lmr] plural:PluralSuffix? WordEnd {
+  = hook:HookedJoinHook CompoundSeam series:JoinSeries ending:HookedJoinEnding plural:PluralSuffix? WordEnd {
       return {
         ending,
         plural: !!plural,
-        family: { kind: "joinMarker", series, hook: vowels + (hookEnd || "l") },
+        family: { kind: "joinMarker", series, hook },
       };
     }
+
+// A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and ending,
+// which classify.ts rejects or reads as written.
+HookedJoinHook
+  = hook:GeneratedHookedJoinHook &CompoundSeam { return hook; }
+  / vowels:HookPrefixVowels hookEnd:HookedJoinHookEnding? { return vowels + (hookEnd || "l"); }
+
+// generated: forms HookedJoinHook
+GeneratedHookedJoinHook
+  = "aom" { return "aom"; }
+  / "aem" { return "aem"; }
+  / "aer" { return "aer"; }
+  / "uer" { return "uer"; }
+  / "aor" { return "aor"; }
+  / "oem" { return "oem"; }
+  / "uam" { return "uam"; }
+  / "uem" { return "uem"; }
+  / "uom" { return "uom"; }
+  / "oer" { return "oer"; }
+  / "uar" { return "uar"; }
+  / "uor" { return "uor"; }
+  / "ao" { return "aol"; }
+  / "ae" { return "ael"; }
+  / "am" { return "am"; }
+  / "ar" { return "ar"; }
+  / "er" { return "er"; }
+  / "ur" { return "ur"; }
+  / "um" { return "um"; }
+  / "em" { return "em"; }
+  / "or" { return "or"; }
+  / "om" { return "om"; }
+  / "oe" { return "oel"; }
+  / "ua" { return "ual"; }
+  / "ue" { return "uel"; }
+  / "uo" { return "uol"; }
+  / "a" { return "al"; }
+  / "u" { return "ul"; }
+  / "e" { return "el"; }
+  / "o" { return "ol"; }
+// /generated
 
 
 joinMarker
@@ -933,7 +984,7 @@ joinMarker
     }
   // `-rth` on two vowels (`daerth`) reads as a join word with the stand-in's ending so that its row
   // (`reserved.standInSeries`, `reserved.standInRole.yx`) rejects it, as it does `-rl` / `-rm` (`daerl`).
-  / series:JoinSeries ending:"rth" WordEnd {
+  / series:JoinSeries ending:StandInBackEnding WordEnd {
       return {
         ending,
         family: { kind: "joinMarker", series },
@@ -941,21 +992,42 @@ joinMarker
     }
   // `-ln` on a join series (`daln`, `zaeln`) reads as a join word with the name ending so that its row
   // (`reserved.joinNameInstance`) rejects it, where the word grammar had no reading of it.
-  / series:JoinSeries ending:"ln" WordEnd {
+  / series:JoinSeries ending:NameInstanceEnding WordEnd {
       return {
         ending,
         family: { kind: "joinMarker", series },
       };
     }
 
+// generated: forms StandInSeries
 StandInSeries
-  = "a" / "e" / "o" / "u"
+  = "a" { return "a"; }
+  / "o" { return "o"; }
+  / "e" { return "e"; }
+  / "u" { return "u"; }
+// /generated
 
+// generated: forms StandInCoda
 StandInCoda
-  = "rl" / "rm" / "rn" / "rth"
+  = "rth" { return "rth"; }
+  / "rl" { return "rl"; }
+  / "rm" { return "rm"; }
+  / "rn" { return "rn"; }
+// /generated
 
+// generated: forms JoinSeries
 JoinSeries
-  = "ao" / "ua" / "uo" / "ae" / "oe" / "ue" / "a" / "e" / "o" / "u"
+  = "ao" { return "ao"; }
+  / "ua" { return "ua"; }
+  / "uo" { return "uo"; }
+  / "ae" { return "ae"; }
+  / "oe" { return "oe"; }
+  / "ue" { return "ue"; }
+  / "a" { return "a"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
+  / "e" { return "e"; }
+// /generated
 
 // ── Plain content / foreign ─────────────────────────────────────────────────
 
@@ -1033,31 +1105,53 @@ numberCitation
 
 // Role letter, or hosted `/b/` `bl-` (clause.md#extra-nouns), before a number or a writing span.
 RolePrefix
-  = "b" "l" { return { pos: "b", bl: true }; }
+  = pos:ExtraNounPos HostedMark { return { pos, bl: true }; }
   / pos:Pos { return { pos }; }
 
+// generated: forms Pos
 Pos
   = "th" { return "th"; }
+  / "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "v" { return "v"; }
+  / "g" { return "g"; }
+  / "w" { return "w"; }
+  / "h" { return "h"; }
+  / "x" { return "x"; }
   / "y" { return "y"; }
-  / [zdbvgwhx] { return text(); }
+// /generated
 
+// generated: forms Ending
 Ending
-  = "rl" / "rm" / "rn" / [lmnr] { return text(); }
+  = "rl" { return "rl"; }
+  / "rm" { return "rm"; }
+  / "rn" { return "rn"; }
+  / "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
+// /generated
 
 // A numeric prefix takes one of four endings, never -rl / -rm / -rn (numeric-derivation.md#numeric-derivation).
+// generated: forms NumericEnding
 NumericEnding
-  = [lmnr] { return text(); }
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
+// /generated
 
 // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
 NounEnding
-  = "ln" { return "ln"; }
+  = NameInstanceEnding
   / Ending
 
 PluralSuffix
-  = "x" { return true; }
+  = PluralMark { return true; }
 
 ContentRoot
-  = first:[aeou] rest:RootTail {
+  = first:Vowel rest:RootTail {
       return first + rest;
     }
 
@@ -1065,14 +1159,233 @@ ContentRoot
 // no vowel run, and no **-l** / **-m** + `r` (the closed root-first numeric shape). Only a plain content word
 // or a citation takes one; compounds and seams take ordinary roots.
 ClusterRoot
-  = root:$([aeou] (Onset+ [aeou])+) &{ return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root); } {
+  = root:$(Vowel (Onset+ Vowel)+) &{ return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root); } {
       return root;
     }
 
 RootTail
-  = parts:(Onset [aeou])+ {
+  = parts:(Onset Vowel)+ {
       return parts.map(function (p) { return p[0] + p[1]; }).join("");
     }
 
+// generated: forms Onset
 Onset
-  = [hwdybgzmnvlr]
+  = "h" { return "h"; }
+  / "w" { return "w"; }
+  / "d" { return "d"; }
+  / "y" { return "y"; }
+  / "b" { return "b"; }
+  / "g" { return "g"; }
+  / "z" { return "z"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "v" { return "v"; }
+  / "l" { return "l"; }
+  / "r" { return "r"; }
+// /generated
+
+// ── Generated parts (src/parse/word-blocks.ts) ─────────────────────────────────
+
+// generated: forms AdjectivePos
+AdjectivePos
+  = "g" { return "g"; }
+// /generated
+
+// generated: forms ExtraNounPos
+ExtraNounPos
+  = "b" { return "b"; }
+// /generated
+
+// generated: forms AdverbPos
+AdverbPos
+  = "h" { return "h"; }
+// /generated
+
+// generated: forms SayPart
+SayPart
+  = "z" { return "z"; }
+  / "d" { return "d"; }
+  / "b" { return "b"; }
+  / "v" { return "v"; }
+// /generated
+
+// generated: forms HostedMark
+HostedMark
+  = "l" { return "l"; }
+// /generated
+
+// generated: forms RoleMarker
+RoleMarker
+  = "w" { return "w"; }
+// /generated
+
+// generated: forms CompoundSeam
+CompoundSeam
+  = "x" { return "x"; }
+// /generated
+
+// generated: forms ReachSeam
+ReachSeam
+  = "th" { return "th"; }
+// /generated
+
+// generated: forms ApproximateSeam
+ApproximateSeam
+  = "mx" { return "mx"; }
+// /generated
+
+// generated: forms PluralMark
+PluralMark
+  = "x" { return "x"; }
+// /generated
+
+// generated: forms HookEnding
+HookEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "n" { return "n"; }
+  / "r" { return "r"; }
+// /generated
+
+// generated: forms PointerEnding
+PointerEnding
+  = "r" { return "r"; }
+  / "l" { return "l"; }
+  / "m" { return "m"; }
+// /generated
+
+// generated: forms SayEnding
+SayEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
+// /generated
+
+// generated: forms HookedJoinEnding
+HookedJoinEnding
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
+// /generated
+
+// generated: forms HookedJoinHookEnding
+HookedJoinHookEnding
+  = "m" { return "m"; }
+  / "r" { return "r"; }
+// /generated
+
+// generated: forms HookZoneEnding
+HookZoneEnding
+  = "m" { return "m"; }
+// /generated
+
+// generated: forms Horizon
+Horizon
+  = "l" { return "l"; }
+  / "m" { return "m"; }
+  / "r" { return "r"; }
+// /generated
+
+// generated: forms NameInstanceEnding
+NameInstanceEnding
+  = "ln" { return "ln"; }
+// /generated
+
+// generated: forms StandInBackEnding
+StandInBackEnding
+  = "rth" { return "rth"; }
+// /generated
+
+// generated: forms SeriesVowels
+SeriesVowels
+  = "ao" { return "ao"; }
+  / "ae" { return "ae"; }
+  / "oe" { return "oe"; }
+  / "ua" { return "ua"; }
+  / "ue" { return "ue"; }
+  / "uo" { return "uo"; }
+  / "a" { return "a"; }
+  / "e" { return "e"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
+// /generated
+
+// generated: forms Vowel
+Vowel
+  = "a" { return "a"; }
+  / "e" { return "e"; }
+  / "o" { return "o"; }
+  / "u" { return "u"; }
+// /generated
+
+// generated: forms BackVowel
+BackVowel
+  = "o" { return "o"; }
+// /generated
+
+// generated: forms LetterName
+LetterName
+  = "tho" { return "th"; }
+  / "bu" { return "b"; }
+  / "de" { return "d"; }
+  / "go" { return "g"; }
+  / "ha" { return "h"; }
+  / "zu" { return "z"; }
+  / "ve" { return "v"; }
+  / "ro" { return "r"; }
+  / "la" { return "l"; }
+  / "nu" { return "n"; }
+  / "me" { return "m"; }
+  / "wa" { return "w"; }
+  / "yu" { return "y"; }
+// /generated
+
+// generated: forms DigitZeroOrOne
+DigitZeroOrOne
+  = "mo" { return "0"; }
+  / "ba" { return "1"; }
+// /generated
+
+// generated: forms SpeechMarker
+SpeechMarker
+  = "ruo" { return "rankFromEnd"; }
+  / "roe" { return "labelRank"; }
+  / "rue" { return "negativeLabel"; }
+  / "rua" { return "errorBound"; }
+  / "ra" { return "plus"; }
+  / "ru" { return "minus"; }
+  / "ro" { return "rank"; }
+  / "re" { return "label"; }
+// /generated
+
+// generated: forms LabelMarker
+LabelMarker
+  = "re" { return "re"; }
+// /generated
+
+// generated: forms StackedMarker
+StackedMarker
+  = "rua" { return "rua"; }
+  / "roe" { return "roe"; }
+// /generated
+
+// generated: forms ExponentSign
+ExponentSign
+  = "wa" { return "wa"; }
+  / "wu" { return "wu"; }
+// /generated
+
+// generated: forms ExponentEnd
+ExponentEnd
+  = "ya" { return "ya"; }
+// /generated
+
+// generated: forms DecimalPoint
+DecimalPoint
+  = "ye" { return "ye"; }
+// /generated
+
+// generated: forms GroupSeparator
+GroupSeparator
+  = "the" { return "the"; }
+// /generated

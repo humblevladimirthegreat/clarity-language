@@ -30,7 +30,7 @@ describe("lintPage", () => {
 
   it("reports findings with the page path and line", () => {
     assert.deepEqual(lintPage("p.md", `Intro.\n\n${BROKEN}`, tables), [
-      `p.md:3  \`${SWAN} vozqzqol.\`  sentence  (Expected [aeou], [aeouhwdybgzmnvlr], or [hwdybgzmnvlr] but "q" found.)`,
+      `p.md:3  \`${SWAN} vozqzqol.\`  sentence  (Expected "a", "b", "d", "e", "g", "h", "l", "m", "n", "o", "r", "u", "v", "w", "y", or "z" but "q" found.)`,
     ]);
   });
 });

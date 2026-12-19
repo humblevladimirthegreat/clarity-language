@@ -11,7 +11,7 @@ import { Unrealized } from "./gaps.js";
 import type { RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
 import { claimGloss } from "./claim.js";
-import { spanLabel, spellsAs } from "./terms-literal.js";
+import { nameLabel, spanLabel, spellsAs } from "./terms-literal.js";
 
 /** Each cite's span values (`bracket`, `marks`, `close`), set by its `quote` frame (frames-span.ts) before its term is written. */
 const citeValues = new WeakMap<MeaningTerm, Readonly<Record<string, string>>>();
@@ -42,7 +42,7 @@ export function citeGloss(pos: string, readings: readonly MeaningReading[], writ
  */
 export function fragmentGloss(pos: string, fragment: readonly MeaningFragmentPart[], write: (reading: MeaningReading) => string, tables: ClassifyTables, values: Readonly<Record<string, string>> = { bracket: "[" }): string {
   const { label, close } = spanLabel(values);
-  const capital = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+  const capital = (word: string): string => nameLabel(word, tables);
   const names = fragment.every((part) => !("spelling" in part) || (/^[a-z]+$/.test(part.spelling) && spellsAs(capital(part.spelling), part.spelling, tables)));
   if (!names) {
     const spellings = fragment.map((part) => ("spelling" in part ? part.spelling : undefined));

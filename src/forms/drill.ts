@@ -3,7 +3,7 @@
  * spelling; every corpus text that uses the set is respelled, the engines run on it under the traded inventory and on
  * the original under the default, and the set is row-driven when every value is the same up to the respelling.
  */
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { formatReadings } from "../interpret/cli.js";
 import { formatProbe, runProbeCase, type ProbeCase } from "../interpret/probe.js";
@@ -15,6 +15,9 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import { actWordJob } from "../parse/word-codes.js";
+import { wordParserFor } from "../parse/word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
 import { isPhrase, readTurn } from "../round-trip/corpus.js";
@@ -25,6 +28,7 @@ import {
   heldBackMembers,
   measureSets,
   partIndex,
+  placedAfter,
   tradedInventory,
   tradedMembers,
   tradedOverlays,
@@ -32,8 +36,8 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { movedFormInventory } from "./inventory.js";
-import { DEFAULT_INVENTORY, respelledWords, respellText, type Inventory } from "./respell.js";
+import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
+import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -129,12 +133,15 @@ function wordTrade(text: string, to: Inventory): Map<string, string> {
 
 /**
  * A default value as the traded inventory would give it: each run of letters that is a word the trade respells (the
- * text's own words, and the realized spelling's) written as the trade spells it.
+ * text's own words, and the realized spelling's) written as the trade spells it. A quoted span the text does not hold
+ * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
+ * it stays as it is.
  */
-function forward(value: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
+function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
-  return value.replace(/[a-z]+/g, (run) => words.get(run) ?? run);
+  const respell = (part: string) => part.replace(/[a-z]+(?:'[a-z]+)*/g, (run) => words.get(run) ?? run);
+  return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
 }
 
 /** What one drill run shares across sets: the default tables, the corpus, its index, its default values. */
@@ -167,15 +174,71 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 }
 
 /**
- * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, and for
- * an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
- * kinds) runs under the default tables.
+ * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, with the
+ * word parser that spells words as it does, and for an overlay set the overlay rows with its senses traded too. A
+ * construction group moves the set that spells its members (`hostSet`); a set none spells (construction ids, kinds)
+ * runs under the default tables.
  */
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
-  if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
-  const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
-  const overlays = set.startsWith("overlay.") ? tradedOverlays(set, cycle, ctx.overlays) : ctx.overlays;
-  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory);
+  const host = hostSet(set, cycle, ctx.tables.inventory);
+  if (!host) return ctx.tables;
+  const madeOf = ctx.madeOf.get(set);
+  const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
+  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`), host, to);
+  const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
+  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/**
+ * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
+ * words under the trade `to`: such a set spells each member whole, but its words are made of parts a trade of another
+ * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
+ * and no traded word on `/h/` is spelled as one of them.
+ */
+function recomposedPlaced(inventory: FormInventory, host: string, to: Inventory | undefined): FormInventory {
+  if (!to) return inventory;
+  let out = inventory;
+  for (const placed of Object.keys(inventory.sets)) {
+    const letters = placed === host ? undefined : placedAfter(placed);
+    if (!letters) continue;
+    const moves = new Map<string, string>();
+    for (const form of Object.values(membersByJob(inventory, placed))) {
+      const next = new Set(letters.map((pos) => respellWord(pos + form, DEFAULT_INVENTORY, to).slice(pos.length)));
+      invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters.join(", ")}`);
+      const [spelled] = next;
+      if (spelled !== form) moves.set(form, spelled!);
+    }
+    if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
+  }
+  return out;
+}
+
+/**
+ * The inventory set a set's trade moves: the set itself, or for a construction group the inventory does not hold
+ * (`parser.FORCE_CONSTRUCTIONS`, whose spelled members are `form.forceVowel`'s), the smallest set that holds every
+ * traded spelling; undefined when none does (construction ids, kinds).
+ */
+function hostSet(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): string | undefined {
+  if (Object.hasOwn(inventory.sets, set)) return set;
+  if (cycle.size === 0) return undefined;
+  const holders = Object.entries(inventory.sets).filter(([, forms]) => [...cycle.keys()].every((form) => Object.values(forms).includes(form)));
+  holders.sort((a, b) => Object.keys(a[1]).length - Object.keys(b[1]).length);
+  return holders[0]?.[0];
+}
+
+/**
+ * The overlay rows with every sense the trade moved traded too: an overlay set's own, or one a `parser.*` set names
+ * through `same` (`parser.LIVE_CHANNELS`, whose members are `overlay.evidential`'s).
+ */
+function movedOverlayRows(from: FormInventory, to: FormInventory, overlays: OverlayRow[]): OverlayRow[] {
+  let rows = overlays;
+  for (const [set, forms] of Object.entries(to.sets)) {
+    if (!set.startsWith("overlay.")) continue;
+    const before = membersByJob(from, set);
+    const moves = new Map(Object.entries(forms).filter(([job, form]) => before[job] !== form).map(([job, form]) => [before[job]!, form]));
+    if (moves.size > 0) rows = tradedOverlays(set, moves, rows);
+  }
+  return rows;
 }
 
 /** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */
@@ -192,7 +255,7 @@ async function firstDifference(
   for (const stage of DRILL_STAGES) {
     const before = (defaults[stage] ??= await stageValue(stage, item.text, ctx.tables));
     const after = await stageValue(stage, respelled, tables);
-    const expected = forward(before, trade, to);
+    const expected = forward(before, item.text, trade, to);
     if (expected !== after) return { stage, expected, got: after };
     if (stage === "parse" && (item.kind === "reject" || before.startsWith("reject "))) return undefined;
   }
@@ -212,7 +275,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const tables = tradedTables(set, cycleOf(traded), ctx);
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
-    if (respelled === item.text) continue;
+    if (respelled === item.text || hasUnreadWord(item.text) || madeActHomograph(item.text, inventory, tables.inventory)) continue;
     result.texts += 1;
     const diff = await firstDifference(item, respelled, inventory, tables, ctx);
     if (!diff) continue;
@@ -222,6 +285,26 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
     else result.rest?.push(entry);
   }
   return result;
+}
+
+/**
+ * Whether a text holds a word the word parser rejects, outside a span (which may quote a fragment): the respeller
+ * cannot read it, so no trade says how it is spelled (`zoxuan`, a hooked join on **-n**, is `zoxual` when **-n** is
+ * written **-l**, but the respeller leaves it as written, which the traded parser reads as **-m**), and the drill leaves
+ * the text out.
+ */
+function hasUnreadWord(text: string): boolean {
+  return textWords(text).some(({ word, inSpan }) => !inSpan && !tryParseWord(word));
+}
+
+/**
+ * Whether the trade respells a word of the text onto an act, stance or polar word it was not: those sets spell their
+ * words whole (`actWordJob`), so a trade of a part they are made of leaves them as written, and a word it respells onto
+ * one (`yan`, a turn-series call on **-n**, as `yal` when **-n** is written **-l**) is a homograph the trade made, which
+ * no reading tells apart; the drill leaves the text out.
+ */
+function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
+  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(next, inventory) !== undefined && actWordJob(word, defaultFormInventory()) === undefined);
 }
 
 /** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */

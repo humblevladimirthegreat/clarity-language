@@ -4,6 +4,7 @@
  * body-order.ts); reading them ties the two again.
  */
 import { Unrealized, skip } from "./gaps.js";
+import { codeInventory, joinCodeSpelling } from "../parse/word-codes.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
@@ -92,7 +93,8 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
   };
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the
   // role's letter; reading it ties it to the earlier clause again.
-  const back = formOfJob(tables.inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack");
+  // The term's ending is its code, as the reader gave it.
+  const back = formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack");
   const pointBack = (term: MeaningTerm, part: string): string | undefined => {
     if (term.kind !== "pronoun" || term.values?.["ending"] !== back || term.antecedent || term.details?.length || term.frames?.length) return undefined;
     if (part !== "z" && part !== "d" && part !== "b" && part !== "bl") return undefined;
@@ -114,14 +116,14 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       if (term.kind !== "thing") return undefined;
       // A speech-act verb with no following-sentence detail (`zazozon vaorn darth`, `varn darth`) is its speech-act
       // gloss all the same, not a join on `-rn`.
-      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === "rn" && term.values["series"]) return speechActGloss(`v${term.values["series"]}rn`, tables);
+      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === "rn" && term.values["series"]) return speechActGloss(`v${joinCodeSpelling("v", term.values["series"], "rn", tables.inventory)}`, tables);
       if (term.details.length !== 1) return undefined;
       const [detail] = term.details;
       const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
       const link = reading && links.find((one) => one.to === reading.id);
       if (!link) return undefined;
       if (term.frames?.length) throw new Unrealized("noRule", "a speech-act verb with its own frame");
-      const gloss = speechActGloss(`v${link.values!["series"]}${link.values!["ending"]}`, tables);
+      const gloss = speechActGloss(`v${joinCodeSpelling("v", link.values!["series"]!, link.values!["ending"]!, tables.inventory)}`, tables);
       if (!gloss) throw new Unrealized("noRule", "a speech-act verb with no gloss");
       if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
       written.add(link.to!);

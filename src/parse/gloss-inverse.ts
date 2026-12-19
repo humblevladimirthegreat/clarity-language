@@ -18,7 +18,8 @@ import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
-import { parseWords } from "./word.js";
+import { parseWord, parseWords } from "./word.js";
+import { endingCodeSpelling, endingWrittenForm, hookedJoinHookSpellings } from "./word-codes.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
@@ -72,7 +73,7 @@ function add(map: Map<string, Set<string>>, key: string, value: string): void {
 
 function glossOne(surface: string, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
   try {
-    const words = parseWords(surface);
+    const words = parseWords(surface, tables.wordParser);
     if (words.length !== 1) return undefined;
     const word = classify(words[0]!, tables);
     if (word.raw !== surface) return undefined;
@@ -186,13 +187,15 @@ function sakeRoots(tables: ClassifyTables): Map<string, string> {
 /**
  * Every pronoun (`closed.pronoun`) as the tables' inventory spells it, under each role letter (and `gl-` / hosted
  * `bl-`): the root forms cover **-l/-m/-n** with no `-x`, and a trade may spell a pronoun with or without its plural
- * `-x` (`uwen` → `uwenx`, which reads as *speaker*). A resume is written on the letters before its written ending and
+ * `-x` (`uwen` → `uwenx`, which reads as *speaker*); its ending is written as the inventory spells it
+ * (`endingWrittenForm`). A resume is written on the letters before its written ending and
  * `-x` (`zawanx … dawar`), so those letters are the root its sense label resumes.
  */
 function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const form of Object.values(membersByJob(tables.inventory, "closed.pronoun"))) {
+    const written = endingWrittenForm(form, tables.inventory);
     for (const prefix of [...POS, "gl", "bl"]) {
-      const surface = `${prefix}${form}`;
+      const surface = `${prefix}${written}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -203,19 +206,21 @@ function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */
 function indexSameRoleForms(index: GlossIndex, tables: ClassifyTables): void {
-  for (const row of tables.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), row.senseForm);
+  for (const row of tables.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), endingWrittenForm(row.senseForm, tables.inventory));
 }
 
 /**
  * Every closed overlay sense form under its role letter (lexicon-overlays.csv): the root forms cover only **-l/-m/-n**,
- * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row. A `/ɡ/` overlay is
+ * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row, its ending written
+ * as the inventory spells it (`endingWrittenForm`). A `/ɡ/` overlay is
  * also indexed left-bound on `gl-` (left-bound-adjectives.md#left-bound-adjectives). A row whose gloss is a SMALLCAPS
  * label is also indexed under that label, which it takes only in context (spans-as-words.md#mention: `glegol` is
  * `gl-letters` alone and `gl-MENTION` before a cited span); the re-gloss check keeps it only where the line agrees.
  */
 function indexOverlayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const row of tables.overlays.values()) {
-    for (const surface of [`${row.pos}${row.senseForm}`, ...(row.pos === "g" ? [`gl${row.senseForm}`] : [])]) {
+    const written = endingWrittenForm(row.senseForm, tables.inventory);
+    for (const surface of [`${row.pos}${written}`, ...(row.pos === "g" ? [`gl${written}`] : [])]) {
       for (const ctx of CONTEXTS) {
         const gloss = glossOne(surface, tables, ctx);
         if (gloss) add(index.forms, gloss, surface);
@@ -247,10 +252,16 @@ const HOOK_VOWELS = ["a", "ao", "o", "oe", "u", "ua", "uo", "e", "ae", "ue"];
  * **-m**, **-r**, **-rx** under `/z/` `/d/` `/b/`; under `/h/`, the time hooks × the bare restrictors.
  */
 function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
-  const hooks = HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
-    (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
-  );
-  const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
+  // Every vowel pattern's hooks, and the hooks the inventory spells otherwise (a trade's `er` for the hook `em`).
+  const hooks = [...new Set([
+    ...HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
+      (hook) => !hook.endsWith("r") || pointBackHooks(tables.inventory).has(hook),
+    ),
+    ...hookedJoinHookSpellings(tables.inventory),
+  ])];
+  // A join's ending is a code, written as the inventory spells it (`zexam` *at and*, `zexan` when -m is written -n).
+  const [l, m, r] = ["l", "m", "r"].map((code) => endingCodeSpelling(code, tables.inventory));
+  const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}${l}`, `${series}${m}`, `${series}${r}`, `${series}${r}x`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
@@ -265,13 +276,13 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   }
 }
 
-/** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`. */
+/** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`, the ending spelled by the inventory. */
 function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const reach of ["a", "e", "o", "u", "ao", "ae", "oe", "ua", "uo", "ue"]) {
     for (const part of ["z", "d", "b", "v"]) {
       for (const answer of ["a", "e", "o", "u"]) {
         for (const ending of ["l", "m", "r"]) {
-          const surface = `hw${reach}${part}${answer}${ending}`;
+          const surface = `hw${reach}${part}${answer}${endingCodeSpelling(ending, tables.inventory)}`;
           const gloss = glossOne(surface, tables, {});
           if (gloss) add(index.forms, gloss, surface);
         }
@@ -281,15 +292,27 @@ function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
 }
 
 /**
+ * A listed hook compound's stem as `inventory` writes it. One the word parser reads as a root and an ending
+ * (`owurolul`: `owurolu` and **-l**) ends in that ending's code, spelled as the inventory spells it; one it reads as a
+ * cited root and a hook (`owuroluel`: `owurol` and `uel`) ends in its hook, written whole.
+ */
+export function listedCompoundForm(stem: string, inventory: FormInventory): string {
+  if (parseWord(`z${stem}`).family.kind !== "content") return stem;
+  return stem.slice(0, -1) + endingCodeSpelling(stem.slice(-1), inventory);
+}
+
+/**
  * One content root under each role letter (and `gl-` / hosted `bl-`) and **-l/-m/-n**. A listed hook compound
  * (`owurolul`, hook-compounds.md) already ends in its hook, so it takes no ending; as a stem it is the compound less
  * its last letter, which a built word's ending then supplies (`guoxowurolul`).
  */
 export function indexRootForms(index: GlossIndex, root: string, tables: ClassifyTables): void {
   const hooked = /[lmn]$/.test(root);
+  // A listed compound's last letter is an ending code, written as the inventory spells it (`listedCompoundForm`).
+  const written = hooked ? listedCompoundForm(root, tables.inventory) : root;
   for (const ending of hooked ? [""] : glossEndings(tables.inventory)) {
     for (const prefix of [...POS, "gl", "bl", ""]) {
-      const surface = `${prefix}${root}${ending}`;
+      const surface = `${prefix}${written}${ending}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);

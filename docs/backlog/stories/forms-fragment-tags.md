@@ -3,7 +3,8 @@
   "epic": "forms-from-rows.md",
   "after": [
     "forms-retie",
-    "forms-word-grammar"
+    "forms-word-grammar",
+    "forms-word-drill"
   ],
   "related": [],
   "effort": "high",

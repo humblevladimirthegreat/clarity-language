@@ -145,7 +145,7 @@ export function referentKey(ctx: Ctx, word: LexWord, seen = new Set<LexWord>()):
   }
   const family = word.family;
   if (word.ending === "n" || (word.ending === "r" && family.kind === "content")) {
-    return `${word.ending === "n" ? "name" : "the"}:${wholeStem(word)}${word.plural ? "+x" : ""}`;
+    return `${word.ending === "n" ? "name" : "the"}:${wholeStem(word, ctx.inventory)}${word.plural ? "+x" : ""}`; // form: the English article of a gloss label, no Ageben form
   }
   return `at:${word.at ?? -1}`;
 }

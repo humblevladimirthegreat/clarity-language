@@ -285,7 +285,7 @@ function analyzeLine(
   tables: ClassifyTables,
   options: MorphGlossOptions = {},
 ): { words: LexWord[]; ctxByIndex: MorphGlossContext[]; parsed?: ParseResult | undefined } {
-  const morphWords = parseWords(text);
+  const morphWords = parseWords(text, tables.wordParser);
   const words = classifyAll(morphWords, tables);
 
   // A rejected sentence is glossed word by word unless `strict`; any other throw in the parse is a bug and rethrows.

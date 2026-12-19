@@ -8,6 +8,7 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { defaultFormInventory, membersByJob, spellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { textWords, type Inventory, type TradeSlot } from "./respell.js";
 
@@ -71,10 +72,31 @@ const SLOT_ORDER: readonly PartSlot[] = [
 ];
 
 /**
+ * The role letters the rows place a `parser.*` set's members after, when the set spells each member itself (no
+ * `same`) and every row slot that names it gives letters and nothing else of the word (no endings, no root):
+ * `parser.TIME_JOINS` after `h`, whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
+ * names the hooks' members, and a hooked join's hook is no sense.
+ */
+export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
+  const inventory = defaultFormInventory();
+  if (!set.startsWith("parser.") || !Object.hasOwn(inventory.sets, set)) return undefined;
+  if (Object.keys(membersByJob(inventory, set)).some((job) => spellingRoot(inventory, set, job).set !== set)) return undefined;
+  const slots = files.flatMap((file) => (file.constructions ?? []).flatMap((row) => row.slots ?? [])).filter((slot) => slot.set === set);
+  if (slots.length === 0 || !slots.every((slot) => slot.letters?.length && !slot.endings && !slot.root)) return undefined;
+  return [...new Set(slots.flatMap((slot) => slot.letters!))];
+}
+
+/**
  * A set's made-of before sharing: the place that holds the most members; on a tie whole words before senses before
  * slots, except that an overlay set puts senses first.
  */
 function measureOne(set: string, members: readonly string[], index: PartIndex): Omit<MadeOf, "sharedWith"> {
+  // A set the rows place after role letters only is made of senses after them, wherever else its spellings sit.
+  const letters = placedAfter(set);
+  if (letters) {
+    const covered = members.filter((m) => [...(index.senses.get(m) ?? [])].some((pos) => letters.includes(pos)));
+    return covered.length === 0 ? { set, kind: "none", members, covered } : { set, kind: "senses", members, covered };
+  }
   const places: { kind: MadeOf["kind"]; slot?: TradeSlot; covered: string[] }[] = [
     { kind: "words", covered: members.filter((m) => index.words.has(m)) },
     { kind: "senses", covered: members.filter((m) => index.senses.has(m)) },
@@ -92,9 +114,35 @@ function measureOne(set: string, members: readonly string[], index: PartIndex): 
   return { set, kind: best.kind, ...(best.slot ? { slot: best.slot } : {}), members, covered: best.covered };
 }
 
+/** Whether every member of an inventory set is spelled by the set itself (no `same`). */
+function spellsOwn(set: string): boolean {
+  const inventory = defaultFormInventory();
+  return Object.hasOwn(inventory.sets, set) && Object.keys(membersByJob(inventory, set)).every((job) => spellingRoot(inventory, set, job).set === set);
+}
+
+/**
+ * Whether a slot set holds its letters in a slot another set owns: both spell their members themselves, a row slot
+ * names the owner and none names this one, so the letters in that slot are the owner's (`parser.SPAN_VOWELS`, the
+ * vowels inside a range hook word other sets spell whole, against `parser.JOIN_SERIES`), and no word part is this set's.
+ */
+function slotOwnedElsewhere(one: Omit<MadeOf, "sharedWith">, measured: ReadonlyMap<string, Omit<MadeOf, "sharedWith">>, files: readonly GrammarFile[] = GRAMMAR_FILES): boolean {
+  if (one.kind !== "slot" || !spellsOwn(one.set)) return false;
+  const named = new Set<string | undefined>(files.flatMap((file) => (file.constructions ?? []).flatMap((row) => (row.slots ?? []).map((slot) => slot.set))));
+  if (named.has(one.set)) return false;
+  return [...measured.values()].some((other) => other.set !== one.set && other.kind === "slot" && other.slot === one.slot && named.has(other.set) && spellsOwn(other.set));
+}
+
 /** Every set's made-of, measured on `index`; two sets share when a member is spelled in the same place in both. */
 export function measureSets(index: PartIndex, sets: Readonly<Record<string, { members: readonly string[] }>> = GRAMMAR_SETS): MadeOf[] {
-  const measured = Object.entries(sets).map(([set, { members }]) => measureOne(set, members, index));
+  const alone = new Map(Object.entries(sets).map(([set, { members }]) => [set, measureOne(set, members, index)]));
+  // A set whose members are another set's slot values whole (`parser.RESPECTIVELY_ENDINGS`, the endings) sits in that
+  // set's slot, whatever other slot holds the same letters (a feeling word's horizon).
+  const measured = [...alone.values()].map((one) => {
+    const root = rootSetOf(one.set);
+    const host = root && !root.start ? alone.get(root.set) : undefined;
+    if (host?.kind !== "slot" || (one.kind === "slot" && one.slot === host.slot)) return one;
+    return { set: one.set, kind: "slot" as const, slot: host.slot!, members: one.members, covered: one.members.filter((m) => index.slots.get(host.slot!)?.has(m)) };
+  }).map((one) => (slotOwnedElsewhere(one, alone) ? { set: one.set, kind: "none" as const, members: one.members, covered: [] } : one));
   const placeOf = (m: Omit<MadeOf, "sharedWith">): string => `${m.kind}:${m.slot ?? ""}`;
   return measured.map((one) => ({
     ...one,
@@ -154,12 +202,31 @@ export function cycleOf(members: readonly string[]): Map<string, string> {
 }
 
 /**
- * The role letters a sense set's member is spelled after, by sense form: an overlay set's from its rows of its kind in
- * `overlays` (less `cite`), any other's from the role letters the corpus puts before the sense.
+ * The one set every member of `set` takes its spelling from whole, through `same` (`spellingRoot`), with the same part
+ * cut off its start and none off its end; undefined when the members' roots differ so.
+ */
+function rootSetOf(set: string): { set: string; start: string } | undefined {
+  const inventory = defaultFormInventory();
+  if (!Object.hasOwn(inventory.sets, set)) return undefined;
+  const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
+  const first = roots[0];
+  if (!first || first.set === set || first.end) return undefined;
+  return roots.every((root) => root.set === first.set && root.start === first.start && !root.end) ? { set: first.set, start: first.start } : undefined;
+}
+
+/**
+ * The role letters a sense set's member is spelled after, by sense form: an overlay set's, or a set's whose members
+ * are an overlay set's, from the rows of its kind in `overlays` (less `cite`); a set's whose members are another set's
+ * words less a leading role letter (`parser.LINKER_ENGLISH`), that letter; a set the rows place after role letters
+ * (`placedAfter`), those letters; any other's from the role letters the corpus puts before the sense.
  */
 export function senseRoles(set: string, index: PartIndex, overlays: readonly OverlayRow[]): (sense: string) => string[] {
-  if (!set.startsWith("overlay.")) return (sense) => [...(index.senses.get(sense) ?? [])];
-  const kind = overlayKindOf(set);
+  const letters = placedAfter(set);
+  if (letters) return () => letters;
+  const root = set.startsWith("overlay.") ? { set, start: "" } : rootSetOf(set);
+  if (root && !root.set.startsWith("overlay.") && root.start) return () => [root.start];
+  if (!root?.set.startsWith("overlay.") || root.start) return (sense) => [...(index.senses.get(sense) ?? [])];
+  const kind = overlayKindOf(root.set);
   return (sense) => [...new Set(overlays.filter((row) => row.kind === kind && row.pos !== "cite" && row.senseForm === sense).map((row) => row.pos))];
 }
 

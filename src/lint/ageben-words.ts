@@ -220,7 +220,7 @@ export function collectResumeStems(core: string, known: ReadonlySet<string>, int
   const word = tryParseWord(core);
   if (!word) return;
   const roots = lexiconContentRoots(word, known, inventory);
-  if (roots.length > 0 && roots.every((root) => known.has(root))) into.add(wholeStem(word));
+  if (roots.length > 0 && roots.every((root) => known.has(root))) into.add(wholeStem(word, inventory));
 }
 
 export const HTML_CODE_RE = /<code>([\s\S]*?)<\/code>/g;

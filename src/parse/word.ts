@@ -29,6 +29,48 @@ export class WordParseError extends Error {
 }
 
 /**
+ * A generated word grammar: the module `npm run generate:word` writes, or one `peggy` generates in memory for another
+ * inventory (`wordParserFor`, word-grammar.ts). Its errors are its own `SyntaxError` class.
+ */
+export type WordGrammar = {
+  readonly parse: (input: string, options?: { startRule?: string }) => unknown;
+  readonly SyntaxError: abstract new (...args: never[]) => Error;
+};
+
+/**
+ * A word grammar with its memos: words and number stems parsed under it, by input. `ClassifyTables.wordParser` carries
+ * the one its inventory spells words with; a parse under another inventory never reads this one's memos.
+ */
+export type WordParser = {
+  readonly grammar: WordGrammar;
+  readonly words: Map<string, MorphWord | PeggySyntaxError>;
+  readonly numberStems: Map<string, NumberStem | undefined>;
+};
+
+/** A word parser over `grammar`, with empty memos. */
+export function wordParserOf(grammar: WordGrammar): WordParser {
+  return { grammar, words: new Map(), numberStems: new Map() };
+}
+
+/** The parser of the default inventory, generated into `src/generated/word-parser.js`; the site's only one. */
+export const DEFAULT_WORD_PARSER: WordParser = wordParserOf({ parse: peggyParse, SyntaxError: PeggySyntaxError });
+
+/** The grammar's parse of `input` from `startRule`, or its syntax error (typed as the default grammar's, whose shape it has). */
+function parseOrError(parser: WordParser, input: string, startRule?: string): unknown {
+  try {
+    return parser.grammar.parse(input, startRule ? { startRule } : undefined);
+  } catch (error) {
+    if (!(error instanceof parser.grammar.SyntaxError)) throw error;
+    return new SyntaxErrorBox(error as PeggySyntaxError);
+  }
+}
+
+/** A caught syntax error, kept apart from a parsed value. */
+class SyntaxErrorBox {
+  constructor(readonly error: PeggySyntaxError) {}
+}
+
+/**
  * On a content word or compound, **-rl** / **-rm** is a resume pinned to the root's concrete / abstract
  * sense (resume-sense.md#resume-sense). Read it as **-r** plus `resumeSense`, so every resume rule applies unchanged.
  */
@@ -39,30 +81,26 @@ function readResumeSense(word: MorphWord): MorphWord {
   return { ...word, ending: "r", resumeSense: word.ending === "rl" ? "l" : "m" };
 }
 
-// Parsed words by lowered surface, which is all a parse depends on; a word that does not parse keeps its Peggy error.
-// Cleared past the cap, for the long-lived browser game and editor.
-const wordMemo = new Map<string, MorphWord | PeggySyntaxError>();
+// A parser's words by lowered surface, which is all a parse depends on; a word that does not parse keeps its Peggy
+// error. Cleared past the cap, for the long-lived browser game and editor.
 const WORD_MEMO_CAP = 50_000;
 
 /**
- * Parse one Ageben word from surface text (Stage 1 Peggy grammar). The result is memoized by the lowered surface and
- * shared between callers, so a caller must not mutate it; a word that does not parse throws a fresh {@link WordParseError}.
+ * Parse one Ageben word from surface text (Stage 1 Peggy grammar), under `parser` (the default inventory's when none is
+ * given). The result is memoized by the lowered surface and shared between callers, so a caller must not mutate it; a
+ * word that does not parse throws a fresh {@link WordParseError}.
  */
-export function parseWord(input: string): MorphWord {
+export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord {
   const surface = input.trim();
   const key = lowerNative(surface);
-  let parsed = wordMemo.get(key);
+  let parsed = parser.words.get(key);
   if (parsed === undefined) {
-    try {
-      parsed = readResumeSense(peggyParse(key) as MorphWord);
-    } catch (error) {
-      if (!(error instanceof PeggySyntaxError)) throw error;
-      parsed = error;
-    }
-    if (wordMemo.size >= WORD_MEMO_CAP) wordMemo.clear();
-    wordMemo.set(key, parsed);
+    const out = parseOrError(parser, key);
+    parsed = out instanceof SyntaxErrorBox ? out.error : readResumeSense(out as MorphWord);
+    if (parser.words.size >= WORD_MEMO_CAP) parser.words.clear();
+    parser.words.set(key, parsed);
   }
-  if (parsed instanceof PeggySyntaxError) {
+  if (parsed instanceof Error) {
     const error = new WordParseError(parsed, surface);
     // The hit is memoized in word-shape-rows.ts, and cleared there when a test's `withWordShapeRows` swaps the rows.
     const shape = wordShapeHit(surface);
@@ -72,14 +110,14 @@ export function parseWord(input: string): MorphWord {
   return parsed;
 }
 
-/** Parse a pre-segmented word list (writing spans already one token). */
-export function parseWordStream(tokens: string[]): MorphWord[] {
-  return tokens.map((token) => parseWord(token));
+/** Parse a pre-segmented word list (writing spans already one token), under `parser`. */
+export function parseWordStream(tokens: string[], parser: WordParser = DEFAULT_WORD_PARSER): MorphWord[] {
+  return tokens.map((token) => parseWord(token, parser));
 }
 
-/** Parse words in an utterance (writing spans may contain spaces). */
-export function parseWords(input: string): MorphWord[] {
-  return parseWordStream(scanWordTokens(input));
+/** Parse words in an utterance (writing spans may contain spaces), under `parser`. */
+export function parseWords(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord[] {
+  return parseWordStream(scanWordTokens(input), parser);
 }
 
 const TOP_PROBES = [
@@ -92,17 +130,13 @@ const TOP_PROBES = [
 
 const BODY_PROBES = ["probe_prefixedX", "probe_prefixedPlain", "probe_prefixedJoin"] as const;
 
-function tryStartRule(input: string, startRule: string): MorphWord | undefined {
-  try {
-    return peggyParse(input, { startRule: startRule as "start" }) as MorphWord;
-  } catch (error) {
-    if (error instanceof PeggySyntaxError) return undefined;
-    throw error;
-  }
+function tryStartRule(parser: WordParser, input: string, startRule: string): MorphWord | undefined {
+  const out = parseOrError(parser, input, startRule);
+  return out instanceof SyntaxErrorBox ? undefined : (out as MorphWord);
 }
 
-// Number stems by input string, which is all they depend on; misses are cached too. Cleared past the cap, for the long-lived browser game and editor.
-const numberStemMemo = new Map<string, NumberStem | undefined>();
+// A parser's number stems by input string, which is all they depend on; misses are cached too. Cleared past the cap,
+// for the long-lived browser game and editor.
 const NUMBER_STEM_MEMO_CAP = 10_000;
 
 /**
@@ -110,17 +144,13 @@ const NUMBER_STEM_MEMO_CAP = 10_000;
  * (`numericBodyOk`): the word-shape matcher reads a rejected body with it (word-shape.ts). Undefined when it is no stem.
  * The result is memoized by `text` and shared between callers, so a caller must not mutate it.
  */
-export function parseNumberStem(text: string): NumberStem | undefined {
-  if (numberStemMemo.has(text)) return numberStemMemo.get(text);
-  let stem: NumberStem | undefined;
-  try {
-    stem = peggyParse(text, { startRule: "probe_numberStem" }) as NumberStem;
-  } catch (error) {
-    if (!(error instanceof PeggySyntaxError)) throw error;
-    stem = undefined;
-  }
-  if (numberStemMemo.size >= NUMBER_STEM_MEMO_CAP) numberStemMemo.clear();
-  numberStemMemo.set(text, stem);
+export function parseNumberStem(text: string, parser: WordParser = DEFAULT_WORD_PARSER): NumberStem | undefined {
+  const memo = parser.numberStems;
+  if (memo.has(text)) return memo.get(text);
+  const out = parseOrError(parser, text, "probe_numberStem");
+  const stem = out instanceof SyntaxErrorBox ? undefined : (out as NumberStem);
+  if (memo.size >= NUMBER_STEM_MEMO_CAP) memo.clear();
+  memo.set(text, stem);
   return stem;
 }
 
@@ -135,8 +165,8 @@ function morphKey(word: MorphWord): string {
   });
 }
 
-/** Full-word morph matches if each Peggy alternative is tried on its own (no ordered choice). */
-export function probeMorphWord(input: string): { source: string; word: MorphWord }[] {
+/** Full-word morph matches if each Peggy alternative is tried on its own (no ordered choice), under `parser`. */
+export function probeMorphWord(input: string, parser: WordParser = DEFAULT_WORD_PARSER): { source: string; word: MorphWord }[] {
   const text = lowerNative(input.trim());
   if (!text) return [];
 
@@ -152,13 +182,13 @@ export function probeMorphWord(input: string): { source: string; word: MorphWord
   };
 
   for (const rule of TOP_PROBES) {
-    add(rule.replace(/^probe_/, ""), tryStartRule(text, rule));
+    add(rule.replace(/^probe_/, ""), tryStartRule(parser, text, rule));
   }
 
   const prefixed = hits.find((h) => h.source === "prefixedWord");
   if (prefixed) {
     for (const rule of BODY_PROBES) {
-      add(rule.replace(/^probe_prefixed/, "body"), tryStartRule(text, rule));
+      add(rule.replace(/^probe_prefixed/, "body"), tryStartRule(parser, text, rule));
     }
   }
 

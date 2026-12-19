@@ -1,6 +1,7 @@
 /** Morph-gloss label builders: hooks, joins, numbers, content words ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { joinSeriesOf } from "./series.js";
+import { codeInventory } from "./word-codes.js";
 import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, type ClassifyTables } from "./classify.js";
 import { type ExtraNounHook } from "./hook-compounds.js";
 import { type PublishedRow } from "../lexicon-search.js";
@@ -229,7 +230,7 @@ export function fenceJoinLabel(
     throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack") && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
+  if (ending === formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack") && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
 
   if (ending === "r") {
     if (ctx.fillAsk) {
@@ -256,7 +257,7 @@ export function fenceJoinLabel(
   if (series === "e" && ending === "m") return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
-  const job = (ctx.standaloneJoin ? joinJobStandalone(inventory)[series] : undefined) ?? joinSeriesOf(inventory)[series]?.job;
+  const job = (ctx.standaloneJoin ? joinJobStandalone(codeInventory())[series] : undefined) ?? joinSeriesOf(codeInventory())[series]?.job;
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;
