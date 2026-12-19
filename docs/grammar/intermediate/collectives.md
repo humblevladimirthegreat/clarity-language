@@ -268,7 +268,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one, collectives.md#adjectives-g
+  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->

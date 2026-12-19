@@ -152,8 +152,8 @@ The tables write each amount in shorthand. Spelled out, `bugorum g+3` is `bugoru
 ### Percent and percentage points {#percent-and-percentage-points}
 <!-- Agent summary: percent of a whole = count number (`ra` / `ru`) with `yo` after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats. `yo` = a portion of the whole; no `yo` = a count (`zogozelx g+25 vehohel.` 25 cats sit / `zogozelx g+25% vehohel.` 25% of the cats sit). `yu` = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent); both = digits ÷ 100. Order in the word: integer digits, optional `ye` + fractional digits, `yo` or `yu`, ending (`g+2.5%` = `gradoyezayol`); say the digits you mean (`g+100%` = `grabamomoyol`). `ra` / `ru` only; at most one `yo` / `yu` group; no `wa` / `wu` in that word; endings `-l` exact, `-m` about (`gradozayom`), `-n` named label, `-r` resume. Writing: `%` = `yo`, `%*` = `yu`, sign `+` / `-`. Points changed in a clause → measure phrase on `oduru`: `zuderem bodurum gradol vabuhom.` = the cost rose two percentage points; `zuderem gradoyol` = two percent of the cost. Fractions, one reason: `g-N` right after a noun divides (one part in N, N ≥ 2; `ru` divides, as in `hrugel`), unless the noun is a unit, which can take a negative amount. Plain noun: `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea. N parts of M = `g+N` then `g-M` (`zogozelx gradol grugel vehohel.` two thirds of the cats). Unit: `bozerom grudol` = minus 2 meters → for a fraction of a unit put a count first, even a count of one (`zazozon vowurol bugorum grabal grugel.` a third of an hour); a count then a minus is always a fraction. Half of a unit also `bozerom g+0.5`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #percent-and-percentage-points | rows c7e833bc0401 | prose eb7b6b8d7595 | confirmed by agent 2026-12-18, prose unchanged
-rows: 4 (src/grammar/numbers/measures.ts)
+stamp: #percent-and-percentage-points | rows c9ac0bf5376c | prose eb7b6b8d7595 | confirmed by agent 2026-12-19, prose unchanged
+rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -173,6 +173,11 @@ row number.percentGroups | word | allowed | rejects percentGroups
   accept: zogozelx g+2,300% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx g+2%,300% vehohel.
+row number.percentNotLast | word | allowed | rejects percentNotLast
+  slot: family number|x body(percentNotLast)
+  accept: zogozelx g+2,300% vehohel.
+  teach: zogozelx g+25% vehohel.
+  reject: zogozelx g+2%,300 vehohel.
 row number.percentExponent | word | allowed | rejects percentExponent
   slot: family number|x body(percent, exponent) ; family number|x body(percentPoints, exponent)
   also cites: measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points

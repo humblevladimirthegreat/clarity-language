@@ -219,7 +219,7 @@ rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
   teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.
@@ -234,7 +234,7 @@ row linkerAlone | predicate | open | rejects linkerAlone
 row reserved.firmLinker | word | open
   note: Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root
   advice: Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`).
-  no spelling: the rule rejects a shape, so the row has no witness
+  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness
 -->
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one is built on its root's abstract sense and ends in `-m`. The linker you choose says how the next claim relates to the last one.

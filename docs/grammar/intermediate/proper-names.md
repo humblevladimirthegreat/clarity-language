@@ -107,15 +107,9 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 ### One of a name (`-ln`) {#name-instance--ln}
 <!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`, never on `/ɡ/`, `/v/`, `/h/`, `/w/`, `/th/`, a special pronoun (`zuweln` is not a word) or a `gl-` word (family name first: `glolowon zaloln`). A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `-x` after `-ln` = a set of them (`zalazun dazozolnx vayebel.` = Alazun sees some Azozons); on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #name-instance--ln | rows 47d3e7664554 | prose 58190ad37586 | confirmed by agent 2026-12-18, prose unchanged
-rows: 4 (src/grammar/endings.ts)
+stamp: #name-instance--ln | rows fba68f60eb0f | prose 58190ad37586 | confirmed by agent 2026-12-19, prose unchanged
+rows: 3 (src/grammar/endings.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row sentence.npPackage.Citation | placement | allowed
-  template: [sentence] citation:* describer:g*
-  reads: label | key ending:n
-  also cites: word-endings.md#greeting, word-endings.md#word-endings, word-endings.md#citation-forms
-  accept: azozon.
-  teach: azozon. ; azozon
 row word.ending.ln | word | allowed
   slot: z|d|b|x|y -ln
   reads: label | key ending:ln

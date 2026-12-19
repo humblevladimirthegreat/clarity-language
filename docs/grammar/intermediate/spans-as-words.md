@@ -60,8 +60,8 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 ### Mention {#mention}
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mention | rows f2cf9370fc39 | prose e5103894d341 | first stamp by agent 2026-12-12
-rows: 3 (src/grammar/spans/words.ts)
+stamp: #mention | rows c74f1d1489f1 | prose 4f19ad6678ba | confirmed by agent 2026-12-19, prose changed
+rows: 4 (src/grammar/spans/words.ts)
 form gegol = MENTION | job mention | set overlay.mention
 form gegon = NAME.MENTION | job nameMention | set overlay.mention
 row overlay.egol.g | word | allowed
@@ -87,6 +87,14 @@ row word.reading.mention | word | allowed
   also cites: spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; zazozon glegon d[onuren] vegugum. ; glegol z[zazozon vozuyel] gamezem.
+row sentence.bodyClause.topicMarker | placement | allowed
+  template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
+  at: sentenceStart
+  reads: link | key body:topicMarker
+  prefer: slot linker
+  also cites: spans-as-words.md#mention, quote-contents.md#topic-quotes
+  accept: glegol x[odoze] zalen gamezem.
+  teach: glegol x[odoze] zalen gamezem.
 -->
 
 To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.

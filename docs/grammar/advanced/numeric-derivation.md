@@ -331,10 +331,10 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 <a id="scalar-digit-morphs"></a>
 <!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #scalar-digit-morphs-n-n | rows 9f9fecceb192 | prose b1134fe66d12 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #scalar-digit-morphs-n-n | rows 3ff360fe97e6 | prose b1134fe66d12 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
-  slot: family x body(markers ra|ru, digits 1, tails none)
+  slot: family x body(markers ra|ru, digits 1, tails none, plain)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n
   accept: zragexezuyol vayebel.

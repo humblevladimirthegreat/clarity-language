@@ -82,12 +82,12 @@ row reserved.barKind | predicate | open | rejects barKind
   predicate: isBarStance (kept as code)
   note: A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, a say word's no or *their call*, and an unmet, prescription or motive sake word. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, *their call* sets nothing, and of the sake words only a met one stands for what the sake needs.
   advice: *Than decided* is PLAN (`thagom`).
-  also cites: stance-bars.md#limits-and-hopes
+  also cites: stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes
   accept: zazozon thagom zol bral vavurol.
   reject: zazozon hwuvul zol bral vavurol. (barKind)
 row barCount | predicate | allowed | rejects barCount
   predicate: enforceBars (kept as code)
-  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, stance-bars.md#who-sets-the-bar, stance-bars.md#ranking-a-kind
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#ranking-a-kind
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol. ; zuam gwuzadamul thubom zol hral vabezum. ; zanal theyomalazun thalom zuol garolem.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)

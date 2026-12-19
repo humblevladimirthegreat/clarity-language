@@ -61,7 +61,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); a `/ɡ/` word right after it still describes it, as after any noun; the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows e344b719fceb | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
+stamp: #dependent-clauses | rows 29484910a34e | prose 2cb04a2f47ae | confirmed by agent 2026-12-19, prose changed
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -77,7 +77,7 @@ row word.reading.standIn | word | allowed
   prefer: realizer standInLeaf
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vayebel darl gamahum zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
 row word.ending.rl | word | allowed
   slot: -rl
   reads: link | key ending:rl
@@ -119,7 +119,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 9d8a7cf7b9fa | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
+stamp: #dependent-clauses | rows 9d8a7cf7b9fa | prose 2cb04a2f47ae | confirmed by agent 2026-12-19, prose changed
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
@@ -136,7 +136,7 @@ row standIn.u | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 11c0ba3a8660 | prose 8987b7e9acd9 | confirmed by agent 2026-12-18, prose changed
+stamp: #dependent-clauses | rows 11c0ba3a8660 | prose 2cb04a2f47ae | confirmed by agent 2026-12-19, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed

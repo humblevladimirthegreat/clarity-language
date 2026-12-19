@@ -142,7 +142,7 @@ row actFillAsk | word | closed
   slot: act
   decision: design-decisions.md#closed-root-endings
   advice: Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`).
-  no spelling: the rule rejects a shape, so the row has no witness
+  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness
 -->
 
 English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:

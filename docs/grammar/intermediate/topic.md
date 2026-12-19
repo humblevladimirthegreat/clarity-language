@@ -48,18 +48,6 @@ row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   teach: xazozon.
   reject: yel xazozon.
 -->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic | rows 4c60bc2d7e00 | prose 0f604d5e257a | confirmed by agent 2026-12-17, prose changed
-rows: 1 (src/grammar/spans/words.ts)
-row sentence.bodyClause.topicMarker | placement | allowed
-  template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
-  at: sentenceStart
-  reads: link | key body:topicMarker
-  prefer: slot linker
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention
-  accept: glegol x[odoze] zalen gamezem.
-  teach: glegol x[odoze] zalen gamezem.
--->
 
 A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
 
