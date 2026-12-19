@@ -9,6 +9,7 @@ import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { backlogStory, cloudButton, stopAfterButton, skipRetroButton, storyMarks } from "./cards.ts";
 import { byId, safeUrl, type Child, el, fields } from "./dom.ts";
 import { getJson } from "./server.ts";
+import { applyReadOnly } from "./read-only.ts";
 
 const storyBox = byId<HTMLDivElement>("story");
 
@@ -103,6 +104,7 @@ export function renderStoryActions(): void {
   const actions: Node[] = story ? [...storyMarks(story), ...[button, noRetro, stopAfter].filter((b): b is HTMLButtonElement => b !== null)] : [];
   storyActions.replaceChildren(...actions);
   storyActions.hidden = actions.length === 0;
+  applyReadOnly();
 }
 
 export async function pollStory(): Promise<void> {

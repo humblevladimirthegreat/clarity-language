@@ -2,12 +2,13 @@
  * The runner UI page's server: the API's shapes as the page reads them, the banner shown while the server does not
  * answer or answers `/api/status` with an error, or serves a newer page than this one (its build header differs from the
  * page's `runner-ui-build` meta tag: the page says to reload, and never reloads itself), the console log of each path's failures, the JSON reads (`getJson`) and the writes (`post`), whose refusals it
- * shows.
+ * shows, and refuses at once while the server runs read-only (`read-only.ts`).
  */
 import type { StatusSlot, Park, StatusBody, ReplyBody as Answer } from "../lib/runner-api.ts";
 import { pollStatus } from "./status-panel.ts";
 import type { CloudView } from "./cloud-view.ts";
 import { byId } from "./dom.ts";
+import { isReadOnly } from "./read-only.ts";
 import type { SessionBuildView } from "./session-build-view.ts";
 
 /** A slot as the page reads it: the API's slot, its park split by `statusOf` into the park and whose it is. */
@@ -193,7 +194,7 @@ export function showRefusal(answer: Answer): void {
 }
 
 /**
- * Sends a write and shows its answer when it is a refusal. Every write is logged to the console: the body as it goes, then its answer (info
+ * Sends a write and shows its answer when it is a refusal; while the server runs read-only it sends nothing and shows that refusal. Every write is logged to the console: the body as it goes, then its answer (info
  * for a done write, a warning for a refusal or an answer that is not JSON, an error for no answer) with the time it took.
  */
 export async function post(path: string, body: unknown): Promise<Answer> {
@@ -202,6 +203,12 @@ export async function post(path: string, body: unknown): Promise<Answer> {
   const text = JSON.stringify(body);
   const started = performance.now();
   const took = (): string => `${Math.round(performance.now() - started)}ms`;
+  if (isReadOnly()) {
+    answer = { ok: false, message: "The server runs read-only and refuses writes: run npm run runner-ui without --read-only to write." };
+    console.warn(`${stamp()} ${what} not sent: the server runs read-only`);
+    showRefusal(answer);
+    return answer;
+  }
   console.info(`${stamp()} ${what} sent: ${text}`);
   const response = await request(`/api/control/${path}`, {
     method: "POST",

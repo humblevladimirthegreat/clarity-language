@@ -102,10 +102,14 @@ section {
   gap: 0.5rem;
 }
 
-.banner {
+/* The banners stack at the top: the server's state over the read-only mode's. */
+.banners {
   position: sticky;
   top: 0;
   z-index: 1;
+}
+
+.banner {
   padding: 0.5rem 1rem;
   background: var(--bad);
   color: #fff;
@@ -115,6 +119,12 @@ section {
 .banner.stale {
   background: var(--warn);
   color: #000;
+}
+
+.banner.read-only {
+  background: var(--raised);
+  color: var(--strong);
+  border-bottom: 1px solid var(--accent);
 }
 
 .banner[hidden],

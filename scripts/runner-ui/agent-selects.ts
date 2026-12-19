@@ -8,6 +8,7 @@ import { EFFORTS, MODEL_CHOICES } from "../lib/agent-words.ts";
 import type { BacklogStoryView, StoryAgentKey } from "../lib/runner-api.ts";
 import { lastBacklog, pollBacklog, renderBacklog } from "./backlog-panel.ts";
 import { el } from "./dom.ts";
+import { markWrites } from "./read-only.ts";
 import { post } from "./server.ts";
 
 /** What the model select shows for no `model`: the default, opus, or fable under the Fable override. */
@@ -35,7 +36,7 @@ export function agentOptions(key: StoryAgentKey, current: string | null): { valu
 
 /** Story `id`'s select for `key`, showing `current`; a change posts it (`""` clears a model) and polls the backlog. */
 function agentSelect(id: string, key: StoryAgentKey, current: string | null): HTMLSelectElement {
-  const select = el("select", `agent-select${key === "effort" && current === null ? " warn" : ""}`);
+  const select = markWrites(el("select", `agent-select${key === "effort" && current === null ? " warn" : ""}`));
   for (const option of agentOptions(key, current)) {
     const node = el("option", undefined, option.label);
     node.value = option.value;

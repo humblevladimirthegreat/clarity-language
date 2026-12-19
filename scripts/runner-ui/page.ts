@@ -13,7 +13,7 @@
  * This file wires the page's fixed elements to their events and starts the polls; nothing imports it. Each part is a
  * module of its own: `server.ts` (reads and writes), `status-panel.ts` and `cards.ts` (the **Runner** panel and every
  * story card), `backlog-panel.ts`, `parks.ts`, `story-viewer.ts`, `done-panel.ts` (the **Done** panel under the Story
- * pane), `controls.ts` and `live-log-panel.ts`, over
+ * pane), `controls.ts`, `live-log-panel.ts` and `read-only.ts` (the read-only mode's banner and disabled write controls), over
  * `dom.ts`; the `*-view.ts`, `card-row.ts`, `live-stories.ts`, `post-action.ts` and `times.ts` helpers hold no DOM.
  */
 import { SETTINGS_FIELDS, type StopButton, stopWhen } from "./settings-form.ts";

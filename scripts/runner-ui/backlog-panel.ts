@@ -15,6 +15,7 @@ import { itemReadiness, epicSummary, kindChip, statusCell, shownBlocks, stopText
 import { lastStatus, renderStatus } from "./status-panel.ts";
 import { menuOpen, menuToggle, storyMenu, storyMenuActions, storyQuickActions } from "./story-menu.ts";
 import { shownStory, renderStoryActions } from "./story-viewer.ts";
+import { applyReadOnly, markWrites } from "./read-only.ts";
 
 const backlogBox = byId<HTMLDivElement>("backlog");
 
@@ -23,7 +24,7 @@ const backlogBox = byId<HTMLDivElement>("backlog");
  * makes the item not ready. Escape puts the saved value back.
  */
 function priorityInput(kind: "story" | "epic", name: string, priority: number | null): HTMLInputElement {
-  const input = el("input", "priority");
+  const input = markWrites(el("input", "priority"));
   input.type = "number";
   input.step = "any";
   // Empty, it shows `set` in a dashed warn border (style.css), the one mark of a missing priority on the page.
@@ -329,6 +330,7 @@ export function renderBacklog(view: BacklogView): void {
   }
   backlogBox.replaceChildren(...parts);
   renderStoryActions();
+  applyReadOnly();
 }
 
 /**

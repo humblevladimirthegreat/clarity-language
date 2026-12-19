@@ -8,6 +8,7 @@ import type { BacklogItemView, BacklogStoryView } from "../lib/runner-api.ts";
 import { lastBacklog, pollBacklog, renderBacklog } from "./backlog-panel.ts";
 import { buildInSessionButton, cloudButton, forceNextButton, lastButton, postButton, resumeStoryButton, skipRetroButton, stopAfterButton } from "./cards.ts";
 import { el } from "./dom.ts";
+import { markWrites } from "./read-only.ts";
 import { post } from "./server.ts";
 import { lastStatus } from "./status-panel.ts";
 import { flagActions, moveTargets } from "./story-menu-view.ts";
@@ -59,7 +60,7 @@ function moveSelect(story: BacklogStoryView, item: BacklogItemView, live: boolea
   const claimed = (lastStatus?.sessionBuilds ?? []).some((v) => v.id === story.id);
   const targets = moveTargets(story, item.kind === "epic" ? item.name : null, epics, { elsewhere: live || claimed, refill });
   if (targets.length === 0) return null;
-  const select = el("select", "move-to");
+  const select = markWrites(el("select", "move-to"));
   select.title = `Move ${story.id} to another epic, or make it a lone story; its file is committed on main`;
   const prompt = el("option", undefined, "Move to…");
   prompt.value = "";

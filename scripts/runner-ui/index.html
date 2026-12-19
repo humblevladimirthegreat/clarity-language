@@ -9,41 +9,44 @@
     <script type="module" src="/page.js"></script>
   </head>
   <body>
-    <div id="banner" class="banner" hidden>The server does not answer; retrying.</div>
+    <div class="banners">
+      <div id="banner" class="banner" hidden>The server does not answer; retrying.</div>
+      <div id="read-only-banner" class="banner read-only" hidden>This server runs read-only: it refuses every write, so the controls that write are disabled. For the write mode, run <code>npm run runner-ui</code> without <code>--read-only</code>.</div>
+    </div>
     <main>
       <div class="column" id="left-column">
         <section id="controls-part">
           <h2>Controls</h2>
           <form id="settings-form">
             <div class="control-row">
-              <label>ceiling <input id="ceiling" class="narrow" type="number" min="0" step="any" placeholder="none" /></label>
-              <label>stories <input id="stories" class="spin" type="number" min="0" step="1" placeholder="none" /></label>
-              <label>parallel <select id="parallel"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-              <label title="Which ready story a free slot starts: by priority alone; the most phases first (largest); the most areas first, a global story widest (widest); or the most stories waiting on it first, area overlap ignored (blocking). Ties go by priority; except under blocking, a story whose areas are free still starts first">prioritize <select id="prioritize"><option value="">priority</option><option value="largest">largest</option><option value="widest">widest</option><option value="blocking">blocking</option></select></label>
+              <label>ceiling <input id="ceiling" data-writes class="narrow" type="number" min="0" step="any" placeholder="none" /></label>
+              <label>stories <input id="stories" data-writes class="spin" type="number" min="0" step="1" placeholder="none" /></label>
+              <label>parallel <select id="parallel" data-writes><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+              <label title="Which ready story a free slot starts: by priority alone; the most phases first (largest); the most areas first, a global story widest (widest); or the most stories waiting on it first, area overlap ignored (blocking). Ties go by priority; except under blocking, a story whose areas are free still starts first">prioritize <select id="prioritize" data-writes><option value="">priority</option><option value="largest">largest</option><option value="widest">widest</option><option value="blocking">blocking</option></select></label>
             </div>
             <div class="control-row">
-              <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop after step</button>
-              <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
-              <button type="button" id="pause-all-now" title="Set parallel to 0 and end at once the steps of the stories in the slots, which give up their slots idle, with no pause mark; raise parallel to carry them on">Pause all now</button>
+              <button type="button" data-stop="now" data-writes aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop after step</button>
+              <button type="button" data-stop="after-story" data-writes aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
+              <button type="button" id="pause-all-now" data-writes title="Set parallel to 0 and end at once the steps of the stories in the slots, which give up their slots idle, with no pause mark; raise parallel to carry them on">Pause all now</button>
             </div>
             <div class="control-row">
-              <button type="button" id="reload" aria-pressed="false">Reload</button>
-              <label id="stop-at-label" class="stop-at-label" title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop"><span id="stop-at-word">stop at</span> <input id="stop-at" type="time" /></label>
-              <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
-              <button type="button" id="start" hidden>Start</button>
-              <button type="button" id="resume" hidden>Resume</button>
+              <button type="button" id="reload" data-writes aria-pressed="false">Reload</button>
+              <label id="stop-at-label" class="stop-at-label" title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop"><span id="stop-at-word">stop at</span> <input id="stop-at" data-writes type="time" /></label>
+              <button type="button" id="stop-after-mark" data-writes class="stop-after-mark" aria-pressed="true" hidden></button>
+              <button type="button" id="start" data-writes hidden>Start</button>
+              <button type="button" id="resume" data-writes hidden>Resume</button>
             </div>
             <details id="more-settings" class="more-settings">
               <summary>Show more</summary>
               <div class="control-row">
-                <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
-                <label title="How the runner starts each agent: process runs each as its own claude -p process, and session runs each as a subagent of the driver session, which must be open">transport <select id="transport"><option value="process">process</option><option value="session">session</option></select></label>
-                <label title="Run every opus launch on fable instead (a story that names its own model keeps it)"><input id="fable-override" type="checkbox" /> Fable override</label>
-                <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
+                <label title="Skip each merge's retro and optimize"><input id="skip-retro" data-writes type="checkbox" /> skip retro</label>
+                <label title="How the runner starts each agent: process runs each as its own claude -p process, and session runs each as a subagent of the driver session, which must be open">transport <select id="transport" data-writes><option value="process">process</option><option value="session">session</option></select></label>
+                <label title="Run every opus launch on fable instead (a story that names its own model keeps it)"><input id="fable-override" data-writes type="checkbox" /> Fable override</label>
+                <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" data-writes type="checkbox" /> halt on park</label>
               </div>
               <div class="control-row">
-                <label title="The most phases one story runs; a story whose next phase would pass it parks. Empty for the default">phase cap <input id="phase-cap" class="spin" type="number" min="1" step="1" placeholder="def" /></label>
-                <label title="The context size, in thousands of tokens (300 is 300k), at which a phase owner is told to hand off: 50 to 1000. Empty for the default, 300">context (k) <input id="context-threshold" class="spin wide-spin" type="number" min="50" max="1000" step="10" placeholder="300" /></label>
+                <label title="The most phases one story runs; a story whose next phase would pass it parks. Empty for the default">phase cap <input id="phase-cap" data-writes class="spin" type="number" min="1" step="1" placeholder="def" /></label>
+                <label title="The context size, in thousands of tokens (300 is 300k), at which a phase owner is told to hand off: 50 to 1000. Empty for the default, 300">context (k) <input id="context-threshold" data-writes class="spin wide-spin" type="number" min="50" max="1000" step="10" placeholder="300" /></label>
               </div>
             </details>
           </form>
@@ -56,12 +59,12 @@
         <section id="command-part">
           <h2>At next reload</h2>
           <form id="command-form" class="control-row">
-            <input id="reload-command" type="text" placeholder="shell command" spellcheck="false" autocomplete="off" title="Runs once in the main checkout at the runner's next reload, between the old runner and the new; it asks for no reload" />
-            <button type="submit" id="command-set">Set</button>
+            <input id="reload-command" data-writes type="text" placeholder="shell command" spellcheck="false" autocomplete="off" title="Runs once in the main checkout at the runner's next reload, between the old runner and the new; it asks for no reload" />
+            <button type="submit" id="command-set" data-writes>Set</button>
           </form>
           <div id="command-waiting" class="control-row" hidden>
             <code id="command-text"></code>
-            <button type="button" id="command-clear" title="Take the command back before it runs">Clear</button>
+            <button type="button" id="command-clear" data-writes title="Take the command back before it runs">Clear</button>
           </div>
         </section>
       </div>
