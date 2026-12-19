@@ -147,9 +147,9 @@ The reply to a fill-ask is the fill as a [citation](/word-endings#citation-forms
 | [`gar`](/fill-ask-jobs#what-kind) / `ger` / `gur` | *what is it like?* / *like anything?* / *what else is it like?* | B |
 | [`el blar`](/fill-ask-jobs#where) / `al blar` / `ul blar` / `ol blar` | *where (at)?* / *in what?* / *where from?* / *for what?* | B |
 | [`el bler`](/fill-ask-jobs#where) / `el blur` | *anywhere?* / *where else?* | B |
-| [`thahum blar`](/fill-ask-jobs#why) | *why?* | B |
-| [`thovam blar`](/fill-ask-jobs#why) | *what for?* | B |
-| [`thohem blar`](/fill-ask-jobs#why) | *under what condition?* | B |
+| [`yel thahum blar`](/fill-ask-jobs#why) | *why?* | B |
+| [`yel thovam blar`](/fill-ask-jobs#why) | *what for?* | B |
+| [`yel thohem blar`](/fill-ask-jobs#why) | *under what condition?* | B |
 
 <PageBreak />
 
