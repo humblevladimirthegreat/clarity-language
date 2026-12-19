@@ -1,4 +1,4 @@
-import { after, before, describe, it } from "node:test";
+import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildEnv, lintJobsAtOnce, readOptions, runJobs } from "./verify.ts";
+import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -92,6 +92,20 @@ describe("verify's job runner", () => {
       const text = (await runJobs(jobs, dir, 3)).replace(/ \(-?\d+\.\ds\)$/gm, "");
       assert.equal(text, "\n✓ pad spoiler blanks\none\n\n✓ slow\ntwo\n\n✗ fails\nthree\n\n✓ quick\n");
     } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the test job with its stderr echoed as it comes, in the folder given", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-test-job-"));
+    const written = mock.method(process.stderr, "write", () => true);
+    try {
+      const text = await runTestJob({ label: "test", cmd: "sh", args: ["-c", "echo waiting >&2; pwd"] }, dir);
+      assert.ok(written.mock.calls.some((call) => String(call.arguments[0]).includes("waiting")), "the stderr line was not echoed");
+      assert.match(text, /✓ test \(\d+\.\ds\)\n$/);
+      assert.ok(text.includes(dir), "the job did not run in the folder given");
+    } finally {
+      written.mock.restore();
       rmSync(dir, { recursive: true, force: true });
     }
   });
