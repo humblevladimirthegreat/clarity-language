@@ -149,7 +149,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 <a id="ability-changeability"></a>
 <a id="ability-stance"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #can-t-xe-xo-xu | rows 75f60a079683 | prose ff45d8720e95 | confirmed by agent 2026-12-14, prose changed
+stamp: #can-t-xe-xo-xu | rows 0faabea194ff | prose ff45d8720e95 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/intention/ability.ts)
 row reserved.abilityStackedVowel | word | open
   shape: [word] PoS:v|g|h ((w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y))? ROOT:root ((x:x ROOT:root))* ability:x vowel:a|e|o|u{2,2} ending:l|m|n|r|rl|rm|rn plural:x?

@@ -364,7 +364,7 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. `bl` + span = an extra noun that completes the host right before it, as a `bl-` word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl` + a foreign word after `hewem` = like that thing (the foreign word as a noun). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #pos | rows b0ea31aa9c4a | prose f7f38e999e42 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #pos | rows 1d69c7620feb | prose f7f38e999e42 | confirmed by agent 2026-12-19, prose unchanged
 rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h

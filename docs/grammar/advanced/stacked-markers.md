@@ -107,7 +107,7 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u`{data-form=form.forceVowel.not} first. `_-` = `rue`{data-form=form.numberMarker.negativeLabel}, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`{data-form=form.numberMarker.errorBound}, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua`{data-form=form.numberMarker.errorBound} on `/ɡ/` is not used; a plain bound is in the figure's units, `yo`{data-form=form.numberWord.percent} (`%`) makes it a percent of the figure, `yu` (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`{data-form=form.numberMarker.rankFromEnd}, count from the end; `_#` = `roe`{data-form=form.numberMarker.labelRank}, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 70b03ea6ae47 | prose 3d53b338d1e3 | confirmed by agent 2026-12-17, prose changed
+stamp: #stacked-markers | rows 988b40465ba1 | prose 3d53b338d1e3 | confirmed by agent 2026-12-19, prose unchanged
 rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
@@ -158,7 +158,7 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 54b26f8f0b1a | prose 3d53b338d1e3 | confirmed by agent 2026-12-17, prose changed
+stamp: #stacked-markers | rows b5d64925b79e | prose 3d53b338d1e3 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
   slot: family number body(markers rue)

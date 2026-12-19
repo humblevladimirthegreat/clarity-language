@@ -280,7 +280,7 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 
 #### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ending-marks-second-slot-after-pos | rows 9344fa9aeb21 | prose caa647f9983f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #ending-marks-second-slot-after-pos | rows bbeb7e244574 | prose caa647f9983f | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: family number body
@@ -334,7 +334,7 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 
 #### Marker (not written as `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-not-written-as-r-v | rows b3bdb37ed328 | prose 53b96bbdb144 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #marker-not-written-as-r-v | rows 2e46414f0ab6 | prose 53b96bbdb144 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: family number body(markers re)
@@ -360,7 +360,7 @@ A [citation](/word-endings#citation-forms), the word written with no first lette
 
 #### Body
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #body | rows e72bfbba09b3 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #body | rows d5c70036a2a3 | prose e7e6039bee2d | confirmed by agent 2026-12-19, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: family number body
@@ -419,7 +419,7 @@ A numeric prefix, a number built onto a content root, is always spelled out and 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba`{data-form=form.digit.one} … `mo`{data-form=form.digit.zero}); consonant = its letter name (`bu`{data-form=form.letterName.labialStop} … `me`{data-form=form.letterName.labialNasal}, `tho`{data-form=form.letterName.dentalFricative}, `wa`, `yu`), which has the opposite vowel to a digit (`bu`{data-form=form.letterName.labialStop} *b* / `ba`{data-form=form.digit.one} *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g`{data-form=form.roleLetter.adjective} + `re` + `bu`{data-form=form.letterName.labialStop} + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. `th`{data-form=form.roleLetter.stance} is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x`{data-form=form.roleLetter.joiner} is never a character → a code before `x`{data-form=form.roleLetter.joiner} = numeric prefix or plural `-x`{data-form=form.roleLetter.joiner} (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e`{data-form=form.forceVowel.orExactlyOne} = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`z_nl` = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `z@_nl` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `z=_nl` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`{data-form=form.roleLetter.extraNoun}, `d`{data-form=form.roleLetter.object}, `g`{data-form=form.roleLetter.adjective}, `z`{data-form=form.roleLetter.subject}, `v`{data-form=form.roleLetter.verb} (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #letter-codes | rows b5e309ab598a | prose 5d9f544da196 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #letter-codes | rows e621913b9256 | prose 5d9f544da196 | confirmed by agent 2026-12-19, prose unchanged
 rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
