@@ -4,7 +4,7 @@
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [tools](../../meta/grammar-tables.md#tools)), [retie](../../meta/procedures/retie.md), [retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing), [rewriting examples after a grammar change](../../meta/procedures/read-ageben.md#rewrite-examples), [realizer](../../meta/realizer.md), [code layout](../../meta/code-layout.md); data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; code `src/parse/word.peggy`, `src/parse/classify.ts`, `src/parse/default-tables.ts`, `src/parse/slot-match.ts`, `src/parse/construction-sets.ts`, `src/closed-roots.ts`, `src/grammar/sets.generated.ts`, `scripts/grammar-sets.ts`, `scripts/engine-diff.ts`, `scripts/spell-docs.ts`; the epics `design-search.md`, `trait-tables.md` and `prose-in-step.md`; the idea `grammar-tables-leftovers.md`.
 
-**Order:** the epic `design-search.md` reads the inventories and calls the respeller, so its stories wait on story `forms-word-grammar`; none waits on the word-shape stories `forms-shape-terms`, `forms-word-shapes` and `forms-number-shapes`.
+**Order:** the epic `design-search.md` reads the inventories and calls the respeller, so its stories wait on story `forms-word-grammar`; none waits on the word-shape stories (`forms-shape-terms` to `forms-number-shapes` in the table below).
 
 **Areas:** `language`
 
@@ -85,7 +85,7 @@ Generating the inventory rules is the first of two stages (decision 1).
 ### Word shapes from rows
 <a id="word-shapes"></a>
 
-The second stage generates the structural rules too, so that a new shape of word is a row change. It is the epic's last three stories (decision 5): `forms-shape-terms`, `forms-word-shapes` and `forms-number-shapes`, and nothing in the epic `design-search.md` waits on them.
+The second stage generates the structural rules too, so that a new shape of word is a row change. It is the epic's last six stories (decision 5), from `forms-shape-terms` to `forms-number-shapes`, and nothing in the epic `design-search.md` waits on them.
 
 - **Classify first.** Before any generator is written, the story sorts each structural rule of `word.peggy` into one of three: a **shape row** can state it (a sequence of parts, each a set or a letter class, with the analysis field each part fills); it needs a **priority**, because it wins over another shape only by coming first; or it must stay a **named function**, because a predicate or an action computes what no field holds. Measured 2026-12-17 by a rough count: about 228 actions, 13 code predicates and about 30 lookaheads. The classification is the story's first phase report, with the count in each class.
 - **A shape row** is a literal in a grammar file, as every row is. It states the parts in order, what each part contributes to the word's analysis, and its priority where it has one. The `wordShape` templates of the reservation rows, which a second matcher lays over raw letters today (`src/parse/word-shape.ts`), are stated in the same terms, so a word's shape has one description.
@@ -163,7 +163,10 @@ In priority order. Each cites its section above.
 | `forms-fragment-hand-tags` | [Fragments](#fragments): the hand tags on what the tagger leaves; area `language` |
 | `forms-fragment-check` | [Fragments](#fragments): the build check, the trial retie, the notes on the tag; areas `language`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
-| `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows, the generator, the differential test |
+| `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows and their functions, the overlap check |
+| `forms-word-diff` | [Word shapes from rows](#word-shapes): the differential harness, proven on reordered grammars |
+| `forms-word-gen-compounds` | [Word shapes from rows](#word-shapes): the generator, the x-word families generated |
+| `forms-word-gen-words` | [Word shapes from rows](#word-shapes): the other word shapes generated |
 | `forms-number-shapes` | [Word shapes from rows](#word-shapes): the number body as rows, its glyph tables, the generator extended to it (decision 5) |
 
 ## Open decisions

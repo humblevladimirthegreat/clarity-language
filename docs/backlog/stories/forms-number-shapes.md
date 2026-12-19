@@ -2,7 +2,7 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-word-shapes"
+    "forms-word-gen-words"
   ],
   "related": [],
   "effort": "xhigh",
@@ -10,7 +10,7 @@
   "defer_until": null
 }
 ---
-Split from `forms-word-shapes` on 2026-12-19, after its phase 1: the last of three stories that build `forms-from-rows.md#word-shapes`. It builds decision 5 of `forms-from-rows.md#open-decisions` as its User decision says: the number body is generated too. Story `forms-word-shapes` generates the word shapes and leaves the number body hand-written in the template, as three rules its rows name (the written stem `WritingNumberStem`, the spoken stem `SpeechNumberStem`, the prefix stem `PoslessNumberStem`); this story makes those rules shape rows, in the terms of story `forms-shape-terms`.
+Split from `forms-word-shapes` on 2026-12-19, after its phase 1: the last of the stories that build `forms-from-rows.md#word-shapes`. It builds decision 5 of `forms-from-rows.md#open-decisions` as its User decision says: the number body is generated too. Stories `forms-word-gen-compounds` and `forms-word-gen-words` generate the word shapes and leave the number body hand-written in the template, as three rules its rows name (the written stem `WritingNumberStem`, the spoken stem `SpeechNumberStem`, the prefix stem `PoslessNumberStem`); this story makes those rules shape rows, in the terms of story `forms-shape-terms`.
 
 Effort is `xhigh` because the number body holds most of the word grammar's priorities and its folds: a generated number body that differs from the hand-written one on a string no example holds would pass `engine-diff` unseen, and only the differential test stands against it.
 
@@ -58,8 +58,8 @@ Each priority was measured by an order probe: for each ordered choice, a variant
 - `foldDigitlessTail`, `foldBareExponent` and `codeFieldsOk` are named functions held with their reasons, and the rows that need them name them.
 - The overlap check of the shape rows covers the number-body rows.
 - The whole word grammar is generated from the shape rows, the form tables and the template's named functions, and the build fails when it is stale.
-- A differential test runs the parser as story `forms-word-shapes` left it and the generated one over every string of the word alphabet up to the length the test cost budget allows and over a sample of longer strings drawn from the number-body rows, for the start rule and every probe rule, and each string gets the same analysis or the same rejection with the same message.
-- The parser as story `forms-word-shapes` left it is deleted in the story's last commit, after the differential test has passed on the final generator.
+- The differential test of story `forms-word-diff` runs the parser as story `forms-word-gen-words` left it beside the generated one: each string gets the same analysis or the same rejection with the same message.
+- The parser as story `forms-word-gen-words` left it is deleted in the story's last commit, after the differential test has passed on the final generator.
 - `src/parse/word.test.ts` passes with no test changed.
 - [Grammar tables](../../meta/grammar-tables.md) states the number-body rows, the glyph tables and their functions.
 - `npm run engine-diff -- --diff` gives zero differences.

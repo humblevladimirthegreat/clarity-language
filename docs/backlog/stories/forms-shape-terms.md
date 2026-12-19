@@ -8,7 +8,7 @@
   "defer_until": null
 }
 ---
-Split from `forms-word-shapes` on 2026-12-19, after its phase 1 had sorted the structural rules of `src/parse/word.peggy`: the first of three stories that build `forms-from-rows.md#word-shapes`, then `forms-word-shapes` and `forms-number-shapes` (decision 5 of `forms-from-rows.md#open-decisions`). It builds the terms a word's shape is stated in, so that the shape rows those two stories write and the reservation rows' `wordShape` templates share one description, as the epic asks.
+Split from `forms-word-shapes` on 2026-12-19, after its phase 1 had sorted the structural rules of `src/parse/word.peggy`: the first of the stories that build `forms-from-rows.md#word-shapes`: then `forms-word-shapes`, `forms-word-diff`, `forms-word-gen-compounds`, `forms-word-gen-words` and `forms-number-shapes` (decision 5 of `forms-from-rows.md#open-decisions`). It builds the terms a word's shape is stated in, so that the shape rows those stories write and the reservation rows' `wordShape` templates share one description, as the epic asks.
 
 **The terms.** Phase 1 of `forms-word-shapes` found what every structural rule needs:
 
