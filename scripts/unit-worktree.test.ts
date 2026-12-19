@@ -226,6 +226,10 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
         [u("U1"), "status --porcelain"],
         [root, pending("unit/U1")],
         [root, since(result.fork, "unit/U1")],
+        // U1's one commit, whose file b.txt HEAD does not hold as it left it.
+        [root, `diff-tree --no-commit-id -r --name-only ${result.u1Head}`],
+        [root, "rev-parse HEAD:b.txt"],
+        [root, `rev-parse ${result.u1Head}:b.txt`],
         [root, "diff --name-only HEAD...unit/U2"],
         [u("U2"), "status --porcelain"],
         [root, pending("unit/U2")],
@@ -249,6 +253,16 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
         [a, since(result.fork, "unit/run-a.U2")],
       ],
     });
+  });
+
+  it("counts no commit whose files the checkout already holds as the commit left them, though no patch on it matches, so remove takes that unit without --force", () => {
+    const { result, root } = replay(SCENES, "held");
+    assert.deepEqual(result.u1, []);
+    // U2 also changed b.txt, which main does not hold as U2 left it.
+    assert.equal(result.u2, 1);
+    assert.match(result.refused, /^unit\/U2 has 1 commit\(s\) not on the current branch/);
+    assert.deepEqual(result.removed, [join(root, "tmp", "worktrees", "U1")]);
+    assert.equal(result.branches, "unit/U2");
   });
 
   it("refuses to remove the worktree it runs from, or a branch with pending commits unless forced; removes the registered worktree, prunes, and deletes the branch", () => {

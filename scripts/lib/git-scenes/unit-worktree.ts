@@ -270,6 +270,24 @@ export const SCENES = defineScenes("unit-worktree", {
     },
   },
   /**
+   * `unit/U1` sets `a.txt` to two, which main reaches by another patch (one, x, two), so no patch on main matches the
+   * commit though main holds its file; `unit/U2` sets `a.txt` the same and `b.txt` to a file main does not hold. The
+   * commits each holds that main does not, then removing U2 (refused) and U1.
+   */
+  held: {
+    repo: { files: { "a.txt": "one\n", "b.txt": "b\n" } },
+    setup: (s) => {
+      unitBranch(s, "U1", [{ "a.txt": "two\n" }]);
+      unitBranch(s, "U2", [{ "a.txt": "two\n", "b.txt": "b2\n" }]);
+      s.commit({ "a.txt": "x\n" }, "main 1");
+      s.commit({ "a.txt": "two\n" }, "main 2");
+    },
+    run: ({ root, clean }) => {
+      const remove = (id: string) => thrown(() => removeUnits(root, [id], false, clean.gitRaw));
+      return { u1: pendingCommits(root, "U1", clean.gitRaw), u2: pendingCommits(root, "U2", clean.gitRaw).length, refused: remove("U2"), removed: removeUnits(root, ["U1"], false, clean.gitRaw), branches: must(clean.git(root, "branch", "--list", "unit/*")) };
+    },
+  },
+  /**
    * runGenerators after two picks: `c1` touches `b.txt`, `c2` `src/parse/word.peggy`. With `c1`, grammar-rows edits
    * `a.txt` and page-readers creates `docs/new.md` and `tmp/logs/x.log`; then with `c2`, generate:word creates
    * `src/generated/word-parser.js` and unassigned-rows edits `a.txt` and fails. `stray.txt` is untracked throughout.

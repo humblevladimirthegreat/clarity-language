@@ -147,13 +147,24 @@ function forkOf(main: string, key: string): string | undefined {
  * The commits of `branch` to pick onto HEAD, oldest first: those made since `fork`, the commit the unit forked from,
  * less any whose change HEAD already holds. Counting from the fork, not from the merge base, means a commit of the
  * checkout's own that a rebase changed, so that its patch no longer matches the unit's old copy, is not picked again.
- * With no fork, every commit of the branch whose change HEAD does not hold.
+ * With no fork, every commit of the branch whose change HEAD does not hold. A commit whose every changed file HEAD
+ * already holds as the commit left it (the same blob, or both missing) is not pending, however HEAD came by it.
  */
 function pendingOn(checkout: string, branch: string, fork: string | undefined, gitRun: GitRun): string[] {
   const unheld = lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`], gitRun));
-  if (fork === undefined) return unheld;
+  if (fork === undefined) return unheld.filter((sha) => !headHolds(checkout, sha, gitRun));
   const own = new Set(lines(git(checkout, ["rev-list", "--no-merges", `${fork}..${branch}`], gitRun)));
-  return unheld.filter((sha) => own.has(sha));
+  return unheld.filter((sha) => own.has(sha) && !headHolds(checkout, sha, gitRun));
+}
+
+/** Whether HEAD holds every file commit `sha` changed as it left it: the same blob at HEAD as at `sha`, or missing from both. */
+function headHolds(checkout: string, sha: string, gitRun: GitRun): boolean {
+  const blob = (rev: string, path: string): string | undefined => {
+    const run = gitRaw(checkout, ["rev-parse", `${rev}:${path}`], gitRun);
+    return run.ok ? run.out.trim() : undefined;
+  };
+  const paths = lines(git(checkout, ["diff-tree", "--no-commit-id", "-r", "--name-only", sha], gitRun));
+  return paths.every((path) => blob("HEAD", path) === blob(sha, path));
 }
 
 /** Commits on unit `id`'s branch since it forked, with no equivalent on the current branch, oldest first. */
@@ -539,7 +550,8 @@ export const cli = defineCli({
     remove: {
       summary:
         "Removes each unit's worktree and deletes its branch.\n" +
-        "Refuses, before removing any, a branch with commits not on the current branch.",
+        "Refuses, before removing any, a branch with commits not on the current branch;\n" +
+        "a commit whose files the current branch already holds as the commit left them is not counted.",
       flags: { force: { type: "boolean", help: "remove even a branch with commits not on the current branch, dropping them" } },
       args: ids("the units to remove"),
       exits: {
