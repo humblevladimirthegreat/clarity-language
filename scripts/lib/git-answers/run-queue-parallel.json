@@ -117,6 +117,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/two"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "362fa0b26830bfcf"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>/wt/one",
           "args": [
             "add",
@@ -137,19 +150,6 @@
             "--allow-empty",
             "-m",
             "one: begins phase 1"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "362fa0b26830bfcf"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/two"
           ],
           "ok": true,
           "out": "",
