@@ -2,6 +2,10 @@
 
 /** The environment variable that marks a guarded job's processes. */
 export const JOB_ENV: string;
+/** The environment variable that names a guarded job's note file. */
+export const NOTE_ENV: string;
+/** What a job adds to its line in the guard's log (noteGuardedJob). */
+export type GuardNote = Record<string, string | number | boolean>;
 export interface GuardLimits {
   maxProcs: number;
   maxMb: number;
@@ -63,6 +67,8 @@ export interface GuardRecord {
   heldMb: number;
   availableMb: number;
   limits: GuardLimits;
+  /** What the job noted of itself (a scoped check: its test files and lint jobs). */
+  note?: GuardNote;
 }
 export function guardRecord(o: {
   at: string;
@@ -72,7 +78,10 @@ export function guardRecord(o: {
   leastAvailableMb: number;
   limits: GuardLimits;
   stop: ({ reason: GuardReason; text: string } & Stopped) | null;
+  note?: GuardNote | null;
 }): GuardRecord;
+export function notePath(log: string, job: string): string;
+export function noteGuardedJob(fields: GuardNote, env?: NodeJS.ProcessEnv): void;
 export const realProc: ProcReader;
-/** `log` defaults to memGuardLogPath(checkout), `checkout` to the working directory; `peaks` logs the job's end whatever its peak. */
+/** `log` defaults to memGuardLogPath(checkout), `checkout` to the working directory; `peaks` logs the job's end whatever its peak; with a log, MEM_GUARD_NOTE names the note file. */
 export function guardJob(name: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<GuardSys>; checkout?: string; log?: string | null; peaks?: boolean }): string | null;
