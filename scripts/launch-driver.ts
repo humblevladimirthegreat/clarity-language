@@ -6,9 +6,11 @@
 // launch-log line, and the response the runner is waiting for. The request format is scripts/lib/launch-requests.ts.
 // It is a script of its own, not a mode of `run-queue`, so the hook that keeps sessions from driving the runner
 // (scripts/hooks/deny-run-queue.mjs) lets it through.
-import { rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { assertNever } from "../src/assert.ts";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { recordEnd } from "./conduct.ts";
@@ -16,13 +18,16 @@ import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { sessionLineStats } from "./lib/git-line-stats.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { treeCost } from "./lib/launch-cost.ts";
-import { answerableRequest, beat, cancelText, claim, launchesDir, LaunchRefusal, openRequests, pendingCancels, POLL_MS, promptPath, requestText, takeCancel, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
+import { answerableRequest, beat, cancelText, claim, driverQuiet, launchesDir, LaunchRefusal, openRequests, pendingCancels, POLL_MS, promptPath, realClock, requestText, takeCancel, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
 import { endFields } from "./lib/run-line.ts";
+import { DEFAULT_TRANSPORT, type Transport } from "./lib/run-queue-settings.ts";
+import { isRunning, readLockChecked } from "./lib/runner-lock.ts";
+import { storedSettings } from "./lib/runner-settings-store.ts";
 import { mainCheckoutRoot, repoProjectDirs } from "./lib/token-report-story.ts";
 
 /**
- * How long `wait` waits for a request by default: just under the two hours after which a session's Bash call is
- * killed. Its polls beat the heartbeat all along, so a long wait never lets a request go untaken; it only spares the
+ * How long `wait` waits for a request by default: inside the 1-hour prompt cache, so each driver turn keeps it warm,
+ * and well under the two hours after which a session's Bash call is killed. Its polls beat the heartbeat all along, so a long wait never lets a request go untaken; it only spares the
  * driver a turn each time it returns with none.
  */
 export const WAIT_MINUTES = 50;
@@ -40,18 +45,30 @@ export const cli = defineCli({
         "then the prompt to pass: one line naming the request and the prompt file beside it, which the agent reads.\n" +
         "A cancel the runner wrote comes first, printed as `launch-driver: cancel REQUEST`: stop the agent this\n" +
         "session started for REQUEST with TaskStop, then run `done REQUEST --agent ID --error cancelled`.\n" +
-        "Prints `launch-driver: no request` when none came within the time; run it again. Each poll keeps the\n" +
-        "driver's heartbeat, which the runner reads before it writes a request.",
+        "Each poll keeps the driver's heartbeat, which the runner reads before it writes a request, and reads the\n" +
+        "runner: whether it is alive, its stories in slots, and its `transport`. With no request within the time,\n" +
+        "it prints `launch-driver: no request in N min; ` and what to do next:\n" +
+        "  `run wait again`: the runner ran a story under `session`;\n" +
+        "  `the runner is idle (wait <n> of 3); run wait again`: it ran none;\n" +
+        "  `the runner has been idle for 3 waits; end the session once no agent you started is running`: the third\n" +
+        "  idle wait in a row;\n" +
+        "  `the runner is not running; end the session once no agent you started is running`: no live runner all\n" +
+        "  along, or one under `process`.\n" +
+        "A runner it saw alive that stays gone for 2 minutes (longer than a reload's restart) ends the wait at once:\n" +
+        "`launch-driver: the runner is not running; end the session once no agent you started is running`; a gap\n" +
+        "still open at the time is waited out. The count of idle waits is kept beside the heartbeat in\n" +
+        "`driver-idle.json`: every other end of a wait sets it back to 0, and a wait begun with the heartbeat quiet\n" +
+        "(a new driver session) counts from 0.",
       flags: {
         minutes: {
           type: "string",
           value: "N",
           default: String(WAIT_MINUTES),
           check: (n) => /^[1-9]\d*$/.test(n) || "a whole number of minutes above 0",
-          help: "how long to wait for a request before printing `no request`",
+          help: "how long to wait for a request before printing what the driver does next",
         },
       },
-      exits: { 0: "a request was claimed and printed, or none came within the time" },
+      exits: { 0: "a request or cancel was printed, or what the driver does next once none came" },
     },
     done: {
       summary:
@@ -72,6 +89,14 @@ export const cli = defineCli({
 /** What a wait returns: a request it claimed, for the driver to launch, or a cancel it took, for the driver to stop. */
 export type WaitEntry = { kind: "launch"; request: StoredRequest & { promptFile: string } } | { kind: "cancel"; request: StoredRequest };
 
+/** One poll: beats the heartbeat, then takes the oldest cancel in `dir`, else claims the oldest open request; null when there is neither. */
+function takeNext(dir: string, now: Date, pid: number): WaitEntry | null {
+  beat(dir, now, pid);
+  for (const request of pendingCancels(dir)) if (takeCancel(dir, request.id, now, pid)) return { kind: "cancel", request };
+  for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return { kind: "launch", request: withPromptFile(dir, request) };
+  return null;
+}
+
 /**
  * Takes the oldest cancel the runner wrote in `dir` (`pendingCancels`), else claims the oldest open request, polling
  * until `timeoutMs` has passed, and beating the heartbeat at each poll; null when none came. A cancel comes first, so
@@ -80,12 +105,132 @@ export type WaitEntry = { kind: "launch"; request: StoredRequest & { promptFile:
 export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<WaitEntry | null> {
   const deadline = clock.now() + timeoutMs;
   for (;;) {
-    const now = new Date(clock.now());
-    beat(dir, now, pid);
-    for (const request of pendingCancels(dir)) if (takeCancel(dir, request.id, now, pid)) return { kind: "cancel", request };
-    for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return { kind: "launch", request: withPromptFile(dir, request) };
+    const entry = takeNext(dir, new Date(clock.now()), pid);
+    if (entry) return entry;
     if (clock.now() >= deadline) return null;
     await clock.sleep(POLL_MS);
+  }
+}
+
+/** How many idle waits in a row end the driver session (`driverWait`). */
+export const IDLE_WAITS = 3;
+
+/** How long a runner a wait saw alive must stay gone before the wait returns early: longer than a reload's restart. */
+export const RUNNER_GONE_MS = 2 * 60_000;
+
+/** The file in the launches dir, beside the heartbeat, that holds the count of idle waits in a row: `{ "idleWaits": n }`. */
+export const IDLE_FILE = "driver-idle.json";
+
+/** What one poll of a wait reads of the runner: whether it is alive, its stories in slots, and its `transport`. */
+export type RunnerView = { alive: boolean; stories: readonly string[]; transport: Transport };
+
+/**
+ * The runner of the main checkout `root` as a wait reads it: alive by `isRunning`, its stories from the lock
+ * (`readLockChecked`; none from a lock it cannot read), and `transport` from the settings (`DEFAULT_TRANSPORT` while
+ * the store holds none). The lock and the settings are read only while the runner is alive.
+ */
+export function runnerView(root: string): RunnerView {
+  if (!isRunning(root).running) return { alive: false, stories: [], transport: DEFAULT_TRANSPORT };
+  const read = readLockChecked(root);
+  // fallback: a stale lock: one removed or rewritten unusable since `isRunning` read it holds no story
+  const stories = read.ok ? (read.lock?.stories ?? []) : [];
+  // fallback: optional data: a store that holds no settings yet has the default transport
+  const transport = storedSettings(root, { readOnly: true })?.transport ?? DEFAULT_TRANSPORT;
+  return { alive: true, stories, transport };
+}
+
+/**
+ * What a driver's wait ends in, and so what the driver does next: a request or a cancel (`WaitEntry`); `busy`, no
+ * request in the time while the runner ran a story under `session`; `idle`, the `wait`-th idle wait in a row under
+ * `session`, below `IDLE_WAITS`; `idle-end`, the `IDLE_WAITS`-th; `gone`, a runner it saw alive gone for
+ * `RUNNER_GONE_MS`, returned at once; `none`, no live runner in the whole time, or one under `process`.
+ */
+export type DriverTurn = WaitEntry | { kind: "busy" } | { kind: "idle"; wait: number } | { kind: "idle-end" } | { kind: "gone" } | { kind: "none" };
+
+/** What `driverWait` reaches outside: the clock, the runner (`runnerView` in the CLI), and the pid it beats as. */
+export type WaitEnv = { clock: LaunchClock; runner: () => RunnerView; pid?: number };
+
+/** The count of idle waits in a row kept in `dir` (`IDLE_FILE`); 0 when there is none. Throws, naming the file, on one that holds no count. */
+export function idleWaits(dir: string): number {
+  const file = join(dir, IDLE_FILE);
+  if (!existsSync(file)) return 0;
+  const n: unknown = (JSON.parse(readFileSync(file, "utf8")) as { idleWaits?: unknown }).idleWaits;
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0) throw new Error(`${file} holds no count of idle waits: ${JSON.stringify(n)}`);
+  return n;
+}
+
+function setIdleWaits(dir: string, n: number): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, IDLE_FILE), `${JSON.stringify({ idleWaits: n })}\n`);
+}
+
+/**
+ * The driver's wait (queues.md#the-driver-session): `waitForRequest`'s polls, reading the runner (`env.runner`) at
+ * each one, until a request or a cancel comes or `timeoutMs` has passed; then what the runner did says the turn
+ * (`DriverTurn`). A runner seen alive and then gone returns `gone` once it has stayed gone `RUNNER_GONE_MS`, so a
+ * reload's restart, when its child exits and a new one takes the lock, returns nothing; a gap still open at the
+ * deadline is waited out, so the wait may run up to `RUNNER_GONE_MS` past it. The count of idle waits in `dir`
+ * (`IDLE_FILE`) goes up by one for an `idle` wait, which a wait that begins with the heartbeat quiet (`driverQuiet`,
+ * read before its first beat: a new driver session) counts from 0, and goes back to 0 at any other end, `idle-end`
+ * among them.
+ */
+export async function driverWait(dir: string, timeoutMs: number, env: WaitEnv): Promise<DriverTurn> {
+  const { clock, runner, pid = process.pid } = env;
+  const before = driverQuiet(dir, clock.now()) === null ? idleWaits(dir) : 0;
+  const deadline = clock.now() + timeoutMs;
+  let seen: RunnerView | null = null;
+  let goneSince: number | null = null;
+  let sawStory = false;
+  const end = (turn: DriverTurn, count = 0): DriverTurn => {
+    setIdleWaits(dir, count);
+    return turn;
+  };
+  for (;;) {
+    const now = clock.now();
+    const entry = takeNext(dir, new Date(now), pid);
+    if (entry) return end(entry);
+    const view = runner();
+    if (view.alive) {
+      seen = view;
+      goneSince = null;
+      if (view.stories.length > 0) sawStory = true;
+    } else if (seen) {
+      goneSince ??= now;
+      if (now - goneSince >= RUNNER_GONE_MS) return end({ kind: "gone" });
+    }
+    if (now >= deadline && goneSince === null) {
+      if (!seen || seen.transport !== "session") return end({ kind: "none" });
+      if (sawStory) return end({ kind: "busy" });
+      const wait = before + 1;
+      return wait >= IDLE_WAITS ? end({ kind: "idle-end" }) : end({ kind: "idle", wait }, wait);
+    }
+    await clock.sleep(POLL_MS);
+  }
+}
+
+/** What the driver should do once the runner is not running. */
+const END_SESSION = "end the session once no agent you started is running";
+
+/** The line `wait` prints for `turn`, after a wait of `minutes` minutes. */
+export function turnText(turn: DriverTurn, minutes: string | number): string {
+  const lead = `launch-driver: no request in ${minutes} min; `;
+  switch (turn.kind) {
+    case "launch":
+      return requestText(turn.request);
+    case "cancel":
+      return cancelText(turn.request);
+    case "busy":
+      return `${lead}run wait again`;
+    case "idle":
+      return `${lead}the runner is idle (wait ${turn.wait} of ${IDLE_WAITS}); run wait again`;
+    case "idle-end":
+      return `${lead}the runner has been idle for ${IDLE_WAITS} waits; ${END_SESSION}`;
+    case "gone":
+      return `launch-driver: the runner is not running; ${END_SESSION}`;
+    case "none":
+      return `${lead}the runner is not running; ${END_SESSION}`;
+    default:
+      return assertNever(turn, "driver turn");
   }
 }
 
@@ -147,10 +292,8 @@ async function main(): Promise<void> {
   const mainRoot = mainCheckoutRoot(REPO_ROOT);
   const dir = launchesDir(mainRoot);
   if (parsed.command === "wait") {
-    const clock = { now: () => Date.now(), sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
-    const entry = await waitForRequest(dir, Number(parsed.flags.minutes) * 60_000, clock);
-    if (!entry) console.log(`launch-driver: no request in ${parsed.flags.minutes} min; run wait again`);
-    else console.log(entry.kind === "cancel" ? cancelText(entry.request) : requestText(entry.request));
+    const turn = await driverWait(dir, Number(parsed.flags.minutes) * 60_000, { clock: realClock, runner: () => runnerView(mainRoot) });
+    console.log(turnText(turn, parsed.flags.minutes));
     return;
   }
   const { request: id } = parsed.args;
