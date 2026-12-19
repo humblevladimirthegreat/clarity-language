@@ -4,7 +4,11 @@
  * pending reload and why (`pendingReload`), and set or clear the focus epic (`askFocus`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
  * the landings' `skipRetro`) and every writer goes through here. No CLI.
  */
+import { existsSync } from "node:fs";
+
 import type { Who } from "./backlog-record.ts";
+import { checkoutAt } from "./checkouts.ts";
+import { epicFile, epicPath } from "./plan-paths.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { limitsLine, logStamp, type RunnerSettings, standingLine, NO_STANDING } from "./run-queue-settings.ts";
 import { type SettingsCommand, settingsOfRows } from "./runner-settings-commands.ts";
@@ -35,9 +39,10 @@ export function sendSettings(root: string, command: SettingsCommand, by: Who): S
 /**
  * Sets the standing key `focusEpic` to epic `epic` (a file name, `.md` included), moving it from any other, or with
  * null clears whatever it holds, with one settings command as `by` (`settings-mark`), whether or not a runner runs;
- * `ok` false with the store's refusal (a Claude Code session's, a name that is no epic file name).
+ * `ok` false for an epic with no file under `root`, or with the store's refusal (a Claude Code session's).
  */
 export function askFocus(root: string, epic: string | null, by: Who): { ok: boolean; message: string } {
+  if (epic !== null && !existsSync(epicPath(checkoutAt(root), epicFile(epic)))) return { ok: false, message: `run-queue: no epic file ${epic}` };
   const held = epic === null ? (storedSettings(root)?.focusEpic ?? null) : epic;
   if (held === null) return { ok: true, message: "run-queue: no focus epic is set" };
   const sent = sendSettings(root, { kind: "settings-mark", key: "focusEpic", id: held, on: epic !== null }, by);

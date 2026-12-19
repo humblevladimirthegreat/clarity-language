@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { WHOS, type Who } from "./backlog-record.ts";
@@ -8,6 +10,7 @@ import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-setti
 import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
 import { askFocus, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { EPICS_DIR } from "./plan-paths.ts";
 
 const AT = "2026-12-12T10:00:00.000Z";
 /** The one subject of every settings command. */
@@ -55,7 +58,10 @@ describe("the runner's settings commands", () => {
 
   it("askFocus sets the focus epic as its writer, moves it, clears it with null, and is refused for a Claude Code session", () => {
     const root = rootWith(BASE);
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    for (const name of ["alpha.md", "beta.md"]) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n`);
     try {
+      assert.deepEqual(askFocus(root, "gone.md", "user"), { ok: false, message: "run-queue: no epic file gone.md" });
       assert.deepEqual(askFocus(root, null, "user"), { ok: true, message: "run-queue: no focus epic is set" });
       assert.equal(askFocus(root, "alpha.md", "user").ok, true);
       assert.equal(storedSettings(root)?.focusEpic, "alpha.md");

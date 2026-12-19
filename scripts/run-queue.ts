@@ -52,7 +52,7 @@
 // a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, rmSync } from "node:fs";
+import { createWriteStream, mkdirSync, rmSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -65,7 +65,7 @@ import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { pickStory, type PickRead, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { epicFile, epicPath, type PhaseName, runLogFile } from "./lib/plan-paths.ts";
+import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
@@ -1226,12 +1226,7 @@ async function main(): Promise<void> {
     return;
   }
   if (args.mode === "focus") {
-    const epic = args.focusEpic ?? null;
-    if (epic !== null && !existsSync(epicPath(checkoutAt(REPO_ROOT), epicFile(epic)))) {
-      console.error(`run-queue: no epic file ${epic}`);
-      process.exit(2);
-    }
-    const asked = askFocus(REPO_ROOT, epic, settingsWriter());
+    const asked = askFocus(REPO_ROOT, args.focusEpic ?? null, settingsWriter());
     (asked.ok ? console.log : console.error)(asked.message);
     if (!asked.ok) process.exit(2);
     return;
