@@ -1,14 +1,14 @@
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done (the classification); split after it at the user's word, so this story now writes the word-shape rows alone and waits on story `forms-shape-terms`.
+**Status:** IN PROGRESS, 2026-12-19, phase 2 under way (the runner's phase 1 after the split: story `forms-shape-terms` has landed, so the rows are written in its terms).
 **Landable cut:** C1: D1 holds through it.
 
-The story's handoff: what later phases need from phase 1, in the sections of the handoff (`conducting.md#consolidate`). The classification below is the phase 1 report the story asks for (D1); it carries the measurements later phases set their tests by. Before phase 2, the branch is rebased onto `main` with story `forms-shape-terms` landed, since the rows are written in the terms it adds.
+The story's handoff: what later phases need from phase 1, in the sections of the handoff (`conducting.md#consolidate`). The classification below is the phase 1 report the story asks for (D1); it carries the measurements later phases set their tests by.
 
 ## Work map
 
-- D1: C1, holds (this phase).
+- D1: C1, holds (phase 1).
 - D2: C2, open.
 - D3: C2, open (the matcher `forms-shape-terms` leaves reads the shape rows too).
-- D4: C3, open.
+- D4: C2, open (the overlap check sits in the files of the rows check, so its cluster joined C2).
 - D5: C2, open.
 - D6: C2, open.
 - D7: C4, open.
@@ -16,8 +16,7 @@ The story's handoff: what later phases need from phase 1, in the sections of the
 - D9: C5, open (each cluster also runs `verify --changed`).
 
 - C1 (D1): landable (a handoff only; no code changed).
-- C2 (D2, D3, D5, D6): landable (new rows and a function table that only the matcher and the rows checks read).
-- C3 (D4): landable (a rows check over the shape rows, green on rows that state their priorities).
+- C2 (D2, D3, D4, D5, D6): landable (new rows, a function table and checks that only the matcher and the rows checks read; the parser gains start rules only).
 - C4 (D7): landable (the grammar-tables page states the rows).
 - C5 (D8, D9): landable (the close: `engine-diff` and the full verify).
 
@@ -33,12 +32,11 @@ none: phase 1 changed no file but this handoff.
 
 In order. Sizes are `outline --cluster` on the files each reads, times its factor. The templates went to story `forms-shape-terms`, the differential harness to `forms-word-diff`, the generator to `forms-word-gen-compounds` and `forms-word-gen-words`, and the number body to `forms-number-shapes`; **Facts** keeps what phase 1 measured for them, and their bodies carry it too.
 
-1. **C2 (D2, D3, D5, D6): the word-shape rows and the functions that stay.** A new grammar file of the rows for the 35 word-shape rules (decision settled below: one file, `src/grammar/word-shapes.ts`), in the shape terms story `forms-shape-terms` adds to `src/grammar/types.ts`; the `GrammarFile` field that holds them (`src/grammar/types.ts`, near line 1103) and `src/grammar/index.ts`; the function table with a reason per key, a new `src/parse/word-fns.ts` with its test, modelled on `src/interpret/predicate-fns.ts`: the 10 keys of the word shapes (`spanPayload`, `splitHookCompound`, `spanNotBlank`, `spanEnding`, `endingAfterBody`, `citedNumberHasBody`, `numericBodyOk`, `bodyPosOk`, `blBodyOk`, `clusterRootOk`); `src/parse/word-shape.ts` reading the rows as it reads the templates (D3); the check that lays the rows over today's grammar (D6): strings drawn from each row parse with its family, and each word-shape string the corpus accepts is matched by a row of its family. Reads `src/parse/word.peggy` whole (~11.6k tokens). ~56k, plus about 55 rows written.
-2. **C3 (D4): the overlap check.** `src/grammar/check.ts` (lines 60-140, where the word-shape checks are wired), a new check beside `src/grammar/check-word-shape.ts`, its test. ~17k.
-3. **C4 (D7): the page.** `docs/meta/grammar-tables.md`, *Functions that stay* (lines 51-57) and a section on the shape rows beside the one on the shape terms `forms-shape-terms` adds. ~36k.
-4. **C5 (D8, D9): the close.** `npm run engine-diff -- --diff` and the full verify.
+1. **C2 (D2, D3, D4, D5, D6): the word-shape rows, the functions that stay, and their checks.** The shape terms' additions in `src/grammar/types.ts` (lines 553-635) and the `GrammarFile` field (line 1183); a new grammar file `src/grammar/shape-rows.ts` of the rows, registered in `src/grammar/index.ts`; the function table `src/parse/word-shape-fns.ts` (10 lines today, `WORD_SHAPE_FNS`), with a test; `src/parse/word-shape.ts` reading the shape rows (D3), with `src/parse/word-shape.test.ts`; the start rules the hand-written rules need, in `package.json`'s `generate:word` and `src/generated/word-parser.js`; a new `src/parse/shape-draw.ts` that draws strings from a shape (D4, D6); the rows check in `src/grammar/check-word-shape.ts` and its wiring in `src/grammar/check.ts` (lines 97-193), including the overlap check (D4); the check over the hand-written grammar (D6), a new `src/grammar/shape-rows.test.ts`. Reads `src/parse/word.peggy` (read in this phase). ~90k with the rows written.
+2. **C4 (D7): the page.** `docs/meta/grammar-tables.md`, *Functions that stay* (lines 51-57) and a section on the shape rows after *The shape terms* (lines 86-96). ~15k.
+3. **C5 (D8, D9): the close.** `npm run engine-diff -- --diff` and the full verify.
 
-**Forecast.** Phase 2 C2 and C3 (~100k with the rows), phase 3 C4 and the close (the fixed close phase, since the story adds grammar rows): **3 phases** with phase 1, the size set after the second split.
+**Forecast.** This phase C2, then C4 and the close if the context allows, else a phase for them: **3 phases** with phase 1, the size set after the second split.
 
 ## Open files
 
@@ -163,7 +161,10 @@ The vocabulary the S and P rows need (and the templates share, D3):
 
 ## Decisions settled
 
-- **The rows live in one file**, `src/grammar/word-shapes.ts`, in priority order within each choice (Autonomous, code shape): the generator and the overlap check read one ordered list, and no family page owns a word shape's PEG order.
+- **The rows live in one file**, in priority order within each choice (Autonomous, code shape): the generator and the overlap check read one ordered list, and no family page owns a word shape's PEG order. Phase 2 named it `src/grammar/shape-rows.ts`, not `word-shapes.ts`: `src/grammar/word-shapes.test.ts` already tests the reservation rows' shapes, and would read as the rows' test.
+- **The shape-row format** (Review later, medium; its own commit and ledger line, since the generator stories build on it): a row is `{ id: "<rule>.<n>", shape }`, one per alternative of a rule of `word.peggy`, `n` its place from 1; priority ranks the rows of one rule only, the higher first, and the rows stand in that order. An inline ordered choice whose order matters becomes a rule of its own (`(ClusterRoot / ContentRoot)` is `PlainRoot`, `citation`'s compound choice `CitedCompound`), which is the same PEG. A `shape` part names a reservation row, a rule of the shape rows, or a rule that stays hand-written, held in `WORD_SHAPE_FNS` under the rule's own name with its `ends` and `samples` (the number body's three, `BracketedPayload`, `ForeignPayload`, `hookCompound`). Field keys are paths into the analysis (`family.kind`), in the analysis's key order, inherited fields first; a shape whose analysis is one value states `value`; `{ given: part, field? }` reads what a `shape` part gives; `constant` may be `[]`; a glyph part's `carried` values are keyed by the glyph; a field that is missing or `false` is dropped; `raw` is the generator's frame. The word end, `WordEnd`, is `{ notFollowedBy: { rest: true } }`.
+- **A check reads the parts' spans and the hand-written grammar's analyses** (Autonomous, code shape): a `check` part's test gets the spans of the parts its row has read, and a test that needs an analysis (a number stem's groups, a body's family) reads it from the default parser's rule in peggy's library mode, so the ported predicates (`numericBodyOk`, `bodyPosOk`, `blBodyOk`) take the same arguments as in the template; the rows check over the grammar (D6) catches a port that drifts.
+- **Two shape rows overlap** (Autonomous, following the grammar): two rows of one rule both laid from the start of one string, each over some prefix of it, since a PEG choice commits to the first that matches a prefix; the strings are those drawn from the rule's rows.
 - **Every top-level row is anchored** at the word's end (Autonomous, following the grammar): the anchor probe changed none of 2,301,196 strings.
 - **A rejection is the same only with the same peggy message** (Autonomous, stated by an owner: the epic's **Design authority** line, *No spelling, reading, rejection or message changes*): the inspector shows the expected list. So each row mirrors its hand-written alternative part for part, and a predicate stays at the point it stands at today; restating a predicate as split rows (as `endingAfterBody` could be) would change the expected list (`g+l` today: *Expected "%", "%*", ".", …, "rl", "rm", "rn", or [0-9] but "l" found.*).
 - **Decision 5 of `forms-from-rows.md#open-decisions`** (blocking, Scope; the user, 2026-12-19): (b), the number body is generated too.
