@@ -1,48 +1,71 @@
-**Status:** IN PROGRESS, 2026-12-19, phase 2 under way (the runner's phase 1 after the split: story `forms-shape-terms` has landed, so the rows are written in its terms).
-**Landable cut:** C1: D1 holds through it.
+**Status:** IN PROGRESS, 2026-12-19, phase 2 done (the runner's phase 1 after the split): the rows, the functions, the matcher and the page; the rows' checks are left.
+**Landable cut:** C4: D1, D2, D3, D5 and D7 hold through it.
 
 The story's handoff: what later phases need from phase 1, in the sections of the handoff (`conducting.md#consolidate`). The classification below is the phase 1 report the story asks for (D1); it carries the measurements later phases set their tests by.
 
 ## Work map
 
 - D1: C1, holds (phase 1).
-- D2: C2, open.
-- D3: C2, open (the matcher `forms-shape-terms` leaves reads the shape rows too).
-- D4: C2, open (the overlap check sits in the files of the rows check, so its cluster joined C2).
-- D5: C2, open.
-- D6: C2, open.
-- D7: C4, open.
+- D2: C2, holds (phase 2).
+- D3: C2, holds (phase 2).
+- D4: C3, open.
+- D5: C2, holds (phase 2).
+- D6: C3, open.
+- D7: C4, holds (phase 2).
 - D8: C5, open.
 - D9: C5, open (each cluster also runs `verify --changed`).
 
 - C1 (D1): landable (a handoff only; no code changed).
-- C2 (D2, D3, D4, D5, D6): landable (new rows, a function table and checks that only the matcher and the rows checks read; the parser gains start rules only).
+- C2 (D2, D3, D5): landable (new rows and a function table that only the matcher reads; the parser gains start rules only).
+- C3 (D4, D6): landable (the rows' checks, green once the rows hold).
 - C4 (D7): landable (the grammar-tables page states the rows).
 - C5 (D8, D9): landable (the close: `engine-diff` and the full verify).
 
 ## Done items that hold
 
 - D1: phase 1, the classification under **Facts**, measured by `tmp/scratch/order-probe.ts` (described there).
+- D2, D5: phase 2, `src/grammar/shape-rows.ts` and `WORD_SHAPE_FNS`; each row passes `checkWordShape` (`src/parse/word-shape.test.ts`).
+- D3: phase 2, `shapeRowMatches` lays the rows over words of each family, checks and hand-written rules included (`src/parse/word-shape.test.ts`).
+- D7: phase 2, `docs/meta/grammar-tables.md#shape-rows` and *Functions that stay*.
 
 ## Closed files
 
-none: phase 1 changed no file but this handoff.
+- `src/grammar/types.ts`
+- `src/grammar/check-word-shape.ts`
+- `src/grammar/index.ts`
+- `src/grammar/check.test.ts`
+- `src/parse/word-shape.ts`
+- `src/parse/word-shape-fns.ts`
+- `src/parse/word-shape.test.ts`
+- `src/generated/word-parser.js`
+- `package.json`
+- `src/grammar/shape-rows.ts` (closed, but C3 fixes a row there, under **Incidents**, where its checks show it wrong)
 
 ## Clusters left
 
 In order. Sizes are `outline --cluster` on the files each reads, times its factor. The templates went to story `forms-shape-terms`, the differential harness to `forms-word-diff`, the generator to `forms-word-gen-compounds` and `forms-word-gen-words`, and the number body to `forms-number-shapes`; **Facts** keeps what phase 1 measured for them, and their bodies carry it too.
 
-1. **C2 (D2, D3, D4, D5, D6): the word-shape rows, the functions that stay, and their checks.** The shape terms' additions in `src/grammar/types.ts` (lines 553-635) and the `GrammarFile` field (line 1183); a new grammar file `src/grammar/shape-rows.ts` of the rows, registered in `src/grammar/index.ts`; the function table `src/parse/word-shape-fns.ts` (10 lines today, `WORD_SHAPE_FNS`), with a test; `src/parse/word-shape.ts` reading the shape rows (D3), with `src/parse/word-shape.test.ts`; the start rules the hand-written rules need, in `package.json`'s `generate:word` and `src/generated/word-parser.js`; a new `src/parse/shape-draw.ts` that draws strings from a shape (D4, D6); the rows check in `src/grammar/check-word-shape.ts` and its wiring in `src/grammar/check.ts` (lines 97-193), including the overlap check (D4); the check over the hand-written grammar (D6), a new `src/grammar/shape-rows.test.ts`. Reads `src/parse/word.peggy` (read in this phase). ~90k with the rows written.
-2. **C4 (D7): the page.** `docs/meta/grammar-tables.md`, *Functions that stay* (lines 51-57) and a section on the shape rows after *The shape terms* (lines 86-96). ~15k.
-3. **C5 (D8, D9): the close.** `npm run engine-diff -- --diff` and the full verify.
+1. **C3 (D4, D6): the rows' checks.** A new `src/parse/shape-draw.ts` that draws strings from a shape with a fixed seed (a random walk of its parts: a set's member, a glyph, a rule's row, a hand-written rule's `samples`, a repeat 1 to 3 times), keeping a string only when `matchWordShape` lays the row over it, and marking every row a kept string passed through, so each row is reached (alone, or through a row that names its rule: `HookedJoinHook.1` needs the seam after it). A new `src/grammar/check-shape-rows.ts`, wired into `checkGrammarFiles` (`src/grammar/check.ts`, lines 97-193, beside the `wordShape` checks): each row passes `checkWordShape` with the rule names as its shapes; ids are `<rule>.<n>`, a rule's rows together and numbered from 1; priorities fall in file order; and the overlap check (D4): for two rows of one rule, a string drawn from either over which `wordShapeEnds` of both gives an end fails unless both state priorities that differ. A new `src/grammar/shape-rows.test.ts` (D6): each string drawn from a row parses with the row's rule as the start rule (an in-memory `peggy.generate` of `wordGrammarFor` the default inventory, `allowedStartRules: ["*"]`; a helper rule, `PlainRoot` or `CitedCompound`, is checked through its parents, which name it, or by the rules it names), and each string of the corpus (every string of length 3 or less over the 47 symbols, 4 or less over the 18 letters, and the grammar pages' code-span words, as `pageWords` in `src/grammar/word-shapes.test.ts` gives them) that the default parser accepts in library mode is matched by a row of its family, the first of `probe_writingSpan`, `probe_freeNumber`, `probe_hook`, `probe_prefixedWord`, `probe_citation` that accepts it. Split the corpus over tests under half a second each (**Facts**, *The differential test*). Then one sentence on these checks in `docs/meta/grammar-tables.md#shape-rows` (the open file below). ~45k.
+2. **C5 (D8, D9): the close.** `npm run engine-diff -- --diff` (not run in phase 2; the parser gained start rules only) and the full verify.
 
-**Forecast.** This phase C2, then C4 and the close if the context allows, else a phase for them: **3 phases** with phase 1, the size set after the second split.
+**Forecast.** Phase 3 C3 and the close: **3 phases** with phase 1, as sized.
+
 
 ## Open files
 
-none.
+- `docs/meta/grammar-tables.md`: C3 adds one sentence to *The shape rows* (after its first paragraph, before **Priorities.**) on the two checks: the rows check fails two overlapping rows of a rule that state no priority (D4), and the new shape-rows test lays the rows over the hand-written grammar (D6). The rest of the page is done.
+
 
 ## Facts
+
+### What phase 2 built (C2)
+
+- **The rows:** `grammar.wordShapes` of `src/grammar/shape-rows.ts` (registered in `GRAMMAR_SOURCES`, but no check in `check.ts` reads `wordShapes` yet), 76 rows: the 35 rules and `PlainRoot` (`(ClusterRoot / ContentRoot)`, in `plainContent.2` and `citation.4`) and `CitedCompound` (`citation.1`'s six compounds). Priorities stand on `prefixedWord.3`/`.4`, `PrefixedBody.3`/`.4`, `xWord.4`/`.5`, `HookedJoinHook.1`/`.2`, `joinMarker.1`/`.2`/`.3`, `PlainRoot.1`/`.2`, `citation.4`/`.5`, `CitedCompound.2`/`.3`, `RolePrefix.1`/`.2` and `NounEnding.1`/`.2` (2 over 1); the overlap check may find more.
+- **The matcher** (`src/parse/word-shape.ts`): `shapeRules(rows): Map<string, WordShape>` (each rule as a choice of its rows), `shapeRowMatches(text, rows, rule, context?)` (the ids of the rule's rows that lay over the whole text), `wordShapeEnds(shape, text, context?)` (every end of the shape laid from 0, lookaheads reading the whole text), `ruleOf(row)`, `matchWordShape(shape, text, context?)`; `ShapeContext` is `{ shapes?, fns? }`. A `shape` part resolves to `context.shapes`, else to the `ends` of the `WORD_SHAPE_FNS` key of that name.
+- **The functions** (`src/parse/word-shape-fns.ts`): `WordShapeFn` is `{ why, test?(text, at, parts: PartSpans), ends?(text, from), samples? }`; `grammarRead(rule, text, from)` gives `{ value, end }` of a start rule of the default parser in library mode, memoized. Hand-written keys (with `ends`, `samples`): `WritingNumberStem`, `SpeechNumberStem`, `PoslessNumberStem`, `BracketedPayload`, `ForeignPayload`, `hookCompound`, `GeneratedHookedJoinHook`. Checks: `spanNotBlank`, `endingAfterBody`, `citedNumberHasBody`, `numericBodyOk`, `bodyPosOk`, `blBodyOk`, `clusterRootOk`; field functions: `spanEnding`, `lastLetter`. A check reading a part's analysis gives false when the rule reads another extent there.
+- **The start rules** added to `generate:word` (and so to `wordParserFor`'s parsers): `WritingNumberStem`, `SpeechNumberStem`, `PoslessNumberStem`, `BracketedPayload`, `ForeignPayload`, `hookCompound`, `GeneratedHookedJoinHook`, `PrefixedBody`. peggy 5.1.1 takes `allowedStartRules: ["*"]` for every rule.
+- **Shape check of rows:** `checkWordShape(row.shape, field, names)` with `names` the rule names passes for every row; a `shape` naming a `WORD_SHAPE_FNS` key with `ends` needs no name in `names`.
+- **The full verify in the run worktree** fails only `flashcards` (and `docs:publish`, which runs it): the worktree has no `.venv`, which the main checkout has.
 
 ### The classification (D1)
 
