@@ -8,7 +8,7 @@
   "from": "forms-word-grammar",
   "capSplit": true,
   "effort": "high",
-  "size": 4,
+  "size": 8,
   "defer_until": null,
   "areas": [
     "language",
