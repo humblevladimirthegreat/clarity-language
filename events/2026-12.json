@@ -84997,5 +84997,351 @@
       "id": "hygiene-dead-code-tooling",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T00:00:58.702Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:58.693Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "taken-up"
+    },
+    "seq": 4634,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:59.478Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4635,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:59.524Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "run-started"
+    },
+    "seq": 4636,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:00.188Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 8
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4637,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:12.470Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-code-table",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 4638,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:35.098Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "phase-started"
+    },
+    "seq": 4639,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.665Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.07
+      },
+      "finished": "1",
+      "id": "grammar-quote-normalize-once",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.07
+      }
+    },
+    "seq": 4640,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.790Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "finishing"
+    },
+    "seq": 4641,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.828Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:39.818Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "d1b5b2b51027253e3aebfad19db4ad8325264c6b",
+      "step": "retro",
+      "tip": "e7541fc7f2850e64e50936b0d0f2f18227d34966"
+    },
+    "seq": 4642,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.864Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 4643,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.888Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:39.881Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "d1b5b2b51027253e3aebfad19db4ad8325264c6b",
+      "step": "rebase",
+      "tip": "e7541fc7f2850e64e50936b0d0f2f18227d34966"
+    },
+    "seq": 4644,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:39.976Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:39.970Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "d1b5b2b51027253e3aebfad19db4ad8325264c6b",
+      "step": "rebase",
+      "tip": "419a41f9c19475c27b7362aa6ffb45bc70bd7652"
+    },
+    "seq": 4645,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:43.095Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4646,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:43.143Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:43.136Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "d1b5b2b51027253e3aebfad19db4ad8325264c6b",
+      "step": "merge",
+      "tip": "333b2bdf2f357a3a9b0bddba1e59e3eaac2cb831"
+    },
+    "seq": 4647,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:43.279Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:43.272Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "fold",
+      "tip": "333b2bdf2f357a3a9b0bddba1e59e3eaac2cb831"
+    },
+    "seq": 4648,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:43.640Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:09:43.633Z",
+      "id": "grammar-quote-normalize-once",
+      "kind": "step-begun",
+      "main": "928918703c0985f9c257d55bf0146773c33140c9",
+      "step": "cleanup",
+      "tip": "333b2bdf2f357a3a9b0bddba1e59e3eaac2cb831"
+    },
+    "seq": 4649,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:09:43.933Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 82,
+            "moved": 0,
+            "removed": 24
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 25,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 109,
+        "lines_modified": 27,
+        "lines_removed": 28
+      },
+      "id": "grammar-quote-normalize-once",
+      "kind": "done"
+    },
+    "seq": 4650,
+    "subject": {
+      "id": "grammar-quote-normalize-once",
+      "kind": "story"
+    }
   }
 ]
