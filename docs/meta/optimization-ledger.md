@@ -4267,3 +4267,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/run-queue-settings.ts`
 - **Status:** trial
 - **Runs:**
+
+### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `4c4ac9690`, `tips-from_runner-idle-and-pause.md` #2
+- **Cause:** in `runner-idle-and-pause` runner test runs hung with no per-test timeout (P4 call 44 sat 11.0 min until the Bash timeout, P5 calls 75-90 hung 2.4 and 7.4 min and bisected by hand), about 20 critical-path minutes and 350k weighted; the `npm-test-file` warning named `--test-name-pattern`, not `--test-timeout`, and fired only on a test-file edit, while P4's hang followed an edit of `scripts/lib/run-queue-world.ts`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `npm-test-file` warning: run several files with `--test-timeout=20000` and rerun a hung run with it; it also fires on `scripts/lib/run-queue-world.ts`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 20 critical-path minutes and 350k weighted tokens per run that changes the runner's waits
+- **Watch:** phase owners that run several runner test files: whether the first run carries `--test-timeout`, and whether a test run still sits until its Bash timeout or is bisected file by file
+- **Harm:** a per-test timeout that fails a slow but healthy test, so the owner reruns or chases a false failure
+- **Probe:** `phase-owner: bash /npm test -- .*run-queue/` or `hook diagnose-background`
+- **Status:** trial
+- **Runs:**
