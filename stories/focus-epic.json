@@ -1,16 +1,93 @@
 {
   "created": "2026-12-19T14:32:52.824Z",
   "life": {
+    "changes": {
+      "commits": 7,
+      "files_changed": 27,
+      "lines": {
+        "backlog": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 241,
+          "moved": 0,
+          "removed": 36
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 7,
+          "moved": 0,
+          "removed": 6
+        },
+        "other": {
+          "added": 90,
+          "moved": 0,
+          "removed": 90
+        },
+        "test": {
+          "added": 217,
+          "moved": 0,
+          "removed": 7
+        }
+      },
+      "lines_added": 555,
+      "lines_modified": 139,
+      "lines_removed": 139
+    },
     "finished": [],
-    "phase": "1",
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "c5ff2f16-cfff-4002-adc4-37fdc634d2fb"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 9.329280199999998
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-19T14:34:13.908Z"
   },
   "priority": {
@@ -20,6 +97,12 @@
   },
   "sessionBuild": {
     "claimed": "2026-12-19T14:34:13.908Z",
+    "landingBegun": {
+      "at": "2026-12-19T15:00:41.594Z",
+      "main": "8bec8ce1bc69c695c31e8aa9fd210837893e449a",
+      "step": "merged",
+      "tip": "c6c8f75b35def9f1807d032dcead6402fec1d3d4"
+    },
     "reading": {
       "resets_at": "2026-12-22T03:00:00.000Z",
       "used": 70
