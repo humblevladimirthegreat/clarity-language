@@ -12,7 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
-import { tablesOver, warmRealizer } from "../forms/lean-test-tables.js";
+import { warmRealizer } from "../forms/lean-test-tables.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
@@ -50,10 +50,7 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
   /** The texts these tests realize under the traded inventory. */
   const TEXTS = ["yel zazozon vabuvul dubogal.", "yol vabuvul dubogal.", "yul zalazun vezuvel.", "yal zalazun vezuvel."];
   let swapped: ClassifyTables | undefined;
-  /**
-   * The tables with `closed.turn`'s question and command trading spellings, and its statement and prohibition, over
-   * only the lexicon rows of TEXTS: built once for both tests, since each new tables object builds its own gloss index.
-   */
+  /** The default tables with `closed.turn`'s question and command trading spellings, and its statement and prohibition. */
   const traded = (): ClassifyTables => {
     if (swapped) return swapped;
     const moves = new Map<string, string>();
@@ -61,7 +58,7 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
       const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
       moves.set(x, y).set(y, x);
     }
-    return (swapped = tablesOver(TEXTS, movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded")));
+    return (swapped = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded") });
   };
   /** The act frame the reader records for an act word: its code, the default spelling's series and ending. */
   const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });

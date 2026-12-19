@@ -4394,12 +4394,13 @@
     "tracked": true
   },
   "src/forms/inventory-isolation.test.ts": {
-    "hash": "dd44c988ad36",
+    "hash": "cd674923a212",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6517,6 +6518,18 @@
     ],
     "tracked": true
   },
+  "src/parse/gloss-index-lazy.test.ts": {
+    "hash": "b9e5171e52ee",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/gloss-inverse.test.ts": {
     "hash": "a1dc4a42e46f",
     "reads": [
@@ -6801,7 +6814,7 @@
     "tracked": true
   },
   "src/realize/act-and-denial.test.ts": {
-    "hash": "5d668a7ace99",
+    "hash": "a4140794167e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7291,7 +7304,7 @@
     "tracked": true
   },
   "src/realize/role-letters.test.ts": {
-    "hash": "b9a0829209da",
+    "hash": "b1086805b4a9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7333,7 +7346,7 @@
     "tracked": true
   },
   "src/realize/terms-bar.test.ts": {
-    "hash": "069d84ec9f24",
+    "hash": "69e96b993044",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -878,7 +878,8 @@ function titleAgebenName(root: string, withN: boolean): string {
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
 
-function hyphenEnglish(text: string): string {
+/** A lexicon English label as a gloss writes it: lower case, words joined by `-`, no parentheses. */
+export function hyphenEnglish(text: string): string {
   return text.trim().toLowerCase().replace(/\s+/g, "-").replace(/[()]/g, "");
 }
 
