@@ -25,7 +25,6 @@ The mind map on the Inspect page shows much of this, but as a tree beside the te
 
 - **Not yet:** a stance and attitude layer (evidentials, polar particles, interjections, tone marks), muting glue words (hooks, linkers, subordinators), seam marks inside compounds, items shared after a join (SHARED), *respectively* pairs, hooked-join bounds, and a switch to turn the layer off.
 - **Spans** (`d[…]`, `d<…>`) keep their literal brackets and get no fence of their own.
-- **The `ageben` fence language.** Registering it so `vitepress dev` stops warning is a follow-up in `follow-ups.md`, not this epic.
 - **Classifying anything.** The layer never decides a reading; a construction drawn wrong is fixed through the [classification table](../../meta/interpreter.md#classification-table), as for the mind map.
 
 ## Design
@@ -66,7 +65,7 @@ Morph-gloss lines are plain text and are never touched. The spans of one blockqu
 ### Where it runs
 <a id="surfaces"></a>
 
-- **Grammar pages, at build time.** A markdown-it transform in the docs build's `markdown.config` hook marks each eligible span with elements, data attributes and classes; CSS draws the marks, and a small script or CSS alone does the hover. Grammar pages load no parser for it.
+- **Grammar pages, at build time.** A markdown-it transform in the docs build's `markdown.config` hook marks each eligible span with elements, data attributes and classes; CSS draws the marks, and a small script or CSS alone does the hover. Grammar pages load no parser for it. The same `markdown` config registers an `ageben` language for the highlighter (an alias to plain text, or a minimal grammar), so a ` ```ageben ` fence is a known tag and `vitepress dev` stops warning *The language 'ageben' is not loaded*.
 - **The Inspect page.** The viewer draws the same annotations over the pasted passage through the browser entries it already loads (`@parse-browser`, `@interpret-browser`, `@mind-map`), with the same CSS.
 
 A meta page, `docs/meta/structure-highlighting.md`, owns the drawing rules once they are built, as `mind-map.md` owns the map's, with its row in `AGENTS.md`'s editor notes table.
