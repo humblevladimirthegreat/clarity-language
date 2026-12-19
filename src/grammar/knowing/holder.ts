@@ -260,14 +260,13 @@ export const grammar = {
       noWord: true,
       // A viewpoint lateral (direction root, mid-word `th`, anchor, ending) whose anchor is a pointer stem, opening with `w`.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "y", "x"] }, min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { name: "seam", spell: ["th"], min: 1, max: 1 },
-          { name: "pointer", spell: ["w"], min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", notJobs: ["stance"] },
+          { name: "ROOT", root: true },
+          { name: "seam", set: "form.wordMark", jobs: ["reachSeam"] },
+          { name: "pointer", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "ROOT", root: true },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
         ],
       },
       status: "closed",

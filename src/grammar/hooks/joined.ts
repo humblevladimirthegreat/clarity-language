@@ -28,20 +28,14 @@ export const grammar = {
       // The letters also spell a five-letter root and its ending (`vanalul` is v + analu + l), so the shape is laid
       // only over a word that misses the lexicon.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "x", "th", "y"] }, min: 0, max: 1 },
-          { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "onset", spell: ["h", "w", "d", "y", "b", "g", "z", "m", "n", "v", "l", "r"], min: 1, max: 1 },
-          { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m"], min: 1, max: 1 },
-          {
-            name: "HOOK",
-            spell: ["ael", "aem", "aol", "aom", "oel", "oem", "ual", "uam", "uel", "uem", "uol", "uom", "al", "am", "el", "em", "ol", "om", "ul", "um"],
-            min: 1,
-            max: 1,
-          },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { optional: { name: "PoS", set: "form.roleLetter" } },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "onset", set: "form.letter", notJobs: ["openVowel", "frontVowel", "backVowel", "closeVowel", "dentalFricative", "postalveolarFricative"] },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract"] },
+          { name: "HOOK", set: "parser.EXTRA_NOUN_HOOKS" },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       wordShapeMiss: true,
@@ -57,16 +51,15 @@ export const grammar = {
       site: "hook-compounds.md#hook-prefixes",
       // word.xFamily.hookPrefix with a vowel pair that HookPrefixVowels does not hold.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "VOWELS", spell: ["aa", "au", "ea", "ee", "eo", "eu", "oa", "oo", "ou", "uu"], min: 1, max: 1 },
-          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { name: "VOWELS", glyph: ["aa", "au", "ea", "ee", "eo", "eu", "oa", "oo", "ou", "uu"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { optional: { name: "reach", glyph: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"] } },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -81,17 +74,16 @@ export const grammar = {
       site: "hook-compounds.md#hook-prefixes",
       // word.xFamily.hookPrefix with n before the seam; a root after it, so not a hooked join.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "n", spell: ["n"], min: 1, max: 1 },
-          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { name: "HOOK", set: "form.vowelSeries" },
+          { name: "n", set: "form.letter", jobs: ["alveolarNasal"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { optional: { name: "reach", glyph: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"] } },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -106,17 +98,16 @@ export const grammar = {
       site: "hook-compounds.md#hook-prefixes",
       // word.xFamily.hookPrefix with r before the seam; a root after it, so not a hooked join (which keeps r).
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "r", spell: ["r"], min: 1, max: 1 },
-          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { name: "HOOK", set: "form.vowelSeries" },
+          { name: "r", set: "form.letter", jobs: ["approximant"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { optional: { name: "reach", glyph: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"] } },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -132,17 +123,16 @@ export const grammar = {
       advice: "Plain `x` already spells the hook's `-l` reading (`guoxuvuvul`).",
       // word.xFamily.hookPrefix with l before x; a root after it, so not a hooked join.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "l", spell: ["l"], min: 1, max: 1 },
-          { name: "seam", spell: ["x"], min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { name: "HOOK", set: "form.vowelSeries" },
+          { name: "l", set: "form.letter", jobs: ["lateral"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { optional: { name: "reach", glyph: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"] } },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -159,47 +149,11 @@ export const grammar = {
       // The three of the feature: a prefix after a compound's first root; a prefix as a role compound's stem (`w`,
       // reach, part letter); a prefix with ability (`x` + vowel) after its stem.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
-          {
-            choice: [
-              {
-                group: [
-                  { name: "ROOT", root: true, min: 1, max: 1 },
-                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-                  { name: "x", spell: ["x"], min: 1, max: 1 },
-                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-                  { name: "ROOT", root: true, min: 1, max: 1 },
-                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-                ],
-              },
-              {
-                group: [
-                  { name: "w", spell: ["w"], min: 1, max: 1 },
-                  { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-                  { name: "part", slot: { letters: ["th", "z", "d", "b", "h", "g", "y", "w", "x"] }, min: 1, max: 1 },
-                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-                  { name: "ROOT", root: true, min: 1, max: 1 },
-                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-                ],
-              },
-              {
-                group: [
-                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-                  { name: "ROOT", root: true, min: 1, max: 1 },
-                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-                  { name: "x", spell: ["x"], min: 1, max: 1 },
-                  { name: "ability", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
-                ],
-              },
-            ],
-          },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { choice: [{ seq: [{ name: "ROOT", root: true }, { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 }, { name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "HOOK", set: "form.vowelSeries" }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] }, { name: "ROOT", root: true }, { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 }] }, { seq: [{ name: "w", set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", set: "form.vowelSeries" }, { name: "part", set: "form.roleLetter", notJobs: ["verb"] }, { name: "HOOK", set: "form.vowelSeries" }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] }, { name: "ROOT", root: true }, { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 }] }, { seq: [{ name: "HOOK", set: "form.vowelSeries" }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] }, { name: "ROOT", root: true }, { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 }, { name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ability", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }] }] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -215,31 +169,11 @@ export const grammar = {
       cite: [{ anchor: "hooked-joins.md#hooked-joins-endings", quote: "so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it" }, { anchor: "hooked-joins.md#hooked-joins-endings", quote: "the join part takes every join ending but `-n` with its usual reading, under any hook ending, and the hook takes no `-n` there either" }],
       // word.hookedJoin with -n on the join, n before the seam, or a stand-in coda (`rl`, `rm`, `rn`) after the join.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          {
-            choice: [
-              {
-                group: [
-                  { name: "hookEnd", spell: ["m", "r"], min: 0, max: 1 },
-                  { name: "seam", spell: ["x"], min: 1, max: 1 },
-                  { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
-                  { name: "ending", spell: ["n", "rl", "rm", "rn"], min: 1, max: 1 },
-                ],
-              },
-              {
-                group: [
-                  { name: "n", spell: ["n"], min: 1, max: 1 },
-                  { name: "seam", spell: ["x"], min: 1, max: 1 },
-                  { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
-                  { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-                ],
-              },
-            ],
-          },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
+          { name: "HOOK", set: "form.vowelSeries" },
+          { choice: [{ seq: [{ optional: { name: "hookEnd", set: "form.letter", jobs: ["labialNasal", "approximant"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "standInLocked", "standInOpen", "standInNamed"] }] }, { seq: [{ name: "n", set: "form.letter", jobs: ["alveolarNasal"] }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] }] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -255,15 +189,14 @@ export const grammar = {
       advice: "Plain `x` already spells the hook's `-l` reading (`zoxual`).",
       // word.hookedJoin with l before the seam.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "l", spell: ["l"], min: 1, max: 1 },
-          { name: "seam", spell: ["x"], min: 1, max: 1 },
-          { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
+          { name: "HOOK", set: "form.vowelSeries" },
+          { name: "l", set: "form.letter", jobs: ["lateral"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { name: "JOIN", set: "parser.JOIN_SERIES" },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
@@ -281,18 +214,17 @@ export const grammar = {
       // A role compound's stem (`w`, reach, part letter, roots), then x and a join. The join is a vowel pair: x and one
       // vowel after a role compound's stem is ability (`gwezuduyexal`).
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
-          { name: "w", spell: ["w"], min: 1, max: 1 },
-          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "part", slot: { letters: ["th", "z", "d", "b", "h", "g", "y", "w", "x"] }, min: 1, max: 1 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "seam", spell: ["x"], min: 1, max: 1 },
-          { name: "JOIN", spell: ["ae", "ao", "oe", "ua", "ue", "uo"], min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
+          { name: "w", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "reach", set: "form.vowelSeries" },
+          { name: "part", set: "form.roleLetter", notJobs: ["verb"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { name: "JOIN", set: "parser.JOIN_SERIES", notJobs: ["and", "rank/more", "not", "or-exactly-one"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,

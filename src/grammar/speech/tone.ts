@@ -226,10 +226,9 @@ export const grammar = {
       noWord: true,
       // `~` in a tone mark's place, before the word.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "mark", spell: ["~"], min: 1, max: 1 },
-          { name: "word", rest: true, min: 1, max: 1 },
+        parts: [
+          { name: "mark", glyph: ["~"] },
+          { name: "word", rest: true },
         ],
       },
       status: "closed",

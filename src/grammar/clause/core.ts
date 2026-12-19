@@ -389,11 +389,10 @@ export const grammar = {
       noWord: true,
       // The role letter, lean `l`, then the rest of the word.
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "v", "h", "th", "w"] }, min: 1, max: 1 },
-          { name: "lean", spell: ["l"], min: 1, max: 1 },
-          { name: "rest", rest: true, min: 1, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter", notJobs: ["extraNoun", "adjective", "joiner", "act"] },
+          { name: "lean", set: "form.letter", jobs: ["lateral"] },
+          { name: "rest", rest: true },
         ],
       },
       status: "open",

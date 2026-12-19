@@ -349,10 +349,9 @@ export const grammar = {
       noWord: true,
       // A span letter, then a span whose content is `=` (`<=>` is an opaque payload, and parses).
       wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "h", "w", "x", "th", "y"] }, min: 1, max: 1 },
-          { name: "span", spell: ["[=]", "(=)"], min: 1, max: 1 },
+        parts: [
+          { name: "PoS", set: "form.roleLetter" },
+          { name: "span", glyph: ["[=]", "(=)"] },
         ],
       },
       status: "open",
