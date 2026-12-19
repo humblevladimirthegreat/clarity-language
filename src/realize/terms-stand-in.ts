@@ -4,13 +4,12 @@
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { spellCode, spellFront } from "../parse/word-codes.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
 
 const byForm = new WeakMap<ClassifyTables, Map<string, string>>();
 
-/** Each stand-in word's surface (`blarl`) → its gloss (`bl-that-clause`), from the gloss index's closed forms. */
+/** Each stand-in word's surface in codes (`blarl`) → its gloss (`bl-that-clause`), from the gloss index's closed forms. */
 function standInGlosses(tables: ClassifyTables): Map<string, string> {
   let map = byForm.get(tables);
   if (!map) {
@@ -27,7 +26,7 @@ function standInGlosses(tables: ClassifyTables): Map<string, string> {
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: string, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending || !/^r[lmn]$/.test(ending) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${spellFront(pos, tables.inventory)}${spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos })}`);
+  const gloss = standInGlosses(tables).get(`${pos}${series}${ending}`);
   return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
 }
 

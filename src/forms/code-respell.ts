@@ -1,7 +1,7 @@
 /**
  * Words built in codes, spelled once (grammar-tables.md#forms-drill): the glosser's index and the realizer build each
  * word they hand to the word parser in codes, as the default inventory spells it, and gloss it under the code tables
- * (`codeTables`); one step, the respeller's word step (`respellWord`, respell.ts), then writes it as the tables'
+ * (`codeTables`); one step, the respeller's word step (`respellWordAlone`, respell.ts), then writes it as the tables'
  * inventory spells it (`spellBuilt`). The respeller's inventory comes from the tables' `FormInventory` by the parts of
  * the code table (`CODE_TABLE`, code-table.ts), so a part a trade moves needs no edit at any builder. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
 import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
-import { DEFAULT_INVENTORY, isDefaultInventory, respellWord, type Inventory, type TradeSlot } from "./respell.js";
+import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, type Inventory, type TradeSlot } from "./respell.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
 const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
@@ -107,7 +107,8 @@ function spellerOf(tables: ClassifyTables): { to: Inventory; spelled: Map<string
 }
 
 /**
- * A word built in codes as the inventory of `tables` spells it: the respeller's word step under `respellerInventory`.
+ * A word built in codes as the inventory of `tables` spells it: the respeller's word step (`respellWordAlone`, a holder's
+ * host and anchor included) under `respellerInventory`.
  * The word as it is when the inventory spells every code as itself, and when it does not parse under the default
  * inventory (a candidate no reading has, which the line's check drops).
  */
@@ -117,7 +118,7 @@ export function spellBuilt(word: string, tables: ClassifyTables): string {
   let out = speller.spelled.get(word);
   if (out !== undefined) return out;
   try {
-    out = respellWord(word, DEFAULT_INVENTORY, speller.to);
+    out = respellWordAlone(word, DEFAULT_INVENTORY, speller.to);
   } catch (error) {
     // fallback: a candidate that is no word under the default inventory has no reading, and the line's check drops it.
     if (!isParseRejection(error) && !(error instanceof UnspelledWord)) throw error;

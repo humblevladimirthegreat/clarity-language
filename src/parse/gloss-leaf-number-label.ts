@@ -8,7 +8,6 @@ import { defaultFormInventory, formOfJob, membersByJob, perInventory, type FormI
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
-import { spellCode, spellFront } from "./word-codes.js";
 
 /**
  * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
@@ -167,6 +166,8 @@ export function spokenNumberStems(label: string, inventory: FormInventory, pos =
  * A number word whose label is not a plain count or rank: a digitless exponent (`g-plus-infinity` → `grawal`, `g+e`), a
  * marker and body (`g-#-e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
+ * The word is built in codes, but for its marker, digits and number words, which no code table row trades
+ * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
  */
 export function numberLabelCandidates(core: string, index: GlossIndex): string[] {
   const blank = blankCandidates(core, index.inventory);
@@ -174,13 +175,13 @@ export function numberLabelCandidates(core: string, index: GlossIndex): string[]
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf || (leaf[2] && leaf[4])) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
-  const front = spellFront(pos, index.inventory);
+  const front = pos;
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
-    return [...(spoken ? [`${front}${spoken}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`] : []), `${front}${mark}${written.marker}${written.body}`];
+    return [...(spoken ? [`${front}${spoken}${ending}`] : []), `${front}${mark}${written.marker}${written.body}`];
   });
 }
 
@@ -200,7 +201,7 @@ function blankCandidates(core: string, inventory: FormInventory): string[] {
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "r", inventory)}`];
+  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}r`];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

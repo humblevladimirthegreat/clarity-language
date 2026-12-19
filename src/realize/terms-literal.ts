@@ -4,7 +4,7 @@
  * reader copies into its `values` (`bracket`, `marks`, `close`, `payload`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { glossToAgeben, seamGloss, seriesGlossIndex } from "../parse/gloss-inverse.js";
+import { glossToAgeben, seriesGlossIndex, writtenGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
 import { claimGloss } from "./claim.js";
@@ -59,7 +59,7 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
  * writes the name ending `l`); else the word capitalized.
  */
 export function nameLabel(word: string, tables: ClassifyTables): string {
-  const gloss = seamGloss(word, tables);
+  const gloss = writtenGloss(word, tables);
   return gloss && /^[A-Z][a-z]*$/.test(gloss) ? gloss : `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 }
 

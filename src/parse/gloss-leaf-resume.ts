@@ -4,14 +4,13 @@ import { nameRoot, PART_BY_LABEL, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT }
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { spellCode, spellFront } from "./word-codes.js";
 
-/** A resume's forms: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
+/** A resume's forms, in codes: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   const resume = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?←(.*)$/);
   if (!resume) return { forms: [] };
   const forms: string[] = [];
-  const pos = spellFront((resume[1] ?? "").replace(/-$/, ""), index.inventory);
+  const pos = (resume[1] ?? "").replace(/-$/, "");
   let body = resume[2]!;
   const front = body.match(ROLE_FRONT);
   // Role pointer: `←episode-agent.same` → `w` + `u` + `z` + `e` + **-r**; `.new` is **-l**, `.part` is **-m**.
@@ -19,7 +18,7 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (front && pointer && POINTER_BY_LABEL[pointer[1]!] !== undefined) {
     const ending = pointer[2] === "new" ? "l" : pointer[2] === "part" ? "m" : "r";
     forms.push(
-      `${pos}w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}${POINTER_BY_LABEL[pointer[1]!]}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}${suffix}`,
+      `${pos}w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}${POINTER_BY_LABEL[pointer[1]!]}${ending}${suffix}`,
     );
     return { forms, last: true };
   }
@@ -37,16 +36,16 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (pinned) {
     if (roleFront) return { forms };
     const stems = [...(quoted !== undefined ? [quoted] : (index.roots.get(body) ?? [])), ...(quoted === undefined ? builtStems(body, index) : [])];
-    for (const stem of stems) for (const pin of ["l", "m"]) forms.push(`${pos}${stem}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", `r${pin}`, index.inventory)}${suffix}`);
+    for (const stem of stems) for (const pin of ["l", "m"]) forms.push(`${pos}${stem}r${pin}${suffix}`);
     return { forms };
   }
   const roots = quoted !== undefined ? [quoted] : [...(index.roots.get(body) ?? [])];
   // A resume of **-ln** keeps the instance label (`←Azawan.instance`); the stem is the name's.
   const name = nameRoot(body.replace(/\.instance$/, ""));
   if (name) roots.push(name);
-  for (const root of roots) forms.push(`${pos}${roleFront}${root}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "r", index.inventory)}${suffix}`);
+  for (const root of roots) forms.push(`${pos}${roleFront}${root}r${suffix}`);
   // A built word's resume: its whole stem on **-r** (`z-←against-x-fight` → `zuoxuvuvur`).
-  if (!roleFront) for (const stem of builtStems(body, index)) forms.push(`${pos}${stem}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", "r", index.inventory)}${suffix}`);
+  if (!roleFront) for (const stem of builtStems(body, index)) forms.push(`${pos}${stem}r${suffix}`);
   return { forms };
 }
 

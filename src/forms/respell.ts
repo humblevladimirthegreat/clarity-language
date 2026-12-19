@@ -129,6 +129,27 @@ export function respellWord(raw: string, from: Inventory, to: Inventory): string
 }
 
 /**
+ * One word as `to` spells it, parsed under `from` (the default inventory), by every rule a text's word takes that
+ * reads the word alone ({@link respelledWords}): its parts (`spellParts`), else a holder compound's traded host
+ * (`spellHolder`), else a holder's or a lateral's traded anchor (`spellAnchor`). A resume, which reads the words before
+ * it, keeps its parts' spelling. Throws as {@link respellWord} does.
+ */
+export function respellWordAlone(raw: string, from: Inventory, to: Inventory): string {
+  requireDefault(from);
+  return spellAlone(parseWord(raw), to);
+}
+
+/** A parsed word as `to` spells it by the rules that read it alone, as {@link respellWordAlone} gives them. */
+function spellAlone(parsed: MorphWord, to: Inventory): string {
+  const parts = wordParts(parsed);
+  const { prefix } = splitWord(parts);
+  let next = spellParts(parts, parsed, to);
+  if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
+  if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
+  return next;
+}
+
+/**
  * One word of a text and where it sits: `text.slice(start, start + word.length)`, lowered as the parser reads it;
  * `inSpan` for a word inside a cite or aside span, which may quote a fragment that is no word (`d[odoze]`).
  */
@@ -288,9 +309,7 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
     const parts = wordParts(parsed);
     const { prefix, stem, tail, ending } = splitWord(parts);
     const content = parsed.family.kind === "content";
-    let next = spellParts(parts, parsed, to);
-    if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
-    if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
+    let next = spellAlone(parsed, to);
     if (next === parsed.raw && ending === "r" && stem && content) {
       const resumed = latest.get(stem);
       if (resumed !== undefined) next = prefix + resumed + tail;

@@ -54,11 +54,12 @@ describe("realizer: the discourse special term entry", () => {
     }
   });
 
-  it("glosses a pronoun as its job's word in the tables' inventory", () => {
+  it("glosses a pronoun as its job's word, built in codes, whatever the tables' inventory spells it as", () => {
     assert.equal(pronounWordLeaf("z", "speaker", tables), "z-speaker");
     assert.equal(pronounWordLeaf("y", "listener", tables), "y-listener");
     const [speaker, listener] = [formOfJob(tables.inventory, "closed.pronoun", "speaker"), formOfJob(tables.inventory, "closed.pronoun", "listener")];
     const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", new Map([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
-    assert.equal(pronounWordLeaf("z", "speaker", traded), wordLeaf(`z${listener}`, traded));
+    assert.equal(pronounWordLeaf("z", "speaker", traded), "z-speaker");
+    assert.equal(wordLeaf(`z${speaker}`, traded), "z-speaker");
   });
 });

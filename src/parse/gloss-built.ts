@@ -6,17 +6,17 @@ import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, spellCode, spellFront } from "./word-codes.js";
+import { codeInventory } from "./word-codes.js";
 
-/** Hook prefix label → the hook as it stands before the `x` seam in the given inventory (`against` → `uo`, `contrary-to` → `uom`). */
+/**
+ * Hook prefix label → the hook as it stands before the `x` seam, in codes (`against` → `uo`, `contrary-to` → `uom`):
+ * its vowels for a hook on **-l**, else the hook whole, its **-m** the abstract ending the word step spells
+ * (`HookZoneEnding`).
+ */
 const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
-  // The word parser gives a hook prefix's hook as its code, its vowels and the code of its **-l** reading; its **-m**
-  // before the seam it reads as the abstract ending (`HookZoneEnding`), written as the inventory spells that ending.
-  const concrete = formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "concrete");
-  const abstract = formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "abstract");
+  const concrete = formOfJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "concrete");
   return Object.entries(hookExtraNoun(inventory)).reduce((map, [hook, label]) => {
-    const vowels = (end: string) => hook.slice(0, -end.length);
-    const front = hook.endsWith(concrete) ? vowels(concrete) : hook.endsWith(abstract) ? vowels(abstract) + spellCode("parser.WORD_ENDING_CONSTRUCTIONS", abstract, inventory) : hook;
+    const front = hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook;
     return map.set(label, [...(map.get(label) ?? []), front]);
   }, new Map<string, string[]>());
 });
@@ -122,17 +122,17 @@ export function builtStems(body: string, index: GlossIndex): string[] {
   if (at < 0) return [];
   const [front, rest] = [body.slice(0, at), body.slice(at + 3)];
   const stems = chainStems(rest, index);
-  const hooks = hookByLabel(index.inventory).get(front) ?? [];
+  const hooks = hookByLabel(codeInventory()).get(front) ?? [];
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
   const fronts = [...hooks, ...(number ? [`${number}${about ? "m" : ""}`] : [])];
   return fronts.flatMap((head) => stems.map((stem) => `${head}x${stem}`));
 }
 
-/** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`). */
+/** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`), in codes. */
 export function builtCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])$/);
   if (!leaf) return [];
-  const front = spellFront((leaf[1] ?? "").replace(/-$/, ""), index.inventory);
-  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(index.inventory).map((ending) => `${front}${stem}${ending}`));
+  const front = (leaf[1] ?? "").replace(/-$/, "");
+  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(codeInventory()).map((ending) => `${front}${stem}${ending}`));
 }
