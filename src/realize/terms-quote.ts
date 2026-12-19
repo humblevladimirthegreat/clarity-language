@@ -5,6 +5,7 @@
  * view keeps them (`fragmentGloss`). The cite's mark is its `quote` frame's (frames-span.ts).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { bracketInside } from "./brackets.js";
 import { termEntry } from "./entries.js";
 import type { MeaningFragmentPart, MeaningReading, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
@@ -30,7 +31,10 @@ export function markCite(term: MeaningTerm, values: Readonly<Record<string, stri
 export function citeGloss(pos: string, readings: readonly MeaningReading[], write: (reading: MeaningReading) => string, values: Readonly<Record<string, string>> = { bracket: "[" }): string {
   if (readings.length !== 1) throw new Unrealized("noRule", `a cite of ${readings.length} readings`);
   const { label, close } = spanLabel(values);
-  return `${pos}-${label}[${write(readings[0]!)}]${close}`;
+  // A sentence that is one bracketed unit is written as its inside, the label's bracket standing for its own
+  // (`d[al blabahal]`, `d-CITE[in | bl-bank]`), as details-aside.ts `labeled` writes an aside.
+  const written = write(readings[0]!);
+  return `${pos}-${label}[${bracketInside(written) ?? written}]${close}`;
 }
 
 /**

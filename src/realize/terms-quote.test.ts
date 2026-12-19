@@ -36,4 +36,8 @@ describe("realizer: a cite read back", () => {
     const texts = ["zahelan d[onuren alazun] vozuyel.", "zalazun d[odoze] varuyol.", "zazozon d[azozon th(hugowul |] vezuyol."];
     assert.deepEqual(texts.flatMap(written), texts);
   });
+  it("writes a sentence that is one bracketed unit as its inside, under the cite's bracket", () => {
+    assert.equal(citeGloss("d", [reading("x")], () => "[in | bl-bank]"), "d-CITE[in | bl-bank]");
+    assert.deepEqual(written("zazozon d[al blabahal] vezuyol."), ["zazozon d[al blabahal] vezuyol."]);
+  });
 });

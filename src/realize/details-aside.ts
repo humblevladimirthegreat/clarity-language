@@ -4,6 +4,7 @@
  * (clause.md#stance-th) and an adverb may (clause.md#adverbs-h), and where the page writes each (spans.md#asides-th).
  */
 import type { MeaningDetail } from "./meaning.js";
+import { bracketInside } from "./brackets.js";
 import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
@@ -19,12 +20,7 @@ function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
  * `h-ASIDE[in | bl-bank]`).
  */
 function labeled(gloss: string): string {
-  let depth = 0;
-  const whole = gloss.startsWith("[") && [...gloss].every((c, i) => {
-    depth += c === "[" ? 1 : c === "]" ? -1 : 0;
-    return depth > 0 || i === gloss.length - 1;
-  });
-  return whole ? gloss.slice(1, -1) : gloss;
+  return bracketInside(gloss) ?? gloss;
 }
 
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
