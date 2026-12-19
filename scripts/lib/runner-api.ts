@@ -161,7 +161,7 @@ const holderSchema = z.object({ checkout: z.string().nullable(), command: z.stri
  */
 export const slotLiveSchema = z.object({
   activity: activitySchema.extend({ sub: activitySchema.extend({ type: z.string() }).nullable() }).nullable(),
-  lastCheck: z.object({ word: z.string(), passed: z.boolean(), at: z.string(), agent: z.string().nullable() }).nullable(),
+  lastCheck: z.object({ word: z.string(), passed: z.boolean().nullable(), at: z.string(), agent: z.string().nullable() }).nullable(),
   quietSince: z.string().nullable(),
   context: z.object({ tokens: z.number(), limit: z.number(), warned: z.boolean() }).nullable(),
   memory: z.object({ kb: z.number(), at: z.string(), parts: z.array(z.object({ checkout: z.string(), kb: z.number() })) }).nullable(),

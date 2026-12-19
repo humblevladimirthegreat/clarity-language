@@ -41,6 +41,9 @@ describe("runner UI: a slot's live readouts", () => {
     const failed = row({ ...base, lastCheck: { word: "tests", passed: false, at: at(2), agent: "worker" } }, "last check");
     assert.equal(failed?.text, "tests failed 2m ago (worker)");
     assert.equal(failed?.tone, "bad");
+    const ended = row({ ...base, lastCheck: { word: "full verify", passed: null, at: at(3), agent: null } }, "last check");
+    assert.equal(ended?.text, "full verify ended 3m ago");
+    assert.equal(ended?.tone, "muted");
   });
 
   it("shows `quiet for` only once quiet, naming the activity still open", () => {

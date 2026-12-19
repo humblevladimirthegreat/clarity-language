@@ -15,7 +15,9 @@ const at = (min: number): string => new Date(T0 + min * 60_000).toISOString();
 const line = (o: unknown): string => `${JSON.stringify(o)}\n`;
 const call = (min: number, id: string, name: string, input: unknown, usage?: Record<string, number>): string =>
   line({ type: "assistant", timestamp: at(min), message: { content: [{ type: "tool_use", id, name, input }], ...(usage ? { usage } : {}) } });
-const result = (min: number, id: string, isError = false): string => line({ type: "user", timestamp: at(min), message: { content: [{ type: "tool_result", tool_use_id: id, content: "x", is_error: isError }] } });
+/** A tool result; a passing one prints a pass line, which a check's verdict reads (`checkVerdict`). */
+const result = (min: number, id: string, isError = false): string =>
+  line({ type: "user", timestamp: at(min), message: { content: [{ type: "tool_result", tool_use_id: id, content: isError ? "x" : "verify: PASS, 0 new", is_error: isError }] } });
 const usage = { input_tokens: 10, cache_read_input_tokens: 140_000, cache_creation_input_tokens: 2_000 };
 /** Transcript lines as a subagent's own file holds them: every record marked `isSidechain`. */
 const side = (text: string): string => text.split("\n").filter(Boolean).map((l) => line({ ...JSON.parse(l), isSidechain: true })).join("");
@@ -43,6 +45,18 @@ describe("live stats: transcripts", () => {
     const owner = call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a");
     assert.equal(summarize(owner + side(call(3, "b", "Bash", { command: "npm test" }) + result(4, "b"))).lastCheck?.at, at(2), "a file of its own leaves a subagent's records out");
     assert.deepEqual(summarize(side(owner)).lastCheck, { word: "build", passed: true, at: at(2) }, "a subagent's own file, every record a sidechain, keeps them");
+  });
+
+  it("reads a check's verdict from its output, not its exit code, since a check piped into `tail` exits 0", () => {
+    const piped = (out: unknown): boolean | null | undefined =>
+      summarize(call(1, "a", "Bash", { command: "npm run -s verify 2>&1 | tail -15" }) + line({ type: "user", timestamp: at(2), message: { content: [{ type: "tool_result", tool_use_id: "a", content: out, is_error: false }] } })).lastCheck?.passed;
+    assert.equal(piped("verify: started: cheat-sheet blocks\nmem-guard: stopped npm run verify (pid 1) and all 41 of its processes"), false, "the memory guard's stop");
+    assert.equal(piped("verify --changed: FAIL, 5 new, 0 resolved"), false);
+    assert.equal(piped([{ type: "text", text: "build FAILED" }]), false, "a result of text blocks");
+    assert.equal(piped("3 failing tests in a.test.ts; each is listed above"), false);
+    assert.equal(piped("verify: PASS, 0 new, 2 resolved"), true);
+    assert.equal(piped("✓ all 1,234 tests passed; 0 test cost warning line(s) above"), true);
+    assert.equal(piped("waiting for memory before a heavy run"), null, "no verdict line: unknown");
   });
 
   it("shows a subagent's activity beside the owner's, marks its check, and reads the context against the threshold", () => {
