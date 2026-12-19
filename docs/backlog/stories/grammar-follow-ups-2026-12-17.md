@@ -2,8 +2,7 @@
 {
   "epic": "follow-ups.md",
   "after": [
-    "grammar-quote-normalize-once",
-    "grammar-exceptions-audit"
+    "grammar-quote-normalize-once"
   ],
   "related": [],
   "effort": "xhigh",
