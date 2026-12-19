@@ -216,12 +216,10 @@ export const grammar = {
       cite: [
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
         { anchor: "topic.md#topic-groups", quote: "`-x` on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group." },
-        { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
         { anchor: "topic.md#topic-groups", quote: "`-x` as in plurality.md#associative: on the topic word the group is the topic (`xazozonx`, `xodozelx`; `xazozorx` returns to the group); `zalen` then = the group (`xazozonx zalen vowurol.`)." },
       ],
       noTeaching: {
         "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a topic word is taught later at topic.md#topic-groups, which shows its witness.",
-        "collectives.md#where-x-sits": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a topic word is taught later at topic.md#topic-groups, which shows its witness.",
       },
       accept: ["xazozonx zazozon vowurol.", { text: "xodozelx zazozon dalen vayebel.", teach: true }, "xazozonx zalen vowurol. xazozorx zalen vehohel."],
       reject: [],
@@ -237,11 +235,9 @@ export const grammar = {
       cite: [
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
         { anchor: "holder.md#naming-a-holder", quote: "The holder word ends the way a noun for that person would:" },
-        { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
       ],
       noTeaching: {
         "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a holder is taught later at holder.md#naming-a-holder, which shows its witnesses.",
-        "collectives.md#where-x-sits": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a holder is taught later at holder.md#naming-a-holder, which shows its witnesses.",
       },
       accept: [{ text: "zalazun theyomazozonx vudurul.", teach: true }, { text: "zalazun theyomeyelx vudurul.", teach: true }],
       reject: [],
@@ -276,13 +272,10 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "collectives.md#adjectives-g", quote: "With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*." },
-        { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
         { anchor: "collectives.md#intermediate-pick-one", quote: "A plain adjective after an *and*-list applies to each member; **-x** would make them heavy only together." },
         { anchor: "collectives.md#adjectives-g", quote: "After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`)." },
+        { anchor: "collectives.md#adjectives-g", quote: "**Related form:** who is in the set uses [`-x` on the noun](/plurality#associative)." },
       ],
-      noTeaching: {
-        "collectives.md#verbs-v": "collectives.md#verbs-v states the noun and verb -x contrast before the row's form, -x on an adjective after a list, is taught in #adjectives-g, which shows its witness.",
-      },
       accept: [{ text: "zavonal zuwal zal garolemx.", teach: true }, { text: "zadorol zehorol zal garolemx.", teach: true }],
       reject: [],
       differ: [["zavonal zuwal zal garolem.", "zavonal zuwal zal garolemx."]],
