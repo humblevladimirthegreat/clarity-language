@@ -293,8 +293,8 @@ describe("solve: limits", () => {
     const because = "zalazun vehohel thahum blarl zazozon vowurol.";
     assert.equal((await follows(log("hinges", ["h3"]), q(because), base)).verdict, "unknown");
     assert.equal((await follows(log("hinges", [], [because]), q(because), base)).verdict, "yes");
-    // A frame with no statement row is beyond, through the `left` entry the statement gets.
-    const a = await follows(log("hinges", ["h3"]), q("zodozel zual vowurol."), base);
+    // A frame with no statement row is beyond, through the `left` entry the statement gets: open `zuam` with a leftover.
+    const a = await follows(log("hinges", ["h3"]), q("zodozel zuam vowurol."), base);
     assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
   });
 

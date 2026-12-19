@@ -1,0 +1,86 @@
+# Solver fixture: a closed `zual` with leftovers, with no kind, or bounded by a role compound (joins.md#everything-ua,
+# universals-domains.md#universals-domains-generics, rank-joins.md#invert-u-stacks, universals-domains.md#kind-domains).
+# Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Row 8: every K but X, each leftover `X != x`. Row 88: no kind, `holds(isa(X, K))` with K a local variable.
+# ? zalazun vezuvel. -> yes (u3); ? zazozon vezuvel. -> unknown (u3 leaves Azozon out). ? zahelan vehohel. -> yes (u5).
+
+@ u1
+zazozon gogozel.
+= Azozon is a cat.
+
+@ u2
+zalazun gogozel.
+= Alazun is a cat.
+
+@ u6
+zahelan godozel.
+= Ahelan is a dog.
+
+@ u3
+zazozon zual gogozel vezuvel.
+= Every cat but Azozon sleeps.
+
+@ u4
+zahelan zual vowurol.
+= Everything but Ahelan walks.
+
+@ u5
+zual vehohel.
+= Everything sits.
+
+# Under a say word the say word reaches each member (permission-consent.md#say-reach). Said after the set, one rule per
+# member; said first, the whole too, one wrapped term that names its leftovers, `every(all, but(..))`.
+# ? zazozon d<src/b.ts> varuyol hwuval. -> yes (u7 with each of u8 to u11); ? zazozon d<src/a.ts> varuyol hwuval. ->
+# unknown: u8, u9 and u11 leave it out, and no fact puts it in a kind for u10.
+@ u7
+z<src/b.ts> gavonal.
+= «src/b.ts» is a file-box.
+
+@ u8
+zazozon d<src/a.ts> dual varuyol hwuval.
+= The rules allow Azozon to write everything but «src/a.ts».
+
+@ u9
+zazozon d<src/a.ts> dual gavonal varuyol hwuval.
+= The rules allow Azozon to write every file-box but «src/a.ts».
+
+@ u10
+zazozon dual varuyol hwuval.
+= The rules allow Azozon to write everything.
+
+@ u11
+hwuval zazozon d<src/a.ts> dual varuyol.
+= The rules allow Azozon to write everything but «src/a.ts».
+
+# Row 89: a role compound in the kind's place names the set by its event (universals-domains.md#kind-domains), the
+# premise `holds(C[X])` the claim *PARTY VERB X* as a plain claim writes it; reach `u` with no `bl-` word, *whoever*
+# (universals-domains.md#not-every). ? zahelan vezuvel. -> yes (u12 with u13, one speaker's two turns);
+# ? zazozon vezuvel. -> yes (u14 with u15). ? zazozon d<src/a.ts> varuyol hwuval. -> yes (u16 with u17); said first,
+# the whole term is `every(set(P, C))`, the part and the event without the member.
+@ u12
+zuwen dahelan vanam.
+= I know Ahelan.
+
+@ u13
+zual gwedanam bluwen vezuvel.
+= Everyone I know sleeps.
+
+@ u14
+zazozon vowurol.
+= Azozon walks.
+
+@ u15
+zual gwuzowurol vezuvel.
+= Whoever walks sleeps.
+
+@ u16
+z<src> d<src/a.ts> vovonal.
+= «src» holds «src/a.ts».
+
+@ u17
+zazozon dual gwedovonal bl<src> varuyol hwuval.
+= The rules allow Azozon to write everything «src» holds.
+
+@ u18
+hwuval zazozon d<src/b.ts> dual gwedovonal bl<src> varuyol.
+= The rules allow Azozon to write everything «src» holds but «src/b.ts».

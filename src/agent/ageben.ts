@@ -84,12 +84,13 @@ export function translationPrompt(inputs: string | readonly string[], options: {
   return promptForPassage(list, tables, promptContext, options);
 }
 
-export type { ActionClass, Basis, CheckOptions, DecidingRecord, PermissionResult, Silence, ToolCall, Unread } from "./permissions/check.js";
+export type { ActionClass, Basis, CheckOptions, DecidingRecord, PermissionResult, ResourceKind, Silence, ToolCall, Unread } from "./permissions/check.js";
 export type { Turn } from "../interpret/log.js";
 
 /**
  * Check one tool call against a log of Ageben turns, a policy and a conversation, with the built-in lexicon: allow,
- * deny or ask, with the records that decided it (docs/meta/agent-permissions.md).
+ * deny or ask, with the records that decided it (docs/meta/agent-permissions.md). The call's `kind` and `folders` are
+ * the facts a grant over a set needs, given to the solver alone (docs/meta/agent-permissions.md#sets).
  */
 export function checkPermission(turns: readonly Turn[], call: ToolCall, options: Omit<CheckOptions, "tables"> = {}): Promise<PermissionResult> {
   return checkWith(turns, call, { ...options, tables });

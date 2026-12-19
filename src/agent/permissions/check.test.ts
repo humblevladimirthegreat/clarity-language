@@ -82,6 +82,35 @@ describe("checkPermission: the act", () => {
   });
 });
 
+describe("checkPermission: grants over sets", () => {
+  const file: ToolCall = { ...write, kind: "file" };
+  const quiet = { verdict: "deny", basis: "silence", test: undefined, records: [], unread: [] };
+  it("a grant over every file reaches a file the facts name, and not a resource with no kind", async () => {
+    const every = turns(["policy", "zazozon dual gavonal varuyol hwuval."]);
+    assert.deepEqual(await verdict(every, {}, file), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:al"], unread: [] });
+    assert.deepEqual(await verdict(every), quiet);
+  });
+  it("a ban over every file beats a person's grant for one", async () => {
+    const log = turns(["policy", "zazozon dual gavonal varuyol hwuvul."], ["ahelan", `yazozon zawan ${ACT} hwuvam.`]);
+    assert.deepEqual(await verdict(log, {}, file), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:ul"], unread: [] });
+  });
+  it("everything but X leaves X out and reaches another resource with a kind", async () => {
+    const but = turns(["policy", "zazozon d<src/a.ts> dual varuyol hwuval."]);
+    assert.deepEqual(await verdict(but, {}, file), quiet);
+    assert.equal((await verdict(but, {}, { ...file, payload: "src/b.ts" })).basis, "allowed");
+  });
+  it("everything a folder holds reaches what sits in it at any depth, and nothing outside it", async () => {
+    const held = turns(["policy", "zazozon dual gwedovonal bl<src> varuyol hwuval."]);
+    assert.equal((await verdict(held, {}, { ...write, folders: ["src"] })).basis, "allowed");
+    assert.equal((await verdict(held, {}, { ...write, payload: "src/x/a.ts", folders: ["src", "src/x"] })).basis, "allowed");
+    assert.deepEqual(await verdict(held, {}, { ...write, payload: "lib/b.ts", folders: ["lib"] }), quiet);
+  });
+  it("the facts are no record: an allowed set grant's records are its turn alone", async () => {
+    const r = await checkPermission(turns(["policy", "zazozon dual gavonal varuyol hwuval."]), { ...file, folders: ["src"] }, { tables });
+    assert.deepEqual([r.verdict, r.records.map((d) => [d.at, d.text]), r.unread], ["allow", [[0, "zazozon dual gavonal varuyol hwuval."]], []]);
+  });
+});
+
 describe("checkPermission: turns it cannot read", () => {
   it("a turn that does not parse, or that the solver leaves out, changes nothing and is reported", async () => {
     const log = turns(["policy", `zazozon ${ACT} hwuval.`], ["ahelan", `zazozon g<src/a.ts> varuyol hwuvum.`], ["ahelan", "zazozon howr hwuvum."]);
