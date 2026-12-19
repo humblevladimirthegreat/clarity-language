@@ -103,6 +103,7 @@
     "optimize": "tsx scripts/optimize.ts",
     "optimization-ledger": "tsx scripts/optimization-ledger.ts",
     "round-trip": "tsx scripts/round-trip.ts",
+    "permissions": "tsx src/agent/permissions/cli.ts",
     "realize": "tsx scripts/realize.ts",
     "realizer-tables": "tsx scripts/realizer-tables.ts",
     "reader-fields": "tsx scripts/reader-fields.ts",

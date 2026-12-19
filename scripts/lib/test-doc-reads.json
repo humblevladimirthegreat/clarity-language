@@ -3477,8 +3477,53 @@
     ],
     "tracked": true
   },
+  "src/agent/permissions/canonical.test.ts": {
+    "hash": "7e2ff22b6267",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/agent/permissions/check.test.ts": {
     "hash": "cf824e0b509c",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/agent/permissions/cli.test.ts": {
+    "hash": "121facbadb90",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/agent/permissions/fixtures/log.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/agent/permissions/question.test.ts": {
+    "hash": "c4cd9b0af4be",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/agent/permissions/readback.test.ts": {
+    "hash": "68fb88639369",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

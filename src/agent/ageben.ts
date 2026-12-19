@@ -15,7 +15,9 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { unknownWordsWith, type UnknownWord } from "../parse/unknown-words.js";
+import { canonicalText as canonicalWith } from "./permissions/canonical.js";
 import { checkPermission as checkWith, type CheckOptions, type PermissionResult, type ToolCall } from "./permissions/check.js";
+import { askState as askWith, type AskStateOptions, type StateAnswer } from "./permissions/readback.js";
 // Resolved by the bundle build: the three lexicon CSVs and the prompt context as JSON-safe data.
 import { compoundsCsv, contextData, overlaysCsv, publishedCsv } from "ageben:data";
 
@@ -85,6 +87,8 @@ export function translationPrompt(inputs: string | readonly string[], options: {
 }
 
 export type { ActionClass, Basis, CheckOptions, DecidingRecord, PermissionResult, ResourceKind, Silence, ToolCall, Unread } from "./permissions/check.js";
+export type { Question } from "./permissions/question.js";
+export type { AskStateOptions, StateAnswer } from "./permissions/readback.js";
 export type { Turn } from "../interpret/log.js";
 
 /**
@@ -94,6 +98,19 @@ export type { Turn } from "../interpret/log.js";
  */
 export function checkPermission(turns: readonly Turn[], call: ToolCall, options: Omit<CheckOptions, "tables"> = {}): Promise<PermissionResult> {
   return checkWith(turns, call, { ...options, tables });
+}
+
+/**
+ * Answer a yes / no, fill or why question about the state of a log of Ageben turns, with the built-in lexicon
+ * (docs/meta/agent-permissions.md#reading-back).
+ */
+export function askState(turns: readonly Turn[], question: string, options: Omit<AskStateOptions, "tables"> = {}): Promise<StateAnswer> {
+  return askWith(turns, question, { ...options, tables });
+}
+
+/** The state of a log of Ageben turns as its canonical text, with the built-in lexicon (docs/meta/agent-permissions.md#canonical-text). */
+export function canonicalText(turns: readonly Turn[]): string {
+  return canonicalWith(turns, { tables });
 }
 
 function firstLine(error: unknown): string {
