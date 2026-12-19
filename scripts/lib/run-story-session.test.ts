@@ -99,6 +99,15 @@ describe("run-story --session", () => {
     assert.deepEqual([w.made, claimOf(root, "c")], [[], null]);
   });
 
+  // With nothing beside it, a claim prints no such line: the first test's last line is the claim's own.
+  it("says in one line when a claim leaves no room beside the stories under way, which run on", async () => {
+    put(root, [lone("a"), lone("b", { status: "running" })]);
+    const w = fakes(root);
+    assert.equal(await sessionBuild(root, args("a"), w.deps), 0, w.lines.join("\n"));
+    assert.equal(w.lines.at(-1), "run-story: a's claim leaves no room under parallel 1, so the runner starts no story until there is room again; the stories under way run on: b");
+    assert.equal(loadBacklog(root, new Date()).stories.find((s) => s.id === "b")!.status, "running");
+  });
+
   it("claims by force past every block, a refill's included, recording forced", async () => {
     blockers(true);
     const w = fakes(root);
