@@ -263,7 +263,7 @@
     "tracked": true
   },
   "scripts/design-search.test.ts": {
-    "hash": "eceace86e21e",
+    "hash": "7a0bd57c8c58",
     "reads": [
       "package.json",
       "tsconfig.json"
