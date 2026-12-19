@@ -133,7 +133,7 @@ row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
 
 English *three hours ago* and *in three hours* count from now. In Ageben the amount goes with the channel word, the `/th/` word that says how you know the claim. Put a time [measure phrase](/measures-and-percent#measure-phrases), a unit noun with its number after it, in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event is from now. The amount is **signed**: `-` is earlier than now, `+` is later than now.
 
-Watch the number in this pair. `grugel` is minus three, with the minus marker `ru`, and `gragel` is plus three, with `ra`:
+Watch the number in this pair. `grugel` is minus three, with the minus marker `ru`{data-form=form.numberMarker.minus}, and `gragel` is plus three, with `ra`{data-form=form.numberMarker.plus}:
 
 > `zalazun thebam blugorum grugel vudurul.`
 >

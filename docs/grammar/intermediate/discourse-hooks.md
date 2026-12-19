@@ -34,10 +34,10 @@ Inbound links: npm run page-refs -- discourse-hooks.md
 
 # In fact and anyway {#in-fact-and-anyway}
 
-English *In fact*, *for example*, *among other things*, and *anyway* tie a sentence to what was said before. At the front of a sentence, Ageben uses the same hook spellings as everyday *Additionally* and *Instead* ([hooks](/hooks)). The first section gives them `-m`, for one sentence among several you could say, and `-r`, to point back to an earlier stretch of talk. The second adds two-vowel hooks for *In fact* and *For example*, and the third shows the other places in a sentence where these hooks can sit.
+English *In fact*, *for example*, *among other things*, and *anyway* tie a sentence to what was said before. At the front of a sentence, Ageben uses the same hook spellings as everyday *Additionally* and *Instead* ([hooks](/hooks)). The first section gives them `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, for one sentence among several you could say, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, to point back to an earlier stretch of talk. The second adds two-vowel hooks for *In fact* and *For example*, and the third shows the other places in a sentence where these hooks can sit.
 
 ### Opening a sentence with a hook {#discourse}
-<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r` rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
+<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading there. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #discourse | rows 7f6b447a0c08 | prose 1d2db880ffaa | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/hooks/discourse.ts)
@@ -49,16 +49,16 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   reject: an zalazun vezuvel.
 -->
 
-Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
+Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading in that place.
 
 <!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->
-| | `-l` | `-m` |
+| | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 |--|--------|--------|
-| `a` (*additionally*) | `al`: *Additionally, …* | `am`: *Among other things, …* |
-| `o` (*in other words*) | `ol`: *In other words, …* | `om`: *To put it one way, …* |
-| `e` (*instead*) | `el`: *Instead, …* | `em`: *Instead, for instance, …* |
-| `u` (*except*) | `ul`: *Except, …* | `um`: *Except, among other exceptions, …* |
+| `a`{data-form=form.forceVowel.and} (*additionally*) | `al`: *Additionally, …* | `am`: *Among other things, …* |
+| `o`{data-form=form.forceVowel.rankMore} (*in other words*) | `ol`: *In other words, …* | `om`: *To put it one way, …* |
+| `e`{data-form=form.forceVowel.orExactlyOne} (*instead*) | `el`: *Instead, …* | `em`: *Instead, for instance, …* |
+| `u`{data-form=form.forceVowel.not} (*except*) | `ul`: *Except, …* | `um`: *Except, among other exceptions, …* |
 
 Here is *additionally* with each ending. After `al`, the sentence is a single extra point, and after `am` it is one more point among others:
 
@@ -74,7 +74,7 @@ Here is *additionally* with each ending. After `al`, the sentence is a single ex
 >
 > "Alazun sleeps. Among other things, Azozon walks."
 
-The other three vowels take `-m` the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
+The other three vowels take `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
 
 > `zalazun vezuvel. em zazozon vowurol.`
 >
@@ -94,15 +94,15 @@ The other three vowels take `-m` the same way. `om …` gives one way to reword 
 >
 > "The family walks. Except, among other exceptions, Alazun doesn't walk."
 
-With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence. This is the one [hook `-r` rule](in-clause-hooks.md#hook-resume): when there's nothing listed to pick a member from, `-r` resumes what is in play, and at the front of a sentence what is in play is the talk so far.
+With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, a hook at the front points back to an earlier stretch of talk, not just the last sentence. This is the one [hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule](in-clause-hooks.md#hook-resume): when there's nothing listed to pick a member from, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes what is in play, and at the front of a sentence what is in play is the talk so far.
 
 <!-- table-source: closed@discourse-hooks.md#discourse -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `er …` | back to the main line after a side topic | *Anyway, …* | `e` ≈ replaced (the main thread again) |
-| `or …` | say an earlier point again | *As I said, …* | `o` ≈ still A (the wording again) |
-| `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a` ≈ add |
-| `ur …` | drop the last point | *Never mind that, …* | `u` ≈ undo |
+| `er …` | back to the main line after a side topic | *Anyway, …* | `e`{data-form=form.forceVowel.orExactlyOne} ≈ replaced (the main thread again) |
+| `or …` | say an earlier point again | *As I said, …* | `o`{data-form=form.forceVowel.rankMore} ≈ still A (the wording again) |
+| `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a`{data-form=form.forceVowel.and} ≈ add |
+| `ur …` | drop the last point | *Never mind that, …* | `u`{data-form=form.forceVowel.not} ≈ undo |
 
 Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleeps*), and now want the main line back. `er …` returns to it, and `el …` in the same place would replace the last claim:
 
@@ -143,7 +143,7 @@ Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleep
 **Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
-<!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
+<!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stacked-discourse | rows b392ce2be2cb | prose 88a59f124efe | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/hooks/discourse.ts)
@@ -193,7 +193,7 @@ Opening with **`ael …`** gives English *For example, …*: this sentence is on
 >
 > "The family walks. For example, Alazun walks."
 
-With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*. In the example above, `aem zalazun vowurol` would give *For example, among others, Alazun walks.* No other two-vowel hook opens a sentence: for *next*, *by the way*, and *on the contrary*, use a [linker](sentence-linkers.md#sentence-linkers).
+With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*. In the example above, `aem zalazun vowurol` would give *For example, among others, Alazun walks.* No other two-vowel hook opens a sentence: for *next*, *by the way*, and *on the contrary*, use a [linker](sentence-linkers.md#sentence-linkers).
 
 **Compare with:** inside a clause, *such as* is `am` (*including, and maybe more*).
 

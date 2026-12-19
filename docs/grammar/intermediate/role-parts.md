@@ -6,7 +6,7 @@ checkpoint:
   setting: a film set
   introduces: >-
     Reach vowels on role words; acting as on `/h/` (slot-part compound); places, tools, and times as landmarks;
-    content-rule parts (manner **`h`** pointer or compound)
+    content-rule parts (manner **`h`{data-form=form.roleLetter.adverb}** pointer or compound)
   notes: >-
     Viewpoint laterals are Intermediate on `viewpoint.md`. Include at least one content part and one acting-as item
 movedFrom:
@@ -31,8 +31,8 @@ Inbound links: npm run page-refs -- role-parts.md
 
 English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix a person's role, the role an act is done in, a quality of an event, and a landmark. In Ageben these take different forms: a **role word** names a participant or a quality of the event, and a place, tool, or time is a landmark with a hook. The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.
 
-### Reach across scenes (`e`, `a`, pairs) {#reach}
-<!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`, read as in the `th` seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th` reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. On `-l` (a new one) the reach changes nothing: `zwozel` = `zwuzel`. -->
+### Reach across scenes (`e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, pairs) {#reach}
+<!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`{data-form=form.roleLetter.nextDescriber}, read as in the `th`{data-form=form.roleLetter.stance} seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th`{data-form=form.roleLetter.stance} reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`{data-form=form.forceVowel.not}: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuzem` what they did (this time), `dwozem` their practice, their craft. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (a new one) the reach changes nothing: `zwozel` = `zwuzel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #reach | rows a48968720e54 | prose d2d5fb0dc714 | first stamp by agent 2026-12-18
 rows: 1 (src/grammar/roles/core.ts)
@@ -43,7 +43,7 @@ row reserved.roleReachAfterStem | word | closed
   reject: zwazuduyethel vezuvel.
 -->
 
-English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel after `w` says which of these you mean. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. Each one reads as it does in the `th` seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e` on `/ɡ/` the party goes in a `bl-` word:
+English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel after `w`{data-form=form.roleLetter.nextDescriber} says which of these you mean. So far you've used `u`{data-form=form.forceVowel.not} and `o`{data-form=form.forceVowel.rankMore} there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. Each one reads as it does in the `th`{data-form=form.roleLetter.stance} seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e`{data-form=form.forceVowel.orExactlyOne} on `/ɡ/` the party goes in a `bl-` word:
 
 > `zazozon gwezeduyol blalazun.`
 >
@@ -51,9 +51,9 @@ English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun
 >
 > "Azozon is a teacher to Alazun."
 
-Two things are different on a role word. Its reach comes first, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word. And a role word always has a reach: a plain label can leave it out, but a role word can't. When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
+Two things are different on a role word. Its reach comes first, so a `th`{data-form=form.roleLetter.stance} reach after a role word's stem (`zwuzeduyothel`) is not a word. And a role word always has a reach: a plain label can leave it out, but a role word can't. When you can't tell which reach fits, use `u`{data-form=form.forceVowel.not}: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
 
-Reach works on [role pointers](/pronouns#role-pointers) too, the short words that point back to someone by the part they played in an earlier event. `zwuzer` is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*: after *Azozon teaches*, `zwozer` is Azozon as a teacher. With `-m`, the same two vowels tell one act from a practice. `dwuzem` is *what they did (this time)*:
+Reach works on [role pointers](/pronouns#role-pointers) too, the short words that point back to someone by the part they played in an earlier event. `zwuzer` is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*: after *Azozon teaches*, `zwozer` is Azozon as a teacher. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the same two vowels tell one act from a practice. `dwuzem` is *what they did (this time)*:
 
 > `zazozon veduyol. zahelan dwuzem vayebel.`
 >
@@ -69,7 +69,7 @@ Reach works on [role pointers](/pronouns#role-pointers) too, the short words tha
 >
 > "Azozon teaches. Ahelan sees Azozon's craft."
 
-A pointer with `-l` is [a new one](/pronouns#a-new-one), which had no part in the earlier event, so on `-l` the reach vowel changes nothing: `zwozel` says the same as `zwuzel`, *another one*.
+A pointer with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is [a new one](/pronouns#a-new-one), which had no part in the earlier event, so on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the reach vowel changes nothing: `zwozel` says the same as `zwuzel`, *another one*.
 
 > `zodozel vowurol. zwozel veruvol.`
 >
@@ -78,7 +78,7 @@ A pointer with `-l` is [a new one](/pronouns#a-new-one), which had no part in th
 > "A dog walks. Another one runs."
 
 ### Acting as (`/h/`) {#acting-as}
-<!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
+<!-- Agent summary: a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #acting-as | rows b820bb904577 | prose b1d06ef07b95 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/roles/parts.ts)
@@ -90,7 +90,7 @@ row role.actingAs | word | allowed
   teach: zazozon vezuyol hwozeduyol. ; zalazun vezuyol hwodebebul.
 -->
 
-English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
+English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, or `b`{data-form=form.roleLetter.extraNoun}), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
 
 > `zazozon vezuyol hwozeduyol.`
 >
@@ -98,7 +98,7 @@ English *as a teacher, I …* names the role the act is done in, and adds no per
 >
 > "Azozon speaks as a teacher."
 
-The reach vowel means what it means on any role word. Pair reach `e` takes its `bl-` party, as on `/ɡ/`.
+The reach vowel means what it means on any role word. Pair reach `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-` party, as on `/ɡ/`.
 
 | Ageben | English |
 |--------|---------|
@@ -109,7 +109,7 @@ The reach vowel means what it means on any role word. Pair reach `e` takes its `
 | `hwodebebul` | *as a patient* (the one a doctor treats) |
 | `hwobezuyol` | *as a confidant* |
 
-The first four rows are one role, the doer of teaching, at four reaches. The last two have a different part consonant, so the role is a different participant's. `hwodebebul` has `d`, the one the event acts on, and `hwobezuyol` has `b`, the extra `/b/` party of a telling, who is the person told.
+The first four rows are one role, the doer of teaching, at four reaches. The last two have a different part consonant, so the role is a different participant's. `hwodebebul` has `d`{data-form=form.roleLetter.object}, the one the event acts on, and `hwobezuyol` has `b`{data-form=form.roleLetter.extraNoun}, the extra `/b/` party of a telling, who is the person told.
 
 > `zalazun vezuyol hwodebebul.`
 >
@@ -158,7 +158,7 @@ Once a clause has named a landmark, you can point back to it in two ways. Resume
 >
 > "Azozon cooks with a knife. Ahelan sees the knife."
 
-Use the hook's own pointer when the landmark is a place or a means again. The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:
+Use the hook's own pointer when the landmark is a place or a means again. The pointer is the hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and no `/b/` word, and it points back to the landmark already in play:
 
 > `zazozon vuguyol aol blanewul. zahelan vuguyol aor.`
 >
@@ -185,7 +185,7 @@ When nobody has named the landmark, name it as *somewhere* with [`el blar`](/her
 *Who pays* and *who it is for* work like the named landmark. Name the person or thing in a clause on a hook, `uol` *against* or `ol` *for*, and then resume the noun. After `zazozon vuguyol ol blodozel.` (*Azozon cooks for a dog*), `dodozer` is *that dog*, the one it was cooked for.
 
 ### Content of the event {#content-of-the-event}
-<!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`); `g` the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th` a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w` how much or how intense (`dwuwowurol`, `dwuwer`); `y` the turn that said it (`dwuyowurol`, `dwuyer`); `x` what followed from it (`dwuxowurol`, `dwuxer`); `v` the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h` pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a` pointer on `g` or `w`. `th` pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it. `y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did. `x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event. -->
+<!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h`{data-form=form.roleLetter.adverb} how, when, or where it happened (`dwuhowurol`, `dwuher`); `g`{data-form=form.roleLetter.adjective} the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th`{data-form=form.roleLetter.stance} a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w`{data-form=form.roleLetter.nextDescriber} how much or how intense (`dwuwowurol`, `dwuwer`); `y`{data-form=form.roleLetter.act} the turn that said it (`dwuyowurol`, `dwuyer`); `x`{data-form=form.roleLetter.joiner} what followed from it (`dwuxowurol`, `dwuxer`); `v`{data-form=form.roleLetter.verb} the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h`{data-form=form.roleLetter.adverb} pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g`{data-form=form.roleLetter.adjective} pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w`{data-form=form.roleLetter.nextDescriber} pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a`{data-form=form.forceVowel.and} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}. `th`{data-form=form.roleLetter.stance} pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it. `y`{data-form=form.roleLetter.act} pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did. `x`{data-form=form.roleLetter.joiner} pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h`{data-form=form.roleLetter.adverb} part is a quality of the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #content-of-the-event | rows fb2a5d0e438e | prose ddab017d43b0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
@@ -308,21 +308,21 @@ The stem is still the event, and the part says which quality of it you mean. Poi
 >
 > "Azozon walks in haste. Ahelan sees the way it was done."
 
-An `h` pointer reads the words on `/h/` that tell the event's manner, state, reason or extent, as `hadurom` *in haste* does here. If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed.
+An `h`{data-form=form.roleLetter.adverb} pointer reads the words on `/h/` that tell the event's manner, state, reason or extent, as `hadurom` *in haste* does here. If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed.
 
 | Part | Names | Compound | Pointer |
 |------|-------|----------|---------|
-| `h` | how, when, or where it happened | `dwuhowurol` *a way of walking* | `dwuher` *the way it was done* |
-| `g` | the state it leaves its participant in | `dwuguguyol` *how cooked it is* | `dwuger` *the state it left them in* |
-| `th` | a reason, thought, or feeling about it | `dwuthowurol` *a reason to walk* | `dwuther` *the reason for it* |
-| `w` | how much or how intense it was | `dwuwowurol` *the amount of walking* | `dwuwer` *how much it was* |
-| `y` | the turn that said it (question, command, remark) | `dwuyowurol` *a remark about walking* | `dwuyer` *that remark* |
-| `x` | what followed from it | `dwuxowurol` *what comes of walking* | `dwuxer` *what came of it* |
-| `v` | the event itself | (no compound: the event noun is the stem, `dowurol`) | `dwuver` *that event* |
+| `h`{data-form=form.roleLetter.adverb} | how, when, or where it happened | `dwuhowurol` *a way of walking* | `dwuher` *the way it was done* |
+| `g`{data-form=form.roleLetter.adjective} | the state it leaves its participant in | `dwuguguyol` *how cooked it is* | `dwuger` *the state it left them in* |
+| `th`{data-form=form.roleLetter.stance} | a reason, thought, or feeling about it | `dwuthowurol` *a reason to walk* | `dwuther` *the reason for it* |
+| `w`{data-form=form.roleLetter.nextDescriber} | how much or how intense it was | `dwuwowurol` *the amount of walking* | `dwuwer` *how much it was* |
+| `y`{data-form=form.roleLetter.act} | the turn that said it (question, command, remark) | `dwuyowurol` *a remark about walking* | `dwuyer` *that remark* |
+| `x`{data-form=form.roleLetter.joiner} | what followed from it | `dwuxowurol` *what comes of walking* | `dwuxer` *what came of it* |
+| `v`{data-form=form.roleLetter.verb} | the event itself | (no compound: the event noun is the stem, `dowurol`) | `dwuver` *that event* |
 
-Here is a memory aid for the seven parts. Six of them you already write at the front of a word: `h` is the adverb letter (how, when, or where), `g` the adjective letter, `th` the stance letter, `w` the letter of the words that grade an adjective, `v` the verb letter, and `y` the letter that starts a new turn, as in `yol` for a command. `x` is the first letter of the consequence linkers, such as `xahom` *therefore*.
+Here is a memory aid for the seven parts. Six of them you already write at the front of a word: `h`{data-form=form.roleLetter.adverb} is the adverb letter (how, when, or where), `g`{data-form=form.roleLetter.adjective} the adjective letter, `th`{data-form=form.roleLetter.stance} the stance letter, `w`{data-form=form.roleLetter.nextDescriber} the letter of the words that grade an adjective, `v`{data-form=form.roleLetter.verb} the verb letter, and `y`{data-form=form.roleLetter.act} the letter that starts a new turn, as in `yol` for a command. `x`{data-form=form.roleLetter.joiner} is the first letter of the consequence linkers, such as `xahom` *therefore*.
 
-Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*. `v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*. Reach `a` / `e` / `o` / `u` still say how far the label reaches: `dwohowurol` is *someone's usual way of walking*, `dwahowurol` *a walking style*.
+Six of the parts build a compound on a stem, as `h`{data-form=form.roleLetter.adverb} does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*. `v`{data-form=form.roleLetter.verb} has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*. Reach `a`{data-form=form.forceVowel.and} / `e`{data-form=form.forceVowel.orExactlyOne} / `o`{data-form=form.forceVowel.rankMore} / `u`{data-form=form.forceVowel.not} still say how far the label reaches: `dwohowurol` is *someone's usual way of walking*, `dwahowurol` *a walking style*.
 
 > `zazozon vowurol. zahelan dwuver vayebel.`
 >
@@ -330,7 +330,7 @@ Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwugu
 >
 > "Azozon walks. Ahelan sees that walk."
 
-The rest of this section says what each pointer reads. A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise. A punch has a `/d/` participant here, so the state is Alazun's:
+The rest of this section says what each pointer reads. A `g`{data-form=form.roleLetter.adjective} pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise. A punch has a `/d/` participant here, so the state is Alazun's:
 
 > `zazozon dalazun vabuvul. zahelan dwuger vayebel.`
 >
@@ -346,7 +346,7 @@ With no `/d/` participant, the same pointer is Azozon's state:
 >
 > "Azozon runs. Ahelan sees the state it left Azozon in."
 
-`w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*. `dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.
+`w`{data-form=form.roleLetter.nextDescriber} always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*. `dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.
 
 > `zazozon vowurol. zahelan dwuwer vayebel.`
 >
@@ -354,7 +354,7 @@ With no `/d/` participant, the same pointer is Azozon's state:
 >
 > "Azozon walks. Ahelan sees how much it was."
 
-A `th` pointer reads [sake](/sakes) words, feeling roots, and [causation hinges](/causation) on `/th/`. With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed.
+A `th`{data-form=form.roleLetter.stance} pointer reads [sake](/sakes) words, feeling roots, and [causation hinges](/causation) on `/th/`. With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed.
 
 > `zazozon vowurol. zahelan dwuther vayebel.`
 >
@@ -362,9 +362,9 @@ A `th` pointer reads [sake](/sakes) words, feeling roots, and [causation hinges]
 >
 > "Azozon walks. Ahelan sees the reason for it."
 
-A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. A statement without an act word counts as a turn too, so in `zazozon vowurol. zahelan dwuyer vayebel.` Ahelan sees the remark that Azozon walks. With `-m`, `dwuyem` is what the saying did, apart from what it said.
+A `y`{data-form=form.roleLetter.act} pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. A statement without an act word counts as a turn too, so in `zazozon vowurol. zahelan dwuyer vayebel.` Ahelan sees the remark that Azozon walks. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuyem` is what the saying did, apart from what it said.
 
-If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:
+If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x`{data-form=form.roleLetter.joiner} pointer is that sentence's event:
 
 > `zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.`
 >
@@ -372,7 +372,7 @@ If the next sentence after an event opened with a [consequence linker](sentence-
 >
 > "Azozon punches. Therefore Alazun screams. Ahelan sees what came of it."
 
-**Compare with:** a landmark is a thing (*the house*, *the knife*), reached by resuming its noun or with a hook pointer (`aor` *with it*). An `h` part is a quality of the event (*the haste*): *how* is `dwuher`. `g` is the state the event leaves its participant in; `x` is what happens next because of it.
+**Compare with:** a landmark is a thing (*the house*, *the knife*), reached by resuming its noun or with a hook pointer (`aor` *with it*). An `h`{data-form=form.roleLetter.adverb} part is a quality of the event (*the haste*): *how* is `dwuher`. `g`{data-form=form.roleLetter.adjective} is the state the event leaves its participant in; `x`{data-form=form.roleLetter.joiner} is what happens next because of it.
 
 ### Practice {#intermediate-practice}
 
@@ -468,7 +468,7 @@ z-Azozon | v-go | [from | bl-mask] . z-Alazun | v-walk | from.there
 
 z-Ahelan | d-episode-manner-walk | v-see
 
-**`h`** names how walking goes; **`z`** would be someone who walks.
+**`h`{data-form=form.roleLetter.adverb}** names how walking goes; **`z`{data-form=form.roleLetter.subject}** would be someone who walks.
 :::
 
 #### Fix it {#intermediate-fix-it}

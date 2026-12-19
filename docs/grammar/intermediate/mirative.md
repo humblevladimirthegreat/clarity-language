@@ -61,14 +61,14 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 >
 > "Alazun left, it turns out."
 
-The ending says how firm the expectation was that the news overturned. The three endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as how firm that expectation was: `-l` is a firm expectation, locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
+The ending says how firm the expectation was that the news overturned. The three endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as how firm that expectation was: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a firm expectation, locked in, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a loose guess. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
 <!-- table-source: overlay@mirative.md#mirative column=3 -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | MIRATIVE | how firm the overturned expectation was | `themel` a firm expectation: *astonishingly*, *I never expected that* | `themem` an ordinary expectation: *it turns out*, *surprisingly* | `themer` a loose expectation: *oh*, *as it happens* |
 
-The first example has `-m`. Here's the same news on the other two endings:
+The first example has `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Here's the same news on the other two endings:
 
 > `zalazun themel vudurul.`
 >

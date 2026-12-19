@@ -290,7 +290,7 @@ Order picks the act: `yel yal ? zazozon vowurol.` asks *Does Azozon walk?* (you 
 
 #### Endings on a pair {#stacked-endings}
 
-Each word in a pair takes one of the endings you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). Because each word has its own ending, a stack can show a soft sound over a firm act, a kind of pressure that is hard to name in English. Watch the two endings in this pair:
+Each word in a pair takes one of the endings you know from single act words: with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} you offer it and the other person is free not to take it up, and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you [hold it for now](/firm-soft#act-for-now). Because each word has its own ending, a stack can show a soft sound over a firm act, a kind of pressure that is hard to name in English. Watch the two endings in this pair:
 
 > `yom yel vabuvul dubogal zawan.`
 >

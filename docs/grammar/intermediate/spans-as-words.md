@@ -99,7 +99,7 @@ row sentence.bodyClause.topicMarker | placement | allowed
 
 To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
 
-The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
+The marker is the *letters* root `ego` as a `gl-` adjective, on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`glegol`) or `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
 <!-- generated: overlays kind=mention columns=Ageben|English -->
 | Ageben | English |
@@ -154,7 +154,7 @@ Use `glegon` when the spelling is a name. The mention is then a name as spelling
 >
 > "Azozon dislikes the name “onuren.”" (not the work)
 
-A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`). The one-word *Onuren* as the work is the ordinary `-n` word `donuren` you saw above.
+A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`). The one-word *Onuren* as the work is the ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} word `donuren` you saw above.
 
 > `zazozon d@[onuren alazun] vegugum.`
 >
@@ -175,7 +175,7 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
-<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b` span there is an error, as a plain `/b/` noun is. -->
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b`{data-form=form.roleLetter.extraNoun} span there is an error, as a plain `/b/` noun is. -->
 
 A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
@@ -187,7 +187,7 @@ A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) 
 
 The same holds for a loan word or any other span. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwuder vayebel.</code> (*Azozon saw kimchi. Alazun saw it.*), `dwuder` is the kimchi.
 
-With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again. Here `dwudel` is different kimchi:
+With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in place of `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again. Here `dwudel` is different kimchi:
 
 > <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code>
 >
@@ -207,7 +207,7 @@ As a noun, a span can also be any item of a list in `bl-`: the [hosted list](joi
 >
 > "Azozon sleeps like the dog and Ann."
 
-A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list.
+A span with plain `b`{data-form=form.roleLetter.extraNoun} there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list.
 
 ### Spans before the noun (`gl`) {#gl-spans}
 <!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself. -->
@@ -237,7 +237,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 **Compare with:** the [mention](#mention) marker is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.
 
 ### One of a title (`^@`) {#one-of-a-title}
-<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation. Two-row table: `-n` (`dazozon`) ↔ `@`, `-ln` (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
+<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
@@ -247,14 +247,14 @@ row span.mark.^@ | word | allowed
   teach: zalazun d^@<iPhone> vayebel.
 -->
 
-A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
+A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
 
-So `@` and `^@` on a span do what `-n` and `-ln` do on a word:
+So `@` and `^@` on a span do what `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} do on a word:
 
 | Means | On a word | On a span |
 |-------|-----------|-----------|
-| the named thing itself | `-n`: `dazozon` | `@`: <code>d@&lt;iPhone&gt;</code> |
-| one thing the name applies to | `-ln`: `dazozoln` | `^@`: <code>d^@&lt;iPhone&gt;</code> |
+| the named thing itself | `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `dazozon` | `@`: <code>d@&lt;iPhone&gt;</code> |
+| one thing the name applies to | `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}: `dazozoln` | `^@`: <code>d^@&lt;iPhone&gt;</code> |
 
 With `@` the sentence is about the product, and with `^@` it is about one phone:
 

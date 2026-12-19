@@ -111,7 +111,7 @@ The two differ in more than length. With `hahom` the result is part of one claim
 | *however* / *meanwhile* / *therefore* | `xezem` / `xugorom` / `xahom` | Discourse words that connect a finished sentence to the next one |
 
 ### Time hinges on a noun {#time-hinge-on-noun}
-<!-- Agent summary: a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->
+<!-- Agent summary: a time hinge with `g`{data-form=form.roleLetter.adjective} in place of `h`{data-form=form.roleLetter.adverb}, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g`{data-form=form.roleLetter.adjective} in place of `th`{data-form=form.roleLetter.stance}: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time-hinge-on-noun | rows 8f9bbfe34197 | prose 1c5ccdd70bb5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/dependents/hinges.ts)
@@ -131,7 +131,7 @@ row overlay.ovam.g | word | allowed
   teach: zalazun dowurol govam bluvodal vayebel.
 -->
 
-English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
+English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g`{data-form=form.roleLetter.adjective} as its first letter in place of `h`{data-form=form.roleLetter.adverb}, and put it right after the noun for that thing. `g`{data-form=form.roleLetter.adjective} is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
 
 <!-- table-source: overlay@more-hinges.md#time-hinge-on-noun column=Ageben -->
 | English | Ageben |
@@ -142,7 +142,7 @@ English can place one thing in time rather than the whole event (*the walk after
 | *until* | **`garum`** |
 | *by* | **`guvahum`** |
 
-The roots are the ones you learned with `h`. *Before*, for example, is `gabam` (cue: same root as `abal` *backpack*: you pack it ahead of time), and as an ordinary noun `zabal` still means *a backpack*.
+The roots are the ones you learned with `h`{data-form=form.roleLetter.adverb}. *Before*, for example, is `gabam` (cue: same root as `abal` *backpack*: you pack it ahead of time), and as an ordinary noun `zabal` still means *a backpack*.
 
 The next two sentences have the same words, apart from the hinge's first letter. Watch what *after the thunderstorm* describes:
 
@@ -169,7 +169,7 @@ The other time hinges work the same way:
 
 `garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner.
 
-Two more Beginner hinges go after a noun the same way, with `g` in place of `th`. `thezem` with a `bl-` noun was [*despite*](/dependents#hinges), and `thovam` named the aim in [*so that*](/dependents#so-that). After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there.
+Two more Beginner hinges go after a noun the same way, with `g`{data-form=form.roleLetter.adjective} in place of `th`{data-form=form.roleLetter.stance}. `thezem` with a `bl-` noun was [*despite*](/dependents#hinges), and `thovam` named the aim in [*so that*](/dependents#so-that). After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there.
 
 | Ageben | English |
 |--------|---------|

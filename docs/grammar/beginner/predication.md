@@ -35,7 +35,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #property-is-adj | rows c62533afa1ec | prose 1158b7db1ba8 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/predication/core.ts)
@@ -85,7 +85,7 @@ English can also put the quality after the verb, as in *Alazun left tired*. In A
 >
 > "Alazun is tired. Alazun leaves."
 
-To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending.
+To say someone belongs to a country or tradition (*Japanese*), use the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ending.
 
 > `zazozon gazabanam.`
 >
@@ -129,7 +129,7 @@ A kind word followed by a quality is the case above: the last `/ɡ/` word is the
 > "A dog walks."
 
 ### In the middle of an event {#in-progress}
-<!-- Agent summary: event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking). The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks). Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense (`guvuvum` = struggling). After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about. A thing root on `/ɡ/` stays a kind (`godozel` = is a dog). -->
+<!-- Agent summary: event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking). The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks). Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling). After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about. A thing root on `/ɡ/` stays a kind (`godozel` = is a dog). -->
 
 Some roots name an event (*walk*, *fight*, *sing*). On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it. English says this with *is walking*.
 
@@ -147,7 +147,7 @@ Put the same root on `/v/`, and the sentence reports the walking without saying 
 >
 > "Azozon walks."
 
-The ending picks the sense as always, so `-l` is the everyday event and `-m` is its abstract sense. The root for *fight* means *struggle* on `-m`:
+The ending picks the sense as always, so `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is the everyday event and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is its abstract sense. The root for *fight* means *struggle* on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}:
 
 > `zazozon guvuvum.`
 >
@@ -166,7 +166,7 @@ After a noun in a longer sentence, the word works like any adjective. The event 
 Only a sense that is an event has this meaning. A thing root stays a kind (`godozel`, *is a dog*), even when English also uses its word as a verb.
 
 ### Existence (`vuzuvem`) {#existence}
-<!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). -->
+<!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #existence | rows 0c76b4d08de0 | prose 1e08cfa6ee3b | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/predication/core.ts)
@@ -188,7 +188,7 @@ row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
   reject: zalazun thudathumum.
 -->
 
-To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It's the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there.
+To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It's the root `uzuve` *stand* with the abstract ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, so its sense is *presence*: the thing is there.
 
 > `zodozel vuzuvem.`
 >
@@ -206,7 +206,7 @@ Ask about it with `yel` in front, as with any yes/no question.
 >
 > "Is there a dog?"
 
-When do you leave `vuzuvem` out? Use it when the point is that the thing is there. When the point is what the thing is like, give the `/ɡ/` word instead, as for a [property](#classification-property): the noun and its `/ɡ/` word already make the sentence. That sentence makes the same one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:
+When do you leave `vuzuvem` out? Use it when the point is that the thing is there. When the point is what the thing is like, give the `/ɡ/` word instead, as for a [property](#classification-property): the noun and its `/ɡ/` word already make the sentence. That sentence makes the same one claim whatever the noun's ending. A new noun, such as a common noun on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:
 
 > `zodozel gelazem.`
 >
@@ -214,7 +214,7 @@ When do you leave `vuzuvem` out? Use it when the point is that the thing is ther
 >
 > "A dog is big."
 
-With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thing:
+With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}), the listener already knows the thing:
 
 > `zodozer gelazem.`
 >
@@ -225,7 +225,7 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 
 ### Identity {#identity}
-<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z` or `d` is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
+<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity | rows f50829bfdd8b | prose a2ca4446ed67 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
@@ -266,7 +266,7 @@ Write the first label, then the special adjective `gorel` (English name **IDENTI
 >
 > "The guard is Azozon."
 
-The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
+The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
 
 > `zagayul gorel blebayol.`
 >
@@ -316,7 +316,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *police* | `ebayol` | 👮 |
 | *page* | `obonol` | 📄 |
-| *Japanese* | `azabanam` | 🇯🇵 from *Japan flag*: belonging takes **`-m`** |
+| *Japanese* | `azabanam` | 🇯🇵 from *Japan flag*: belonging takes **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** |
 | *exist* | `vuzuvem` | 🧍 from *stand*: being there |
 | **IDENTITY** | `orel` | 🪙 from *coin*: two faces, one substance |
 
@@ -448,7 +448,7 @@ y-question | z-police | v-exist
 
 z-Alazun | g-japanese
 
-A quality that describes the noun is a `/ɡ/` word right after it, and belonging to a country takes **`-m`**; on `/v/` the root would be a verb, something Alazun does.
+A quality that describes the noun is a `/ɡ/` word right after it, and belonging to a country takes **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}**; on `/v/` the root would be a verb, something Alazun does.
 :::
 
 **2.** *The guard is angry.* (the guard already mentioned) `zagayul gonumul.` or `zagayur gonumul.`
@@ -458,7 +458,7 @@ A quality that describes the noun is a `/ɡ/` word right after it, and belonging
 
 z-←guard | g-angry
 
-The guard is already mentioned, so it takes `-r`; `zagayul gonumul.` brings in a new guard: *a guard is angry*.
+The guard is already mentioned, so it takes `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; `zagayul gonumul.` brings in a new guard: *a guard is angry*.
 :::
 
 #### Fix it {#beginner-fix-it}
@@ -476,4 +476,4 @@ A word on `/ɡ/` puts Alazun in a kind; two names for one person take **`gorel`*
 
 - Scalar *as ADJ as* / comparative property clauses: [Comparatives](comparatives.md)
 - Complex `/ɡ/`+`/b/`: [The clause](clause.md)
-- Negation / single-item packaging on properties: [Negation (`u`)](joins.md#negation-u)
+- Negation / single-item packaging on properties: [Negation (`u`{data-form=form.forceVowel.not})](joins.md#negation-u)

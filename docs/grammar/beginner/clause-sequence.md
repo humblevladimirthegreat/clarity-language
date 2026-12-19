@@ -20,9 +20,9 @@ Inbound links: npm run page-refs -- clause-sequence.md
 
 # Clause sequence {#clause-sequence-sitting}
 
-### Sequence (`-n`, clause only) {#clause-sequence}
+### Sequence (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, clause only) {#clause-sequence}
 <a id="sequence"></a>
-<!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *failing that* / *otherwise* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`; the later clause comes into play only if the one before it fails, so exactly one holds, and the first is the preferred one), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join, `-n` makes one fixed unit (joins#join-endings); on a clause join that unit is the sequence, not a name. All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
+<!-- Agent summary: events told in time order (*and then*) = ending `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a`{data-form=parser.JOIN_SERIES.and} ≈ add), `xen` *failing that* / *otherwise* (`e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice; `zazozon vowurol xen zazozor veruvol.`; the later clause comes into play only if the one before it fails, so exactly one holds, and the first is the preferred one), `xun` *and then not* (`u`{data-form=parser.JOIN_SERIES.not} ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes one fixed unit (joins#join-endings); on a clause join that unit is the sequence, not a name. All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} orders the clauses and does not mark a name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #clause-sequence | rows 87696b20da19 | prose 59e3fd66f10e | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/joins/clauses.ts)
@@ -37,7 +37,7 @@ row sequenceSeries | word | open | rejects sequenceSeries
   reject: zazozon vehohel xon zazozor vowurol.
 -->
 
-When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n` on a clause join, the join that starts with `x`: *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
+When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a clause join, the join that starts with `x`{data-form=form.roleLetter.joiner}: *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
 
 > `zazozon vehohel xan zazozor vowurol.`
 >
@@ -61,16 +61,16 @@ You already have a clause join for *and*, `xam`, and it's the ending that tells 
 
 For a longer story, say the join again before each new step: `A xan B xan C` reads one step at a time.
 
-The table below puts the same ending on two more join vowels. To remember the three words, use what you know about each vowel from the other joins: `a` adds, `e` is a choice, `u` undoes.
+The table below puts the same ending on two more join vowels. To remember the three words, use what you know about each vowel from the other joins: `a`{data-form=parser.JOIN_SERIES.and} adds, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} is a choice, `u`{data-form=parser.JOIN_SERIES.not} undoes.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `xan` | sequence add | *and then* | `a` ≈ add |
-| `xen` | sequence fallback | *failing that…*; *otherwise…* | `e` ≈ choice |
-| `xun` | sequence deny | *and then not…* | `u` ≈ undo |
+| `xan` | sequence add | *and then* | `a`{data-form=parser.JOIN_SERIES.and} ≈ add |
+| `xen` | sequence fallback | *failing that…*; *otherwise…* | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice |
+| `xun` | sequence deny | *and then not…* | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo |
 
-Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later. Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`.
+Only these three one-vowel joins take the sequence `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, and two two-vowel ones come later. Other clause joins have no sequence `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`.
 
 Use `xen` where English says *failing that* or *otherwise*:
 
@@ -112,7 +112,7 @@ With `xen` in a command, the later clause is a backup. The listener does it when
 
 If the listener can sit, they sit, and the walk isn't asked for. After `xun` in a command, the later clause is a *don't*: `yol vehohel xun vowurol.` means *sit, and then don't walk*.
 
-You've also seen `-n` at the end of a name such as `azozon`. On a join, `-n` makes [one fixed unit](/joins#join-endings), and on a clause join that unit is a sequence: `xan` isn't a name, and the clauses come in the order you tell them.
+You've also seen `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} at the end of a name such as `azozon`. On a join, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes [one fixed unit](/joins#join-endings), and on a clause join that unit is a sequence: `xan` isn't a name, and the clauses come in the order you tell them.
 
 ### Practice {#beginner-practice}
 

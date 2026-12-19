@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a racetrack
   introduces: >-
-    Rank **`o`** (**`zol`**) + SHARED scale `/ɡ/`; single-item superlative; equative **`oe`**
+    Rank **`o`{data-form=parser.JOIN_SERIES.rank/more}** (**`zol`**) + SHARED scale `/ɡ/`; single-item superlative; equative **`oe`{data-form=parser.JOIN_SERIES.equal-rank}**
   notes: >-
     **Needs:** joins Beginner rank joins. No measure phrases (Intermediate). No numbers Intermediate
 movedFrom:
@@ -31,11 +31,11 @@ English does three different things with a quality like *challenging*. *More …
 
 <a id="overview"></a>
 
-### Comparatives (`o`) {#comparatives}
+### Comparatives (`o`{data-form=parser.JOIN_SERIES.rank/more}) {#comparatives}
 <a id="comparative-shared-scale"></a>
-<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o` ≈ rank; the shared `/ɡ/` is the ladder. -->
+<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`{data-form=parser.JOIN_SERIES.rank/more}), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank; the shared `/ɡ/` is the ladder. -->
 
-To say *Azozon is more challenging than Alazun*, you put two people in order on one quality. The [rank join](joins.md#rank-o) already puts items in order: in `zedudal zogudal zol`, *tea before coffee*, the earlier item outranks the later one. Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second. (cue: think of `o` as *rank*, and of the shared adjective as the ladder the two stand on)
+To say *Azozon is more challenging than Alazun*, you put two people in order on one quality. The [rank join](joins.md#rank-o) already puts items in order: in `zedudal zogudal zol`, *tea before coffee*, the earlier item outranks the later one. Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second. (cue: think of `o`{data-form=parser.JOIN_SERIES.rank/more} as *rank*, and of the shared adjective as the ladder the two stand on)
 
 > `zazozon zalazun zol gamahum.`
 >
@@ -107,11 +107,11 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 
 Without the degree word, this is `zazozon zalazun zol gamahum.` again, which says who ranks higher and doesn't say by how much.
 
-### Equatives (`oe` + shared scale)
+### Equatives (`oe`{data-form=parser.JOIN_SERIES.equal-rank} + shared scale)
 <a id="equatives"></a>
 <a id="equative"></a>
 <a id="as-as"></a>
-<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
+<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rank/more} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one}), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zoel`) = exact; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe`{data-form=parser.JOIN_SERIES.equal-rank} ≈ rank then choice (one shared rank). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #equatives-oe-shared-scale | rows 9ed7e61ba03c | prose 3c908f3d679d | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)
@@ -127,7 +127,7 @@ row reserved.tieDegree | partner | closed | rejects tieDegree
   reject: zazozon zalazun zoel wohalal gamahum. (tieDegree)
 -->
 
-With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree. Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`). A tie is a rank join with two vowels, `o` then `e`. (cue: think of `oe` as *rank*, then *choice*: the two share one rank)
+With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree. Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`). A tie is a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rank/more} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one}. (cue: think of `oe`{data-form=parser.JOIN_SERIES.equal-rank} as *rank*, then *choice*: the two share one rank)
 
 > `zazozon zalazun zoel gamahum.`
 >
@@ -145,7 +145,7 @@ A tie ranks no one, so the order of the names doesn't matter: `zalazun zazozon z
 
 Watch the join when you read a comparison, because the names and the adjective can be the same in both kinds. `zazozon zalazun zol gamahum.` ranks Azozon higher, and `zazozon zalazun zoel gamahum.` says the two match.
 
-The ending says how close the match is. Closed `-l` (`zoel`) is an exact match, and open `-m` (`zoem`) is *about as … as*:
+The ending says how close the match is. Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zoel`) is an exact match, and open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zoem`) is *about as … as*:
 
 > `zazozon zalazun zoem gamahum.`
 >
@@ -187,8 +187,8 @@ The two joins on this page, side by side:
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| Rank `o` (`zol`) | rank on a shared quality | *more … than* / *the …-est* | `o` ≈ rank |
-| Equality `oe` (`zoel` / `zoem`) | same height on the quality | *as … as* / *about as … as* | `oe` ≈ rank then choice (one shared rank) |
+| Rank `o`{data-form=parser.JOIN_SERIES.rank/more} (`zol`) | rank on a shared quality | *more … than* / *the …-est* | `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank |
+| Equality `oe`{data-form=parser.JOIN_SERIES.equal-rank} (`zoel` / `zoem`) | same height on the quality | *as … as* / *about as … as* | `oe`{data-form=parser.JOIN_SERIES.equal-rank} ≈ rank then choice (one shared rank) |
 
 ### Practice {#beginner-practice}
 

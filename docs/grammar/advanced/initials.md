@@ -27,11 +27,11 @@ Inbound links: npm run page-refs -- initials.md
 # Initials {#initials-page}
 
 ### Initials {#initials}
-<!-- Agent summary: initials of a long hyphenated name = each root's first consonant, in order, as a letter code with `@` (`-n`, an official designation): `zanaxalazun` (`ana` × `alazu`) → `z@_nl`, spoken `zrenulan`. First consonant, not first letter: every root starts with a vowel. `z=_nl` (`zrenular`) resumes; without `@`, `z_nl` is only a code. One syllable per initial → same first consonant twice = a doubled letter (`zanaxanomun` → `z@_nn`, `zrenunun`); any length gives one letter per root. Initials can be shared, context sorts it out; a name nobody else has = one published root + `-n`. Rule usable mid-sentence: say each root's first consonant by its letter name. -->
+<!-- Agent summary: initials of a long hyphenated name = each root's first consonant, in order, as a letter code with `@` (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, an official designation): `zanaxalazun` (`ana` × `alazu`) → `z@_nl`, spoken `zrenulan`. First consonant, not first letter: every root starts with a vowel. `z=_nl` (`zrenular`) resumes; without `@`, `z_nl` is only a code. One syllable per initial → same first consonant twice = a doubled letter (`zanaxanomun` → `z@_nn`, `zrenunun`); any length gives one letter per root. Initials can be shared, context sorts it out; a name nobody else has = one published root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Rule usable mid-sentence: say each root's first consonant by its letter name. -->
 
-English shortens a long title to its initials (*FBI*). Ageben does too: take each root of a long [hyphenated name](/proper-names#multipart-names), in order, and write its first consonant as a [letter code](/number-markers#letter-codes) with `@` (`-n`, an official designation). You take the first consonant and not the first letter because every root starts with a vowel, so first letters would leave only four choices. The short form lets you name a long-titled office in one short word.
+English shortens a long title to its initials (*FBI*). Ageben does too: take each root of a long [hyphenated name](/proper-names#multipart-names), in order, and write its first consonant as a [letter code](/number-markers#letter-codes) with `@` (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, an official designation). You take the first consonant and not the first letter because every root starts with a vowel, so first letters would leave only four choices. The short form lets you name a long-titled office in one short word.
 
-Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`. A sentence with the full title reads:
+Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`{data-form=form.roleLetter.joiner}. A sentence with the full title reads:
 
 > `zanaxalazun vezuyol.`
 >
@@ -39,7 +39,7 @@ Take an office whose full title is *Book-Courage*. The title is one word, `zanax
 >
 > "Book-Courage announces."
 
-The first consonant of `ana` is `n` and the first consonant of `alazu` is `l`, so the initials are `nl`, written `z@_nl`. In a sentence, the initials go where the full title would go:
+The first consonant of `ana` is `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and the first consonant of `alazu` is `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, so the initials are `nl`, written `z@_nl`. In a sentence, the initials go where the full title would go:
 
 > `z@_nl vezuyol.`
 >
@@ -49,19 +49,19 @@ The first consonant of `ana` is `n` and the first consonant of `alazu` is `l`, s
 >
 > "The NL announces." (the office whose full title is *Book-Courage*)
 
-You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu` for *n* and `la` for *l*, then the ending. That gives `z` + `re` + `nu` + `la` + `n`.
+You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu`{data-form=form.letterName.alveolarNasal} for *n* and `la`{data-form=form.letterName.lateral} for *l*, then the ending. That gives `z`{data-form=form.roleLetter.subject} + `re` + `nu`{data-form=form.letterName.alveolarNasal} + `la`{data-form=form.letterName.lateral} + `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}.
 
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zanaxalazun` | long title (`ana` × `alazu`) | *Book-Courage* |
-| `z@_nl` (🔊 `zrenulan`) | initials: `n` from `ana`, `l` from `alazu` | *the NL*, the same office |
+| `z@_nl` (🔊 `zrenulan`) | initials: `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} from `ana`, `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} from `alazu` | *the NL*, the same office |
 | `z=_nl` (🔊 `zrenular`) | resume | *that office again* |
 
-The last letter of a code is one of its characters, so the ending is written as a mark before the code: `@` for `-n`, and `=` for the resume `-r`, which you use once the office has been named. Initials are the office's official designation, so they take the `@`; without it, `z_nl` is only a code.
+The last letter of a code is one of its characters, so the ending is written as a mark before the code: `@` for `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, and `=` for the resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, which you use once the office has been named. Initials are the office's official designation, so they take the `@`; without it, `z_nl` is only a code.
 
 The rule works for any title. Each initial is its own syllable, so two roots with the same first consonant give a doubled letter (`zanaxanomun` becomes `z@_nn`, 🔊 `zrenunun`), and a title of any length gives one letter per root.
 
-Two offices can have the same initials, as in English, and context shows which office is meant. When you need a name nobody else has, give the office a [proper name](/proper-names#proper-name--n) of its own instead: one published root plus `-n`.
+Two offices can have the same initials, as in English, and context shows which office is meant. When you need a name nobody else has, give the office a [proper name](/proper-names#proper-name--n) of its own instead: one published root plus `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}.
 
 The whole rule is *say each root's first consonant by its letter name*, so you can make the initials while you talk, in the middle of a sentence.
 

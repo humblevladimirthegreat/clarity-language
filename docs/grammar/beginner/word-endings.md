@@ -53,9 +53,9 @@ A content word’s last letter tells the listener how to take its meaning: a new
 Outside a sentence (a list, a heading, a dictionary line) you write root + ending, with no first letter for the word’s role in a sentence. That spelling is a **citation**.
 
 
-### First mention, concrete (`-l`) {#concrete-l}
+### First mention, concrete (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) {#concrete-l}
 <a id="literal-l"></a>
-<!-- Agent summary: `-l` = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`: `azozo` → `azozol` *swan*. Cue: `l` ≈ look. -->
+<!-- Agent summary: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `azozo` → `azozol` *swan*. Cue: `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ look. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #concrete-l | rows b66db672ad92 | prose aaa4ca84e53c | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
@@ -67,15 +67,15 @@ row word.ending.l | word | allowed
   teach: azozol
 -->
 
-A root's everyday meaning is **concrete**: a thing or a scene you could point at. To mention that kind of thing for the first time, end the citation with `-l`. The word then means a new, ordinary one of its kind, so the root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
+A root's everyday meaning is **concrete**: a thing or a scene you could point at. To mention that kind of thing for the first time, end the citation with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. The word then means a new, ordinary one of its kind, so the root `azozo` with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a swan. (cue: think of `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *look*: a concrete thing is one you could look at)
 
 > `azozol`
 >
 > "swan"
 
-### First mention, abstract (`-m`) {#abstract-m}
+### First mention, abstract (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) {#abstract-m}
 <a id="metaphor-m"></a>
-<!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
+<!-- Agent summary: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word (`ovemel` *face*, nothing on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ≈ meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #abstract-m | rows 85f078aae3d8 | prose 9fd70640ff25 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
@@ -88,7 +88,7 @@ row word.ending.m | word | allowed
   reject: ovemem
 -->
 
-Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
+Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and the word means the idea instead of the picture. (cue: think of `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} as *meaning*: an idea, where `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a thing you could look at)
 
 > `azozom`
 >
@@ -96,7 +96,7 @@ Many roots also have one **abstract** sense: an idea you can't point at, which c
 
 The root is the one in `azozol` *swan*, and the last letter says which of its two senses you mean. The abstract comes from the picture, so the picture helps you remember it. (cue: from *swan*: the glide of *grace*)
 
-The root `ana` gives the same kind of pair: a book with `-l`, and its published abstract, *knowledge*, with `-m`. To remember this one, think of a book as holding knowledge.
+The root `ana` gives the same kind of pair: a book with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and its published abstract, *knowledge*, with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. To remember this one, think of a book as holding knowledge.
 
 > `anal`
 >
@@ -106,11 +106,11 @@ The root `ana` gives the same kind of pair: a book with `-l`, and its published 
 >
 > "knowledge"
 
-A root with no published abstract has no `-m` word at all. `oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have.
+A root with no published abstract has no `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word at all. `oveme`, the face root, gives `ovemel` *face* and nothing on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: that form is no more a word than one built on a root the lexicon doesn't have.
 
-### Named (`-n`)
+### Named (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named})
 <a id="named-n-beginner"></a>
-<!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
+<!-- Agent summary: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} published abstract, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #named-n-beginner | rows 040c0ceb778e | prose a0742e88ee69 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
@@ -121,7 +121,7 @@ row word.ending.n | word | allowed
   teach: azozon ; zahelan vozuyen. ; zuwen vowurol. ; zalon golowon vowurol.
 -->
 
-A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
+A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. The word is then the name of one person or place. (cue: think of `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as *name*)
 
 > `azozon`
 >
@@ -129,7 +129,7 @@ A **name** is for one particular person or place, where a word like `azozol` is 
 
 The English for a name is the name, not the root's meaning. One root now gives you three words: `azozol` is a swan, `azozom` is grace, and `azozon` is someone called Azozon.
 
-These three endings together are the **content scale**. On a content word the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, and `-n` a name.
+These three endings together are the **content scale**. On a content word the ending picks which reading of the root the lexicon gives: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the published abstract sense, and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name.
 
 Most roots can be a name this way, and one of them can be yours. Pick a root here or from the [lexicon](./lexicon.md), and examples where you are the speaker will show your name.
 
@@ -242,9 +242,9 @@ The three endings of the [content scale](#named-n-beginner) on the same root `az
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `azozol` | first mention, everyday kind | *swan* | `l` ≈ concrete |
-| `azozom` | first mention, published abstract | *grace* | `m` ≈ abstract |
-| `azozon` | this person or place as a name | *Azozon* | `n` ≈ name |
+| `azozol` | first mention, everyday kind | *swan* | `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ concrete |
+| `azozom` | first mention, published abstract | *grace* | `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ≈ abstract |
+| `azozon` | this person or place as a name | *Azozon* | `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} ≈ name |
 
 ### Practice {#beginner-practice}
 
@@ -409,8 +409,8 @@ correction
 :::
 ## See also
 
-- [Pronouns](pronouns.md): resume `-r`; special `uwe` / `awa` / `aya`
-- [Plurality](plurality.md): `-x` after the ending
+- [Pronouns](pronouns.md): resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; special `uwe` / `awa` / `aya`
+- [Plurality](plurality.md): `-x`{data-form=form.roleLetter.joiner} after the ending
 - [The clause](clause.md): role letters; adding a first letter to a citation
 - [Opaque and loan words](spans.md#loans): mention / opaque when the form or a foreign acronym is the point
 - Titled phrases: [Exact, approximate, proper](spans.md#when-required)

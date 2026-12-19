@@ -42,23 +42,23 @@ Inbound links: npm run page-refs -- resume-sense.md
 These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.
 
 ### English words for *the same one again* {#how-english-approximates-r}
-<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`). Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *that* pointing at a quoted title, proverb or aside → role pointer `dwuder`, not whole-stem `-r`. -->
+<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`). Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *that* pointing at a quoted title, proverb or aside → role pointer `dwuder`, not whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. -->
 
-A [resume](/pronouns#resume-r) is a role letter, then the whole stem of an earlier word (everything between its role letter and its ending), then `-r`. It means the most recent word with that stem, the same one again. English has no single word for that, and uses a different one in each role: *he* for a subject, *him* for an object, *do so* for an action. In Ageben you write whole-stem `-r` in the same role as the earlier word, keeping its role letter, so one ending covers all of these. Use the table to find the English for a resume in each role:
+A [resume](/pronouns#resume-r) is a role letter, then the whole stem of an earlier word (everything between its role letter and its ending), then `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. It means the most recent word with that stem, the same one again. English has no single word for that, and uses a different one in each role: *he* for a subject, *him* for an object, *do so* for an action. In Ageben you write whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the same role as the earlier word, keeping its role letter, so one ending covers all of these. Use the table to find the English for a resume in each role:
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` … `-r` after `/z/` | same subject again | *he / she / it / they*; *that one* |
-| `/d/` … `-r` after `/d/` | same object again | *him / her / it / them*; *that one* |
-| `/b/` … `-r` after `/b/` | same extra-noun argument | *him / her / it / them* as recipient, or as the relation’s argument |
-| `/v/` … `-r` after `/v/` | same action again | *do so* / *do that* |
-| `/ɡ/` … `-r` after `/ɡ/` | same property again | *such* / *that* / *so* |
-| `/w/` … `-r` after `/w/` | same degree or frame | *that* degree / frame again |
-| `/h/` … `-r` after `/h/` | same adverb again | *thus* / *so* / *that way* / *then* |
-| `/th/` … `-r` after `/th/` | same stance again | *if so* / *in that case* (a resumed *if*) |
-| `/y/` vocative … `-r` | same addressee again | calling that person again |
-| `/y/` interjection … `-r` | same exclamation again | repeating that call-out |
-| `/x/` … `-r` after `/x/` | same linker again | that linker again (*however* again, *so* again) |
+| `/z/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/z/` | same subject again | *he / she / it / they*; *that one* |
+| `/d/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/d/` | same object again | *him / her / it / them*; *that one* |
+| `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/b/` | same extra-noun argument | *him / her / it / them* as recipient, or as the relation’s argument |
+| `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/v/` | same action again | *do so* / *do that* |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/ɡ/` | same property again | *such* / *that* / *so* |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/w/` | same degree or frame | *that* degree / frame again |
+| `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/h/` | same adverb again | *thus* / *so* / *that way* / *then* |
+| `/th/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/th/` | same stance again | *if so* / *in that case* (a resumed *if*) |
+| `/y/` vocative … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | same addressee again | calling that person again |
+| `/y/` interjection … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | same exclamation again | repeating that call-out |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after `/x/` | same linker again | that linker again (*however* again, *so* again) |
 
 You can learn the rows in three groups. The first three (`/z/`, `/d/`, `/b/`) hold nouns, and there English uses a pronoun: after `zodozel` *a dog*, `zodozer` is *the dog*, and it's also how you say *it*. The two `/y/` rows have no English word of their own: you call the same person again, or repeat the same exclamation. In every other row English can use a short phrase with *so* or *that*. Here are two of those, a property and then an adverb:
 
@@ -112,7 +112,7 @@ An `/x/` resume is the same linker again, so `xezer` after `xezem` *however* is 
 >
 > "Alazun runs. However, Azozon sits. Ahelan, however, walks."
 
-A few [closed roots](/pronouns#special-pronouns) give `-r` a meaning of their own: the light end of a scale (`thomar` *may, who knows*, `thagor` *plan-sketch*). On those, `-r` is that meaning, not a resume, so `thomar` doesn't refer back to an earlier word. Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:
+A few [closed roots](/pronouns#special-pronouns) give `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a meaning of their own: the light end of a scale (`thomar` *may, who knows*, `thagor` *plan-sketch*). On those, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is that meaning, not a resume, so `thomar` doesn't refer back to an earlier word. Every other closed root resumes with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} like any content root, so `thoher` after `thohem` is the same condition again:
 
 > `zalazun vowurol thohem blerulal. zazozon vowurol thoher.`
 >
@@ -120,7 +120,7 @@ A few [closed roots](/pronouns#special-pronouns) give `-r` a meaning of their ow
 >
 > "Alazun walks if it rains. In that case, Azozon walks too."
 
-For English *too* / *also*, resume the action. `/v/` `-r` is *the same action again*, so a new subject with a resumed verb reads *does so too*:
+For English *too* / *also*, resume the action. `/v/` `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is *the same action again*, so a new subject with a resumed verb reads *does so too*:
 
 > `zalazun vowurol. zazozon vowuror.`
 >
@@ -136,10 +136,10 @@ With the same subject, give the resumed verb a new object:
 >
 > "Azozon sees a cat. Azozon sees a dog too."
 
-**Compare with:** English *that* pointing at a quoted title, proverb, or aside uses a [role pointer](/pronouns#role-pointers) (`dwuder`, *that quote*), not whole-stem `-r`. With a role pointer you point at whatever had a given part in an earlier sentence, and with a resume at a word with a given stem.
+**Compare with:** English *that* pointing at a quoted title, proverb, or aside uses a [role pointer](/pronouns#role-pointers) (`dwuder`, *that quote*), not whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With a role pointer you point at whatever had a given part in an earlier sentence, and with a resume at a word with a given stem.
 
 ### Referring back to one sense of a root {#resume-sense}
-<!-- Agent summary: a root with two senses (concrete on `-l`, abstract on `-m`: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r` = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl` = the concrete sense, `-rm` = the abstract sense (this `m` = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`'s: the whole conversation, either speaker, until a goodbye; a quote starts over. Pinning is optional: plain `-r` when one sense has come up, or when the latest one is the one meant. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. -->
+<!-- Agent summary: a root with two senses (concrete on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} = the concrete sense, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} = the abstract sense (this `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}'s: the whole conversation, either speaker, until a goodbye; a quote starts over. Pinning is optional: plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when one sense has come up, or when the latest one is the one meant. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resume-sense | rows f8419c5a3dc5 | prose e67d5079191d | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
@@ -151,7 +151,7 @@ row resumeSenseName | predicate | allowed | rejects resumeSenseName
   reject: zazozon vowurol. zazozorl vayebel.
 -->
 
-Many roots have two senses, a concrete one on `-l` and an abstract one on `-m`: `odozel` is *dog* and `odozem` is *loyalty*. The two words share one whole stem, and you write a resume from the stem, so plain `-r` means the most recent word with that stem, whichever sense it had. When both senses are in the conversation, you can pin the one you mean: `-rl` resumes the concrete sense and `-rm` the abstract sense. Here the `m` doesn't follow the open trait of the [ending traits](/knowing#ending-traits): it picks the abstract sense, as `-m` does on an ordinary content word. Everything else about a resume stays the same: the role letter, the whole stem, and the most recent match. That's how you refer back to *the dog* even after *loyalty* came up:
+Many roots have two senses, a concrete one on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and an abstract one on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` is *dog* and `odozem` is *loyalty*. The two words share one whole stem, and you write a resume from the stem, so plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} means the most recent word with that stem, whichever sense it had. When both senses are in the conversation, you can pin the one you mean: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} resumes the concrete sense and `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} the abstract sense. Here the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} doesn't follow the open trait of the [ending traits](/knowing#ending-traits): it picks the abstract sense, as `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} does on an ordinary content word. Everything else about a resume stays the same: the role letter, the whole stem, and the most recent match. That's how you refer back to *the dog* even after *loyalty* came up:
 
 > `zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel.`
 >
@@ -159,9 +159,9 @@ Many roots have two senses, a concrete one on `-l` and an abstract one on `-m`: 
 >
 > "Azozon sees a dog. Alazun sees loyalty. Azozon sees the dog. Alazun sees the loyalty."
 
-In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` is the most recent word with that stem. The fourth sentence needs its pin for the same reason: by then the most recent word with that stem is `dodozerl`, the dog. A pinned resume looks back as far as plain `-r` does: over the whole conversation, whoever said the word, until a goodbye, and a quote starts over inside its own words.
+In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` is the most recent word with that stem. The fourth sentence needs its pin for the same reason: by then the most recent word with that stem is `dodozerl`, the dog. A pinned resume looks back as far as plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does: over the whole conversation, whoever said the word, until a goodbye, and a quote starts over inside its own words.
 
-Pinning is optional. Write plain `-r` when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
+Pinning is optional. Write plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
 
 > `zazozon vowurol. zazozor dodozerm vayebel.`
 >
@@ -172,7 +172,7 @@ Pinning is optional. Write plain `-r` when only one sense has come up, or when t
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
 ### Resuming in a different role {#resuming-in-a-different-role}
-<!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Reaches another kind only when no word of the resume's own kind has the stem. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it. Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun. `dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter. `/d/` resume + property = the same dog, now black. -->
+<!-- Agent summary: recast = the antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} under a role letter of another kind; change only the first letter. Reaches another kind only when no word of the resume's own kind has the stem. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it. Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun. `dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter. `/d/` resume + property = the same dog, now black. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resuming-in-a-different-role | rows 7fbc4c259b48 | prose f8c542240e52 | first stamp by agent 2026-12-18
 rows: 1 (src/grammar/pronouns/resume.ts)
@@ -187,9 +187,9 @@ row recastPlaceOnH | predicate | closed | rejects recastPlaceOnH
   reject: zazozon dohahal vayebel. zalazun vowurol hohahar.
 -->
 
-Sometimes you still mean the same person or thing, but in a different role: as the doing, the kind, the occasion, or the manner. To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`. English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*. A resume reaches a word of another kind only when no word of its own kind has the stem.
+Sometimes you still mean the same person or thing, but in a different role: as the doing, the kind, the occasion, or the manner. To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*. A resume reaches a word of another kind only when no word of its own kind has the stem.
 
-Compare a resume of the verb with a recast of the name. In both, the second sentence ends in a `/v/` word with `-r`, and what to watch is which word's stem it has:
+Compare a resume of the verb with a recast of the name. In both, the second sentence ends in a `/v/` word with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and what to watch is which word's stem it has:
 
 > `zazozon vehohel. zalazun vehoher.`
 >
@@ -207,13 +207,13 @@ The table lists each recast and its English:
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| noun antecedent, `/v/` … `-r` | the same action again, now involving that entity | *do the same to / with it* |
-| noun antecedent, `/ɡ/` … `-r` | recast as kind | *of that kind* (not possession) |
-| noun antecedent, `/h/` … `-r` | recast as occasion | *then* / *on that day*: the time or case the noun names (a place takes a [hook](/hooks#extra-noun) and `/b/`, never `/h/`) |
-| verb antecedent, noun … `-r` | recast as event | *that action / event*: the same event, with its participants (*that* = what just happened; the doing, not the doer; [role compounds](/roles#role-compounds) name agent/place/patient/recipient) |
-| verb antecedent, `/h/` … `-r` | recast as manner | *by doing so* / *thereby* |
-| verb antecedent, `/ɡ/` … `-r` | recast as under way | *is doing so* ([in the middle of an event](/predication#in-progress)) |
-| adjective antecedent, noun … `-r` | recast as entity | *that quality* (the property as a thing; *the … one* is `dar` + the `/ɡ/` resume) |
+| noun antecedent, `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the same action again, now involving that entity | *do the same to / with it* |
+| noun antecedent, `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as kind | *of that kind* (not possession) |
+| noun antecedent, `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as occasion | *then* / *on that day*: the time or case the noun names (a place takes a [hook](/hooks#extra-noun) and `/b/`, never `/h/`) |
+| verb antecedent, noun … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as event | *that action / event*: the same event, with its participants (*that* = what just happened; the doing, not the doer; [role compounds](/roles#role-compounds) name agent/place/patient/recipient) |
+| verb antecedent, `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as manner | *by doing so* / *thereby* |
+| verb antecedent, `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as under way | *is doing so* ([in the middle of an event](/predication#in-progress)) |
+| adjective antecedent, noun … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast as entity | *that quality* (the property as a thing; *the … one* is `dar` + the `/ɡ/` resume) |
 
 A recast as a kind says what sort of thing something is. After `dodozel`, `godozer` is *of the dog kind*, and it doesn't say that anything belongs to the dog.
 
@@ -253,7 +253,7 @@ After an adjective, a noun resume is the property as a thing, *that quality*, th
 
 For *the quiet one*, the person or thing that has the property, use `dar` with the adjective resumed on `/ɡ/`, the same shape as *a black one* below.
 
-For English *one* (*a black one*, *the red one*) of a noun a [role pointer](/pronouns#a-new-one) reaches, write that pointer with `-l`, which makes it a new one of the kind the pointer reaches, and put the new property on `/ɡ/`:
+For English *one* (*a black one*, *the red one*) of a noun a [role pointer](/pronouns#a-new-one) reaches, write that pointer with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, which makes it a new one of the kind the pointer reaches, and put the new property on `/ɡ/`:
 
 > `zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`
 >
@@ -409,7 +409,7 @@ z-Alazun | [d-teapot | g-blue] | v-carry . z-Ahelan | [d-something | g-←teapot
 
 z-Alazun | d-ceremony | v-see . z-Azozon | d-teapot | v-carry . z-Ahelan | d-←ceremony.pinned | v-see
 
-The teapot came up last, so **`-rm`** reaches back past it to the ceremony; **`-rl`** would be the teapot.
+The teapot came up last, so **`-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}** reaches back past it to the ceremony; **`-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}** would be the teapot.
 :::
 
 **2.** *Alazun carries a blue teapot. Azozon carries a black one.* `zalazun dedodal gobulol velobal. zazozon dwudel gubulel velobal.` or `zalazun dedodal gobulol velobal. zazozon dwuder gubulel velobal.`
@@ -419,7 +419,7 @@ The teapot came up last, so **`-rm`** reaches back past it to the ceremony; **`-
 
 z-Alazun | [d-teapot | g-blue] | v-carry . z-Azozon | [d-←episode-patient.same.new | g-black] | v-carry
 
-*One* is another teapot, and a pointer reaches it: **`dwudel`**, with `-l` for a new one of the same kind. `dwuder` is the same teapot, now black.
+*One* is another teapot, and a pointer reaches it: **`dwudel`**, with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for a new one of the same kind. `dwuder` is the same teapot, now black.
 :::
 
 #### What changes {#intermediate-what-changes}

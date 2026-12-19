@@ -108,13 +108,13 @@ The whole `d[azozon]` is the direct object (who or what is acted on): it’s wha
 >
 > "Azozon said “Alazun sleeps.”"
 
-The `z` and `v` inside the brackets are roles in the quoted sentence. In the outer sentence the quote has one letter, the `d` before the bracket.
+The `z`{data-form=form.roleLetter.subject} and `v`{data-form=form.roleLetter.verb} inside the brackets are roles in the quoted sentence. In the outer sentence the quote has one letter, the `d`{data-form=form.roleLetter.object} before the bracket.
 
 A cite is a closed box. A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
-<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title. `~@` = the work, its title only roughly recalled; the two marks go in either order, `~@` the usual one. Words inside keep their usual endings. -->
+<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → usually an ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title. `~@` = the work, its title only roughly recalled; the two marks go in either order, `~@` the usual one. Words inside keep their usual endings. -->
 
 English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word. Ageben uses a mark after the role letter, right before the opening bracket. With no mark, you claim the **exact** words as they were said. The two marks are `~` for wording you recall only roughly and `@` for the title of a work.
 
@@ -163,7 +163,7 @@ When you give only the meaning, in your own words, don’t quote at all. Use a [
 >
 > "Ahelan sang the words “Onuren Alazun.”"
 
-A work or a person with a one-word name usually needs no span: the name is an ordinary `-n` word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
+A work or a person with a one-word name usually needs no span: the name is an ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
 
 `~` and `@` combine in either order, and `~@` is the usual one. The span still names the work, so use the pair when you remember its title only roughly.
 
@@ -216,7 +216,7 @@ On its own, outside a sentence, a foreign name or word is written with no role l
 When you talk about a person or a place, the usual choice is to respell the name: type it into the [lexicon](lexicon.md#respell) for an Ageben spelling that follows the English sound. Keep the span when the original spelling matters, such as a name you are spelling out for someone. The span is still correct anywhere else, only less usual.
 
 ### Calls and reactions (`/y/`) {#y-spans}
-<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. A cite's words are read as Ageben and an opaque span's inside is kept as spelled, unread, so a cite suits an Ageben name or word (`y@[azozon alazun].` calls someone named *Azozon Alazun*), an opaque span a foreign one. -->
+<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} calls, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. A cite's words are read as Ageben and an opaque span's inside is kept as spelled, unread, so a cite suits an Ageben name or word (`y@[azozon alazun].` calls someone named *Azozon Alazun*), an opaque span a foreign one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #y-spans | rows 6de957683b1f | prose e65dd9d87503 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
@@ -232,7 +232,7 @@ row ySpanType | word | open | rejects ySpanType
 
 To call someone by a name of several words, or a foreign one (*Sam!*), or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it takes the slot of a call or a reaction in the [opening of a turn](speech-moves.md#turn-edge), before the act word (the word that names a statement, question, or command).
 
-On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
+On a native word under `/y/`, the ending says which of the two you mean: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} [calls](speech-moves.md#vocative) a person, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
 
 > <code>y@&lt;Sam&gt;.</code>
 >
@@ -398,7 +398,7 @@ row reserved.spanResume | word | open
   reject: zazozon d[=] vayebel.
 -->
 
-A span can fill any role a word can, not only the object. The letter before the bracket is the role of the whole span in the outer sentence, so ask what that chunk does there: the object of *said*, the subject of *is small*, and so on. Give a foreign name the `z` and that person does the talking, or give it the `b` and that person is the one talked to:
+A span can fill any role a word can, not only the object. The letter before the bracket is the role of the whole span in the outer sentence, so ask what that chunk does there: the object of *said*, the subject of *is small*, and so on. Give a foreign name the `z`{data-form=form.roleLetter.subject} and that person does the talking, or give it the `b`{data-form=form.roleLetter.extraNoun} and that person is the one talked to:
 
 > <code>z@&lt;Sam&gt; vezuyol bazozon.</code>
 >
@@ -417,14 +417,14 @@ The table goes through the eight [role letters](clause.md#role-letters) you know
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `/d/` | object | *said / wrote / saw “…”* (`d[azozon]`, <code>d&lt;kimchi&gt;</code>) | `d` ≈ done to |
-| `/z/` | subject | a foreign name as the subject (<code>z@&lt;Sam&gt;</code>) | `z` ≈ star (who it is about) |
-| `/b/` | extra party | a foreign name as the recipient (<code>b@&lt;Sam&gt;</code>) | `b` ≈ bolted on (the extra piece) |
-| `/v/` | verb | echo the act as wording (`v[vezohul]`); a loan verb (<code>v&lt;google&gt;</code>) | `v` as in English *verb* |
-| `/ɡ/` | adjective | a loan adjective (<code>g&lt;rouge&gt;</code>); an aside on the noun (`g(…)`) | `g` ≈ grade (a rating of the noun) |
-| `/w/` | extra detail | a loan degree word (<code>w&lt;molto&gt;</code>); an aside on the next word (`w(…)`) | `w` ≈ with (stuck to that host) |
-| `/h/` | adverb | a loan adverb (<code>h&lt;allegro&gt;</code>); an aside on the action (`h(…)`) | `h` starts *how* / *when* / *where* |
-| `/th/` | stance | an aside on the sentence (`th(…)`) | `th` ≈ *think* (your side comment) |
+| `/d/` | object | *said / wrote / saw “…”* (`d[azozon]`, <code>d&lt;kimchi&gt;</code>) | `d`{data-form=form.roleLetter.object} ≈ done to |
+| `/z/` | subject | a foreign name as the subject (<code>z@&lt;Sam&gt;</code>) | `z`{data-form=form.roleLetter.subject} ≈ star (who it is about) |
+| `/b/` | extra party | a foreign name as the recipient (<code>b@&lt;Sam&gt;</code>) | `b`{data-form=form.roleLetter.extraNoun} ≈ bolted on (the extra piece) |
+| `/v/` | verb | echo the act as wording (`v[vezohul]`); a loan verb (<code>v&lt;google&gt;</code>) | `v`{data-form=form.roleLetter.verb} as in English *verb* |
+| `/ɡ/` | adjective | a loan adjective (<code>g&lt;rouge&gt;</code>); an aside on the noun (`g(…)`) | `g`{data-form=form.roleLetter.adjective} ≈ grade (a rating of the noun) |
+| `/w/` | extra detail | a loan degree word (<code>w&lt;molto&gt;</code>); an aside on the next word (`w(…)`) | `w`{data-form=form.roleLetter.nextDescriber} ≈ with (stuck to that host) |
+| `/h/` | adverb | a loan adverb (<code>h&lt;allegro&gt;</code>); an aside on the action (`h(…)`) | `h`{data-form=form.roleLetter.adverb} starts *how* / *when* / *where* |
+| `/th/` | stance | an aside on the sentence (`th(…)`) | `th`{data-form=form.roleLetter.stance} ≈ *think* (your side comment) |
 
 You can learn the table by bracket kind. A cite or an opaque span goes under every letter except `/th/`. An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`. So `/th/` is the one letter that takes only an aside.
 

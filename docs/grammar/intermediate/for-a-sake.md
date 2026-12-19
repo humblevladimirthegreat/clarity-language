@@ -5,11 +5,11 @@ checkpoint:
   status: exists
   setting: a monastery
   introduces: >-
-    Motive **`tho`** + time horizon; which ending table; attachment sites; whose stake
+    Motive **`tho`{data-form=form.letterName.dentalFricative}** + time horizon; which ending table; attachment sites; whose stake
   notes: >-
     Top up the existing checkpoint: its contrary **`uom`** item moved off with the H3 to `contrary-to.md` (dropped
     there: no setting yet), so it is short of Ageben → English items, and Review lost *sleep* and PLAN, so check the
-    review count. Contrary to a stance is Intermediate on `contrary-to.md`, after this sitting. Prescription **`the`**
+    review count. Contrary to a stance is Intermediate on `contrary-to.md`, after this sitting. Prescription **`the`{data-form=form.numberWord.groupSeparator}**
     is Beginner on `ought-for-a-sake.md`. Sake bars are Intermediate on `bars.md`
 movedFrom:
   - from: /prescription.html
@@ -35,9 +35,9 @@ Inbound links: npm run page-refs -- for-a-sake.md
 
 English *for the sake of …* says what an act is for. Ageben says it with one sake word, and this page fills in the rest of how sake words work. The first section adds the motive (*doing it for a sake*) and its time horizon, and the second shows which ending table each stance vowel takes. The third lists every place a sake word can attach, and the last shows how to name whose stake it is.
 
-### Motive (`tho`): time horizon
+### Motive (`tho`{data-form=form.letterName.dentalFricative}): time horizon
 <a id="sake-preference"></a>
-<!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th` + `o` + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho` = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → because hinge, the situation as `/b/`. -->
+<!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.roleLetter.stance} + `o`{data-form=form.forceVowel.rankMore} + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`{data-form=form.numberWord.groupSeparator}: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho`{data-form=form.letterName.dentalFricative} = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → because hinge, the situation as `/b/`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #motive-tho-time-horizon | rows 2d27efee7fc0 | prose dc3ddeae08e7 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/sakes/stances.ts)
@@ -65,7 +65,7 @@ row sake.ending.o.r | word | allowed
   teach: zuwen vezuyol thawethor.
 -->
 
-English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening. A motive describes the act and isn't a *should*. To state one, put a `/th/` word on the clause: the sake root, mid-word `th`, `o`, then an ending. It's built like the [met and unmet words](/sakes#word-shape) from Beginner, with `o` as the stance vowel.
+English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening. A motive describes the act and isn't a *should*. To state one, put a `/th/` word on the clause: the sake root, mid-word `th`{data-form=form.roleLetter.stance}, `o`{data-form=form.forceVowel.rankMore}, then an ending. It's built like the [met and unmet words](/sakes#word-shape) from Beginner, with `o`{data-form=form.forceVowel.rankMore} as the stance vowel.
 
 > `zuwen vezuyol thawethom.`
 >
@@ -73,7 +73,7 @@ English *doing this for …* and *for the sake of …* name a **motive**: why th
 >
 > "I talk to feel connected."
 
-The ending is the time horizon: whether the act serves the sake over time or right away. It's the one scale that met and unmet words share, [how long the effect lasts](/sakes#time-horizon-endings-on-met), with the pinned `-l` at the lasting end and the displaced `-r` at the immediate end. Here is the same motive at each end:
+The ending is the time horizon: whether the act serves the sake over time or right away. It's the one scale that met and unmet words share, [how long the effect lasts](/sakes#time-horizon-endings-on-met), with the pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} at the lasting end and the displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} at the immediate end. Here is the same motive at each end:
 
 > `zuwen vezuyol thawethol.`
 >
@@ -90,11 +90,11 @@ The ending is the time horizon: whether the act serves the sake over time or rig
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Trait | Use | English | Cue |
 |--------|-------|-----|---------|-----|
-| `…thol` | pinned | does this for the sake over time | *lasting* | `-l` ≈ lasting |
-| `…thom` | open | does this for the sake over a stretch: this week, this project | *for a while* | `-m` middle |
-| `…thor` | displaced | does this for the sake right away | *immediate* | `-r` ≈ right now |
+| `…thol` | pinned | does this for the sake over time | *lasting* | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting |
+| `…thom` | open | does this for the sake over a stretch: this week, this project | *for a while* | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle |
+| `…thor` | displaced | does this for the sake right away | *immediate* | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ right now |
 
-`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you're unsure of the horizon, say `-m`, the open ending ([when unsure](/knowing#when-unsure)). Neither end is better. A good day needs both, and doing something for a payoff right now is often exactly what is needed.
+`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you're unsure of the horizon, say `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending ([when unsure](/knowing#when-unsure)). Neither end is better. A good day needs both, and doing something for a payoff right now is often exactly what is needed.
 
 To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`).
 
@@ -108,7 +108,7 @@ The reason is yours. On someone else's act, a motive word still names what the a
 
 That sentence doesn't say why Azozon talks. Their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.
 
-**Not the same job as:** prescription `the`, which says the act *ought* to serve this sake. `tho` describes why the act is happening: *doing it for this sake*. Here is the last sentence with `e` in place of `o`:
+**Not the same job as:** prescription `the`{data-form=form.numberWord.groupSeparator}, which says the act *ought* to serve this sake. `tho`{data-form=form.letterName.dentalFricative} describes why the act is happening: *doing it for this sake*. Here is the last sentence with `e`{data-form=form.forceVowel.orExactlyOne} in place of `o`{data-form=form.forceVowel.rankMore}:
 
 > `zazozon vezuyol thawethem.`
 >
@@ -136,9 +136,9 @@ A motive word names a sake. Other jobs of English *for* use other forms:
 When the situation is what prompts the reason, say so with the [because hinge](/causation) and the situation as `/b/`.
 
 ### Which ending table?
-<!-- Agent summary: Sake words have two ending tables, picked by the stance vowel, so an ending is read by the vowel before it: `tha` (*serves* / *met*), `tho` (*doing for this sake*) and `thu` (*detracts from* / *unmet*) share one scale, *how long the effect lasts* (time horizon of the payoff; on `thu` changeability of the harm: irreversible / can be changed / passing); `the` (*ought this act for this sake*) → the warrant: invited / unasked / tryout. Both are glosses of the ending traits (pinned `-l`, open `-m`, displaced `-r`). Same `-l`, both the lasting end: `zazozon vezuyol thawethal.` (helps me feel connected in the long term) vs `zazozon vezuyol thawethul.` (does lasting harm to my relatedness); after `e` it is invited (`thawethel`), after `o` lasting (`thawethol`). Memory aid: how much of the sake is in (`a` the payoff, `e` only the advice, `o` doing-for, `u` none). On `the`: `-l` invitation, `-m` unasked advice, `-r` tryout; none of the three applies → drop `the`. On `tha`, `thu` and `tho`: `-m`, the open ending, when you cannot tell which ending fits (knowing#when-unsure). -->
+<!-- Agent summary: Sake words have two ending tables, picked by the stance vowel, so an ending is read by the vowel before it: `tha` (*serves* / *met*), `tho`{data-form=form.letterName.dentalFricative} (*doing for this sake*) and `thu` (*detracts from* / *unmet*) share one scale, *how long the effect lasts* (time horizon of the payoff; on `thu` changeability of the harm: irreversible / can be changed / passing); `the`{data-form=form.numberWord.groupSeparator} (*ought this act for this sake*) → the warrant: invited / unasked / tryout. Both are glosses of the ending traits (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). Same `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, both the lasting end: `zazozon vezuyol thawethal.` (helps me feel connected in the long term) vs `zazozon vezuyol thawethul.` (does lasting harm to my relatedness); after `e`{data-form=form.forceVowel.orExactlyOne} it is invited (`thawethel`), after `o`{data-form=form.forceVowel.rankMore} lasting (`thawethol`). Memory aid: how much of the sake is in (`a`{data-form=form.forceVowel.and} the payoff, `e`{data-form=form.forceVowel.orExactlyOne} only the advice, `o`{data-form=form.forceVowel.rankMore} doing-for, `u`{data-form=form.forceVowel.not} none). On `the`{data-form=form.numberWord.groupSeparator}: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} invitation, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unasked advice, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} tryout; none of the three applies → drop `the`{data-form=form.numberWord.groupSeparator}. On `tha`, `thu` and `tho`{data-form=form.letterName.dentalFricative}: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending, when you cannot tell which ending fits (knowing#when-unsure). -->
 
-Sake words have two ending tables, and the stance vowel picks one. *Serves*, *detracts from* and *doing for* share one scale, how long the effect lasts: on `tha` and `tho` it's the payoff's time horizon, and on `thu` the harm's changeability. *Ought this act for*, `the`, takes its own table, the warrant for the advice. So you read an ending from the vowel before it. Here `-l` follows `a` and then `u`, the lasting end both times:
+Sake words have two ending tables, and the stance vowel picks one. *Serves*, *detracts from* and *doing for* share one scale, how long the effect lasts: on `tha` and `tho`{data-form=form.letterName.dentalFricative} it's the payoff's time horizon, and on `thu` the harm's changeability. *Ought this act for*, `the`{data-form=form.numberWord.groupSeparator}, takes its own table, the warrant for the advice. So you read an ending from the vowel before it. Here `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} follows `a`{data-form=form.forceVowel.and} and then `u`{data-form=form.forceVowel.not}, the lasting end both times:
 
 > `zazozon vezuyol thawethal.`
 >
@@ -152,19 +152,19 @@ Sake words have two ending tables, and the stance vowel picks one. *Serves*, *de
 >
 > "Azozon talks, and that does lasting harm to my relatedness."
 
-After `e`, the same `-l` says the advice was invited (`thawethel`). After `o`, it's the lasting end again (`thawethol`), since `tha`, `tho` and `thu` share one scale.
+After `e`{data-form=form.forceVowel.orExactlyOne}, the same `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} says the advice was invited (`thawethel`). After `o`{data-form=form.forceVowel.rankMore}, it's the lasting end again (`thawethol`), since `tha`, `tho`{data-form=form.letterName.dentalFricative} and `thu` share one scale.
 
 <!-- cheat-sheet: why-allowed -->
-| Ending table | Stance vowels | `-l`, pinned | `-m`, open | `-r`, displaced |
+| Ending table | Stance vowels | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, pinned | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, open | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, displaced |
 |--------------|---------------|--------------|------------|-----------------|
-| [how long the effect lasts](/sakes#time-horizon-endings-on-met) | `tha` *serves*, `tho` *doing for*, `thu` *detracts from* | *lasting*; on `thu` *irreversible* | *for a while*; on `thu` *can be changed* | *immediate*; on `thu` *passing* |
-| [warrant](/ought-for-a-sake#sake-force) | `the` *ought this act for this sake* | *invited* | *unasked* | *tryout* |
+| [how long the effect lasts](/sakes#time-horizon-endings-on-met) | `tha` *serves*, `tho`{data-form=form.letterName.dentalFricative} *doing for*, `thu` *detracts from* | *lasting*; on `thu` *irreversible* | *for a while*; on `thu` *can be changed* | *immediate*; on `thu` *passing* |
+| [warrant](/ought-for-a-sake#sake-force) | `the`{data-form=form.numberWord.groupSeparator} *ought this act for this sake* | *invited* | *unasked* | *tryout* |
 
 Both tables are glosses of the [ending traits](/knowing#ending-traits).
 
-To remember the vowels, think of how much of the sake is in. With `a` the payoff is in, with `e` there is only the advice, and with `u` there is none of the sake. `o` is the *doing for*.
+To remember the vowels, think of how much of the sake is in. With `a`{data-form=form.forceVowel.and} the payoff is in, with `e`{data-form=form.forceVowel.orExactlyOne} there is only the advice, and with `u`{data-form=form.forceVowel.not} there is none of the sake. `o`{data-form=form.forceVowel.rankMore} is the *doing for*.
 
-On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout. If none of the three applies, drop `the`. On `tha`, `thu` and `tho`, say `-m`, the open ending, when you can't tell which ending fits ([when unsure](/knowing#when-unsure)).
+On `the`{data-form=form.numberWord.groupSeparator}, use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for an invitation, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for unasked advice, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a tryout. If none of the three applies, drop `the`{data-form=form.numberWord.groupSeparator}. On `tha`, `thu` and `tho`{data-form=form.letterName.dentalFricative}, say `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending, when you can't tell which ending fits ([when unsure](/knowing#when-unsure)).
 
 > `zalazun vazuvol thobathem blwuzor.`
 >
@@ -173,7 +173,7 @@ On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tr
 > "Alazun ought to swim; it would do their body good." (unasked advice)
 
 ### Where the sake word goes {#attachment-sites}
-<!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the` prescription, `tho` motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving). `the` on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
+<!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho`{data-form=form.letterName.dentalFricative} the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the`{data-form=form.numberWord.groupSeparator} prescription, `tho`{data-form=form.letterName.dentalFricative} motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving). `the`{data-form=form.numberWord.groupSeparator} on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`{data-form=form.letterName.dentalFricative}. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #attachment-sites | rows aa05c1a36613 | prose a33183c65334 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/sakes/stances.ts)
@@ -221,7 +221,7 @@ Before any other adjective, the `/w/` sake word is about that one property: `zed
 
 The last row of the table is a different case. A `/w/` word before a sake word on `/ɡ/` grades that adjective, as the [degree word](/clause#adjective-detail-w) `welazem` *very* does in `zewal welazem gawethal`. A `/w/` sake word immediately before `goyom` is the sake itself.
 
-Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`.
+Prescription `the`{data-form=form.numberWord.groupSeparator} goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`{data-form=form.letterName.dentalFricative}.
 
 > `zazozon vezuyol thawethem.`
 >
@@ -400,7 +400,7 @@ z-flower | [g-relatedness-motive-lasting | bl-Azozon]
 
 z-speaker | v-kneel | th-relatedness-motive-for-a-while
 
-**`tho`** gives your reason; **`the`** would say you *ought* to kneel.
+**`tho`{data-form=form.letterName.dentalFricative}** gives your reason; **`the`{data-form=form.numberWord.groupSeparator}** would say you *ought* to kneel.
 :::
 
 #### Fix it {#intermediate-fix-it}

@@ -6,7 +6,7 @@ checkpoint:
   setting: a support group
   introduces: >-
     Six two-vowel urges (**`oe`** TOWARD, **`uo`** RESISTING, **`ua`** RELEASING, **`ao`** PLACATING, **`ae`** HELD,
-    **`ue`** UNPLACED); duration **-l** SETTLED / **-r** FLEETING; whose stake in a `bl-` word after **`a`** /
+    **`ue`** UNPLACED); duration **-l** SETTLED / **-r** FLEETING; whose stake in a `bl-` word after **`a`{data-form=form.forceVowel.and}** /
     **`ae`** / **`ue`**, and two sentences for someone else's stake with a landmark urge; strength by a `/w/` degree
     word; reading what the form suggests; speaker attitude (**`theguyom`** and kin)
   notes: >-
@@ -40,7 +40,7 @@ Inbound links: npm run page-refs -- feelings.md
 English *anxious* and *hopefully* mix a feeling and how you feel about a claim. Ageben uses a different kind of word for each. A [feeling word](/how-you-feel#feeling-word) names the need, whether it is met, and what the feeling pulls you to do; a **speaker attitude** such as *hopefully* is how you feel about the claim. This page finishes the feeling word: six more urges, how long a feeling lasts, whose need it is about, and how strong it is. It then reads each part of the word as a choice you can make, and ends with speaker attitudes.
 
 ### Six more urges {#emotion-compose}
-<!-- Agent summary: six two-vowel urges, each the vowel pair of a two-vowel hook, in the same place in the word as `a` `e` `o` `u`: `oe` TOWARD (turn to someone), `uo` RESISTING (push back), `ua` RELEASING (let go, yield), `ao` PLACATING (keep the peace), `ae` HELD (frozen, a lid on it), `ue` UNPLACED (can't tell which way it pulls). Directed column, as for the four (how-you-feel#urges): `oe` `uo` `ua` `ao` directed, move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`); `ae` `ue` not directed, take none, like `a`. `oe`: met sake = want to tell someone (`zobewom guwathamoem.`), unmet = want someone with you (`thawethumoem.`). Staying put three ways: `a` nothing pulls; `ae` something pulls, holding still; `ue` something pulls, can't tell which way yet (`zonal wawethumam goyom.` vs `zonal wawethumaem goyom.`). No urge is correct; two pulls mix → the stronger, or two feeling words for both. A feeling word builds on met `tha`, motive `tho` or unmet `thu`; prescription `the` takes no urge. Bare noun *emotion*: `zabelohalal`. -->
+<!-- Agent summary: six two-vowel urges, each the vowel pair of a two-vowel hook, in the same place in the word as `a`{data-form=form.forceVowel.and} `e`{data-form=form.forceVowel.orExactlyOne} `o`{data-form=form.forceVowel.rankMore} `u`{data-form=form.forceVowel.not}: `oe` TOWARD (turn to someone), `uo` RESISTING (push back), `ua` RELEASING (let go, yield), `ao` PLACATING (keep the peace), `ae` HELD (frozen, a lid on it), `ue` UNPLACED (can't tell which way it pulls). Directed column, as for the four (how-you-feel#urges): `oe` `uo` `ua` `ao` directed, move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`); `ae` `ue` not directed, take none, like `a`{data-form=form.forceVowel.and}. `oe`: met sake = want to tell someone (`zobewom guwathamoem.`), unmet = want someone with you (`thawethumoem.`). Staying put three ways: `a`{data-form=form.forceVowel.and} nothing pulls; `ae` something pulls, holding still; `ue` something pulls, can't tell which way yet (`zonal wawethumam goyom.` vs `zonal wawethumaem goyom.`). No urge is correct; two pulls mix → the stronger, or two feeling words for both. A feeling word builds on met `tha`, motive `tho`{data-form=form.letterName.dentalFricative} or unmet `thu`; prescription `the`{data-form=form.numberWord.groupSeparator} takes no urge. Bare noun *emotion*: `zabelohalal`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #emotion-compose | rows 87e75bdb46a5 | prose a448d3f04be1 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
@@ -63,7 +63,7 @@ The [four urges](/how-you-feel#urges) name staying, acting on someone, doing som
 | `ae` | HELD | no | *stuck on the spot*: frozen, or keeping a lid on it | acting now would cost more than waiting | `ae` ≈ `ael` *on*: on the spot, a lid on it |
 | `ue` | UNPLACED | no | it runs through you, and you cannot tell which way it pulls | you do not know yet | `ue` ≈ `uel` *through*: it runs through you |
 
-To learn the six, split them the way the four split, by the [Directed](/how-you-feel#urges) column: whether the pull moves you relative to someone. `oe`, `uo`, `ua`, and `ao` are directed, and `ae` and `ue` leave you where you are, as `a` does. The Cue column gives the hook with the same two vowels as a memory aid.
+To learn the six, split them the way the four split, by the [Directed](/how-you-feel#urges) column: whether the pull moves you relative to someone. `oe`, `uo`, `ua`, and `ao` are directed, and `ae` and `ue` leave you where you are, as `a`{data-form=form.forceVowel.and} does. The Cue column gives the hook with the same two vowels as a memory aid.
 
 As with the four, no urge is the correct one to have, and the urge names the stronger pull when two mix. Use two feeling words when you want to say both.
 
@@ -81,7 +81,7 @@ As with the four, no urge is the correct one to have, and the urge names the str
 >
 > "Connection is missing, and I want someone with me."
 
-The four directed urges take a landmark, as `e`, `o`, and `u` do ([who the urge points at](/how-you-feel#urge-landmark)): a `bl-` word right after the feeling word names that someone.
+The four directed urges take a landmark, as `e`{data-form=form.forceVowel.orExactlyOne}, `o`{data-form=form.forceVowel.rankMore}, and `u`{data-form=form.forceVowel.not} do ([who the urge points at](/how-you-feel#urge-landmark)): a `bl-` word right after the feeling word names that someone.
 
 > `thunathumuom blalazun.`
 >
@@ -103,9 +103,9 @@ Change `uo` to `ua`, and you want to stop fighting Alazun over it:
 >
 > "I may be in danger, and I want to calm Alazun down."
 
-`ae` and `ue` have no landmark, like `a`: holding still and not knowing which way to go point at no one.
+`ae` and `ue` have no landmark, like `a`{data-form=form.forceVowel.and}: holding still and not knowing which way to go point at no one.
 
-**Compare with:** `a`, `ae`, and `ue` all stay put, for different reasons. With `a` nothing pulls you to move. With `ae` something pulls and you are holding still. With `ue` something pulls and you cannot tell which way yet. Here is the same memo with `a` and then with `ae`:
+**Compare with:** `a`{data-form=form.forceVowel.and}, `ae`, and `ue` all stay put, for different reasons. With `a`{data-form=form.forceVowel.and} nothing pulls you to move. With `ae` something pulls and you are holding still. With `ue` something pulls and you cannot tell which way yet. Here is the same memo with `a`{data-form=form.forceVowel.and} and then with `ae`:
 
 > `zonal wawethumam goyom.`
 >
@@ -127,20 +127,20 @@ When you feel a pull and can't yet tell which way it goes, `ue` is the urge to u
 >
 > "I may not be up to this, and I can't tell what I want to do."
 
-A feeling word is built on a met (`tha`), motive (`tho`), or unmet (`thu`) sake word. Prescription `the` is advice, not a feeling, so it takes no urge. For the bare noun *emotion*, with no need to name, use the compound `zabelohalal` (the water of the heart).
+A feeling word is built on a met (`tha`), motive (`tho`{data-form=form.letterName.dentalFricative}), or unmet (`thu`) sake word. Prescription `the`{data-form=form.numberWord.groupSeparator} is advice, not a feeling, so it takes no urge. For the bare noun *emotion*, with no need to name, use the compound `zabelohalal` (the water of the heart).
 
 ### How long the feeling lasts {#feeling-duration}
-<!-- Agent summary: last ending of a feeling word = how long the feeling itself lasts, the same *how long the effect lasts* scale as the sake word's own ending (sakes#time-horizon-endings-on-met), a gloss of the ending traits (knowing#ending-traits): `-l` pinned, SETTLED (settled in: hours, days, a mood), `-m` open, LINGERING (the middle: stays a while, then passes; the one to say when unsure, knowing#when-unsure), `-r` displaced, FLEETING (a flash or a wave that will pass). Contrast: `zonal wawethumel goyom blalazun.` vs `zonal wawethumer goyom blalazun.` How long ≠ how strong. The word uses the scale twice: the sake word's ending, mid-word = the situation (cost can be changed, is for good, or has passed); the last ending = the feeling; the two need not match: `thawethulual`, `thawethuluar`, `thawethurual`, `thawethumuar`. -->
+<!-- Agent summary: last ending of a feeling word = how long the feeling itself lasts, the same *how long the effect lasts* scale as the sake word's own ending (sakes#time-horizon-endings-on-met), a gloss of the ending traits (knowing#ending-traits): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, SETTLED (settled in: hours, days, a mood), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open, LINGERING (the middle: stays a while, then passes; the one to say when unsure, knowing#when-unsure), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} displaced, FLEETING (a flash or a wave that will pass). Contrast: `zonal wawethumel goyom blalazun.` vs `zonal wawethumer goyom blalazun.` How long ≠ how strong. The word uses the scale twice: the sake word's ending, mid-word = the situation (cost can be changed, is for good, or has passed); the last ending = the feeling; the two need not match: `thawethulual`, `thawethuluar`, `thawethurual`, `thawethumuar`. -->
 
-English tells *a flash of anger* from *a bad mood* that lasts for days. In Ageben the last ending of a feeling word says how long the feeling itself lasts. It uses the same scale as the sake word's own ending, [how long the effect lasts](/sakes#time-horizon-endings-on-met), now read on the feeling, and each ending keeps its [trait](/knowing#ending-traits): the pinned `-l`, at the settled end, says the feeling has settled in; the displaced `-r`, at the passing end, says it is a flash or a wave that will pass; and the open `-m`, in the middle, says it lingers, staying a while and then passing. You can then tell a mood that needs attention from a wave you can wait out.
+English tells *a flash of anger* from *a bad mood* that lasts for days. In Ageben the last ending of a feeling word says how long the feeling itself lasts. It uses the same scale as the sake word's own ending, [how long the effect lasts](/sakes#time-horizon-endings-on-met), now read on the feeling, and each ending keeps its [trait](/knowing#ending-traits): the pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, at the settled end, says the feeling has settled in; the displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, at the passing end, says it is a flash or a wave that will pass; and the open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, in the middle, says it lingers, staying a while and then passing. You can then tell a mood that needs attention from a wave you can wait out.
 
 | Ending | Trait | Use | English | Cue |
 |--------|-------|-----|---------|-----|
-| `-l` | pinned | SETTLED | *it has settled in*: hours, days, a mood | `-l` ≈ *lasting* |
-| `-m` | open | LINGERING | *it lingers*: it stays a while, then passes | `-m` middle |
-| `-r` | displaced | FLEETING | *a flash or a wave*: it will pass | `-r` ≈ *right now* |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | pinned | SETTLED | *it has settled in*: hours, days, a mood | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ *lasting* |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | open | LINGERING | *it lingers*: it stays a while, then passes | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | displaced | FLEETING | *a flash or a wave*: it will pass | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ *right now* |
 
-The feeling words on this page so far all end in `-m`. Keep using it, the open ending, when you're unsure how long a feeling will last ([when unsure](/knowing#when-unsure)). Choose `-l` or `-r` when you can tell. Here the same feeling about the memo has settled in, and then is a flash:
+The feeling words on this page so far all end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Keep using it, the open ending, when you're unsure how long a feeling will last ([when unsure](/knowing#when-unsure)). Choose `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when you can tell. Here the same feeling about the memo has settled in, and then is a flash:
 
 > `zonal wawethumel goyom blalazun.`
 >
@@ -156,7 +156,7 @@ The feeling words on this page so far all end in `-m`. Keep using it, the open e
 
 How long a feeling lasts is not how strong it is. A strong feeling can pass in a moment, and a mild one can stay for days.
 
-A feeling word uses the scale twice. The sake word's ending, mid-word, is about the situation: whether the cost can be changed, is for good, or has passed. The last ending is about the feeling. In `thawethurual`, for example, the `r` before the urge `ua` says the cost has passed, and the `l` after it says the feeling has settled in. The two endings don't have to match. All four words below pair unmet connection with `ua`, the pull to let go:
+A feeling word uses the scale twice. The sake word's ending, mid-word, is about the situation: whether the cost can be changed, is for good, or has passed. The last ending is about the feeling. In `thawethurual`, for example, the `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before the urge `ua` says the cost has passed, and the `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after it says the feeling has settled in. The two endings don't have to match. All four words below pair unmet connection with `ua`, the pull to let go:
 
 | Ageben | Situation | Feeling | English |
 |--------|-----------|---------|---------|
@@ -166,7 +166,7 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 | `thawethumuar` | can be changed | fleeting | *a moment of wanting to give up on something you can still fix* |
 
 ### Whose stake {#feeling-whose-stake}
-<!-- Agent summary: after `a`, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
+<!-- Agent summary: after `a`{data-form=form.forceVowel.and}, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #feeling-whose-stake | rows 8822bef48c7d | prose 0a9d80066f77 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
@@ -202,7 +202,7 @@ row reading.feelingLandmark | predicate | allowed
   reject: zonal wawethumem blalazun goyom. (blNoHost)
 -->
 
-English *upset for Azozon* is your feeling about someone else's need. On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's. After the three urges that aren't [directed](/how-you-feel#urges), `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours. You can then say you are sitting with someone's loss without claiming it as your own.
+English *upset for Azozon* is your feeling about someone else's need. On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's. After the three urges that aren't [directed](/how-you-feel#urges), `a`{data-form=form.forceVowel.and}, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours. You can then say you are sitting with someone's loss without claiming it as your own.
 
 > `thunathulam blazozon.`
 >
@@ -216,7 +216,7 @@ English *upset for Azozon* is your feeling about someone else's need. On a plain
 >
 > "The memo costs Azozon connection, and I'm sitting with that." (upset for Azozon about the memo)
 
-A feeling word takes one `bl-` word. After a directed urge it is the landmark, so it cannot also name whose stake it is. Change `a` to `e` in the first example, and the lost say is your own, with Azozon as the person you want to take it up with:
+A feeling word takes one `bl-` word. After a directed urge it is the landmark, so it cannot also name whose stake it is. Change `a`{data-form=form.forceVowel.and} to `e`{data-form=form.forceVowel.orExactlyOne} in the first example, and the lost say is your own, with Azozon as the person you want to take it up with:
 
 > `thunathulem blazozon.`
 >
@@ -257,7 +257,7 @@ A feeling word on `/th/` takes the degree word the same way: `wohalal thawethumo
 
 With no degree word, strength is unstated: `zonal wawethumem goyom blalazun.` is *The memo costs me connection, and I want to take it up with Alazun*. Leave the degree word out when you can't tell how strong the feeling is.
 
-The degree word and the last ending are separate choices, so a strong feeling can be settled or fleeting. Keep `wohalal` and change the last ending from `-l` to `-r`:
+The degree word and the last ending are separate choices, so a strong feeling can be settled or fleeting. Keep `wohalal` and change the last ending from `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} to `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}:
 
 > `zezuyol wohalal wuwathumael goyom.`
 >
@@ -272,7 +272,7 @@ The degree word and the last ending are separate choices, so a strong feeling ca
 > "The dialogue has me completely frozen for a moment."
 
 ### What the form suggests {#feeling-suggests}
-<!-- Agent summary: each part of a feeling word suggests something to do. Sake → what to ask for. Sake ending on unmet → work on it (can be changed) or make room for it (for good). Urge → a pull named before it is followed: follow it or not. Sake + urge → whether the pull serves the need (`thawethumum`: connection is missing and I want to hide, so the pull works against the need). Last ending → `-r` wait it out, `-l` it needs attention of its own. Sake ending against last ending → a settled feeling over a cost that has passed needs a second look. MAY → the cost is predicted, not real; `thomal` beside the feeling = go and find out. Second table: whole words read part by part. -->
+<!-- Agent summary: each part of a feeling word suggests something to do. Sake → what to ask for. Sake ending on unmet → work on it (can be changed) or make room for it (for good). Urge → a pull named before it is followed: follow it or not. Sake + urge → whether the pull serves the need (`thawethumum`: connection is missing and I want to hide, so the pull works against the need). Last ending → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} wait it out, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} it needs attention of its own. Sake ending against last ending → a settled feeling over a cost that has passed needs a second look. MAY → the cost is predicted, not real; `thomal` beside the feeling = go and find out. Second table: whole words read part by part. -->
 
 Each part of a feeling word tells you something you can act on. Read the parts one at a time, and each gives you a choice: what to ask for, whether to act, and whether to wait.
 
@@ -282,11 +282,11 @@ Each part of a feeling word tells you something you can act on. Read the parts o
 | sake ending on unmet | whether the cost can be changed or is for good | work on it, or make room for it |
 | urge | the pull, named before it is followed | a choice: follow it or not |
 | sake and urge together | whether the pull serves the need it names | `thawethumum` is *connection is missing, and I want to hide*: the pull works against the need |
-| last ending | whether the feeling will pass | `-r`: wait it out; `-l`: it needs attention of its own |
+| last ending | whether the feeling will pass | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: wait it out; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: it needs attention of its own |
 | sake ending against last ending | whether the feeling still matches the situation | a settled feeling over a cost that has passed needs a second look |
 | [MAY](/how-you-feel#predicted-feeling) | whether the cost is predicted or real | `thomal` beside the feeling: go and find out |
 
-Take the first word in the next table, `zezuyol thomam wuwathurur goyom`, English *anxious about the dialogue*. The sake is competence, and that tells you what to ask for. The urge `u` is the pull to get away, and having named it, you can follow it or not. The last `-r` says the feeling is a wave, so you can wait it out. MAY, `thomam`, says the cost is something you predict; with `thomal` in its place, you say you'll find out whether it's real.
+Take the first word in the next table, `zezuyol thomam wuwathurur goyom`, English *anxious about the dialogue*. The sake is competence, and that tells you what to ask for. The urge `u`{data-form=form.forceVowel.not} is the pull to get away, and having named it, you can follow it or not. The last `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} says the feeling is a wave, so you can wait it out. MAY, `thomam`, says the cost is something you predict; with `thomal` in its place, you say you'll find out whether it's real.
 
 Read these whole words part by part. The parentheses give the reading of each part:
 
@@ -303,7 +303,7 @@ Read these whole words part by part. The parentheses give the reading of each pa
 | `zezuyol wuwathumuor guzezam` | *the dialogue is frustratingly slow* (unmet competence at the slowness; pushing back; a wave) |
 
 ### Hopefully and other attitudes {#speaker-attitude}
-<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. -->
+<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #speaker-attitude | rows d62c358d7667 | prose c757dbd89979 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/feelings/more.ts)
@@ -315,7 +315,7 @@ family attitude | seat body | order text | forms slot:th/clause, edge:interjecti
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
-English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
+English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
 
 | Ageben | Use | English | Same root as |
 |--------|-----|---------|--------------|
@@ -506,7 +506,7 @@ th-sake-unmet-modifiable-TOWARD-SETTLED
 
 [th-relatedness-unmet-modifiable-HELD-LINGERING | bl-Alazun]
 
-After `ae` the `bl-` word says whose stake it is, so the missing connection is Alazun's. After `e` it is the landmark: your own connection is missing, and you want to take it up with Alazun.
+After `ae` the `bl-` word says whose stake it is, so the missing connection is Alazun's. After `e`{data-form=form.forceVowel.orExactlyOne} it is the landmark: your own connection is missing, and you want to take it up with Alazun.
 :::
 
 **2.** *Hopefully Azozon sits.* `zazozon theguyom vehohel.` or `zazozon heguyom vehohel.`

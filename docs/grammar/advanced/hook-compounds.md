@@ -6,7 +6,7 @@ checkpoint:
   setting: a ferry slip
   introduces: >-
     Extra-noun **hook compounds** (citation keeps **-l** / **-m**, then the extra-noun hook; lemma is the citation;
-    `/d/` landmark); **hook prefixes** (hook vowels + **`x`** / **`mx`** + stem, on `/ɡ/` `/z/` `/d/` `/b/` `/h/`)
+    `/d/` landmark); **hook prefixes** (hook vowels + **`x`{data-form=form.roleLetter.joiner}** / **`mx`{data-form=form.wordMark.approximateSeam}** + stem, on `/ɡ/` `/z/` `/d/` `/b/` `/h/`)
   notes: >-
     Recycle extra-noun grid and abstract landmarks. Not same-role *including*. Not two-word `vowurol ul …`. Hooked
     joins are Advanced on `hooked-joins.md`
@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- hook-compounds.md
 A hook can join a dictionary word in two ways. A hook compound fuses an extra-noun hook onto the end of a dictionary form to make one verb, such as *leave* from *walk* + *from*. A hook prefix writes a hook's vowels in front of a stem to make one describing word, such as *water-powered*.
 
 ### Hook compounds (cite + extra-noun hook) {#hook-compounds}
-<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul blezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluel.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul blanal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
+<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) with an extra-noun hook fused on the end, no mid-word `x`{data-form=form.roleLetter.joiner} → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul blezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + hook (`owuro` + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluel.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul blanal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hook-compounds | rows 417194404fd1 | prose 865cfd8540c7 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/hooks/joined.ts)
@@ -45,7 +45,7 @@ row word.family.hookCompound | word | allowed
 
 English has single verbs for moving in relation to a place: *enter*, *leave*, *oppose*. In Ageben you build them from two pieces you already know: a dictionary word, and an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), the short word such as `ul` *from* that brings in a `/b/` landmark. Write the hook onto the end of the dictionary word and the two **fuse** into one verb: *walk* + *from* is *leave*. Every hook in the extra-noun grid can fuse this way.
 
-Take the left word with its own `-l` or `-m`, then write the hook straight after it. There's no `x` in the middle of the word.
+Take the left word with its own `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, then write the hook straight after it. There's no `x`{data-form=form.roleLetter.joiner} in the middle of the word.
 
 ```text
 CITE + HOOK
@@ -74,7 +74,7 @@ In a clause, add a role letter to that citation (`vowurolul`). The two-word vers
 >
 > "Azozon leaves a station."
 
-Don't carry the `b` over from the two-word version. After a verb, a plain `/b/` word is still a recipient.
+Don't carry the `b`{data-form=form.roleLetter.extraNoun} over from the two-word version. After a verb, a plain `/b/` word is still a recipient.
 
 Both sentences fit the same walk, so choose by what the sentence is about. With the two words the verb is still *walk*, and the station is an extra: where the walking starts. Fuse when the place or thing is what the act is done to. It is then the object, the one word is the verb you look up (*leave*, not *walk from*), and that word can also be a noun or a describing word.
 
@@ -90,12 +90,12 @@ Fuse the hook with its own ending. `ul` is *from* and `um` is *away from*, so *w
 
 The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul blanal`.
 
-The left word keeps its own ending inside the fused verb, so you can always find the two pieces: the five letters of the root, its `-l` or `-m`, and then the hook (`owuro` + `l` + `ul`). When you say the word, that ending begins the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
+The left word keeps its own ending inside the fused verb, so you can always find the two pieces: the five letters of the root, its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and then the hook (`owuro` + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} + `ul`). When you say the word, that ending begins the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
 
 The table shows each hook fused onto *walk*. Its rows run in the grid's three groups: place (*in*, *on*, *at*), path (*toward*, *from*, *out of*, *through*), then purpose, means and opposition (*for*, *using*, *against*). As a memory aid, read each verb as *walk* plus its hook: *in* gives *enter*, *toward* gives *head for*, *out of* gives *exit*.
 
 <!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook complete -->
-| Hook | Free extra-noun | Fused `-l` | Fused `-l`, abstract `/d/` | Fused `-m` | Citation (from *walk*) |
+| Hook | Free extra-noun | Fused `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | Fused `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract `/d/` | Fused `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | Citation (from *walk*) |
 |------|-----------------|--------------|------------------------------|--------------|------------------------|
 | `al` / `am` | *in* / *amid* | *enter* | *enter a crisis* | *mill amid* | `owurolal` / `owurolam` |
 | `ael` / `aem` | *on* / *over* | *mount* | *take up a policy* | *cover* | `owurolael` / `owurolaem` |
@@ -108,7 +108,7 @@ The table shows each hook fused onto *walk*. Its rows run in the grid's three gr
 | `aol` / `aom` | *using* / *by* | *wield* | *wield a tradition* | *channel* | `owurolaol` / `owurolaom` |
 | `uol` / `uom` | *against* / *contrary to* | *oppose* | *oppose a policy* | *defy* | `owuroluol` / `owuroluom` |
 
-The fourth column pairs the `-l` verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/extra-noun-hooks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m` sense:
+The fourth column pairs the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/extra-noun-hooks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} sense:
 
 > `zazozon dabowum vowuroluel.`
 >
@@ -128,8 +128,8 @@ Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with
 
 **Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* joins two content roots with a join letter; a hook compound joins a citation to an extra-noun hook.
 
-### Hook prefixes (hook + `x` + stem) {#hook-prefixes}
-<!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m`, a looser version of the `-l` relation (for a place, the zone; extra-noun-hooks) (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word. -->
+### Hook prefixes (hook + `x`{data-form=form.roleLetter.joiner} + stem) {#hook-prefixes}
+<!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x`{data-form=form.roleLetter.joiner} + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x`{data-form=form.roleLetter.joiner} = the hook's `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} reading; `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} right before `x`{data-form=form.roleLetter.joiner} = its `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, a looser version of the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} relation (for a place, the zone; extra-noun-hooks) (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x`{data-form=form.roleLetter.joiner} starts the stem's first syllable (*guo-xu-vu-vul*); in `mx`{data-form=form.wordMark.approximateSeam} the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hook-prefixes | rows f1fc7a7decbc | prose 3a7e3333ce89 | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/hooks/joined.ts)
@@ -148,7 +148,7 @@ row hookPrefixSlot | word | open | rejects hookPrefixSlot
   reject: zazozon vuoxuvuvul.
 -->
 
-English builds describing words from a relation and a thing: *anti-war*, *indoor*, *transoceanic*, *water-powered*. In Ageben you write one word: the role letter, then the vowels of an extra-noun hook, then `x`, then a stem, then the ending. The stem is the hook's landmark, and the word names something that stands in that relation to it. `guoxuvuvul` is *against fighting* as one word: `g`, the `uo` of `uol` *against*, `x`, then `uvuvul` *fight*. (cue: read `x` as *plus*, the hyphen in *anti-war*)
+English builds describing words from a relation and a thing: *anti-war*, *indoor*, *transoceanic*, *water-powered*. In Ageben you write one word: the role letter, then the vowels of an extra-noun hook, then `x`{data-form=form.roleLetter.joiner}, then a stem, then the ending. The stem is the hook's landmark, and the word names something that stands in that relation to it. `guoxuvuvul` is *against fighting* as one word: `g`{data-form=form.roleLetter.adjective}, the `uo`{data-form=parser.JOIN_SERIES.rank/less} of `uol` *against*, `x`{data-form=form.roleLetter.joiner}, then `uvuvul` *fight*. (cue: read `x`{data-form=form.roleLetter.joiner} as *plus*, the hyphen in *anti-war*)
 
 > `zazozon guoxuvuvul.`
 >
@@ -164,7 +164,7 @@ English builds describing words from a relation and a thing: *anti-war*, *indoor
 
 A free hook needs its own `/b/` word after it. With the prefix, the relation and its landmark are a single word, so that word can describe a noun, fill any noun role, and become a dictionary word.
 
-Plain `x` spells the hook's `-l` reading. The hook's `-m` is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l` relation (for a place, the zone), and to spell it you write an `m` right before the `x`. It's the same `m` that turns `uol` into `uom`. The two prefixes differ the way the free hooks do, so watch the `m` in this pair:
+Plain `x`{data-form=form.roleLetter.joiner} spells the hook's `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} reading. The hook's `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} relation (for a place, the zone), and to spell it you write an `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} right before the `x`{data-form=form.roleLetter.joiner}. It's the same `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that turns `uol` into `uom`. The two prefixes differ the way the free hooks do, so watch the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} in this pair:
 
 > `zazozon gexohahal.`
 >
@@ -178,7 +178,7 @@ Plain `x` spells the hook's `-l` reading. The hook's `-m` is a [looser version](
 >
 > "Azozon is near the house."
 
-The same `m` makes `guomxawulol` *contrary to the wind*, headed into it:
+The same `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} makes `guomxawulol` *contrary to the wind*, headed into it:
 
 > `zazozon guomxawulol.`
 >
@@ -186,9 +186,9 @@ The same `m` makes `guomxawulol` *contrary to the wind*, headed into it:
 >
 > "Azozon is headed into the wind."
 
-The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the abstract one. Read it the way an [abstract landmark](/extra-noun-hooks#abstract-landmarks) reads after a free hook, where the hook keeps the meaning it has with a place. `gomxegayal` is *group-owned*, and the same root with `-m` gives `gomxegayam` *community-held*.
+The stem keeps its own sense choice: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for the concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for the abstract one. Read it the way an [abstract landmark](/extra-noun-hooks#abstract-landmarks) reads after a free hook, where the hook keeps the meaning it has with a place. `gomxegayal` is *group-owned*, and the same root with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} gives `gomxegayam` *community-held*.
 
-The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x` and then with `mx`. To spell a prefix, take the free hook, leave its `-l` unwritten or keep its `m`, and add `x`. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m` partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
+The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x`{data-form=form.roleLetter.joiner} and then with `mx`{data-form=form.wordMark.approximateSeam}. To spell a prefix, take the free hook, leave its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} unwritten or keep its `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and add `x`{data-form=form.roleLetter.joiner}. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
 
 <!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Prefix | Concrete stem | Abstract stem |
@@ -250,7 +250,7 @@ The stem doesn't have to be a single root. It may be an ordinary compound (`guox
 >
 > "Alazun is against leaving."
 
-[Label reach](/label-seams#reach-vowels), the mid-word `th` and reach vowel that say how much of a person's scenes a label covers, goes after the stem, as on any word:
+[Label reach](/label-seams#reach-vowels), the mid-word `th`{data-form=form.roleLetter.stance} and reach vowel that say how much of a person's scenes a label covers, goes after the stem, as on any word:
 
 > `zalazun guoxuvuvuthul.`
 >
@@ -258,7 +258,7 @@ The stem doesn't have to be a single root. It may be an ordinary compound (`guox
 >
 > "Alazun is against fighting this time."
 
-And `-r` resumes the whole word, so the second sentence here points back to the same opponent:
+And `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the whole word, so the second sentence here points back to the same opponent:
 
 > `zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`
 >
@@ -266,13 +266,13 @@ And `-r` resumes the whole word, so the second sentence here points back to the 
 >
 > "An opponent of fighting walks. That opponent sleeps."
 
-A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). When you say the word, `x` begins the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*). With `mx`, the `m` closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
+A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). When you say the word, `x`{data-form=form.roleLetter.joiner} begins the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*). With `mx`{data-form=form.wordMark.approximateSeam}, the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
 
 **Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol bloduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to. So use the free hook when the landmark needs anything of its own: a describing word, a number, or a later word that points back to it. Use the prefix when the bare stem says enough and you want the relation as one word, to describe a noun, to fill a noun role, or to name a kind of person or thing.
 
 ### Practice {#advanced-practice}
 
-Short drills for Advanced. Try each item before opening **Show answer**. Each fused verb is a citation plus a hook from the extra-noun grid (*walk* + *from* is *leave*), and each hook prefix is the hook's vowels, **`x`** or **`mx`**, then a stem.
+Short drills for Advanced. Try each item before opening **Show answer**. Each fused verb is a citation plus a hook from the extra-noun grid (*walk* + *from* is *leave*), and each hook prefix is the hook's vowels, **`x`{data-form=form.roleLetter.joiner}** or **`mx`{data-form=form.wordMark.approximateSeam}**, then a stem.
 
 **Setting:** a ferry slip
 

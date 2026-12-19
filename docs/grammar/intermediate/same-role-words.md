@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- same-role-words.md
 English *ahead of*, *while*, and *like* can relate two people or two acts that share the rest of one sentence: *Azozon walks ahead of Ahelan*, *walks while singing*, *Azozon, like Ahelan, walks*. Ageben puts one word between the two, and the first section gives the shape all four such words share. *Before* and *after* then put one of the two first, *while* puts them at the same time, and *like* holds one up as the case the other matches.
 
 ### Same-role words {#same-role-words}
-<!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. Shares the box of hooks#closed-open: no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event; the ending reads as on that box (`-l` B the whole of it, `-m` maybe more; unsure → `-m`). A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error; B a verb → A is the verb right before the word, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. Tell from a hook by length: a whole root + ending (four letters or more). Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. One A rule for both: in a chain `A WORD₁ B WORD₂ C` each later word relates its phrase to the first A, as each later hook does (in-clause-hooks#parallel-chains), never to the B before it; a chain is no line (A to B, B to C). -->
+<!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. Shares the box of hooks#closed-open: no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event; the ending reads as on that box (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} B the whole of it, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} maybe more; unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}). A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error; B a verb → A is the verb right before the word, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. Tell from a hook by length: a whole root + ending (four letters or more). Four words, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. One A rule for both: in a chain `A WORD₁ B WORD₂ C` each later word relates its phrase to the first A, as each later hook does (in-clause-hooks#parallel-chains), never to the B before it; a chain is no line (A to B, B to C). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #same-role-words | rows b520f7f6bf6d | prose e89ce28556fc | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/relations/same-role.ts)
@@ -59,18 +59,18 @@ A WORD B
 - **A** is the phrase right before the word, in the same role as B, as before a hook. A phrase in another role can't stand between A and the word. When B is a verb, A is the verb right before the word, not the subject.
 - The word itself has no role letter, like a hook. You can still tell the two apart by length: a same-role word is a whole root plus an ending, four letters or more, and a hook is two or three letters.
 
-Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`:
+Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`{data-form=form.roleLetter.adverb}:
 
 <!-- table-source: overlay@same-role-words.md#before-and-after+overlay@same-role-words.md#same-role-while+overlay@same-role-words.md#same-role-like column=1 -->
 <!-- cheat-sheet: to-english -->
-| Open `-m` | Closed `-l` | From | English |
+| Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | From | English |
 |-------------|---------------|------|---------|
 | `abam` | `abal` | `habam` | *before*, *ahead of* |
 | `alam` | `alal` | `halam` | *after*, *behind* |
 | `erom` | `erol` | `herom` | *while*, *at the same time as* |
 | `ewem` | `ewel` | `hewem` | *like* |
 
-The ending says whether B is the whole of it, and reads as it does on a [hook between two phrases](/hooks#closed-open). When you're unsure, prefer `-m`.
+The ending says whether B is the whole of it, and reads as it does on a [hook between two phrases](/hooks#closed-open). When you're unsure, prefer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 A same-role word said on its own, as a one-word reply, is its root's citation: `abal` is *backpack*.
 
@@ -81,7 +81,7 @@ The two find A the same way, even when you add a second word after B. In a chain
 <!-- Examples of the four words start in the next section: the learning-order check homes each word in its own section, so none can appear here first. -->
 
 ### Before and after (`abam` / `alam`) {#before-and-after}
-<!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
+<!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #before-and-after | rows 48c1679edd68 | prose 17c89aeee10c | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/hooks/discourse.ts)
@@ -179,7 +179,7 @@ English *before* and *ahead of* put A first; *after* and *behind* put A second. 
 >
 > "Azozon walks behind Ahelan." (Ahelan walks too)
 
-Both of these end in `-m`, so Ahelan may not be the only one Azozon walks ahead of or behind. With `-l`, Ahelan is the only one:
+Both of these end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, so Ahelan may not be the only one Azozon walks ahead of or behind. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, Ahelan is the only one:
 
 > `zazozon abal zahelan vowurol.`
 >
@@ -261,7 +261,7 @@ English *while* and *at the same time as* say that two things happen together. U
 
 Between two subjects, it is *at the same time as*: `zazozon erom zahelan vozuyel.` *Azozon sings at the same time as Ahelan.*
 
-With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time. English says *only while*. Here is one sentence with each ending:
+With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time. English says *only while*. Here is one sentence with each ending:
 
 > `zazozon vezuyol erom vowurol.`
 >
@@ -282,7 +282,7 @@ With `erom`, the walking may not be the only time Azozon talks.
 **Compare with:** [closed hinges](/because-and-iff#closed-hinges) close the same way. The *while* hinge `herol` is *during B and at no other time* (`zazozon vowurol herol blozulul.` *Azozon walks only while the thunderstorm lasts.*). Closing *if* keeps *enough* and adds *no other route*, so `thohel` is *if and only if*. A condition that is only needed, English *only if*, is `thebem`.
 
 ### Like (`ewem`) {#same-role-like}
-<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-` model has the same closed `-l` but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
+<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-` model has the same closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #same-role-like | rows d435c6e70550 | prose 25959f0aa1ab | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
@@ -311,7 +311,7 @@ English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as
 >
 > "Azozon, like Ahelan, walks." (Ahelan walks too)
 
-With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the same, and the note after it says what the ending adds:
+With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `ewel` is *like B, and B alone*. The English sentence comes out the same, and the note after it says what the ending adds:
 
 > `zazozon ewel zahelan vowurol.`
 >
@@ -319,7 +319,7 @@ With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the s
 >
 > "Azozon, like Ahelan, walks." (Ahelan alone, no others)
 
-[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B. It takes a `bl-` model, though, and describes how Azozon walks. Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:
+[`hewel`](/relations#like-nothing-else) has the same `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and also shuts out every model but B. It takes a `bl-` model, though, and describes how Azozon walks. Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:
 
 > `zazozon hewel blahelan vowurol.`
 >
@@ -329,7 +329,7 @@ With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the s
 
 Neither word says *exactly like*. For that, grade `hewem` with *completely*: [`wuhuram hewem`](/relations#exactly-like).
 
-To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h` and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`.
+To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h`{data-form=form.roleLetter.adverb} and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`{data-form=form.roleLetter.subject}.
 
 A reply to a fill-ask may use the word too. As in any [reply of more than one noun](/questions#fill-ask), both members keep the blank's role letter:
 

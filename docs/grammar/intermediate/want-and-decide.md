@@ -43,7 +43,7 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 
 ### Want {#want}
 <a id="desire"></a>
-<!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim; `-n` → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
+<!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) a want that keeps coming back; `thalom` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) a want that will pass, a whim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #want | rows 9c6249dbedf8 | prose 3f561f557642 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
@@ -86,7 +86,7 @@ Like any `/th/` word with nothing else marked, the want is yours, the speaker's,
 >
 > "I want to walk."
 
-The ending says how long the wanting lasts. The `-m` on `thalom` is *these days*.
+The ending says how long the wanting lasts. The `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `thalom` is *these days*.
 
 A want is in someone's mind, so someone else's want (*Azozon wants to walk*) is their view. WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY. A channel is a stance word that says how you know.
 
@@ -106,10 +106,10 @@ In English you can also want a person or a thing (*want Azozon*). In Ageben, nam
 
 #### Endings: lastingness {#want-endings}
 
-On `alo`, the endings `-l` / `-m` / `-r` say how long the wanting lasts. They are the [settled-to-passing scale](/knowing#settled-to-passing), read as duration. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n).
+On `alo`, the endings `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} say how long the wanting lasts. They are the [settled-to-passing scale](/knowing#settled-to-passing), read as duration. With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the word is an ordinary [proper name](proper-names.md#proper-name--n).
 
 <!-- table-source: overlay@want-and-decide.md#want column=3 -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | WANT | how long the wanting lasts | `thalol` a want that keeps coming back: *really want …* / *have long wanted …* | `thalom` a want that holds through this stretch of life: *want …* / *these days I want …* | `thalor` a want that will pass: *feel like …* / *have a whim to …* |
 
@@ -133,7 +133,7 @@ Here's one want with each ending:
 >
 > "Right now I feel like having Alazun sing."
 
-When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
+When you are unsure how long a want will last, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the best guess ([when unsure](/knowing#when-unsure)).
 
 Wanting an act and [planning](/intention#plan-predict) it are different steps, and one sentence can say both. PLAN is the stance word for what you mean to do. WANT goes first, then PLAN:
 
@@ -158,7 +158,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 ### Saying you have decided, and how final it is {#decision-revisability}
 <a id="decision"></a>
 <a id="decision-mood"></a>
-<!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
+<!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) irreversible, *for good*; `thoger` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) temporary, *for now*; `thogem` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} most settled → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #decision-revisability | rows f0aa63829c12 | prose 6a88d41b6035 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
@@ -202,14 +202,14 @@ DECISION says how readily you may change a choice, and it carries no time. It sa
 #### Endings: how final the decision is {#endings-changeability}
 <a id="decision-changeability"></a>
 
-The ending on DECISION says how final the decision is, not how long the act lasts. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as finality: `-l` and `-r` are its two ends, as they are for [changeability](/sakes#sake-changeability) on an unmet sake, so `-l` is irreversible and `-r` is temporary. `-m` leaves how final the decision is unstated. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+The ending on DECISION says how final the decision is, not how long the act lasts. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as finality: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} are its two ends, as they are for [changeability](/sakes#sake-changeability) on an unmet sake, so `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is irreversible and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is temporary. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves how final the decision is unstated. With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 <!-- table-source: overlay@want-and-decide.md#decision-revisability column=3 -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | DECISION | how final the decision is | `thogel` irreversible: *have decided for good to …* | `thogem` how final unstated: *have decided to …* | `thoger` temporary: *have decided for now to …* |
 
-`zuwen thogem vozuyel.`, the first DECISION example above, has `-m`. Here's the same decision at the two ends:
+`zuwen thogem vozuyel.`, the first DECISION example above, has `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Here's the same decision at the two ends:
 
 > `zuwen thogel vozuyel.`
 >
@@ -223,7 +223,7 @@ The ending on DECISION says how final the decision is, not how long the act last
 >
 > "I've decided for now to sing."
 
-Use `-m` when you don't know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so when you say `thogem`, a listener takes it that the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
+Use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you don't know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so when you say `thogem`, a listener takes it that the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
 
 To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). As with any two words about the whole claim, [the earlier covers the later](/clause#which-covers-which): in the example below you plan the walk, and the choice to make it is final. A want comes before both, so the usual order is want, plan, decision:
 
@@ -245,7 +245,7 @@ In another order, the earlier word still covers the later. DECISION before PLAN 
 
 PLAN before WANT is a plan to want something: `zuwen thagom thalom vowurol.` is *I plan to want to walk*.
 
-PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` the most passing. Here both words take `-r`:
+PLAN and DECISION endings run the same way, from `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the most settled to `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the most passing. Here both words take `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}:
 
 > `zuwen thagor thoger vowurol.`
 >

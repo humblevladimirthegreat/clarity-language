@@ -45,7 +45,7 @@ Inbound links: npm run page-refs -- number-markers.md
 English numbers do more than count a noun: *three* on its own, *minus three*, *about twenty*, *the Second …* in a title, a code such as *room 12* or *B12*. In Ageben each of these is still one number word, and you get it by changing the word's role letter, its marker vowel, or its ending. This page also teaches the short way to write a number word.
 
 ### Word shape
-<!-- Agent summary: free number (a number word on its own, not built onto a content root) = PoS + `r` + V + digit groups + ending: `gradomol` = `g` + `ra` + `do` `mo` + `l`. Marker = `r` + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r` is a number-only cluster. Group = optional exponent + optional mantissa digits, at least one of the two; no `x` between digits; each group after the first opens with `the` (`hrebazathegemol`); one sign for the whole word. No groups → digitless: kind of number, no value (`gral`). Ending `-l` / `-m` / `-n` / `-r`. Speech = always spelled; writing has a shorthand for an amount or rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or rank with one digit or none stays spelled (`gragel`, `gral`). A group of people or things → `-x` on an ordinary noun. -->
+<!-- Agent summary: free number (a number word on its own, not built onto a content root) = PoS + `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + V + digit groups + ending: `gradomol` = `g`{data-form=form.roleLetter.adjective} + `ra`{data-form=form.numberMarker.plus} + `do`{data-form=form.digit.two} `mo`{data-form=form.digit.zero} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. Marker = `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a number-only cluster. Group = optional exponent + optional mantissa digits, at least one of the two; no `x`{data-form=form.roleLetter.joiner} between digits; each group after the first opens with `the`{data-form=form.numberWord.groupSeparator} (`hrebazathegemol`); one sign for the whole word. No groups → digitless: kind of number, no value (`gral`). Ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. Speech = always spelled; writing has a shorthand for an amount or rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or rank with one digit or none stays spelled (`gragel`, `gral`). A group of people or things → `-x`{data-form=form.roleLetter.joiner} on an ordinary noun. -->
 
 In Beginner you built a number as one word: role letter, marker, digit syllables, ending. Every **free number** has those same four slots. A free number is a number word on its own, not built onto a content root.
 
@@ -54,17 +54,17 @@ In Beginner you built a number as one word: role letter, marker, digit syllables
 group = [exponent?] [mantissa digits?]
 ```
 
-Taken apart, `gradomol` *twenty* is `g` + `ra` + `do` `mo` + `l`. The parts, in order:
+Taken apart, `gradomol` *twenty* is `g`{data-form=form.roleLetter.adjective} + `ra`{data-form=form.numberMarker.plus} + `do`{data-form=form.digit.two} `mo`{data-form=form.digit.zero} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. The parts, in order:
 
 1. **PoS:** the role letter (part of speech), as on any other word.
-2. **Number marker:** the consonant `r` plus a vowel, written **V** in the pattern above. V is a single vowel at this stage. The cluster of role letter plus `r` is a [number-only letter-cluster exception](phonotactics.md#phonotactics). The marker always comes straight after the role letter, so in `grorel` *the seventh* the marker is `ro`, and the `re` after it is the digit 7.
-3. **Zero or more digit groups:** each group is an optional exponent (the *order of magnitude* piece) and optional mantissa digits (the ordinary digits). A group always has at least one of those two pieces. Digits sit next to each other with no `x` between them. A sign, when there is one, applies once to the whole word. With no groups, the word is digitless: it says what kind of number it is, but not its value, like `gral` *more than one*.
-4. **Group separator:** each group after the first opens with `the`. You have said it in a clock time: `hrebazathegemol` *at 15:30* is `h` + `re` + `ba` `za` + `the` + `ge` `mo` + `l`.
-5. **Ending:** `-l` / `-m` / `-n` / `-r`.
+2. **Number marker:** the consonant `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} plus a vowel, written **V** in the pattern above. V is a single vowel at this stage. The cluster of role letter plus `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a [number-only letter-cluster exception](phonotactics.md#phonotactics). The marker always comes straight after the role letter, so in `grorel` *the seventh* the marker is `ro`, and the `re` after it is the digit 7.
+3. **Zero or more digit groups:** each group is an optional exponent (the *order of magnitude* piece) and optional mantissa digits (the ordinary digits). A group always has at least one of those two pieces. Digits sit next to each other with no `x`{data-form=form.roleLetter.joiner} between them. A sign, when there is one, applies once to the whole word. With no groups, the word is digitless: it says what kind of number it is, but not its value, like `gral` *more than one*.
+4. **Group separator:** each group after the first opens with `the`{data-form=form.numberWord.groupSeparator}. You have said it in a clock time: `hrebazathegemol` *at 15:30* is `h`{data-form=form.roleLetter.adverb} + `re` + `ba`{data-form=form.digit.one} `za`{data-form=form.digit.five} + `the`{data-form=form.numberWord.groupSeparator} + `ge`{data-form=form.digit.three} `mo`{data-form=form.digit.zero} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
+5. **Ending:** `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
 
 Speech always uses the fully spelled form. Writing also has a shorthand, for an amount or a rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or a rank with one digit or none stays spelled (`gragel`, `gral`).
 
-**Related form:** naming a group of people or things uses [`-x`](/plurality) on an ordinary noun.
+**Related form:** naming a group of people or things uses [`-x`{data-form=form.roleLetter.joiner}](/plurality) on an ordinary noun.
 
 ### Parts of speech on numbers {#parts-of-speech-on-numbers}
 <!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`). -->
@@ -86,7 +86,7 @@ To move it, change only the first letter. The marker and digits stay the same, a
 
 A number on `/z/` names an amount and nothing else. The listener takes it as three of something the context supplies, or as the value three itself. It does not point back to a noun: for *three of them*, resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
 
-As the object it takes `d`:
+As the object it takes `d`{data-form=form.roleLetter.object}:
 
 > `zahelan dragel vayebel.`
 >
@@ -94,7 +94,7 @@ As the object it takes `d`:
 >
 > "Ahelan sees three."
 
-As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *from* and `oel` *toward* were already number words on `/b/`:
+As an extra noun it takes `b`{data-form=form.roleLetter.extraNoun}. The Beginner clock times after the hooks `ul` *from* and `oel` *toward* were already number words on `/b/`:
 
 > `zazozon ul bl_9 oel bl_17 vowurol.`
 >
@@ -113,7 +113,7 @@ As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *fr
 | `/b/` | extra noun | *of size 12*; host *on* + a label |
 
 ### Count, rank, or label: the marker vowel {#marker-vowel-referential-identity}
-<!-- Agent summary: marker vowel V = the kind of number. `a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o` = direction from the start; a label is unsigned. Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string). -->
+<!-- Agent summary: marker vowel V = the kind of number. `a`{data-form=form.forceVowel.and} (`+`) positive scalar, a count or measure amount (`gragel`); `u`{data-form=form.forceVowel.not} (`-`) negative scalar (`drugel` −3); `o`{data-form=form.forceVowel.rankMore} (`#`) ordinal, rank from the start (`grogel`); `e`{data-form=form.forceVowel.orExactlyOne} (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o`{data-form=form.forceVowel.rankMore} = direction from the start; a label is unsigned. Cues: `a`{data-form=form.forceVowel.and} ≈ add, `u`{data-form=form.forceVowel.not} ≈ undo, `o`{data-form=form.forceVowel.rankMore} ≈ rank, `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice (one string). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #marker-vowel-referential-identity | rows 8e2203ebd104 | prose f0058a3702eb | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
@@ -125,9 +125,9 @@ row number.marker.scalarNeg | word | allowed
   teach: zahelan drugel vayebel.
 -->
 
-English uses different words for a count (*three*), a rank (*third*), and a code you read digit by digit (*room 12*). In Ageben you make that choice with the vowel of the number marker, the marker vowel V. You know three of them from Beginner: `ra` for a count (*how many*), `ro` for a rank (*which place from the start*), and `re` for a code. The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.
+English uses different words for a count (*three*), a rank (*third*), and a code you read digit by digit (*room 12*). In Ageben you make that choice with the vowel of the number marker, the marker vowel V. You know three of them from Beginner: `ra`{data-form=form.numberMarker.plus} for a count (*how many*), `ro` for a rank (*which place from the start*), and `re` for a code. The fourth is `ru`{data-form=form.numberMarker.minus}, a negative amount: on an amount, the vowel also gives the sign of the whole number.
 
-Watch the vowel after `r` in the number word. The digit is 3 each time, and the noun takes `-x` in the first sentence, where there are several trophies. The third sentence has a code, which is written in shorthand, so the line under it gives the spoken word:
+Watch the vowel after `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the number word. The digit is 3 each time, and the noun takes `-x`{data-form=form.roleLetter.joiner} in the first sentence, where there are several trophies. The third sentence has a code, which is written in shorthand, so the line under it gives the spoken word:
 
 > `zazozon dodoralx gragel vayebel.`
 >
@@ -149,7 +149,7 @@ Watch the vowel after `r` in the number word. The digit is 3 each time, and the 
 >
 > "Azozon sees trophy 3."
 
-Change `ra` to `ru` in *Ahelan sees three* (`zahelan dragel vayebel.`) and the amount is negative:
+Change `ra`{data-form=form.numberMarker.plus} to `ru`{data-form=form.numberMarker.minus} in *Ahelan sees three* (`zahelan dragel vayebel.`) and the amount is negative:
 
 > `zahelan drugel vayebel.`
 >
@@ -159,15 +159,15 @@ Change `ra` to `ru` in *Ahelan sees three* (`zahelan dragel vayebel.`) and the a
 
 Each marker also works with no digits. The word then says what kind of number it is and leaves the value open: `gral` *more than one*, `zrul` *some negative amount*, `grol` *some rank*, `drel` *some code*.
 
-The table shows each marker's shorthand symbol in parentheses. The `o` of the rank marker is the same vowel as in the [rank join](rank-joins.md#rank-joins) `zol`, which ranks the first name higher.
+The table shows each marker's shorthand symbol in parentheses. The `o`{data-form=form.forceVowel.rankMore} of the rank marker is the same vowel as in the [rank join](rank-joins.md#rank-joins) `zol`, which ranks the first name higher.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Cue |
 |---|---------|---------|-----|
-| `a` (`+`) | positive **scalar** (count or measure amount) | `g+3` *three cats*; `g+` *plural / more than one*; `z+3` *three* (subj); `b+12` *of size 12* | `a` ≈ add |
-| `u` (`-`) | negative scalar | `d-3` *−3* (obj); `z-` *some negative amount*; `g-2` signed measure *−2* | `u` ≈ undo |
-| `o` (`#`) | **ordinal** / rank from the start | `g#2` *the second page*; `g#` *some rank*; `z#2` *second* (rank as subject) | `o` ≈ rank |
-| `e` (`_`) | **digit-string** / label (phones, IDs, “read the digits”) | `d_5551234`; `d_` *some code*; `g_12` *room 12*-style; `b_…` under a host relation | `e` ≈ choice (one string) |
+| `a`{data-form=form.forceVowel.and} (`+`) | positive **scalar** (count or measure amount) | `g+3` *three cats*; `g+` *plural / more than one*; `z+3` *three* (subj); `b+12` *of size 12* | `a`{data-form=form.forceVowel.and} ≈ add |
+| `u`{data-form=form.forceVowel.not} (`-`) | negative scalar | `d-3` *−3* (obj); `z-`{data-form=form.roleLetter.subject} *some negative amount*; `g-2` signed measure *−2* | `u`{data-form=form.forceVowel.not} ≈ undo |
+| `o`{data-form=form.forceVowel.rankMore} (`#`) | **ordinal** / rank from the start | `g#2` *the second page*; `g#` *some rank*; `z#2` *second* (rank as subject) | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
+| `e`{data-form=form.forceVowel.orExactlyOne} (`_`) | **digit-string** / label (phones, IDs, “read the digits”) | `d_5551234`; `d_` *some code*; `g_12` *room 12*-style; `b_…` under a host relation | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice (one string) |
 
 Each number word is one kind of number, set by its marker.
 
@@ -177,12 +177,12 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 
 | Identity | How sign works |
 |----------|----------------|
-| Scalar (`a` / `u`, written `+` / `-`) | The vowel V is the sign. Multi-group scalars share one sign for the whole word (e.g. −1 000 265 004 is one `ru` word). |
-| Forward ordinal (`o`, written `#`) | Direction *from the start* |
-| Digit-string (`e`, written `_`) | Labels are unsigned. |
+| Scalar (`a`{data-form=form.forceVowel.and} / `u`{data-form=form.forceVowel.not}, written `+` / `-`) | The vowel V is the sign. Multi-group scalars share one sign for the whole word (e.g. −1 000 265 004 is one `ru`{data-form=form.numberMarker.minus} word). |
+| Forward ordinal (`o`{data-form=form.forceVowel.rankMore}, written `#`) | Direction *from the start* |
+| Digit-string (`e`{data-form=form.forceVowel.orExactlyOne}, written `_`) | Labels are unsigned. |
 
 ### Number endings {#number-endings}
-<!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word. Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
+<!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} claims the exact number, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} only that it is near). Designated `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: a title or official label (`grodon`, `g@#2`). Displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not a word. Digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`grar`) ≠ resume: like a standalone join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-endings | rows 3d6dcf931e3f | prose 5412647dbf56 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/markers.ts)
@@ -210,19 +210,19 @@ row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   reject: zalazun d=_7 vayebel.
 -->
 
-A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`. On a number each trait has one use. Beginner already used `-l`: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
+A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, designated `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. On a number each trait has one use. Beginner already used `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
 
 Speech keeps the ending letter. Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans)).
 
 <!-- cheat-sheet: numbers -->
 | Written | Spoken | Use | Cue |
 |---------|--------|-----|-----|
-| *(none)*: `g+3`, `g+` | `-l` | exact, newly stated (default) | pinned: fixed and exact |
-| `~` after PoS: `g~+3`, `g~+` | `-m` | approximate or not literal (*about N*) | open: loose, near |
-| `@` after PoS: `g@#2` | `-n` | a title or official label (*the Second …*) | designated: one fixed individual |
-| `=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r` | resume of a number, code, or rank already stated (needs a digit) | displaced: said earlier, not in this word |
+| *(none)*: `g+3`, `g+` | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | exact, newly stated (default) | pinned: fixed and exact |
+| `~` after PoS: `g~+3`, `g~+` | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | approximate or not literal (*about N*) | open: loose, near |
+| `@` after PoS: `g@#2` | `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | a title or official label (*the Second …*) | designated: one fixed individual |
+| `=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | resume of a number, code, or rank already stated (needs a digit) | displaced: said earlier, not in this word |
 
-Use `-m` when the number is rough or not meant literally. When you are not sure a figure is exact, use `-m`: `-l` claims the exact number, and `-m` claims only that it is near. Watch the last letter of the number word:
+Use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when the number is rough or not meant literally. When you are not sure a figure is exact, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} claims the exact number, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} claims only that it is near. Watch the last letter of the number word:
 
 > `zahelan dodoralx gragel vayebel.`
 >
@@ -236,7 +236,7 @@ Use `-m` when the number is rough or not meant literally. When you are not sure 
 >
 > "Ahelan sees about three trophies."
 
-With `-n` the number is a named designation: a title or an official label.
+With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} the number is a named designation: a title or an official label.
 
 > `zalazun grodon vezuvel.`
 >
@@ -244,7 +244,7 @@ With `-n` the number is a named designation: a title or an official label.
 >
 > "Alazun the Second is sleeping."
 
-`-r` is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` is *that three again*, and `grodor` is *that second one again*. Use the same marker and the same digits as the number you repeat: after `gragel`, `grager` points back to it, and `grahur` does not. A number in `-r` with no earlier number to match is not a word.
+`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` is *that three again*, and `grodor` is *that second one again*. Use the same marker and the same digits as the number you repeat: after `gragel`, `grager` points back to it, and `grahur` does not. A number in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier number to match is not a word.
 
 > `zalazun dragel vayebel. zazozon drager vayebel.`
 > z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see
@@ -259,7 +259,7 @@ A code resumes the same way, with the digit-string marker kept:
 >
 > "Azozon sees code 7. Alazun sees that same code."
 
-With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalone join `-r`: it is *some number* in a statement and *which number?* in a question. Here it is in a statement:
+With no digits, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not a resume. Digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`grar`) is like a standalone join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: it is *some number* in a statement and *which number?* in a question. Here it is in a statement:
 
 > `zalazun drar vayebel.`
 >
@@ -268,7 +268,7 @@ With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalo
 > "Alazun sees some number of them."
 
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
-<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`). Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
+<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `@` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `=` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; none = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) + marker symbol (`+` = `ra`{data-form=form.numberMarker.plus}, `-` = `ru`{data-form=form.numberMarker.minus}, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`). Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
 
 English writes a number as a word (*three*) or in digits (*3*), and Ageben has the same two writings. Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
 
@@ -276,7 +276,7 @@ English writes a number as a word (*three*) or in digits (*3*), and Ageben has t
 [PoS] + [~|@|=]? + [marker] + [body?]
 ```
 
-Read it left to right: the role letter, an ending mark when the ending is not `-l`, the marker symbol, then the digits.
+Read it left to right: the role letter, an ending mark when the ending is not `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, the marker symbol, then the digits.
 
 #### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -301,12 +301,12 @@ row number.resumeMarkAlone | word | allowed
 <!-- cheat-sheet: numbers -->
 | Mark | Speech ending | Job | Examples |
 |------|---------------|-----|----------|
-| *(none)* | `-l` | exact (default) | `g+3`, `g+`, `g#2`, `d_12` |
-| `~` | `-m` | approximate / soft | `g~+3`, `g~+`, `g~+12`, `g~#2` |
-| `@` | `-n` | named | `g@#2`, `g@_12` |
-| `=` | `-r` | resume (digit) / blank | `g=+3`, `g=#2`, `g=+` |
+| *(none)* | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | exact (default) | `g+3`, `g+`, `g#2`, `d_12` |
+| `~` | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | approximate / soft | `g~+3`, `g~+`, `g~+12`, `g~#2` |
+| `@` | `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | named | `g@#2`, `g@_12` |
+| `=` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | resume (digit) / blank | `g=+3`, `g=#2`, `g=+` |
 
-The mark stands for the last letter of the spoken word. `g~+12` is `grabadom`, so the `m` you say last is the `~` you write second:
+The mark stands for the last letter of the spoken word. `g~+12` is `grabadom`, so the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} you say last is the `~` you write second:
 
 > `zahelan dodoralx g~+12 vayebel.`
 >
@@ -316,9 +316,9 @@ The mark stands for the last letter of the spoken word. `g~+12` is `grabadom`, s
 >
 > "Ahelan sees about twelve trophies."
 
-In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*). A hedged named number (both `@` and `~`) is written with `@` only, as on spans. `=` is never combined with another mark. A spelled word shows its ending as the last letter (`gragel`, `gram`) instead of a mark.
+In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} blank (`g=+` *some amount*). A hedged named number (both `@` and `~`) is written with `@` only, as on spans. `=` is never combined with another mark. A spelled word shows its ending as the last letter (`gragel`, `gram`) instead of a mark.
 
-The marks go on a code or a clock time the same way. In Beginner you spelled out a code or a time whose ending was not `-l` (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
+The marks go on a code or a clock time the same way. In Beginner you spelled out a code or a time whose ending was not `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
 
 > `zazozon d@_7 vayebel.`
 >
@@ -332,7 +332,7 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 >
 > "Around 15:30 Azozon walks."
 
-#### Marker (not written as `r` + a vowel) {#marker-not-written-as-r-v}
+#### Marker (not written as `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #marker-not-written-as-r-v | rows b3bdb37ed328 | prose 53b96bbdb144 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
@@ -345,12 +345,12 @@ row number.labelUnsigned | word | allowed
   reject: zazozon debebul g_+3 vozedal.
 -->
 
-In shorthand you write one symbol where speech has `r` and the marker vowel.
+In shorthand you write one symbol where speech has `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and the marker vowel.
 
 | Symbol | Speech | Meaning |
 |--------|--------|---------|
-| `+` | `ra` | Positive scalar |
-| `-` | `ru` | Negative scalar |
+| `+` | `ra`{data-form=form.numberMarker.plus} | Positive scalar |
+| `-` | `ru`{data-form=form.numberMarker.minus} | Negative scalar |
 | `#` | `ro` | Ordinal (from the start) |
 | `_` | `re` | Digit-string |
 
@@ -371,30 +371,30 @@ row number.bareMarkerEnding | word | allowed
   reject: zalazun g+l vayebel.
 -->
 
-After the marker symbol, write each digit syllable as its Arabic digit: the `do` `mo` of `gradomol` is the `20` of `g+20`. A word with no digits stops at the marker symbol. It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`.
+After the marker symbol, write each digit syllable as its Arabic digit: the `do`{data-form=form.digit.two} `mo`{data-form=form.digit.zero} of `gradomol` is the `20` of `g+20`. A word with no digits stops at the marker symbol. It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`.
 
 | Speech | Preferred writing |
 |--------|-------------------|
 | *(no digit groups)* | *(empty after marker)* `g+`, `g~-`, `g=#`, `d_` |
-| Digit syllables (`ba`…`mo`) | Arabic `0`–`9` |
+| Digit syllables (`ba`{data-form=form.digit.one}…`mo`{data-form=form.digit.zero}) | Arabic `0`–`9` |
 
 A long value may be written as one run of digits (`g+5860`), or split into groups of at most three mantissa digits, where English writes its commas (`g+5,860`): each group after the first has exactly three. All the groups stay in one word, after a single marker. In speech, a number word stresses the last digit of each group, as a one-group number does ([counts](/numbers#counts)).
 
 #### Starter examples {#starter-examples}
 
-These are common values in shorthand, as tables write them. The first five rows have no ending mark, so each ends in `-l` when you say it: `g+3` is `gragel`. The next three carry a mark, and the last row is a code.
+These are common values in shorthand, as tables write them. The first five rows have no ending mark, so each ends in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you say it: `g+3` is `gragel`. The next three carry a mark, and the last row is a code.
 
 <!-- cheat-sheet: numbers -->
 | Value | Writing | Reading |
 |-------|---------|--------|
-| plural / more than one | `g+` | *more than one* (digitless `ra`) |
+| plural / more than one | `g+` | *more than one* (digitless `ra`{data-form=form.numberMarker.plus}) |
 | three (modifier) | `g+3` | *three* (on a noun) |
 | three (subject) | `z+3` | *three* |
 | −3 (object) | `d-3` | *−3* |
 | second (modifier) | `g#2` | *the second* |
-| about 3 | `g~+3` | approximate (`-m`) |
-| how many? / some amount | `g=+` | digitless `-r` blank |
-| that three again | `g=+3` | `-r` resume (needs a digit) |
+| about 3 | `g~+3` | approximate (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) |
+| how many? / some amount | `g=+` | digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} blank |
+| that three again | `g=+3` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit) |
 | room 12 | `g_12` | digit-string label |
 
 #### Style (numeric vs spelled) {#writing-style}
@@ -407,7 +407,7 @@ Which writing to use depends on the kind of word. For an amount or a rank, count
 | Free number with two or more digits | shorthand | `g+12`, `g#12`: a value to scan and compare |
 | Free number with one digit or none | spelled | `gragel` *three*, `grodol` *second*, `gramol` *zero*, `gral` *more than one*, `drar` *how many*; reads as a word, as English writes *three* |
 | Digit-string label or code (`_`) | shorthand | `d_5`, `d_12`: a code, not an amount (English *Room 5*) |
-| Numeric prefix | spelled (required) | shorthand before `x` and a root does not form a word |
+| Numeric prefix | spelled (required) | shorthand before `x`{data-form=form.roleLetter.joiner} and a root does not form a word |
 | Inventory tables | shorthand | patterns are easy to scan |
 
 Number words next to each other (a list of values) share one writing. If any of them needs shorthand, write them all in shorthand: `z+3 z+12 zal`, not `zragel z+12 zal`.
@@ -417,7 +417,7 @@ Speech and writing drills that teach the shorthand itself still show one-digit s
 A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.
 
 ### Letter codes {#letter-codes}
-<!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
+<!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba`{data-form=form.digit.one} … `mo`{data-form=form.digit.zero}); consonant = its letter name (`bu`{data-form=form.letterName.labialStop} … `me`{data-form=form.letterName.labialNasal}, `tho`{data-form=form.letterName.dentalFricative}, `wa`, `yu`), which has the opposite vowel to a digit (`bu`{data-form=form.letterName.labialStop} *b* / `ba`{data-form=form.digit.one} *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g`{data-form=form.roleLetter.adjective} + `re` + `bu`{data-form=form.letterName.labialStop} + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. `th`{data-form=form.roleLetter.stance} is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x`{data-form=form.roleLetter.joiner} is never a character → a code before `x`{data-form=form.roleLetter.joiner} = numeric prefix or plural `-x`{data-form=form.roleLetter.joiner} (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e`{data-form=form.forceVowel.orExactlyOne} = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`z_nl` = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `z@_nl` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `z=_nl` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`{data-form=form.roleLetter.extraNoun}, `d`{data-form=form.roleLetter.object}, `g`{data-form=form.roleLetter.adjective}, `z`{data-form=form.roleLetter.subject}, `v`{data-form=form.roleLetter.verb} (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #letter-codes | rows b5e309ab598a | prose 5d9f544da196 | confirmed by agent 2026-12-18, prose unchanged
 rows: 5 (src/grammar/numbers/markers.ts)
@@ -475,11 +475,11 @@ English names many things with letters as well as digits: a vitamin (*B12*), a f
 
 Say each character as one syllable, after the marker `re`:
 
-- A digit is its digit syllable (`ba` … `mo`).
-- A consonant is its [letter name](letter-names.md#letter-names) (`bu` … `me`, `tho`, `wa`, `yu`). A letter name never sounds like a digit, because it takes the [opposite vowel](/phonology#opposite-vowels): `bu` is *b*, `ba` is *1*.
-- A vowel is its own sound after a short break, the catch in English *uh-oh*. The spelled form writes the break as `'`. Without it, `bu` + `u` would be heard as one long vowel, and `re` + `o` would sound like another marker.
+- A digit is its digit syllable (`ba`{data-form=form.digit.one} … `mo`{data-form=form.digit.zero}).
+- A consonant is its [letter name](letter-names.md#letter-names) (`bu`{data-form=form.letterName.labialStop} … `me`{data-form=form.letterName.labialNasal}, `tho`{data-form=form.letterName.dentalFricative}, `wa`, `yu`). A letter name never sounds like a digit, because it takes the [opposite vowel](/phonology#opposite-vowels): `bu`{data-form=form.letterName.labialStop} is *b*, `ba`{data-form=form.digit.one} is *1*.
+- A vowel is its own sound after a short break, the catch in English *uh-oh*. The spelled form writes the break as `'`. Without it, `bu`{data-form=form.letterName.labialStop} + `u`{data-form=form.forceVowel.not} would be heard as one long vowel, and `re` + `o`{data-form=form.forceVowel.rankMore} would sound like another marker.
 
-That gives `grebubadol` for `g_b12` above: `g` + `re` + `bu` (*b*) + `ba` (*1*) + `do` (*2*) + `l`. The table adds the other cases: a digit before a letter, a vowel after a consonant and at the start of the code, `th`, and a comma between two fields.
+That gives `grebubadol` for `g_b12` above: `g`{data-form=form.roleLetter.adjective} + `re` + `bu`{data-form=form.letterName.labialStop} (*b*) + `ba`{data-form=form.digit.one} (*1*) + `do`{data-form=form.digit.two} (*2*) + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. The table adds the other cases: a digit before a letter, a vowel after a consonant and at the start of the code, `th`{data-form=form.roleLetter.stance}, and a comma between two fields.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
@@ -488,18 +488,18 @@ That gives `grebubadol` for `g_b12` above: `g` + `re` + `bu` (*b*) + `ba` (*1*) 
 | `z_4b` (🔊 `zrehubul`) | digit, then letter | *4B* |
 | `z_vba` (🔊 `zrevebu'al`) | vowel after a break | *VBA* |
 | `z_e1` (🔊 `zre'ebal`) | code that starts with a vowel | *E1* |
-| `z_thw` (🔊 `zrethowal`) | `th` is one letter | *THW* |
+| `z_thw` (🔊 `zrethowal`) | `th`{data-form=form.roleLetter.stance} is one letter | *THW* |
 | `z_2,1` (🔊 `zredothebal`) | two fields | *version 2.1* |
 
 Rules for letters in a code:
 
 - No comma between a letter and a digit, in either order: the switch is audible, so *B12* is `z_b12`.
-- `x` is never a character, so a code before `x` is always a numeric prefix or plural `-x` (`z_b0x` covers B0 to B9, as in [plural labels](/digit-strings#plural-labels)).
+- `x`{data-form=form.roleLetter.joiner} is never a character, so a code before `x`{data-form=form.roleLetter.joiner} is always a numeric prefix or plural `-x`{data-form=form.roleLetter.joiner} (`z_b0x` covers B0 to B9, as in [plural labels](/digit-strings#plural-labels)).
 - Only the `_` marker takes letters: a count, a rank, a sign, or a date has none.
-- In a code, `e` is always the vowel letter, never an exponent. So `z_1e` is the code *1E*, and `z_5e3` is the code *5E3*.
-- A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark, and no mark is `-l`: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.
+- In a code, `e`{data-form=form.forceVowel.orExactlyOne} is always the vowel letter, never an exponent. So `z_1e` is the code *1E*, and `z_5e3` is the code *5E3*.
+- A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark, and no mark is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `z_nl` is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `z@_nl` is `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `z=_nl` is `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
 
-A foreign code keeps its letters when each one has an Ageben letter. English *p*, *t*, *k*, *s*, and *f* are made like `b`, `d`, `g`, `z`, and `v` but without the buzz from the throat (they are voiceless), so they take those letters: *F-16* is `z_v16`, and *P2* is `z_b2`. A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.
+A foreign code keeps its letters when each one has an Ageben letter. English *p*, *t*, *k*, *s*, and *f* are made like `b`{data-form=form.roleLetter.extraNoun}, `d`{data-form=form.roleLetter.object}, `g`{data-form=form.roleLetter.adjective}, `z`{data-form=form.roleLetter.subject}, and `v`{data-form=form.roleLetter.verb} but without the buzz from the throat (they are voiceless), so they take those letters: *F-16* is `z_v16`, and *P2* is `z_b2`. A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.
 
 ### Practice {#intermediate-practice}
 
@@ -634,7 +634,7 @@ z-Alazun | [d-seat-x | g-four.about] | v-see
 
 z-Ahelan | [d-seat | g-_5.spelled] | v-see
 
-A label is a digit string, marker **`re`**; **`ra`** would count five.
+A label is a digit string, marker **`re`**; **`ra`{data-form=form.numberMarker.plus}** would count five.
 :::
 
 #### Fix it {#intermediate-fix-it}
@@ -646,5 +646,5 @@ A label is a digit string, marker **`re`**; **`ra`** would count five.
 
 [z-seat | g-5th] | v-exist
 
-A place in a series is a rank, marker **`ro`**; **`ra`** counts.
+A place in a series is a rank, marker **`ro`**; **`ra`{data-form=form.numberMarker.plus}** counts.
 :::

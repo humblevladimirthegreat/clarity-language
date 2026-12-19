@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- fill-ask-roles.md
 The fill-ask vowels and how many items you list before the blank complete the *who* / *what* map. A blank can also sit inside a dependent clause. How to ask for *yes* or *no*, and how to answer, is in [questions](/questions).
 
 ### Fill-ask vowels and how many items you list {#fill-ask-arity}
-<!-- Agent summary: fill-ask blank = a join in `-r`; its vowel says what you ask, and the number of items listed before it (0, 1, 2+) is the same count as on single-item / standalone joins. `…ar`: 0 *who/what?*, 1 *what/which (unknown) X?*, 2+ *which of these?* `…er`: *anything?*, *any X?*, *any of these?* `…or`: *what's the priority?*, *which X is first?*, *which ranks highest?* `…ur`: *what else?*, *what else (besides X)?*, *what else?* / *other than these?* One item names the kind you ask within; several items are the ones you ask among. Contrast: `zazozon dodozel vayebel. yel dodozel dar.` (*Which dog?*), and the same with `der` (*Any dog?*), `dor` (*Which dog is first?*), `dur` (*What else besides the dog?*). Nothing listed: `-r` in the asked-about role = open *who* / *what*; bare `var` / `xar` = *what did they do?* / *what happened?*; bare `har` = *when?* -->
+<!-- Agent summary: fill-ask blank = a join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; its vowel says what you ask, and the number of items listed before it (0, 1, 2+) is the same count as on single-item / standalone joins. `…ar`: 0 *who/what?*, 1 *what/which (unknown) X?*, 2+ *which of these?* `…er`: *anything?*, *any X?*, *any of these?* `…or`: *what's the priority?*, *which X is first?*, *which ranks highest?* `…ur`: *what else?*, *what else (besides X)?*, *what else?* / *other than these?* One item names the kind you ask within; several items are the ones you ask among. Contrast: `zazozon dodozel vayebel. yel dodozel dar.` (*Which dog?*), and the same with `der` (*Any dog?*), `dor` (*Which dog is first?*), `dur` (*What else besides the dog?*). Nothing listed: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the asked-about role = open *who* / *what*; bare `var` / `xar` = *what did they do?* / *what happened?*; bare `har` = *when?* -->
 
 English asks a listener to fill a blank in many ways: *who?*, *anything?*, *which comes first?*, *which of these?* Beginner already used *who/what* (`…ar`) and *what else* (`…ur`). Two more vowels (`…er`, `…or`) and the number of items listed before the blank (none, one, or several) complete the map. The three counts are the ones you met on [single-item / standalone](/joins#single-item-phrase) joins, where a join closes a list of several items, of one, or of none. Pick the column for what you ask and the row for how many items you name.
 
@@ -41,7 +41,7 @@ English asks a listener to fill a blank in many ways: *who?*, *anything?*, *whic
 | 1 | *What/which (unknown) X?* | *Any X?* | *Which X is first?* | *What else (besides X)?* |
 | 2+ | *Which of these?* | *Any of these?* | *Which ranks highest?* | *What else?* / *Other than these?* |
 
-The vowel means what it does on any join in `-r`: `…ar` *something*, `…er` *anything*, `…or` *whatever ranks highest*, `…ur` *something else*. In a fill-ask, you ask the listener to name it: with `…ar` you want the one that's meant, and with `…er` any one that fits will do. Here are the four vowels after one item. Azozon sees a dog, and the listener asks about the dog:
+The vowel means what it does on any join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `…ar` *something*, `…er` *anything*, `…or` *whatever ranks highest*, `…ur` *something else*. In a fill-ask, you ask the listener to name it: with `…ar` you want the one that's meant, and with `…er` any one that fits will do. Here are the four vowels after one item. Azozon sees a dog, and the listener asks about the dog:
 
 > `zazozon dodozel vayebel. yel dodozel dar.`
 >
@@ -67,7 +67,7 @@ The vowel means what it does on any join in `-r`: `…ar` *something*, `…er` *
 >
 > "Azozon sees a dog." "What else besides the dog?"
 
-The rows count the items before the blank. One item names the kind you ask within, and several items are the ones you ask among. Here the vowel stays `a`, and the number of items goes from none to two:
+The rows count the items before the blank. One item names the kind you ask within, and several items are the ones you ask among. Here the vowel stays `a`{data-form=parser.JOIN_SERIES.and}, and the number of items goes from none to two:
 
 > `yel dar zazozon vayebel.`
 >
@@ -95,7 +95,7 @@ The other vowels take the same three counts. After two items, `…or` asks which
 >
 > "What does Azozon see? Anything will do."
 
-With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bare `var` / `xar` is *what did they do?* / *what happened?*, and bare **`har`** is *when?*:
+With nothing listed, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the asked-about role is an open *who* / *what*. Bare `var` / `xar` is *what did they do?* / *what happened?*, and bare **`har`** is *when?*:
 
 > `yel har zazozon vowurol.`
 >
@@ -260,4 +260,4 @@ With **`zar`**, Azozon knows *who* finds the map. With **`zer`**, Azozon knows o
 ## See also
 
 - Asking and answering: [Questions](/questions)
-- Join `-r` in a statement: [Unspecified member (`-r`)](/joins#unspecified-member-r-phrase)
+- Join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in a statement: [Unspecified member (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume})](/joins#unspecified-member-r-phrase)
