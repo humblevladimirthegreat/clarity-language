@@ -3968,3 +3968,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - verify-changed-owner-gaps 2026-12-18: helped, the owner ran `test-doc-reads --write` (call 43) before `verify -- --changed` (call 44), which passed; the one full `verify` came after C2's doc edit (call 51) and passed first time (157 s)
+
+### OPT-114 Nudge on an in-place rewrite of a watched file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `a8060afcd`, `tips-from_grammar-follow-ups-2026-12-17.md` #3
+- **Cause:** a phase owner rewrote its handoff with `sed -i`, and its whole-file Write about 60 calls later was refused as changed since it was read, then read and written again; about 120k weighted tokens
+- **Change:** `scripts/hooks/nudge-read-before-edit.mjs`, `scripts/hooks/nudge-read-before-edit.test.ts` (on a subagent's first `sed -i` or `perl -i` of a file under `docs/`, `src/` or `scripts/`, one line of context: Read a line of it before the next Edit or Write, or change it with Edit; its own once-per-agent key, logged as `nudge-read-before-edit`)
+- **Expected:** about 120k weighted tokens per run in which an owner rewrites a file in place and later Writes it whole
+- **Watch:** subagents that ran `sed -i` or `perl -i` on a watched file: whether a later Edit or Write of that file was refused as changed since it was read, and whether they read a line of it first
+- **Harm:** owners or workers that answer the nudge with whole-file Reads they would not have made, costing more than the refusals it prevents
+- **Probe:** `phase-owner: bash /\b(sed|perl) -i\b/` or `worker: bash /\b(sed|perl) -i\b/`
+- **Status:** trial
+- **Runs:**
