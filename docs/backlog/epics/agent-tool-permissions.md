@@ -1,12 +1,12 @@
 # Agent tool permissions in plain Ageben
 
-**Status:** READY, 2026-12-19. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the tool is a host on the shared interpreter, and keeps only what is specific to permissions. Decided 2026-12-02 and 2026-12-07 in `shared-interpretation.md` (user): one precedence rule for say words across sources, for every tool, shipped as `sayStands(log, act)` in [solve-say.ts](../../../src/interpret/solve-say.ts) and owned by [say precedence](/permission-consent#say-precedence) and [holders and say words](../../meta/solver.md#holders-and-say-words). This epic adds no precedence of its own. User decision (2026-12-19), agent-tool-permissions.md, decision 2: (b) Ageben's own set words (universals and domains, *everything but*). User decision (2026-12-19), agent-tool-permissions.md, decision 5: (c) A setting: an option of the call, `ask` or `deny`, defaulting to `deny`; no `allow` value. User decision (2026-12-19), agent-tool-permissions.md, decision 7: (a) Yes. User decision (2026-12-19), agent-tool-permissions.md, decision 8: (c) A library with no host. User decision (2026-12-19), agent-tool-permissions.md, decision 1: (a). The person reads the verb, and software matches the payload exactly. User decision (2026-12-19), agent-tool-permissions.md, decision 3: (a). A fallback would bring back the config syntax decision 2 turned down. User decision (2026-12-19), agent-tool-permissions.md, decision 4: (a). A library with no host has no world of its own, and facts keep the verdict a function of its input. User decision (2026-12-19), agent-tool-permissions.md, decision 6: (a). It is what the form says, and the tacit ending is nobody's say, so it grants nothing on its own. User decision (2026-12-19), agent-tool-permissions.md, decision 9: (a). The person reads and writes Ageben (decision 7), so the question is part of the answer. User decision (2026-12-19), agent-tool-permissions.md, decision 10: (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
+**Status:** REFINING, 2026-12-19. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the tool is a host on the shared interpreter, and keeps only what is specific to permissions. Decided 2026-12-02 and 2026-12-07 in `shared-interpretation.md` (user): one precedence rule for say words across sources, for every tool, shipped as `sayStands(log, act)` in [solve-say.ts](../../../src/interpret/solve-say.ts) and owned by [say precedence](/permission-consent#say-precedence) and [holders and say words](../../meta/solver.md#holders-and-say-words). This epic adds no precedence of its own. User decision (2026-12-19), agent-tool-permissions.md, decision 2: (b) Ageben's own set words (universals and domains, *everything but*). User decision (2026-12-19), agent-tool-permissions.md, decision 5: (c) A setting: an option of the call, `ask` or `deny`, defaulting to `deny`; no `allow` value. User decision (2026-12-19), agent-tool-permissions.md, decision 7: (a) Yes. User decision (2026-12-19), agent-tool-permissions.md, decision 8: (c) A library with no host. User decision (2026-12-19), agent-tool-permissions.md, decision 1: (a). The person reads the verb, and software matches the payload exactly. User decision (2026-12-19), agent-tool-permissions.md, decision 3: (a). A fallback would bring back the config syntax decision 2 turned down. User decision (2026-12-19), agent-tool-permissions.md, decision 4: (a). A library with no host has no world of its own, and facts keep the verdict a function of its input. User decision (2026-12-19), agent-tool-permissions.md, decision 6: (a). It is what the form says, and the tacit ending is nobody's say, so it grants nothing on its own. User decision (2026-12-19), agent-tool-permissions.md, decision 9: (a). The person reads and writes Ageben (decision 7), so the question is part of the answer. User decision (2026-12-19), agent-tool-permissions.md, decision 10: (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
 
 **Related:** grammar pages [say words](/permission-consent#say-words), [how far the say reaches](/permission-consent#say-reach), [say precedence](/permission-consent#say-precedence), [every kind](/universals-domains#universals-domains-generics), [every and none, by set](/universals-domains), [questions](/questions#question), [ability](/can-and-cant#ability), [spans](/spans); [the host](../../meta/interpreter-hosts.md#the-host) and [writing a host](../../meta/interpreter-hosts.md#writing-a-host); [matching](../../meta/interpreter.md#matching) (the `infer` switch); [holders and say words](../../meta/solver.md#holders-and-say-words); [the realizer](../../meta/realizer.md); the agent bundle [ageben.ts](../../../src/agent/ageben.ts); [solve-say.ts](../../../src/interpret/solve-say.ts), [match.ts](../../../src/interpret/match.ts), [translate-body.ts](../../../src/interpret/translate-body.ts) (`universalBody`); [ageben-spec.md](../../meta/ageben-spec.md) (the nearest precedent: a meta page, a folder under `src/` and one CLI).
 
 **Areas:** `engine`
 
-**Design authority:** *none*. Tooling only: no form is added and no reading changed. Where the engine lacks a reading a grammar row or page already teaches, a story builds it on the row ([settling a difference](../../meta/grammar-tables.md#settling)); where neither settles what the tool needs, the story stops for the user.
+**Design authority:** one lexicon sense: the folder root's verb reads *hold, as a folder holds its papers* (decision 11). Otherwise tooling only: no form is added and no other reading changed. Where the engine lacks a reading a grammar row or page already teaches, a story builds it on the row ([settling a difference](../../meta/grammar-tables.md#settling)); where neither settles what the tool needs, the story stops for the user.
 
 ## Problem
 
@@ -83,7 +83,16 @@ A grant covers many resources with Ageben's own set words (decision 2), from the
 
 The pages say two things the design must keep: plain *every K* covers the Ks of the situation, which here is the caller's facts; and an extra-noun hook after the kind places the act and leaves the Ks that count unchanged, so a hook does not narrow a grant to one folder.
 
-The engine today infers an instance from a universal only for closed `zual` + a kind with no details and no leftovers (`infer` in [match.ts](../../../src/interpret/match.ts); `universalBody` in [translate-body.ts](../../../src/interpret/translate-body.ts) gives `noRow` otherwise). The story checks each form end to end under a say word through `sayStands`, and builds in the solver, on its grammar row, what a row or page already teaches but the engine lacks. Where neither a row nor a page settles a form the tool needs, it stops and asks the user; it does not fall back to globs (decision 3). The case expected to need that is a grant over the files inside one folder.
+The engine today infers an instance from a universal only for closed `zual` + a kind with no details and no leftovers (`infer` in [match.ts](../../../src/interpret/match.ts); `universalBody` in [translate-body.ts](../../../src/interpret/translate-body.ts) gives `noRow` otherwise). The story checks each form end to end under a say word through `sayStands`, and builds in the solver, on its grammar row, what a row or page already teaches but the engine lacks. Where neither a row nor a page settles a form the tool needs, it stops and asks the user; it does not fall back to globs (decision 3).
+
+A grant over what one folder holds (decisions 11 and 12) uses the by-set form: `zual` + the undergoer role compound of the folder root's verb with pair reach + the folder's path as an opaque payload in the `bl-` word, *everything «src» holds*. Probed 2026-12-19, it parses:
+
+```
+zawan dual gwedovonam bl<src> vayebel hwovam.
+  z-listener | [d-everything | [g-pair-patient-folder | bl-OPAQUE["src"]]] | v-see | h-role-event-ALLOW-said
+```
+
+The bound word takes the kind's place, so the set is everything the folder holds, files and folders alike; *every file* plus a further `/ɡ/` word would read as a claim about every file, not a narrower set. Holding reaches any depth: the caller lists every folder a resource sits in.
 
 ### Asking and reading back
 <a id="reading-back"></a>
@@ -198,3 +207,18 @@ The second and third share the library's files and its meta page, so they run on
     **Recommendation (high):** (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
 
    **User decision (2026-12-19):** (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
+
+11. **How does a grant name everything inside one folder?** No root has *hold inside* as its verb sense, so the by-set form reads *what «src» puts in a folder*; a kind with a further `/ɡ/` word is a claim, not a narrower set; and *in* is a hook, which places the act and narrows no set.
+    - (a) The by-set form, with the folder root's verb given the sense *hold, as a folder holds its papers*: *everything «src» holds*, files and folders alike.
+    - (b) A new grammar form, a `/ɡ/` relation *inside* that narrows a noun (*every file inside «src»*), in a grammar epic of its own that story `agent-permissions-sets` waits on.
+    - (c) No folder grants: exact payloads, *every K* of the situation, and *everything but X* only.
+
+    **Class:** blocking, Language goals.
+    **Recommendation (medium):** (a). It covers the common grant (*you may edit anything in src*) with taught forms and one lexicon sense; a file-only grant can come later as (b) if one is needed.
+
+12. **Does a folder's hold reach nested folders?**
+    - (a) Yes, any depth: the caller lists every folder a resource sits in.
+    - (b) Only what sits in the folder itself.
+
+    **Class:** blocking, Scope.
+    **Recommendation (high):** (a). It is what *in src* means in English, and a grant that stopped at one level would surprise the person who said it.
