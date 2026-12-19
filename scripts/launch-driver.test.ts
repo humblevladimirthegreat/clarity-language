@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { finishLaunch, waitForRequest } from "./launch-driver.ts";
 import { mockGit } from "./lib/git-mock.ts";
 import { agentTree, findAgent } from "./lib/agent-tree.ts";
-import { beat, claim, heartbeatAge, launchesDir, launchNote, promptPath, requestLaunch, requestText, type LaunchRequest } from "./lib/launch-requests.ts";
+import { beat, CANCEL_ERROR, cancelStoryLaunches, cancelText, claim, heartbeatAge, launchesDir, launchNote, promptPath, requestLaunch, requestText, type LaunchRequest } from "./lib/launch-requests.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "./hooks/context-threshold.mjs";
@@ -60,8 +60,8 @@ describe("launch-driver", () => {
     claim(dir, "alpha-p2-taken", new Date(T0));
     let now = T0;
     const clock = { now: () => now, sleep: async (ms: number) => void (now += ms) };
-    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.id, "alpha-p2-old");
-    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.id, "alpha-p2-new");
+    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.request.id, "alpha-p2-old");
+    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.request.id, "alpha-p2-new");
     assert.equal(await waitForRequest(dir, 60_000, clock, 7), null);
     assert.equal(now, T0 + 60_000);
     assert.equal(heartbeatAge(dir, now), 0, "the last poll beat");
@@ -80,8 +80,9 @@ describe("launch-driver", () => {
       sleep: async (ms: number) => {
         now += ms;
         if (printed) return;
-        const claimed = await waitForRequest(dir, 60_000, { now: () => now, sleep: async () => {} }, 7);
-        assert.ok(claimed);
+        const entry = await waitForRequest(dir, 60_000, { now: () => now, sleep: async () => {} }, 7);
+        assert.equal(entry?.kind, "launch");
+        const claimed = entry.request;
         printed = requestText(claimed);
         writeFileSync(join(dir, `${claimed.id}.response.json`), JSON.stringify({ schema: 1, id: claimed.id, agent: "a1", driverSession: null, end: at(now - T0), error: null }));
       },
@@ -108,9 +109,11 @@ describe("launch-driver", () => {
     writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "phase", story: "alpha", proposal: "alpha.md", phase: "P2", session: "alpha-p2-old", start: at(0), head_start: null })}\n`);
     writeFileSync(join(dir, "alpha-p2-old.request.json"), JSON.stringify(request("alpha-p2-old", 0, runs)));
     const clock = { now: () => T0, sleep: async () => {} };
-    const claimed = await waitForRequest(dir, 0, clock, 7);
+    const entry = await waitForRequest(dir, 0, clock, 7);
+    assert.equal(entry?.kind, "launch");
+    const claimed = entry.request;
     const file = promptPath(dir, "alpha-p2-old");
-    assert.equal(claimed?.promptFile, file);
+    assert.equal(claimed.promptFile, file);
     assert.equal(readFileSync(file, "utf8"), "Carry out phase 2. Your launch request is `alpha-p2-old`.");
     assert.doesNotMatch(requestText(claimed!), /Carry out/, "the printed form never holds the prompt");
     const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
@@ -181,5 +184,41 @@ describe("launch-driver", () => {
     );
     assert.equal(line.agents[0].peak_context, 520, "the leaf's own peak, from its transcript");
     assert.deepEqual(JSON.parse(readFileSync(join(dir, "alpha-p2-x.response.json"), "utf8")), { schema: 1, id: "alpha-p2-x", agent: "aowner", driverSession: "drv-1", end: at(10_000), error: null });
+  });
+
+  it("a cancel of a story's claimed launch is the next wait's, ahead of a new request, and `done --error cancelled` ends the runner's wait", async () => {
+    const runs = join(root, "runs.jsonl");
+    // Alpha's owner, launched; beta's run merger, launched; and a new request of beta's, not yet taken.
+    for (const r of [request("alpha-p2-run", 0, runs), { ...request("beta-merge-run", 0, runs), story: "beta" }, { ...request("beta-p1-new", 1000, runs), story: "beta" }]) writeFileSync(join(dir, `${r.id}.request.json`), JSON.stringify(r));
+    for (const id of ["alpha-p2-run", "beta-merge-run"]) claim(dir, id, new Date(T0));
+    const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
+    let now = T0;
+    let printed = "";
+    // The driver plays its part at the runner's first poll: its wait prints the cancel, and it answers it.
+    const clock = {
+      now: () => now,
+      sleep: async (ms: number) => {
+        now += ms;
+        if (printed) return;
+        const entry = await waitForRequest(dir, 0, { now: () => now, sleep: async () => {} }, 7);
+        assert.equal(entry?.kind, "cancel");
+        printed = cancelText(entry.request);
+        finishLaunch(dir, entry.request.id, "a1", CANCEL_ERROR, { now: new Date(now), projects: [], mainRoot: join(root, "main"), hookRoot: join(root, "main"), git });
+      },
+    };
+    const outcome = await cancelStoryLaunches(dir, "alpha", { clock });
+    assert.equal(
+      printed,
+      [
+        "launch-driver: cancel alpha-p2-run",
+        "  description: runner alpha-p2-run",
+        "  stop: the agent this session started for alpha-p2-run, with TaskStop",
+        "  then: npm run -s launch-driver -- done alpha-p2-run --agent <its agent id> --error cancelled",
+      ].join("\n"),
+    );
+    assert.deepEqual(outcome, { ended: true, answered: [], line: "story alpha's launches ended: cancelled alpha-p2-run" });
+    assert.equal(JSON.parse(readFileSync(join(dir, "alpha-p2-run.response.json"), "utf8")).error, "cancelled");
+    assert.equal((await waitForRequest(dir, 0, { now: () => now, sleep: async () => {} }, 7))?.request.id, "beta-p1-new", "the cancel is printed once, and beta's launches go on");
+    assert.equal(existsSync(join(dir, "beta-merge-run.response.json")), false);
   });
 });

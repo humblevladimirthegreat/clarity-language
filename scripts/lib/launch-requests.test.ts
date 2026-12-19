@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { awaitDriver, beat, claim, openRequests, promptPath, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
+import { awaitDriver, beat, cancelStoryLaunches, claim, openRequests, pendingCancels, promptPath, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
 
 const T0 = Date.parse("2026-12-16T12:00:00.000Z");
 const MIN = 60_000;
@@ -121,5 +121,34 @@ describe("launch requests", () => {
     const late = steppedClock(() => {});
     assert.equal(await awaitDriver(dir, { clock: late, waitMs: 5 * MIN, pollMs: MIN, onWait }), "no driver session has run `npm run launch-driver -- wait` here");
     assert.deepEqual([told, late.at() - T0], [["the driver session's heartbeat is 11 min old", "no driver session has run `npm run launch-driver -- wait` here"], 5 * MIN]);
+  });
+
+  it("a cancel no driver answers is given up after the wait, its line naming the request", async () => {
+    writeFileSync(join(dir, "alpha-p2-c1.request.json"), JSON.stringify(sampleRequest("alpha-p2-c1")));
+    claim(dir, "alpha-p2-c1", new Date(T0));
+    const clock = steppedClock(() => {});
+    const outcome = await cancelStoryLaunches(dir, "alpha", { clock, waitMs: 10 * MIN, pollMs: MIN });
+    assert.deepEqual(outcome, { ended: false, answered: [], line: "story alpha's launches did not end: the driver session answered no cancel of alpha-p2-c1 within 10 min" });
+    assert.equal(clock.at(), T0 + 10 * MIN);
+    assert.deepEqual(pendingCancels(dir).map((r) => r.id), ["alpha-p2-c1"], "the cancel stands for a driver that comes back");
+  });
+
+  it("a request no driver has taken is answered by the runner at once, its agent the line's key", async () => {
+    writeFileSync(join(dir, "alpha-p2-c2.request.json"), JSON.stringify(sampleRequest("alpha-p2-c2")));
+    const outcome = await cancelStoryLaunches(dir, "alpha", { clock: steppedClock(() => assert.fail("an answered cancel waits for nothing")) });
+    assert.deepEqual([outcome.ended, outcome.answered.map((r) => r.id), outcome.line], [true, ["alpha-p2-c2"], "story alpha's launches ended: answered alpha-p2-c2, which no driver had taken"]);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "alpha-p2-c2.response.json"), "utf8")), { schema: 1, id: "alpha-p2-c2", agent: "alpha-p2-c2", driverSession: null, end: new Date(T0).toISOString(), error: "cancelled" });
+    assert.equal(claim(dir, "alpha-p2-c2", new Date(T0)), false, "no driver can start it later");
+  });
+
+  it("a request already done is left alone", async () => {
+    const response = { schema: 1, id: "alpha-p2-c3", agent: "a1", driverSession: null, end: new Date(T0).toISOString(), error: null } as const;
+    writeFileSync(join(dir, "alpha-p2-c3.request.json"), JSON.stringify(sampleRequest("alpha-p2-c3")));
+    claim(dir, "alpha-p2-c3", new Date(T0));
+    writeResponse(dir, response);
+    const outcome = await cancelStoryLaunches(dir, "alpha", { clock: steppedClock(() => assert.fail("nothing to wait for")) });
+    assert.deepEqual(outcome, { ended: true, answered: [], line: "no launch of story alpha was under way" });
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "alpha-p2-c3.response.json"), "utf8")), response);
+    assert.deepEqual(readdirSync(dir).sort(), ["alpha-p2-c3.claim.json", "alpha-p2-c3.request.json", "alpha-p2-c3.response.json"]);
   });
 });

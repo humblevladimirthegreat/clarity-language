@@ -657,7 +657,7 @@
     "tracked": true
   },
   "scripts/launch-driver.test.ts": {
-    "hash": "a2fa44c3ab5e",
+    "hash": "57b049ae33ab",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1367,7 +1367,7 @@
     "tracked": true
   },
   "scripts/lib/launch-requests.test.ts": {
-    "hash": "f0093df3c4ae",
+    "hash": "91d19abbd72f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2023,7 +2023,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "5eaa85607603",
+    "hash": "a6ec4f367e42",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

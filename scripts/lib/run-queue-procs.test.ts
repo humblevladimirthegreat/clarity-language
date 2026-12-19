@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -7,8 +8,8 @@ import { describe, it } from "node:test";
 import { replay, replayAsync } from "./git-replay.ts";
 import { SCENES, T0 } from "./git-scenes/run-queue-procs.ts";
 import { mockGit } from "./git-mock.ts";
-import { launchNote, type LaunchRequest } from "./launch-requests.ts";
-import { agentLogPath, childEnv, resultPath, runAgent, subagentSpans, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
+import { launchesDir, launchNote, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
+import { agentLogPath, childEnv, endStoryPhase, killStory, resultPath, runAgent, subagentSpans, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
 
 describe("run-queue procs: git's readers", () => {
   it("reads status entries, changed files and a remote tip: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
@@ -185,3 +186,95 @@ describe("run-queue procs: a launch through the driver session", () => {
     }
   });
 });
+
+/** A detached node process tracked as story `story`'s, settled once it runs; with `deaf`, it ignores SIGTERM. */
+async function sleeper(story: string, deaf = false): Promise<ChildProcess> {
+  const body = `${deaf ? "process.on('SIGTERM', () => {});" : ""} setInterval(() => {}, 1000); console.log('ready');`;
+  const child = track(spawn(process.execPath, ["-e", body], { stdio: ["ignore", "pipe", "ignore"], detached: true }), story);
+  await new Promise<void>((resolve) => child.stdout!.once("data", () => resolve()));
+  return child;
+}
+
+/** Settles once `child` has closed. */
+const closed = (child: ChildProcess): Promise<void> => (child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : new Promise((resolve) => child.once("close", () => resolve())));
+
+/** A clock that moves only when the waiter sleeps, each pause a turn of the event loop, so a child's close can land. */
+function steppedClock(): LaunchClock {
+  let now = T0;
+  return { now: () => now, sleep: (ms) => new Promise((resolve) => setTimeout(() => resolve(void (now += ms)), 5)) };
+}
+
+describe("run-queue procs: ending one story's phase", () => {
+  it("killStory ends only its story's process groups", async () => {
+    const [a, b, none] = [await sleeper("rqp-a"), await sleeper("rqp-b"), await sleeper("rqp-none")];
+    try {
+      assert.equal(killStory("rqp-a"), 1);
+      await closed(a);
+      assert.deepEqual([a.signalCode, b.exitCode, b.signalCode, none.exitCode], ["SIGTERM", null, null, null]);
+    } finally {
+      for (const story of ["rqp-b", "rqp-none"]) killStory(story, "SIGKILL");
+      await Promise.all([closed(b), closed(none)]);
+    }
+  });
+
+  it("under the process transport, ends the story's groups and waits for them to close", async () => {
+    const child = await sleeper("rqp-c");
+    assert.deepEqual(await endStoryPhase("/nowhere", "rqp-c", { transport: "process", clock: steppedClock() }), { ended: true, line: "story rqp-c's processes ended: 1 process group sent SIGTERM" });
+    assert.equal(child.signalCode, "SIGTERM");
+  });
+
+  it("under the process transport, gives up on a group still running after the wait", async () => {
+    const child = await sleeper("rqp-d", true);
+    try {
+      const out = await endStoryPhase("/nowhere", "rqp-d", { transport: "process", clock: steppedClock(), waitMs: 3 * 60_000, pollMs: 60_000 });
+      assert.deepEqual(out, { ended: false, line: "story rqp-d's processes did not end: 1 of 1 still running 3 min after SIGTERM" });
+    } finally {
+      killStory("rqp-d", "SIGKILL");
+      await closed(child);
+    }
+  });
+
+  it("under the session transport, answers a request no driver took and ends its launch-log line", async () => {
+    const root = mkdtempSync(join(tmpdir(), "rqp-end-"));
+    try {
+      const dir = launchesDir(root);
+      mkdirSync(dir, { recursive: true });
+      const runs = join(root, "runs.jsonl");
+      writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "run-merger", story: "rqp-e", proposal: "rqp-e.md", session: "rqp-e-run-merger-x1", start: new Date(T0).toISOString(), head_start: null, transport: "session" })}\n`);
+      // A request file may hold its prompt itself (one from before prompt files), which spares the prompt file here.
+      writeFileSync(join(dir, "rqp-e-run-merger-x1.request.json"), JSON.stringify({ ...sessionRequest("rqp-e-run-merger-x1", "rqp-e"), runs }));
+      const out = await endStoryPhase(root, "rqp-e", { transport: "session", clock: steppedClock() });
+      assert.deepEqual(out, { ended: true, line: "story rqp-e's launches ended: answered rqp-e-run-merger-x1, which no driver had taken" });
+      const line = JSON.parse(readFileSync(runs, "utf8"));
+      assert.deepEqual([line.session, line.end, line.exit], ["rqp-e-run-merger-x1", new Date(T0).toISOString(), 1]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+/** A run merger's launch request of story `story`, as `agentRequest` builds one. */
+function sessionRequest(id: string, story: string): LaunchRequest {
+  return {
+    schema: 1,
+    id,
+    role: "run-merger",
+    agent: "run-merger",
+    story,
+    phase: null,
+    description: `run-merger ${story}`,
+    prompt: "Merge it.",
+    cwd: "/repo/worktree",
+    addDirs: [],
+    model: "opus",
+    effort: "high",
+    contextThreshold: null,
+    fableOverride: false,
+    result: "/repo/worktree/tmp/state/queues/result.json",
+    resume: null,
+    runs: "/repo/worktree/tmp/state/full-runs.jsonl",
+    line: id,
+    headStart: null,
+    start: new Date(T0).toISOString(),
+  };
+}
