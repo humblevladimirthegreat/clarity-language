@@ -2825,7 +2825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-drill 2026-12-19: promote, P2's one-lookup chains after its lookup-chain fire (03:57) cost 114k weighted, and P1's first launch 78k, both over the 50k trigger; not applied: a second fire per owner is outside the unattended envelope (an advisory nudge fires at most once per agent), so it stays deferred for the user
   - forms-role-letters 2026-12-19: no effect, after the owner's one fire its flagged chains came to 71k, but calls 61-63 depended on each other, so the independent part (calls 23-25, 31k) is under the 50k trigger
   - focus-epic 2026-12-19: not exercised, trigger names a phase owner and this was a session build; its one-lookup chains after the call-14 fire cost 223k, the shape the trigger names
-  - runner-idle-and-pause 2026-12-19: promote, after each owner's fire its one-lookup chains cost 50k weighted or more: P4 calls 29-31 (99k) and 61-63 (79k), P5 67-69 (84k) and 118-120 (62k), P6 27-31 (117k) and 96-98 (50k)
+  - runner-idle-and-pause 2026-12-19: promote, after each owner's fire its one-lookup chains cost 50k weighted or more: P4 calls 29-31 (99k) and 61-63 (79k), P5 67-69 (84k) and 118-120 (62k), P6 27-31 (117k) and 96-98 (50k); not applied: a second `lookup-chain` fire per session is outside the unattended envelope (a nudge fires at most once per agent), so it stays deferred, for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
