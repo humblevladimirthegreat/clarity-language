@@ -16,6 +16,7 @@
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
+// TEST_HEAP_MB caps a shared shard's V8 heap (a positive integer; otherwise HEAP_MB).
 // A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs). A run of named files never waits for that
 // lock: it holds one of the machine's TEST_SLOTS test slots (default 2) from before its first shard to its exit, and
 // waits for one, saying so on stderr, while that many named runs are under way on the machine. Its shards get
@@ -186,6 +187,12 @@ const BLOCKING_STDOUT = "--import=data:text/javascript,process.stdout._handle?.s
 // Preloaded into a shard whose files share one process (runShard): its sentence parser seeds from the lookahead cache
 // and saves once at exit. A file in its own process starts cold, so a run does not rewrite the cache per file.
 const LOOKAHEAD_PRELOAD = `--import=${join(root, "scripts", "lib", "lookahead-preload.ts")}`;
+// A shared shard's heap cap. Uncapped, V8 lets a shard's garbage grow toward its limit (4.3 GB on a 31 GB machine):
+// the parser shards peaked at 3.5 to 4.1 GB while they kept at most 1.2 GB past a full collection (npm test -- --memory,
+// 2026-12-19), most of a full verify's 12 to 13 GB. A flag for node after `--` still wins, since it comes later.
+const HEAP_MB = 2048;
+const requestedHeap = Number(process.env.TEST_HEAP_MB);
+const HEAP_CAP = `--max-old-space-size=${Number.isInteger(requestedHeap) && requestedHeap > 0 ? requestedHeap : HEAP_MB}`;
 // --times logs apart from a full run's, which `npm run test-times` reads.
 const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
 const timed = record || opts.times;
@@ -273,7 +280,7 @@ function runShard(index) {
   // --memory: each shared shard reads its heap as its files take turns. A file in a process of its own frees all it
   // held when it ends, so that shard is not read.
   const reading = memory && !own ? ["--expose-gc", MEMORY_PRELOAD] : [];
-  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD, ...reading];
+  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD, HEAP_CAP, ...reading];
   const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {

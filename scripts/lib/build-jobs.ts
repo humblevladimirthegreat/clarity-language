@@ -99,7 +99,8 @@ const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "arg
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
 export const BUILD_JOBS: readonly BuildJob[] = [
-  // Four test shards, packed by recorded file times (about 10 GB at their peak, about 100 s), run alone after every other job
+  // Four test shards, packed by recorded file times (about 7.5 GB at their peak under the shards' heap cap, scripts/test.mjs;
+  // about 80 s), run alone after every other job
   // (runBuildJobs): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
