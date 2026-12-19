@@ -4185,3 +4185,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+
+### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `bc2a48416`, `tips-from_focus-epic.md` #1
+- **Cause:** in `focus-epic` the session used a real epic name (`forms-from-rows.md`) as a test fixture, so the scoped verify failed the cite-backlog lint and `epic-folders.test.ts`, and its `grep -rl scripts/ | xargs sed -i` repair also rewrote the tool-written `scripts/lib/build-job-reads.json` (about 173k weighted)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `npm-test-file` warning: name a fixture's epic or story with a made-up name; rename across files with `git grep -l`, leaving out `scripts/lib/*.json`)
+- **Expected:** about 170k weighted tokens per run that writes backlog names into fixtures
+- **Watch:** sessions that edit a `*.test.ts` file: whether a fixture names a real epic or story, whether a scoped verify fails the cite-backlog lint or `epic-folders.test.ts` on it, and whether a rename's `sed -i` touches `scripts/lib/*.json`
+- **Harm:** a session that skips a needed rename, or that leaves a tool-written JSON file stale when it did need the change
+- **Probe:** `bash /xargs sed -i/` or `edit scripts/**/*.test.ts`
+- **Status:** trial
+- **Runs:**
