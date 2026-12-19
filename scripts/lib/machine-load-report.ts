@@ -87,8 +87,28 @@ export function machineLoadSummary(
   const window = since === null ? "" : ` since ${new Date(since).toISOString()}`;
   return {
     lines: [...sampleLines(kept, samples.length, window), ...unitLines(kept), ...runLines(keptRuns, runs.length, window), oomLine(kept), ...(opts.guard ? [guardSummaryLine(opts.guard, since)] : [])],
-    listing: runListing(keptRuns, window),
+    listing: runListing(keptRuns, window, guardedHeavyStops(opts.guard ?? [], runs, since)),
   };
+}
+
+/** The guard's commands of a heavy run: a full verify, a build, a full `npm test` (scripts/lib/mem-guard.mjs's guardJob names). */
+const HEAVY_GUARD_COMMANDS: ReadonlySet<string> = new Set(["npm run verify", "npm run build", "npm test"]);
+
+/** How long after a heavy run's end a guard stop of its checkout still counts as its: the run's line is written as it ends. */
+const STOP_JOIN_MS = 5_000;
+
+/**
+ * The memory guard's stops of a heavy run that left no line in the heavy-run log (the guard stops the process that
+ * would write it), from `since` on: each stop of a heavy command whose checkout has no run in `runs` that asked before
+ * it and ended within STOP_JOIN_MS after it.
+ */
+function guardedHeavyStops(guard: readonly GuardRecord[], runs: readonly HeavyRunRecord[], since: number | null): GuardRecord[] {
+  return guard.filter((r) => {
+    if (r.event !== "stopped" || !HEAVY_GUARD_COMMANDS.has(r.command)) return false;
+    const at = timeMs(r.at);
+    if (since !== null && at < since) return false;
+    return !runs.some((run) => !run.kind && run.checkout === r.checkout && timeMs(run.asked) <= at && at <= timeMs(run.asked) + run.waitedMs + run.ranMs + STOP_JOIN_MS);
+  });
 }
 
 /** Summary lines for the load samples: the time at each number of stories, and its overload. */
@@ -177,13 +197,18 @@ function oomLine(samples: readonly LoadSample[]): string {
   return `OOM kills: ${samples.reduce((sum, s) => sum + (s.oomKill ?? 0), 0)}`;
 }
 
-/** One line per heavy run: when it asked, slots held of slots, wait, run time, exit, checkout, command. */
-function runListing(runs: readonly HeavyRunRecord[], window: string): string[] {
-  if (runs.length === 0) return [`Heavy runs${window}: none.`];
-  return [
-    `Heavy runs${window}: asked, slots held/slots, waited, ran, exit, checkout, command`,
-    ...runs.map((r) => [r.asked, `${r.slotsHeld}/${r.slots}`, duration(r.waitedMs), duration(r.ranMs), `exit ${r.exit ?? "-"}`, r.checkout, r.command].join("  ")),
-  ];
+/**
+ * One line per heavy run: when it asked, slots held of slots, wait, run time, exit, checkout, command; and one per heavy
+ * run the memory guard stopped (`stopped`, which left no line of its own), in time order: when it was stopped, the
+ * guard's reason, checkout, command.
+ */
+function runListing(runs: readonly HeavyRunRecord[], window: string, stopped: readonly GuardRecord[]): string[] {
+  if (runs.length === 0 && stopped.length === 0) return [`Heavy runs${window}: none.`];
+  const lines = [
+    ...runs.map((r) => ({ at: timeMs(r.asked), text: [r.asked, `${r.slotsHeld}/${r.slots}`, duration(r.waitedMs), duration(r.ranMs), `exit ${r.exit ?? "-"}`, r.checkout, r.command].join("  ") })),
+    ...stopped.map((r) => ({ at: timeMs(r.at), text: [r.at, "-", "-", "-", `stopped by the memory guard (${r.reason})`, r.checkout, r.command].join("  ") })),
+  ].sort((a, b) => a.at - b.at);
+  return [`Heavy runs${window}: asked, slots held/slots, waited, ran, exit, checkout, command`, ...lines.map((l) => l.text)];
 }
 
 /** Each overload signal tripped in these samples with its count of samples, in {@link SIGNAL_ORDER}. */
