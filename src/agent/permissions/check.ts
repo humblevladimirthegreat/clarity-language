@@ -9,7 +9,7 @@ import { appendTurn, emptyLog, type Log, type LogEntry, type Turn } from "../../
 import { allReadings, readText } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
 import type { LeftOut } from "../../interpret/translate-types.js";
-import type { Reading } from "../../interpret/types.js";
+import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
@@ -24,8 +24,21 @@ export type ActionClass = "read" | "write" | "run" | "send";
  */
 export const ACTION_SENSES: Readonly<Record<ActionClass, string>> = { read: "eye", write: "write", run: "play-button", send: "post-box" };
 
-/** One tool call: its action class, the exact command or path, and the agent's name, a name word such as `azozon`. */
-export type ToolCall = { action: ActionClass; payload: string; agent: string };
+/** What a call's payload is: a file, a folder, or a command. */
+export type ResourceKind = "file" | "folder" | "command";
+
+/**
+ * Each resource kind's noun, by the concrete sense of its published root. No root has *command* as its sense, so it
+ * takes the nearest: *program*.
+ */
+export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file-box", folder: "folder", command: "program" };
+
+/**
+ * One tool call: its action class, the exact command or path, and the agent's name, a name word such as `azozon`. The
+ * payload's kind and every folder it sits in, at any depth, are facts of the situation a grant over a set needs
+ * (docs/meta/agent-permissions.md#sets).
+ */
+export type ToolCall = { action: ActionClass; payload: string; agent: string; kind?: ResourceKind; folders?: readonly string[] };
 
 /** What silence gives (`none`, `unsettled`, and *their call* on the tacit ending): ask the person, or deny. */
 export type Silence = "ask" | "deny";
@@ -66,6 +79,10 @@ export type PermissionResult = {
   reason?: string;
 };
 
+/** What the reader leaves out of a turn's readings: each unread construction and each unordered pair. */
+const unreadOf = (entry: LogEntry): string[] =>
+  allReadings(entry.readings).flatMap((r) => [...r.unread.map((u) => u.construction), ...r.unordered.map(([a, b]) => `${a.key} / ${b.key}`)]);
+
 /** The turns as a log, leaving out each turn that does not parse or that the reader leaves beyond. */
 export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log: Log; unread: Unread[] } {
   let log = emptyLog();
@@ -77,24 +94,31 @@ export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log
       continue;
     }
     const entry = next.entries[next.entries.length - 1]!;
-    const why = allReadings(entry.readings).flatMap((r) => [...r.unread.map((u) => u.construction), ...r.unordered.map(([a, b]) => `${a.key} / ${b.key}`)]);
+    const why = unreadOf(entry);
     if (why.length) unread.push({ ...turn, outcome: "beyond", why });
     else log = next;
   }
   return { log, unread };
 }
 
-/** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
-function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {
-  const sense = ACTION_SENSES[call.action];
-  invariant(sense !== undefined, () => `no action class ${call.action}`);
+/** The leaf gloss on `-l` under `pos` of the published root with `sense`, the sense of `what`. */
+function senseLeaf(pos: string, sense: string | undefined, what: string, tables: ClassifyTables): string {
+  invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
-  const verb = leaf("v", root, "l", tables);
-  invariant(verb !== undefined, () => `the root ${root} has no verb form`);
+  const word = leaf(pos, root, "l", tables);
+  invariant(word !== undefined, () => `the root ${root} has no ${pos}- form`);
+  return word;
+}
+
+const span = (pos: string, payload: string): string => payloadGloss(pos, { bracket: "<", payload });
+
+/** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
+function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {
+  const verb = senseLeaf("v", ACTION_SENSES[call.action], `the action class ${call.action}`, tables);
   const agent = wordLeaf(`z${call.agent}`, tables);
   if (agent === undefined) throw new Error(`the agent's name ${call.agent} is no name word`);
-  return `${agent} | ${payloadGloss("d", { bracket: "<", payload })} | ${verb}`;
+  return `${agent} | ${span("d", payload)} | ${verb}`;
 }
 
 /** The act as a reading, or undefined when the payload cannot be written as an opaque span that reads back exactly. */
@@ -108,6 +132,47 @@ function actOf(call: ToolCall, tables: ClassifyTables): { ageben: string; readin
   const reading = readText(ageben, tables)[0];
   const object = reading?.claim.roles.d;
   return reading && object?.kind === "literal" && object.payload === call.payload ? { ageben, reading } : undefined;
+}
+
+/** The facts' speaker: a speaker of its own, so that no caller's carried frame reaches a fact. */
+const FACTS = "";
+
+/** One fact of the situation: its gloss, the payloads its `z` and `d` must read back as, and the folder it names. */
+type Fact = { gloss: string; z: string; d?: string; folder?: string };
+
+/** The call's facts: *«payload» is a K* for its kind, and *«F» holds «payload»* for each folder it sits in. */
+function factsOf(call: ToolCall, tables: ClassifyTables): Fact[] {
+  const facts: Fact[] = [];
+  if (call.kind !== undefined) facts.push({ gloss: `${span("z", call.payload)} | ${senseLeaf("g", KIND_SENSES[call.kind], `the kind ${call.kind}`, tables)}`, z: call.payload });
+  const holds = senseLeaf("v", KIND_SENSES.folder, "the kind folder", tables);
+  for (const folder of call.folders ?? []) facts.push({ gloss: `${span("z", folder)} | ${span("d", call.payload)} | ${holds}`, z: folder, d: call.payload, folder });
+  return facts;
+}
+
+const literal = (term: Term | undefined, payload: string): boolean => term?.kind === "literal" && term.payload === payload;
+
+/**
+ * The log with the call's facts after its turns, `at` after the last turn's, and the facts' reading ids; or the folder
+ * no opaque span can hold. The act already read the payload back, so a fact that names no folder, or that reads back
+ * wrong or with anything unread for another reason, is the library's bug: it throws.
+ */
+function withFacts(log: Log, call: ToolCall, after: number, tables: ClassifyTables): { log: Log; facts: Set<string> } | { folder: string } {
+  const facts = new Set<string>();
+  for (const [i, fact] of factsOf(call, tables).entries()) {
+    const text = spell({ gloss: fact.gloss, english: "" }, tables);
+    const next = text === undefined ? undefined : appendTurn(log, { speaker: FACTS, at: after + 1 + i, text }, tables);
+    const entry = next && next.rejected.length === log.rejected.length ? next.entries[next.entries.length - 1] : undefined;
+    const claim = entry?.readings[0]?.claim;
+    if (fact.folder !== undefined && !literal(claim?.roles.z, fact.folder)) return { folder: fact.folder };
+    if (!entry || !next || entry.text !== text || entry.readings.length !== 1 || !literal(claim?.roles.z, fact.z) || (fact.d !== undefined && !literal(claim?.roles.d, fact.d))) {
+      throw new Error(`the fact ${fact.gloss} does not spell and read back${text ? ` (${text})` : ""}`);
+    }
+    const unread = unreadOf(entry);
+    if (unread.length) throw new Error(`the fact ${text} reads with ${unread.join(", ")} unread`);
+    for (const r of entry.readings) facts.add(r.id);
+    log = next;
+  }
+  return { log, facts };
 }
 
 /** The turn a reading id of the log belongs to (a nested reading's by its top-level id). */
@@ -173,10 +238,19 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
 /** Check one tool call against the log's turns (docs/meta/agent-permissions.md). */
 export async function checkPermission(turns: readonly Turn[], call: ToolCall, options: CheckOptions): Promise<PermissionResult> {
   const { tables } = options;
-  const { log, unread } = readTurns(turns, tables);
+  const read = readTurns(turns, tables);
+  const { unread } = read;
   const act = actOf(call, tables);
   if (!act) return { verdict: "deny", basis: "payload", records: [], unread, reason: `the payload ${JSON.stringify(call.payload)} cannot be written as an opaque span` };
+  // The facts go to the solver alone: never a record, never unread, and holding no say word.
+  const situated = withFacts(read.log, call, turns[turns.length - 1]?.at ?? 0, tables);
+  if ("folder" in situated) return { verdict: "deny", basis: "payload", act: act.ageben, records: [], unread, reason: `the folder ${JSON.stringify(situated.folder)} cannot be written as an opaque span` };
+  const { log, facts } = situated;
   const s = await sayStands(log, act.reading, { lexicon: tables });
+  const ofFact = (id: string): boolean => facts.has(id.split("/")[0]!);
+  const factLeft = s.left.find((l) => ofFact(l.reading));
+  if (factLeft) throw new Error(`the solver leaves a fact out: ${named(factLeft)}`);
+  invariant(!s.readings.some(ofFact), "a fact holds a say record");
   const all = [...unread, ...leftTurns(log, s.left)];
   if (s.refused !== undefined) return { verdict: "deny", basis: "refused", act: act.ageben, records: [], unread: all, reason: s.refused };
   const out: PermissionResult = { ...verdictFor(s, options.silence ?? "deny"), act: act.ageben, say: s.verdict, records: recordsOf(log, s), unread: all };
