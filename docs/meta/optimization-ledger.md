@@ -3981,3 +3981,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\b(sed|perl) -i\b/` or `worker: bash /\b(sed|perl) -i\b/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-115 Compute a leaf fork's engine record when the leaves are forked
+
+- **Tier:** unattended
+- **Applied:** 2026-12-18, `8c03ca777`, `tips-from_grammar-follow-ups-2026-12-17.md` #4
+- **Cause:** in `grammar-follow-ups-2026-12-17` the owner committed engine edits after its `--harness` start record and then forked leaves; C3's and C5's `engine-diff -- --diff` computed the fork's base record on the heavy slot behind another story's build, about 7 critical-path minutes and some 10 minutes of each leaf
+- **Change:** `scripts/unit-worktree.ts` (a flag on `add`, such as `--engine-base`, that starts computing the fork commit's engine-diff record into the clone's store in the background unless the store has it), `docs/meta/procedures/conducting.md#harness-diff` (one sentence: an owner that committed engine or row edits since the start record adds leaves whose checks name `engine-diff -- --diff` with that flag)
+- **Expected:** about 5 to 8 critical-path minutes per run in which leaves fork after engine edits and run `engine-diff -- --diff`
+- **Watch:** leaves whose `engine-diff -- --diff` computed their fork's base record: how long they waited, and whether it held up the phase's end
+- **Harm:** a background record computation that holds the heavy slot when a leaf's own check needs it, or records computed for leaves that never diff
+- **Probe:** `worker: bash /engine-diff -- --(diff|wait)/`
+- **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and held up its phase by 5 critical-path minutes or more
+- **Runs:**
