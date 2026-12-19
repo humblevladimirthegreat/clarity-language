@@ -6798,7 +6798,7 @@
     "tracked": true
   },
   "src/realize/details-relation.test.ts": {
-    "hash": "eaad6cc446f4",
+    "hash": "1698b81d760c",
     "reads": [
       "tsconfig.json"
     ],
@@ -7071,7 +7071,7 @@
     "tracked": true
   },
   "src/realize/replies.test.ts": {
-    "hash": "05a8392228d0",
+    "hash": "6a198a143e3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7460,7 +7460,7 @@
     "tracked": true
   },
   "src/round-trip/prefer-witnesses.test.ts": {
-    "hash": "f80dea8d030c",
+    "hash": "41829f2e0aad",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
