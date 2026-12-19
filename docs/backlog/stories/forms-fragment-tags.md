@@ -32,3 +32,4 @@ Work in this order, so that no step breaks the build:
 - `npm run forms -- --tag-fragments --write` has run as a commit of its own, and no page's rendered text changes.
 - `npm run build` is clean.
 - `npm run verify -- --changed` passes.
+- Decision 4 of `forms-from-rows.md#open-decisions` is built as its User decision says.
