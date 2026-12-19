@@ -1,13 +1,55 @@
 {
   "created": "2026-12-19T18:31:52.227Z",
-  "cut": {
-    "at": "2026-12-19T21:52:38.462Z",
-    "by": "agent",
-    "phase": "2",
-    "reason": "user decision 1 (b): land at C1; C2 and C3 go to the rest story, whose after names forms-words-spelled-once (the general change, written in phase 1's rest)",
-    "rest": "story"
-  },
   "life": {
+    "changes": {
+      "commits": 17,
+      "files_changed": 26,
+      "lines": {
+        "backlog": {
+          "added": 119,
+          "moved": 9,
+          "removed": 23
+        },
+        "code": {
+          "added": 144,
+          "moved": 0,
+          "removed": 98
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 89,
+          "moved": 0,
+          "removed": 6
+        },
+        "other": {
+          "added": 11,
+          "moved": 0,
+          "removed": 2
+        },
+        "test": {
+          "added": 68,
+          "moved": 4,
+          "removed": 29
+        }
+      },
+      "lines_added": 431,
+      "lines_modified": 72,
+      "lines_removed": 158
+    },
     "costs": [
       {
         "model": "opus",
@@ -28,24 +70,18 @@
         "usd": 1.17
       }
     ],
-    "end": {
-      "at": "2026-12-19T22:03:20.478Z",
-      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
-      "step": "retro",
-      "tip": "c21978f0d5b18e2bb64319abec649a245bdce69b"
-    },
     "finished": [
       "1",
       "2"
     ],
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": true,
     "sessions": [
-      "a53f59f58c6ba0fd2"
+      "a53f59f58c6ba0fd2",
+      "a66da3d3cef15722d"
     ],
     "spent": [
       {
@@ -131,9 +167,56 @@
         "shared": true,
         "step": "phase 2",
         "usd": 1.17
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 1.89
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.89
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-7",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 0.28
+        },
+        "id": "runner-8",
+        "step": "rebase",
+        "usd": 0.28
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-19T19:44:36.679Z"
   },
   "priority": {
@@ -153,11 +236,5 @@
     }
   ],
   "skipRetro": false,
-  "staged": {
-    "forms-inner-role-letters": {
-      "at": "2026-12-19T22:03:20.323Z",
-      "by": "runner",
-      "value": 2.501
-    }
-  }
+  "staged": {}
 }
