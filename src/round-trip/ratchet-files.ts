@@ -1,5 +1,5 @@
 /**
- * The stored ratchet's three files (docs/meta/realizer.md#round-trip), each laid out so that git merges two branches'
+ * The stored ratchet's three files (docs/meta/round-trip.md), each laid out so that git merges two branches'
  * changes without a conflict: `NAME-ratchet.json`, the key counts, with a blank line between entries so changes to
  * different keys merge apart; `NAME-ratchet-ok.txt`, the ok list, one `okLine` per line; and `NAME-ratchet-notes.tsv`,
  * the accepted notes, key and note tab-separated. The ok list and the notes merge with git's union driver

@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-18). Written by the follow-ups refill `follow-ups-refill-2026-12-17` (area 4) from one follow-up item the retro tiered *needs-user*.
 
-**Related:** [`scripts/lib/test-doc-reads.json`](../../../../scripts/lib/test-doc-reads.json), [`scripts/test-doc-reads.ts`](../../../../scripts/test-doc-reads.ts), [`scripts/lib/run-queue-slots.ts`](../../../../scripts/lib/run-queue-slots.ts) (`MERGE_SAFE_PATHS`), [result cache](../../../meta/testing.md#result-cache).
+**Related:** [`scripts/lib/test-doc-reads.json`](../../../../scripts/lib/test-doc-reads.json), [`scripts/test-doc-reads.ts`](../../../../scripts/test-doc-reads.ts), [`scripts/lib/run-queue-slots.ts`](../../../../scripts/lib/run-queue-slots.ts) (`MERGE_SAFE_PATHS`), [result cache](../../../meta/test-caches.md#result-cache).
 
 ## Problem
 

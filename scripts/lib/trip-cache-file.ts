@@ -1,5 +1,5 @@
 /**
- * The trip cache's files and fingerprint (docs/meta/realizer.md#trip-cache). `npm run round-trip` keeps its trips, and
+ * The trip cache's files and fingerprint (docs/meta/round-trip.md#trip-cache). `npm run round-trip` keeps its trips, and
  * each step of the variant corpus that parses, by text (src/round-trip/trip-cache.ts), in one file per mode under
  * tmp/cache/, under a fingerprint of everything a trip reads: the import closure of the trip's modules and the data
  * folder, by the build job cache's recipe (scripts/lib/test-cache.ts, `unitKeys`), with Node's version and

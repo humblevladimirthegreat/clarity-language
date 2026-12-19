@@ -1,5 +1,5 @@
 /**
- * Reader fields (docs/meta/realizer.md#reader-fields): for each reading part that keeps a `LexWord` (frame, claim or term
+ * Reader fields (docs/meta/round-trip.md#reader-fields): for each reading part that keeps a `LexWord` (frame, claim or term
  * detail, stance list, link, term), the word's typed fields whose value the part's meaning view does not carry, counted
  * per (part key, field). A report for briefing the realizer units, not a test: it has no allowlist.
  *

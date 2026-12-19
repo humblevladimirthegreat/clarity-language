@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`, and it caches solved calls, since Clingo gives one program the same answer every time and a job often asks the same program again. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching).
+The solver answers questions that take more than one step over a log: *does this follow*, *could this be*, *what clashes*, *what to give up*, *why not*, *what stands*. It translates the log's [readings](interpreter.md#terms) to a Clingo program and runs it with `clingo-wasm`; `src/interpret/solve-clingo.ts` is the only file that imports `clingo-wasm`, and it caches solved calls, since Clingo gives one program the same answer every time and a job often asks the same program again. The one-step matcher and its switches are the [interpreter's](interpreter.md#matching), and the jobs are in [solver jobs](solver-jobs.md).
 
 The grammar pages decide every reading, through the [classification table](interpreter.md#classification-table). A row copies what a grammar anchor and its classification row already say; it never decides a reading.
 
@@ -97,39 +97,8 @@ Arguments are the log's readings, and a nested reading (a hinge's clause, a quot
 
 `stands` labels each translated reading `in`, `out` (attacked by a reading that is in) or `undec`; the semantics are `grounded` (the default), `stable` or `preferred`. `in` is skeptical (in every extension), and `credulous` is brave (in some). With every attack mutual, grounded is exactly the unattacked readings (`src/interpret/solve.test.ts`), so the semantics differ only once a one-way attack exists.
 
-## Jobs
-
-`Translation.left` lists each reading left out whole (a frame with no row), as `unread` is; a job answers from the rest and returns the list. A reading with a part no row used (a frame, link, SHARED detail, blank or member list) is left out with reason `unused` and the parts named; a question with one answers `beyond` (`src/interpret/solve.test.ts`). The reason `fragment` is a verbless reading that makes no claim: a list in a phrase with no end mark, or a reading with no link that reaches anything. Host policies (group views, one-way attacks, fewest clashes, *not ruled out*, likelihood thresholds) wait for a consumer.
-
-| Job | Promises |
-|-----|----------|
-| `follows` | An `Answer`, cautious: what holds in every world |
-| `couldBe` | An `Answer`, brave: what holds in some world |
-| `clashes` | The log's clashes, each with its atom and its readings in log order |
-| `giveUp` | A smallest set of readings whose removal leaves a world with no clash |
-| `stands` | Each reading's label, the attacks and the extensions ([What stands](#what-stands)) |
-| `sayStands` | The say words that fit the act, which were withdrawn and which hold, and a verdict on the act ([holders and say words](#holders-and-say-words)) |
-| `whyNot` | The smallest clash the claim joins, the claim itself left out |
-| `fill` | What fills each blank of a fill question |
-
-An `Answer`'s `verdict` is `yes`, `no`, `unknown`, `both` (the claim and its denial both follow), `beyond` (the question has a frame or part with no row, or is a fill question) or `refused` (the program is too large, or Clingo failed).
-
-**How a question is answered.** A yes/no question goes in as one more reading. The rows translate it as they translate a statement, and the lines it writes are switched off: they are its **goal** (`Goal`, `src/interpret/solve-questions.ts`). So a frame with a statement row is asked inside the term that row writes, and a frame with no row leaves the question `beyond`, through the `left` entry its statement would get. A first-mention noun's facts stay on as a witness, an arbitrary member of its kind, and the witness carries no claim, so a claim with the same shape never answers itself (`src/interpret/solve.test.ts`).
-
-- **An atom** of the goal is a fact the statement would assert, `holds(T) :- on(Id).` Inside the question's wrap (a holder's view, a say word) it is asked there, and beside the wrap plainly. T is held by an atom whose claim says at least T's claim ([matching](interpreter.md#matching), with the `widen` switch); a conditional by the fits between conditionals; a `then` step by its two members' claims; and a term with no claim of its own (a `cause`, a rank, a sake) by an atom of the same shape whose arguments say the same, both ways. `neg(T)` is asked as T with the answer flipped.
-- **A rule** of the goal is any other line the question writes (a universal's rule, an `always` or a `never`). A reading holds it when it states the same rule, the same line but for the reading's id; a reading under MAY states its rule behind its gate, so it holds the rule only in the worlds where `maybe(Id)` does. A whole-list denial's rule asks about each item instead: *yes* when an item's denial holds or a stated denial covers the list, *no* when every item holds. A holder's channel (`via`) is not asked.
-- **The verdict.** *Yes* when every part of the goal is held, in every world for `follows` and in some world for `couldBe`. *No* when an atom is ruled out (its denial holds), or when the goal clashes with the log: with every line of the question on, no clash-free world is left, or, where the log has none without it, a clash of every world rests on the question. That is how a *no K* fence answers an existence question, and a whole-list denial the list it denies. A wrapped question is never ruled out by its witness, which is outside the wrap. *Unknown* otherwise.
-- **A turn person** in a question (*I*, *you*, *we*) is no one the log names, since a question has no turn. A speaker's term fits only its own turn's, so after `zuwen vowurol.` the question `yel zuwen vowurol.` is *unknown*, and so is a question whose term holds the speaker (a sake's stake, a say word's *who*).
-- **A question with its own MAY** asks whether it could be so: it runs without the MAY, as `couldBe`, whichever job is called.
-
-`src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
-
-**Self-answer counts.** `npm run sweep` asks `follows` about every doc example the translator takes whole whose reading is a statement (no act word; a verb, a clause list, or a subject with a predicate). After the statement, its own yes/no question (`yel` before it, after the call when it opens with one, [questions](../grammar/beginner/questions.md#question)) should answer *yes*; after its denial (`vul` after a one-word verb, [negation](../grammar/beginner/joins.md#negation-u)), *no*. The sweep prints how many statements each check tried (`asserted`, `denied`; an example with no statement to deny, or one the parser reads only in its context, is skipped) and each miss by `<check>:<verdict>` and the reading's first frame key, the verdict `left` where the translator leaves out the turn before the question, and `error` where the parser rejects the question (`src/interpret/self-answer.ts`). `npm run sweep -- --texts KEY` lists the examples behind a key, a check or a `<check>:<verdict>`. A solver change proves itself with `npm run sweep -- --diff`: the misses it fixes fall, and none rises. A miss is counted under its check and key over every verdict: a question that leaves `beyond` because its frame gained a row, and is asked but not yet answered, moves its miss to another verdict's line of the same key (`asserted:beyond` to `asserted:unknown`, `denied:beyond` to `denied:left`), and that is no new miss.
-
-The [loop](interpreter.md#the-host) may await a job through a host's verdict: `Host.verdict` may return a promise, and `run` awaits it before the turn's next reading (`src/interpret/run.test.ts`). The loop's default verdict stays synchronous and never calls the solver.
-
 ## CLI
 
 `node scripts/reading.mjs` runs the jobs over a log file; its `--help` lists the commands.
 
-`npm run sweep` is the translation accounting sweep, with the [self-answer counts](#jobs), `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`, and `npm run sweep -- --diff` compares the tree's counts with a base commit's (the fork from `main`, or `--base REF`), taken from the clone's shared store or computed once on a miss. A part key's classification row: [classification table](interpreter.md#classification-table).
+`npm run sweep` is the translation accounting sweep, with the [self-answer counts](solver-jobs.md), `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`, and `npm run sweep -- --diff` compares the tree's counts with a base commit's (the fork from `main`, or `--base REF`), taken from the clone's shared store or computed once on a miss. A part key's classification row: [classification table](interpreter.md#classification-table).

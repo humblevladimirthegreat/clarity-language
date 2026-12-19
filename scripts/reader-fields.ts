@@ -1,5 +1,5 @@
 /**
- * Reader fields (docs/meta/realizer.md#reader-fields): over the doc-example corpus, each reading part's word fields that
+ * Reader fields (docs/meta/round-trip.md#reader-fields): over the doc-example corpus, each reading part's word fields that
  * its meaning view does not carry, per (part key, field) (src/round-trip/fields.ts). A report, not a test.
  *
  * Prints the renamed copies it found, then the top rows grouped by part key (count, carried, in key, carried
@@ -15,7 +15,7 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 const cli = defineCli({
   summary:
-    "Reader fields (docs/meta/realizer.md#reader-fields): over the doc-example corpus, each reading part's word fields that\n" +
+    "Reader fields (docs/meta/round-trip.md#reader-fields): over the doc-example corpus, each reading part's word fields that\n" +
     "its meaning view does not carry, per (part key, field). Prints the renamed copies it found, then the top rows grouped\n" +
     "by part key; saves the full table to tmp/state/reader-fields.json. A report, not a test.",
   flags: {

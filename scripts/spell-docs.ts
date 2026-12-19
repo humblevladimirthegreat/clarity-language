@@ -1,5 +1,5 @@
 /**
- * The doc lines the bare gloss index does not spell (docs/meta/realizer.md#probes): every morph-glossed example in
+ * The doc lines the bare gloss index does not spell (docs/meta/round-trip.md#probes): every morph-glossed example in
  * docs/grammar glossed, then spelled back with `buildGlossIndex(tables)` (no doc lines). Prints the miss total and the
  * misses by word family (the leaf gloss's PoS letter and first segment, digits as `_N`), the commonest first; saves
  * every miss (family, file, leaf, line, gloss) to tmp/logs/spell-docs.txt. The ceiling in gloss-inverse.test.ts holds
@@ -13,7 +13,7 @@ import { writeLog } from "./lib/trip-triage.ts";
 
 const cli = defineCli({
   summary:
-    "The doc lines the bare gloss index does not spell (docs/meta/realizer.md#probes): prints the miss total and the misses\n" +
+    "The doc lines the bare gloss index does not spell (docs/meta/round-trip.md#probes): prints the miss total and the misses\n" +
     "by word family, the commonest first, and saves every miss to tmp/logs/spell-docs.txt. The ceiling in\n" +
     "gloss-inverse.test.ts holds the total.",
   flags: {

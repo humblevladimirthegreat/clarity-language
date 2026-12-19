@@ -1,5 +1,5 @@
 /**
- * The doc lines the bare gloss index does not spell (`npm run spell-docs`, docs/meta/realizer.md#probes): each
+ * The doc lines the bare gloss index does not spell (`npm run spell-docs`, docs/meta/round-trip.md#probes): each
  * morph-glossed example in docs/grammar glossed, then spelled back with `buildGlossIndex(tables)` and no doc lines.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";

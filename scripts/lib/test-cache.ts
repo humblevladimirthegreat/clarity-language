@@ -1,5 +1,5 @@
 /**
- * The result cache of a full `npm test` (docs/meta/testing.md#result-cache): a test file whose inputs are unchanged since
+ * The result cache of a full `npm test` (docs/meta/test-caches.md#result-cache): a test file whose inputs are unchanged since
  * it last passed is skipped, and its times carry over.
  *
  * A test file's key hashes three parts: its import closure (scripts/lib/test-imports.ts, `scanGraph`), the files it reads

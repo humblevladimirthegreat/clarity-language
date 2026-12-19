@@ -1,6 +1,6 @@
 /**
  * The parallel jobs of `npm run build` (scripts/build.mjs), in the order it starts them, with what the build job cache
- * (scripts/lib/build-job-cache.ts, docs/meta/testing.md#build-job-cache) needs to know of each: its entry, the outputs
+ * (scripts/lib/build-job-cache.ts, docs/meta/test-caches.md#build-job-cache) needs to know of each: its entry, the outputs
  * it writes, the caches of its own it reads, the inputs of a process it starts that the read record cannot follow, and,
  * for a job that always runs, why.
  *
@@ -130,7 +130,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // The variant ratchet (docs/meta/realizer.md, the ratchet): fails on a rise or a lost ok trip, each line a verify key
   // (`checkRatchet`). Its inputs are the parser and rows, the reader, the realizer and the corpus, so the cache skips it
   // when none changed; verify --since runs it when its key holds no pass (scripts/verify.ts). It seeds the parser from
-  // the lookahead cache and serves unchanged trips from the trip cache (docs/meta/realizer.md#trip-cache), files it
+  // the lookahead cache and serves unchanged trips from the trip cache (docs/meta/round-trip.md#trip-cache), files it
   // rewrites, so neither enters its key.
   { label: "round-trip variants", ...tsx("scripts/round-trip.ts", "--variants", "--check"), cache: cached("scripts/round-trip.ts", { caches: ["tmp/cache/lookahead.json", "tmp/cache/round-trip-variants-trips.json"] }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },

@@ -68,7 +68,7 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
 }
 
 /**
- * A yes/no question's goal (solver.md#jobs): what its reading would add to the program as a statement, from the lines
+ * A yes/no question's goal (solver-jobs.md): what its reading would add to the program as a statement, from the lines
  * the translator writes for it. An **atom** is a fact, `holds(T) :- on(Qid).`; a **rule** is any other head line (a rule
  * with a body, a `clash` rule, a choice). The `fired` and `used` twins are no part of it.
  */
@@ -188,7 +188,7 @@ export type GoalHits = Hits & { held: boolean };
 const flipped = (h: Hits): Hits => ({ yes: h.no, by: [], no: h.yes, switches: h.switches });
 
 /**
- * The goal against a model (solver.md#jobs): each atom and each rule asked on its own. *Yes* needs a hit for every
+ * The goal against a model (solver-jobs.md): each atom and each rule asked on its own. *Yes* needs a hit for every
  * part; one part ruled out is *no*.
  */
 export function hits(model: Model, p: Ready): GoalHits {
@@ -422,7 +422,7 @@ function covering(model: Model, p: Ready, items: readonly TermSource[]): string[
 const NONE: GoalHits = { held: false, yes: [], by: [], no: [], switches: [] };
 
 /**
- * *No* by a clash with the goal (solver.md#jobs): the question as a statement, every line of it on, cannot hold with the
+ * *No* by a clash with the goal (solver-jobs.md): the question as a statement, every line of it on, cannot hold with the
  * log. `free` says the log with the question's witness has a clash-free world: then the goal is ruled out when the log
  * with the question on has none (R3-4). When the witness alone leaves no such world, a clash of every world that rests
  * on the question rules it out; a wrapped question's witness is outside its wrap, so that one is never asked.

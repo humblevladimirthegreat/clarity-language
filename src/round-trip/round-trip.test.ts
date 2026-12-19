@@ -1,5 +1,5 @@
 /**
- * The round trip over the doc examples (docs/meta/realizer.md#round-trip) and its ratchet (`ratchet-files.ts`), on small
+ * The round trip over the doc examples (docs/meta/round-trip.md) and its ratchet (`ratchet-files.ts`), on small
  * inputs; the whole-corpus ratchet check is `round-trip-ratchet.test.ts`. A failed trip counts under the key of every
  * part of every reading (`ratchetOf`), so its keys do not move as the realizer improves. When the counts improve, lower
  * the files to the new counts (`npm run round-trip -- --lower`).

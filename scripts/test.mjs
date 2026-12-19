@@ -21,7 +21,7 @@
 // waits for one, saying so on stderr, while that many named runs are under way on the machine. Its shards get
 // TEST_SLOT_HELD=1, so nothing a test starts asks for a second slot.
 // A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
-// (scripts/lib/test-cache.ts, docs/meta/testing.md#result-cache); --no-cache runs every file.
+// (scripts/lib/test-cache.ts, docs/meta/test-caches.md#result-cache); --no-cache runs every file.
 // Each run makes its own temp folder and points TMPDIR at it for everything it starts, then removes it on exit, so a
 // test's temp folders never pile up in the machine's (scripts/lib/test-tmpdir.ts).
 import { spawn } from "node:child_process";
@@ -57,7 +57,7 @@ const cli = defineCli({
     "A full run skips each test file whose inputs (its imports, the files it is recorded as reading, and what every test\n" +
     "shares) are unchanged since it last passed, and carries its times over; the files that ran and why are in\n" +
     "tmp/logs/test-cache.txt. --no-cache, --budgets, a flag for node, and UPDATE_GOLDEN, TEST_BUDGETS, TEST_NO_CACHE,\n" +
-    "AGEBEN_TRACE or AGEBEN_DEBUG set run every file (docs/meta/testing.md#result-cache).\n\n" +
+    "AGEBEN_TRACE or AGEBEN_DEBUG set run every file (docs/meta/test-caches.md#result-cache).\n\n" +
     "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
     "npm test -- FILE -- --test-force-exit.\n\n" +
     "A full run refuses a flag that changes how its processes are planned (--test-isolation, its older name\n" +

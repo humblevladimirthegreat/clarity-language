@@ -1,7 +1,7 @@
 /**
  * The checks the solver answers (ageben-spec.md#checks): `clash`, `tension` and `left`. Each is a solver job on the
  * spec's log, read back as findings: `clashes` and `giveUp` for what cannot all hold, `sayStands` on each reading with a
- * say word for which say word holds (docs/meta/solver.md#holders-and-say-words, row 6; docs/meta/solver.md#jobs). No
+ * say word for which say word holds (docs/meta/solver.md#holders-and-say-words, row 6; docs/meta/solver-jobs.md). No
  * check ranks say words or reads a say frame's values: the verdict, the test and the entries are `sayStands`'s.
  */
 import type { SayEntry, SayStanding, SayTest } from "../interpret/solve-say.js";

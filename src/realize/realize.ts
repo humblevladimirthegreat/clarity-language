@@ -1,5 +1,5 @@
 /**
- * The realizer's entry point (docs/meta/realizer.md#round-trip): a meaning-view reading in, a morph gloss and its
+ * The realizer's entry point (docs/meta/round-trip.md): a meaning-view reading in, a morph gloss and its
  * Ageben spelling out, or a gap that says why not. Each area's rules come in their own file; until one does, every
  * reading is a `noRule` gap keyed by its first construction.
  */
@@ -200,7 +200,7 @@ function spellsAlone(word: string, tables: ClassifyTables): boolean {
 }
 
 /**
- * Every gap of one reading (docs/meta/realizer.md#round-trip), where `realize` returns only the first: each item that
+ * Every gap of one reading (docs/meta/round-trip.md), where `realize` returns only the first: each item that
  * fails is recorded and written as a placeholder (`collecting`, gaps.ts), and each written word or unit that does not
  * spell alone (`unspelled`) is a `noSpell` gap under the reading's first key, its gloss as the detail. A gloss with no gap that still does not
  * spell or parse as a line, though each word spells, is the line's own gap, as `realize` files it. Empty when the

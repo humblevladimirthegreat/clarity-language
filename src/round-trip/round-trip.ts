@@ -1,5 +1,5 @@
 /**
- * The round trip (docs/meta/realizer.md#round-trip): each doc example read as a one-turn log, every reading projected
+ * The round trip (docs/meta/round-trip.md): each doc example read as a one-turn log, every reading projected
  * and realized, the realized sentences joined in order and judged against the original with `sameReadings`.
  */
 import { createHash } from "node:crypto";

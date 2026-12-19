@@ -1,5 +1,5 @@
 /**
- * Word labels for the realizer (docs/meta/realizer.md#round-trip): the morph-gloss leaf for a root under a role letter
+ * Word labels for the realizer (docs/meta/round-trip.md): the morph-gloss leaf for a root under a role letter
  * and ending, read off the gloss index (`gloss-inverse.ts`), so the realizer never builds an English label or a
  * spelling itself. A thing's root reaches the realizer as its lexicon row's concrete sense (the meaning view's
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.

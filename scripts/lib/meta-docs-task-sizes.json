@@ -182,9 +182,13 @@
       "write-refill-plan": 1600,
       "write-standing-epic": 1150
     },
-    "docs/meta/testing.md": {
+    "docs/meta/test-caches.md": {
       "(core)": 50,
-      "write-test": 2600
+      "change-cache": 1950
+    },
+    "docs/meta/testing.md": {
+      "(core)": 100,
+      "write-test": 3100
     },
     "docs/meta/translation-exercises.md": {
       "(core)": 500,

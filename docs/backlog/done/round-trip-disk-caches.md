@@ -69,7 +69,7 @@ If phase 1's measurements show a cheaper miss path (keys that are not built stri
 - `npm run round-trip -- --variants --check` prints the same with the caches cleared, warm, and with `--no-cache`, apart from its timing line.
 - After a one-word edit to a grammar page's prose in a scratch worktree, `npm run round-trip -- --variants --check` with a warm cache prints what `--no-cache` prints, apart from its timing line.
 - The wall times of the first item measured again, cold and warm, and after the one-word page edit, recorded in the handoff beside the earlier ones.
-- `docs/meta/realizer.md#round-trip` names the trip cache, what drops it, and `--no-cache`; the meta page `docs/meta/meta-docs.md` places it on names the lookahead cache, its key, and how to clear it.
+- `docs/meta/round-trip.md` names the trip cache, what drops it, and `--no-cache`; the meta page `docs/meta/meta-docs.md` places it on names the lookahead cache, its key, and how to clear it.
 - `npm run engine-diff -- --diff` (no difference).
 - `npm run round-trip -- --check` (no change).
 - `npm run round-trip -- --variants --check` (no change).

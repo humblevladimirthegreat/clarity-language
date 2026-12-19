@@ -301,7 +301,7 @@ type Run = {
 
 /**
  * The build's environment: --fast skips the tests, and a baseline runs every test file and every build job, so a key it
- * saves never rests on a pass a cache carried over (docs/meta/testing.md#result-cache, #build-job-cache).
+ * saves never rests on a pass a cache carried over (docs/meta/test-caches.md#result-cache, #build-job-cache).
  */
 export function buildEnv(fast: boolean, baseline: boolean): Record<string, string> {
   if (fast) return { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" };

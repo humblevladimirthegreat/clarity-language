@@ -1,5 +1,5 @@
 /**
- * Realizer gaps (docs/meta/realizer.md#round-trip): `Unrealized`, which a rule throws for a part it cannot write, and the
+ * Realizer gaps (docs/meta/round-trip.md): `Unrealized`, which a rule throws for a part it cannot write, and the
  * opt-in collecting mode that records every gap of a reading instead of stopping at the first.
  */
 import type { GapKind } from "./realize.js";
@@ -23,7 +23,7 @@ export const isSpellMiss = (error: unknown): error is Error => error instanceof 
 
 // ── Collecting every gap ──
 
-/** A gap found in collecting mode, with whether it may be a knock-on of another (docs/meta/realizer.md#round-trip). */
+/** A gap found in collecting mode, with whether it may be a knock-on of another (docs/meta/round-trip.md). */
 export type FoundGap = { kind: GapKind; key: string; detail: string; nested: boolean };
 
 /** The leaf written in place of a part that failed in collecting mode, so the rest of the reading is still written. */

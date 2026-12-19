@@ -1,5 +1,5 @@
 /**
- * The trip cache (docs/meta/realizer.md#trip-cache): a trip and a variant served from what a run kept, after a JSON
+ * The trip cache (docs/meta/round-trip.md#trip-cache): a trip and a variant served from what a run kept, after a JSON
  * round trip as a saved file gives them, equal the fresh ones, with the source of the entry they are served for; an
  * edited text misses; a save keeps only what the run used. The fingerprint and the file are
  * scripts/lib/trip-cache-file.test.ts.

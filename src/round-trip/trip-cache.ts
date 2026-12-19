@@ -1,5 +1,5 @@
 /**
- * The trip cache (docs/meta/realizer.md#trip-cache): what a round-trip run keeps by text for the next one, each trip and
+ * The trip cache (docs/meta/round-trip.md#trip-cache): what a round-trip run keeps by text for the next one, each trip and
  * each step of the variant corpus that parses. `npm run round-trip` reads and saves it under a fingerprint of everything
  * a trip reads (scripts/lib/trip-cache-file.ts); the functions of src/round-trip/ take it as an optional parameter and,
  * with none, compute everything, as `npm test` calls them. No file access.

@@ -1,0 +1,62 @@
+# Interpreter hosts
+
+How a tool drives the [interpreter](interpreter.md) as a host: the host contract and its loop, writing a host, and the knowledge views a host fills. A host reads readings and never walks the parse tree for meaning ([parse or reading](interpreter.md#parse-or-reading)).
+
+## The host
+
+The contract is `Host<E>` in `src/interpret/host.ts`, where `E` is the host's entity; no consumer defines a second one. Every member is optional. Only `refer` is needed, and only for a command with roles, which is `beyond` without it. Every member but `verdict` answers at once.
+
+`run` (`src/interpret/run.ts`) is the loop:
+
+- **Order.** It dispatches a turn's readings one at a time, in order, awaiting each question's verdict before the next reading, so a turn's results do not depend on how long a verdict takes.
+- **The log.** A turn is logged whole or not at all (`src/interpret/run.test.ts`).
+- **Outcomes.** `parse`, `beyond`, `refused` and `ok` are distinct. *Unknown* on a yes / no question is `ok` with a *can't say* reply. A turn is `refused` when a step is refused and no backup catches it, and the steps already run stay done; every part the loop cannot read is found before anything runs, so a `beyond` turn runs nothing.
+- **Pass-through.** A command runs only when every frame on it other than its force is on `PASS_THROUGH` (`src/interpret/host.ts`), since each row there cites the grammar section showing that its frame leaves what the command does unchanged. No host widens the list: it is a const and not a host member, and `accepts` only narrows.
+- **Composing.** A command whose frames are on `PASS_THROUGH` or `COMPOSES`, and whose clause join is on `CLAUSE_JOINS`, runs as a tree of steps (`src/interpret/evaluate.ts`). Anything else on it keeps the turn `beyond`, with every part named, and a prohibition composes nothing. No host widens either list. The evaluator calls only `refer`, the yes / no question path and `handler`; it asks a condition exactly as a yes / no question is asked, and it walks no parse tree. A clause-join member's reading holds none of the turn's edge frames, which are on the sentence alone, so a step's `Action` holds the `sentence` it came from, and `refer` is given it: a host reads the act and the calls there, not on the member.
+- **Standing orders.** A **standing order** is a command that waits and runs its body each time its trigger comes true (`src/interpret/standing-orders.ts`). An order fires when its trigger turns true and not while it holds, so a lasting state fires it once (`src/interpret/standing-orders.test.ts`).
+- **The cap.** A turn has at most `MAX_FIRINGS` firings, a const no host changes. The cap is what guarantees that a turn ends, since an order that makes a new referent each time repeats nothing, and a depth limit does not bound the fan-out under *every*.
+
+With no host `verdict`, the loop's `defaultVerdict` counts a match only when it is **plain**, as `plain(match)` says: [standing](interpreter.md#standing) gives its path no step, it has no unsettled pair, and it went through no switch.
+
+- A fill question gives the plain matches' bound blanks, then the held answers that hold, else *unknown*.
+- A yes / no question gives *no* for held state that does not hold with nothing else, *yes* for held state that holds or a plain match, else *unknown*.
+- A framed match does not decide by default: counting one is a host's own verdict, which may read the match's standing through `commitment`.
+
+## Writing a host
+
+1. **Choose `E`**, the entity a role refers to. Give `refer` for any command with roles, and `referent` too when `E` is not a string or number, so `ask` can match by it.
+2. **Give a `handler` per root** the host acts on, named by concrete sense and not by spelling. It gets the reading, the referred roles and `prohibition`, and returns effects or a `Refusal` with a reason the user sees.
+3. **Give `told`** for what a statement does beyond being logged; a refusal keeps the turn out of the log.
+4. **Give `holds`** for live state the log does not hold. Key a fill answer by its blank's `at`, from `blankSites`.
+5. **Give a `verdict`** only to count framed matches. It picks no order for an unsettled pair.
+6. **Give `accepts`** to refuse parts the host cannot act on yet; it cannot make a command run that the loop holds `beyond`.
+7. **Set `window`** when the transcript grows long, and `switches` when a match may widen or infer.
+8. **Walk no parse tree** for meaning. If a reading lacks what the host needs, the fix is a classification row on a grammar row ([classification table](interpreter.md#classification-table)), not a local walker.
+
+The wizard's engine is a host: `createGameHost` in `src/game/host.ts`.
+
+## Knowledge views
+
+A **knowledge view** is what one party of a conversation has access to in the log, and the evidence that party would mark for each claim (`src/interpret/view.ts`). It changes no reading and no verdict: it selects turns from the whole log and adds evidence to them. A **party** is a log speaker key, which a call's party reaches through `ViewOptions.calledAs`, filled by a host.
+
+Access is `said` (the turn's speaker), `addressed` (its addressees), `heard` (a bystander who overheard, from the host), `saw` (someone who saw what the turn reports, from the host or the text) or `told` (the receiver of a narrated telling, from the text).
+
+`askView` runs `ask` over the whole log and keeps the matches whose turn is in the view, since the question is the asker's about the party and not the party's own. The verdict does not change. Each of these is pinned by `src/interpret/view.test.ts`:
+
+- **Frames are not stripped.** A claim passed on keeps its REPORTED frame, with its source, in the receiver's view.
+- **Stated belief stays apart.** What the text says someone believes is a claim in the log like any other; the view supplies it beside what that holder's view answers, and decides nothing.
+- **No belief.** The view says who had access to a claim, not that they believe it, since what is not stated stays empty.
+- **Pronouns keep the log's binding.** A match that resumes a term from a turn the party does not have stays, marked `unseen` with that turn, since the binding is the text's and the mark keeps the match from overstating what the party knows.
+- **A telling counts when it is plain.** A telling gives access only when `plain(match)` holds for it, so a telling that is denied, hedged, held by someone, asked, commanded or conditional gives none.
+- **No receiver, no `told`.** A telling with no receiver gives the teller's `said` alone, and a verb with no action entry gives no access.
+
+`told` access comes from the text for a closed list of shapes alone. The view reads their verbs and receiving roles from `ViewOptions.actions`, the [action descriptions](interpreter.md#action-descriptions), and not from a list of roots: stories are mostly narrated, and a list with a grammar section behind each row keeps the view from guessing.
+
+| Term | Meaning |
+|------|---------|
+| **telling verb** | An action record whose *gives* makes the receiver hear the doer |
+| **seeing verb** | An action record whose *gives* makes the doer have seen the content |
+| **content** | The role that the record's calls fill with a clause; a telling takes a quote there too |
+| **entries** | The receiver's entry is `told`; the teller and a REPORTED source get `said`, and the seer `saw`. Each carries the one content reading |
+
+`spellView` (`src/interpret/view-spell.ts`) spells a view match as an Ageben line under the party's own evidence, or declines with its reason. A channel it adds takes the ending for unsure strength, because the log does not say how strong the party's evidence is. A match whose entry carries a nested content reading declines as `nested`.
