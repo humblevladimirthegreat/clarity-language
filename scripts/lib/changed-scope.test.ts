@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { directImporterIndex, readProject } from "./deps.ts";
+import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
 
 /** The three fields the earlier tests compare. */
@@ -363,6 +365,17 @@ describe("changedScope: row files and the registry's importers", () => {
   it("selects the tests that import the registry for a change to one row file, and not for another src/grammar/ file", () => {
     assert.ok(changedScope([row], tree(row, solveFns), undefined, undefined, importers, undefined, rows).tests.includes(solveFns));
     assert.ok(!changedScope(["src/grammar/types.ts"], tree("src/grammar/types.ts", solveFns), undefined, undefined, importers, undefined, rows).tests.includes(solveFns));
+  });
+});
+
+describe("changedScope: a test's git scenes", () => {
+  it("a change to the module a scene calls selects the test that replays the scene (heavy-lock.mjs, unit-baseline.test.ts)", () => {
+    // unit-baseline.test.ts reaches heavy-lock.mjs only through its scene file, so its own imports alone missed a change to it.
+    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const test = "scripts/lib/unit-baseline.test.ts";
+    const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isSceneFile);
+    const importers = (source: string) => [...(index.get(source) ?? [])];
+    assert.deepEqual(changedScope(["scripts/lib/heavy-lock.mjs"], tree("scripts/lib/heavy-lock.mjs", test), undefined, undefined, importers).tests, [test]);
   });
 });
 

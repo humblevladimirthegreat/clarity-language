@@ -21,6 +21,7 @@ import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
+import { isSceneFile } from "./lib/git-scene.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
@@ -368,14 +369,16 @@ function docTestsFor(unrecorded: string[]): (paths: readonly string[]) => string
 }
 
 /**
- * The test files that import a source directly, from one scan of every test file on the first lookup.
+ * The test files that import a source directly, from one scan of every test file on the first lookup. A test's git
+ * scene files count as part of it (isSceneFile), so a change to the module a scene calls selects the test that replays
+ * it, whose replay then names `npm run record-git` if the module's git calls changed.
  * In a wave, a hub (more than {@link HUB_IMPORTERS} importing tests, such as src/parse/index.ts) gives
  * none and is pushed to `hubs`: its importers wait for the phase's `npm test`, like the doc-reading tests.
  */
 function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => string[] {
   let index: Map<string, Set<string>> | undefined;
   return (source) => {
-    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT));
+    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT), isSceneFile);
     const tests = [...(index.get(source) ?? [])];
     if (wave && tests.length > HUB_IMPORTERS) return (hubs.push(source), []);
     return tests;

@@ -851,18 +851,34 @@ export function importersOf(target: string, files: string[], options: ts.Compile
 /**
  * The files each of `files` imports directly, inverted: resolved path (relative to `root`) → the
  * files that import it with at least one import that is not type-only. A bare specifier counts only through `aliases`. One scan, for many lookups.
+ * A file `through` names (a test's git scene file, which calls the module its recording replays) counts as part of
+ * each file that imports it: its own direct imports, and those of a `through` file it imports in turn, index that file too.
  */
-export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd(), aliases?: SiteAliases): Map<string, Set<string>> {
+export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd(), aliases?: SiteAliases, through: (target: string) => boolean = () => false): Map<string, Set<string>> {
   const index = new Map<string, Set<string>>();
-  for (const file of files) {
+  const targetsOf = new Map<string, string[]>();
+  const direct = (file: string): string[] => {
+    let targets = targetsOf.get(file);
+    if (targets) return targets;
     const abs = resolve(root, file);
+    targets = [];
     for (const imp of importsOf(abs, readFileSync(abs, "utf8"))) {
       if (imp.typeOnly) continue;
       const resolved = resolveSpecifier(imp.spec, abs, options, aliases);
-      if (!resolved) continue;
-      const target = relative(root, resolved);
-      if (!index.has(target)) index.set(target, new Set());
-      index.get(target)!.add(file);
+      if (resolved) targets.push(relative(root, resolved));
+    }
+    targetsOf.set(file, targets);
+    return targets;
+  };
+  for (const file of files) {
+    const seen = new Set([file]);
+    const queue = [file];
+    while (queue.length) {
+      for (const target of direct(queue.shift()!)) {
+        if (!index.has(target)) index.set(target, new Set());
+        index.get(target)!.add(file);
+        if (through(target) && !seen.has(target)) (seen.add(target), queue.push(target));
+      }
     }
   }
   return index;

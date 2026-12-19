@@ -159,6 +159,8 @@ export const SCENES_DIR = join(REPO_ROOT, "scripts/lib/git-scenes");
 /** Where the recordings are. */
 export const ANSWERS_DIR = join(REPO_ROOT, "scripts/lib/git-answers");
 
+/** Whether a repo-relative path is a scene file: one of SCENES_DIR's own `.ts` files. */
+export const isSceneFile = (rel: string): boolean => /^scripts\/lib\/git-scenes\/[^/]+\.ts$/.test(rel);
 /** The command that records `module` again. */
 export const recordCommand = (module: string): string => `npm run record-git -- ${module}`;
 

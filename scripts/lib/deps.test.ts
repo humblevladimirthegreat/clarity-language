@@ -45,6 +45,27 @@ describe("directImporterIndex", () => {
     }
   });
 
+  it("counts a file `through` names as part of each file importing it, through a chain of them, and no other file", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-index-"));
+    try {
+      mkdirSync(join(root, "scenes"));
+      const files: Record<string, string> = {
+        "m.ts": "export const m = 1;\n",
+        "n.ts": 'import { m } from "./m.ts";\nexport const n = m;\n',
+        "scenes/a.ts": 'import { b } from "./b.ts";\nimport { n } from "../n.ts";\nexport const a = b + n;\n',
+        "scenes/b.ts": 'import { m } from "../m.ts";\nexport const b = m;\n',
+        "t.test.ts": 'import { a } from "./scenes/a.ts";\nexport const t = a;\n',
+      };
+      for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
+      const index = directImporterIndex(["t.test.ts"], options, root, undefined, (target) => target.startsWith("scenes/"));
+      // m.ts arrives through the chain of scenes; n.ts's own import of m.ts is not followed, since n.ts is not a scene.
+      assert.deepEqual(Object.fromEntries([...index].map(([k, v]) => [k, [...v]])), { "scenes/a.ts": ["t.test.ts"], "scenes/b.ts": ["t.test.ts"], "n.ts": ["t.test.ts"], "m.ts": ["t.test.ts"] });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("indexes a .ts file's import of ./x.mjs under x.mjs when x.d.mts sits beside it", () => {
     const root = mkdtempSync(join(tmpdir(), "deps-index-"));
     try {
