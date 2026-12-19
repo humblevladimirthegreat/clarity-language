@@ -5365,7 +5365,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "0e4185c1ef06",
+    "hash": "bfcf6e0f0182",
     "reads": [
       "tsconfig.json"
     ],
@@ -5720,7 +5720,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "004474ebf30a",
+    "hash": "7ef661d7d671",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

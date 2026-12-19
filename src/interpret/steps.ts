@@ -5,10 +5,12 @@
  *
  * - `widen`: {@link compoundHeads}, the heads a compound term matches on.
  * - `infer`: {@link claimMemberLists} and {@link memberList} (membership in a stated list, {@link asMember} for the
- *   member as it stands), {@link universalInstance} (closed `zual` + kind to an instance), and {@link collective}, the
+ *   member as it stands), {@link universalInstance} (closed `zual` + kind to an instance), {@link universalDomain}
+ *   (closed `zual` + a role compound to the event that names its set), and {@link collective}, the
  *   verb that blocks both, as {@link openCount} blocks membership.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import type { LexWord } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
@@ -140,4 +142,32 @@ export function universalRange(target: Term): { instance: Term | undefined; left
   if (!target.sharedDetails?.length) return { instance: undefined, leftovers: target.members };
   const instance = universalInstance({ ...target, members: [] });
   return instance?.kind === "thing" && !instance.details.length ? { instance, leftovers: target.members } : undefined;
+}
+
+/** A closed `zual`'s set named by a role compound ({@link universalDomain}). */
+export type UniversalDomain = { word: LexWord; root: string; part: "z" | "d"; party: Term | undefined; leftovers: readonly Term[] };
+
+/**
+ * Closed `zual` bounded by a role compound in the kind's place (universals-domains.md#kind-domains): the event's
+ * one-root stem, the role its members take (the compound's part), the other party, and the leftovers. With pair reach
+ * `e` the part is `d` and the party the `bl-` word after it, the event's doer (*everyone we know*, `zual gwedanam
+ * blayan`); with reach `u` (universals-domains.md#not-every, *whoever* / *whatever*) the part is `z` or `d` and there is
+ * no `bl-` word. Undefined for any other list, compound or reach.
+ */
+export function universalDomain(target: Term): UniversalDomain | undefined {
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
+  const shared = target.sharedDetails ?? [];
+  const compound = shared[0];
+  if (shared.length !== 1 || !compound || compound.values["role"] !== "kind" || compound.values["built"] !== "role") return undefined;
+  if (compound.words.length !== 1 || compound.details?.length || compound.frames?.length) return undefined;
+  const word = compound.words[0]!;
+  const family = word.family;
+  if (family.kind !== "x" || family.xFamily !== "role" || family.leftRoots.length || family.rightRoots?.length !== 1 || family.stanceVowel) return undefined;
+  const { reach, part, root, ending } = compound.values;
+  if (!root || root !== family.rightRoots[0] || (ending !== "l" && ending !== "m")) return undefined;
+  const party = compound.hosted;
+  if (reach === "e" && part === "d" && party) return { word, root, part, party, leftovers: target.members };
+  if (reach === "u" && (part === "z" || part === "d") && !party) return { word, root, part, party: undefined, leftovers: target.members };
+  return undefined;
 }

@@ -13,6 +13,18 @@ export const grammar = {
       slots: [{ letters: ["g"] }],
       sharedAfter: { series: "parser.KIND_SERIES" },
       reads: { class: "link", classKey: "shared:kind", classNote: "The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:u:kind`)" },
+      // Row 89 reads the shared word's shape: a role compound in the kind's place names the set by its event.
+      solve: {
+        fn: "Translator.body",
+        rules: [{ head: "holds(T[X])", body: ["holds(C[X])", "on(Id)"], kind: "holds" }],
+        table: {
+          row: 89,
+          title: "*Everyone we know*: closed every bounded by a role compound",
+          keys: "`joinSeries:ua` + `shared:kind` on a role compound, step `universalDomain`",
+          anchors: "`universals-domains.md#kind-domains`, `universals-domains.md#not-every`, `roles.md#role-compounds`, `roles.md#the-undergoer-d`",
+          program: "`holds(T[X]) :- holds(C[X]), on(Id).`, `C[X]` the claim *PARTY VERB X* as a plain claim writes it: the verb the compound's stem, `X` on its part's role. Pair reach `e` on part `d` with its `bl-` word on `/z/` (`zual gwedanam blayan vezuvel.`: `ana(z(we(0)),d(X))`); reach `u` on part `z` or `d` with no `bl-` word (*whoever*, `zual gwuzowurol vezuvel.`: `owuro(z(X))`). Each leftover adds `X != x` and the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(set(P, C))]`, `P` the part and `C` the claim without the member, with leftovers `T[every(set(P, C), but(x, ..))]`. Only on a plain claim or a say word, as row 88",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },

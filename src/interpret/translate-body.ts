@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, claimMemberLists, collective, throughAntecedent, universalInstance, universalRange } from "./steps.js";
+import { type ListTerm, type UniversalDomain, claimMemberLists, collective, throughAntecedent, universalDomain, universalInstance, universalRange } from "./steps.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
@@ -78,12 +78,15 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const closed = list && universalInstance(list, none ? "u" : "ua");
   // Rows 8 and 88: closed `zual` with leftovers or with no kind (*every K but X*, *everything*, *everything but X*).
   const range = !closed && !none && list ? universalRange(list) : undefined;
-  if (range && !rangeRow(claim, frames, ctx, list!, range.leftovers)) return { construction: f.construction, key: f.key, reason: "noRow" };
+  // Row 89: closed `zual` with a role compound in the kind's place, the set an event names (*everyone we know*).
+  const domain = !closed && !range && !none && list ? universalDomain(list) : undefined;
+  const ranged = range ?? domain;
+  if (ranged && (!rangeRow(claim, frames, ctx, list!, ranged.leftovers) || (domain?.party && !named(domain.party) && !PERSONS.has(domain.party.kind)))) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
   const instance = closed ?? range?.instance ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
   const anyKind = !!range && !range.instance;
-  if (!list || (!instance && !anyKind) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
-  const open = !closed && !range;
+  if (!list || (!instance && !anyKind && !domain) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  const open = !closed && !ranged;
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
@@ -93,23 +96,27 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const k = instance ? thingKind(tr, instance) : "K";
   if (instance) tr.kinds.set(name(instance.root), instance);
   // Each leftover is written as its own constant, before `X` takes the list's place.
-  const leftovers = (range?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
+  const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
   if (instance) tr.bound.add(instance.head);
-  // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
-  const isa = ctx.wrap?.kind === "say" ? `isa(X,${k})` : tr.w(ctx, `isa(X,${k})`);
+  // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10). Row 89: the
+  // premise is the event the compound names, with the member in its part's role, `C[X]`.
+  const premise = domain ? domainClaim(tr, domain, list, ctx) : `isa(X,${k})`;
+  const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
   body.push({ atom: `holds(${isa})`, premise: isa });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
   // A hinge runs per member of a kind with no leftovers only (rangeRow keeps it off the others).
-  if (!range) ctx.every = { list, kind: k };
+  if (!ranged) ctx.every = { list, kind: k };
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
   if (say && frames.say && over(reading, frames.say, f)) {
     // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
-    // answer, reaches each one (permission-consent.md#say-reach). Each set has its own: no kind is `all`, and the
-    // leftovers are inside it, `every(K, but(x, ..))`.
+    // answer, reaches each one (permission-consent.md#say-reach). Each set has its own: no kind is `all`, a role
+    // compound's is `set(P, C)` (its part and its event without the member), and the leftovers are inside it,
+    // `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const set = [instance ? k : "all", ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
+    const own = domain ? `set(${domain.part},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
+    const set = [own, ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
     const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
     tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);
   }
@@ -120,13 +127,28 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     tr.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) });
     return true;
   }
-  return range ? { sign, open, list, anyKind, leftovers } : { sign, open, list };
+  return ranged ? { sign, open, list, anyKind, domain: !!domain, leftovers } : { sign, open, list };
+}
+
+/** Row 89's parties written as they are on a plain claim: the speaker, the listener and `we`, beside a name or a literal. */
+const PERSONS: ReadonlySet<Term["kind"]> = new Set(["speaker", "listener", "we"]);
+
+/**
+ * Row 89's `C[X]`: the claim *PARTY VERB X* written as the translator writes it stated plainly, the verb the compound's
+ * stem, the party (if any) on `/z/` and the list (`X` in `ctx`) on the compound's part; with no list, the claim without
+ * the member, the event the set's whole term names.
+ */
+function domainClaim(tr: Translator, domain: UniversalDomain, list: Term | undefined, ctx: Ctx): string {
+  const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
+  const roles: Claim["roles"] = { ...(domain.party ? { z: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
+  return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
 }
 
 /**
- * Rows 8 and 88 over a closed `zual` with leftovers or no kind: its list in a `/z/`, `/d/` or `/b/` role of a claim
- * with a verb, each leftover one the log names (a name, through a resume pronoun too, or a literal), and the claim
- * plain or under a say word. A hinge, MAY, a restrictor, a zone, *because* and any other wrap have no row on it yet.
+ * Rows 8, 88 and 89 over a closed `zual` with leftovers, no kind, or a role compound: its list in a `/z/`, `/d/` or
+ * `/b/` role of a claim with a verb, each leftover one the log names (a name, through a resume pronoun too, or a
+ * literal), and the claim plain or under a say word. A hinge, MAY, a restrictor, a zone, *because* and any other wrap
+ * have no row on it yet.
  */
 function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, leftovers: readonly Term[]): boolean {
   if (!claim.verb || claim.verb === list || !(["z", "d", "b"] as const).some((r) => claim.roles[r] === list)) return false;

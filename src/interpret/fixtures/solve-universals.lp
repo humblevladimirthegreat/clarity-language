@@ -9,6 +9,13 @@
 % t:0.8 = u9
 % t:0.9 = u10
 % t:0.10 = u11
+% t:0.11 = u12
+% t:0.12 = u13
+% t:0.13 = u14
+% t:0.14 = u15
+% t:0.15 = u16
+% t:0.16 = u17
+% t:0.17 = u18
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -149,3 +156,37 @@ fired("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))
 holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
 fired("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
 used("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
+% t:0.11
+on("t:0.11").
+holds(ana(z(sp("a")),d(ahela))) :- on("t:0.11").
+fired("t:0.11",ana(z(sp("a")),d(ahela))) :- on("t:0.11").
+% t:0.12
+on("t:0.12").
+holds(ezuve(z(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
+fired("t:0.12",ezuve(z(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
+used("t:0.12",ezuve(z(X)),ana(z(sp("a")),d(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
+% t:0.13
+on("t:0.13").
+holds(owuro(z(azozo))) :- on("t:0.13").
+fired("t:0.13",owuro(z(azozo))) :- on("t:0.13").
+% t:0.14
+on("t:0.14").
+holds(ezuve(z(X))) :- holds(owuro(z(X))), on("t:0.14").
+fired("t:0.14",ezuve(z(X))) :- holds(owuro(z(X))), on("t:0.14").
+used("t:0.14",ezuve(z(X)),owuro(z(X))) :- holds(owuro(z(X))), on("t:0.14").
+% t:0.15
+on("t:0.15").
+holds(ovona(z(lit("src")),d(lit("src/a.ts")))) :- on("t:0.15").
+fired("t:0.15",ovona(z(lit("src")),d(lit("src/a.ts")))) :- on("t:0.15").
+% t:0.16
+on("t:0.16").
+holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+fired("t:0.16",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+used("t:0.16",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+% t:0.17
+on("t:0.17").
+holds(say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
+holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+used("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").

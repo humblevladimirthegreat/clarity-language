@@ -79,3 +79,50 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     }
   });
 });
+
+describe("translate: a closed `zual` bounded by a role compound (row 89, universals-domains.md#kind-domains)", () => {
+  it("covers the undergoers of the event whose doer is the `bl-` word, `C[X]` written as the plain claim is", async () => {
+    assert.deepEqual(rules(tr("zual gwedanam bluwen vezuvel.").program, 0), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X)))']);
+    assert.deepEqual(rules(tr("zazozon zual gwedanam bluwen vezuvel.").program, 0), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X))), X!=azozo']);
+    const known = ["zuwen dahelan vanam.", "zuwen dazozon vanam."];
+    assert.equal(await ask([...known, "zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "yes");
+    assert.equal(await ask(["zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "unknown");
+    assert.equal(await ask([...known, "zazozon zual gwedanam bluwen vezuvel."], "zazozon vezuvel."), "unknown");
+    assert.equal(await ask([...known, "zual gwedanam bluwen vezuvel vul."], "zahelan vezuvel vul."), "yes");
+  });
+
+  it("reach `u` with no `bl-` word is *whoever* / *whatever*: the member alone on the compound's part (universals-domains.md#not-every)", async () => {
+    assert.deepEqual(rules(tr("zual gwuzowurol vezuvel.").program, 0), ["ezuve(z(X)) :- holds(owuro(z(X)))"]);
+    assert.deepEqual(rules(tr("zual gwudayebel vowurol.").program, 0), ["owuro(z(X)) :- holds(ayebe(d(X)))"]);
+    assert.equal(await ask(["zazozon vowurol.", "zual gwuzowurol vezuvel."], "zazozon vezuvel."), "yes");
+  });
+
+  it("under a say word each member the event names gets the say, and a say word first adds the set's whole term", async () => {
+    const facts = ["z<src> d<src/a.ts> vovonal.", "z<lib> d<lib/b.ts> vovonal."];
+    const grant = "zazozon dual gwedovonal bl<src> varuyol hwuval.";
+    assert.deepEqual(tr(grant).left, []);
+    assert.equal(await ask([...facts, grant], "zazozon d<src/a.ts> varuyol hwuval."), "yes");
+    assert.equal(await ask([...facts, grant], "zazozon d<lib/b.ts> varuyol hwuval."), "unknown");
+    assert.equal(await ask([facts[0]!, "zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol hwuval."], "zazozon d<src/a.ts> varuyol hwuval."), "unknown");
+    const whole = (text: string) => [...tr(text).program.matchAll(/^holds\((say\(.*every\(.*\))\) :- on\("t:0\.0"\)\.$/gm)].map((m) => m[1]);
+    assert.deepEqual(["hwuval zazozon dual gwedovonal bl<src> varuyol.", "hwuval zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol."].map(whole), [
+      ['say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src"))))))))'],
+      ['say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/a.ts"))))))'],
+    ]);
+  });
+
+  it("leaves other parts, reaches and joins with a role compound, and other frames on it, with no row", () => {
+    for (const text of [
+      "zual gwezanam blayan vezuvel.",
+      "zual gwozeduyol vezuvel.",
+      "zuam gwedanam blayan vezuvel.",
+      "zual gwedanam blayan zul vezuvel.",
+      "zual gwedanam vezuvel.",
+      "zual gwudanam blayan vezuvel.",
+      "zual gwubezuyol vezuvel.",
+      "zual gwedanam blayan vezuvel thohem guzemel.",
+    ]) {
+      assert.deepEqual(left(text), ["noRow joinSeries:ua"], text);
+    }
+  });
+});

@@ -137,12 +137,13 @@ export function lit(h: { text: string; sign: number }): string {
 
 /**
  * The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
- * caller's body; denied, a denied item too; row 88 with no kind), each pair of two denial lists (row 26), each denied
- * item of `ue` (row 25) or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body
- * before it.
+ * caller's body; denied, a denied item too; row 88 with no kind; row 89 with a role compound's event, `C[X]`, as its
+ * premise), each pair of two denial lists (row 26), each denied item of `ue` (row 25) or `u` (row 2), whose text
+ * carries the denial, else the claim's (row 1); the caller's body before it.
  */
 export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
   const lead = h.body ? [...body, ...h.body] : body;
+  if (frames.universal && shape.domain) return { row: 89, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(C[X])"], sign: h.sign, wrap } };
   if (frames.universal) return { row: shape.anyKind ? 88 : 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
   if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
   if (shape.denial) return { row: denies(shape.denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };

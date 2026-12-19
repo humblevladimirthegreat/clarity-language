@@ -1,5 +1,5 @@
-# Solver fixture: a closed `zual` with leftovers or with no kind (joins.md#everything-ua,
-# universals-domains.md#universals-domains-generics, rank-joins.md#invert-u-stacks).
+# Solver fixture: a closed `zual` with leftovers, with no kind, or bounded by a role compound (joins.md#everything-ua,
+# universals-domains.md#universals-domains-generics, rank-joins.md#invert-u-stacks, universals-domains.md#kind-domains).
 # Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # Row 8: every K but X, each leftover `X != x`. Row 88: no kind, `holds(isa(X, K))` with K a local variable.
 # ? zalazun vezuvel. -> yes (u3); ? zazozon vezuvel. -> unknown (u3 leaves Azozon out). ? zahelan vehohel. -> yes (u5).
@@ -51,3 +51,36 @@ zazozon dual varuyol hwuval.
 @ u11
 hwuval zazozon d<src/a.ts> dual varuyol.
 = The rules allow Azozon to write everything but «src/a.ts».
+
+# Row 89: a role compound in the kind's place names the set by its event (universals-domains.md#kind-domains), the
+# premise `holds(C[X])` the claim *PARTY VERB X* as a plain claim writes it; reach `u` with no `bl-` word, *whoever*
+# (universals-domains.md#not-every). ? zahelan vezuvel. -> yes (u12 with u13, one speaker's two turns);
+# ? zazozon vezuvel. -> yes (u14 with u15). ? zazozon d<src/a.ts> varuyol hwuval. -> yes (u16 with u17); said first,
+# the whole term is `every(set(P, C))`, the part and the event without the member.
+@ u12
+zuwen dahelan vanam.
+= I know Ahelan.
+
+@ u13
+zual gwedanam bluwen vezuvel.
+= Everyone I know sleeps.
+
+@ u14
+zazozon vowurol.
+= Azozon walks.
+
+@ u15
+zual gwuzowurol vezuvel.
+= Whoever walks sleeps.
+
+@ u16
+z<src> d<src/a.ts> vovonal.
+= «src» holds «src/a.ts».
+
+@ u17
+zazozon dual gwedovonal bl<src> varuyol hwuval.
+= The rules allow Azozon to write everything «src» holds.
+
+@ u18
+hwuval zazozon d<src/b.ts> dual gwedovonal bl<src> varuyol.
+= The rules allow Azozon to write everything «src» holds but «src/b.ts».

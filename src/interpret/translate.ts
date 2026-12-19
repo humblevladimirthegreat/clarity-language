@@ -121,13 +121,14 @@ export type Join = NonNullable<ReturnType<typeof joinOf>>;
 export type Denials = { denial: ListTerm | undefined; second: ListTerm | undefined; inner: Join | undefined; whole: boolean };
 /**
  * A universal's sign, whether it is open, and its list term (none without a universal); a closed `zual` with leftovers
- * or no kind adds whether its kind is any kind (row 88) and its leftovers' constants.
+ * or no kind adds whether its kind is any kind (row 88), whether a role compound names its set (row 89), and its
+ * leftovers' constants.
  */
-export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined; anyKind?: boolean; leftovers?: readonly string[] };
+export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined; anyKind?: boolean; domain?: boolean; leftovers?: readonly string[] };
 /** Row 14's zone, as `zoneOf` reads it. */
 export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
-export type HeadShape = { open: boolean; list: Term | undefined; anyKind?: boolean | undefined; leftovers?: readonly string[] | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
+export type HeadShape = { open: boolean; list: Term | undefined; anyKind?: boolean | undefined; domain?: boolean | undefined; leftovers?: readonly string[] | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
 type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
 
@@ -890,7 +891,7 @@ export class Translator {
     const body: Literal[] = [];
     const every: Every | true | Why = frames.universal ? universalBody(this, reading, claim, frames, frames.universal, ctx, denied, body) : { sign: 1, open: false, list: undefined };
     if (every === true || "reason" in every) return every;
-    const { sign, open, list, anyKind, leftovers } = every;
+    const { sign, open, list, anyKind, domain, leftovers } = every;
 
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
@@ -926,7 +927,7 @@ export class Translator {
       return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
     }
     if (frames.restrictor) return restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
-    this.headRules(reading, frames, ctx, heads, body, { open, list, anyKind, leftovers, denial, second, zone, mayOver });
+    this.headRules(reading, frames, ctx, heads, body, { open, list, anyKind, domain, leftovers, denial, second, zone, mayOver });
     memberRules(this, reading, claim, frames, ctx, ranked, denial);
     return true;
   }
