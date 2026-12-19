@@ -1,6 +1,6 @@
 # Structure highlighting for Ageben examples
 
-**Status:** REFINING, 2026-12-18. Written from the idea of 2026-12-05 at the user's request.
+**Status:** READY, 2026-12-19. Written from the idea of 2026-12-05 at the user's request. User decision (2026-12-19), syntax-highlighting.md, decision 1: (a). Grammar pages stay light and draw the same on every load, and the viewer, which parses anyway, gets the layer at no cost. User decision (2026-12-19), syntax-highlighting.md, decision 2: (a). The mind map already decides each link by its classification row; a second reader would have to be taught every new construction again and could drift from the map. User decision (2026-12-19), syntax-highlighting.md, decision 3: (a). An example's blockquote is what a learner reads as one passage; wider grouping would link a pronoun to an antecedent in an unrelated example. User decision (2026-12-19), syntax-highlighting.md, decision 4: (c). Grouping, a stance word's reach and a stand-in's reach are the structure this epic targets; the readings and the mind map already hold the extents, and learners get one rule: an underline is a list. A divider shows where clauses split but not how they group.
 **Related:** the reader [read.ts](../../../src/interpret/read.ts) and its types [types.ts](../../../src/interpret/types.ts); the topic stretch helper [topic-stretches.ts](../../../src/interpret/topic-stretches.ts); the mind map's link layer [links.ts](../../../src/mind-map/links.ts) and list brackets [build.ts](../../../src/mind-map/build.ts), with their drawing rules [mind-map.md](../../meta/mind-map.md); the doc example reader [examples.ts](../../../src/find/examples.ts) and the span classifier `classifyAgebenSpan` in [ageben-docs.ts](../../../src/lint/ageben-docs.ts) ([marking Ageben](../../meta/grammar-docs.md#marking-ageben)); the docs build's markdown hook in [config.ts](../../../docs/grammar/.vitepress/config.ts) and the learner name slots [learner-name-md.ts](../../../docs/grammar/.vitepress/lib/learner-name-md.ts); the Inspect page [inspect.md](../../grammar/inspect.md) and its [GlossViewer.vue](../../../docs/grammar/.vitepress/components/GlossViewer.vue); grammar pages [joins](/joins), [list structure](/list-structure), [topic](/topic), [pronouns](/pronouns), [tag pronouns](/tag-pronouns).
 **Areas:** `engine`, `learner`
 **Design authority:** *none* (tooling: it adds no form and changes no reading; it draws what the readings already hold).
@@ -89,12 +89,16 @@ A meta page, `docs/meta/structure-highlighting.md`, owns the drawing rules once 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). Grammar pages stay light and draw the same on every load, and the viewer, which parses anyway, gets the layer at no cost.
 
+   **User decision (2026-12-19):** (a). Grammar pages stay light and draw the same on every load, and the viewer, which parses anyway, gets the layer at no cost.
+
 2. **Whether the layer shares the mind map's extraction.**
    - (a) One extraction both read: `linkLayer`, the list walk and `topicStretches`.
    - (b) The highlighter reads link kinds and list terms itself.
 
    **Class:** blocking, Maintainability.
    **Recommendation (high):** (a). The mind map already decides each link by its classification row; a second reader would have to be taught every new construction again and could drift from the map.
+
+   **User decision (2026-12-19):** (a). The mind map already decides each link by its classification row; a second reader would have to be taught every new construction again and could drift from the map.
 
 3. **How multi-sentence context is grouped on grammar pages.**
    - (a) Per blockquote.
@@ -104,6 +108,8 @@ A meta page, `docs/meta/structure-highlighting.md`, owns the drawing rules once 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). An example's blockquote is what a learner reads as one passage; wider grouping would link a pronoun to an antecedent in an unrelated example.
 
+   **User decision (2026-12-19):** (a). An example's blockquote is what a learner reads as one passage; wider grouping would link a pronoun to an antecedent in an unrelated example.
+
 4. **How clause joins are drawn.**
    - (a) Nothing.
    - (b) A divider at each join word.
@@ -111,3 +117,5 @@ A meta page, `docs/meta/structure-highlighting.md`, owns the drawing rules once 
 
    **Class:** blocking, Scope.
    **Recommendation (high):** (c). Grouping, a stance word's reach and a stand-in's reach are the structure this epic targets; the readings and the mind map already hold the extents, and learners get one rule: an underline is a list. A divider shows where clauses split but not how they group.
+
+   **User decision (2026-12-19):** (c). Grouping, a stance word's reach and a stand-in's reach are the structure this epic targets; the readings and the mind map already hold the extents, and learners get one rule: an underline is a list. A divider shows where clauses split but not how they group.
