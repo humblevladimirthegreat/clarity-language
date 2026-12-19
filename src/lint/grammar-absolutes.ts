@@ -212,14 +212,21 @@ function proseSpans(markdown: string): Span[] {
 /** Inline code masked with `x`, so a sentence never splits inside it; the offsets stay. */
 const maskCode = (text: string) => text.replace(/`[^`\n]*`/g, (m) => "`" + "x".repeat(m.length - 2) + "`");
 
+/** An italic run on one line, `*…*` or `_…_` (never bold `**…**`, nor a `_` inside a word). */
+const ITALIC = /(?<!\*)\*(?![\s*])[^*\n]*?(?<!\s)\*(?!\*)|(?<![_\w])_(?![\s_])[^_\n]*?(?<!\s)_(?![_\w])/g;
+
+/** Sentence ends (`.`, `?`, `!`) inside italics masked with `x`, after {@link maskCode}; the offsets stay. */
+const maskItalics = (text: string) => text.replace(ITALIC, (m) => m.replace(/[.?!]/g, "x"));
+
 /**
  * The sentences of one run of text, with their offsets in it: split after `.`, `?`, `!` (and a closing mark) before a
- * space and a capital, an emphasis mark, a backtick, a paren or a quote, never inside inline code or after *e.g.* or
- * *i.e.*, and before a list item on a line of its own. `→`, `≈` and `;` split nothing.
+ * space and a capital, an emphasis mark, a backtick, a paren or a quote, never inside inline code or italics or after
+ * *e.g.* or *i.e.*, and before a list item on a line of its own. `→`, `≈` and `;` split nothing. A sentence whose last
+ * mark sits inside italics (`*A trace remains!* Next.`) therefore joins the next one.
  */
 export function splitSentences(raw: string): { start: number; text: string }[] {
   const out: { start: number; text: string }[] = [];
-  const masked = maskCode(raw);
+  const masked = maskItalics(maskCode(raw));
   let from = 0;
   const cut = /(?<!\b(?:e\.g|i\.e))[.?!][*_)"”]*\s+(?=[A-Z*_`("“])|\n\s*(?=[-*+] |\d+\. )/g;
   for (let m = cut.exec(masked); ; m = cut.exec(masked)) {

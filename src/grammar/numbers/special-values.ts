@@ -273,7 +273,6 @@ export const grammar = {
       { anchor: "special-values.md#special-values", quote: "Pretend *as if* is not these: mood `eyu`.", why: "a pointer: *as if* is the mood `eyu`, which notional.md teaches; no form is ruled out" },
       { anchor: "special-values.md#zero-exponent", quote: "Marker: `ra` wipe, `ru` residue that will not wipe.", why: "a gloss of what `ra` and `ru` mean on a zero; no form is ruled out" },
       { anchor: "special-values.md#zero-exponent", quote: "Exponent: digitless `wa` total, digitless `wu` at seed / grain scale.", why: "a gloss of what digitless `wa` and `wu` mean on a zero; no form is ruled out" },
-      { anchor: "special-values.md#zero-exponent", quote: "(micro-residue).", why: "the gloss of `yrumowul`, split from the sentence before at its `!`; no form is ruled out" },
       { anchor: "special-values.md#zero-exponent", quote: "Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM.", why: "a look-alike named apart: `grawamol` is the ones band, which digitless-exponents.md teaches; no form is ruled out here" },
       { anchor: "special-values.md#special-number-as-stance", quote: "Plain numbers stay estimates: `th+100`, `thramol`.", why: "a reading claim: a plain number on `/th/` is an estimate; no form is ruled out" },
     ],

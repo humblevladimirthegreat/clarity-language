@@ -285,7 +285,8 @@ export const grammar = {
       id: "number.reserved.labelStackReversed",
       shape: "word",
       slots: [{ family: ["number"], body: { markers: ["rue"] } }],
-      // Shorthand: the stack `#_`, the label below zero with its symbols in the wrong order.
+      // Shorthand: the stack `#_` for a label below zero (D-92): a stack writes its base marker first and `-` second, so
+      // the label is `_-`, and `#_` would near-mirror the calendar ordinal `_#`.
       wordShape: {
         scope: "word",
         positions: [
