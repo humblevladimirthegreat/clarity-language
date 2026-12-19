@@ -78,23 +78,6 @@
     "takenUp": "2026-12-19T13:19:34.843Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-19T13:19:34.843Z",
-    "landingBegun": {
-      "at": "2026-12-19T13:46:20.618Z",
-      "main": "d09363bc6325f0b58ba62c271c2d0645cf96c613",
-      "step": "merged",
-      "tip": "3915b870c972aa00c3caba188220f401e5be928e"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 69
-    },
-    "sessions": [
-      "4c98e3cb-1db4-4da3-b122-7f200a2676d1"
-    ],
-    "worktree": ".claude/worktrees/approach-check"
-  },
   "skipRetro": false,
   "staged": {}
 }
