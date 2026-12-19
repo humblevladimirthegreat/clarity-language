@@ -88876,5 +88876,514 @@
       "id": "agent-permissions-core",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T02:18:13.607Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "phase-started"
+    },
+    "seq": 4829,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:19:02.195Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.4
+      },
+      "finished": "2",
+      "id": "story-stop-controls",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.4
+      }
+    },
+    "seq": 4830,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:19:05.916Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 4831,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:41:22.987Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "phase-started"
+    },
+    "seq": 4832,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:42:23.764Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.66
+      },
+      "finished": "3",
+      "id": "story-stop-controls",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 7.66
+      }
+    },
+    "seq": 4833,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:42:46.099Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "phase-started"
+    },
+    "seq": 4834,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:46:22.650Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 22.22
+      },
+      "finished": "1",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 22.22
+      }
+    },
+    "seq": 4835,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:46:26.040Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4836,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:55:53.935Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "phase-started"
+    },
+    "seq": 4837,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:55:55.500Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 4.33
+      },
+      "finished": "4",
+      "id": "story-stop-controls",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 4.33
+      }
+    },
+    "seq": 4838,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:55:55.612Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "finishing"
+    },
+    "seq": 4839,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:55:55.648Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:55:55.634Z",
+      "id": "story-stop-controls",
+      "kind": "step-begun",
+      "main": "478fa33a09d1088d1c51621b0f96ca3a33dbfc3e",
+      "step": "retro",
+      "tip": "1efe93f43dd4a7f4a3393abcd845d8f32295be17"
+    },
+    "seq": 4840,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:01:24.286Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "phase-started"
+    },
+    "seq": 4841,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:01:25.830Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.5
+      },
+      "finished": "2",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.5
+      }
+    },
+    "seq": 4842,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:01:25.945Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "finishing"
+    },
+    "seq": 4843,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:01:25.977Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:01:25.970Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "478fa33a09d1088d1c51621b0f96ca3a33dbfc3e",
+      "step": "retro",
+      "tip": "40194aa0568c7a910733cabf57d3609dd8986ff2"
+    },
+    "seq": 4844,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:31.517Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.38
+      }
+    },
+    "seq": 4845,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:31.542Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:04:31.535Z",
+      "id": "story-stop-controls",
+      "kind": "step-begun",
+      "main": "478fa33a09d1088d1c51621b0f96ca3a33dbfc3e",
+      "step": "rebase",
+      "tip": "2f4497be4dbb05f7818717d9c976eb20c7ead2ee"
+    },
+    "seq": 4846,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:31.618Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:04:31.611Z",
+      "id": "story-stop-controls",
+      "kind": "step-begun",
+      "main": "478fa33a09d1088d1c51621b0f96ca3a33dbfc3e",
+      "step": "merge",
+      "tip": "ade6a96b8835a5ec8b98e91c60c2ac3205304872"
+    },
+    "seq": 4847,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:31.817Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:04:31.808Z",
+      "id": "story-stop-controls",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "fold",
+      "tip": "ade6a96b8835a5ec8b98e91c60c2ac3205304872"
+    },
+    "seq": 4848,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:32.131Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:04:32.124Z",
+      "id": "story-stop-controls",
+      "kind": "step-begun",
+      "main": "f7b1bee2d88a61704f4a277f0ca4092dd10d97b3",
+      "step": "cleanup",
+      "tip": "ade6a96b8835a5ec8b98e91c60c2ac3205304872"
+    },
+    "seq": 4849,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:04:32.477Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 19,
+        "files_changed": 65,
+        "lines": {
+          "backlog": {
+            "added": 91,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 1747,
+            "moved": 27,
+            "removed": 197
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 38,
+            "moved": 0,
+            "removed": 12
+          },
+          "other": {
+            "added": 2272,
+            "moved": 200,
+            "removed": 1845
+          },
+          "test": {
+            "added": 729,
+            "moved": 1,
+            "removed": 33
+          }
+        },
+        "lines_added": 4877,
+        "lines_modified": 2036,
+        "lines_removed": 2088
+      },
+      "id": "story-stop-controls",
+      "kind": "done"
+    },
+    "seq": 4850,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
   }
 ]
