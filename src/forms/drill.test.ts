@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { parseOverlayCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
-import { cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
+import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
 
 describe("forms drill sets", () => {
@@ -19,6 +19,14 @@ describe("forms drill sets", () => {
       assert.deepEqual(held.filter((h) => h.set === set).map((h) => [h.member, h.row]), [["x", "parser.LINKER_ENGLISH"]], set);
     }
     assert.ok(heldBackMembers().some((h) => h.set === "parser.JOIN_BY_POS" && h.member === "x"));
+  });
+
+  it("holds back the composed endings, each named with the row that reads it, so the one-letter endings trade alone", () => {
+    const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
+    assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
+    assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.ln");
+    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${h.member}`)));
+    assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 
   it("measures what a set's members are made of from the parse", () => {
@@ -153,6 +161,18 @@ describe("forms drill", () => {
       assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
       assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
     }
+  });
+
+  it("drills the ending constructions: a content word's pinned resume as written, a bar on an overlay -r as the trade spells it", async () => {
+    const ctx = drillContext([
+      // `-rl` / `-rm` on a content word is the composed ending as written, which the trade holds back.
+      { kind: "doc", text: "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.", page: "p.md", line: 1 },
+      // A bar on an overlay word on -r (`thalor`), which the realizer writes with the ending the trade spells.
+      { kind: "doc", text: "zanal thalor zuol garolem.", page: "p.md", line: 2 },
+    ]);
+    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
+    assert.ok(result.texts >= 2, "the trade respells the texts that use an ending");
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
   it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
