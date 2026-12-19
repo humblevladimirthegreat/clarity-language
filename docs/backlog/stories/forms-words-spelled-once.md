@@ -14,7 +14,7 @@
   ]
 }
 ---
-Written on 2026-12-19 from the root-cause idea `surface-words-spelled-once.md`, which it replaces, by decision 1 of `forms-role-letter-readers.md#open-decisions`: one place spells a word built from codes, in place of a `spellCode` / `spellFront` at each builder. It builds toward `forms-from-rows.md#goals` (a spelling move is a data edit) and `forms-from-rows.md#drill`. The design is settled: the owners choose only how to build it.
+Written on 2026-12-19 from the root-cause idea `surface-words-spelled-once.md`, which it replaces, by the first of the open decisions of the done story `forms-role-letter-readers.md`: one place spells a word built from codes, in place of a `spellCode` / `spellFront` at each builder. It builds toward `forms-from-rows.md#goals` (a spelling move is a data edit) and `forms-from-rows.md#drill`. The design is settled: the owners choose only how to build it.
 
 ## Problem
 
