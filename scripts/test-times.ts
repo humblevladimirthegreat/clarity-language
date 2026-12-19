@@ -36,7 +36,9 @@ import {
   parseTimes,
   packsWorse,
   planShards,
+  memoryLines,
   readOwnProcessFiles,
+  readRunMemory,
   readRunTimes,
   readShardGroups,
   shardLines,
@@ -79,6 +81,13 @@ const cli = defineCli({
       bare: "all",
       check: (value) => value === "all" || (AREAS as readonly string[]).includes(value) || `all or an area: ${AREAS.join(", ")}`,
       help: "instead list each test file (of AREA, default all) whose imports reach the sentence parser, which npm test packs\napart from the rest, with the shortest chain of imports to it (scripts/lib/test-imports.ts)",
+    },
+    memory: {
+      type: "string",
+      value: "N",
+      bare: "30",
+      check: isCount,
+      help: "instead print each shared shard's heap of the last `npm test -- --memory` run (test-memory-*.json): with its files\nimported, after its last file, and its peak; then the N files that kept the most heap past their tests (default 30)",
     },
     tests: {
       type: "string",
@@ -230,6 +239,7 @@ function main(): void {
   const modes = [
     flags.compare !== undefined && "--compare",
     flags.tests !== undefined && "--tests",
+    flags.memory !== undefined && "--memory",
     flags.areas && "--areas",
     flags.shards && "--shards",
     flags.parser !== undefined && "--parser",
@@ -246,6 +256,12 @@ function main(): void {
   const write = flags.write || raise;
   const logsDir = flags.dir === undefined ? tmpPath("logs") : resolve(flags.dir);
   const shownDir = flags.dir ?? tmpRel("logs");
+  if (flags.memory !== undefined) {
+    const shards = readRunMemory(logsDir);
+    if (!shards.length) cli.refuse(`no heap readings in ${shownDir}: run npm test -- --memory first`);
+    for (const line of memoryLines(shards, Number(flags.memory))) console.log(line);
+    return;
+  }
   const run = readRunTimes(logsDir);
   if (run.logs === 0) {
     console.error(`no times in ${shownDir}: run a full npm test first`);

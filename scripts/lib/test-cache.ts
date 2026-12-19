@@ -332,13 +332,14 @@ export type CacheMode = { use: boolean; save: boolean; why: string | null };
  * one of {@link CACHE_OFF_ENV} set; a full run that runs every file only because of the first two or `TEST_NO_CACHE` or
  * `TEST_BUDGETS` still saves its passes.
  */
-export function cacheMode(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; env: NodeJS.ProcessEnv }): CacheMode {
+export function cacheMode(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; memory?: boolean; env: NodeJS.ProcessEnv }): CacheMode {
   if (run.named) return { use: false, save: false, why: "a run of named files" };
   if (run.nodeFlags) return { use: false, save: false, why: "a flag passed to node" };
   const set = CACHE_OFF_ENV.find((name) => run.env[name]);
   if (set && !SAVING_ENV.has(set)) return { use: false, save: false, why: `${set} is set` };
   if (run.noCache) return { use: false, save: true, why: "--no-cache" };
   if (run.budgets) return { use: false, save: true, why: "--budgets, which needs every file's times" };
+  if (run.memory) return { use: false, save: true, why: "--memory, which needs every file's heap" };
   if (set) return { use: false, save: true, why: `${set} is set` };
   return { use: true, save: true, why: null };
 }
