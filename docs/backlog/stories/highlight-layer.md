@@ -28,6 +28,6 @@ The annotation layer of `syntax-highlighting.md`: the marks of `syntax-highlight
 - Tests: `xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.` gives a topic marker on `xazozon` and `xazozor`, with each stretch's sentences, and introducing, changing and returning are told apart.
 - Tests: in `zazozon zalazun zal vowurol. zwuzer vehohel.` the role pointer `zwuzer` links to the list `zazozon zalazun zal`.
 - Tests: the character ranges hold for a passage with a span (`d[…]` or `d<…>`), for multi-sentence input, and for a `SELF` slot; a passage whose words do not map to the source gives no annotations.
-- Nothing reachable from `src/highlight/` imports a `node:` module or a `load*()` helper ([browser entries](code-layout.md#browser-entries)), since the Inspect page will load it.
+- Nothing reachable from `src/highlight/` imports a `node:` module or a `load*()` helper ([browser entries](../../meta/code-layout.md#browser-entries)), since the Inspect page will load it.
 - `docs/meta/structure-highlighting.md` owns the marks and where they come from, as `mind-map.md` owns the map's drawing rules, with a row in `AGENTS.md`'s editor notes table; `mind-map.md` names the module the two now share.
 - `npm test` passes.
