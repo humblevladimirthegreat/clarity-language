@@ -7,7 +7,7 @@ import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
 import type { Hole } from "./lib/design-search/holes.js";
 
 const terms: Terms = { exceptions: 3, rules: 5, inventory: 7, speaker: 9, listener: 2, singability: 1 };
-const parts = { listed: 3, traitDiffs: 0, unpredicted: 0, rows: 5, wordRules: 0, predicates: 0, closedWords: 1, pairings: 6 };
+const parts = { listed: 3, traitDiffs: 0, unpredicted: 0, departures: 0, rows: 5, wordRules: 0, predicates: 0, closedWords: 1, pairings: 6 };
 
 describe("design-search --cost lines", () => {
   it("prints the ranked terms in order, the reported terms apart, and no total, weight or score", () => {

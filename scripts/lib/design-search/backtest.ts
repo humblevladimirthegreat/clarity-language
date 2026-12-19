@@ -76,8 +76,8 @@ export function tagProblems(entries: readonly BacktestEntry[], headings: readonl
 export function scoreBacktest(base: Design, entries: readonly BacktestEntry[], table?: RateTable): BacktestPair[] {
   return entries.flatMap((e) => {
     if (e.tag !== "measurable" || !e.chosen || !e.rejected) return [];
-    const chosen = designCost(applyCandidate(base, e.chosen), table).whole.terms;
-    const rejected = designCost(applyCandidate(base, e.rejected), table).whole.terms;
+    const chosen = designCost(applyCandidate(base, e.chosen), table, base).whole.terms;
+    const rejected = designCost(applyCandidate(base, e.rejected), table, base).whole.terms;
     const verdict = verdictOf(chosen, rejected);
     return [{ entry: e.entry, chosen, rejected, verdict, agrees: verdict.verdict !== "improvement" }];
   });
