@@ -165,6 +165,7 @@ In priority order. Each cites its section above.
 | `forms-fragment-check` | [Fragments](#fragments): the build check, sequence tags included, the trial retie, the notes on the tag; areas `language`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows and their functions, the overlap check |
+| `forms-words-spelled-once` | A word built from codes spelled in one step, the respeller's word step, under the tables' inventory, in place of a `spellCode` / `spellFront` at each builder ([the drill](#drill)); areas `language`, `engine` |
 | `forms-word-diff` | [Word shapes from rows](#word-shapes): the differential harness, proven on reordered grammars |
 | `forms-word-gen-compounds` | [Word shapes from rows](#word-shapes): the generator, the x-word families generated |
 | `forms-word-gen-words` | [Word shapes from rows](#word-shapes): the other word shapes generated |

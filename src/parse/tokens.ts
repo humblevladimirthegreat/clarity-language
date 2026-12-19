@@ -11,6 +11,7 @@ import { type FormInventory, membersByJob, perInventory } from "../forms/invento
 import type { LexWord, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
+import { codeSets, readCode } from "./word-codes.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =
@@ -455,13 +456,18 @@ const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
   joiner: JoinX,
 };
 
-/** The join token of each role letter in the given inventory (`token.join`). */
+/**
+ * The join token of each role letter that has one in the given inventory (`token.join`), keyed by the letter's code
+ * (`readCode` on the `roleLetter` part), since the word parser gives `word.pos` as its code under any inventory.
+ */
 export const joinByPos = perInventory((inventory): Readonly<Record<string, TokenType>> =>
   Object.fromEntries(
     Object.entries(membersByJob(inventory, "parser.JOIN_BY_POS")).map(([job, form]) => {
       const token = JOIN_TOKEN_BY_JOB[job];
       invariant(token, `JOIN_BY_POS: no join token for job ${job}`);
-      return [form, token];
+      const code = readCode(codeSets("roleLetter"), form, inventory);
+      invariant(code, `JOIN_BY_POS: ${form} is no role letter of inventory ${inventory.name}`);
+      return [code, token];
     }),
   ),
 );

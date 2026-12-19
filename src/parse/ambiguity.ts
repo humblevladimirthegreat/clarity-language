@@ -112,7 +112,7 @@ export function collectAmbiguity(text: string, tables: ClassifyTables): Ambiguit
   const conflicts: AmbiguityConflict[] = [];
   const seen = new Set<string>();
 
-  for (const segment of segmentUtterance(text)) {
+  for (const segment of segmentUtterance(text, tables.inventory)) {
     if (segment.kind !== "word") continue;
     const surface = segment.text;
     let chosen;

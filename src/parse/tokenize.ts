@@ -3,7 +3,7 @@
  * surface atoms (tone marks, island edges, end marks), parses and classifies the words, and lays each as a token.
  */
 
-import type { FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
 import type { MorphWord } from "./types.js";
 import { classifyAll, markSameRoleWords, type ClassifyTables } from "./classify.js";
 import { lowerNative, toneRunLength, writingSpanEnd } from "./span-scan.js";
@@ -41,11 +41,18 @@ function peelTrailingPunct(raw: string): { word: string; punct?: PunctKind } {
   return { word: raw };
 }
 
-/** A role letter alone, as one written against an island's brace is. */
-const ROLE_LETTER = /^(?:th|gl|[zdbvghwxy])$/;
+/**
+ * The words that are a role letter alone, as one written against an island's brace is, in an inventory: each role
+ * letter (`form.roleLetter`) and the left-bound `gl-` (the adjective's letter, then the hosted mark).
+ */
+const loneRoleLetters = perInventory((inventory): ReadonlySet<string> => {
+  const adjective = formOfJob(inventory, "form.roleLetter", "adjective") + formOfJob(inventory, "form.wordMark", "hosted");
+  return new Set([...Object.values(membersByJob(inventory, "form.roleLetter")), adjective]);
+});
 
-/** Split utterance text into Peggy words and peeled surface atoms. */
-export function segmentUtterance(text: string): TokenizeSegment[] {
+/** Split utterance text into Peggy words and peeled surface atoms, its role letters and spans as `inventory` spells them. */
+export function segmentUtterance(text: string, inventory: FormInventory = defaultFormInventory()): TokenizeSegment[] {
+  const roleLetter = loneRoleLetters(inventory);
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];
 
@@ -61,7 +68,7 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
     const glued = last !== undefined && i === end;
     if (trimmed[i] === "{" || trimmed[i] === "}") {
       const open = trimmed[i] === "{";
-      const letter = open && glued && last.kind === "word" && ROLE_LETTER.test(last.text) ? last.text : undefined;
+      const letter = open && glued && last.kind === "word" && roleLetter.has(last.text) ? last.text : undefined;
       segments.push({ kind: "islandEdge", open, ...(letter ? { letter } : {}) });
       i += 1;
       end = i;
@@ -78,7 +85,7 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
       continue;
     }
 
-    const spanEnd = writingSpanEnd(trimmed, i);
+    const spanEnd = writingSpanEnd(trimmed, i, inventory);
     if (spanEnd !== undefined) {
       segments.push({ kind: "word", text: trimmed.slice(i, spanEnd) });
       i = spanEnd;
@@ -91,7 +98,7 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
       j += 1;
     }
     const { word, punct } = peelTrailingPunct(trimmed.slice(i, j));
-    if (glued && last.kind === "islandEdge" && !last.open && ROLE_LETTER.test(word)) last.letter = word;
+    if (glued && last.kind === "islandEdge" && !last.open && roleLetter.has(word)) last.letter = word;
     if (word) segments.push({ kind: "word", text: word });
     if (punct) segments.push({ kind: "punct", punct });
     i = j;
@@ -124,7 +131,7 @@ export function sentenceIndexes(segments: TokenizeSegment[]): number[] {
  * clause read as a same-role word), with tone marks, island edges and end marks as their own tokens.
  */
 export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[] {
-  const segments = segmentUtterance(text);
+  const segments = segmentUtterance(text, tables.inventory);
   const morphWords = parseMorphWords(segments, tables.wordParser);
   const classified = markSameRoleWords(classifyAll(morphWords, tables), sentenceIndexes(segments), tables);
 

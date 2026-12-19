@@ -75,6 +75,17 @@ describe("respell", () => {
     assert.equal(respellWord("hual", DEFAULT_INVENTORY, SERIES_UE), "huel");
   });
 
+  it("trades a part consonant and a span's front as role letters", () => {
+    const roles: Inventory = { name: "z:b d:g", words: new Map(), senses: new Map(), slots: { pos: new Map([["z", "b"], ["d", "g"], ["v", "w"]]) } };
+    assert.equal(respellWord("zwuzer", DEFAULT_INVENTORY, roles), "bwuber");
+    assert.equal(respellWord("hwuvam", DEFAULT_INVENTORY, roles), "hwuwam");
+    // The front of a cite span, a nested aside's and a hosted span's (`bl` is `b` then the hosted `l`), with its words.
+    assert.equal(respellText("zazozon d[zalazun vezuvel] vezuyol.", DEFAULT_INVENTORY, roles), "bazozon g[balazun wezuvel] wezuyol.");
+    assert.equal(respellText("zazozon d[ azozon th(zodozel |] vezuyol.", DEFAULT_INVENTORY, roles), "bazozon g[ azozon th(bodozel |] wezuyol.");
+    const hosted: Inventory = { name: "b:d", words: new Map(), senses: new Map(), slots: { pos: new Map([["b", "d"]]) } };
+    assert.equal(respellText("zazozon gorel bl[azozon].", DEFAULT_INVENTORY, hosted), "zazozon gorel dl[azozon].");
+  });
+
   it("trades a sense form at word level", () => {
     assert.equal(respellWord("habal", DEFAULT_INVENTORY, SENSE_ABAM), "habam");
   });

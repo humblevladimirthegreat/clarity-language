@@ -15,6 +15,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { scanWordTokens } from "../parse/span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { actWordJob, codeSets } from "../parse/word-codes.js";
 import { wordParserFor } from "../parse/word-grammar.js";
@@ -123,11 +124,24 @@ async function stageValue(stage: DrillStage, text: string, tables: ClassifyTable
   }
 }
 
-/** Each word of `text` that the trade respells, to its respelling in the text (a resume as its antecedent is spelled). */
+/**
+ * Each word of `text` that the trade respells, to its respelling in the text (a resume as its antecedent is spelled);
+ * and each cite or aside span whole, nested ones too, since a reading names a span by its text (`d[abezum]`), whose front
+ * the trade respells with its words (`respellText`).
+ */
 export function wordTrade(text: string, to: Inventory): Map<string, string> {
   const out = new Map<string, string>();
   for (const { word, next } of respelledWords(text, DEFAULT_INVENTORY, to)) {
     if (next !== word) out.set(word, next);
+  }
+  const spans = (within: string): string[] =>
+    scanWordTokens(within).flatMap((token) => {
+      const open = token.search(/[[(]/);
+      return open < 0 ? [] : [token, ...spans(token.slice(open + 1, -1))];
+    });
+  for (const span of spans(text)) {
+    const next = respellText(span, DEFAULT_INVENTORY, to);
+    if (next !== span) out.set(span, next);
   }
   return out;
 }

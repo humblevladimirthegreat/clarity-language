@@ -90,7 +90,7 @@ function morphGlossLineIn(text: string, tables: ClassifyTables, options: MorphGl
   /** Tone mark before an island's opening `{`, by the island's first word index: colors the `SCOPE[…]`. */
   const islandTones = new Map<number, string>();
   let wordIdx = 0;
-  for (let { text: chunk } of scanChunks(normalized)) {
+  for (let { text: chunk } of scanChunks(normalized, tables.inventory)) {
     const tone = toneMarkLength(chunk, 0);
     if (tone) {
       tones.set(wordIdx, chunk.length === tone ? `${chunk} | ` : chunk.slice(0, tone));
@@ -190,7 +190,7 @@ export function morphGlossBrackets(text: string, tables: ClassifyTables): WordBr
   const { words, parsed } = analyzeLine(normalized, tables);
   const braces: number[] = [];
   let wordIdx = 0;
-  for (const { text: raw } of scanChunks(normalized)) {
+  for (const { text: raw } of scanChunks(normalized, tables.inventory)) {
     const chunk = raw.slice(toneMarkLength(raw, 0));
     if (chunk === "{" || chunk === "}") braces.push(wordIdx);
     else if (chunk.replace(/[.?!]$/, "")) wordIdx += 1;
@@ -285,7 +285,7 @@ function analyzeLine(
   tables: ClassifyTables,
   options: MorphGlossOptions = {},
 ): { words: LexWord[]; ctxByIndex: MorphGlossContext[]; parsed?: ParseResult | undefined } {
-  const morphWords = parseWords(text, tables.wordParser);
+  const morphWords = parseWords(text, tables.wordParser, tables.inventory);
   const words = classifyAll(morphWords, tables);
 
   // A rejected sentence is glossed word by word unless `strict`; any other throw in the parse is a bug and rethrows.

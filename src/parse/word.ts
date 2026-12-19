@@ -6,6 +6,7 @@
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 
@@ -115,9 +116,9 @@ export function parseWordStream(tokens: string[], parser: WordParser = DEFAULT_W
   return tokens.map((token) => parseWord(token, parser));
 }
 
-/** Parse words in an utterance (writing spans may contain spaces), under `parser`. */
-export function parseWords(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord[] {
-  return parseWordStream(scanWordTokens(input), parser);
+/** Parse words in an utterance (writing spans may contain spaces, found as `inventory` spells them), under `parser`. */
+export function parseWords(input: string, parser: WordParser = DEFAULT_WORD_PARSER, inventory: FormInventory = defaultFormInventory()): MorphWord[] {
+  return parseWordStream(scanWordTokens(input, inventory), parser);
 }
 
 const TOP_PROBES = [
