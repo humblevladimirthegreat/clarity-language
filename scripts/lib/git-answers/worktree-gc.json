@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "1130cb9da742acb1",
+  "sceneHash": "ca9e66dc26b534df",
   "scenes": {
     "cases": {
       "tree": {
@@ -711,6 +711,53 @@
           "ok": true,
           "out": "exp/open\n+ exp/used\n  feature",
           "tree": "16d83ffd95c0219d"
+        }
+      ]
+    },
+    "ended": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "a\n",
+          "tmp/worktrees/story-a.C1/.git": "gitdir: <root>/.git/worktrees/story-a.C1\n",
+          "tmp/worktrees/story-a.C1/a.txt": "changed\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/tmp/worktrees/story-a.C1\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/unit/story-a.C1\n\n",
+          "tree": "c364d07c44dc5e5d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c364d07c44dc5e5d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/archive/worktrees/"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "c364d07c44dc5e5d"
         }
       ]
     },

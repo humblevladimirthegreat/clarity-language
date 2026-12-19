@@ -260,7 +260,7 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "14fb5e83a24a",
+    "hash": "b6b9a9c6e462",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3111,7 +3111,7 @@
     "tracked": true
   },
   "scripts/lib/worktree-gc.test.ts": {
-    "hash": "411f1dac0d57",
+    "hash": "db5efba3fef7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

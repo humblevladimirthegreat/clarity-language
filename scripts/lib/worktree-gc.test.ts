@@ -39,6 +39,10 @@ describe("worktree gc", () => {
     assert.equal(result.left, "exp/open\nexp/used\nfeature");
   });
 
+  it("keeps a running story's unit worktree that holds uncommitted changes, as a launch's gc meets it after a phase ended partway", () => {
+    assert.deepEqual(replay(SCENES, "ended").result, { plan: ["keep    tmp/worktrees/story-a.C1 (story story-a is running)"], kept: true });
+  });
+
   it("keeps every worktree active within the idle window", () => {
     assert.deepEqual(replay(SCENES, "fresh").result, ["keep    fresh (active today)"]);
   });
