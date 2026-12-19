@@ -52,6 +52,13 @@ export const WARNINGS = [
       "A raise also changes the recordings of every git scene that seeds a store: run `npm run record-git -- --all --check` and record each module it names.",
   },
   {
+    id: "settings-key",
+    applies: (path) => path === "scripts/lib/run-queue-settings.ts",
+    text:
+      "settings-key: a new or renamed settings key changes the store snapshot that the git scenes seeding a store record: run " +
+      "`npm run record-git -- --all --check` and record each module it names (such as `backlog-store-backup`) before the full verify.",
+  },
+  {
     id: "realize",
     applies: (path) => /^src\/interpret\/(?:read|translate)[^/]*\.ts$/.test(path) || path.startsWith("src/grammar/joins/"),
     text:
