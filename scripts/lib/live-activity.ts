@@ -63,3 +63,18 @@ export const CHECKS: readonly Activity[] = ["scoped verify", "full verify", "tes
 export function isCheck(a: Activity): boolean {
   return CHECKS.includes(a);
 }
+
+/** Lines a check prints when it failed: verify's verdict, the memory guard's stop, the build's close and a `✗` job, the test footer. */
+const FAILED = [/^verify\b[^\n]*?: FAIL\b/m, /^mem-guard: stopped /m, /^build FAILED/m, /^✗ /m, /^\d+ failing tests? in /m, /^\d+ shards? failed with no test parsed/m];
+/** Lines a check prints when it passed: verify's verdict, the build's close, the test summary. */
+const PASSED = [/^verify\b[^\n]*?: PASS\b/m, /^build ok\b/m, /✓ all [\d,]+ tests passed/];
+
+/**
+ * Whether a finished check passed, from its tool result: failed when the call failed or its text holds a failure line,
+ * passed when it holds a pass line, else null (unknown). The text decides, not the exit code: a check piped into
+ * `tail` exits 0 whatever it printed.
+ */
+export function checkVerdict(text: string, isError: boolean): boolean | null {
+  if (isError || FAILED.some((re) => re.test(text))) return false;
+  return PASSED.some((re) => re.test(text)) ? true : null;
+}

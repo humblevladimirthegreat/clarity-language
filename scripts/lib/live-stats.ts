@@ -12,7 +12,7 @@ import { contextTokens, DEFAULT_THRESHOLD } from "../hooks/count-calls.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "../hooks/context-threshold.mjs";
 import { parseJsonl } from "./jsonl.ts";
-import { activityOf, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
+import { activityOf, checkVerdict, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
 import { openSession, ownEntries, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
 import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCheckouts, type LockWait } from "./live-locks.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -23,8 +23,8 @@ const TAIL_BYTES = 256 * 1024;
 /** How long none of a story's transcripts is written before its slot shows `quiet for`. */
 export const QUIET_MS = 15 * 60_000;
 
-/** A finished check: its activity word, whether it passed (exit 0), when it ended, and the subagent type that ran it (null for the owner). */
-export type LiveCheck = { word: Activity; passed: boolean; at: string; agent: string | null };
+/** A finished check: its activity word, whether it passed (`checkVerdict`: null when its output does not say), when it ended, and the subagent type that ran it (null for the owner). */
+export type LiveCheck = { word: Activity; passed: boolean | null; at: string; agent: string | null };
 
 /** An open call, or none: its activity word, since when, and its title (an Agent call's type and description). */
 export type LiveActivity = { word: Activity; since: string | null; title: string | null };
@@ -32,7 +32,7 @@ export type LiveActivity = { word: Activity; since: string | null; title: string
 /** What one transcript's tail tells: its open call (the latest, null with none), its last entry's time, its last check, its context. */
 export type TailSummary = { open: (LiveActivity & { description: string | null }) | null; lastAt: string | null; lastCheck: Omit<LiveCheck, "agent"> | null; context: number | null };
 
-type Part = { type?: string; id?: string; tool_use_id?: string; name?: string; input?: unknown; is_error?: boolean };
+type Part = { type?: string; id?: string; tool_use_id?: string; name?: string; input?: unknown; content?: unknown; is_error?: boolean };
 type Entry = { type?: string; timestamp?: string; isSidechain?: boolean; message?: { content?: unknown } };
 
 /** An Agent call's title: its agent type and description. */
@@ -42,6 +42,13 @@ function agentTitle(input: unknown): { title: string | null; description: string
   const description = typeof fields["description"] === "string" ? fields["description"] : null;
   const title = [type, description].filter(Boolean).join(": ");
   return { title: title || null, description };
+}
+
+/** A tool result's text: its string, or its text blocks joined. */
+function resultText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map((b: { type?: unknown; text?: unknown }) => (b && b.type === "text" && typeof b.text === "string" ? b.text : "")).join("\n");
 }
 
 /** The summary of transcript text `text` (`TailSummary`), its lines oldest first. */
@@ -61,7 +68,7 @@ export function summarize(text: string): TailSummary {
         const call = open.get(part.tool_use_id);
         open.delete(part.tool_use_id);
         const word = call ? activityOf(call.call) : null;
-        if (word && isCheck(word) && at) lastCheck = { word, passed: !part.is_error, at };
+        if (word && isCheck(word) && at) lastCheck = { word, passed: checkVerdict(resultText(part.content), part.is_error === true), at };
       }
     }
   }

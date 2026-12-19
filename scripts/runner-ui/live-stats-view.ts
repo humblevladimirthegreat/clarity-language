@@ -48,12 +48,15 @@ export function nowRow(live: SlotLiveView, now: Date): CardRow {
   return ["now", { text: word, ...(a.title ? { title: a.title } : {}) }];
 }
 
-/** The `last check` row: `scoped verify passed 4m ago`, red when it failed, a subagent's marked with its type; `none yet` muted. */
+/** The `last check` row: `scoped verify passed 4m ago`, red when it failed, muted `ended` when its output does not say, a subagent's marked with its type; `none yet` muted. */
 export function lastCheckRow(live: SlotLiveView, now: Date): CardRow {
   const c = live.lastCheck;
   if (!c) return ["last check", { text: "none yet", tone: "muted" }];
-  const text = `${c.word} ${c.passed ? "passed" : "failed"} ${elapsed(c.at, now) ?? "?"} ago${c.agent ? ` (${c.agent})` : ""}`;
-  return ["last check", { text, ...(c.passed ? {} : { tone: "bad" as const }), title: `ended ${c.at}` }];
+  const verdict = c.passed === null ? "ended" : c.passed ? "passed" : "failed";
+  const text = `${c.word} ${verdict} ${elapsed(c.at, now) ?? "?"} ago${c.agent ? ` (${c.agent})` : ""}`;
+  const tone = c.passed === null ? { tone: "muted" as const } : c.passed ? {} : { tone: "bad" as const };
+  const title = c.passed === null ? `ended ${c.at}; its output names no pass or fail line` : `ended ${c.at}`;
+  return ["last check", { text, ...tone, title }];
 }
 
 /** The slot's live rows (see the header), none with no readouts. */

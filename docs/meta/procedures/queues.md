@@ -91,7 +91,7 @@ A figure none of them keeps shows `—`, as on a story done before the runner re
 Each slot's card shows its phase **live**, refreshed on the status poll and read from files alone, never git or another process (`scripts/lib/live-stats.ts`, `scripts/lib/live-locks.ts`):
 
 - **now**: what the phase owner is doing and for how long, one word from the table of `scripts/lib/live-activity.ts` for its open call (`thinking` with none), with its subagent's beside `subagent`, or the lock it waits on in its place. `—` when no transcript is found.
-- **last check**: its latest finished scoped verify, full verify, tests or build, passed or failed (red), and how long ago, a subagent's marked with its type.
+- **last check**: its latest finished scoped verify, full verify, tests or build, passed or failed (red), and how long ago, a subagent's marked with its type. The verdict comes from the check's output, not its exit code, since a check piped into `tail` exits 0: a failure line (verify's `FAIL`, the memory guard's stop, `build FAILED`, a test footer) means failed and a pass line means passed. With neither the row says `ended`, muted.
 - **quiet**: `quiet for 18m` in orange once none of the story's transcripts has been written for 15 minutes, unless one of its checkouts holds or waits on a lock.
 - **context**: its owner's context against the context hook's threshold (`142k / 180k`), orange once the hook has warned it.
 - **memory**: the memory of its run worktree and of each unit worktree whose `unit-owner.json` names it, in the load log's latest sample; `—` with no sample in the last two minutes.
