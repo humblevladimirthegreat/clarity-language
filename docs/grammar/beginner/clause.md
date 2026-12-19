@@ -40,7 +40,7 @@ How to read and write one Ageben **clause** (roughly, one simple sentence): who 
 You already write a [citation](word-endings.md), the root and ending you use for a word outside a sentence (`odozel`, `owurol`, `azozon`). In a sentence, you put a **role letter** in front of it, and that letter says what the word is doing there: who acts, the action, and so on. The rest of the word stays as you cited it.
 
 ### Who acts and the action
-<!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
+<!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #who-acts-and-the-action | rows f8f30b9736aa | prose 2cdd90042fcb | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/clause/core.ts)
@@ -95,7 +95,7 @@ row sentence.sentence.edgeBody | placement | allowed
   teach: yol vowurol.
 -->
 
-To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way. With only a subject and a verb, the order is Subject – Verb. A period ends the statement, so these two words are already a whole sentence.
+To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. The letter goes in front of the citation, and the two are written as one word: `odozel` with `z`{data-form=form.roleLetter.subject} in front becomes `zodozel`, and `owurol` takes `v`{data-form=form.roleLetter.verb} the same way. With only a subject and a verb, the order is Subject – Verb. A period ends the statement, so these two words are already a whole sentence.
 
 > `zodozel vowurol.`
 >
@@ -103,7 +103,7 @@ To say who does something and what they do, mark the **subject** (who acts) with
 >
 > "A dog walks."
 
-Each word keeps the ending of its citation. The dog still ends in `-l`, and a name still ends in `-n`: you cite `azozon`, so here it's `zazozon`.
+Each word keeps the ending of its citation. The dog still ends in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and a name still ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: you cite `azozon`, so here it's `zazozon`.
 
 > `zazozon vowurol.`
 >
@@ -112,7 +112,7 @@ Each word keeps the ending of its citation. The dog still ends in `-l`, and a na
 > "Azozon walks."
 
 ### Direct object (`/d/`)
-<!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
+<!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z`{data-form=form.roleLetter.subject} and `d`{data-form=form.roleLetter.object} between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #direct-object-d | rows d7b12c6a3ee1 | prose 7c5096d69ce3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
@@ -313,7 +313,7 @@ Use `/h/` when the word says how the action happens. Use `/ɡ/`, right after the
 ### Stance (`/th/`) {#stance-th}
 <!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
 
-An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
+An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th`{data-form=form.roleLetter.stance} counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
 
 > `thevemem zodozel vowurol.`
 >
@@ -430,7 +430,7 @@ Doubling is what two words of the same kind do:
 - **free**: either order says the same, as with two remarks, or two words that call people by name.
 
 ### Extra nouns (`/b/`) {#extra-nouns}
-<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
+<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 9445eac5f2aa | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
@@ -527,7 +527,7 @@ row overlay.ewel.h | word | allowed
   teach: zazozon hewel bladozal vowurol. ; zazozon hewel blahelan vowurol.
 -->
 
-Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
+Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b`{data-form=form.roleLetter.extraNoun} says which of the two it is.
 
 A plain `/b/` word is whoever receives what the verb passes on: the person who gets the thing given, or hears what's told. A verb has at most one receiver, and it usually comes right after the verb (Subject – Direct Object – Verb – Extra noun).
 
@@ -537,7 +537,7 @@ A plain `/b/` word is whoever receives what the verb passes on: the person who g
 >
 > "Azozon tells Alazun."
 
-The thing given or said is still the direct object. Here the money is `/d/`, and Alazun, who receives it, is `balazun` with a plain `b`:
+The thing given or said is still the direct object. Here the money is `/d/`, and Alazun, who receives it, is `balazun` with a plain `b`{data-form=form.roleLetter.extraNoun}:
 
 > `zazozon daral varal balazun.`
 >
@@ -545,7 +545,7 @@ The thing given or said is still the direct object. Here the money is `/d/`, and
 >
 > "Azozon pays Alazun money."
 
-Some words name a relation that needs a second person or thing (*like …*: like whom?). Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`. The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation. (cue: think of `l` as *lock*: the word is locked to the host right before it)
+Some words name a relation that needs a second person or thing (*like …*: like whom?). Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after the `b`{data-form=form.roleLetter.extraNoun}. The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation. (cue: think of `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lock*: the word is locked to the host right before it)
 
 > `hewem blazozon`
 >
@@ -569,12 +569,12 @@ A `/w/` word still goes before the host, so the host and its `bl-` word stay sid
 >
 > "A dog sleeps like Azozon."
 
-A `bl-` word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`, and if it completes the relation word before it, use `bl`.
+A `bl-` word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`{data-form=form.roleLetter.extraNoun}, and if it completes the relation word before it, use `bl`.
 
 **Compare with:** in <!-- lint: moved -->`zazozon hadurom balazun varal.` (*Azozon hastily pays Alazun*), `balazun` sits right after an `/h/` word and is still the one paid. `hewem blalazun` is *like Alazun*.
 
 ### Role letters {#role-letters}
-<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l` in `bl-` = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
+<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-` = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #role-letters | rows 66ff9e502dc6 | prose d9296fda70f8 | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/clause/core.ts)
@@ -592,20 +592,20 @@ The role letters you've used so far:
 <!-- cheat-sheet: consonants -->
 | Ageben | Use | Attach | Cue |
 |--------|-----|--------|-----|
-| `/z/` | subject (who acts) | head | `z` ≈ star (who the sentence is about) |
-| `/d/` | direct object (who is acted on) | head | `d` ≈ done to (sound of *acted on*) |
-| `/b/` | extra noun: recipient of the verb; with `bl-`, the piece after a relation word | free; `bl-` binds left, to its host | `b` ≈ bolted on (the extra piece) |
-| `/v/` | verb (the action) | head | `v` ≈ *verb* (the English name for the job starts with it) |
+| `/z/` | subject (who acts) | head | `z`{data-form=form.roleLetter.subject} ≈ star (who the sentence is about) |
+| `/d/` | direct object (who is acted on) | head | `d`{data-form=form.roleLetter.object} ≈ done to (sound of *acted on*) |
+| `/b/` | extra noun: recipient of the verb; with `bl-`, the piece after a relation word | free; `bl-` binds left, to its host | `b`{data-form=form.roleLetter.extraNoun} ≈ bolted on (the extra piece) |
+| `/v/` | verb (the action) | head | `v`{data-form=form.roleLetter.verb} ≈ *verb* (the English name for the job starts with it) |
 | `/ɡ/` | adjective (a property of the noun) | binds left, to the noun before it | `ɡ` ≈ grade (a rating of the noun) |
-| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | binds right, to that word | `w` ≈ with (stuck to that host) |
-| `/h/` | adverb (how / when / where) | free | `h` starts *how* / *when* / *where* |
-| `/th/` | stance (how sure, how known, why, as if): what is in a mind | free | `th` ≈ *think* (your stance on the claim) |
+| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | binds right, to that word | `w`{data-form=form.roleLetter.nextDescriber} ≈ with (stuck to that host) |
+| `/h/` | adverb (how / when / where) | free | `h`{data-form=form.roleLetter.adverb} starts *how* / *when* / *where* |
+| `/th/` | stance (how sure, how known, why, as if): what is in a mind | free | `th`{data-form=form.roleLetter.stance} ≈ *think* (your stance on the claim) |
 
 The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, the people and things in the sentence, and `/v/` marks the action. The other four each describe something different: `/ɡ/` a noun, `/w/` the word right after it, `/h/` the action, and `/th/` your stance on the whole claim. When you choose a letter, first ask whether the word names someone, the action, or a description, and then ask what it describes.
 
 The **Attach** column says where a word may sit. The nouns and the verb are *heads*: the words the others attach to. A *free* word can sit anywhere in the clause. A word that *binds left* attaches to a suitable word before it, and one that *binds right* attaches to the word right after it.
 
-The `l` in `bl-` marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`.
+The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-` marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
 
 A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-` word with no host right before it ([extra nouns](#extra-nouns)).
 

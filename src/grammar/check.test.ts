@@ -924,3 +924,9 @@ describe("word shape witnesses: a matcher crash is never a finding", () => {
     assert.throws(() => checkShapeWitnesses(row, [row], () => {}), /a slot reads only `letters`/);
   });
 });
+
+describe("a fragment tag in a cited quote", () => {
+  it("reads as the untagged text", () => {
+    assert.equal(normalizeQuote("The `-m`{data-form=a.b} word"), normalizeQuote("The `-m` word"));
+  });
+});

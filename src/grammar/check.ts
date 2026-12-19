@@ -38,6 +38,7 @@ import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
 import { invariant } from "../assert.js";
 import { isDeepStrictEqual } from "node:util";
+import { stripFormTags } from "../forms/form-tag.js";
 import { ANAPHORS } from "./anaphors.js";
 import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import {
@@ -900,7 +901,7 @@ export function splitAnchor(anchor: string): { page: string; id: string } {
 
 /** A quote and a section compared with whitespace and Markdown emphasis (`*`, `_`) removed. */
 export function normalizeQuote(text: string): string {
-  return text.replace(/[\s*_]+/g, "");
+  return stripFormTags(text).replace(/[\s*_]+/g, "");
 }
 
 /** Each page's normalized section texts, built when first asked for: keyed by the page's sections object, then the section. */

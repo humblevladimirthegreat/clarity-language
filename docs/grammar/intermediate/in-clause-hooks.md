@@ -39,10 +39,10 @@ Inbound links: npm run page-refs -- in-clause-hooks.md
 
 # Hooks inside the clause {#hooks-inside-the-clause}
 
-Inside a clause, a hook ties B to A, or names a landmark. The first section collects the four hooks with closed `-l` and open `-m`, which say how complete B is, and shows how to turn a whole hooked phrase into a name. The next three let you say more than one thing about the same A, add detail to the hook itself, and point back, with `-r`, to a landmark already named.
+Inside a clause, a hook ties B to A, or names a landmark. The first section collects the four hooks with closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, which say how complete B is, and shows how to turn a whole hooked phrase into a name. The next three let you say more than one thing about the same A, add detail to the hook itself, and point back, with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, to a landmark already named.
 
 ### Four hooks between phrases, closed and open {#in-clause}
-<!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l` / `-m` say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n` = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l` or `-m`; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
+<!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #in-clause | rows cd00ea213e5b | prose 24a71798faaa | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
@@ -55,16 +55,16 @@ row hookJob.clause | word | allowed
   teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon ; zuvayal am zazozon vowurol. ; zuvayal am zazozon ul zalazun ; zuvayal ul zazozon ul zalazun vowurol. ; zuvayal al zazozon al zalazun vowurol. ; zuvayal al zazozon zalazun zal vowurol. ; zodozel el zogozel zebezel zam
 -->
 
-Beginner taught four hooks that sit between two phrases in the same role, `A HOOK B`: *including*, *rather*, *instead*, and *except*. These are the **same-role hooks**, and each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B. Here are all four with both endings.
+Beginner taught four hooks that sit between two phrases in the same role, `A HOOK B`: *including*, *rather*, *instead*, and *except*. These are the **same-role hooks**, and each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B. Here are all four with both endings.
 
 <!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->
-| | `-l` | `-m` |
+| | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 |--|--------|--------|
-| `a` (*including*) | `al`: including B | `am`: including B, and maybe more |
-| `o` (*rather*) | `ol`: or rather B | `om`: or rather B, and maybe more |
-| `e` (*instead*) | `el`: instead (B in place of A) | `em`: B instead of A, B being one of several possible replacements |
-| `u` (*except*) | `ul`: except B | `um`: except B, and maybe more |
+| `a`{data-form=form.forceVowel.and} (*including*) | `al`: including B | `am`: including B, and maybe more |
+| `o`{data-form=form.forceVowel.rankMore} (*rather*) | `ol`: or rather B | `om`: or rather B, and maybe more |
+| `e`{data-form=form.forceVowel.orExactlyOne} (*instead*) | `el`: instead (B in place of A) | `em`: B instead of A, B being one of several possible replacements |
+| `u`{data-form=form.forceVowel.not} (*except*) | `ul`: except B | `um`: except B, and maybe more |
 
 Here is *including* with each ending:
 
@@ -82,7 +82,7 @@ Here is *including* with each ending:
 
 The other three vowels take the two endings the same way. `zuvayal ul zazozon` is *the family except Azozon*, and `zuvayal um zazozon` leaves room for other exceptions. In `zazozon dodozel el dogozel vayebel`, Azozon sees a cat in place of a dog, and with `em` the cat is one of several possible replacements for the dog. `dodozel ol dogozel` is *a dog, or rather a cat*, and `om` adds *and maybe more*.
 
-To make a whole `A HOOK B` phrase into a name (a store, a title, a handle), give the hook `-n` ([titled phrases](proper-names.md#titled-phrases)). The two sides keep their usual endings (kinds `-l`, abstracts `-m`, a name `-n`).
+To make a whole `A HOOK B` phrase into a name (a store, a title, a handle), give the hook `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} ([titled phrases](proper-names.md#titled-phrases)). The two sides keep their usual endings (kinds `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstracts `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, a name `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}).
 
 > `dedudal en dogudal`
 >
@@ -90,7 +90,7 @@ To make a whole `A HOOK B` phrase into a name (a store, a title, a handle), give
 >
 > "Coffee-Instead-of-Tea" (a cafe name)
 
-With `el` in place of `en`, `dedudal el dogudal` is the ordinary phrase *coffee instead of tea*. When the phrase isn't a name, use `-l` or `-m`.
+With `el` in place of `en`, `dedudal el dogudal` is the ordinary phrase *coffee instead of tea*. When the phrase isn't a name, use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 **Compare with:** English *no dog* and *not X* sound close to *except*, but they use a prefixed [join](/joins#join-series-ending-shared), which has a role letter and comes after its item (`zodozel zul`). The hook `ul`, with no role letter, always takes a B out of A: `zuvayal ul zodozel` is *the family except a dog*.
 
@@ -219,7 +219,7 @@ An extra-noun hook is the hook right before a `bl-` landmark, as in `al blohahal
 A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `bl-` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
 
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
-<!-- Agent summary: extra-noun hook with `-r`, no `bl-` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-` word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-` word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat). A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r` with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-` word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
+<!-- Agent summary: extra-noun hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, no `bl-` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule (the home every later hook page links): `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a member not spelled out in the hook, read like `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-` word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-` word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat). A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-` word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hook-resume | rows 65da7fbb1928 | prose 6a43ac176827 | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/hooks/in-clause.ts)
@@ -266,9 +266,9 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   reject: zazozon aer grazal vayebel.
 -->
 
-English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `bl-` word: after the verb, the hook points back to a landmark already named. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
+English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and leave out the `bl-` word: after the verb, the hook points back to a landmark already named. A hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
 
-`-r` on a hook follows one rule. A hook with `-r` stands for a member that isn't spelled out in the hook, as `-r` does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r` resumes what is in play, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r` to pick from, so it resumes the landmark in play.
+`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a hook follows one rule. A hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for a member that isn't spelled out in the hook, as `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes what is in play, the way [resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to pick from, so it resumes the landmark in play.
 
 <!-- table-source: closed.pointBackHook -->
 <!-- cheat-sheet: joins-hooks -->
@@ -287,9 +287,9 @@ Each vowel keeps the meaning it has before a `bl-` word: `al` *in*, `el` *at*, `
 >
 > "Azozon sits at the house. Alazun sits there too."
 
-In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
+In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*. A verb after a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
-Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. A landmark is the `bl-` word after an extra-noun hook, or any other `bl-` word that [completes the word before it](/clause#extra-nouns). For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
+Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. A landmark is the `bl-` word after an extra-noun hook, or any other `bl-` word that [completes the word before it](/clause#extra-nouns). For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. So the vowel of the hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 
 > `zodozel vezuvel al blohahal. zodozer veruvol ur.`
 >
@@ -327,9 +327,9 @@ Naming a new landmark replaces the one in play. In the next example the table co
 >
 > "Azozon sits at the house. Alazun sits at a table. Ahelan sits there too."
 
-A written statement word such as `yal`, or a [*by the way*](sentence-linkers.md#sentence-linkers) in between, leaves the landmark in play. A [goodbye](/word-endings#greeting) ends the conversation and takes it out of play: a hook with `-r` after one never points to a landmark named before it. In the goodbye sentence itself, a hook with `-r` still points back to the landmark in play.
+A written statement word such as `yal`, or a [*by the way*](sentence-linkers.md#sentence-linkers) in between, leaves the landmark in play. A [goodbye](/word-endings#greeting) ends the conversation and takes it out of play: a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it. In the goodbye sentence itself, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} still points back to the landmark in play.
 
-With no landmark in play, a hook with `-r` means the place you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know. As the first sentence of a conversation, this is Alazun sitting at a place you both know:
+With no landmark in play, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} means the place you both already know, the way [resume](/pronouns#resume-r) `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word means the one you both know. As the first sentence of a conversation, this is Alazun sitting at a place you both know:
 
 > `zalazun vehohel er.`
 >
@@ -337,9 +337,9 @@ With no landmark in play, a hook with `-r` means the place you both already know
 >
 > "Alazun sits there." (the place you both know)
 
-In short, a hook with `-r` looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
+In short, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
 
-A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
+A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you leave the landmark out. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
 <!-- table-source: closed.pointBackHook -->
 <!-- cheat-sheet: joins-hooks -->

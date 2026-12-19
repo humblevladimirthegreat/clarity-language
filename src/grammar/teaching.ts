@@ -3,6 +3,7 @@
 // `grammar-rows --mark-teaching` marks), and the `allowed` rows with no teaching witness in a quoted sentence's section
 // (`grammar-rows --teaching`). Pure: the pages come in through `sectionsOf`.
 import { exampleBlocks } from "../lint/free-english.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import type { PageSections, Section } from "../lint/learning-order.js";
 import { MEMBER, citesOf, isTeaching, witnessText } from "./expand.js";
 import type { Accept, AnchorCites, ConstructionRow, WordRule } from "./types.js";
@@ -17,7 +18,7 @@ const collapse = (text: string): string => text.replace(/\s+/g, " ").trim();
  * reads it, and each inline code span; every HTML comment (a generated block, an agent summary) is taken out first.
  */
 export function sectionExamples(markdown: string): string[] {
-  const text = markdown.replace(/<!--[\s\S]*?-->/g, "");
+  const text = stripFormTags(markdown).replace(/<!--[\s\S]*?-->/g, "");
   const blocks = exampleBlocks(text).map((b) => b.ageben);
   const codes = [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!);
   return [...blocks, ...codes].map(collapse);

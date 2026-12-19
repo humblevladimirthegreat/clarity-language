@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { headingSlug } from "../lint/grammar-anchors.js";
+import { headingSlug, headingText } from "../lint/grammar-anchors.js";
 import { inspectText } from "../parse/inspect.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { FAMILY_TERMS, inspectNotes, notesForToken } from "./inspect-notes.js";
@@ -19,7 +19,7 @@ describe("inspectNotes", () => {
   it("every family term is a heading on terminology.md", () => {
     const page = readFileSync("docs/grammar/terminology.md", "utf8");
     const slugs = new Set(
-      [...page.matchAll(/^#{2,3} (.+?)(?: \{#([\w-]+)\})?$/gm)].map((m) => m[2] ?? headingSlug(m[1]!)),
+      [...page.matchAll(/^#{2,3} (.+?)(?: \{#([\w-]+)\})?$/gm)].map((m) => m[2] ?? headingSlug(headingText(m[1]!))),
     );
     for (const [family, { anchor }] of Object.entries(FAMILY_TERMS)) {
       const [file, slug] = anchor!.split("#");

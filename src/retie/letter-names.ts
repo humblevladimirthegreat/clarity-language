@@ -5,13 +5,15 @@
  * ([phonology.md § letter names](../../docs/grammar/letter-names.md#letter-names)).
  */
 
+import { stripFormTags } from "../forms/form-tag.js";
+
 const MARKER_RE = /<!--\s*retie:\s*letter-names\s*-->\s*\n(```|~~~)[^\n]*\n([\s\S]*?)\n\1/g;
 const LINE_RE = /^`([a-z]+)` → ((?:`[a-z]+` ?)+)$/;
 const ROW_RE = /^\| `([a-z]+)` \| `([a-z]+)` \|/gm;
 
 /** Letter → name, from the `| Ageben | Name |` rows on the page (empty when it has none). */
 export function letterNameTable(markdown: string): Map<string, string> {
-  return new Map([...markdown.matchAll(ROW_RE)].map((row) => [row[1]!, row[2]!]));
+  return new Map([...stripFormTags(markdown).matchAll(ROW_RE)].map((row) => [row[1]!, row[2]!]));
 }
 
 /** The names of a word's letters (`th` is one letter), or `undefined` when a letter has no name. */

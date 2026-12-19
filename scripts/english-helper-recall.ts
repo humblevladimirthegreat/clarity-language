@@ -70,6 +70,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 import { invariant } from "../src/assert.js";
+import { stripFormTags } from "../src/forms/form-tag.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import { analyzeEnglish, patternForm, suggestionLinks, TIERS, type Analysis, type Slot, type Suggestion } from "../src/english-helper/analyze.js";
@@ -382,7 +383,7 @@ function joinedProseRow(source: string): boolean {
   const [page, line] = source.split(":");
   const text = markdownOf.get(page!)?.split("\n")[Number(line) - 1];
   invariant(text !== undefined, `a grammar row's source names no line of a grammar page: ${source}`);
-  return JOINED_PROSE.test(text);
+  return JOINED_PROSE.test(stripFormTags(text));
 }
 
 /** A reference word on `-l` / `-m` whose root the lexicon suggestions offer only on the other side. */

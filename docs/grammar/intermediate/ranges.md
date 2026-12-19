@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- ranges.md
 English *A through B*, *up to but not including B*, *strictly between*, *outside A–B*, and *from 3 to 5* name a stretch along an ordered line. Ageben writes each with one hook between the two ends. The first section uses these hooks on people, days, and other ordered items; the second uses the same hooks on numbers.
 
 ### Ranges (`oel` / `uel` / `ual` / `uol` / `aol`) {#ranges}
-<!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said; a range hook is a hook between two phrases (hooks#closed-open, linked, not restated). `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); with `oel`, `uol`, `ual` either order names the same members, and only `uel` and `aol` depend on which end comes first; `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over. Endings keep their trait (knowing#ending-traits): open `-m` soft ends (`oem`; the ends stay in, as with `oel`, only roughly placed: the when-unsure choice for where a range stops), `-n` names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r` = one member not named (`uor`, `uer`), the set case of hook `-r` (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r` = whoever's turn it is now (`aor`). Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r` has a word on each side (they give the set); with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); a hook that passes the landmark test (hooks#landmark-test, linked) is an extra-noun hook (`zazozon vowurol uel blohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al blohahal oel blobewol`); *from X to Y* is its corollary: after an `ul` extra on the clause, `oel` + `/b/` right after its landmark describes it, so `ul` X `oel` Y reads as one extra, from X on to Y (`zazozon ul bl_9 oel bl_17 vowurol`). -->
+<!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said; a range hook is a hook between two phrases (hooks#closed-open, linked, not restated). `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); with `oel`, `uol`, `ual` either order names the same members, and only `uel` and `aol` depend on which end comes first; `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`{data-form=form.forceVowel.not}-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over. Endings keep their trait (knowing#ending-traits): open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft ends (`oem`; the ends stay in, as with `oel`, only roughly placed: the when-unsure choice for where a range stops), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = one member not named (`uor`, `uer`), the set case of hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = whoever's turn it is now (`aor`). Under a question `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has a word on each side (they give the set); with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); a hook that passes the landmark test (hooks#landmark-test, linked) is an extra-noun hook (`zazozon vowurol uel blohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al blohahal oel blobewol`); *from X to Y* is its corollary: after an `ul` extra on the clause, `oel` + `/b/` right after its landmark describes it, so `ul` X `oel` Y reads as one extra, from X on to Y (`zazozon ul bl_9 oel bl_17 vowurol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ranges | rows 86a7512bbbc6 | prose ff0243b0cc86 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/hooks/in-clause.ts)
@@ -78,13 +78,13 @@ When people or things sit on a line with an order (people in a queue, days, chap
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`oel`** | A, B, and everything between | *A through B* | `o` ≈ for (`ol`) + `e` ≈ at a point (`el`): start at A, head for point B, take everything on the way |
-| **`uel`** | A and everything between, B left out | *from A up to but not including B* | `u` inverts `e` ≈ at the point B (`el`): not stopping at B |
-| **`ual`** | only what lies outside | *outside A–B* | `u` inverts `a` ≈ in the stretch (`al`): not in the stretch |
+| **`oel`** | A, B, and everything between | *A through B* | `o`{data-form=form.forceVowel.rankMore} ≈ for (`ol`) + `e`{data-form=form.forceVowel.orExactlyOne} ≈ at a point (`el`): start at A, head for point B, take everything on the way |
+| **`uel`** | A and everything between, B left out | *from A up to but not including B* | `u`{data-form=form.forceVowel.not} inverts `e`{data-form=form.forceVowel.orExactlyOne} ≈ at the point B (`el`): not stopping at B |
+| **`ual`** | only what lies outside | *outside A–B* | `u`{data-form=form.forceVowel.not} inverts `a`{data-form=form.forceVowel.and} ≈ in the stretch (`al`): not in the stretch |
 | **`uol`** | only what lies between | *strictly between A and B* | learn by heart: the reading left over |
-| **`aol`** | A through B, one after another | *A through B, in turn* | `a` ≈ in the stretch + `o` ≈ for (`ol`): go through the stretch toward B |
+| **`aol`** | A through B, one after another | *A through B, in turn* | `a`{data-form=form.forceVowel.and} ≈ in the stretch + `o`{data-form=form.forceVowel.rankMore} ≈ for (`ol`): go through the stretch toward B |
 
-To learn the five, start from `oel`, which keeps both ends and everything between them. As a memory aid, the vowels follow the [stack rule](/joins#join-series) of the join series, the same rule the [two-vowel extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) follow. A pair that doesn't start with `u` combines its two vowels: `oel` is for plus at, and `aol` is in plus for, so it has the members of `oel` and adds an order. A pair with `u` first inverts the other vowel, so each leaves a part out: `uel` is not stopping at B, so B is left out, and `ual` is not in the stretch, so what lies outside is what's left. `uol` is the one cell to learn by heart: it takes the reading left over, both ends out.
+To learn the five, start from `oel`, which keeps both ends and everything between them. As a memory aid, the vowels follow the [stack rule](/joins#join-series) of the join series, the same rule the [two-vowel extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) follow. A pair that doesn't start with `u`{data-form=form.forceVowel.not} combines its two vowels: `oel` is for plus at, and `aol` is in plus for, so it has the members of `oel` and adds an order. A pair with `u`{data-form=form.forceVowel.not} first inverts the other vowel, so each leaves a part out: `uel` is not stopping at B, so B is left out, and `ual` is not in the stretch, so what lies outside is what's left. `uol` is the one cell to learn by heart: it takes the reading left over, both ends out.
 
 The range runs from A to B, in the order you say them. `uel` leaves out the end you say second, so to leave out the low end, say it second:
 
@@ -128,7 +128,7 @@ The ends belong to the stretch, so `ual` leaves them out too: it keeps everythin
 >
 > "Azozon through Ahelan write, one after another."
 
-The hook's ending keeps its [ending trait](/knowing#ending-traits), as on other hooks. Open `-m` makes the ends soft, so the range is *roughly A through B*:
+The hook's ending keeps its [ending trait](/knowing#ending-traits), as on other hooks. Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} makes the ends soft, so the range is *roughly A through B*:
 
 > `zazozon oem zahelan vowurol.`
 >
@@ -136,9 +136,9 @@ The hook's ending keeps its [ending trait](/knowing#ending-traits), as on other 
 >
 > "Everyone from roughly Azozon through roughly Ahelan walks."
 
-Azozon and Ahelan are still in, as with `oel`: `-m` blurs only where each end falls. When you aren't sure exactly where a range stops, soften it with `oem`: its ends stay in, but only roughly placed.
+Azozon and Ahelan are still in, as with `oel`: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} blurs only where each end falls. When you aren't sure exactly where a range stops, soften it with `oem`: its ends stay in, but only roughly placed.
 
-`-n` names the range as a whole, the way `-n` on any hook turns the phrase into a [title](proper-names.md#titled-phrases): the name belongs to the range, not to each member.
+`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the range as a whole, the way `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on any hook turns the phrase into a [title](proper-names.md#titled-phrases): the name belongs to the range, not to each member.
 
 > `zazozon oen zahelan vowurol.`
 >
@@ -146,7 +146,7 @@ Azozon and Ahelan are still in, as with `oel`: `-m` blurs only where each end fa
 >
 > "Azozon-Through-Ahelan walks."
 
-`-r` stands in for one member you are not naming. The range is a set to pick that member from, so this is the [hook `-r`](in-clause-hooks.md#hook-resume) with a set:
+`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands in for one member you are not naming. The range is a set to pick that member from, so this is the [hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](in-clause-hooks.md#hook-resume) with a set:
 
 > `zazozon uor zahelan vezuvel.`
 >
@@ -160,7 +160,7 @@ Azozon and Ahelan are still in, as with `oel`: `-m` blurs only where each end fa
 >
 > "Someone from Azozon up to Ahelan, but not Ahelan, sleeps."
 
-`aor` is the one range hook whose `-r` doesn't follow its trait. On `aol`, the one member `-r` stands in for isn't just any member: it's the one whose turn it is now. The members before it have had their turn.
+`aor` is the one range hook whose `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} doesn't follow its trait. On `aol`, the one member `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands in for isn't just any member: it's the one whose turn it is now. The members before it have had their turn.
 
 > `zazozon aor zahelan varuyol.`
 >
@@ -168,7 +168,7 @@ Azozon and Ahelan are still in, as with `oel`: `-m` blurs only where each end fa
 >
 > "Whoever's turn it is, from Azozon through Ahelan, writes."
 
-Under a [question](/questions#fill-ask-r), `-r` asks which member it is. On `oel` it asks only *which one*. The range is then the [fill-ask](/questions#fill-ask) blank, the part of the sentence the question asks you to fill, so it goes first, both ends included:
+Under a [question](/questions#fill-ask-r), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} asks which member it is. On `oel` it asks only *which one*. The range is then the [fill-ask](/questions#fill-ask) blank, the part of the sentence the question asks you to fill, so it goes first, both ends included:
 
 > `yel zazozon oer zahelan varuyol.`
 >
@@ -186,7 +186,7 @@ On `aol` it asks *which one now?*, *whose turn is it?*:
 
 Answer as for any blank in the ends' role: a citation (`yel zazozon aor zahelan varuyol. yal alazun.` *Whose turn is it to write? Alazun.*), or the noun with its letter (`yel zazozon aor zahelan varuyol. yal zalazun.`).
 
-A range hook on `-r` always has a word on each side. The two words give it the set to pick from. With nothing on its right, a hook such as `uer` is the [point-back hook](in-clause-hooks.md#hook-resume) *through there*, which stands for a landmark already named, and it names no range.
+A range hook on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} always has a word on each side. The two words give it the set to pick from. With nothing on its right, a hook such as `uer` is the [point-back hook](in-clause-hooks.md#hook-resume) *through there*, which stands for a landmark already named, and it names no range.
 
 The two ends are two points on one ordered line, in any role the two share. Here both are recipients, the `/b/` words that say who is paid:
 
@@ -221,7 +221,7 @@ To describe the range itself, put `/w/` right before the hook:
 **Compare with:** a [landmark](/extra-noun-hooks#extra-noun-intermediate) is the `bl-` noun that an extra-noun hook brings in. A hook and its `bl-` word right after a landmark describe that landmark, never a range: `al blohahal oel blobewol` is *in the house toward the pencil*. *From X to Y* follows from that rule. After an `ul` extra on the clause, `oel` and a `bl-` word right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*: `zazozon ul bl_9 oel bl_17 vowurol` is *Azozon walks from 9:00 to 17:00*. The role letter after the hook tells the two apart: a `/ɡ/` number there is the other end of a range on the landmark's own number, as the next section shows.
 
 ### Ranges of numbers {#number-ranges}
-<!-- Agent summary: range of numbers = two numbers with a range hook between them, `A oel B` (`zragel oel zrazal` = from 3 to 5, both ends in); no join word closes it and no extra word names the scale. Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk); the noun names the line; a word on the counted noun describes the whole range, a word after B describes B alone. A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al blurahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5); counts and ordinals the same way. With a `bl-` word on the right the second end is a second landmark, a path (`zazozon ul blurahal g_3 oel blurahal g_5 vowurol.` = from room 3 to room 5). Other hooks and endings as on any range: `uel` leaves out the end said second (`zrazal uel zragel` = more than 3, up to 5); `oem` = roughly 3 to 5, both ends in; `uem` = soft exclusion, 5 still out (`-m` keeps the vowel's claim on each end, only blurs where it falls); `-m` on one number = that end alone fuzzy (`zragel oel zrazam` = 3 to about 5). Both ends the same kind of number, on one line: amounts, ordinals, or labels and times; an amount through an ordinal has no reading; a name pairs with any number (`zazozon oel zrogel`). `zragel al zrazal` = 3, including 5, a plain hook; `zragel zrazal zaol` = 3, then 5; `zragel zrazal zal` = 3 and 5; a place path = two extra-noun hooks, each with its `bl-` word. -->
+<!-- Agent summary: range of numbers = two numbers with a range hook between them, `A oel B` (`zragel oel zrazal` = from 3 to 5, both ends in); no join word closes it and no extra word names the scale. Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk); the noun names the line; a word on the counted noun describes the whole range, a word after B describes B alone. A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al blurahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5); counts and ordinals the same way. With a `bl-` word on the right the second end is a second landmark, a path (`zazozon ul blurahal g_3 oel blurahal g_5 vowurol.` = from room 3 to room 5). Other hooks and endings as on any range: `uel` leaves out the end said second (`zrazal uel zragel` = more than 3, up to 5); `oem` = roughly 3 to 5, both ends in; `uem` = soft exclusion, 5 still out (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} keeps the vowel's claim on each end, only blurs where it falls); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on one number = that end alone fuzzy (`zragel oel zrazam` = 3 to about 5). Both ends the same kind of number, on one line: amounts, ordinals, or labels and times; an amount through an ordinal has no reading; a name pairs with any number (`zazozon oel zrogel`). `zragel al zrazal` = 3, including 5, a plain hook; `zragel zrazal zaol` = 3, then 5; `zragel zrazal zal` = 3 and 5; a place path = two extra-noun hooks, each with its `bl-` word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-ranges | rows c9a005acf458 | prose a4d710d8bc14 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
@@ -275,7 +275,7 @@ The other range hooks and endings work the same way on numbers. `uel` still leav
 | `zragel oem zrazal` | both ends in, roughly placed | *roughly 3 to 5* |
 | `zragel uem zrazal` | soft exclusion | *3 up to about 5, not quite 5* |
 
-`-m` on the hook keeps what its vowel says about each end and only blurs where the end falls: `oem` keeps both ends in, and `uem` still leaves the 5 out. An endpoint can still be fuzzy on its own, with `-m` on that one number: `zragel oel zrazam` is *3 to about 5*.
+`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on the hook keeps what its vowel says about each end and only blurs where the end falls: `oem` keeps both ends in, and `uem` still leaves the 5 out. An endpoint can still be fuzzy on its own, with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on that one number: `zragel oel zrazam` is *3 to about 5*.
 
 Both ends are the same kind of number. A range needs one ordered line, and each number's [marker](number-markers.md#marker-vowel-referential-identity) says which line it is on: amounts (`+` / `-`), ordinals (`#`), or labels and times (`_`). Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading. A name pairs with any number: `zazozon oel zrogel` is *from Azozon through the 3rd in line*.
 

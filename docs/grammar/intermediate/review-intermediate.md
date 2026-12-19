@@ -348,7 +348,7 @@ x-Alazun | z-TOPIC | th-REPORTED | v-swim . y-statement | z-TOPIC | v-climb
 
 z-Azozon | NAME[d-sandwich | instead | d-salad] | v-see
 
-**`-n`** on the hook names the whole phrase; **`el`** would be *a salad instead of a sandwich*.
+**`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}** on the hook names the whole phrase; **`el`** would be *a salad instead of a sandwich*.
 
 **Rule:** [Titled phrases](proper-names.md#titled-phrases)
 :::
@@ -420,7 +420,7 @@ z-Azozon | through | z-Ahelan | v-sit
 
 z-Ahelan | v-kneel | th-relatedness-motive-for-a-while
 
-**`tho`** gives your reason; **`the`** would say Ahelan *ought* to kneel.
+**`tho`{data-form=form.letterName.dentalFricative}** gives your reason; **`the`{data-form=form.numberWord.groupSeparator}** would say Ahelan *ought* to kneel.
 
 **Rule:** [Motive](for-a-sake.md#sake-preference)
 :::
@@ -432,7 +432,7 @@ z-Ahelan | v-kneel | th-relatedness-motive-for-a-while
 
 z-Alazun | th-CLUES.strong | v-fight
 
-**`-l`** says you could show the clues; **`theyom`** only describes them.
+**`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** says you could show the clues; **`theyom`** only describes them.
 
 **Rule:** [Evidence strength](evidentiality.md#evidence-strength)
 :::
@@ -444,7 +444,7 @@ z-Alazun | th-CLUES.strong | v-fight
 
 z-Alazun | th-NOTIONAL | v-walk
 
-**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking.
+**`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking.
 
 **Rule:** [Follow-up endings (NOTIONAL)](notional.md#follow-up-endings-notional)
 :::
@@ -468,7 +468,7 @@ z-Alazun | v-sleep . anyway | z-Ahelan | v-walk
 
 y-question | [d-cookie-x | g-how-many] | z-Azozon | v-see
 
-**`-r`** on the count marker asks *how many?*; **`ro`** would ask *which place?*
+**`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}** on the count marker asks *how many?*; **`ro`** would ask *which place?*
 
 **Rule:** [How many?](digitless-exponents.md#how-many)
 :::
@@ -480,7 +480,7 @@ y-question | [d-cookie-x | g-how-many] | z-Azozon | v-see
 
 z-Alazun | v-sit | h-episode-event-ALLOW-rule
 
-**`-l`** is permission from a rule; **`-m`** is a person granting it.
+**`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** is permission from a rule; **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** is a person granting it.
 
 **Rule:** [Someone over the act](permission-consent.md#permission)
 :::
@@ -552,7 +552,7 @@ z-Azozon | th-hope | v-walk
 
 z-knife | g-competence-met-for-a-while-STAYING-SETTLED
 
-**`-l`** says the feeling has settled in; **`-r`** would be a flash that will pass.
+**`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** says the feeling has settled in; **`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}** would be a flash that will pass.
 
 **Rule:** [How long the feeling lasts](feelings.md#feeling-duration)
 :::
@@ -564,7 +564,7 @@ z-knife | g-competence-met-for-a-while-STAYING-SETTLED
 
 z-Alazun | th-MIRATIVE | v-fight
 
-**`-m`** is the ordinary *it turns out*; **`-l`** overturns a firm expectation.
+**`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** is the ordinary *it turns out*; **`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** overturns a firm expectation.
 
 **Rule:** [It turns out](mirative.md#mirative)
 :::
@@ -588,7 +588,7 @@ The role the act is done in sits on `/h/`; `/ɡ/` on Alazun would say Alazun **i
 
 z-Azozon | th-WANT-lasting | v-walk
 
-**`-l`** keeps coming back; **`-m`** holds only through these days.
+**`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** keeps coming back; **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** holds only through these days.
 
 **Rule:** [Want](want-and-decide.md#want)
 :::
@@ -648,7 +648,7 @@ z-Alazun | [h-including | bl-Ahelan] | v-walk
 
 z-Alazun | g-french
 
-Belonging takes **`-m`**; **`-n`** is the named country.
+Belonging takes **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}**; **`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}** is the named country.
 
 **Rule:** [Place-name roots](place-name-roots.md#place-name-roots)
 :::
@@ -696,7 +696,7 @@ z-Ahelan | v-tell | b-Alazun | d-lest-clause | v-climb
 
 z-Alazun | [v-sleep | v-not] . in.other.words.open | z-Alazun | v-cry
 
-Open **`-m`** offers one of several ways to say it; **`ol`** is *in other words*, the one rewording.
+Open **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** offers one of several ways to say it; **`ol`** is *in other words*, the one rewording.
 
 **Rule:** [Opening a sentence with a hook](discourse-hooks.md#discourse)
 :::
@@ -708,9 +708,9 @@ Open **`-m`** offers one of several ways to say it; **`ol`** is *in other words*
 
 z-cookie-x-bucket
 
-The last root is the thing; the root before **`x`** says which kind.
+The last root is the thing; the root before **`x`{data-form=form.roleLetter.joiner}** says which kind.
 
-**Rule:** [Left and right of `x`](compound-families.md#families-by-shape)
+**Rule:** [Left and right of `x`{data-form=form.roleLetter.joiner}](compound-families.md#families-by-shape)
 :::
 
 **32.** *Azozon walks for the third time.* `zazozon vowurol hrogel.` or `zazozon vowurol hragel.`
@@ -720,7 +720,7 @@ The last root is the thing; the root before **`x`** says which kind.
 
 z-Azozon | v-walk | h-3rd
 
-A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`** would be *three times*.
+A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`{data-form=form.numberMarker.plus}** would be *three times*.
 
 **Rule:** [Number as adverb (by marker)](number-roles.md#number-as-adverb-by-marker)
 :::
@@ -770,7 +770,7 @@ The ban belongs to the quoted words, so `yul` goes inside the cite; in front, it
 
 z-Ahelan | [th-MEMORY | [bl-hour | g-minus-two]] | v-sleep
 
-The offset is signed and counts from now, so *ago* needs **`ru`** (minus); MEMORY with a later offset is not a sentence.
+The offset is signed and counts from now, so *ago* needs **`ru`{data-form=form.numberMarker.minus}** (minus); MEMORY with a later offset is not a sentence.
 
 **Rule:** [Dated channel (signed offset)](dated-channel.md#counting-from-now)
 :::

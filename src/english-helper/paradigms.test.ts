@@ -93,3 +93,9 @@ describe("paradigm blocks", () => {
     assert.ok(leanSpans.has("zol") && !leanSpans.has("o") && !leanSpans.has("/h/"));
   });
 });
+
+describe("fragment tags", () => {
+  it("tableCells reads a tagged span as the untagged one", () => {
+    assert.deepEqual(tableCells("| `a|b`{data-form=a.b} | x |"), ["`a|b`", "x"]);
+  });
+});

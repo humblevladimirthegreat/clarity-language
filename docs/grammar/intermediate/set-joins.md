@@ -5,13 +5,13 @@ checkpoint:
   status: exists
   setting: a garden party
   introduces: >-
-    *and/or* **`ae`**; denying a whole list (`val vul`) vs each item (`vul`); set joins with one item or none (`zael`
+    *and/or* **`ae`{data-form=parser.JOIN_SERIES.and/or}**; denying a whole list (`val vul`) vs each item (`vul`); set joins with one item or none (`zael`
     *X is enough*, `zaem` *at least X*, `zuel` *anything but X*, `zun`, `zar` / `zer` / `zur`, …); a set phrase as one
-    name with **`-n`** (`zobodel zubudal zan`)
+    name with **`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}** (`zobodel zubudal zan`)
   notes: >-
     Split off `rank-joins.md`: pick a new setting. Its wedding items (*not both kiss and walk*, `zahelan zaem`,
     *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
-    **`ue`**
+    **`ue`{data-form=parser.JOIN_SERIES.anything-but}**
 movedFrom:
   - from: /named-phrases.html
     note: Named phrases merged into set-joins.md, after the set joins with one item or none.
@@ -51,10 +51,10 @@ Inbound links: npm run page-refs -- set-joins.md
 
 # Set joins {#set-joins}
 
-A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none. With `-n`, a set join also names a familiar set phrase, such as *bread and butter*, as one unit.
+A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none. With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, a set join also names a familiar set phrase, such as *bread and butter*, as one unit.
 
 ### And/or, and denying a whole list {#and-or-and-denying-a-whole-list}
-<!-- Agent summary: *and/or* (several listed items at once) = stack `a` then `e`: `ae` (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e` alone = at most one: closed `-l` = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m` = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`, open `-m` leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it; the inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u` join: `vowurol veruvol vul.` A landmark list after a hook is denied as a whole by `blul` right after its `bal` (`zazozon el blohahal blezahol bal blul.` = not at both); a lone `vul` reply after a landmark list says the same (`zazozon el blohahal blezahol bal. vul.`). -->
+<!-- Agent summary: *and/or* (several listed items at once) = stack `a`{data-form=parser.JOIN_SERIES.and} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one}: `ae`{data-form=parser.JOIN_SERIES.and/or} (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e`{data-form=parser.JOIN_SERIES.or-exactly-one} alone = at most one: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`{data-form=parser.JOIN_SERIES.and/or}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u`{data-form=parser.JOIN_SERIES.not} join after it; the inner list is the one item before the `u`{data-form=parser.JOIN_SERIES.not} join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u`{data-form=parser.JOIN_SERIES.not} join: `vowurol veruvol vul.` A landmark list after a hook is denied as a whole by `blul` right after its `bal` (`zazozon el blohahal blezahol bal blul.` = not at both); a lone `vul` reply after a landmark list says the same (`zazozon el blohahal blezahol bal. vul.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #and-or-and-denying-a-whole-list | rows 5fa5a971b1c9 | prose df343d5c3625 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
@@ -68,7 +68,7 @@ row landmarkListDenial | word | allowed
   teach: zazozon el blohahal blezahol bal blul.
 -->
 
-When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**). It says that at least one of them is true, without saying how many.
+When English would allow several listed items at once (*and/or*), stack `a`{data-form=parser.JOIN_SERIES.and} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one} (**`ae`{data-form=parser.JOIN_SERIES.and/or}**). It says that at least one of them is true, without saying how many.
 
 > `zazozon vowurol veruvol vael.`
 >
@@ -76,7 +76,7 @@ When English would allow several listed items at once (*and/or*), stack `a` then
 >
 > "Azozon walks and/or runs."
 
-`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in place of `vael` and both at once is ruled out:
+`e`{data-form=parser.JOIN_SERIES.or-exactly-one} alone is still at most one, and closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is pick one. Put `vel` in place of `vael` and both at once is ruled out:
 
 > `zazozon vowurol veruvol vel.`
 >
@@ -84,9 +84,9 @@ When English would allow several listed items at once (*and/or*), stack `a` then
 >
 > "Azozon either walks or runs, not both."
 
-The open endings differ too. On plain `e`, open `-m` is *(optional)*: `zedudal zogudal zem` offers tea, coffee, or neither. On `ae`, open `-m` leaves the list open, as it does on an and-list. `zedudal zogudal zaem` is *tea and/or coffee (and possibly more)*: at least one of the two listed items still holds, and other items may be added.
+The open endings differ too. On plain `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *(optional)*: `zedudal zogudal zem` offers tea, coffee, or neither. On `ae`{data-form=parser.JOIN_SERIES.and/or}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open, as it does on an and-list. `zedudal zogudal zaem` is *tea and/or coffee (and possibly more)*: at least one of the two listed items still holds, and other items may be added.
 
-When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it. The inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X. To deny each item instead (*neither A nor B*), put the items straight before the `u` join, as in Beginner [negation](/joins#negation-u).
+When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u`{data-form=parser.JOIN_SERIES.not} join after it. The inner list is the one item before the `u`{data-form=parser.JOIN_SERIES.not} join, so this is single-item *not X* with the whole list as X. To deny each item instead (*neither A nor B*), put the items straight before the `u`{data-form=parser.JOIN_SERIES.not} join, as in Beginner [negation](/joins#negation-u).
 
 Watch whether the verbs' own list is closed before `vul`. When the verbs come straight before it, `vul` denies each verb:
 
@@ -133,7 +133,7 @@ A lone `vul` reply after a landmark list ([short replies](/fill-ask-jobs#short-r
 > "Azozon is at the house and the station." "No." (Azozon isn't at both.)
 
 ### Set joins with one item or none {#set-joins-with-one-item-or-none}
-<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings: the four of joins#join-endings (link, not restated), `-n` here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m` exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
+<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a`{data-form=parser.JOIN_SERIES.and} add, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} menu, `ua`{data-form=parser.JOIN_SERIES.everything-but} invert-add, `ue`{data-form=parser.JOIN_SERIES.anything-but} invert-menu, `ae`{data-form=parser.JOIN_SERIES.and/or} inclusive, `u`{data-form=parser.JOIN_SERIES.not} deny; endings: the four of joins#join-endings (link, not restated), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `zan` *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #set-joins-with-one-item-or-none | rows 473d24eaa584 | prose 25ebde1156f0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
@@ -148,7 +148,7 @@ row joinSeries.ae | word | allowed
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
 
-Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are the four [endings on a join](/joins#join-endings). Here `-n` makes a fixed phrase, or a name on `zan`. To know which table a join word is in, count the items before it.
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a`{data-form=parser.JOIN_SERIES.and} (add), `e`{data-form=parser.JOIN_SERIES.or-exactly-one} (menu), `ua`{data-form=parser.JOIN_SERIES.everything-but} and `ue`{data-form=parser.JOIN_SERIES.anything-but} (the same two with a leading `u`{data-form=parser.JOIN_SERIES.not}), `ae`{data-form=parser.JOIN_SERIES.and/or} (inclusive, the *and/or* join) and `u`{data-form=parser.JOIN_SERIES.not} (deny). The endings are the four [endings on a join](/joins#join-endings). Here `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes a fixed phrase, or a name on `zan`. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 
@@ -187,9 +187,9 @@ The two inclusive forms are easy to mix up. Closed `zael` says the item is enoug
 >
 > "at least tea"
 
-On `am`, `uam`, `uem` and `um`, open `-m` leaves the list open: *(and possibly more)*. On plain `e` it's *(optional)*, as in Beginner, so `zedudal zem` is *tea (optional)* next to `zedudal zel`, *the only option is tea*.
+On `am`, `uam`, `uem` and `um`, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open: *(and possibly more)*. On plain `e`{data-form=parser.JOIN_SERIES.or-exactly-one} it's *(optional)*, as in Beginner, so `zedudal zem` is *tea (optional)* next to `zedudal zel`, *the only option is tea*.
 
-With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `zer` is *any X*, and `zur` is *something other than X*. Compare `dur` with `dual` after the same name:
+With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the join stands for a member you aren't naming: `zar` is *some X*, `zer` is *any X*, and `zur` is *something other than X*. Compare `dur` with `dual` after the same name:
 
 > `zazozon dalazun dur vayebel.`
 >
@@ -230,7 +230,7 @@ With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `z
 | `zur` | unspecified empty leftover | *something else* / *someone else* |
 <!-- /generated -->
 
-A memory aid for this table: in the add and menu groups, the join with a leading `u` is the opposite of the join without it. `zal` is *nothing* and `zual` is *everything*; `zel` is *no options* and `zuel` is *anything goes*.
+A memory aid for this table: in the add and menu groups, the join with a leading `u`{data-form=parser.JOIN_SERIES.not} is the opposite of the join without it. `zal` is *nothing* and `zual` is *everything*; `zel` is *no options* and `zuel` is *anything goes*.
 
 > `zazozon dal vayebel.`
 >
@@ -244,9 +244,9 @@ A memory aid for this table: in the add and menu groups, the join with a leading
 >
 > "Azozon sees everything."
 
-Open `-m` adds *as far as I know* in every group but `ue`, where `zuem` is *anything offered*. That makes standalone `zuem` the second exception to the open ending, after plain `zem` ([endings on a join](/joins#join-endings)). `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
+Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know* in every group but `ue`{data-form=parser.JOIN_SERIES.anything-but}, where `zuem` is *anything offered*. That makes standalone `zuem` the second exception to the open ending, after plain `zem` ([endings on a join](/joins#join-endings)). `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
 
-Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular.
+Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`{data-form=form.roleLetter.joiner}, because *any cat* offers the cats one pick at a time, so the kind stays singular.
 
 > `yol duel gogozel vohurol.`
 >
@@ -254,7 +254,7 @@ Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is 
 >
 > "Hold any cat."
 
-The `-r` forms have the same readings as with one item, without the X: `zar` is *something*, `zer` is *anything*, and `zur` is *something else*.
+The `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} forms have the same readings as with one item, without the X: `zar` is *something*, `zer` is *anything*, and `zur` is *something else*.
 
 > `zazozon dur vayebel.`
 >
@@ -262,11 +262,11 @@ The `-r` forms have the same readings as with one item, without the X: `zar` is 
 >
 > "Azozon sees something else."
 
-Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*, and with items before it, `-n` instead names the bundle.
+Three rows end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*, and with items before it, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle.
 
-### A set phrase as one name (`-n`) {#named-phrase-n}
+### A set phrase as one name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) {#named-phrase-n}
 <a id="named-list"></a>
-<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
+<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #named-phrase-n | rows 9add29b2f8da | prose 1d21080d37b9 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
@@ -279,7 +279,7 @@ row reading.namedList | word | allowed
   teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
 -->
 
-Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). With items before it, the `-n` makes the whole list one name, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
+Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (under `/z/`, `/d/`, or `/b/`). With items before it, the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes the whole list one name, the way it names a person. Here are the same two items closed with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and then with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}:
 
 > `zobodel zubudal zal`
 >
@@ -293,9 +293,9 @@ Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Ro
 >
 > "bread and butter" (the familiar bundle)
 
-A list that isn't a set phrase keeps its usual join ending. Each item keeps its usual ending unless it is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both items are names and end in `-n` already.
+A list that isn't a set phrase keeps its usual join ending. Each item keeps its usual ending unless it is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both items are names and end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} already.
 
-**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; here the list is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
+**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; here the list is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
 
 ### Practice {#intermediate-practice}
 

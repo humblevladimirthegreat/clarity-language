@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- holder.md
 To report what someone else thinks or feels, you join their name onto the word that says how you know their view, so you never report someone's mind without saying how you know it. Someone else's plan, aim, or motive takes their name the same way. Once the name is on, the rest of the clause gives their view, not yours. The word that carries the name is still your own claim, and a few other things stay yours, such as the pronouns.
 
 ### Naming whose view a sentence gives {#naming-a-holder}
-<!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l` / `-m` / `-r`): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m` when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n` a name; `-r` someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x` after the ending = the person and their associates (`theyomazozonx`); `-lx` on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`) can be the holder. -->
+<!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x`{data-form=form.roleLetter.joiner} after the ending = the person and their associates (`theyomazozonx`); `-lx` on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`{data-form=form.roleLetter.joiner}) can be the holder. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #naming-a-holder | rows 1b2d5fc0de7b | prose a369ab8dac97 | confirmed by agent 2026-12-19, prose unchanged
 rows: 6 (src/grammar/knowing/holder.ts)
@@ -87,7 +87,7 @@ English *Azozon thinks…*, *she's upset*, and *he doubts it* report what is in 
 >
 > "I gather Alazun left."
 
-To give Azozon's view instead, join the name onto the channel. Keep the channel's own last letter (`-l`, `-m`, or `-r`) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`.
+To give Azozon's view instead, join the name onto the channel. Keep the channel's own last letter (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`.
 
 > `zalazun theyomazozon vudurul.`
 >
@@ -121,7 +121,7 @@ The name can go on any channel, the `/th/` words that say how you know, or on [M
 
 With the source, the claim stays yours to pass on. `zalazun thebamazozon vudurul.` gives Azozon's view instead, and you do not claim it yourself. English *Azozon says Alazun left* can mean either.
 
-The seam letter keeps its meaning. On a channel it is the [evidence strength](evidentiality.md#evidence-strength): `-l` when you could show your evidence, `-m` when you could describe it, and `-r` when you could only gesture at it. As on a plain channel, `-m` is the one to use when you're unsure how strong your evidence is.
+The seam letter keeps its meaning. On a channel it is the [evidence strength](evidentiality.md#evidence-strength): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you could show your evidence, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you could describe it, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when you could only gesture at it. As on a plain channel, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the one to use when you're unsure how strong your evidence is.
 
 > `zalazun theyolazozon vudurul.`
 >
@@ -135,7 +135,7 @@ The seam letter keeps its meaning. On a channel it is the [evidence strength](ev
 >
 > "Rumor has it Azozon thinks Alazun left."
 
-On MAY the seam letter is the [follow-up ending](/knowing#follow-up-endings-may), which says what you mean to do about the guess, so `zalazun thomarazozon vudurul.` is *maybe Azozon thinks Alazun left, who knows*. The name keeps its own `-n` at the end, and `-n` is never a seam.
+On MAY the seam letter is the [follow-up ending](/knowing#follow-up-endings-may), which says what you mean to do about the guess, so `zalazun thomarazozon vudurul.` is *maybe Azozon thinks Alazun left, who knows*. The name keeps its own `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} at the end, and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is never a seam.
 
 A holder's seam word is a [ground frame](evidentiality.md#carry-forward), as a channel is: your later statements with no channel of their own keep it, and a question skips it. After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it. A holder on MAY carries too, but MAY itself is part of the claim, so it covers only its own sentence.
 
@@ -149,12 +149,12 @@ The holder doesn't have to be a name. The holder word ends the way a noun for th
 
 | Ending | Holder |
 |--------|--------|
-| `-n` | a name |
-| `-r` | someone already named, English *he* / *she* / *they* (it [resumes](/pronouns#resume-r) them) |
-| [associative `-x`](/plurality#associative) after the ending | the person and their associates |
+| `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | a name |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | someone already named, English *he* / *she* / *they* (it [resumes](/pronouns#resume-r) them) |
+| [associative `-x`{data-form=form.roleLetter.joiner}](/plurality#associative) after the ending | the person and their associates |
 | `-lx` on a kind of person | some people of that kind |
 
-Every holder so far was a name on `-n`. Here are the other three rows in order, with Azozon named in the sentence before the first one:
+Every holder so far was a name on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Here are the other three rows in order, with Azozon named in the sentence before the first one:
 
 > `zazozon vowurol. zalazun theyomazozor vudurul.`
 >
@@ -174,9 +174,9 @@ Every holder so far was a name on `-n`. Here are the other three rows in order, 
 >
 > "I gather some people think Alazun left."
 
-For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*. A [tag](tag-pronouns.md#naming-with-a-tag), a label word that stays on the same person or thing, never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.
+For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*. A [tag](tag-pronouns.md#naming-with-a-tag), a label word that stays on the same person or thing, never goes in the seam, since the seam letter before its `w`{data-form=form.roleLetter.nextDescriber} would end a syllable mid-word.
 
-The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the conversation is about now, or the [generic pronoun](/pronouns#generic-pronoun), which means any person, as a rule. The generic pronoun takes no `-x`.
+The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the conversation is about now, or the [generic pronoun](/pronouns#generic-pronoun), which means any person, as a rule. The generic pronoun takes no `-x`{data-form=form.roleLetter.joiner}.
 
 > `xazozon theyomalen zalazun vudurul.`
 >

@@ -31,12 +31,12 @@ Inbound links: npm run page-refs -- firm-soft.md
 
 # Firm and soft {#speech-act-firm-and-soft}
 
-In Ageben you change one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. With a third ending, `-r`, you hold it for now and expect to revisit it.
+In Ageben you change one ending to say how firmly you hold a statement, question, or request: with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you stand behind it, and with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} you offer it softly. With a third ending, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, you hold it for now and expect to revisit it.
 
 ### Standing behind or offering softly {#firm-or-soft-act}
-<!-- Agent summary: Act word = `y` + act vowel + ending; the ending says how firmly you hold the act. `-l` → you stand behind it; `-m` → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. Each soft word takes its vowel's default word order (speech-moves.md#act-word-order): `yem zalazun vowurol.` verb second, `yom vowurol.` verb first. Unsure how firmly to hold an act → `-m` (knowing.md#when-unsure). `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`); the two combine (`yam zazozon thomam vowurol.` = for what it's worth, Azozon may walk). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). `yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`). Endings split: act and polar words are closed vowel words, their ending grades how you hold the word (ending traits: `-l` pinned, `-m` open); a reaction is a root word and keeps its root's endings, and `-n` on a `/y/` root makes a call (the `/y/` exceptions). A hook (`al` / `am` / …) adds a slot to the turn's opening (speech-moves#turn-edge), right before the act word (`zazozon vowurol. al yom vowurol zayan.`), or before a body that defaults to a statement (`zalazun vowurol. al zazozon vowurol.`). -->
+<!-- Agent summary: Act word = `y`{data-form=form.roleLetter.act} + act vowel + ending; the ending says how firmly you hold the act. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} → you stand behind it; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a`{data-form=parser.JOIN_SERIES.and} statement, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} question, `o`{data-form=parser.JOIN_SERIES.rank/more} command, `u`{data-form=parser.JOIN_SERIES.not} prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. Each soft word takes its vowel's default word order (speech-moves.md#act-word-order): `yem zalazun vowurol.` verb second, `yom vowurol.` verb first. Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure). `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`); the two combine (`yam zazozon thomam vowurol.` = for what it's worth, Azozon may walk). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). `yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`). Endings split: act and polar words are closed vowel words, their ending grades how you hold the word (ending traits: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open); a reaction is a root word and keeps its root's endings, and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a `/y/` root makes a call (the `/y/` exceptions). A hook (`al` / `am` / …) adds a slot to the turn's opening (speech-moves#turn-edge), right before the act word (`zazozon vowurol. al yom vowurol zayan.`), or before a body that defaults to a statement (`zalazun vowurol. al zazozon vowurol.`). -->
 
-Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`. English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*), and Ageben does it by changing the act word's ending. With `-l` you stand behind the act, and with `-m` you offer it and leave the other person free to take it up or not.
+Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`{data-form=form.roleLetter.act}, a vowel for the act, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*), and Ageben does it by changing the act word's ending. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you stand behind the act, and with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} you offer it and leave the other person free to take it up or not.
 
 Watch the ending of the first word, which makes this turn an order:
 
@@ -46,7 +46,7 @@ Watch the ending of the first word, which makes this turn an order:
 >
 > "Walk!"
 
-With `-m`, you ask for the same thing:
+With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, you ask for the same thing:
 
 > `yom vowurol.`
 >
@@ -62,22 +62,22 @@ You soften a statement the same way, which lets you put forward a view without i
 >
 > "For what it's worth, Azozon walks."
 
-The vowel marks the act as before (`a` statement, `e` question, `o` command, `u` prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l` word of each:
+The vowel marks the act as before (`a`{data-form=parser.JOIN_SERIES.and} statement, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} question, `o`{data-form=parser.JOIN_SERIES.rank/more} command, `u`{data-form=parser.JOIN_SERIES.not} prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word of each:
 
 <!-- table-source: closed@speech-moves.md#speech-act-statement-question-command+closed@firm-soft.md#firm-or-soft-act+closed@questions.md#question column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
 |--------|-----|-----|
-| **`yal`** | **statement**: claim or description | `a` add + `-l`: stand behind |
-| **`yam`** | **soft statement**: offered, not insisted (*for what it's worth*) | `a` add + `-m`: hold, but leave it open |
-| **`yel`** | **question**: yes/no and fill-in ask | `e` choice + `-l`: collapse to an answer |
-| **`yem`** | **soft question**: wonder, gentle ask, offer-like | `e` choice + `-m`: ask without pinning |
-| **`yol`** | **command**: instruction | `o` rank + `-l`: this is what to do |
-| **`yom`** | **request**: soft directive (*please…*) | `o` rank + `-m`: ask, don’t command |
-| **`yul`** | **prohibition**: *don’t…* (firm) | `u` undo + `-l`: take the action back |
-| **`yum`** | **soft prohibition**: *please don’t…* / *I’d rather you not…* | `u` undo + `-m`: prefer they don’t |
+| **`yal`** | **statement**: claim or description | `a`{data-form=parser.JOIN_SERIES.and} add + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: stand behind |
+| **`yam`** | **soft statement**: offered, not insisted (*for what it's worth*) | `a`{data-form=parser.JOIN_SERIES.and} add + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: hold, but leave it open |
+| **`yel`** | **question**: yes/no and fill-in ask | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} choice + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: collapse to an answer |
+| **`yem`** | **soft question**: wonder, gentle ask, offer-like | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} choice + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: ask without pinning |
+| **`yol`** | **command**: instruction | `o`{data-form=parser.JOIN_SERIES.rank/more} rank + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: this is what to do |
+| **`yom`** | **request**: soft directive (*please…*) | `o`{data-form=parser.JOIN_SERIES.rank/more} rank + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: ask, don’t command |
+| **`yul`** | **prohibition**: *don’t…* (firm) | `u`{data-form=parser.JOIN_SERIES.not} undo + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: take the action back |
+| **`yum`** | **soft prohibition**: *please don’t…* / *I’d rather you not…* | `u`{data-form=parser.JOIN_SERIES.not} undo + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: prefer they don’t |
 
-Act words and the polar words of a reply are closed vowel words: a fixed set of words built from `y`, vowels and an ending, not from a root. On them the ending says how you hold the word, as the [ending traits](knowing.md#ending-traits) predict: `-l` is pinned and `-m` is open. A reaction is built on a root instead, so it keeps its root's own endings, and `-n` on a `/y/` root makes a call. Those two are the `/y/` words whose endings don't follow the traits.
+Act words and the polar words of a reply are closed vowel words: a fixed set of words built from `y`{data-form=form.roleLetter.act}, vowels and an ending, not from a root. On them the ending says how you hold the word, as the [ending traits](knowing.md#ending-traits) predict: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is pinned and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is open. A reaction is built on a root instead, so it keeps its root's own endings, and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a `/y/` root makes a call. Those two are the `/y/` words whose endings don't follow the traits.
 
 The firm question `yel zalazun vowurol.` (*Does Alazun walk?*) asks for an answer. With `yem` you wonder about it, or ask gently:
 
@@ -95,7 +95,7 @@ In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` s
 >
 > "Please don't walk."
 
-A soft act word takes the [default word order](speech-moves.md#act-word-order) of its vowel's act: `yem zalazun vowurol.` puts the verb second, as a question does, and `yom vowurol.` puts it first, as a command does. When you aren't sure how firmly to hold an act, [use `-m`](knowing.md#when-unsure) and offer it. The other person can still take it up, and you haven't insisted on more than you meant.
+A soft act word takes the [default word order](speech-moves.md#act-word-order) of its vowel's act: `yem zalazun vowurol.` puts the verb second, as a question does, and `yom vowurol.` puts it first, as a command does. When you aren't sure how firmly to hold an act, [use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}](knowing.md#when-unsure) and offer it. The other person can still take it up, and you haven't insisted on more than you meant.
 
 **Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben has a different word for each. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up. The two combine in `yam zazozon thomam vowurol.`, *For what it's worth, Azozon may walk*: you offer, without insisting, that it could be so.
 
@@ -133,8 +133,8 @@ A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said b
 
 When there's no act word because the body defaults to a statement, the hook goes before the body: `zalazun vowurol. al zazozon vowurol.` (*Alazun walks. Additionally, Azozon walks.*)
 
-### For now (`-r`) {#act-for-now}
-<!-- Agent summary: Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r` is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r` word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
+### For now (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) {#act-for-now}
+<!-- Agent summary: Third act-word ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #act-for-now | rows 8e55e912770e | prose 5ee9976dcccb | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/speech/turns.ts)
@@ -145,7 +145,7 @@ row actFillAsk | word | closed
   no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness
 -->
 
-English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:
+English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:
 
 > `yul vowurol.`
 >
@@ -153,7 +153,7 @@ English marks a claim, question, or instruction as provisional with *for now*, *
 >
 > "Don't walk."
 
-With `-r`, you forbid it for now:
+With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, you forbid it for now:
 
 > `yur vowurol.`
 >
@@ -161,16 +161,16 @@ With `-r`, you forbid it for now:
 >
 > "Hold off on walking for now."
 
-`-r` goes on all four act vowels:
+`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes on all four act vowels:
 
 <!-- table-source: closed@firm-soft.md#act-for-now column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`yar`** | **provisional statement**: held until something better comes | *as things stand* / *for now, I take it that…* | `a` add + `-r`: a claim held for now |
-| **`yer`** | **working question**: asked to proceed, expect to re-ask | *just checking, …?* / *for now, is it…?* | `e` choice + `-r`: an ask for now |
-| **`yor`** | **command for now**: do this until told otherwise | *for now, …* / *go ahead and … for now* | `o` rank + `-r`: an instruction you expect to revisit |
-| **`yur`** | **hold off**: don't, for now | *hold off on …* / *don't … yet* | `u` undo + `-r`: take the action back, for now |
+| **`yar`** | **provisional statement**: held until something better comes | *as things stand* / *for now, I take it that…* | `a`{data-form=parser.JOIN_SERIES.and} add + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: a claim held for now |
+| **`yer`** | **working question**: asked to proceed, expect to re-ask | *just checking, …?* / *for now, is it…?* | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} choice + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: an ask for now |
+| **`yor`** | **command for now**: do this until told otherwise | *for now, …* / *go ahead and … for now* | `o`{data-form=parser.JOIN_SERIES.rank/more} rank + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: an instruction you expect to revisit |
+| **`yur`** | **hold off**: don't, for now | *hold off on …* / *don't … yet* | `u`{data-form=parser.JOIN_SERIES.not} undo + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: take the action back, for now |
 
 A provisional statement is still a statement. You say that Azozon walks, and you hold that until something better comes:
 
@@ -188,7 +188,7 @@ Use `yer` for a question you ask so that you can proceed, when you expect to ask
 >
 > "Just checking, does Azozon walk?"
 
-*For now* can sound gentle in English, but `-r` isn't the soft ending. A command for now is still a command, and the other person is to do it until you tell them otherwise:
+*For now* can sound gentle in English, but `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} isn't the soft ending. A command for now is still a command, and the other person is to do it until you tell them otherwise:
 
 > `yor vowurol.`
 >

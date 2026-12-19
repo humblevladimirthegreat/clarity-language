@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { pageSections } from "../lint/learning-order.js";
 import { checkGrammarFiles } from "./check.js";
-import { adoptableExamples, citedExamples, markableWitnesses, standsIn, teachingGaps, teachingProblems, type SectionsOf } from "./teaching.js";
+import { adoptableExamples, citedExamples, markableWitnesses, sectionExamples, standsIn, teachingGaps, teachingProblems, type SectionsOf } from "./teaching.js";
 import type { ConstructionRow } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -83,5 +83,11 @@ describe("teaching witnesses", () => {
     const uses = (text: string) => (text === "zazozon vowurol." ? ["sentenceEndMark"] : text === "zazozon" ? ["sentenceEndMark"] : ["other"]);
     assert.deepEqual(adoptableExamples(plain, [plain], sectionsFrom(page("zazozon vowurol.")), uses), ["zazozon vowurol."]);
     assert.deepEqual(adoptableExamples(plain, [plain], sectionsFrom(page("zodozel vowurol.")), uses), []);
+  });
+});
+
+describe("a fragment tag", () => {
+  it("leaves a section's examples as the untagged page's", () => {
+    assert.deepEqual(sectionExamples("Say `zazozon`{data-form=a.b} now."), sectionExamples("Say `zazozon` now."));
   });
 });

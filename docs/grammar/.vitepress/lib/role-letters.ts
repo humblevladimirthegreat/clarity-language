@@ -1,3 +1,5 @@
+import { stripFormTags } from '../../../../src/forms/form-tag.ts'
+
 /**
  * The role letters' uses, read from the role-letter table in `clause.md#role-letters` (its Ageben and Use columns), so
  * the inspect card and the mind map name a letter in the grammar's own words. Pure: the data loader passes the page in.
@@ -18,7 +20,7 @@ export function parseRoleLetters(markdown: string): RoleLetters {
   const letters: RoleLetters = {}
   for (const line of lines.slice(header + 2)) {
     if (!line.startsWith('|')) break
-    const [form = '', use = ''] = line.split('|').slice(1, 3).map((cell) => cell.trim().replace(/`/g, ''))
+    const [form = '', use = ''] = line.split('|').slice(1, 3).map((cell) => stripFormTags(cell.trim()).replace(/`/g, ''))
     const spelled = form.replace(/^\/|\/$/g, '')
     const letter = spelled.replace(/ɡ/g, 'g')
     if (!letter) continue

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { stripFormTags } from "./forms/form-tag.ts";
 import { formsOf } from "./forms/tables.ts";
 import { DIGIT_FORMS } from "./grammar/forms/digit.ts";
 import { pageSections } from "./lint/learning-order.ts";
@@ -10,7 +11,7 @@ import { loadSoundNames, type SoundNameGroup } from "./sound-names.ts";
 
 const rows = loadSoundNames();
 const inGroup = (g: SoundNameGroup) => rows.filter((r) => r.group === g);
-const page = (name: string) => readFileSync(grammarFile(name), "utf8");
+const page = (name: string) => stripFormTags(readFileSync(grammarFile(name), "utf8"));
 const cells = (line: string) => line.split("|").slice(1, -1).map((c) => c.trim());
 const unTick = (s: string) => s.replace(/^`|`$/g, "");
 const unStar = (s: string) => s.replace(/\*/g, "");

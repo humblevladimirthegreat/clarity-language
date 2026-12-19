@@ -232,3 +232,10 @@ describe("promptForPassage", () => {
     assert.ok(prompt.trimEnd().endsWith(`## Gloss lines\n\n1 ${glosses[0]}\n2 ${glosses[1]}`));
   });
 });
+
+describe("terminologyLabelGlosses — tags", () => {
+  it("reads a tagged span in the Gloss cell as the untagged one", () => {
+    const row = "| **DOER** | a `z`{data-form=none} *word* | x | y |";
+    assert.equal(terminologyLabelGlosses(row).get("DOER"), "a `z` word");
+  });
+});

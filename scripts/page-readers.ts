@@ -163,6 +163,7 @@ const WHOLE_SITE = [
   "scripts/engine-diff.ts",
   "scripts/english-helper-eval.ts",
   "scripts/english-helper-recall.ts",
+  "scripts/forms.ts",
   "scripts/free-english-diff-guard.ts",
   "scripts/free-english-review.ts",
   "scripts/hooks/procedure-at-edit.mjs",

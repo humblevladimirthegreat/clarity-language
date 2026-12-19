@@ -242,7 +242,7 @@ English *exactly as … as* is built the same way. `wuhuram` goes before `wewem`
 Other degree words go in the same place and say how close the resemblance is (`wamezem hewem bladozal` *a bit like a duck*).
 
 #### Like the model and nothing else (`hewel` / `gewel`) {#like-nothing-else}
-<!-- Agent summary: the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l` ≈ the list of models stops at B. -->
+<!-- Agent summary: the likeness relation word on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ the list of models stops at B. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #like-nothing-else | rows 1d50fc57b0fb | prose 01cf326c3b76 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/relations/core.ts)
@@ -256,7 +256,7 @@ row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
   reject: zodozel wewel bladozal gelazem vowurol.
 -->
 
-With `hewem`, the `bl-` word names one model, and the event or thing may resemble other models too. End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l` ends the list of models at the `bl-` word)
+With `hewem`, the `bl-` word names one model, and the event or thing may resemble other models too. End the same relation word in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-` word)
 
 > `zazozon hewel bladozal vowurol.`
 >
@@ -394,7 +394,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *hammer* | `ohowel` | 🔨 |
 | *duck* | `adozal` | 🦆 |
-| *mirror* / *like* / *like, and nothing else* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l` ends the list of models at the `bl-` word |
+| *mirror* / *like* / *like, and nothing else* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-` word |
 | *in-exchange-for* | `heham` | 💱 from *currency-exchange*: the arrows swap one side for the other |
 | *on-behalf-of* | `hanem` | 🪪 from *id*: the card stands as their face |
 
@@ -546,7 +546,7 @@ The `bl-` word right after **`hanem`** is the one acted for; the plain `/b/` is 
 
 z-Alazun | [h-like | bl-guard] | v-walk
 
-**`hewem`** (`-m`) says the walk resembles the guard's; **`hewel`** (`-l`) would add that it resembles nothing else.
+**`hewem`** (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) says the walk resembles the guard's; **`hewel`** (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) would add that it resembles nothing else.
 :::
 
 #### Fix it {#beginner-fix-it}

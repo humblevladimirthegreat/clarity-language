@@ -99,10 +99,10 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 
 **Related form:** habitual *always* uses [`hual`](/restrictors), the restrictor that says a claim holds at every time.
 
-**Related form:** *not a dog* uses [negation `u`](/joins#negation-u) (`gul`): a join with the vowel `u` after one item denies that item, and here the item is the kind.
+**Related form:** *not a dog* uses [negation `u`{data-form=form.forceVowel.not}](/joins#negation-u) (`gul`): a join with the vowel `u`{data-form=form.forceVowel.not} after one item denies that item, and here the item is the kind.
 
 ### The same, or basically the same {#identity-endings}
-<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l` pinned, `-m` open). `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
+<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity-endings | rows 4f6f4b94667f | prose a2ec1d57b87d | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
@@ -114,14 +114,14 @@ row reading.looseIdentityHostless | word | allowed
   teach: zahelan danal gorem varuyol.
 -->
 
-To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person. With the ending `-m` instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
+To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you stand behind it: the two names pick out one person. With the ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `-l` | stand behind the match (closed) | *is* (the same as) |
-| `-m` | leave the match open | *same for our purposes* / *basically* |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | stand behind the match (closed) | *is* (the same as) |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | leave the match open | *same for our purposes* / *basically* |
 
-The two endings keep their [ending traits](/knowing#ending-traits): pinned `-l` is fixed and exact, and open `-m` is loose, the match approximate.
+The two endings keep their [ending traits](/knowing#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is fixed and exact, and open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is loose, the match approximate.
 
 These two sentences use the same two names. Watch the ending of the middle word:
 
@@ -137,7 +137,7 @@ These two sentences use the same two names. Watch the ending of the middle word:
 >
 > "Alazun is basically Azozon."
 
-Use `-l` when you claim the match outright, and `-m` when you mean only *basically*.
+Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you claim the match outright, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you mean only *basically*.
 
 With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*. Put it after the noun, as you put [`gorel`](/predication#identity).
 

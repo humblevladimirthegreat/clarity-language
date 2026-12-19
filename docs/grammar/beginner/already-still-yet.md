@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- already-still-yet.md
 You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*. For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.
 
 ### How far a change has come {#stage-of-change}
-<!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
+<!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} could change back, or you do not know (default); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w`{data-form=form.roleLetter.nextDescriber} in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stage-of-change | rows 334806859eec | prose d13218a2f920 | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/residue/phase.ts)
@@ -191,11 +191,11 @@ The word `huvum` can also end a standing order, a command with `hual` or with li
 
 This command ends the order and leaves walking allowed. The prohibition `yul vowurol.` (*don't walk*) [ends the order too](restrictors.md), but it forbids walking from then on as well.
 
-The ending on these four words is the [settled-to-passing scale](knowing.md#settled-to-passing), read as how settled the current stage is. `-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon. On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`.
+The ending on these four words is the [settled-to-passing scale](knowing.md#settled-to-passing), read as how settled the current stage is. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is not expected to change back, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} could change back, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} holds only for now: it is likely to change back soon. On *not yet*, the scale reads as how firmly you expect the change instead: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is sure to come, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is expected, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} may never come. [When you're not sure](knowing.md#when-unsure), use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 <!-- table-source: overlay@already-still-yet.md#stage-of-change column=3 -->
 <!-- cheat-sheet: knowing-intending -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | *already* | how settled the stage is | `havel` *already, for good* | `havem` *already* | `haver` *already, for now* |
 | *still* | how settled the stage is | `hawul` *still, and it will keep on* | `hawum` *still* | `hawur` *still, for now*: about to end |
@@ -222,7 +222,7 @@ Here is *already* with all three endings, with Alazun's leaving as the change:
 >
 > "Alazun has already left, for now."
 
-*Still* and *no longer* take `-l` and `-r` the same way:
+*Still* and *no longer* take `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the same way:
 
 > `zazozon hawul vowurol.`
 >
@@ -248,7 +248,7 @@ Here is *already* with all three endings, with Alazun's leaving as the change:
 >
 > "Azozon has stopped walking for now." (expected to start again)
 
-Here is *not yet* with `-l` and then with `-r`:
+Here is *not yet* with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and then with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}:
 
 > `zalazun thelol vudurul.`
 >
@@ -284,7 +284,7 @@ When only one `/ɡ/` adjective is still or no longer so, write the same word und
 >
 > "Azozon sees a cat that is still sleepy."
 
-The other three words, *already*, *not yet*, and *no longer*, work the same way. The `w` replaces the word's own role letter, so *not yet* is `welom`:
+The other three words, *already*, *not yet*, and *no longer*, work the same way. The `w`{data-form=form.roleLetter.nextDescriber} replaces the word's own role letter, so *not yet* is `welom`:
 
 | Ageben | English |
 |--------|---------|

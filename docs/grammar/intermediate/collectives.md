@@ -46,7 +46,7 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 
 ### Who counts in the group {#associate-set-resolution}
 <a id="associate-resolution"></a>
-<!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
+<!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x`{data-form=form.roleLetter.joiner} (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x`{data-form=form.roleLetter.joiner} like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #associate-set-resolution | rows b6cfa7655f88 | prose 6732a4b42254 | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/plurality.ts)
@@ -66,7 +66,7 @@ row reserved.pluralOnPos | word | open | rejects pluralOnPos
   reject: zazozon vowurol hurolx.
 -->
 
-English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say.
+English *Azozon and them* doesn't say who belongs. Ageben [`-x`{data-form=form.roleLetter.joiner}](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say.
 
 > `zazozonx vowurol.`
 >
@@ -82,7 +82,7 @@ When the list matters, name the members with a [join](/joins) such as `zal` *and
 >
 > "Azozon and Alazun walk."
 
-When it doesn't matter, leave `-x` as it is, and the listener guesses in this order: a group already named in the conversation, then the obvious group in the scene (this meeting, this household). With neither cue the group stays open, and the listener may or may not be in it.
+When it doesn't matter, leave `-x`{data-form=form.roleLetter.joiner} as it is, and the listener guesses in this order: a group already named in the conversation, then the obvious group in the scene (this meeting, this household). With neither cue the group stays open, and the listener may or may not be in it.
 
 A list you joined earlier is a group already named. Once Azozon and Alazun have walked together, Azozon's associates are Alazun:
 
@@ -92,7 +92,7 @@ A list you joined earlier is a group already named. Once Azozon and Alazun have 
 >
 > "Azozon and Alazun walk. Azozon and associates run." (Azozon and Alazun)
 
-If the wrong reading would matter, say so. Use `aya` or a join for *you and I*. For *not you*, one way is `-x` on the speaker word, `uwenx`, which leaves the listener out:
+If the wrong reading would matter, say so. Use `aya` or a join for *you and I*. For *not you*, one way is `-x`{data-form=form.roleLetter.joiner} on the speaker word, `uwenx`, which leaves the listener out:
 
 > `zuwenx vowurol.`
 >
@@ -115,10 +115,10 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 | Obvious group in the scene | this meeting, this household | the scene’s default group |
 | Open | no further cue | the listener may or may not be in the set |
 
-**Compare with:** a [topic word](topic.md#topic-groups) takes `-x` like any noun (`xazozonx`, *now, about Azozon and associates*). The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`.
+**Compare with:** a [topic word](topic.md#topic-groups) takes `-x`{data-form=form.roleLetter.joiner} like any noun (`xazozonx`, *now, about Azozon and associates*). The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`{data-form=form.roleLetter.joiner}.
 
 ### Verbs (`/v/`): collective {#verbs-v}
-<!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x` → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x` → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
+<!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} on a verb, after its ending = collective: one shared act. No verb `-x`{data-form=form.roleLetter.joiner} → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x`{data-form=form.roleLetter.joiner} = who is in the group; verb `-x`{data-form=form.roleLetter.joiner} = they did it as one act. Named person + verb `-x`{data-form=form.roleLetter.joiner} = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x`{data-form=form.roleLetter.joiner} = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x`{data-form=form.roleLetter.joiner} → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x`{data-form=form.roleLetter.joiner} → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #verbs-v | rows 5357a9484caf | prose 1ef5d2b0cb02 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/joins/clauses.ts)
@@ -130,7 +130,7 @@ row join.plural.v | word | allowed
   teach: zayan varx. ; zayan valx.
 -->
 
-English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
+English *they walk* doesn't say whether it was one shared outing. Put `-x`{data-form=form.roleLetter.joiner} on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`{data-form=form.roleLetter.joiner}, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
 
 > `zazozonx vozuyel.`
 >
@@ -144,7 +144,7 @@ English *they walk* doesn't say whether it was one shared outing. Put `-x` on th
 >
 > "They sing as one performance." (Azozon and associates)
 
-Noun `-x` says who is in the group, and verb `-x` says they did it as one act. That's why `-x` on the verb adds no associates to a plain name:
+Noun `-x`{data-form=form.roleLetter.joiner} says who is in the group, and verb `-x`{data-form=form.roleLetter.joiner} says they did it as one act. That's why `-x`{data-form=form.roleLetter.joiner} on the verb adds no associates to a plain name:
 
 > `zazozon vozuyelx.`
 >
@@ -152,9 +152,9 @@ Noun `-x` says who is in the group, and verb `-x` says they did it as one act. T
 >
 > "Azozon sings jointly."
 
-Azozon is the only one named here, and still this is no solo, because unnamed others share the act. For *Azozon and associates sing*, the `-x` goes on the noun, as in the first example.
+Azozon is the only one named here, and still this is no solo, because unnamed others share the act. For *Azozon and associates sing*, the `-x`{data-form=form.roleLetter.joiner} goes on the noun, as in the first example.
 
-A singular noun such as `uvayal` *family* names a group already. With verb `-x`, that group acts as one unit:
+A singular noun such as `uvayal` *family* names a group already. With verb `-x`{data-form=form.roleLetter.joiner}, that group acts as one unit:
 
 > `zuvayal vowurolx.`
 >
@@ -165,9 +165,9 @@ A singular noun such as `uvayal` *family* names a group already. With verb `-x`,
 | Ageben | Use | English |
 |--------|-----|---------|
 | subject set + singular `/v/` | how they act is left open | *they walk* (together, separately, or don’t care) |
-| subject set + `/v/`…`-x` | collective: one shared act | *they walk as one outing* |
-| named person + `/v/`…`-x` | joint doing; unnamed others share the act | *Azozon sings jointly* (not a solo) |
-| group-kind singular (*the family*) + `/v/`…`-x` | the group acts as one unit | *the family walks as one unit* |
+| subject set + `/v/`…`-x`{data-form=form.roleLetter.joiner} | collective: one shared act | *they walk as one outing* |
+| named person + `/v/`…`-x`{data-form=form.roleLetter.joiner} | joint doing; unnamed others share the act | *Azozon sings jointly* (not a solo) |
+| group-kind singular (*the family*) + `/v/`…`-x`{data-form=form.roleLetter.joiner} | the group acts as one unit | *the family walks as one unit* |
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | English |
@@ -177,9 +177,9 @@ A singular noun such as `uvayal` *family* names a group already. With verb `-x`,
 | `zazozon vozuyelx` | *Azozon sings jointly* (not a solo) |
 | `zuvayal vowurolx` | *the family walks as one unit* |
 
-A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
+A `/v/` join word is a verb too, so it takes the same `-x`{data-form=form.roleLetter.joiner}: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
 
-A counted object follows the same rule. With a group subject and a verb without `-x`, the sentence doesn't say whether the count is each member's (*apiece*) or the total. Verb `-x` makes the count the total for one shared act.
+A counted object follows the same rule. With a group subject and a verb without `-x`{data-form=form.roleLetter.joiner}, the sentence doesn't say whether the count is each member's (*apiece*) or the total. Verb `-x`{data-form=form.roleLetter.joiner} makes the count the total for one shared act.
 
 > `zazozon zalazun zal dogozelx gragel vayebel.`
 >
@@ -193,7 +193,7 @@ A counted object follows the same rule. With a group subject and a verb without 
 >
 > "Azozon and Alazun see three cats between them."
 
-A resume copies the stem and drops whatever followed it, as a plain resume of a verb with *can* in it drops the *can* ([can and can't](/can-and-cant#can)). So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:
+A resume copies the stem and drops whatever followed it, as a plain resume of a verb with *can* in it drops the *can* ([can and can't](/can-and-cant#can)). So a plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:
 
 > `zazozon vozuyelx. zalazun vozuyer.`
 >
@@ -201,7 +201,7 @@ A resume copies the stem and drops whatever followed it, as a plain resume of a 
 >
 > "Azozon sings jointly. Alazun sings too."
 
-To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one shared act*):
+To keep it collective, keep the `-x`{data-form=form.roleLetter.joiner} on the resume as well, `-rx` (*still as one shared act*):
 
 > `zazozon vozuyelx. zalazun vozuyerx.`
 >
@@ -212,7 +212,7 @@ To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one
 **Related form:** *three times* uses a [number](/numbers) under `/h/`; *always* uses `hual`.
 
 ### Each other {#reciprocal}
-<!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m` `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l` `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
+<!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #reciprocal | rows 1eff33490a9f | prose 08f8cf5dd8ab | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
@@ -236,7 +236,7 @@ For *each other*, join the people in `/z/` and add **`hewum`** after the verb. T
 
 English *each other* sits where an object would, but don't write a resume in `/d/` for it. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again.
 
-The ending says how strict the *each other* is. `-m` is the everyday *each other* / *one another*, where it only has to go both ways in general. With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one. Three people show the difference:
+The ending says how strict the *each other* is. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the everyday *each other* / *one another*, where it only has to go both ways in general. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, **`hewul`** is strictly pairwise: every one of them does it to every other one. Three people show the difference:
 
 > `zazozon zalazun zahelan zal vayebel hewum.`
 >
@@ -250,13 +250,13 @@ The ending says how strict the *each other* is. `-m` is the everyday *each other
 >
 > "Azozon, Alazun and Ahelan each see both of the others."
 
-In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on this root.
+In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word on this root.
 
 **Compare with:** `thewum blarl` on `/th/` is *if and only if* ([causation](/causation#only-if)). On `/h/` with no `/b/`, the same root is *each other*.
 
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
-<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
+<!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x`{data-form=form.roleLetter.joiner} → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`{data-form=parser.JOIN_SERIES.and}: one plain `/ɡ/` word applies to each member; with `-x`{data-form=form.roleLetter.joiner} it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.roleLetter.joiner}. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x`{data-form=form.roleLetter.joiner} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.roleLetter.joiner} (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x`{data-form=form.roleLetter.joiner} on the noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #adjectives-g | rows 6bcdf1f7b8d6 | prose 15414cd349ac | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
@@ -273,7 +273,7 @@ row shared.collective | partner | allowed
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
 
-English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
+English *the boxes are heavy* can mean each box or the pile. Put `-x`{data-form=form.roleLetter.joiner} on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`{data-form=form.roleLetter.joiner}, the adjective leaves open whether it holds of each member or of the whole pile.
 
 > `zavonalx garolem.`
 >
@@ -287,14 +287,14 @@ English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adj
 >
 > "The file-boxes are heavy as a pile." (but not individually)
 
-With `-x`, a pile can be heavy when no single box is.
+With `-x`{data-form=form.roleLetter.joiner}, a pile can be heavy when no single box is.
 
 | Ageben | Use | English |
 |--------|-----|---------|
 | plural noun or list + singular `/ɡ/` | each member, or don’t care | *the boxes are heavy* |
-| plural noun or list + `/ɡ/`…`-x` | collective: the set as one pile | *heavy as a pile* |
+| plural noun or list + `/ɡ/`…`-x`{data-form=form.roleLetter.joiner} | collective: the set as one pile | *heavy as a pile* |
 
-After nouns joined into a list with `a` ([joins](/joins)), one plain `/ɡ/` word applies to each member:
+After nouns joined into a list with `a`{data-form=parser.JOIN_SERIES.and} ([joins](/joins)), one plain `/ɡ/` word applies to each member:
 
 > `zavonal zuwal zal garolem.`
 >
@@ -302,9 +302,9 @@ After nouns joined into a list with `a` ([joins](/joins)), one plain `/ɡ/` word
 >
 > "The file-box and the tool are each heavy."
 
-With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*.
+With `-x`{data-form=form.roleLetter.joiner}, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*.
 
-`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names.
+`-x`{data-form=form.roleLetter.joiner} on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names.
 
 > `zalazun zazozon zal gorelx blagayulx.`
 >
@@ -321,11 +321,11 @@ With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is 
 | `zavonalx garolem` | *the file-boxes are heavy* (members / plain) |
 | `zavonalx garolemx` | *the file-boxes are heavy collectively* |
 
-In `zuvayal gagalam`, nothing takes `-x`: `uvayal` *family* is a singular noun, and *vast* is the size of the family as a group.
+In `zuvayal gagalam`, nothing takes `-x`{data-form=form.roleLetter.joiner}: `uvayal` *family* is a singular noun, and *vast* is the size of the family as a group.
 
 `-rx` on `/ɡ/` resumes a prior collective adjective (*still collectively so*).
 
-For *red books*, put `-x` on the noun and leave the color word plain, since each book is red on its own:
+For *red books*, put `-x`{data-form=form.roleLetter.joiner} on the noun and leave the color word plain, since each book is red on its own:
 
 > `zanalx gerulol.`
 >
@@ -333,7 +333,7 @@ For *red books*, put `-x` on the noun and leave the color word plain, since each
 >
 > "The books are red."
 
-A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here the trait belongs to one person, so nothing takes `-x`:
+A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here the trait belongs to one person, so nothing takes `-x`{data-form=form.roleLetter.joiner}:
 
 > `zazozon gugowul hual.`
 >
@@ -341,10 +341,10 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 >
 > "Azozon is always quiet."
 
-**Related form:** who is in the set uses [`-x` on the noun](/plurality#associative).
+**Related form:** who is in the set uses [`-x`{data-form=form.roleLetter.joiner} on the noun](/plurality#associative).
 
 ### Addressing several people
-<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
+<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.roleLetter.joiner} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #addressing-several-people | rows 17f5246dd8be | prose 579f1b82bfa7 | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/plurality.ts)
@@ -365,7 +365,7 @@ row word.softWe | word | allowed
   teach: zayam vowurol.
 -->
 
-English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
+English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x`{data-form=form.roleLetter.joiner} (`awanx`) names everyone this turn addresses.
 
 > `zawan vehohel.`
 >
@@ -379,7 +379,7 @@ English *you* doesn't say whether you are talking to one person or several. Ageb
 >
 > "You all sit."
 
-*Everyone this turn addresses* is everyone the turn’s calls named, plus anyone you were already addressing. A [call](/speech-moves#vocative) is `/y/` before a name in `-n`, such as `yazozon`. Call two people, and `awanx` covers them both:
+*Everyone this turn addresses* is everyone the turn’s calls named, plus anyone you were already addressing. A [call](/speech-moves#vocative) is `/y/` before a name in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, such as `yazozon`. Call two people, and `awanx` covers them both:
 
 > `yazozon yalazun zawanx vehohel.`
 >
@@ -405,10 +405,10 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 >
 > "We walk, if you're coming along."
 
-**Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
+**Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x`{data-form=form.roleLetter.joiner} ([plurality](/plurality#associative)).
 
 ### Vocatives (`/y/`)
-<!-- Agent summary: group call at the start of a turn = `-x` on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n` (or resumes with `-r`) → a kind you address takes `-n` as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l` / `-m`) calls no one → no `-x`. -->
+<!-- Agent summary: group call at the start of a turn = `-x`{data-form=form.roleLetter.joiner} on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (or resumes with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → a kind you address takes `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) calls no one → no `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #vocatives-y | rows 1e1a0f42278d | prose cbfa6087b857 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/plurality.ts)
@@ -422,7 +422,7 @@ row pluralInterjection | word | open | rejects pluralInterjection
   reject: yogozelx.
 -->
 
-To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun. That names who you are talking to as the [set built on the call word](/plurality#associative).
+To call a group at the start of a turn, put `-x`{data-form=form.roleLetter.joiner} on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun. That names who you are talking to as the [set built on the call word](/plurality#associative).
 
 > `yazozon.`
 >
@@ -436,7 +436,7 @@ To call a group at the start of a turn, put `-x` on the call word (the vocative,
 >
 > "Hey, Azozon and associates!"
 
-A call ends in `-n` (or resumes with `-r`), so a kind you address takes `-n` as a title. To call the cats, turn `ogozel` *cat* into the title `ogozen`, then add `-x`:
+A call ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (or resumes with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}), so a kind you address takes `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a title. To call the cats, turn `ogozel` *cat* into the title `ogozen`, then add `-x`{data-form=form.roleLetter.joiner}:
 
 > `yogozenx.`
 >
@@ -444,7 +444,7 @@ A call ends in `-n` (or resumes with `-r`), so a kind you address takes `-n` as 
 >
 > "Hey, cats!"
 
-An interjection (`-l` / `-m`) calls no one, so it takes no `-x`.
+An interjection (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) calls no one, so it takes no `-x`{data-form=form.roleLetter.joiner}.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -462,8 +462,8 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 >
 > "Hey, you all!"
 
-### Every word that takes `-x` {#where-x-sits}
-<!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
+### Every word that takes `-x`{data-form=form.roleLetter.joiner} {#where-x-sits}
+<!-- Agent summary: all `-x`{data-form=form.roleLetter.joiner} hosts; on each, `-x`{data-form=form.roleLetter.joiner} = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`{data-form=form.wordMark.approximateSeam}, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x`{data-form=form.roleLetter.joiner} = collective event, one shared act; `/ɡ/`…`-x`{data-form=form.roleLetter.joiner} = collective property, the set as one pile. Inner words of a non-opaque span take `-x`{data-form=form.roleLetter.joiner} for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x`{data-form=form.roleLetter.joiner} and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #where-x-sits | rows d2607a22fa64 | prose 04f3a1efa6fc | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
@@ -475,29 +475,29 @@ row pluralOnPos | word | allowed | rejects pluralOnPos
   reject: zazozon vowurol hurolx.
 -->
 
-On each word that takes it, `-x` means the [set built on the word](/plurality#associative). Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
+On each word that takes it, `-x`{data-form=form.roleLetter.joiner} means the [set built on the word](/plurality#associative). Beginner already used `-x`{data-form=form.roleLetter.joiner} on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
 
 | Word | Use | English |
 |------|-----|---------|
-| nouns `/z/` `/d/` `/b/` | the anchor and associates (name / resume / role pointer); some of the kind (`-lx` / `-mx`) | *Azozon and associates*; *some dogs* |
+| nouns `/z/` `/d/` `/b/` | the anchor and associates (name / resume / role pointer); some of the kind (`-lx` / `-mx`{data-form=form.wordMark.approximateSeam}) | *Azozon and associates*; *some dogs* |
 | [topic word](topic.md#topic-groups) `/x/` | the group as the topic | *now, about Azozon and associates* |
 | holder, the person whose view a sentence gives | the holder and associates; some people of the kind (`-lx`) | *Azozon and co. think*; *some people think* |
 | vocatives `/y/` | the one you call and associates: group address | *hey, cats*; *hey, Ahelan and associates* |
 | person-role specials | speaker’s people / address set (an [exception](/plurality#person-role-x)) | *I and my people*; *you all* |
 | join `-rx` (`zarx`) | [unnamed group](/joins#unspecified-member-r-phrase) of members | *some ones* / *some of them* |
-| `/v/`…`-x` | collective event: the set taken as one unit | one shared act |
-| `/ɡ/`…`-x` | collective property: the set taken as one unit | the set as one pile |
-| inner words of a non-opaque span | group reference inside the span | `-x` on those inner words |
+| `/v/`…`-x`{data-form=form.roleLetter.joiner} | collective event: the set taken as one unit | one shared act |
+| `/ɡ/`…`-x`{data-form=form.roleLetter.joiner} | collective property: the set taken as one unit | the set as one pile |
+| inner words of a non-opaque span | group reference inside the span | `-x`{data-form=form.roleLetter.joiner} on those inner words |
 
-The first eight rows fall into two groups. On the first six, the word stands for the set itself. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`). A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates. A call addresses a group the same way (`yogozenx`).
+The first eight rows fall into two groups. On the first six, the word stands for the set itself. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`). A topic word and a holder take `-x`{data-form=form.roleLetter.joiner} as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x`{data-form=form.roleLetter.joiner} gives the view of a person and their associates. A call addresses a group the same way (`yogozenx`).
 
-The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
+The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for one member you aren't naming, and with `-x`{data-form=form.roleLetter.joiner} it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
 
-On a verb or an adjective, `-x` doesn't say who is in the group. It takes the set as one unit: the event is one shared act, or the property holds of the set as one pile.
+On a verb or an adjective, `-x`{data-form=form.roleLetter.joiner} doesn't say who is in the group. It takes the set as one unit: the event is one shared act, or the property holds of the set as one pile.
 
-The last row is about spans. Inside a span that isn't opaque, such as a [cite](/spans#writing), the inner words are Ageben and take `-x` for a group as they do outside. An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x` to read.
+The last row is about spans. Inside a span that isn't opaque, such as a [cite](/spans#writing), the inner words are Ageben and take `-x`{data-form=form.roleLetter.joiner} for a group as they do outside. An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x`{data-form=form.roleLetter.joiner} to read.
 
-**Related form:** a count uses a [number](/numbers) on `/ɡ/` (digitless `gral` is *more than one*, and `gragel` is *three*). `-x` and a count can combine (`zogozelx gragel`).
+**Related form:** a count uses a [number](/numbers) on `/ɡ/` (digitless `gral` is *more than one*, and `gragel` is *three*). `-x`{data-form=form.roleLetter.joiner} and a count can combine (`zogozelx gragel`).
 
 ### Practice {#intermediate-practice}
 

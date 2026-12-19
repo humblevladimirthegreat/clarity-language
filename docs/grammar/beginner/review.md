@@ -303,7 +303,7 @@ z-sandwich | [near | bl-speaker]
 
 education
 
-*Education* is the abstract sense of the root, so it takes **`-m`**; `uzahal` is a *school*.
+*Education* is the abstract sense of the root, so it takes **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}**; `uzahal` is a *school*.
 
 **Rule:** [First mention, abstract](word-endings.md#abstract-m)
 :::
@@ -399,7 +399,7 @@ z-helmet | g-physical-met-lasting
 
 z-Azozon | d-episode-patient-punch | v-see
 
-Part **`d`** names who the punch happens to; **`z`** is who punches.
+Part **`d`{data-form=form.roleLetter.object}** names who the punch happens to; **`z`{data-form=form.roleLetter.subject}** is who punches.
 
 **Rule:** [The undergoer](roles.md#the-undergoer-d)
 :::
@@ -423,7 +423,7 @@ A wood basket is a kind of basket, so *basket* comes last; `zabowaxulol` would b
 
 y-Ahelan | y-soft-prohibition | v-run
 
-**`-m`** asks softly; **`yul`** is a firm *don't*.
+**`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** asks softly; **`yul`** is a firm *don't*.
 
 **Rule:** [Standing behind or offering softly](firm-soft.md#firm-or-soft-act)
 :::
@@ -471,7 +471,7 @@ z-Alazun | g-angry-th-episode
 
 z-Ahelan | v-cook | [th-physical-ought-tryout | bl-←episode-agent.self]
 
-**`-r`** is a tryout; **`thobathem`** would be unasked advice, not a try.
+**`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}** is a tryout; **`thobathem`** would be unasked advice, not a try.
 
 **Rule:** [Ought for a sake](ought-for-a-sake.md#sake-force)
 :::
@@ -483,7 +483,7 @@ z-Ahelan | v-cook | [th-physical-ought-tryout | bl-←episode-agent.self]
 
 z-Azozon | h-still | v-walk
 
-**`-m`** says it goes on and could change; **`hawur`** would say it is about to end.
+**`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** says it goes on and could change; **`hawur`** would say it is about to end.
 
 **Rule:** [Already, still, not yet, no longer](already-still-yet.md#stage-of-change)
 :::
@@ -495,7 +495,7 @@ z-Azozon | h-still | v-walk
 
 z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 
-**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed.
+**`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}** says the speaking broke a rule Alazun could have kept; **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** is a plain cause, with no fault claimed.
 
 **Rule:** [Fault](fault.md#fault)
 :::
@@ -507,7 +507,7 @@ z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 
 z-speaker | v-dance | th-competence-met-for-a-while-STAYING-LINGERING
 
-Savoring stays in the feeling, so the urge is **`a`**; **`e`** would want to act on someone.
+Savoring stays in the feeling, so the urge is **`a`{data-form=form.forceVowel.and}**; **`e`{data-form=form.forceVowel.orExactlyOne}** would want to act on someone.
 
 **Rule:** [The four urges](how-you-feel.md#urges)
 :::
@@ -561,7 +561,7 @@ eraser
 
 magnify
 
-The first is *an eraser*, the second *a magnifier*. Both end in `w` plus a vowel, so both are tools. `wu` takes something away (an eraser rubs out marks); `we` is one compact tool.
+The first is *an eraser*, the second *a magnifier*. Both end in `w`{data-form=form.roleLetter.nextDescriber} plus a vowel, so both are tools. `wu`{data-form=form.numberWord.exponentDown} takes something away (an eraser rubs out marks); `we` is one compact tool.
 
 **Rule:** [Root tails](root-tails.md#root-tails)
 :::

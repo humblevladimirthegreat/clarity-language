@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { claritishLessons } from "../docs/grammar/.vitepress/lib/reading-order.js";
-import { readFormula, readSheet, readSwap } from "./claritish-editor/sheet.js";
+import { cellEnglish, plain, readFormula, readSheet, readSwap } from "./claritish-editor/sheet.js";
 import { loadClaritishKeywords, parseClaritishKeywords } from "./claritish-keywords.js";
 import { buildClaritishPack, claritishGuid, claritishReleaseTag, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
 import { spans } from "./lint/cheat-sheet-tables.js";
@@ -165,5 +165,14 @@ describe("claritishReleaseTag", () => {
     assert.throws(() => claritishReleaseTag({ ...pack, notes: [] }), /no notes/);
     const untagged = pack.notes.map((n) => ({ ...n, tags: n.tags.filter((t) => !t.endsWith(`::${pack.releaseId}`)) }));
     assert.throws(() => claritishReleaseTag({ ...pack, notes: untagged }), /no release tag/);
+  });
+});
+
+describe("tagged sheet spans", () => {
+  it("read as the untagged ones", () => {
+    assert.deepEqual(readFormula("Sake word: `th`{data-form=none} + sake + ending."), readFormula("Sake word: `th` + sake + ending."));
+    assert.deepEqual(readSwap("`g`{data-form=none} for `th`{data-form=none}"), { to: "g", from: "th" });
+    assert.equal(cellEnglish("`ahu`{data-form=none} autonomy"), "autonomy");
+    assert.equal(plain("a `-r`{data-form=none} b"), "a -r b");
   });
 });

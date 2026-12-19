@@ -68,7 +68,7 @@ The rest of your sentence stays outside the box. Your act word and your stance w
 Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem zalazun vowurol] vezuyol.` is *Azozon said, “I doubt Alazun walks.”*
 
 ### Topics in a quote {#topic-quotes}
-<!-- Agent summary: a cite is a closed box, so a topic never carries into it or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
+<!-- Agent summary: a cite is a closed box, so a topic never carries into it or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #topic-quotes | rows 487ad47abd3b | prose ce43656628dc | first stamp by agent 2026-12-16
 rows: 1 (src/grammar/spans/words.ts)
@@ -96,7 +96,7 @@ A cite can also start partway through someone's talk. A `zalen` in it, with no `
 >
 > "Alazun said, “It is small.”" (whatever Alazun's topic was)
 
-When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so to say what the quoted topic is, put its `/x/` word inside the brackets. A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.
+When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so to say what the quoted topic is, put its `/x/` word inside the brackets. A `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.
 
 An aside works differently. It starts with your topic, and a topic word is not allowed inside it.
 

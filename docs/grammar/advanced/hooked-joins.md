@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a lockgate
   introduces: >-
-    **Hooked joins** (hook vowels + **`x`** + a join, `bl-` landmark; `/h/` time bounds)
+    **Hooked joins** (hook vowels + **`x`{data-form=form.roleLetter.joiner}** + a join, `bl-` landmark; `/h/` time bounds)
   notes: >-
     Recycle extra-noun grid and abstract landmarks. Hooked join vs a free hook after the verb (who counts vs where)
 movedFrom:
@@ -41,7 +41,7 @@ Inbound links: npm run page-refs -- hooked-joins.md
 English narrows a word like *everyone* or *someone* by adding a place or a relation, as in *everyone at the house*. In Ageben you write a hook inside the join word itself, so that one word says who counts. The first three sections give the word's shape, the hooks it can hold, and the endings on its join part. The fourth leaves the landmark out when it has already been named (*everyone there*). The last two put the same shape on `/h/`, where it says how often something happens over a stretch of time (*never since the thunderstorm*), and then name that stretch with a whole sentence.
 
 ### Bounding who counts {#hooked-joins}
-<!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l` unwritten; optional `m`, the hook's looser relation, or `r` point back) + seam `x` + standalone join (vowels + ending), then the landmark right after as a `bl-` word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el blohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el blohahal.` Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam` open = as far as I know. Speech: `x` starts the join's syllable, `m` / `r` closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
+<!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} unwritten; optional `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the hook's looser relation, or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} point back) + seam `x`{data-form=form.roleLetter.joiner} + standalone join (vowels + ending), then the landmark right after as a `bl-` word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el blohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el blohahal.` Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam` open = as far as I know. Speech: `x`{data-form=form.roleLetter.joiner} starts the join's syllable, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hooked-joins | rows 6166ac62d1e1 | prose a603b073d1f9 | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/hooks/joined.ts)
@@ -75,7 +75,7 @@ row resolve.landmark.bound | binding | allowed
 
 English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el blohahal.` says where the sleeping happens, not who counts.
 
-To say who counts, put the hook inside the join's own word. Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word. The join keeps its meaning and its ending. The hook says which members count: the ones that stand in that relation to the landmark. (cue: the hook comes first, as in a [hook prefix](hook-compounds.md#hook-prefixes))
+To say who counts, put the hook inside the join's own word. Write the role letter, then the vowels of an extra-noun hook, then `x`{data-form=form.roleLetter.joiner}, then the join, and put the hook's landmark right after the word as a `bl-` word. The join keeps its meaning and its ending. The hook says which members count: the ones that stand in that relation to the landmark. (cue: the hook comes first, as in a [hook prefix](hook-compounds.md#hook-prefixes))
 
 Watch where *at the house* is written. Inside the `/z/` word it says which people are meant, and after the verb it says where they sleep:
 
@@ -103,26 +103,26 @@ Here are the pieces of a hooked join, in the order you write them:
 
 | Piece | What it says | In `zexual` |
 |-------|--------------|-------------|
-| role letter | the role, as on any join: `/z/`, `/d/`, `/b/`, or `/h/` | `z` |
-| hook vowels | an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), with its `-l` left unwritten | `e` *at* |
-| `m` or `r` | the hook's `-m`, a looser relation, or its `-r` point back | none |
-| `x` | the seam: the letter that joins hook and join, as in a hook prefix | `x` |
+| role letter | the role, as on any join: `/z/`, `/d/`, `/b/`, or `/h/` | `z`{data-form=form.roleLetter.subject} |
+| hook vowels | an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), with its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} left unwritten | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} *at* |
+| `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the hook's `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, a looser relation, or its `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} point back | none |
+| `x`{data-form=form.roleLetter.joiner} | the seam: the letter that joins hook and join, as in a hook prefix | `x`{data-form=form.roleLetter.joiner} |
 | join vowels + ending | any [standalone join](/joins#standalone-phrase), read as usual | `ual` *everyone* |
 
-`zexual` has no third piece. Later sections add it: `m` as in `zemxual`, and `r` as in `zerxual`.
+`zexual` has no third piece. Later sections add it: `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} as in `zemxual`, and `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as in `zerxual`.
 
-The landmark takes `bl-` because it completes the word before it, as a `bl-` word does after an `/h/` word. Any word that can be a `bl-` word works: a name (`blazozon`), a content word (`blohahal`), a [special pronoun](/pronouns#special-pronouns) (`bluwen` *me*), a resume on `-r` that points back to a house already mentioned (`blohahar`), or a standalone join. A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*.
+The landmark takes `bl-` because it completes the word before it, as a `bl-` word does after an `/h/` word. Any word that can be a `bl-` word works: a name (`blazozon`), a content word (`blohahal`), a [special pronoun](/pronouns#special-pronouns) (`bluwen` *me*), a resume on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} that points back to a house already mentioned (`blohahar`), or a standalone join. A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*.
 
-With a hooked join, a sweeping claim says how far it reaches. *Everyone's against me* names its bound (`zuoxual bluwen`), and the join's ending says whether exceptions are ruled out. On the closed ending `-l`, `zuoxual` is *every one of them*, and on the open ending `-m`, `zuoxuam` is *as far as I know*. A listener can then check the bound, or ask for the exception.
+With a hooked join, a sweeping claim says how far it reaches. *Everyone's against me* names its bound (`zuoxual bluwen`), and the join's ending says whether exceptions are ruled out. On the closed ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `zuoxual` is *every one of them*, and on the open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `zuoxuam` is *as far as I know*. A listener can then check the bound, or ask for the exception.
 
-In speech `x` starts the join's syllable (*ze-xu-al*). With `m` or `r`, that letter closes the hook's syllable (*zem-xu-al*, *zer-xu-al*). Because of the [first-syllable stress](phonology.md#rhythm-and-stress), you can hear a hooked join apart from a join followed by a hook: `zarxar` (*someone in there*) is one word with one stressed beat, and in `zarx ar` (*some people, in there*) `ar` takes a fresh beat.
+In speech `x`{data-form=form.roleLetter.joiner} starts the join's syllable (*ze-xu-al*). With `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, that letter closes the hook's syllable (*zem-xu-al*, *zer-xu-al*). Because of the [first-syllable stress](phonology.md#rhythm-and-stress), you can hear a hooked join apart from a join followed by a hook: `zarxar` (*someone in there*) is one word with one stressed beat, and in `zarx ar` (*some people, in there*) `ar` takes a fresh beat.
 
 ### Which hook {#hooked-joins-hooks}
-<!-- Agent summary: every hook of the extra-noun grid works, with its free-hook reading, holding between each member and the landmark. Spelling: the free hook minus `-l`, before `x` (`el` at → `zexual`); a hook on `-m` keeps its `m` (`em` near → `zemxual`). No letter before the seam = the exact relation, `m` = the hook's `-m`, a looser version of it (extra-noun-hooks; for a place, the zone): `zexar bledohel vehohel.` (someone at the table) vs `zemxar bledohel vehohel.` (someone near the table). Place: `a` in / `am` amid, `ae` on / `aem` over, `e` at / `em` near. Path: `oe` toward / `oem` in the direction of, `u` from / `um` away from, `ua` out of / `uam` out from among, `ue` through / `uem` by way of. Purpose, means, opposition: `o` for / `om` used by, `ao` using / `aom` by, `uo` against / `uom` contrary to. An abstract landmark reads the same way (`zaxual blabowum` = everyone in crisis, `zuoxual blonam` = everyone against the policy). A person landmark gives here / there: `zemxual bluwen` everyone here, `zemxual blawan` everyone there by you, `zumxual blayan` everyone over there, `zexual bluwen` everyone right where I am. Near miss: belonging and origin are of-relations (`zual gobom bluvayal` everyone in the family, `zual gaham blanaham` everyone from the town); `zaxual bluvayal` = everyone inside the family's space, `zuxual blanaham` = everyone who came from the town. -->
+<!-- Agent summary: every hook of the extra-noun grid works, with its free-hook reading, holding between each member and the landmark. Spelling: the free hook minus `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, before `x`{data-form=form.roleLetter.joiner} (`el` at → `zexual`); a hook on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} keeps its `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`em` near → `zemxual`). No letter before the seam = the exact relation, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the hook's `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, a looser version of it (extra-noun-hooks; for a place, the zone): `zexar bledohel vehohel.` (someone at the table) vs `zemxar bledohel vehohel.` (someone near the table). Place: `a`{data-form=parser.JOIN_SERIES.and} in / `am` amid, `ae`{data-form=parser.JOIN_SERIES.and/or} on / `aem` over, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} at / `em` near. Path: `oe`{data-form=parser.JOIN_SERIES.equal-rank} toward / `oem` in the direction of, `u`{data-form=parser.JOIN_SERIES.not} from / `um` away from, `ua`{data-form=parser.JOIN_SERIES.everything-but} out of / `uam` out from among, `ue`{data-form=parser.JOIN_SERIES.anything-but} through / `uem` by way of. Purpose, means, opposition: `o`{data-form=parser.JOIN_SERIES.rank/more} for / `om` used by, `ao`{data-form=parser.JOIN_SERIES.in-order} using / `aom` by, `uo`{data-form=parser.JOIN_SERIES.rank/less} against / `uom` contrary to. An abstract landmark reads the same way (`zaxual blabowum` = everyone in crisis, `zuoxual blonam` = everyone against the policy). A person landmark gives here / there: `zemxual bluwen` everyone here, `zemxual blawan` everyone there by you, `zumxual blayan` everyone over there, `zexual bluwen` everyone right where I am. Near miss: belonging and origin are of-relations (`zual gobom bluvayal` everyone in the family, `zual gaham blanaham` everyone from the town); `zaxual bluvayal` = everyone inside the family's space, `zuxual blanaham` = everyone who came from the town. -->
 
-Every hook in the [extra-noun grid](/extra-noun-hooks#extra-noun-intermediate) works here, with the reading it has as a free hook. To spell one, take the free hook, leave off its `-l`, and write what's left before the `x`: `el` *at* gives `zexual`. A free hook on `-m` is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l` relation (for a place, the zone, where the landmark is only the general surroundings), and it keeps its `m` before the seam: `em` *near* gives `zemxual`. Either way, the relation holds between each member and the landmark.
+Every hook in the [extra-noun grid](/extra-noun-hooks#extra-noun-intermediate) works here, with the reading it has as a free hook. To spell one, take the free hook, leave off its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and write what's left before the `x`{data-form=form.roleLetter.joiner}: `el` *at* gives `zexual`. A free hook on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} relation (for a place, the zone, where the landmark is only the general surroundings), and it keeps its `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} before the seam: `em` *near* gives `zemxual`. Either way, the relation holds between each member and the landmark.
 
-Watch the letter before `x`. With none, the person is at the table itself, and with `m` the person is somewhere around it:
+Watch the letter before `x`{data-form=form.roleLetter.joiner}. With none, the person is at the table itself, and with `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the person is somewhere around it:
 
 > `zexar bledohel vehohel.`
 >
@@ -137,41 +137,41 @@ Watch the letter before `x`. With none, the person is at the table itself, and w
 > "Someone near the table sits."
 
 <!-- table-source: parser.JOIN_SERIES column=Hook complete -->
-| Hook | `-l` | Example | `-m` | Example |
+| Hook | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | Example | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | Example |
 |------|--------|---------|--------|---------|
-| `a` | *in* | `daxar blohahal` *something in the house* | *amid* | `zamxar bluzahal` *someone amid the school* |
-| `ae` | *on* | `daexar bledohel` *something on the table* | *over* | `daemxar bledohel` *something over the table* |
-| `e` | *at* | `zexual blohahal` *everyone at the house* | *near* | `zemxual bluwen` *everyone here* |
-| `oe` | *toward* | `zoexarx bluzahal` *some people heading to the school* | *in the direction of* | `zoemxarx bluzahal` *some people headed the school's way* |
-| `u` | *from* | `duxar blohahal` *something that came from the house* | *away from* | `zumxual bluwen` *everyone away from me* |
-| `ua` | *out of* | `duaxar blohahal` *something out of the house* | *out from among* | `zuamxar blegayal` *someone picked out of the group* |
-| `ue` | *through* | `zuexar blohahal` *someone passing through the house* | *by way of* | `duemxar blohol` *something that came by way of the bridge* |
-| `o` | *for* | `doxar bluwen` *something for me* | *used by* | `domxar bluwen` *something I use* |
-| `ao` | *using* | `zaoxual blanewul` *everyone with a knife* | *by* | `zaomxual bledavol` *everyone going by train* |
-| `uo` | *against* | `zuoxual bluwen` *everyone against me* | *contrary to* | `zuomxual blonam` *everyone acting contrary to the policy* |
+| `a`{data-form=parser.JOIN_SERIES.and} | *in* | `daxar blohahal` *something in the house* | *amid* | `zamxar bluzahal` *someone amid the school* |
+| `ae`{data-form=parser.JOIN_SERIES.and/or} | *on* | `daexar bledohel` *something on the table* | *over* | `daemxar bledohel` *something over the table* |
+| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | *at* | `zexual blohahal` *everyone at the house* | *near* | `zemxual bluwen` *everyone here* |
+| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | *toward* | `zoexarx bluzahal` *some people heading to the school* | *in the direction of* | `zoemxarx bluzahal` *some people headed the school's way* |
+| `u`{data-form=parser.JOIN_SERIES.not} | *from* | `duxar blohahal` *something that came from the house* | *away from* | `zumxual bluwen` *everyone away from me* |
+| `ua`{data-form=parser.JOIN_SERIES.everything-but} | *out of* | `duaxar blohahal` *something out of the house* | *out from among* | `zuamxar blegayal` *someone picked out of the group* |
+| `ue`{data-form=parser.JOIN_SERIES.anything-but} | *through* | `zuexar blohahal` *someone passing through the house* | *by way of* | `duemxar blohol` *something that came by way of the bridge* |
+| `o`{data-form=parser.JOIN_SERIES.rank/more} | *for* | `doxar bluwen` *something for me* | *used by* | `domxar bluwen` *something I use* |
+| `ao`{data-form=parser.JOIN_SERIES.in-order} | *using* | `zaoxual blanewul` *everyone with a knife* | *by* | `zaomxual bledavol` *everyone going by train* |
+| `uo`{data-form=parser.JOIN_SERIES.rank/less} | *against* | `zuoxual bluwen` *everyone against me* | *contrary to* | `zuomxual blonam` *everyone acting contrary to the policy* |
 
-The rows are in the grid's three groups, which makes them easier to learn: place (`a`, `ae`, `e`), then path (`oe`, `u`, `ua`, `ue`), then purpose, means, and opposition (`o`, `ao`, `uo`).
+The rows are in the grid's three groups, which makes them easier to learn: place (`a`{data-form=parser.JOIN_SERIES.and}, `ae`{data-form=parser.JOIN_SERIES.and/or}, `e`{data-form=parser.JOIN_SERIES.or-exactly-one}), then path (`oe`{data-form=parser.JOIN_SERIES.equal-rank}, `u`{data-form=parser.JOIN_SERIES.not}, `ua`{data-form=parser.JOIN_SERIES.everything-but}, `ue`{data-form=parser.JOIN_SERIES.anything-but}), then purpose, means, and opposition (`o`{data-form=parser.JOIN_SERIES.rank/more}, `ao`{data-form=parser.JOIN_SERIES.in-order}, `uo`{data-form=parser.JOIN_SERIES.rank/less}).
 
 An [abstract landmark](/extra-noun-hooks#abstract-landmarks), such as a crisis or a policy, reads the same way: `zaxual blabowum` *everyone in crisis*, `zuoxual blonam` *everyone against the policy*. A person landmark gives [here and there](/here-there#deixis), where *here* is the zone near the speaker and *there* is the zone near the listener: `zemxual bluwen` *everyone here*, `zemxual blawan` *everyone there by you*, and `zumxual blayan` *everyone over there*, away from both of you. With the exact hook, `zexual bluwen` is *everyone right where I am*.
 
-**Compare with:** English *in* and *from* also mark belonging and origin, and those are [of-relations](/of-relations#of-relations), not places. *Everyone in the family* (its members) is `zual gobom bluvayal`, and *everyone from the town* (where they are from) is `zual gaham blanaham`. `zaxual bluvayal` is everyone inside the family's space, and `zuxual blanaham` is everyone who came from the town, since `u` names where a path starts.
+**Compare with:** English *in* and *from* also mark belonging and origin, and those are [of-relations](/of-relations#of-relations), not places. *Everyone in the family* (its members) is `zual gobom bluvayal`, and *everyone from the town* (where they are from) is `zual gaham blanaham`. `zaxual bluvayal` is everyone inside the family's space, and `zuxual blanaham` is everyone who came from the town, since `u`{data-form=parser.JOIN_SERIES.not} names where a path starts.
 
 ### Endings and items {#hooked-joins-endings}
-<!-- Agent summary: the join part takes every join ending but `-n` with its usual reading, under any hook ending, and the hook takes no `-n` there either; the hook's ending sits before `x` and the join's at the end of the word, chosen separately (`zemxuam bluwen` = everyone around here, as far as I know). `-r` joins: `zexar` someone, `zexer` anyone, `zexur` someone else, `zexor` whoever ranks highest, `zexarx` some people; under `yel` they ask: `doxar bluwen vuzuvem.` (there is something for me) vs `yel doxar bluwen vuzuvem.` (what is there for me?). Closed / open: `zexal` nobody, `zexam` nobody as far as I know, `zexual` everyone, no exceptions, `zexuam` everyone as far as I know; closed vs open = the choice on any join (joins#join-endings). A standalone join as the landmark names the widest bound: `zexual blual` everyone, anywhere, no exceptions; `zexuam blual` people anywhere, in general. Items before a closed or open hooked join → the whole set within the bound (`zazozon zexal blohahal vowurol.` = of everyone at the house, only Azozon walks); before `-r` → the join stands for one of the items, the one in that relation (`yel zodozel zogozel zexar blohahal vuzuvem.`). Position: wherever a join of its role letter goes; a plain `/b/` one = recipient (`zazozon vezuyol bexar blohahal.`); right after an extra-noun hook = that hook's landmark, spelled `bl-` (`zodozel vezuvel al blaexar bledohel.`). -->
+<!-- Agent summary: the join part takes every join ending but `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} with its usual reading, under any hook ending, and the hook takes no `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} there either; the hook's ending sits before `x`{data-form=form.roleLetter.joiner} and the join's at the end of the word, chosen separately (`zemxuam bluwen` = everyone around here, as far as I know). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} joins: `zexar` someone, `zexer` anyone, `zexur` someone else, `zexor` whoever ranks highest, `zexarx` some people; under `yel` they ask: `doxar bluwen vuzuvem.` (there is something for me) vs `yel doxar bluwen vuzuvem.` (what is there for me?). Closed / open: `zexal` nobody, `zexam` nobody as far as I know, `zexual` everyone, no exceptions, `zexuam` everyone as far as I know; closed vs open = the choice on any join (joins#join-endings). A standalone join as the landmark names the widest bound: `zexual blual` everyone, anywhere, no exceptions; `zexuam blual` people anywhere, in general. Items before a closed or open hooked join → the whole set within the bound (`zazozon zexal blohahal vowurol.` = of everyone at the house, only Azozon walks); before `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → the join stands for one of the items, the one in that relation (`yel zodozel zogozel zexar blohahal vuzuvem.`). Position: wherever a join of its role letter goes; a plain `/b/` one = recipient (`zazozon vezuyol bexar blohahal.`); right after an extra-noun hook = that hook's landmark, spelled `bl-` (`zodozel vezuvel al blaexar bledohel.`). -->
 
-The join inside a hooked join is still a join, so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it here. Here are the endings on one hook, *at the house*:
+The join inside a hooked join is still a join, so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: neither the join nor the hook takes it here. Here are the endings on one hook, *at the house*:
 
 | Join ending | Ageben | English | Under `yel` |
 |-------------|--------|---------|-------------|
-| `-r` | `zexar blohahal` | *someone at the house* | *who at the house?* |
-| `-r`, other series | `zexer blohahal` / `zexur blohahal` / `zexor blohahal` | *anyone at the house* / *someone else at the house* / *whoever ranks highest at the house* | *any? / who else? / which one most?* |
-| `-r` + `-x` | `zexarx blohahal` | *some people at the house* | *who all at the house?* |
-| `-l` | `zexal blohahal` | *nobody at the house* | |
-| `-m` | `zexam blohahal` | *nobody at the house, as far as I know* | |
-| `-l` on `ua` | `zexual blohahal` | *everyone at the house, no exceptions* | |
-| `-m` on `ua` | `zexuam blohahal` | *everyone at the house, as far as I know* | |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | `zexar blohahal` | *someone at the house* | *who at the house?* |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, other series | `zexer blohahal` / `zexur blohahal` / `zexor blohahal` | *anyone at the house* / *someone else at the house* / *whoever ranks highest at the house* | *any? / who else? / which one most?* |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + `-x`{data-form=form.roleLetter.joiner} | `zexarx blohahal` | *some people at the house* | *who all at the house?* |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `zexal blohahal` | *nobody at the house* | |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `zexam blohahal` | *nobody at the house, as far as I know* | |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `ua`{data-form=parser.JOIN_SERIES.everything-but} | `zexual blohahal` | *everyone at the house, no exceptions* | |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `ua`{data-form=parser.JOIN_SERIES.everything-but} | `zexuam blohahal` | *everyone at the house, as far as I know* | |
 
-The first three rows are `-r` joins, and under the question word `yel` they ask. Here is one as a statement and then as a question:
+The first three rows are `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} joins, and under the question word `yel` they ask. Here is one as a statement and then as a question:
 
 > `doxar bluwen vuzuvem.`
 >
@@ -185,7 +185,7 @@ The first three rows are `-r` joins, and under the question word `yel` they ask.
 >
 > "What is there for me?"
 
-The last four rows pair the closed ending `-l` with the open ending `-m`, which adds *as far as I know*: first for *nobody*, then on `ua` for *everyone*. Pick between them as on any join ([endings on a join](/joins#join-endings)). To leave even *as far as I know* unclaimed, put the unpicked marker `wohevem` right before the `-m` join:
+The last four rows pair the closed ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} with the open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, which adds *as far as I know*: first for *nobody*, then on `ua`{data-form=parser.JOIN_SERIES.everything-but} for *everyone*. Pick between them as on any join ([endings on a join](/joins#join-endings)). To leave even *as far as I know* unclaimed, put the unpicked marker `wohevem` right before the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} join:
 
 > `zazozon wohevem zexam blohahal vowurol.`
 >
@@ -193,7 +193,7 @@ The last four rows pair the closed ending `-l` with the open ending `-m`, which 
 >
 > "Of the people at the house, Azozon walks; I'm not saying whether anyone else does."
 
-The hook's ending and the join's ending are separate choices, written in separate places: the hook's sits before the seam, and the join's at the end of the word. In `zemxuam bluwen` (*everyone around here, as far as I know*), the `m` before `x` belongs to the hook and loosens the bound to the zone around the speaker, and the last `m` belongs to the join. A standalone join as the landmark states the widest bound: `zexual blual` is *everyone, anywhere, no exceptions*, and `zexuam blual` is *people anywhere, in general*.
+The hook's ending and the join's ending are separate choices, written in separate places: the hook's sits before the seam, and the join's at the end of the word. In `zemxuam bluwen` (*everyone around here, as far as I know*), the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} before `x`{data-form=form.roleLetter.joiner} belongs to the hook and loosens the bound to the zone around the speaker, and the last `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} belongs to the join. A standalone join as the landmark states the widest bound: `zexual blual` is *everyone, anywhere, no exceptions*, and `zexuam blual` is *people anywhere, in general*.
 
 Items can come before a hooked join, as before any join. With a closed or open ending, the join then lists the whole set within the bound:
 
@@ -203,7 +203,7 @@ Items can come before a hooked join, as before any join. With a closed or open e
 >
 > "Of everyone at the house, only Azozon walks."
 
-On `-r`, the join stands for one of the items, and the hook says which one: the item in that relation to the landmark.
+On `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the join stands for one of the items, and the hook says which one: the item in that relation to the landmark.
 
 > `yel zodozel zogozel zexar blohahal vuzuvem.`
 >
@@ -219,8 +219,8 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 >
 > "The dog sleeps in something on the table."
 
-### Point back (hook `-r`) {#hooked-joins-point-back}
-<!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. `oe`, `ua`, `uo` take no `r` here: on `-r` they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set. Carry: the one rule of in-clause-hooks#hook-resume (the latest landmark of the hook's kind), linked; every landmark is of a hooked join's kind, as of a free hook's = a free hook's landmark, any other hosted `bl-` word, or an earlier hooked join's landmark, which a later free hook with `-r` takes too (after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` = the house); the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. A goodbye takes the landmarks out of play, for a hooked join's `r` as for a free hook with `-r`: after one, a hooked join with `r` needs a landmark named since, and until then it is not a sentence. -->
+### Point back (hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) {#hooked-joins-point-back}
+<!-- Agent summary: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before `x`{data-form=form.roleLetter.joiner} and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. `oe`{data-form=parser.JOIN_SERIES.equal-rank}, `ua`{data-form=parser.JOIN_SERIES.everything-but}, `uo`{data-form=parser.JOIN_SERIES.rank/less} take no `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} here: on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set. Carry: the one rule of in-clause-hooks#hook-resume (the latest landmark of the hook's kind), linked; every landmark is of a hooked join's kind, as of a free hook's = a free hook's landmark, any other hosted `bl-` word, or an earlier hooked join's landmark, which a later free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes too (after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` = the house); the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school). A hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark already in play; every other hooked join needs its `bl-` word. A goodbye takes the landmarks out of play, for a hooked join's `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as for a free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: after one, a hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark named since, and until then it is not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hooked-joins-point-back | rows db0a8b5af5a3 | prose cfa984d93ca5 | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/hooks/joined.ts)
@@ -254,7 +254,7 @@ row hookedJoinUnbound | binding | allowed | rejects hookedJoinUnbound
   reject: zerxual vezuvel.
 -->
 
-Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r` before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.
+Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.
 
 > `zazozon vehohel el blohahal. zerxual vezuvel.`
 >
@@ -262,13 +262,13 @@ Once a place has been named, English says *everyone there* and doesn't name it a
 >
 > "Azozon sits at the house. Everyone there sleeps."
 
-Without the `r`, the second sentence has to name the house again: `zexual blohahal vezuvel.`
+Without the `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the second sentence has to name the house again: `zexual blohahal vezuvel.`
 
-The hooks that point back on their own are the ones that take `r` here. For a place, there are `zarxual` *everyone in there*, `zerxual` *everyone there*, and `zaerxual` *everyone on it*. For a path, there are `zurxual` *everyone from there* and `zuerxual` *everyone passing through there*. For purpose and means, there are `zorxual` *everyone it was for* and `zaorxual` *everyone using it*.
+The hooks that point back on their own are the ones that take `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} here. For a place, there are `zarxual` *everyone in there*, `zerxual` *everyone there*, and `zaerxual` *everyone on it*. For a path, there are `zurxual` *everyone from there* and `zuerxual` *everyone passing through there*. For purpose and means, there are `zorxual` *everyone it was for* and `zaorxual` *everyone using it*.
 
-With `-r`, the hooks `oe`, `ua`, and `uo` stand for one member of a set, and a set needs a [word on each side](/ranges#ranges). Inside a word there's no set, so those three take no `r` before the seam.
+With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the hooks `oe`{data-form=parser.JOIN_SERIES.equal-rank}, `ua`{data-form=parser.JOIN_SERIES.everything-but}, and `uo`{data-form=parser.JOIN_SERIES.rank/less} stand for one member of a set, and a set needs a [word on each side](/ranges#ranges). Inside a word there's no set, so those three take no `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before the seam.
 
-Which landmark is in play follows the [one rule](/in-clause-hooks#hook-resume) for hooks with `-r`: the latest landmark of the hook's kind. Every landmark is of a hooked join's kind, as it is of a free hook's. The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark. A hooked join's landmark is in play for a later free hook with `-r` too: after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` is the house. When more than one has been named, the latest one counts:
+Which landmark is in play follows the [one rule](/in-clause-hooks#hook-resume) for hooks with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: the latest landmark of the hook's kind. Every landmark is of a hooked join's kind, as it is of a free hook's. The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark. A hooked join's landmark is in play for a later free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} too: after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` is the house. When more than one has been named, the latest one counts:
 
 > `zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.`
 >
@@ -276,9 +276,9 @@ Which landmark is in play follows the [one rule](/in-clause-hooks#hook-resume) f
 >
 > "Azozon sits at the house. Alazun sits at the school. Everyone there sleeps."
 
-Here *there* is the school. A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word.
+Here *there* is the school. A hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark that has already been named, and every other hooked join needs its `bl-` word.
 
-A [goodbye](/word-endings#greeting) takes the landmarks out of play, for a hooked join with `r` as for a free hook with `-r`. After a goodbye, a hooked join with `r` needs a landmark that has been named since, and until one is named it is not a sentence. Here Azozon says hello and goodbye around the first sentence, so the house is out of play, and *there* is the school:
+A [goodbye](/word-endings#greeting) takes the landmarks out of play, for a hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as for a free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. After a goodbye, a hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark that has been named since, and until one is named it is not a sentence. Here Azozon says hello and goodbye around the first sentence, so the house is out of play, and *there* is the school:
 
 > `azozon. zazozon vehohel el blohahal. azozon. zalazun vehohel el bluzahal. zerxual vezuvel.`
 >
@@ -287,7 +287,7 @@ A [goodbye](/word-endings#greeting) takes the landmarks out of play, for a hooke
 > "Hello. Azozon sits at the house. Goodbye. Alazun sits at the school. Everyone there sleeps."
 
 ### Bounding a time (`/h/`) {#hooked-joins-time}
-<!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Loose (`-m`) bounds: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). The same eight hooks are the free hooks with a time reading: a free hook + the stand-in `blarl` takes the hook's time reading, and the sentence after it names the time (`al blarl` while, `uel blarl` throughout, `el blarl` at the moment when, `ul blarl` since, `oel blarl` until, `am blarl` in the thick of, `em blarl` around the time, `oem blarl` in the run-up to; `zazozon vowurol oel blarl zalazun vezuvel.`); every other hook and every other stand-in takes no sentence; the `/h/` hooked join adds the restrictor that says how often. Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back, by the same carry rule with time as the kind (#hooked-joins-point-back), to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, a `blarl` in either, or the `blarl` of a free hook with a time reading (`ul blarl` since); a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
+<!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h`{data-form=form.roleLetter.adverb} of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a`{data-form=parser.JOIN_SERIES.and} within the landmark's span (`haxual` always, during), `ue`{data-form=parser.JOIN_SERIES.anything-but} every part of the span (`huexual` always, throughout), `e`{data-form=parser.JOIN_SERIES.or-exactly-one} at that moment (`hexar` at some point at), `u`{data-form=parser.JOIN_SERIES.not} from that point on (`huxal` never since), `oe`{data-form=parser.JOIN_SERIES.equal-rank} up to that point (`hoexual` always, until). Loose (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) bounds: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). The same eight hooks are the free hooks with a time reading: a free hook + the stand-in `blarl` takes the hook's time reading, and the sentence after it names the time (`al blarl` while, `uel blarl` throughout, `el blarl` at the moment when, `ul blarl` since, `oel blarl` until, `am blarl` in the thick of, `em blarl` around the time, `oem blarl` in the run-up to; `zazozon vowurol oel blarl zalazun vezuvel.`); every other hook and every other stand-in takes no sentence; the `/h/` hooked join adds the restrictor that says how often. Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `ar`, `er`, `ur` also point back, by the same carry rule with time as the kind (#hooked-joins-point-back), to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, a `blarl` in either, or the `blarl` of a free hook with a time reading (`ul blarl` since); a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hooked-joins-time | rows 139c19f14ad9 | prose 35065d63d091 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/hooks/joined.ts)
@@ -309,7 +309,7 @@ row hookedJoinTime | word | open | rejects hookedJoinTime
   reject: zawan vebal hoxal blozulul.
 -->
 
-English *never since …* and *always, until …* bound how often something happens by a stretch of time. On `/h/`, the join part of a hooked join is a bare [restrictor](/restrictors). Its spelling is what follows the `h` of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`. A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch.
+English *never since …* and *always, until …* bound how often something happens by a stretch of time. On `/h/`, the join part of a hooked join is a bare [restrictor](/restrictors). Its spelling is what follows the `h`{data-form=form.roleLetter.adverb} of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`. A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch.
 
 <!-- Exception to house-cast: *you never listen* is the complaint these forms answer, so the listener is the point. -->
 > `zawan vebal huxam blozulul.`
@@ -318,21 +318,21 @@ English *never since …* and *always, until …* bound how often something happ
 >
 > "You haven't listened since the thunderstorm, as far as I know."
 
-Here `huxam` is the open *never*, `ham`, with the hook `u` and the seam `x` written after its `h`.
+Here `huxam` is the open *never*, `ham`, with the hook `u`{data-form=parser.JOIN_SERIES.not} and the seam `x`{data-form=form.roleLetter.joiner} written after its `h`{data-form=form.roleLetter.adverb}.
 
 <!-- cheat-sheet: joins-hooks -->
 | Hook | Times it bounds | Ageben | English |
 |------|-----------------|--------|---------|
-| `a` | within the landmark's span | `haxual blozulul` | *always, during the thunderstorm* |
-| `ue` | every part of the landmark's span | `huexual blozulul` | *always, throughout the thunderstorm* |
-| `e` | at that moment | `hexar blozulul` | *at some point at the thunderstorm* |
-| `u` | from that point on ([since](/hooks#since)) | `huxal blozulul` | *never since the thunderstorm* |
-| `oe` | up to that point | `hoexual blozulul` | *always, until the thunderstorm* |
-| `am` | the busiest part of the span (a looser `a`) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
-| `em` | around that moment (a looser `e`) | `hemxual blozulul` | *always, around the time of the thunderstorm* |
-| `oem` | the stretch leading up to it (a looser `oe`) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
+| `a`{data-form=parser.JOIN_SERIES.and} | within the landmark's span | `haxual blozulul` | *always, during the thunderstorm* |
+| `ue`{data-form=parser.JOIN_SERIES.anything-but} | every part of the landmark's span | `huexual blozulul` | *always, throughout the thunderstorm* |
+| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | at that moment | `hexar blozulul` | *at some point at the thunderstorm* |
+| `u`{data-form=parser.JOIN_SERIES.not} | from that point on ([since](/hooks#since)) | `huxal blozulul` | *never since the thunderstorm* |
+| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | up to that point | `hoexual blozulul` | *always, until the thunderstorm* |
+| `am` | the busiest part of the span (a looser `a`{data-form=parser.JOIN_SERIES.and}) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
+| `em` | around that moment (a looser `e`{data-form=parser.JOIN_SERIES.or-exactly-one}) | `hemxual blozulul` | *always, around the time of the thunderstorm* |
+| `oem` | the stretch leading up to it (a looser `oe`{data-form=parser.JOIN_SERIES.equal-rank}) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
 
-The first five rows are exact bounds. The last three are the hooks' `-m`, each a looser form of an exact row: `am` of `a`, `em` of `e`, and `oem` of `oe`. Here is the exact `oe` in a sentence:
+The first five rows are exact bounds. The last three are the hooks' `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, each a looser form of an exact row: `am` of `a`{data-form=parser.JOIN_SERIES.and}, `em` of `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, and `oem` of `oe`{data-form=parser.JOIN_SERIES.equal-rank}. Here is the exact `oe`{data-form=parser.JOIN_SERIES.equal-rank} in a sentence:
 
 > `zazozon vowurol hoexual blozulul.`
 >
@@ -390,7 +390,7 @@ Used alone as free hooks, these eight hooks also have a time reading. With that 
 
 A free hook says over which stretch but not how often; the `/h/` hooked join adds a restrictor that says how often over the same stretch.
 
-With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. The [same rule](#hooked-joins-point-back) holds, with time as the kind: they point to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. The `blarl` of a free hook with a time reading is a time landmark too, so after `ul blarl` *since*, `hurxal` is *never since then*. A place landmark does not count.
+With `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before the seam, `ar`, `er`, and `ur` can also point back to a time. The [same rule](#hooked-joins-point-back) holds, with time as the kind: they point to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. The `blarl` of a free hook with a time reading is a time landmark too, so after `ul blarl` *since*, `hurxal` is *never since then*. A place landmark does not count.
 
 > `zazozon vowurol halam blozulul. zawan vebal hurxal.`
 >
@@ -399,7 +399,7 @@ With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. Th
 > "Azozon walked after the thunderstorm. You haven't listened since then."
 
 ### Bounded by a clause {#hooked-joins-clause}
-<!-- Agent summary: a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as a free time hook takes one, #hooked-joins-time); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al blohahal.` = you haven't listened since we moved into the house. Near miss, the hook prefix (`guoxuvuvul` = anti-fighting): a root after `x` → a prefix, and the stem is its landmark; only vowels and an ending after `x` → a hooked join, the join is the head and the landmark is the `bl-` word (`zuoxual bluwen` = everyone against me). Prefix for a kind of member that can enter the dictionary (`zual gexohahal` everyone at-home); hooked join for one landmark (`zexual blohahal` everyone at that house), which may be a name, a special pronoun, a resume, a standalone join or a clause, and may be pointed back to. -->
+<!-- Agent summary: a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as a free time hook takes one, #hooked-joins-time); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al blohahal.` = you haven't listened since we moved into the house. Near miss, the hook prefix (`guoxuvuvul` = anti-fighting): a root after `x`{data-form=form.roleLetter.joiner} → a prefix, and the stem is its landmark; only vowels and an ending after `x`{data-form=form.roleLetter.joiner} → a hooked join, the join is the head and the landmark is the `bl-` word (`zuoxual bluwen` = everyone against me). Prefix for a kind of member that can enter the dictionary (`zual gexohahal` everyone at-home); hooked join for one landmark (`zexual blohahal` everyone at that house), which may be a name, a special pronoun, a resume, a standalone join or a clause, and may be pointed back to. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hooked-joins-clause | rows b259eaeef7c4 | prose 8211f0771b02 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/hooks/joined.ts)
@@ -421,7 +421,7 @@ A noun landmark names the stretch with a thing: `huxal blozulul` is *never since
 >
 > "You haven't listened since we moved into the house."
 
-**Compare with:** a [hook prefix](hook-compounds.md#hook-prefixes) also puts a hook before `x`, but there the stem after the seam is the hook's landmark: `guoxuvuvul` is *anti-fighting*. In a hooked join, the join after the seam is the head and the landmark is the `bl-` word: `zuoxual bluwen` is *everyone against me*. You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join. Use the prefix for a kind of member that can enter the dictionary (`zual gexohahal` *everyone at-home*). Use the hooked join for one landmark (`zexual blohahal` *everyone at that house*), which may be a name, a special pronoun, a resume, a standalone join, or a clause, and may be pointed back to.
+**Compare with:** a [hook prefix](hook-compounds.md#hook-prefixes) also puts a hook before `x`{data-form=form.roleLetter.joiner}, but there the stem after the seam is the hook's landmark: `guoxuvuvul` is *anti-fighting*. In a hooked join, the join after the seam is the head and the landmark is the `bl-` word: `zuoxual bluwen` is *everyone against me*. You can tell the two apart by what follows `x`{data-form=form.roleLetter.joiner}, which is a root in a prefix and only vowels and an ending in a hooked join. Use the prefix for a kind of member that can enter the dictionary (`zual gexohahal` *everyone at-home*). Use the hooked join for one landmark (`zexual blohahal` *everyone at that house*), which may be a name, a special pronoun, a resume, a standalone join, or a clause, and may be pointed back to.
 
 ### Practice {#advanced-practice}
 

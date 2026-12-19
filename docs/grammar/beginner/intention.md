@@ -6,7 +6,7 @@ checkpoint:
   setting: a chess club
   introduces: PLAN **`thago`**; map-resolution endings
   notes: >-
-    Not values (sake roots). Not role compounds (vowel *left* of `x`). Not conversation length (named citation or
+    Not values (sake roots). Not role compounds (vowel *left* of `x`{data-form=form.roleLetter.joiner}). Not conversation length (named citation or
     `/y/`). Ability **`xa`/`xe`/`xo`/`xu`** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
     Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
     them
@@ -32,7 +32,7 @@ Inbound links: npm run page-refs -- intention.md
 
 ### Plan
 <a id="plan-predict"></a>
-<!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
+<!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) atlas, backups ready; `thagom` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) sketch, direction only; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #plan | rows ce913b80f944 | prose 872af1fa3a6d | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/intention/core.ts)
@@ -95,10 +95,10 @@ PLAN is about the whole sentence. Next to another word about the whole sentence,
 <a id="plan-map-resolution"></a>
 <a id="plan-endings"></a>
 
-The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it is the middle, the likeliest case, so use it when you're unsure how much is worked out ([when unsure](knowing.md#when-unsure)).
+The ending on PLAN says how fully you have planned it: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for a plan with backups ready, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for the steps, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} at the settled end to `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} at the passing end. With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the word is an ordinary name. `thagom` is the soft default: it is the middle, the likeliest case, so use it when you're unsure how much is worked out ([when unsure](knowing.md#when-unsure)).
 
 <!-- table-source: overlay@intention.md#plan column=3 -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | PLAN | how fully planned | **`thagol`** atlas: *am fully prepared to …*, hurdles foreseen and prepared for | **`thagom`** itinerary: *plan to …*, steps laid out | **`thagor`** sketch: *intend to …*, the direction, details left open |
 

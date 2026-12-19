@@ -36,7 +36,7 @@ Inbound links: npm run page-refs -- try.md
 English *try to* says that someone attempts an act, and *failing that* says what comes next if the attempt fails. In Ageben, an `/h/` word before the verb marks the attempt and how committed it is. A clause join then adds a backup that is used only if the attempt fails.
 
 ### Saying someone tries {#trying}
-<!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l` kept up until the question is settled, `-r` made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n` → ordinary name. -->
+<!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} kept up until the question is settled, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #trying | rows bc1dff7c59ea | prose bdf2e4a586be | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
@@ -100,10 +100,10 @@ English *tries to write* looks like one verb in front of another. In Ageben the 
 
 English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far an attempt will go. On `owa`, the endings say the same: they are the [settled-to-passing scale](/knowing#settled-to-passing), read as commitment.
 
-`-l` is an attempt kept up until the question is settled, and `-r` is one made right now, as a sample. `-m` is the middle: a proper effort, dropped if a fair try fails. When you're unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is an attempt kept up until the question is settled, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is one made right now, as a sample. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle: a proper effort, dropped if a fair try fails. When you're unsure how committed an attempt is, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the best guess ([when unsure](/knowing#when-unsure)). With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 <!-- table-source: overlay@try.md#trying column=3 -->
-| Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
+| Word | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing |
 |------|-----------|--------------|-------------|--------------|
 | ATTEMPT | commitment | **`howal`** committed: *keeps trying to …* until it works or is ruled out | **`howam`** a real go: *tries to …*, a proper effort, dropped if a fair try fails | **`howar`** trial run: *tries out …* / *gives … a shot*, a low-stakes probe, and failing is useful to know |
 
@@ -121,7 +121,7 @@ The first example on this page used `howam`. Here is the same sentence with the 
 >
 > "Azozon gives writing a try."
 
-Use the trial run (`-r`) when you want to lower the stakes, for yourself or for someone else, because a trial that fails still tells you something.
+Use the trial run (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) when you want to lower the stakes, for yourself or for someone else, because a trial that fails still tells you something.
 
 > `zalazun howar vozuyel.`
 >
@@ -129,7 +129,7 @@ Use the trial run (`-r`) when you want to lower the stakes, for yourself or for 
 >
 > "Alazun gives singing a try."
 
-Use `-l` for an attempt that goes on until the act works or is ruled out:
+Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for an attempt that goes on until the act works or is ruled out:
 
 > `zalazun howal vowurol.`
 >

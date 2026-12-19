@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { emptyPosEnglish } from "../lexicon-search.js";
 
-import { respellLetterNames } from "../retie/letter-names.js";
+import { letterNameTable, respellLetterNames } from "../retie/letter-names.js";
 import { lintRetieFormat } from "./retie-format.js";
 
 function tablesOf(roots: string[]): ClassifyTables {
@@ -62,5 +62,16 @@ describe("retie-format — letter names", () => {
   it("respells the names after a retie, reading th as one letter", () => {
     const page = `${table}\n<!-- retie: letter-names -->\n\`\`\`text\n\`athu\` → \`a\`\n\`\`\`\n`;
     assert.match(respellLetterNames(page).text, /`athu` → `a` `tho` `u`/);
+  });
+});
+
+describe("retie-format — tagged letter names", () => {
+  const tagged = "| Ageben | Name | Cue |\n|--|--|--|\n| `a`{data-form=form.letter.a} | `a`{data-form=form.letterName.a} | x |\n| `th`{data-form=form.letter.th} | `tho` | x |\n| `u` | `u`{data-form=form.letterName.u} | x |\n";
+  it("reads a table whose spans carry tags, and keeps the tags when it respells", () => {
+    assert.deepEqual([...letterNameTable(tagged)], [["a", "a"], ["th", "tho"], ["u", "u"]]);
+    const page = `${tagged}<!-- retie: letter-names -->\n\`\`\`text\n\`athu\` → \`a\`\n\`\`\`\n`;
+    const out = respellLetterNames(page).text;
+    assert.match(out, /`athu` → `a` `tho` `u`/);
+    assert.ok(out.startsWith(tagged));
   });
 });

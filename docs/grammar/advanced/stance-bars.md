@@ -143,7 +143,7 @@ On REPORTED it is the source. The book above was *less clear than advertised*, w
 >
 > "The book is less clear than Alazun said."
 
-On a [say word](/permission-consent#say-words) over the act, the `/b/` is the person who demands or grants. A say word is one `/h/` word for who has a say over an act and what they say. The requirement `hwuvom` and the permission `hwuvam` end in `-m`, the ending for *a person said so*:
+On a [say word](/permission-consent#say-words) over the act, the `/b/` is the person who demands or grants. A say word is one `/h/` word for who has a say over an act and what they say. The requirement `hwuvom` and the permission `hwuvam` end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the ending for *a person said so*:
 
 > `zohahal hwuvom blalazun zoel gabobem.`
 >
@@ -243,7 +243,7 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 > "The book is heavier than I worked out from its being small."
 
 ### Ability, rules, and hopes as the bar {#limits-and-hopes}
-<!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zubobal hodaxol zol gral.` = the job is more than can be done for now, `zubobal hodaxul zol gral.` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l` a rule, `-m` a person said so, `-r` custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->
+<!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zubobal hodaxol zol gral.` = the job is more than can be done for now, `zubobal hodaxul zol gral.` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->
 
 **Ability.** The ability word [`oda`](/can-and-cant#ability-fallback) is the *can* for when there is no single verb to put it in. As the bar it is the limit of what can be done, so a tie against `hodaxal` is *as … as possible*:
 
@@ -253,7 +253,7 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "Alazun walks as hastily as possible."
 
-The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*. Watch the vowel after `x` in this pair:
+The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*. Watch the vowel after `x`{data-form=form.roleLetter.joiner} in this pair:
 
 > `zubobal hodaxol zol gral.`
 >
@@ -281,7 +281,7 @@ The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so
 >
 > "There is more tea than the rules allow."
 
-The say word's ending says whose say it is, as it does on a sentence: `-l` is a rule, `-m` a person who said so, and `-r` custom or what is tolerated, where nobody said anything. Change `hwuvol` to `hwuvor`, and the house is measured against custom:
+The say word's ending says whose say it is, as it does on a sentence: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a rule, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person who said so, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} custom or what is tolerated, where nobody said anything. Change `hwuvol` to `hwuvor`, and the house is measured against custom:
 
 > `zohahal hwuvor zoel gabobem.`
 >
@@ -289,7 +289,7 @@ The say word's ending says whose say it is, as it does on a sentence: `-l` is a 
 >
 > "The house is as strong as is customary."
 
-The same change on the permission gives `hwuvar`, *more than is tolerated*. The `-m` bars `hwuvom` and `hwuvam` are a person's demand or grant, and [who sets the bar](#who-sets-the-bar) shows how to name that person.
+The same change on the permission gives `hwuvar`, *more than is tolerated*. The `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} bars `hwuvom` and `hwuvam` are a person's demand or grant, and [who sets the bar](#who-sets-the-bar) shows how to name that person.
 
 Consent is a bar too. `hwudam` on a sentence says the one it's done to agreed, and as the bar it is the agreed terms:
 
@@ -299,7 +299,7 @@ Consent is a bar too. `hwudam` on a sentence says the one it's done to agreed, a
 >
 > "There is more tea than agreed."
 
-**Hopes and fears.** A speaker-attitude word is a feeling's root on `/th/` with `-m`, and on a sentence it says how you feel about the whole claim: `theguyom` *hopefully*, `thewemum` *worryingly*. As the bar it is the case you hoped for or feared.
+**Hopes and fears.** A speaker-attitude word is a feeling's root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and on a sentence it says how you feel about the whole claim: `theguyom` *hopefully*, `thewemum` *worryingly*. As the bar it is the case you hoped for or feared.
 
 > `zanal theguyom zol gagebem.`
 >

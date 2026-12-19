@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { stripFormTags } from "./forms/form-tag.js";
 import { invariant } from "./assert.js";
 import { SCALE_ENDING_KINDS } from "./flashcards.js";
 import type { CompoundRow } from "./lexicon-compounds.js";
@@ -48,14 +49,14 @@ function tableRows(markdown: string, first: string): string[][] {
 
 /** The letter in a cell's first code span (`` `z` ``, `` [`/th/`](…) ``); the IPA `ɡ` reads as `g`. */
 function cellLetter(cell: string): string {
-  const code = /`\/?([^`/]+)\/?`/.exec(cell)?.[1];
+  const code = /`\/?([^`/]+)\/?`/.exec(stripFormTags(cell))?.[1];
   if (!code) throw new Error(`no letter in table cell ${cell}`);
   return code.replace("ɡ", "g");
 }
 
 /** A cell's wording up to its first colon or semicolon, without Markdown. */
 function cellText(cell: string): string {
-  return cell.split(/[:;]/)[0]!.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
+  return stripFormTags(cell).split(/[:;]/)[0]!.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").trim();
 }
 
 /** The tables from the grammar pages; `pageText` reads a stage page by name. */

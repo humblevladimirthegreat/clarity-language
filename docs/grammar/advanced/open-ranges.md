@@ -28,7 +28,7 @@ A range doesn't have to run between two plain numbers. A ray gives a range only 
 ### Rays {#rays}
 <a id="numeric-thresholds"></a>
 <a id="greater-less-than"></a>
-<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more (under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray); `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more (`-m` keeps the 5 in, only roughly placed). On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end, of its marker's kind (`zral oel zrazal` = from some amount, more than one, up to 5: the lower end is left unsaid, so not a ray). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
+<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more (under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray); `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} keeps the 5 in, only roughly placed). On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end, of its marker's kind (`zral oel zrazal` = from some amount, more than one, up to 5: the lower end is left unsaid, so not a ray). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
 
 English *5 or more* and *less than 5* each describe a **ray**: a band with only one end. Write it as a [range](/ranges#number-ranges) whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞), the [digitless exponents](special-values.md#special-values). The same `oel` / `uel` rules apply, so `uel` leaves out the end said second. That gives you *at least*, *more than*, *at most*, and *less than* as one range each.
 
@@ -75,7 +75,7 @@ Under `oel` both ends are in, so the order changes nothing: `zrawal oel zrazal` 
 >
 > "Azozon sees more than five cats."
 
-The last row has `-m` on the hook. As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*.
+The last row has `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on the hook. As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*.
 
 For counts, −∞ reads as *no lower limit*: `zogozelx gruwal oel grazal` is *up to five cats*.
 
@@ -87,20 +87,20 @@ Both ends of a range are the same kind of number. ±∞ is an amount, and the fi
 
 ### Named and unknown ranges {#named-ranges}
 <a id="half-open-exclude-the-high-end-only"></a>
-<!-- Agent summary: the range hook takes the other hook endings. `-n` names the band as a whole (`z+13 oen z+19`, spoken `zrabagel oen zrabanal`, *the teens*). `-r` stands for one value in the band that you do not name: `zragel oer zrazal` some value from 3 to 5; `zragel uer zrazal` the same with 5 left out; `zazozon dogozelx gragel oer grazal vayebel.` = sees some number of cats from 3 to 5. Under a question `-r` asks for that value, as `zar` asks *who?*: the range is the fill-ask blank → it goes first, together with the noun it counts (`yel dogozelx gragel oer grazal zazozon vayebel.`); answer = the number alone or with the noun. The other range hooks take `-r` the same way: `zragel uor zrazal` some value strictly between 3 and 5, `zragel uar zrazal` some value outside 3–5. -->
+<!-- Agent summary: the range hook takes the other hook endings. `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the band as a whole (`z+13 oen z+19`, spoken `zrabagel oen zrabanal`, *the teens*). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for one value in the band that you do not name: `zragel oer zrazal` some value from 3 to 5; `zragel uer zrazal` the same with 5 left out; `zazozon dogozelx gragel oer grazal vayebel.` = sees some number of cats from 3 to 5. Under a question `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} asks for that value, as `zar` asks *who?*: the range is the fill-ask blank → it goes first, together with the noun it counts (`yel dogozelx gragel oer grazal zazozon vayebel.`); answer = the number alone or with the noun. The other range hooks take `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the same way: `zragel uor zrazal` some value strictly between 3 and 5, `zragel uar zrazal` some value outside 3–5. -->
 
-English can name a whole band (*the teens*) or point to one value inside a band without naming it (*some number from 3 to 5*). In Ageben the range hook takes the other hook endings for this: `-n` names the band, and `-r` stands for some value in it. With `-r` you can also ask which value it is.
+English can name a whole band (*the teens*) or point to one value inside a band without naming it (*some number from 3 to 5*). In Ageben the range hook takes the other hook endings for this: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the band, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for some value in it. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you can also ask which value it is.
 
-The hooks so far ended in `-l` or `-m`: `zragel oel zrazal` is *3 to 5*, the range itself. In the table below the numbers stay as they are, and the last letter of the hook is `-n` or `-r`.
+The hooks so far ended in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `zragel oel zrazal` is *3 to 5*, the range itself. In the table below the numbers stay as they are, and the last letter of the hook is `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
 |--------|-----|---------|
-| `z+13 oen z+19` | `-n`: a named band | *the teens* |
-| `zragel oer zrazal` | `-r`: some value in the band | *some value from 3 to 5* |
-| `zragel uer zrazal` | `-r`: some value in the band, 5 left out | *some value from 3 up to 5* |
+| `z+13 oen z+19` | `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: a named band | *the teens* |
+| `zragel oer zrazal` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: some value in the band | *some value from 3 to 5* |
+| `zragel uer zrazal` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: some value in the band, 5 left out | *some value from 3 up to 5* |
 
-With `-n`, the range as a whole is a name. `z+13 oel z+19` is the range *13 to 19*, and with `oen` it is the name of that band:
+With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the range as a whole is a name. `z+13 oel z+19` is the range *13 to 19*, and with `oen` it is the name of that band:
 
 > `z+13 oen z+19`
 >
@@ -110,7 +110,7 @@ With `-n`, the range as a whole is a name. `z+13 oel z+19` is the range *13 to 1
 >
 > "the teens"
 
-With `-r`, the hook stands in for one value you are not naming:
+With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the hook stands in for one value you are not naming:
 
 > `zazozon dogozelx gragel oer grazal vayebel.`
 >
@@ -118,11 +118,11 @@ With `-r`, the hook stands in for one value you are not naming:
 >
 > "Azozon sees some number of cats from 3 to 5."
 
-With `oel` in the same sentence, the count is the range itself: `zazozon dogozelx gragel oel grazal vayebel.` is *Azozon sees three to five cats.* `uer` is the `-r` form of `uel`, so the end said second is left out, and `zragel uer zrazal` is some value from 3 up to 5, with 5 not among the values it can be.
+With `oel` in the same sentence, the count is the range itself: `zazozon dogozelx gragel oel grazal vayebel.` is *Azozon sees three to five cats.* `uer` is the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} form of `uel`, so the end said second is left out, and `zragel uer zrazal` is some value from 3 up to 5, with 5 not among the values it can be.
 
-In a [question](/questions#fill-ask-r), `-r` asks for that value, as `zar` asks *who?*. The range is then the [fill-ask](/questions#fill-ask) blank, so like any blank it goes first, together with the noun it counts. The answer names the value: the number alone (`yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three."*) or with the noun (`yel dogozelx gragel oer grazal zazozon vayebel. yal ogozelx gragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three cats."*).
+In a [question](/questions#fill-ask-r), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} asks for that value, as `zar` asks *who?*. The range is then the [fill-ask](/questions#fill-ask) blank, so like any blank it goes first, together with the noun it counts. The answer names the value: the number alone (`yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three."*) or with the noun (`yel dogozelx gragel oer grazal zazozon vayebel. yal ogozelx gragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three cats."*).
 
-The other [range hooks](/ranges#ranges) take `-r` the same way. `uol` leaves out both ends, and `ual` keeps only what lies outside the range, so `zragel uor zrazal` is *some value strictly between 3 and 5*, and `zragel uar zrazal` *some value outside 3–5*.
+The other [range hooks](/ranges#ranges) take `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the same way. `uol` leaves out both ends, and `ual` keeps only what lies outside the range, so `zragel uor zrazal` is *some value strictly between 3 and 5*, and `zragel uar zrazal` *some value outside 3–5*.
 
 ### Practice {#advanced-practice}
 

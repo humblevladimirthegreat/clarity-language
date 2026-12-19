@@ -38,7 +38,7 @@ You already use a number word to count. You can also give an amount of a unit (*
 <a id="units"></a>
 <a id="unit-amount"></a>
 <a id="si-units"></a>
-<!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`, `kg`, `s`). Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r` (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-` word after `heham` (`zazozon danal heham bluberem grazal veham.` = Azozon trades a book for five grams). The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`, everyday meaning = `-l` on the same root (`ugorul` hourglass / `ugorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bugorum g+3` = spelled `bugorum gragel`. -->
+<!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `kg`, `s`). Amount takes number endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-` word after `heham` (`zazozon danal heham bluberem grazal veham.` = Azozon trades a book for five grams). The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, everyday meaning = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on the same root (`ugorul` hourglass / `ugorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bugorum g+3` = spelled `bugorum gragel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #measure-phrases | rows 86e507d0226a | prose 2cfcd2f33293 | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/numbers/measures.ts)
@@ -62,7 +62,7 @@ row slotlessHost.unit | predicate | closed | rejects slotlessHost
   reject: zazozon duberem grazal blalazun varal.
 -->
 
-To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun. Each metric or everyday unit is the [abstract](/word-endings#abstract-m) sense of an ordinary root, so the unit noun ends in `-m`: `ozerol` is a set-square, and `ozerom` is a meter. Say that word, not a Latin abbreviation (`m`, `kg`, `s`).
+To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun. Each metric or everyday unit is the [abstract](/word-endings#abstract-m) sense of an ordinary root, so the unit noun ends in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `ozerol` is a set-square, and `ozerom` is a meter. Say that word, not a Latin abbreviation (`m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `kg`, `s`).
 
 > `zazozon bozerom gradol vowurol.`
 >
@@ -70,7 +70,7 @@ To say how much of a unit you mean (*two meters*, *three hours*), use the unit's
 >
 > "Azozon walks two meters."
 
-The amount is a number word like any other, so it takes the usual number endings. With `-l`, as in `gradol`, the amount is exact. With `-m` it is approximate, *about two*:
+The amount is a number word like any other, so it takes the usual number endings. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, as in `gradol`, the amount is exact. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} it is approximate, *about two*:
 
 > `zazozon bozerom gradom vowurol.`
 >
@@ -78,7 +78,7 @@ The amount is a number word like any other, so it takes the usual number endings
 >
 > "Azozon walks about two meters."
 
-The unit noun takes ordinary word endings. Once the unit phrase has been mentioned, resume it with `-r` (`bozeror`), as you resume any noun.
+The unit noun takes ordinary word endings. Once the unit phrase has been mentioned, resume it with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`bozeror`), as you resume any noun.
 
 The role letter on the unit noun says what role the measure has in the sentence. In both sentences above it is `/b/`, an extra noun. With `/d/`, the measure is the object:
 
@@ -141,7 +141,7 @@ Each unit word reuses an ordinary root whose everyday meaning suggests the unit.
 | heat grade (not kelvin) | `overo` *temperature* | `boverom g+37` | `overol` *thermometer* | 🌡️: how hot or cold |
 | percentage point | `oduru` *percentage point* | `bodurum g+2` | `odurul` *divide* | ➗: a whole divided into a hundred steps |
 
-In every row the unit is the `-m` word and the everyday meaning is the `-l` word on the same root: `ugorul` is an hourglass, and `ugorum` is an hour. Learn the rows in groups, in the order of the table. The first nine rows run from the meter to the candela: the metric units, and the minute beside the second. Next are five lengths of clock and calendar time, from the hour to the year, and then four customary units: inch, foot, mile and pound. The last two rows are the heat grade, for how hot or cold something is when you don't mean kelvin, and the percentage point.
+In every row the unit is the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word and the everyday meaning is the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word on the same root: `ugorul` is an hourglass, and `ugorum` is an hour. Learn the rows in groups, in the order of the table. The first nine rows run from the meter to the candela: the metric units, and the minute beside the second. Next are five lengths of clock and calendar time, from the hour to the year, and then four customary units: inch, foot, mile and pound. The last two rows are the heat grade, for how hot or cold something is when you don't mean kelvin, and the percentage point.
 
 A few of these roots are one letter apart. Learn each pair together: `ugorum` *hour* and `ogorom` *week*, `azerom` *second* and `azurom` *day*, `ozerom` *meter* and `overom` *temperature*.
 
@@ -150,7 +150,7 @@ Words for a quantity itself (*heavy*, *flow*, *time* as a continuum, …) are or
 The tables write each amount in shorthand. Spelled out, `bugorum g+3` is `bugorum gragel` *three hours*.
 
 ### Percent and percentage points {#percent-and-percentage-points}
-<!-- Agent summary: percent of a whole = count number (`ra` / `ru`) with `yo` after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats. `yo` = a portion of the whole; no `yo` = a count (`zogozelx g+25 vehohel.` 25 cats sit / `zogozelx g+25% vehohel.` 25% of the cats sit). `yu` = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent); both = digits ÷ 100. Order in the word: integer digits, optional `ye` + fractional digits, `yo` or `yu`, ending (`g+2.5%` = `gradoyezayol`); say the digits you mean (`g+100%` = `grabamomoyol`). `ra` / `ru` only; at most one `yo` / `yu` group; no `wa` / `wu` in that word; endings `-l` exact, `-m` about (`gradozayom`), `-n` named label, `-r` resume. Writing: `%` = `yo`, `%*` = `yu`, sign `+` / `-`. Points changed in a clause → measure phrase on `oduru`: `zuderem bodurum gradol vabuhom.` = the cost rose two percentage points; `zuderem gradoyol` = two percent of the cost. Fractions, one reason: `g-N` right after a noun divides (one part in N, N ≥ 2; `ru` divides, as in `hrugel`), unless the noun is a unit, which can take a negative amount. Plain noun: `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea. N parts of M = `g+N` then `g-M` (`zogozelx gradol grugel vehohel.` two thirds of the cats). Unit: `bozerom grudol` = minus 2 meters → for a fraction of a unit put a count first, even a count of one (`zazozon vowurol bugorum grabal grugel.` a third of an hour); a count then a minus is always a fraction. Half of a unit also `bozerom g+0.5`. -->
+<!-- Agent summary: percent of a whole = count number (`ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus}) with `yo`{data-form=form.numberWord.percent} after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats. `yo`{data-form=form.numberWord.percent} = a portion of the whole; no `yo`{data-form=form.numberWord.percent} = a count (`zogozelx g+25 vehohel.` 25 cats sit / `zogozelx g+25% vehohel.` 25% of the cats sit). `yu` = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent); both = digits ÷ 100. Order in the word: integer digits, optional `ye`{data-form=form.numberWord.decimalPoint} + fractional digits, `yo`{data-form=form.numberWord.percent} or `yu`, ending (`g+2.5%` = `gradoyezayol`); say the digits you mean (`g+100%` = `grabamomoyol`). `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} only; at most one `yo`{data-form=form.numberWord.percent} / `yu` group; no `wa` / `wu`{data-form=form.numberWord.exponentDown} in that word; endings `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`gradozayom`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named label, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume. Writing: `%` = `yo`{data-form=form.numberWord.percent}, `%*` = `yu`, sign `+` / `-`. Points changed in a clause → measure phrase on `oduru`: `zuderem bodurum gradol vabuhom.` = the cost rose two percentage points; `zuderem gradoyol` = two percent of the cost. Fractions, one reason: `g-N` right after a noun divides (one part in N, N ≥ 2; `ru`{data-form=form.numberMarker.minus} divides, as in `hrugel`), unless the noun is a unit, which can take a negative amount. Plain noun: `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea. N parts of M = `g+N` then `g-M` (`zogozelx gradol grugel vehohel.` two thirds of the cats). Unit: `bozerom grudol` = minus 2 meters → for a fraction of a unit put a count first, even a count of one (`zazozon vowurol bugorum grabal grugel.` a third of an hour); a count then a minus is always a fraction. Half of a unit also `bozerom g+0.5`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #percent-and-percentage-points | rows c9ac0bf5376c | prose eb7b6b8d7595 | confirmed by agent 2026-12-19, prose unchanged
 rows: 5 (src/grammar/numbers/measures.ts)
@@ -186,7 +186,7 @@ row number.percentExponent | word | allowed | rejects percentExponent
   reject: zogozelx g+2e3% vehohel.
 -->
 
-To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**. Put the number on the noun for the whole, in the same `/ɡ/` role as a count (`zogozelx gragel` is *three cats*). With `yo` the number is a portion of the whole, not a count of it.
+To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus}) with **`yo`{data-form=form.numberWord.percent}**. Put the number on the noun for the whole, in the same `/ɡ/` role as a count (`zogozelx gragel` is *three cats*). With `yo`{data-form=form.numberWord.percent} the number is a portion of the whole, not a count of it.
 
 > `zogozelx g+25%`
 >
@@ -196,7 +196,7 @@ To give a percent of a whole (*25% of the cats*), end the digits of a count numb
 >
 > "25% of the cats"
 
-Leave `yo` out and the same digits count the cats. Here are both in a sentence, the count first:
+Leave `yo`{data-form=form.numberWord.percent} out and the same digits count the cats. Here are both in a sentence, the count first:
 
 > `zogozelx g+25 vehohel.`
 >
@@ -219,14 +219,14 @@ With **`yu`** in the same place, the digits are percentage points: `gradoyol` is
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
 |--------|-----|---------|
-| **`yo`** | percent (portion of a whole) | everyday percent figure (`25` in `25%`); those digits ÷ 100 |
+| **`yo`{data-form=form.numberWord.percent}** | percent (portion of a whole) | everyday percent figure (`25` in `25%`); those digits ÷ 100 |
 | **`yu`** | percentage points (point-scale amount or delta) | point figure (`2` in `+2%*`); those digits ÷ 100 |
 
-The digits before `yo` or `yu` follow the [normal digit rules](digitless-exponents.md#exponents), so `ye`, the decimal point, can stand among them: `g+2.5%` is spoken `gradoyezayol`. Say the digits you mean. For *100%* that is all three, `g+100%`, spoken `grabamomoyol`.
+The digits before `yo`{data-form=form.numberWord.percent} or `yu` follow the [normal digit rules](digitless-exponents.md#exponents), so `ye`{data-form=form.numberWord.decimalPoint}, the decimal point, can stand among them: `g+2.5%` is spoken `gradoyezayol`. Say the digits you mean. For *100%* that is all three, `g+100%`, spoken `grabamomoyol`.
 
-Inside the number word the order is fixed: the integer digits, then `ye` and the fractional digits if there are any, then `yo` or `yu`, then the ending. Only a `ra` or `ru` number takes `yo` or `yu`. The word has at most one `yo` or `yu` group, and you leave the exponent syllables `wa` and `wu` off it. The endings still apply: `-l` exact, `-m` about (`gradozayom` *about 25%*), `-n` a named label, and `-r` a resume.
+Inside the number word the order is fixed: the integer digits, then `ye`{data-form=form.numberWord.decimalPoint} and the fractional digits if there are any, then `yo`{data-form=form.numberWord.percent} or `yu`, then the ending. Only a `ra`{data-form=form.numberMarker.plus} or `ru`{data-form=form.numberMarker.minus} number takes `yo`{data-form=form.numberWord.percent} or `yu`. The word has at most one `yo`{data-form=form.numberWord.percent} or `yu` group, and you leave the exponent syllables `wa` and `wu`{data-form=form.numberWord.exponentDown} off it. The endings still apply: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`gradozayom` *about 25%*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a named label, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a resume.
 
-In [preferred writing](number-markers.md#writing-preferred-shorthand), the shorthand with Arabic digits, `%` after the digits stands for spoken `yo` and `%*` for spoken `yu`. The sign is still the marker `ra` or `ru`, written `+` or `-`.
+In [preferred writing](number-markers.md#writing-preferred-shorthand), the shorthand with Arabic digits, `%` after the digits stands for spoken `yo`{data-form=form.numberWord.percent} and `%*` for spoken `yu`. The sign is still the marker `ra`{data-form=form.numberMarker.plus} or `ru`{data-form=form.numberMarker.minus}, written `+` or `-`.
 
 To say by how many points something changed in a clause (*the cost rose two points*), use a [measure phrase](#measure-phrases), a unit noun with its amount after it. The unit root is `oduru` *percentage point*, and the phrase works the same way as *two hours*.
 
@@ -236,13 +236,13 @@ To say by how many points something changed in a clause (*the cost rose two poin
 >
 > "The cost rose two percentage points."
 
-With `yo` on the cost instead, `zuderem gradoyol` is *two percent of the cost*.
+With `yo`{data-form=form.numberWord.percent} on the cost instead, `zuderem gradoyol` is *two percent of the cost*.
 
 #### Fractions (*half of*) {#fractions}
 
-To name one part of a whole (*half of the cats*, *a third of the tea*), put a minus number **`g-N`** right after the noun. A minus number has the marker `ru`, and here `ru` divides, as it does on an `/h/` number, where `hrugel` is *divided by three*. With N of 2 or more, the word names one part in N.
+To name one part of a whole (*half of the cats*, *a third of the tea*), put a minus number **`g-N`** right after the noun. A minus number has the marker `ru`{data-form=form.numberMarker.minus}, and here `ru`{data-form=form.numberMarker.minus} divides, as it does on an `/h/` number, where `hrugel` is *divided by three*. With N of 2 or more, the word names one part in N.
 
-Watch the marker, because a plus number in the same place is a count. The first sentence has `gradol`, with `ra`, and the second has `grudol`, with `ru`:
+Watch the marker, because a plus number in the same place is a count. The first sentence has `gradol`, with `ra`{data-form=form.numberMarker.plus}, and the second has `grudol`, with `ru`{data-form=form.numberMarker.minus}:
 
 > `zogozelx gradol vehohel.`
 >
@@ -336,7 +336,7 @@ z-Azozon | [b-meter | g-two] | v-walk
 
 z-cost | [b-percentage-point | g-two] | v-growth
 
-A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`zuderem gradoyol`) would be two percent of the cost.
+A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`{data-form=form.numberWord.percent}** (`zuderem gradoyol`) would be two percent of the cost.
 :::
 
 **4.** *Two thirds of the pills.*
@@ -409,7 +409,7 @@ z-Azozon | [d-bottle-x | g-25yo] | v-see
 
 z-pill-x | g-third-of
 
-Marker **`ru`** divides: *a third of*; **`ra`** is three pills.
+Marker **`ru`{data-form=form.numberMarker.minus}** divides: *a third of*; **`ra`{data-form=form.numberMarker.plus}** is three pills.
 :::
 
 #### Fix it {#intermediate-fix-it}

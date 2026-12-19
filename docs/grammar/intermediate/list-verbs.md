@@ -26,7 +26,7 @@ Inbound links: npm run page-refs -- list-verbs.md
 # List verbs {#list-verbs-sitting}
 
 ### List verbs {#list-verbs}
-<!-- Agent summary: list verb = `v` + join vowel + `-n`: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`). `-n` = one fixed unit of the join (joins#join-endings), here a verb that performs the move, no name. Associative group → noun `-x` on the object (`zazozon dalazunx van`); `-x` on the verb = collective. Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes. Shape: one vowel `a` add, `e` choice, `u` undo, `o` rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`. Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order). Near misses: two acts joined = a verb join (`zazozon vowurol veruvol val`), not `van`; *and then* = clause sequence (`zazozon vehohel xan zazozor vowurol`): `/x/` forms connect clauses and keep one speech act, `/v/` forms take an object and name an act. Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only. Sentence-initial `xuon` = *before that*; `xaen` can't start a sentence, and neither can an `e` clause join such as `xen`. Ten different acts, so no fallback among them when unsure: pick by what was done. Ordinary content verbs with no `-r` resume: the stem is only the join vowel, and that vowel + `-r` is a join word (`var` = *does something*); refer back by saying the verb again in full (`zazozon daledel van. zalazun daleder van.` = Alazun adds it too). -->
+<!-- Agent summary: list verb = `v`{data-form=form.roleLetter.verb} + join vowel + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = one fixed unit of the join (joins#join-endings), here a verb that performs the move, no name. Associative group → noun `-x`{data-form=form.roleLetter.joiner} on the object (`zazozon dalazunx van`); `-x`{data-form=form.roleLetter.joiner} on the verb = collective. Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes. Shape: one vowel `a`{data-form=form.forceVowel.and} add, `e`{data-form=form.forceVowel.orExactlyOne} choice, `u`{data-form=form.forceVowel.not} undo, `o`{data-form=form.forceVowel.rankMore} rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`. Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order). Near misses: two acts joined = a verb join (`zazozon vowurol veruvol val`), not `van`; *and then* = clause sequence (`zazozon vehohel xan zazozor vowurol`): `/x/` forms connect clauses and keep one speech act, `/v/` forms take an object and name an act. Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only. Sentence-initial `xuon` = *before that*; `xaen` can't start a sentence, and neither can an `e`{data-form=form.forceVowel.orExactlyOne} clause join such as `xen`. Ten different acts, so no fallback among them when unsure: pick by what was done. Ordinary content verbs with no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume: the stem is only the join vowel, and that vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a join word (`var` = *does something*); refer back by saying the verb again in full (`zazozon daledel van. zalazun daleder van.` = Alazun adds it too). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #list-verbs | rows 6bd5f7a99cb1 | prose 3e6ec510d389 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/joins/list-verbs.ts)
@@ -56,7 +56,7 @@ row overlay.listVerb.v | word | allowed | each member of overlay.listVerb
   teach: zazozon daledel van.
 -->
 
-English has verbs for what a join does to a list: *includes*, *chooses*, *leaves out*. Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n` (`van`, `ven`, …). With one of these verbs you name the act itself instead of only joining a list. What the act is done to is the verb's object, one `/d/` phrase:
+English has verbs for what a join does to a list: *includes*, *chooses*, *leaves out*. Ageben makes each of these moves a verb: first letter `v`{data-form=form.roleLetter.verb}, the join vowel for that move, and the ending `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`van`, `ven`, …). With one of these verbs you name the act itself instead of only joining a list. What the act is done to is the verb's object, one `/d/` phrase:
 
 > `zazozon daledel van.`
 >
@@ -64,7 +64,7 @@ English has verbs for what a join does to a list: *includes*, *chooses*, *leaves
 >
 > "Azozon adds an apple."
 
-On a join, `-n` makes [one fixed unit](/joins#join-endings), and under `v` that unit is a verb that performs the move, not a [name](proper-names.md#proper-name--n) as on `azozon`.
+On a join, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes [one fixed unit](/joins#join-endings), and under `v`{data-form=form.roleLetter.verb} that unit is a verb that performs the move, not a [name](proper-names.md#proper-name--n) as on `azozon`.
 
 The object is one thing, as above, or a group joined with a [phrase join](/joins): the members, then one join word after the last of them. `voen` puts its objects at the same rank, and here the object is a group of two:
 
@@ -74,7 +74,7 @@ The object is one thing, as above, or a group joined with a [phrase join](/joins
 >
 > "Azozon puts Alazun and Ahelan at the same rank."
 
-For an associative group (*Alazun and company*), put noun `-x` on the object as usual: `zazozon dalazunx van` is *Azozon adds Alazun and company*. `-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act.
+For an associative group (*Alazun and company*), put noun `-x`{data-form=form.roleLetter.joiner} on the object as usual: `zazozon dalazunx van` is *Azozon adds Alazun and company*. `-x`{data-form=form.roleLetter.joiner} on the verb itself is [collective](collectives.md#verbs-v): one shared act.
 
 **Compare with:** joining two acts uses a [verb join](verb-and-stance-joins.md#vp-clause-forms): `zazozon vowurol veruvol val` is *Azozon walks and runs*. There `val` closes a list of two verbs. `van` is itself an act, done to its object.
 
@@ -89,7 +89,7 @@ For an associative group (*Alazun and company*), put noun `-x` on the object as 
 
 The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Not every list verb has a clause sequence to match: prioritizing (`von`) has none, and of the two-vowel forms only `xaen` and `xuon` have one. The table further down has all ten `/v/` forms.
 
-`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*):
+`xaen` can't start a sentence, and neither can an `e`{data-form=form.forceVowel.orExactlyOne} clause join such as `xen`. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*):
 
 > `zazozon vehohel. xuon zazozor vowurol.`
 >
@@ -97,25 +97,25 @@ The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterpart
 >
 > "Azozon sits. Before that, Azozon walks."
 
-List verbs are ordinary content verbs, with one difference: they have no `-r` resume. A list verb's stem is only its join vowel, and that vowel with `-r` is a join word, so `var` is *does something*, not *adds it too*. To refer back to an act you named with one, say the verb again in full: `zazozon daledel van. zalazun daleder van.` (*Azozon adds an apple. Alazun adds it too.*)
+List verbs are ordinary content verbs, with one difference: they have no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume. A list verb's stem is only its join vowel, and that vowel with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a join word, so `var` is *does something*, not *adds it too*. To refer back to an act you named with one, say the verb again in full: `zazozon daledel van. zalazun daleder van.` (*Azozon adds an apple. Alazun adds it too.*)
 
-The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
+The four single vowels are the four join vowels, and the cues below read each as a move: `a`{data-form=form.forceVowel.and} add, `e`{data-form=form.forceVowel.orExactlyOne} choice, `u`{data-form=form.forceVowel.not} undo, `o`{data-form=form.forceVowel.rankMore} rank. Stacked vowels combine the same four moves (`a`{data-form=form.forceVowel.and} / `o`{data-form=form.forceVowel.rankMore} / `e`{data-form=form.forceVowel.orExactlyOne} / `u`{data-form=form.forceVowel.not}):
 
 <!-- table-source: overlay@list-verbs.md#list-verbs complete -->
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
-| **`van`** | hold the object in the set | *includes / adds* | `a` ≈ add (hold / inventory) | `zazozon daledel van` |
-| **`ven`** | lock the object as the sole pick | *chooses (as the one choice)* | `e` ≈ choice (single pick) | `zazozon dedudal ven` |
+| **`van`** | hold the object in the set | *includes / adds* | `a`{data-form=form.forceVowel.and} ≈ add (hold / inventory) | `zazozon daledel van` |
+| **`ven`** | lock the object as the sole pick | *chooses (as the one choice)* | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice (single pick) | `zazozon dedudal ven` |
 | **`vaen`** | admit the object; more may follow | *picks (more picks may follow)* | `ae` ≈ add one, more may follow (open pick) | `zazozon dugedam vaen` |
-| **`vun`** | reject the object | *denies / refuses* | `u` ≈ undo (take that member back) | `zazozon denumul vun` |
+| **`vun`** | reject the object | *denies / refuses* | `u`{data-form=form.forceVowel.not} ≈ undo (take that member back) | `zazozon denumul vun` |
 | **`vuan`** | leave the object out of the set | *excludes* | `ua` ≈ undo + add (cut that member) | `zazozon duwedal vuan` |
 | **`vuen`** | bar that one; the rest stay free | *bars (anything but)* | `ue` ≈ undo + choice (forbid that pick) | `zazozon dogudal vuen` |
-| **`von`** | rank the object first | *prioritizes* | `o` ≈ rank (put this first) | `zazozon dabezul von` |
+| **`von`** | rank the object first | *prioritizes* | `o`{data-form=form.forceVowel.rankMore} ≈ rank (put this first) | `zazozon dabezul von` |
 | **`vaon`** | put the object first in order | *starts with* | `ao` ≈ add + rank (begin here) | `zazozon durewem vaon` |
 | **`voen`** | put the objects at the same rank | *equates / ties* | `oe` ≈ rank then choice (same height) | `zazozon dalazun dahelan dal voen` |
 | **`vuon`** | rank the object lower | *deprioritizes* | `uo` ≈ undo + rank (drop this rank) | `zazozon dugedam vuon` |
 
-To learn the ten, start with the four one-vowel verbs: `van` adds, `ven` chooses, `vun` refuses, and `von` ranks first. The other six stack two of those vowels. Three of them start with `u`, and their cues read them as undo plus the second move: `vuan` leaves the object out, `vuen` bars it, and `vuon` ranks it lower. The last three are `vaen` for an open pick, `vaon` for where you start, and `voen` for a tie.
+To learn the ten, start with the four one-vowel verbs: `van` adds, `ven` chooses, `vun` refuses, and `von` ranks first. The other six stack two of those vowels. Three of them start with `u`{data-form=form.forceVowel.not}, and their cues read them as undo plus the second move: `vuan` leaves the object out, `vuen` bars it, and `vuon` ranks it lower. The last three are `vaen` for an open pick, `vaon` for where you start, and `voen` for a tie.
 
 Three pairs are close in English, and in each pair the two verbs differ by one vowel. *Refuse* and *leave out* are `vun` and `vuan`. With `vun` Azozon rejects the meat, and with `vuan` Azozon leaves it out of the set:
 
@@ -263,6 +263,6 @@ z-Azozon | d-trophy | v-excludes
 ## See also
 
 - List joins (right-close fence): [Joins](/joins)
-- *And then* between sentences: [Sequence (`-n`, clause only)](/clause-sequence#sequence)
-- Collective `-x` on a verb: [Verbs (`/v/`): collective](/collectives#verbs-v)
+- *And then* between sentences: [Sequence (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, clause only)](/clause-sequence#sequence)
+- Collective `-x`{data-form=form.roleLetter.joiner} on a verb: [Verbs (`/v/`): collective](/collectives#verbs-v)
 

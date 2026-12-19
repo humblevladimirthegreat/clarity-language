@@ -103,3 +103,12 @@ describe("matchCues", () => {
     assert.deepEqual(matchCues(led, ["to", "wanted"], ["to", "want"]), []);
   });
 });
+
+describe("fragment tags", () => {
+  it("a tagged section title names its forms as the untagged one", () => {
+    const hooks = "# Hooks\n\n## Joins {#joins}\n\n| Ageben | Use | English | Cue |\n|--------|-----|---------|-----|\n| **a** | add | *including*: A, including B | **a** |\n";
+    const sections = new Map([["hooks.md#including", { title: "Including (`am`{data-form=a.b} / `al`{data-form=a.c})" }]]);
+    const idx = buildCueIndex(collectEnglishEntries(hooks, "docs/grammar/hooks.md", loadDefaultTables()), cueWords, sections);
+    assert.equal(idx.get("including")![0]!.form, "am / al");
+  });
+});

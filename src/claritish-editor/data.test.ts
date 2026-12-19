@@ -345,3 +345,10 @@ describe("lesson round-trip", () => {
     assert.deepEqual(tokenize("%You're").map((t) => t.text), ["%", "You're"]);
   });
 });
+
+describe("lessonPractice — tags", () => {
+  it("reads a tagged span in an answer as the untagged one", () => {
+    const md = "**1.** *Thanks.* \n\n::: details Show answer\n`ahu`{data-form=none} `-r`{data-form=none}\n:::";
+    assert.equal(lessonPractice(md)[0]!.answer, "ahu -r");
+  });
+});

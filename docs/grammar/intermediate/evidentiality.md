@@ -178,15 +178,15 @@ A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as Englis
 **Compare with:** hearing a door is something you do, so it's an ordinary `/v/` verb. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose), while INTUITION is a way of knowing. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.
 
 ### Evidence strength {#evidence-strength}
-<!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`: you could show it (something checkable apart from you); `-m` fair evidence, good enough to go on, neither vivid nor faint: you could describe it; the form to use when unsure of the strength (knowing.md#when-unsure); `-r`: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
+<!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: you could show it (something checkable apart from you); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fair evidence, good enough to go on, neither vivid nor faint: you could describe it; the form to use when unsure of the strength (knowing.md#when-unsure); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = could narrate in fine detail; INTUITION `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
 
-English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as evidence strength, with `-l` at the settled end, fair evidence in the middle, and `-r` at the passing end. To choose the ending, ask what you could offer if someone asked *how do you know?*:
+English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as evidence strength, with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} at the settled end, fair evidence in the middle, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} at the passing end. To choose the ending, ask what you could offer if someone asked *how do you know?*:
 
-- `-l`: you could **show** it. You can hand over something checkable apart from you (the document, the clues, the source), and the hearer can weigh it themselves.
-- `-m`: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust. This is **fair evidence**: good enough to go on, neither vivid nor faint.
-- `-r`: you could only **gesture** at it. You can point toward it but cannot state it precisely, so a follow-up question would find little behind it.
+- `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: you could **show** it. You can hand over something checkable apart from you (the document, the clues, the source), and the hearer can weigh it themselves.
+- `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust. This is **fair evidence**: good enough to go on, neither vivid nor faint.
+- `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: you could only **gesture** at it. You can point toward it but cannot state it precisely, so a follow-up question would find little behind it.
 
-`-m` is the middle of the three and the likeliest strength, so use it when you're unsure how strong your evidence is ([when unsure](/knowing#when-unsure)). Here is one report at each strength, strongest first:
+`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle of the three and the likeliest strength, so use it when you're unsure how strong your evidence is ([when unsure](/knowing#when-unsure)). Here is one report at each strength, strongest first:
 
 > `zalazun thebal vudurul.`
 >
@@ -210,7 +210,7 @@ What counts as showing depends on the channel, so the table names what each chan
 
 <!-- table-source: overlay@evidentiality.md#evidence-strength column=3 -->
 <!-- cheat-sheet: knowing-intending -->
-| Channel | Graded on | `-l` settled: show | `-m` middle: describe | `-r` passing: gesture |
+| Channel | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled: show | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle: describe | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing: gesture |
 |---------|-----------|--------------------|-----------------------|-----------------------|
 | LIVE | clarity of view | `thugel` a clear, full view | `thugem` a fair view | `thuger` a glimpse |
 | MEMORY | vividness of memory | `thevul` a vivid memory | `thevum` a fair memory | `thevur` a hazy memory |
@@ -220,7 +220,7 @@ What counts as showing depends on the channel, so the table names what each chan
 | REPORTED | reliability of the source | `thebal` a reliable source or an authoritative document | `thebam` a fair source | `thebar` a rumor or an unofficial note |
 | INTUITION | how well you can state the basis | `thabel` a strong gut sense | `thabem` a fair gut sense | `thaber` a faint hunch |
 
-On three rows you have nothing to hand over, so *show* means something else there. A live view is gone once the moment passes, so for LIVE and MEMORY `-l` means you could narrate it in fine detail.
+On three rows you have nothing to hand over, so *show* means something else there. A live view is gone once the moment passes, so for LIVE and MEMORY `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} means you could narrate it in fine detail.
 
 > `zazozon thevul vowurol.`
 >
@@ -228,7 +228,7 @@ On three rows you have nothing to hand over, so *show* means something else ther
 >
 > "Azozon walked, I remember it clearly."
 
-INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.
+INTUITION is private, so `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.
 
 Strength grades your evidence. It doesn't say how sure you feel or how likely the event is. Likelihood is a separate [stance number](number-roles.md#number-as-stance-by-marker), a percent such as `th+70`, so a strong pattern can still give middling odds, and a rumor can claim certainty:
 
@@ -244,7 +244,7 @@ Strength grades your evidence. It doesn't say how sure you feel or how likely th
 >
 > "Rumor has it that it's 99% likely Alazun left."
 
-Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`.
+Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
 
 ### Second-hand and further (`th#N`) {#hand-depth}
 <!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
@@ -290,7 +290,7 @@ row handDepthChannel.live | partner | closed | rejects handDepthChannel
 
 English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
 
-The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o` is rank, the place in the chain)
+The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o`{data-form=form.forceVowel.rankMore} is rank, the place in the chain)
 
 > `zalazun thebam throdol vudurul.`
 >
@@ -348,7 +348,7 @@ With REPORTED and a number, someone passed the claim itself on to you. With INTU
 
 First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.
 
-The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*, and the answer is a `th#N` word such as `throdol`:
+The usual number endings apply: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *about N-th hand* (`throgem`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*, and the answer is a `th#N` word such as `throdol`:
 
 > `yel zalazun thebam thror vudurul.`
 >
@@ -359,7 +359,7 @@ The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a 
 **Compare with:** `th_N` names *which* numbered source the claim rests on; `th#N` counts *how many hands* it passed through. Reliability of the one source you heard from is the ending on the channel (`thebal` / `thebar`).
 
 ### Source (`bl-` after the channel) {#source}
-<!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N` (`zalazun thebam threbal vudurul.` = per source [1]). Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
+<!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-`{data-form=form.roleLetter.extraNoun} = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N` (`zalazun thebam threbal vudurul.` = per source [1]). Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
 
 English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. A `bl-` word comes right after the word it belongs to, its [host](/clause#extra-nouns), and here the host is the channel.
 
@@ -375,7 +375,7 @@ English *according to Azozon* and *going by the camera* name who or what you got
 >
 > "Alazun is asleep, going by the camera." (watching the feed now)
 
-Because its host is the channel, the `bl-` word is the source, not someone who receives anything. A receiver is a plain `b-` word. In the next sentence `blazozon` comes right after the channel, so Azozon is your source, and `bahelan` goes with the verb, so Ahelan is the one who is told.
+Because its host is the channel, the `bl-` word is the source, not someone who receives anything. A receiver is a plain `b-`{data-form=form.roleLetter.extraNoun} word. In the next sentence `blazozon` comes right after the channel, so Azozon is your source, and `bahelan` goes with the verb, so Ahelan is the one who is told.
 
 > `zalazun thebam blazozon vezuyol bahelan.`
 >
@@ -547,7 +547,7 @@ The `/th/` word that hosts `blarl` says what the clause after it is. After `thah
 | what has to hold for it to happen | the condition | `thohem blarl` / `thebem blarl` / `thewum blarl` |
 | how you know it happened | your grounds | `theyom blarl` / `thubom blarl` / `thanam blarl` |
 
-The ending on the channel grades the grounds ([evidence strength](#evidence-strength), what you could offer if asked how you know): `-l` for strong clues or a well-established pattern, `-m` for fair grounds, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
+The ending on the channel grades the grounds ([evidence strength](#evidence-strength), what you could offer if asked how you know): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for strong clues or a well-established pattern, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for fair grounds, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
 
 > `verulal theyol blarl zugalal gagulel.`
 >

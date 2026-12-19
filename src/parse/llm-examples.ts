@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { basename, dirname, join, resolve } from "node:path";
 
 import { exampleBlocks, extractFreeEnglish, extraParens, splitFreeEnglish, tableEnglish } from "../lint/free-english.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import { fillSelf } from "../learner-name.js";
 import type { ClassifyTables } from "./classify.js";
 import { constructionRegistry } from "../grammar/registry.js";
@@ -147,7 +148,7 @@ export function terminologyLabelGlosses(markdown: string): Map<string, string> {
   for (const line of markdown.split("\n")) {
     const cells = line.split("|").slice(1, -1).map((c) => c.trim());
     const label = /^\*\*([A-Z][A-Z-]*)\*\*$/.exec(cells[0] ?? "")?.[1];
-    if (label && cells.length === 4) out.set(label, cells[1]!.replace(/\*/g, ""));
+    if (label && cells.length === 4) out.set(label, stripFormTags(cells[1]!).replace(/\*/g, ""));
   }
   return out;
 }

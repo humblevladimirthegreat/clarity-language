@@ -17,6 +17,7 @@ import {
 } from '../../docs/grammar/.vitepress/lib/reading-order.ts'
 import { AGENT_BUNDLE_PATH } from './agent-bundle.ts'
 import { parseCompoundCsv } from '../../src/lexicon-compounds.ts'
+import { stripFormTags } from '../../src/forms/form-tag.ts'
 import { parsePublishedCsv } from '../../src/lexicon-search.ts'
 import { sectionRules } from '../../src/lint/section-rules.ts'
 import { GRAMMAR_DIR, readData } from '../../src/repo-paths.ts'
@@ -102,7 +103,7 @@ export function cleanPageMarkdown(source: string, slug: string, file: string): s
 }
 
 function cleanProseLine(line: string, slug: string): string {
-  return line
+  return stripFormTags(line)
     .replace(/[ \t]*<\/?[A-Z][A-Za-z]*\b[^>]*?\/?>/g, '')
     .replace(/^(#{1,6} .*?)\s*\{#[\w-]+\}\s*$/, '$1')
     .replace(/<code>(.*?)<\/code>/g, (_, code: string) => `\`${decodeEntities(code)}\``)

@@ -174,3 +174,12 @@ describe("changedSections", () => {
     );
   });
 });
+
+describe("fragment tags", () => {
+  it("a tag added to a heading is no change, and its id is the slug without the tag", () => {
+    const old = "# T\n\n### Can (`xa`)\n\nBody.\n";
+    const tagged = "# T\n\n### Can (`xa`{data-form=a.b})\n\nBody.\n";
+    assert.deepEqual(changedSections(old, tagged), []);
+    assert.equal(pageSections(tagged).sections[0]!.id, "can-xa");
+  });
+});
