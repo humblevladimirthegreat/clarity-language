@@ -1,4 +1,5 @@
-// `npm run runner-ui`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// `node --import tsx scripts/runner-ui.ts [flags]`, one process (`npm run runner-ui` runs that same command under an npm
+// process): one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
@@ -41,14 +42,30 @@
 // branch holds no commits), and answers with its output; `move-story` (`{ id, epic }`, `epic` an epic's file name or null for a lone
 // story), `story-flag` (`{ id, flag, on }`, `flag` one of `global`, `reload` and `cloud`) and `story-agent` (`{ id, key, value }`,
 // `key` `effort` or `model`, `value` null to clear a model) rewrite a story's frontmatter and commit
-// its file alone (scripts/lib/backlog-story-edit.ts), with 404 for a missing story or epic and 409 for a refusal. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
+// its file alone (scripts/lib/backlog-story-edit.ts), with 404 for a missing story or epic and 409 for a refusal. In the plain mode each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
-// run at most once a minute in a child process (`tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first
+// run at most once a minute in a child process (`node --import tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first
 // `/api/status` waits for it, and a later one answers with the last lines at once while a stale cache is refreshed behind it. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 //
-// The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
+// Every child the server starts and waits on (the doctor, the `run-story` of `cloud`, `cancel` and `release`) is one
+// `node` with the tsx loader (scripts/lib/tsx-child.ts), never detached, and kept until it exits; `SIGTERM`, `SIGINT`
+// and `SIGHUP` close the server, end each child still running, and exit 0 with a line naming the signal, and an exit
+// by any path ends those children (scripts/lib/runner-ui-lifetime.ts). The runner and a cloud watcher, which outlive
+// the page, are started detached and are not among them.
+//
+// The read-only mode (`--read-only`), the one mode a session may start: every method but GET and HEAD, on any path,
+// is answered 405 with `Allow: GET, HEAD` right after the Host guard, before the body is read; its `/api/status` starts
+// no watcher and says `readOnly: true`, and no route starts the runner, writes the store, the settings or a file, or
+// commits; a store at another version than this code exits 1, with no restart. It listens on a port the system picks
+// unless `--port` sets one, and writes its pid, port and start time to `tmp/state/runner-ui-read-only.json` of the
+// checkout it serves (`--root`, this one by default); a start that finds a live one there prints that one's URL as its
+// first line and exits 0, and a dead one's file is replaced. It ends, removing the file and logging its reason, on a
+// signal, once the process that started it is gone or is no longer its parent (checked each second), after
+// `--idle-exit` minutes with no request (15 by default), and after two hours whatever else holds; each exits 0.
+//
+// The terminal log (the command line's server only; tests pass no `log`): the first request served, a request after a quiet
 // spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
 // write as it starts and as it is answered, with its body and its answer.
@@ -113,6 +130,8 @@ import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-s
 import { landingLive } from "./lib/run-story-record.ts";
 import { stopAnswer, stopMarked } from "./lib/runner-ui-stops.ts";
 import { type Checkout, checkoutAt } from "./lib/checkouts.ts";
+import { tsxChild } from "./lib/tsx-child.ts";
+import { claimInstance, DEFAULT_IDLE_MINUTES, type Instance, keepChild, type Lifetime, liveInstance, LONGEST_RUN_MS, startLifetime, STARTER_CHECK_MS } from "./lib/runner-ui-lifetime.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -143,26 +162,39 @@ export type StartWatcher = (root: string, id: string) => number | null;
  * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, the git
  * the status and the backlog's `next` read and the `refill` and `decide` writes commit with (each callee's own real git when absent), the clock a
  * `decide` write dates its answers with, a `refill` write names its story by and the backlog's today counts its urgent items' age from, and the doctor's
- * lines (cached); tests pass stubs.
+ * lines (cached); tests pass stubs. `readOnly` is the mode: a read-only server starts no watcher.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]>; runsRoot: string };
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]>; runsRoot: string; readOnly: boolean };
 
-/** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
+// ── The children it starts and waits on ──
+
+/** The most of a child's stdout and stderr the server takes. */
+const CHILD_BUFFER = 16 * 1024 * 1024;
+
+/**
+ * Runs the root's `scripts/run-story.ts <args>` in the root (`tsxChild`: one `node` with the tsx loader), kept until it
+ * exits (`keepChild`), and waits for it: its exit code, and its stdout and stderr.
+ */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
   new Promise((resolve) => {
-    execFile(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+    const child = tsxChild("scripts/run-story.ts", args);
+    keepChild(execFile(child.command, child.args, { cwd: root, maxBuffer: CHILD_BUFFER }, (e, stdout, stderr) => {
       const out = `${stdout}${stderr}`.trim();
       if (!e) return resolve({ code: 0, out });
       const code = typeof e.code === "number" ? e.code : 1;
       resolve({ code, out: out || e.message });
-    });
+    }));
   });
 
-/** The doctor's lines for the checkout at `root`, from `tsx scripts/lib/backlog-doctor.ts <root>` of this checkout in a child process. */
+/**
+ * The doctor's lines for the checkout at `root`, from this checkout's `scripts/lib/backlog-doctor.ts <root>` in a child
+ * process (`tsxChild`), kept until it exits (`keepChild`). It runs in this checkout, whose script and loader it runs:
+ * `--import tsx` resolves from the child's folder, and a root outside the repo (a test's) has no `node_modules`.
+ */
 const runDoctor = (root: Checkout): Promise<DoctorLine[]> =>
   new Promise((resolve, reject) => {
-    const args = [join(REPO_ROOT, "scripts", "lib", "backlog-doctor.ts"), root];
-    execFile(join(REPO_ROOT, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+    const child = tsxChild(join(REPO_ROOT, "scripts", "lib", "backlog-doctor.ts"), [root]);
+    keepChild(execFile(child.command, child.args, { cwd: REPO_ROOT, maxBuffer: CHILD_BUFFER }, (e, stdout, stderr) => {
       if (e) return reject(new Error(`the doctor failed: ${`${stderr}`.trim() || e.message}`));
       try {
         resolve(JSON.parse(stdout) as DoctorLine[]);
@@ -170,17 +202,19 @@ const runDoctor = (root: Checkout): Promise<DoctorLine[]> =>
         if (!(e instanceof SyntaxError)) throw e;
         reject(new Error(`the doctor printed no JSON: ${stdout.slice(0, 200)}`));
       }
-    });
+    }));
   });
 
-/** The default cloud launch: `tsx scripts/run-story.ts <id> --cloud [--again]` in the root, its stdout and stderr. */
-const runCloudLaunch: CloudLaunch = (root, id, again) => runStory(root, ["scripts/run-story.ts", id, "--cloud", ...(again ? ["--again"] : [])]);
+/** The default cloud launch: `scripts/run-story.ts <id> --cloud [--again]` in the root, its stdout and stderr. */
+const runCloudLaunch: CloudLaunch = (root, id, again) => runStory(root, [id, "--cloud", ...(again ? ["--again"] : [])]);
 
-/** The default cancel: `tsx scripts/run-story.ts <id> --cancel` in the root, its stdout and stderr. */
-const runCloudCancel: CloudCancel = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--cancel"]);
+/** The default cancel: `scripts/run-story.ts <id> --cancel` in the root, its stdout and stderr. */
+const runCloudCancel: CloudCancel = (root, id) => runStory(root, [id, "--cancel"]);
 
-/** The default release: `tsx scripts/run-story.ts <id> --session --release` in the root, its stdout and stderr. */
-const runSessionRelease: SessionRelease = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--session", "--release"]);
+/** The default release: `scripts/run-story.ts <id> --session --release` in the root, its stdout and stderr. */
+const runSessionRelease: SessionRelease = (root, id) => runStory(root, [id, "--session", "--release"]);
+
+// ── The page ──
 
 /** The header naming the build of the page this server serves (`loadAssets`); the page compares it with its own. */
 export const BUILD_HEADER = "X-Runner-UI-Build";
@@ -210,6 +244,8 @@ async function loadAssets(): Promise<{ assets: Map<string, Asset>; build: string
   ]);
   return { assets, build: id };
 }
+
+// ── The writes ──
 
 /** A write's answer: 200 when the runner did it, 409 with its message when it refused. */
 function replied(r: ReplyBody): Answer {
@@ -502,6 +538,8 @@ async function releaseSessionBuild(root: Checkout, body: ActionBody<"release">, 
   return replied({ ok: run.code === 0, message: run.out });
 }
 
+// ── The reads ──
+
 /**
  * The doctor's lines from `run`, run at most once each `DOCTOR_MS` of `now`. The first call waits for a run; a later
  * one answers with the last run's lines at once, and starts a run behind it when they are stale, one at a time. A
@@ -540,13 +578,16 @@ function cachedDoctor(run: () => Promise<DoctorLine[]>, now: () => Date, log: (l
  * (the `cloud` part's `held`) are among them: their watcher is what fires them once the slot checks clear. A story
  * whose landing lock is live (a hand `--land`, or a watcher between its exit and the end of its landing) is passed
  * over, since a watcher started now would land the story a second time. Its `doctor` is the doctor's lines, each a
- * mismatch between the backlog's store and the files and git with the command that settles it; empty with none.
+ * mismatch between the backlog's store and the files and git with the command that settles it; empty with none. A
+ * read-only server (`deps.readOnly`) starts no watcher, and says its mode in `readOnly`.
  */
 async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
-  const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
-  for (const v of dead) deps.startWatcher(root, v.id);
+  if (!deps.readOnly) {
+    const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
+    for (const v of dead) deps.startWatcher(root, v.id);
+  }
   const runner = runnerStatus(root, process.env, process.ppid, deps.git ? { git: deps.git } : {});
-  return { ...stopMarked(root, runner), doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()) };
+  return { ...stopMarked(root, runner), doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()), readOnly: deps.readOnly };
 }
 
 /**
@@ -630,6 +671,8 @@ function storyParts(root: Checkout, id: StoryId, file: string): { front: Record<
   return { front, body };
 }
 
+// ── Requests ──
+
 /** The request's body as text, or null when it is longer than a write needs. */
 function bodyText(req: IncomingMessage): Promise<string | null> {
   return new Promise((resolve, reject) => {
@@ -675,12 +718,25 @@ function sendJson(res: ServerResponse, answer: Answer): void {
   res.end(JSON.stringify(answer.body));
 }
 
-/** Every request is answered here: the Host guard, then the page, the reads, or a guarded write. */
+/** The methods a read-only server answers; any other is refused 405 with these in its `Allow`. */
+const READ_METHODS = ["GET", "HEAD"];
+
+/** Whether `method` only reads: a `HEAD` is served as a `GET`, and Node's `http` sends no body for it. */
+const reads = (method: string | undefined): boolean => READ_METHODS.includes(method ?? "");
+
+/**
+ * Every request is answered here: the Host guard, then, on a read-only server, the 405 of any method but a read, before
+ * the body is read or any other guard or route runs; then the page, the reads, or a guarded write.
+ */
 async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout, port: number, assets: Map<string, Asset>, deps: Deps): Promise<void> {
   const own = [`${HOST}:${port}`, `localhost:${port}`];
   if (!own.includes(req.headers.host ?? "")) return sendJson(res, refused(403, "the Host is not this server's"));
+  if (deps.readOnly && !reads(req.method)) {
+    res.setHeader("Allow", READ_METHODS.join(", "));
+    return sendJson(res, refused(405, `this runner UI is read-only (--read-only): it answers ${READ_METHODS.join(" and ")} only`));
+  }
   const url = new URL(req.url ?? "/", `http://${HOST}:${port}`);
-  if (req.method === "GET") {
+  if (reads(req.method)) {
     const asset = assets.get(url.pathname);
     if (asset) {
       res.writeHead(200, { "Content-Type": asset.type, "Cache-Control": "no-store" });
@@ -706,6 +762,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout,
   sendJson(res, await control(root, request, deps));
 }
 
+// ── The server ──
+
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.release`, `o.startWatcher`, `o.git` and `o.now` stand in for the
@@ -719,6 +777,10 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout,
  * process was started with): the first such error calls `o.restart` with the mark for the fresh process, once the
  * answer is on its way, and no later one does; in the fresh process of that same error none does, and the line saying
  * so is logged once. Without `o.restart`, as in a test, nothing is started.
+ *
+ * With `o.readOnly` (`--read-only`) it answers 405 to any method but GET and HEAD, and its `/api/status` starts no
+ * watcher; a version error starts nothing either: the first one calls `o.end` with its line and exit code 1, once the
+ * answer is on its way. `o.seen` is called as each request arrives, for the read-only mode's idle exit.
  */
 export async function createRunnerUi(o: {
   root: string;
@@ -737,6 +799,9 @@ export async function createRunnerUi(o: {
   restartedFor?: string | null;
   /** The main checkout's root, where the Done panel reads the run lines; found with git at the start when not given. */
   runsRoot?: string;
+  readOnly?: boolean;
+  seen?: () => void;
+  end?: (reason: string, code: 1) => void;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
   const root = checkoutAt(o.root);
   const log = o.log ?? (() => {});
@@ -754,11 +819,13 @@ export async function createRunnerUi(o: {
     doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(root), now, log),
     // Found once here: it runs git, which a route may not.
     runsRoot: o.runsRoot ?? mainCheckoutRoot(o.root),
+    readOnly: o.readOnly ?? false,
   };
   let port = o.port;
   // Whether a version error was decided on already: one restart, or one line saying there is none, per process.
   let decided = false;
   const server = createServer((req, res) => {
+    o.seen?.();
     watch(req, res);
     res.setHeader(BUILD_HEADER, pageBuild);
     handle(req, res, root, port, assets, deps).catch((e: unknown) => {
@@ -768,6 +835,14 @@ export async function createRunnerUi(o: {
       const decision = restartDecision(e, o.restartedFor ?? null, "the backlog store");
       if (decision === null || decided) return;
       decided = true;
+      if (deps.readOnly) {
+        // A read-only server never starts again: its session starts a fresh one, on the code the checkout holds then.
+        const end = o.end;
+        const line = `the backlog store: ${(e as Error).message}; a read-only server does not start again`;
+        if (end) setImmediate(() => end(line, 1));
+        else log(line);
+        return;
+      }
       log(decision.line);
       const restart = o.restart;
       if (decision.restart && restart) setImmediate(() => restart(decision.mark));
@@ -794,7 +869,7 @@ export async function createRunnerUi(o: {
 /**
  * The terminal log's watch on one request: when its answer is sent, or its connection closes first, it logs what the
  * header of this file lists, as `METHOD PATH STATUS MSms`, with the refusal's message, Host and Origin for a refusal.
- * Every write (any method but GET) is logged, verbose or not: a `started` line as it arrives, then its answer with the
+ * Every write (any method but GET and HEAD) is logged, verbose or not: a `started` line as it arrives, then its answer with the
  * body it sent and the message it got, so a write that holds the server up shows between the two.
  */
 function requestWatch(log: (line: string) => void, verbose: boolean): (req: IncomingMessage, res: ServerResponse) => void {
@@ -805,7 +880,7 @@ function requestWatch(log: (line: string) => void, verbose: boolean): (req: Inco
     const gap = lastAt ? started - lastAt : 0;
     lastAt = started;
     const what = `${req.method} ${req.url}`;
-    const write = req.method !== "GET";
+    const write = !reads(req.method);
     if (write) log(`${what} started (Host ${req.headers.host ?? "none"}, Origin ${req.headers.origin ?? "none"}, Content-Type ${req.headers["content-type"] ?? "none"})`);
     res.on("finish", () => {
       served += 1;
@@ -828,38 +903,77 @@ function requestWatch(log: (line: string) => void, verbose: boolean): (req: Inco
   };
 }
 
+// ── The command line ──
+
 /** A port number this server can listen on: a whole number from 1 to 65535. */
 const portNumber = (text: string): true | string => {
   const port = Number(text);
   return (Number.isInteger(port) && port > 0 && port < 65536) || "a port number, 1 to 65535";
 };
 
+/** A span of minutes the idle exit can wait: a positive number, fractions allowed. */
+const minutes = (text: string): true | string => {
+  const n = Number(text);
+  return (Number.isFinite(n) && n > 0) || "a positive number of minutes";
+};
+
 export const cli = defineCli({
   summary:
     "Serves one local page that shows the runner's status and the product backlog, sets the run keys, starts and\n" +
-    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/queues.md#the-runner-ui). It serves\n" +
-    "until it is stopped; a store at another version than this code starts it again as a fresh process, whose exit\n" +
-    "code it ends with.",
+    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/queues.md#the-runner-ui). Its start\n" +
+    "command is `node --import tsx scripts/runner-ui.ts`, one process; `npm run runner-ui` runs that same command\n" +
+    "under an npm process. It serves until SIGTERM, SIGINT or SIGHUP, which also end each child it waits on (the\n" +
+    "doctor, run-story); a store at another version than this code starts it again as a fresh process, whose exit code\n" +
+    "it ends with.\n" +
+    "\n" +
+    "With --read-only it serves the GETs alone: any other method, on any path, is refused 405 (Allow: GET, HEAD), its\n" +
+    "/api/status starts no watcher, and it never starts the runner. It listens on a port the system picks unless --port\n" +
+    "sets one, and writes its pid, port and start time to tmp/state/runner-ui-read-only.json in the checkout it serves;\n" +
+    "a start that finds a live read-only server there prints that one's URL and exits 0, and a dead one's file is\n" +
+    "replaced. It ends, removing the file, on a signal, once the process that started it is gone or is no longer its\n" +
+    "parent, after --idle-exit minutes with no request, and after two hours whatever else holds. A session may start\n" +
+    "this mode and no other.",
   flags: {
     port: {
       type: "string",
       value: "N",
-      default: String(DEFAULT_PORT),
       check: portNumber,
-      help: `serve the page on ${HOST}:N; from a container, forward the port`,
+      help: `serve the page on ${HOST}:N (default ${DEFAULT_PORT}; with --read-only, a port the system picks); from a container, forward the port`,
     },
+    "read-only": { type: "boolean", help: "serve the GETs alone, for a session: see above" },
+    "idle-exit": {
+      type: "string",
+      value: "MINUTES",
+      default: String(DEFAULT_IDLE_MINUTES),
+      check: minutes,
+      help: "with --read-only, exit after this many minutes with no request",
+    },
+    root: { type: "string", value: "DIR", path: true, help: "serve the checkout at DIR (default this one)" },
     verbose: { type: "boolean", help: "log every request to the terminal, not only failures, slow answers and quiet spells" },
   },
   exits: {
-    0: "the fresh process it was started again as exited 0",
-    1: ["the server cannot listen on its port", "the fresh process could not be started, or exited 1"],
+    0: [
+      "a signal ended it, or with --read-only its starter's end, its idle exit or its longest run did",
+      "with --read-only, a live read-only server serves the checkout already: its URL is printed",
+      "the fresh process it was started again as exited 0",
+    ],
+    1: ["the server cannot listen on its port", "the fresh process could not be started, or exited 1", "with --read-only, the store is at another version than this code"],
   },
 });
 
-/** The port and the verbosity a command line asks for, read through `cli`; a bad argument throws a `CliRefusal`. */
-export function parseArgs(argv: readonly string[]): { port: number; verbose: boolean } {
-  const { flags } = cli.read(argv);
-  return { port: Number(flags.port), verbose: flags.verbose };
+/** What a command line asks for: the port (its default by the mode), the mode, the idle exit in ms, the checkout, the verbosity. */
+export type UiArgs = { port: number; readOnly: boolean; idleMs: number; root: string; verbose: boolean };
+
+/** The arguments `flags` (read through `cli`) ask for. */
+function argsOf(flags: ReturnType<typeof cli.read>["flags"]): UiArgs {
+  const readOnly = flags["read-only"];
+  const port = flags.port === undefined ? (readOnly ? 0 : DEFAULT_PORT) : Number(flags.port);
+  return { port, readOnly, idleMs: Number(flags["idle-exit"]) * 60_000, root: flags.root ?? REPO_ROOT, verbose: flags.verbose };
+}
+
+/** What a command line asks for, read through `cli`; a bad argument throws a `CliRefusal`. */
+export function parseArgs(argv: readonly string[]): UiArgs {
+  return argsOf(cli.read(argv).flags);
 }
 
 /** A terminal log line, stamped with the local time. */
@@ -876,7 +990,8 @@ function logLine(line: string): void {
 export function freshProcessRestart(close: () => Promise<void>, spawnFn: typeof spawn = spawn, exit: (code: number) => void = (code) => process.exit(code)): (mark: string) => void {
   return (mark) => {
     void close().catch(() => {}).then(() => {
-      const child = spawnFn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, [STORE_RESTART_ENV]: mark } });
+      // Kept, so a signal that ends this process ends the fresh one too.
+      const child = keepChild(spawnFn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, [STORE_RESTART_ENV]: mark } }));
       child.on("error", (e) => {
         console.error(`runner-ui: not started again: ${e.message}`);
         exit(1);
@@ -886,18 +1001,46 @@ export function freshProcessRestart(close: () => Promise<void>, spawnFn: typeof 
   };
 }
 
+/** Says a live read-only server serves the checkout, as this start's first line and one more, and serves nothing. */
+function announceLive(live: Instance): void {
+  console.log(`runner-ui: http://${HOST}:${live.port}/`);
+  logLine(`a read-only server serves this checkout already (pid ${live.pid}, since ${live.startedAt}); this start serves nothing`);
+}
+
 async function main(): Promise<void> {
+  // Noted at launch: a read-only server ends once this process is gone or is no longer its parent.
+  const starter = process.ppid;
   const { flags } = cli.parse(process.argv.slice(2));
-  const port = Number(flags.port);
-  const { verbose } = flags;
+  const { port, readOnly, idleMs, root, verbose } = argsOf(flags);
   const restartedFor = takeRestartMark();
+  if (readOnly) {
+    const live = liveInstance(root);
+    if (live) {
+      announceLive(live);
+      process.exit(0);
+    }
+  }
+  let life: Lifetime | null = null;
   const restart = freshProcessRestart(() => ui.close());
-  const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose, restart, restartedFor }).catch((e: unknown) => {
+  const modal = readOnly ? { readOnly, seen: () => life?.seen(), end: (reason: string, code: 1) => void life?.end(reason, code) } : { restart, restartedFor };
+  const ui = await createRunnerUi({ root, port, log: logLine, verbose, ...modal }).catch((e: unknown) => {
     console.error(`runner-ui: cannot listen on ${HOST}:${port}: ${(e as Error).message}`);
     process.exit(1);
   });
+  const watch = readOnly ? { root, pid: process.pid, starter, checkMs: STARTER_CHECK_MS, idleMs, longestMs: LONGEST_RUN_MS } : null;
+  // After a restart this process only waits for the fresh one: its server is closed already, and its ending ends that one.
+  const close = (): Promise<void> => (ui.server.listening ? ui.close() : Promise.resolve());
+  life = startLifetime({ close, log: logLine, exit: (code) => process.exit(code), readOnly: watch });
+  if (readOnly) {
+    const holder = claimInstance(root, { pid: process.pid, port: ui.port, startedAt: new Date().toISOString() });
+    if (holder.pid !== process.pid) {
+      announceLive(holder);
+      return life.end(`the read-only server of pid ${holder.pid} took the checkout first`, 0);
+    }
+  }
   console.log(`runner-ui: http://${HOST}:${ui.port}/`);
   logLine(verbose ? "logging every request" : "logging failures, slow answers and quiet spells (--verbose logs every request)");
+  if (readOnly) logLine(`read-only: the GETs alone; exits after ${idleMs / 60_000} minute(s) with no request, after two hours, or once pid ${starter}, which started it, is gone`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

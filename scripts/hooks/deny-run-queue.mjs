@@ -6,7 +6,8 @@
  * in docs/meta/procedures/queues.md (starting, stopping, resuming).
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
- * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
+ * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), whatever flags and flag values stand before it
+ * (`npm --prefix . run run-queue`, `npm run -w x run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
  * runner. Passes: `--status` (it only reads the backlog, its store and the lock), `--help` or `-h` anywhere after
  * the script (it prints the help and exits before any lock; the same for `run-story` and `runner-ui`), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
@@ -30,8 +31,11 @@
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
  * `node` or a runner) is denied, and so is any command whose text holds a URL to its write routes
  * (`127.0.0.1` or `localhost`, any port, a path under `/api/control/`, such as `/api/control/cloud`, which runs a
- * story in the cloud), whatever sends it. Reading its other routes
- * (`/api/status`, `/api/backlog`, `/api/logs`) passes.
+ * story in the cloud), whatever sends it, a read-only start included. Reading its other routes
+ * (`/api/status`, `/api/backlog`, `/api/logs`) passes. A start of its read-only mode passes, which serves only GETs
+ * and ends itself, when it is the whole command (`readOnlyStart`): `node --import tsx scripts/runner-ui.ts` or
+ * `npm run runner-ui --`, then the server's own flags with `--read-only` among them, unquoted, and no separator,
+ * redirect, substitution, `VAR=` or other word beside it.
  *
  * Before a command is split into segments, a heredoc's body is dropped and the spaces and shell separators inside
  * quotes are blanked, so that a heredoc, a quoted string or a backticked path inside quotes (a commit message, a
@@ -64,6 +68,34 @@ export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 /** True when the word is the path of the named script (`run-queue`, `run-story` or `runner-ui`). */
 const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(unquote(word));
 
+/**
+ * The index of the word that runs script `name` on a package manager's line (`words[at]` is the manager), or -1: the
+ * bare name in the script's place, after the run word (`npm run x`, `npm run-script x`) or, with none, in the
+ * shorthand's (`yarn x`, `bun x`). Which of a manager's flags take a value is not known, so the search leans to
+ * denying: a word after a flag (`--prefix .`, `-w x`, but not `--loglevel=silent`) may be that flag's value and is
+ * passed over, unless it is the name or the run word, which count where they stand. After `--` no word is a flag or
+ * a value (`npm run -- x` runs `x`). Any other word ends the search: another command (`npm test`) or another script
+ * (`npm run build`), whose arguments the words after it are.
+ */
+function managerScriptIndex(words, at, name) {
+  let ran = false;
+  let options = true;
+  for (let j = at + 1; j < words.length; j++) {
+    const word = unquote(words[j]);
+    if (options && word === "--") {
+      options = false;
+      continue;
+    }
+    if (options && word.startsWith("-")) continue;
+    if (word === name) return j;
+    const runWord = !ran && RUN_SUBCOMMANDS.has(word);
+    if (runWord) ran = true;
+    const value = options && /^-[^=]*$/.test(unquote(words[j - 1]));
+    if (!runWord && !value) return -1;
+  }
+  return -1;
+}
+
 /** The index of the word that runs the named script (`run-queue`, `run-story` or `runner-ui`) in one command segment, or -1. */
 export function scriptWordIndex(words, name) {
   const isScript = (word) => isScriptPath(word, name);
@@ -74,12 +106,8 @@ export function scriptWordIndex(words, name) {
   if (i >= words.length) return -1;
   const head = words[i];
   if (PACKAGE_MANAGERS.has(head)) {
-    let j = i + 1;
-    while (j < words.length && words[j].startsWith("-")) j++;
-    // `yarn run-queue` and `bun run-queue`-style shorthand run the script without `run`.
-    if (RUN_SUBCOMMANDS.has(words[j])) j++;
-    while (j < words.length && words[j].startsWith("-")) j++;
-    if (unquote(words[j] ?? "") === name) return j;
+    const at = managerScriptIndex(words, i, name);
+    if (at >= 0) return at;
   }
   if (SCRIPT_RUNNERS.has(head) || isScript(head)) {
     if (isScript(head)) return i;
@@ -278,8 +306,64 @@ export function runsStory(command, session = null, claimOf = () => null) {
   });
 }
 
-/** True when a shell command starts the runner's UI anywhere in it (a `--help` call passes). */
+/** The words a read-only start may hold: no quote, escape, expansion, glob, brace, tilde, comment, assignment or operator. */
+const PLAIN_COMMAND = /^[ \t]*[\w./-]+(?:[ \t]+[\w./-]+)*[ \t]*$/;
+
+/** The npm flags a read-only start may give npm itself, before the script's name. */
+const NPM_QUIET = new Set(["-s", "--silent"]);
+
+/**
+ * The server's flags (`cli` in `scripts/runner-ui.ts`) a read-only start may carry, each with whether it takes the
+ * next word as its value.
+ */
+const UI_FLAGS = new Map([
+  ["--read-only", false],
+  ["--verbose", false],
+  ["--port", true],
+  ["--idle-exit", true],
+  ["--root", true],
+]);
+
+/**
+ * True when the whole command is one start of the UI's read-only mode and nothing else: `node --import tsx` and the
+ * script by path (`scripts/runner-ui.ts`), or `npm run runner-ui --` (`run-script`, and `-s` or `--silent` before the
+ * script's name, also pass), then only the server's flags (`UI_FLAGS`), each value its own word not starting with `-`,
+ * and `--read-only` among them. Any other character denies it: a separator, a redirect, a quote, a `$`, a backslash,
+ * a glob or an `=` (so no `VAR=` in front), and a newline. So does a word before the script, a wrapper, any other flag,
+ * a second `--`, and `--read-only` before npm's `--` (npm's own) or in a value's place (`--port --read-only`).
+ */
+export function readOnlyStart(command) {
+  if (!PLAIN_COMMAND.test(command)) return false;
+  const words = command.trim().split(/[ \t]+/);
+  let at;
+  if (words[0] === "node") {
+    if (words[1] !== "--import" || words[2] !== "tsx" || !isScriptPath(words[3] ?? "", "runner-ui") || !words[3].endsWith(".ts")) return false;
+    at = 4;
+  } else if (words[0] === "npm") {
+    at = 1;
+    while (NPM_QUIET.has(words[at])) at++;
+    if (!RUN_SUBCOMMANDS.has(words[at])) return false;
+    at++;
+    while (NPM_QUIET.has(words[at])) at++;
+    if (words[at] !== "runner-ui" || words[at + 1] !== "--") return false;
+    at += 2;
+  } else return false;
+  let readOnly = false;
+  for (; at < words.length; at++) {
+    const takesValue = UI_FLAGS.get(words[at]);
+    if (takesValue === undefined) return false;
+    if (words[at] === "--read-only") readOnly = true;
+    if (takesValue) {
+      at++;
+      if (at >= words.length || words[at].startsWith("-")) return false;
+    }
+  }
+  return readOnly;
+}
+
+/** True when a shell command starts the runner's UI anywhere in it (a `--help` call and a lone read-only start pass). */
 export function startsUi(command) {
+  if (readOnlyStart(command)) return false;
   return segments(command).some((words) => {
     const at = scriptWordIndex(words, "runner-ui");
     return at >= 0 && !asksHelp(words.slice(at + 1));
@@ -335,8 +419,12 @@ export const STORY_REASON =
   "--footprint, --stop or --release, or `<id> --land`, when the story's claim names this session.";
 
 export const UI_REASON =
-  "Starting the runner's UI (npm run runner-ui) is the user's to do, in their own terminal: it serves until it is " +
-  "stopped and starts the runner, and a session's Bash call is killed after two hours. Ask the user to start it.";
+  "Starting the runner's UI in its write mode (npm run runner-ui with no --read-only) is the user's to do, in their own " +
+  "terminal: it serves until it is stopped and starts the runner, and a session's Bash call is killed after two hours. " +
+  "Ask the user to start it. A session's way is the read-only mode, which serves every GET and ends itself: " +
+  "`node --import tsx scripts/runner-ui.ts --read-only` (with --port N, --idle-exit N, --root DIR or --verbose if needed) " +
+  "as the whole command, with no cd, pipe, redirect, quotes, VAR= or other command beside it, run in the background " +
+  "(run_in_background); it prints its URL on its first line.";
 
 export const CONTROL_REASON =
   "A session must not drive the runner: the UI's write routes (/api/control/…) set the run keys, stop, reload, " +

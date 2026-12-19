@@ -15,6 +15,7 @@ import { type RunnerStatus, type RunnerSlot, getJson, post, showStatusProblem } 
 import { reloadText, unitsText } from "./stage-view.ts";
 import { ADVICE_HEADS, type AdviceRowView, adviceLines } from "./advice-view.ts";
 import { elapsed, when } from "./times.ts";
+import { applyReadOnly, markWrites, setReadOnly } from "./read-only.ts";
 
 const statusBox = byId<HTMLDivElement>("status");
 
@@ -57,6 +58,7 @@ export function renderStatus(status: RunnerStatus): void {
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
   statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
   placeLiveScroll();
+  applyReadOnly();
 }
 
 /**
@@ -140,7 +142,7 @@ function adviceTable(rows: readonly AdviceRowView[], parallel: number): HTMLTabl
 
 /** A small button that sets the advice's mark to now (`on`) or clears it. */
 function markButton(text: string, title: string, on: boolean): HTMLButtonElement {
-  const button = el("button", "small", text);
+  const button = markWrites(el("button", "small", text));
   button.type = "button";
   button.title = title;
   button.addEventListener("click", () => void post("advice-mark", { on }));
@@ -184,7 +186,7 @@ function statusOf(api: StatusBody): RunnerStatus {
 }
 
 /**
- * Polls `/api/status`, draws the panel and the controls, and the backlog again when the stories under way or the
+ * Polls `/api/status`, sets the read-only mode it says (`setReadOnly`), draws the panel and the controls, and the backlog again when the stories under way or the
  * stop-after mark changed. A failure keeps the last status, and the banner says why: no answer, or the error status.
  */
 export async function pollStatus(): Promise<void> {
@@ -195,6 +197,7 @@ export async function pollStatus(): Promise<void> {
   const runningBefore = runningKey(lastStatus);
   const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
   lastStatus = status;
+  setReadOnly(status.readOnly);
   renderStatus(status);
   renderControls(status);
   // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.

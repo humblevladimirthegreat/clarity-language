@@ -3,7 +3,6 @@
 // `git-scenes/run-story-launch-flow.ts`, whose run gives what the store and the fakes saw.
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Story } from "./backlog.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
@@ -89,7 +88,7 @@ describe("run-story launch", () => {
       assert.deepEqual([first.fires, first.gitCalls], [[], []], "nothing pushed or fired");
       assert.deepEqual(first.cloud, { session: null, url: null, fired: null, held: { by: ["b", "c"], why: "same epic as b", since: "2026-12-07T10:00:00.000Z", ceiling: 30 } });
       assert.equal(first.watcher, 4242);
-      assert.deepEqual(first.spawns.map((s) => s.args), [["scripts/run-story.ts", "--watch", "a"]], "a watcher started");
+      assert.deepEqual(first.spawns.map((s) => s.args), [["--import", "tsx", "scripts/run-story.ts", "--watch", "a"]], "a watcher started");
       assert.match(first.lines.join("\n"), /tmp\/logs\/queue\/a-cloud\.log/);
 
       assert.equal(then.a, 0);
@@ -232,7 +231,7 @@ describe("run-story launch", () => {
       assert.deepEqual([w.cloud, w.watcher], [FIRED, 4242]);
       assert.deepEqual(
         w.spawns.map((c) => [c.command, c.args, c.options["detached"], c.options["cwd"]]),
-        [[join(root, "node_modules", ".bin", "tsx"), ["scripts/run-story.ts", "--watch", "a"], true, root]],
+        [[process.execPath, ["--import", "tsx", "scripts/run-story.ts", "--watch", "a"], true, root]],
       );
       assert.equal(w.unrefs, 1);
       assert.ok(w.logOpened, "the watcher's log is opened");

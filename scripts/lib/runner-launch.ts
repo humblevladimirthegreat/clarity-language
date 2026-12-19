@@ -1,9 +1,9 @@
 // Start and Resume for the runner UI (docs/meta/procedures/queues.md#the-runner-ui): the runner's own launch checks, then
-// the launcher started as `npm run run-queue` starts it, detached in its own process group with its output discarded,
-// so a run outlives the UI and its terminal. The launcher writes its log itself (tmp/logs/queue/runner.log).
+// the launcher started as `npm run run-queue` starts it, as one `node` with the tsx loader (scripts/lib/tsx-child.ts),
+// detached in its own process group with its output discarded, so a run outlives the UI and its terminal. The launcher writes its log itself (tmp/logs/queue/runner.log).
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, relative } from "node:path";
 import { loadBacklog } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
@@ -11,6 +11,7 @@ import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
+import { tsxChild } from "./tsx-child.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /**
@@ -62,11 +63,11 @@ export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeo
   delete env[QUEUE_RELOAD_ENV];
   const stored = o.resume ? null : storedSettings(root, { readOnly: true });
   const transport = stored ? ["--transport", stored.transport] : [];
-  const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : []), ...(stored?.skipRetro ? ["--skip-retro"] : []), ...transport];
+  const run = tsxChild("scripts/run-queue.ts", [...(o.resume ? ["--resume"] : []), ...(stored?.skipRetro ? ["--skip-retro"] : []), ...transport]);
   const logRel = relative(root, runnerLogPath(root));
   let child: ReturnType<typeof spawn>;
   try {
-    child = (o.spawn ?? spawn)(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, detached: true, stdio: "ignore", env });
+    child = (o.spawn ?? spawn)(run.command, run.args, { cwd: root, detached: true, stdio: "ignore", env });
   } catch (e) { // fallback: a page showing a user what it lacks: a launch that fails is the UI's result and a log line
     const message = `the runner did not start: ${(e as Error).message}`;
     logFailure(root, message);

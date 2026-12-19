@@ -13,7 +13,7 @@ scripts/hooks/deny-generic-agent.test.ts	1
 scripts/hooks/deny-pattern-kill.test.ts	1
 scripts/hooks/deny-prettier.test.ts	1
 scripts/hooks/deny-release.test.ts	1
-scripts/hooks/deny-run-queue.test.ts	1
+scripts/hooks/deny-run-queue.test.ts	2
 scripts/hooks/deny-stdin-read.test.ts	1
 scripts/hooks/diagnose-background.test.ts	5
 scripts/hooks/fable-override.test.ts	1
@@ -49,6 +49,8 @@ scripts/lint-unused-results.test.ts	1
 scripts/outline.test.ts	2
 scripts/run-queue.test.ts	1
 scripts/runner-ui-park.test.ts	1
+scripts/runner-ui-process.test.ts	112
+scripts/runner-ui-read-only.test.ts	1
 scripts/runner-ui.test.ts	1
 scripts/unit-worktree.test.ts	6
 scripts/verify.test.ts	13

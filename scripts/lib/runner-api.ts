@@ -236,6 +236,8 @@ export const statusBodySchema = z.object({
   doctor: z.array(doctorLineSchema),
   /** Each slot story's live readouts by its id (`slotLiveSchema`), empty while the runner is not running. */
   live: z.record(z.string(), slotLiveSchema),
+  /** Whether the server runs in its read-only mode (`--read-only`), which refuses every write: the page shows a banner and disables its write controls. */
+  readOnly: z.boolean(),
 });
 export type StatusBody = z.infer<typeof statusBodySchema>;
 

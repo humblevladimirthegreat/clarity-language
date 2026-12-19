@@ -43,6 +43,7 @@ import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
 import { TIPS_DIR } from "./optimize.ts";
+import { REPO_ROOT } from "../src/repo-paths.ts";
 
 let root: MainCheckout;
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
@@ -1448,8 +1449,9 @@ describe("runner-ui page", () => {
 
 describe("runner-ui arguments", () => {
   it("reads the port, its default and --verbose, and refuses a port it cannot listen on", () => {
-    assert.deepEqual(parseUiArgs([]), { port: 4780, verbose: false });
-    assert.deepEqual(parseUiArgs(["--port", "5000", "--verbose"]), { port: 5000, verbose: true });
+    const plain = { readOnly: false, idleMs: 15 * 60_000, root: REPO_ROOT };
+    assert.deepEqual(parseUiArgs([]), { port: 4780, verbose: false, ...plain });
+    assert.deepEqual(parseUiArgs(["--port", "5000", "--verbose"]), { port: 5000, verbose: true, ...plain });
     for (const port of ["nope", "0", "65536", "1.5"]) {
       assert.throws(() => parseUiArgs(["--port", port]), (e) => e instanceof CliRefusal && /a port number/.test(e.message), port);
     }

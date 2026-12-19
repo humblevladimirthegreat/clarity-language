@@ -7,6 +7,7 @@ import type { Decision, Park } from "../lib/runner-api.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { postButton } from "./cards.ts";
 import { el } from "./dom.ts";
+import { markWrites } from "./read-only.ts";
 import { lastStatus, renderStatus, clock } from "./status-panel.ts";
 
 /** What is typed in each open decision's answer box, by `<target>#<n>`, so a redraw puts it back. */
@@ -58,7 +59,7 @@ function decisionItem(target: string, d: Decision): HTMLLIElement {
     return item;
   }
   const key = `${target}#${d.n}`;
-  const input = el("input", "decision-input");
+  const input = markWrites(el("input", "decision-input"));
   input.type = "text";
   input.placeholder = "Your answer";
   input.value = drafts.get(key) ?? "";

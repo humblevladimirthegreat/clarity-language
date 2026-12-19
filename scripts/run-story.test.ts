@@ -70,7 +70,7 @@ describe("run-story --cloud", () => {
     forgetStore(root);
     assert.equal(result.code, 0, result.lines.join("\n"));
     assert.deepEqual(result.fires, [{ payload: "a --ceiling 30", routine: ROUTINE }]);
-    assert.deepEqual(result.spawns, [["scripts/run-story.ts", "--watch", "a"]]);
+    assert.deepEqual(result.spawns, [["--import", "tsx", "scripts/run-story.ts", "--watch", "a"]]);
     assert.equal(result.url, "https://claude.ai/code/session_new");
     assert.equal(result.pushed.ok, true);
     assert.match(result.lines.join("\n"), /run-story: a fired, session https:\/\/claude\.ai\/code\/session_new/);

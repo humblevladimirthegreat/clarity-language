@@ -17,7 +17,7 @@
 // handoff on the local `run/<id>`, launches from that branch, which the launch pushes.
 import { spawn } from "node:child_process";
 import { appendFileSync, closeSync, mkdirSync, openSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, relative } from "node:path";
 
 import { type Backlog, cloudReadiness, loadBacklog, type Story } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
@@ -38,6 +38,7 @@ import type { FireResult, Routine } from "./run-story-fire.ts";
 import { cloudLogPath, landingLive, liveWatchers, removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
+import { tsxChild } from "./tsx-child.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** One `run-story` command line, by mode. */
@@ -166,7 +167,8 @@ export function startWatcher(root: Checkout, id: string, spawnFn: typeof spawn =
   const fd = openSync(log, "a");
   let pid: number | null;
   try {
-    const child = spawnFn(join(root, "node_modules", ".bin", "tsx"), ["scripts/run-story.ts", "--watch", id], { cwd: root, detached: true, stdio: ["ignore", fd, fd] });
+    const run = tsxChild("scripts/run-story.ts", ["--watch", id]);
+    const child = spawnFn(run.command, run.args, { cwd: root, detached: true, stdio: ["ignore", fd, fd] });
     // `?.`: a stand-in spawn in a test may hand back a child with no events.
     child.on?.("error", (error) => appendFileSync(log, `run-story: watcher of ${id} not started: ${error.message}\n`));
     child.unref();

@@ -16,6 +16,7 @@ import { liveLogFor } from "./live-log-panel.ts";
 import { liveRows } from "./live-stats-view.ts";
 import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
+import { markWrites } from "./read-only.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
 import { storyFactRows, storyCardView, stageAge, idleWhyRow, nextEndsRow, nextNoneWhy } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
@@ -100,7 +101,7 @@ type PostOptions = {
  * unless `opts.poll`).
  */
 export function postButton(action: PostAction, opts: PostOptions = {}): HTMLButtonElement {
-  const button = el("button", opts.cls ? `small ${opts.cls}` : "small", action.text);
+  const button = markWrites(el("button", opts.cls ? `small ${opts.cls}` : "small", action.text));
   button.type = "button";
   button.title = action.title;
   if (opts.pressed !== undefined) press(button, opts.pressed);

@@ -30,6 +30,8 @@ describe("inject-run-story-session", () => {
     assert.equal(out.permissionDecision, "allow");
     assert.deepEqual(out.updatedInput, { command: `${SESSION_ENV}='session_me' npm run run-story -- foo --session`, description: "d" });
     assert.equal(inject("npm run run-story -- foo --land", mine).updatedInput.command, `${SESSION_ENV}='session_me' npm run run-story -- foo --land`);
+    // Whatever flags and flag values stand between the manager and the script.
+    assert.equal(inject("npm --prefix . run run-story -- foo --session").updatedInput.command, `${SESSION_ENV}='session_me' npm --prefix . run run-story -- foo --session`);
   });
 
   it("quotes the session id as one shell word", () => {
@@ -40,6 +42,7 @@ describe("inject-run-story-session", () => {
     for (const [command, claimOf, session] of [
       ["npm run run-story -- foo --session --stop", () => ({ sessions: ["session_old"] }), "session_me"],
       ["npm run run-story -- foo --cloud", noClaim, "session_me"],
+      ["npm -w x run run-story -- foo --cloud", noClaim, "session_me"],
       ["npm run run-story -- foo --session 2>&1 | tail -5", noClaim, "session_me"],
       ["npm run run-story -- foo --land 2>&1 | tail -5", mine, "session_me"],
       ["npm run run-story -- --status", noClaim, "session_me"],
