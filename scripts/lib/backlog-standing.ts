@@ -194,14 +194,15 @@ function bullets(lines: string[], from: number, to: number): { start: number; en
 }
 
 /**
- * The item texts quoted in a story body's `**Items**` lists: the bullets after each line that starts `**Items**`, up to
+ * The item texts quoted in a story body's `**Items**` lists: the bullets after each line that starts `**Items**` or
+ * `**Items:**`, up to
  * the next line that is neither a bullet, a bullet's indented continuation nor blank. Compare them as {@link itemKey}s.
  */
 function storyQuotes(body: string): string[] {
   const lines = body.replace(/\r\n/g, "\n").split("\n");
   const out: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    if (!/^\*\*Items\*\*/.test(lines[i]!)) continue;
+    if (!/^\*\*Items:?\*\*/.test(lines[i]!)) continue;
     let end = i + 1;
     while (end < lines.length && (/^- /.test(lines[end]!) || /^\s+\S/.test(lines[end]!) || lines[end]!.trim() === "")) end++;
     for (const b of bullets(lines, i + 1, end)) {
@@ -215,7 +216,7 @@ function storyQuotes(body: string): string[] {
 
 /**
  * The items of the `## Items` section of source file `source` (repo-relative, under `root`) that a story under
- * `docs/backlog/stories/` or `docs/backlog/done/` quotes in an `**Items**` list (`backlog.md#follow-ups`), each with the
+ * `docs/backlog/stories/` or `docs/backlog/done/` quotes in an `**Items**` or `**Items:**` list (`backlog.md#follow-ups`), each with the
  * first such story, and the file's text with those bullets removed, every other line kept byte for byte. A missing
  * file or section quotes nothing, and its text is the file's (empty when missing).
  */
@@ -430,7 +431,7 @@ export function itemClusters(items: ClusterItem[]): FollowUpCluster[] {
 
 /**
  * The items {@link followUpClusters} reads from the text of a **Source:** file and the bodies of the stories not done:
- * each item under `## Items`, labelled `item <n>, <date> (<where>)`, and each item a story quotes in an `**Items**`
+ * each item under `## Items`, labelled `item <n>, <date> (<where>)`, and each item a story quotes in an `**Items**` (or `**Items:**`)
  * list, labelled `story <id>`. An item a story quotes that is still under `## Items` comes once, as the latter with
  * `, quoted by <id>` added; so does an item two stories quote.
  */

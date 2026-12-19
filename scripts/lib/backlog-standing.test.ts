@@ -13,6 +13,7 @@ import {
   epicStanding,
   lastRefill,
   openRefill,
+  pruneQuotedItems,
   refillEffort,
   refillFileFront,
   refillId,
@@ -365,6 +366,23 @@ describe("backlog-standing: clusters of follow-up items", () => {
     assert.equal(items[1]!.label, "item 2, 2026-12-11 (story P2), quoted by s1");
     const more = itemClusters(clusterItems(source(reply("a"), reply("b")), [{ id: "s1", body: body(reply("b"), reply("c")) }]));
     assert.deepEqual(more[0]!.items, ["item 1, 2026-12-10 (story P1)", "item 2, 2026-12-11 (story P2), quoted by s1", "story s1"]);
+  });
+
+  it("reads a list led by **Items:** as one led by **Items**, and prunes its item from ## Items", () => {
+    const quoted = "fix the dead link in `y.md`";
+    const body = ["The part.", "", "**Items:**", "", `- 2026-12-01 (user): ${quoted}`, "", "## Definition of Done", ""].join("\n");
+    const more = itemClusters(clusterItems(source(reply("a"), reply("b")), [{ id: "s1", body: body.replace(quoted, reply("c")) }]));
+    assert.deepEqual(more[0]?.items, ["item 1, 2026-12-10 (story P1)", "item 2, 2026-12-11 (story P2)", "story s1"]);
+    try {
+      checkout([story("s1", { body })]);
+      const file = "docs/backlog/follow-ups.md";
+      writeFileSync(join(root, file), ["# Follow-ups", "", "## Items", "", `- 2026-12-01 (user): ${quoted}`, "- 2026-12-02 (user): another item", ""].join("\n"));
+      const pruned = pruneQuotedItems(root, file);
+      assert.deepEqual(pruned.quoted.map((q) => q.story), ["s1"]);
+      assert.equal(pruned.text, ["# Follow-ups", "", "## Items", "", "- 2026-12-02 (user): another item", ""].join("\n"));
+    } finally {
+      cleanup();
+    }
   });
 
   it("finds the clusters of the follow-ups file of 2026-12-17, before commit 5bf173358", () => {
