@@ -77,7 +77,7 @@ describe("run-queue settings", () => {
     for (const bad of ['"my-epic"', '"../x.md"', "3", "true"]) assert.equal(parseSettings(`{"stories": 1, "focusEpic": ${bad}}`), refusal, bad);
   });
 
-  it("reads the standing keys, each null or missing one its default, and parallel 1 to 5", () => {
+  it("reads the standing keys, each null or missing one its default, and parallel 0 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
     assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
     assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
@@ -87,11 +87,12 @@ describe("run-queue settings", () => {
     assert.deepEqual(old, parseSettings('{"stories": 1}'), "an owner or checker an older runner stored is dropped");
     assert.ok(isModelWord("fable"));
     assert.equal(isModelWord("fable/high"), false, "a story's own `effort` sets its phase owners'");
-    for (const v of [1, 2, 3, 4, 5] as const) assert.equal((parseSettings(`{"stories": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
+    for (const v of [0, 1, 2, 3, 4, 5] as const) assert.equal((parseSettings(`{"stories": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
     const unset = parseSettings('{"stories": 1, "parallel": null}') as RunnerSettings;
     assert.equal(standingOf(unset).parallel, 1);
-    assert.equal(parseSettings('{"stories": 1, "parallel": 6}'), "parallel must be 1, 2, 3, 4 or 5, not 6");
-    assert.equal(parseSettings('{"stories": 1, "parallel": "2"}'), 'parallel must be 1, 2, 3, 4 or 5, not "2"');
+    assert.equal(parseSettings('{"stories": 1, "parallel": 6}'), "parallel must be 0, 1, 2, 3, 4 or 5, not 6");
+    assert.equal(parseSettings('{"stories": 1, "parallel": -1}'), "parallel must be 0, 1, 2, 3, 4 or 5, not -1");
+    assert.equal(parseSettings('{"stories": 1, "parallel": "2"}'), 'parallel must be 0, 1, 2, 3, 4 or 5, not "2"');
   });
 
   it("a launch's --ceiling or --stories replaces the run keys only, no flags keep them, and every launch clears the reload", () => {

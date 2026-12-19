@@ -5,10 +5,10 @@ import { CliRefusal } from "../../src/define-cli.mjs";
 import { parseArgs } from "./run-queue-args.ts";
 
 describe("run-queue args", () => {
-  it("--parallel takes 1 to 5 and nothing else; no flag, no key", () => {
+  it("--parallel takes 0 to 5 and nothing else; no flag, no key", () => {
     assert.deepEqual(parseArgs([]), { mode: "run", resume: false });
-    for (const n of [1, 2, 3, 4, 5]) assert.equal(parseArgs(["--parallel", String(n)]).parallel, n);
-    for (const word of ["0", "6", "two"]) assert.throws(() => parseArgs(["--parallel", word]), { name: "Error", message: `--parallel wants 1, 2, 3, 4 or 5, not "${word}"` });
+    for (const n of [0, 1, 2, 3, 4, 5]) assert.equal(parseArgs(["--parallel", String(n)]).parallel, n);
+    for (const word of ["6", "1.5", "two"]) assert.throws(() => parseArgs(["--parallel", word]), { name: "Error", message: `--parallel wants 0, 1, 2, 3, 4 or 5, not "${word}"` });
   });
 
   it("--fable-override and --no-fable-override set fableOverride, the later one winning", () => {

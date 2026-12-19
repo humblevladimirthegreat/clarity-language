@@ -101,9 +101,9 @@ export const QUEUE_SPEC = {
     parallel: {
       type: "string",
       value: "N",
-      check: (value) => isParallel(parallelWord(value)) || "1, 2, 3, 4 or 5",
+      check: (value) => isParallel(parallelWord(value)) || "0, 1, 2, 3, 4 or 5",
       help:
-        "how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when `next`\n" +
+        "how many stories may be under way at once, 0 to 5, 1 the default; at 0 no story starts and the runner stays up. Another starts in its own slot when `next`\n" +
         "finds one that shares no epic and no `after` path with any story under way, and no refill story runs beside\n" +
         "a story of the standing epic it refills. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",

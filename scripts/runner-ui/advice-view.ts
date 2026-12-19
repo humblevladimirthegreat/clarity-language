@@ -28,7 +28,7 @@ function percent(share: number): string {
 
 /**
  * The table's lines, fewest stories first, from the advice's rows; the current `parallel` is marked, and gets a line of
- * dashes when the window measured no time at it.
+ * dashes when the window measured no time at it, except at `parallel` 0, whose samples the advice's `idleLine` gives.
  */
 export function adviceLines(rows: readonly AdviceRowView[], parallel: number): AdviceLine[] {
   const lines = rows.map((row): AdviceLine & { stories: number } => {
@@ -46,6 +46,6 @@ export function adviceLines(rows: readonly AdviceRowView[], parallel: number): A
       ],
     };
   });
-  if (!lines.some((line) => line.current)) lines.push({ stories: parallel, current: true, cells: [String(parallel), DASH, DASH, DASH, DASH] });
+  if (parallel > 0 && !lines.some((line) => line.current)) lines.push({ stories: parallel, current: true, cells: [String(parallel), DASH, DASH, DASH, DASH] });
   return lines.sort((a, b) => a.stories - b.stories).map(({ cells, current }) => ({ cells, current }));
 }

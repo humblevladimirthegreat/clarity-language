@@ -229,8 +229,8 @@ describe("runner-ui server", () => {
       [{ skipRetro: "yes" }, "skipRetro must be true or false"],
       [{ transport: "pipe" }, `transport must be null, "process" or "session"`],
       [{ prioritize: "smallest" }, `prioritize must be null, "largest", "widest" or "blocking"`],
-      [{ parallel: 0 }, "parallel must be 1, 2, 3, 4 or 5, not 0"],
-      [{ parallel: 6 }, "parallel must be 1, 2, 3, 4 or 5, not 6"],
+      [{ parallel: -1 }, "parallel must be 0, 1, 2, 3, 4 or 5, not -1"],
+      [{ parallel: 6 }, "parallel must be 0, 1, 2, 3, 4 or 5, not 6"],
       [{ fableOverride: 1 }, "fableOverride must be null, true or false"],
       [{ stopAt: "18:00" }, "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z"],
     ] as const) {
@@ -1204,6 +1204,7 @@ describe("runner-ui page", () => {
       { cells: ["3", "2h35m", "2%", "41%", "—"], current: false },
     ]);
     assert.deepEqual(adviceLines([row], 4).at(-1), { cells: ["4", "—", "—", "—", "—"], current: true }, "the current parallel shows with no time measured");
+    assert.deepEqual(adviceLines([row], 0), adviceLines([row], 9).filter((line) => !line.current), "parallel 0 marks no line and adds none");
   });
 
   it("shows a park in a row of its own with its decision count, apart from the stop", () => {
