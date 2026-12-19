@@ -422,8 +422,8 @@ function endedPartway(run: StoryRun<Running>, phase: PhaseName): boolean {
 
 /**
  * Waits in story `id`'s slot, with nothing recorded, until a driver session is there for phase `phase`'s fix: at once
- * under the process transport (`transport`) or with one there. An abort or a cut `--now` that comes meanwhile ends
- * the wait with false, and a stop or a reload asked meanwhile ends the slot (`checkStop`), each after `leave` records
+ * under the process transport (`transport`) or with one there. A mark that ends a step at once (`stopNowOf`: an abort,
+ * a cut or a pause `--now`, an owed slot) that comes meanwhile ends the wait with false, and a stop or a reload asked meanwhile ends the slot (`checkStop`), each after `leave` records
  * the phase as it is, so the phase goes on as its rest.
  */
 async function fixDriver(tr: QueueRun, id: string, phase: PhaseName, transport: { transport?: "session" }, leave: () => void): Promise<boolean> {

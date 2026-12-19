@@ -27,7 +27,7 @@ import { type RunnerSettings, standingOf, type Transport } from "./run-queue-set
 import { type AbortMark, readAbort } from "./story-abort.ts";
 import { type CutMark, type CutRest, readCut, readPause, writeCut } from "./story-cut.ts";
 
-/** How often the runner reads a story's marks while its owner runs, for a cut `--now` or an abort that ends the phase. */
+/** How often the runner reads a story's marks while a watched step runs (`watched`), for a mark that ends it at once (`StopNow`). */
 export const STOP_POLL_MS = 15_000;
 
 /** Where an idea a cut `--now` cuts its rest back to goes: the folder of ideas an AI process wrote (`ideas.md#folder-and-links`). */
