@@ -388,7 +388,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "03b77430260a",
+    "hash": "e826f3ef3976",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2379,6 +2379,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/runner-ui-lifetime.test.ts": {
+    "hash": "7e08a3e536b3",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/script-specs.test.ts": {
     "hash": "bf77180c849f",
     "reads": [
@@ -3486,8 +3495,80 @@
     ],
     "tracked": true
   },
+  "scripts/runner-ui-process.test.ts": {
+    "hash": "d4b0e8caf2b2",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/backlog-story-edit.ts",
+      "scripts/lib/live-activity.ts",
+      "scripts/lib/live-log.ts",
+      "scripts/lib/live-stats.ts",
+      "scripts/lib/run-story-restart.ts",
+      "scripts/lib/runner-done.ts",
+      "scripts/lib/runner-launch.ts",
+      "scripts/lib/runner-ui-stops.ts",
+      "scripts/lib/story-retro.ts",
+      "scripts/optimize.ts",
+      "scripts/runner-ui.ts",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/runner-ui-read-only-page.test.ts": {
+    "hash": "9db14e40f6b8",
+    "reads": [
+      "scripts/lib/agent-words.ts",
+      "scripts/lib/block-kinds.ts",
+      "scripts/lib/calculated-points.ts",
+      "scripts/lib/runner-stops.ts",
+      "scripts/lib/story-stage.ts",
+      "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-selects.ts",
+      "scripts/runner-ui/backlog-panel.ts",
+      "scripts/runner-ui/card-row.ts",
+      "scripts/runner-ui/cards.ts",
+      "scripts/runner-ui/cloud-view.ts",
+      "scripts/runner-ui/controls.ts",
+      "scripts/runner-ui/dom.ts",
+      "scripts/runner-ui/done-view.ts",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/live-log-panel.ts",
+      "scripts/runner-ui/live-log-view.ts",
+      "scripts/runner-ui/live-stats-view.ts",
+      "scripts/runner-ui/live-stories.ts",
+      "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/read-only.ts",
+      "scripts/runner-ui/server.ts",
+      "scripts/runner-ui/session-build-view.ts",
+      "scripts/runner-ui/settings-form.ts",
+      "scripts/runner-ui/stage-view.ts",
+      "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/stop-controls.ts",
+      "scripts/runner-ui/story-marks.ts",
+      "scripts/runner-ui/story-menu-view.ts",
+      "scripts/runner-ui/story-menu.ts",
+      "scripts/runner-ui/story-viewer.ts",
+      "scripts/runner-ui/times.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/runner-ui-read-only.test.ts": {
+    "hash": "d2bd0f7adf54",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/style.css",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/runner-ui.test.ts": {
-    "hash": "b849cbdc49a7",
+    "hash": "9e8d8b109b12",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
