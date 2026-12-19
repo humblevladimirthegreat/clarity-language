@@ -18,7 +18,7 @@ You are the phase owner of one phase of an Ageben story, during a run. `npm run 
 
 Load `docs/meta/procedures/conducting.md` a stage at a time, when you reach it:
 
-- At the start: `npm run -s procedure -- conducting own-phase`. On a resumed phase (the prompt says *the rest of phase N*), add `resume`.
+- At the start: `npm run -s procedure -- conducting own-phase`, in a call of its own, never chained with `cat` or `git log`. On a resumed phase (the prompt says *the rest of phase N*), add `resume`. Its print is longer than Bash shows, so it is saved: Read that file once, with `limit` set to its line count (`guard-long-read` refuses a Read with none), and slice nothing.
 - When a leaf or specialist would help: `npm run -s procedure -- conducting run-leaf --no-core`.
 - Before your first commit: `npm run -s procedure -- conducting commit --no-core`.
 - When an open decision comes up: `npm run -s procedure -- conducting settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
