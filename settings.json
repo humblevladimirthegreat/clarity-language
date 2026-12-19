@@ -2,15 +2,16 @@
   "ceiling": 90,
   "contextThreshold": null,
   "fableOverride": false,
+  "focusEpic": "forms-from-rows.md",
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 1,
+  "parallel": 2,
   "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 0,
+  "stories": null,
   "transport": "session"
 }

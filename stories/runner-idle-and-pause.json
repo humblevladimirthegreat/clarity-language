@@ -1,0 +1,73 @@
+{
+  "created": "2026-12-19T15:03:05.188Z",
+  "life": {
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.95
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "rest": false,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.95
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-19T15:04:35.842Z"
+  },
+  "priority": {
+    "at": "2026-12-19T15:03:27.275Z",
+    "by": "ui",
+    "value": 4
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-19T15:03:05.188Z",
+      "by": "agent",
+      "from": 4,
+      "phase": null,
+      "reason": "split at the user's word: the pause now (one phase) moved to runner-pause-now",
+      "to": 3
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

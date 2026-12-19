@@ -93595,5 +93595,580 @@
       "id": "focus-epic",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T15:03:05.188Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 4,
+      "id": "runner-idle-and-pause",
+      "kind": "resize",
+      "phase": null,
+      "reason": "split at the user's word: the pause now (one phase) moved to runner-pause-now",
+      "to": 3
+    },
+    "seq": 5060,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:03:27.275Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-idle-and-pause",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 5061,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:03:29.320Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-pause-now",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 5062,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:03:48.804Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-ui-read-only",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 5063,
+    "subject": {
+      "id": "runner-ui-read-only",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:24.994Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 5064,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:33.750Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-19T15:04:33.736Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 90,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 5065,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:35.775Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:04:35.761Z",
+      "id": "forms-fragment-tags",
+      "kind": "taken-up"
+    },
+    "seq": 5066,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:35.852Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:04:35.842Z",
+      "id": "runner-idle-and-pause",
+      "kind": "taken-up"
+    },
+    "seq": 5067,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:40.298Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5068,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:40.330Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5069,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:40.345Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "run-started"
+    },
+    "seq": 5070,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:04:40.362Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "run-started"
+    },
+    "seq": 5071,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:28:51.816Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-from-rows.md",
+      "key": "focusEpic",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 5072,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T15:34:40.288Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "phase-started"
+    },
+    "seq": 5073,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:35:03.859Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.95
+      },
+      "finished": "1",
+      "id": "runner-idle-and-pause",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.95
+      }
+    },
+    "seq": 5074,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:35:07.330Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 5075,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:49:07.700Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "phase-started"
+    },
+    "seq": 5076,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:49:09.243Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 11.83
+      },
+      "finished": "1",
+      "id": "forms-fragment-tags",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 11.83
+      }
+    },
+    "seq": 5077,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:49:09.379Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "finishing"
+    },
+    "seq": 5078,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:49:09.411Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:49:09.402Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "6152678104677cafe3bffe495269a939040f0270",
+      "step": "retro",
+      "tip": "0f6ccacab7987d71b43f0b121bd60a31f09bcdba"
+    },
+    "seq": 5079,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:54:19.076Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.85
+      }
+    },
+    "seq": 5080,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:54:19.116Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:54:19.103Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "6152678104677cafe3bffe495269a939040f0270",
+      "step": "rebase",
+      "tip": "c7bfe253a1de7c16d110d8161e2e107de4ca5b32"
+    },
+    "seq": 5081,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:54:19.269Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:54:19.249Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "6152678104677cafe3bffe495269a939040f0270",
+      "step": "rebase",
+      "tip": "b23dd1d9b8e60c5e045ba890ca3f606da52026ee"
+    },
+    "seq": 5082,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:54:21.493Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:54:21.475Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "6152678104677cafe3bffe495269a939040f0270",
+      "step": "verify",
+      "tip": "e34028cf425ec5fd345a61282bbab55cfac9daf6"
+    },
+    "seq": 5083,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:17.476Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-tags",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5084,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:17.537Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:55:17.525Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "6152678104677cafe3bffe495269a939040f0270",
+      "step": "merge",
+      "tip": "e34028cf425ec5fd345a61282bbab55cfac9daf6"
+    },
+    "seq": 5085,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:17.943Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:55:17.930Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "27fbfaaa7a69595248f03b096e9f478b18ed3e3b",
+      "step": "fold",
+      "tip": "e34028cf425ec5fd345a61282bbab55cfac9daf6"
+    },
+    "seq": 5086,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:18.357Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:55:18.347Z",
+      "id": "forms-fragment-tags",
+      "kind": "step-begun",
+      "main": "27fbfaaa7a69595248f03b096e9f478b18ed3e3b",
+      "step": "cleanup",
+      "tip": "e34028cf425ec5fd345a61282bbab55cfac9daf6"
+    },
+    "seq": 5087,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:19.111Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 164,
+        "lines": {
+          "backlog": {
+            "added": 94,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 261,
+            "moved": 0,
+            "removed": 39
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 2113,
+            "moved": 0,
+            "removed": 2113
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 51,
+            "moved": 0,
+            "removed": 21
+          },
+          "test": {
+            "added": 393,
+            "moved": 0,
+            "removed": 8
+          }
+        },
+        "lines_added": 2913,
+        "lines_modified": 2181,
+        "lines_removed": 2181
+      },
+      "id": "forms-fragment-tags",
+      "kind": "done"
+    },
+    "seq": 5088,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
   }
 ]
