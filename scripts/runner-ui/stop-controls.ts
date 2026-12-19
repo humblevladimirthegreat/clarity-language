@@ -1,5 +1,5 @@
 /**
- * The runner UI page's stop controls, with no DOM (`queues.md#cutting-a-story`): the **Pause** / **Resume**, **Cut**,
+ * The runner UI page's stop controls, with no DOM (`queues.md#cutting-a-story`): the **Pause** / **Resume**, **Pause now**, **Cut**,
  * **Cut now** and **Abort** buttons a story card under way carries, each a write that confirms first and shows the
  * handoff's **Landable cut:** line, so the user sees what would land. `cards.ts` draws each through `postButton`, asking
  * for the reason a cut or an abort needs (`withReason`); the tests import this module directly.
@@ -7,8 +7,8 @@
 import type { CutView } from "../lib/runner-api.ts";
 import type { PostAction } from "./post-action.ts";
 
-/** What the stop controls read of a story card: its id, its file's status, its pause, its cut and its handoff's **Landable cut:** line. */
-export type StopSlot = { id: string; status: string | null; paused?: boolean | undefined; cut?: CutView | null | undefined; landable?: string | null | undefined };
+/** What the stop controls read of a story card: its id, its file's status, its pause and whether it has `now`, its cut and its handoff's **Landable cut:** line. */
+export type StopSlot = { id: string; status: string | null; paused?: boolean | undefined; pauseNow?: boolean | undefined; cut?: CutView | null | undefined; landable?: string | null | undefined };
 
 /** A stop control: its write, and the question that asks for its reason (null for one that needs none). */
 export type StopControl = { action: PostAction; ask: string | null };
@@ -37,6 +37,19 @@ export function pauseControl(slot: StopSlot): StopControl | null {
   if (slot.status !== "running") return null;
   const confirm = `Pause ${id}? It holds at its next step boundary, its slot freed and no stop recorded, until you resume it.\n\n${landableLine(slot)}`;
   return { action: { text: "Pause", title: `Hold ${id} at its next step boundary, its slot freed, until it is resumed`, confirm, path: "pause", body: { id, on: true } }, ask: null };
+}
+
+/**
+ * A story's **Pause now** control: pauses it as **Pause** does, and ends its step under way at once (`backlog pause
+ * --now`), or raises a plain pause to one with `now`. None for a story not under way (`running`), nor for one whose
+ * pause has `now` already.
+ */
+export function pauseNowControl(slot: StopSlot): StopControl | null {
+  const { id } = slot;
+  if (slot.status !== "running" || slot.pauseNow) return null;
+  const what = "Its step under way ends at once (a take-up, a rebase or a merge runs on to its end), its slot freed and no stop recorded, until you resume it";
+  const confirm = `Pause ${id} now? ${what}.\n\n${landableLine(slot)}`;
+  return { action: { text: "Pause now", title: `End ${id}'s step under way now and hold it, its slot freed, until it is resumed`, confirm, path: "pause", body: { id, on: true, now: true } }, ask: null };
 }
 
 /**
@@ -79,9 +92,9 @@ export function abortControl(slot: StopSlot): StopControl | null {
   return { action: { text: "Abort", title: `Abort ${id}: land nothing and leave it todo`, confirm: `Abort ${id}? ${what}`, path: "abort", body: { id } }, ask: `Why abort ${id}? ${what}` };
 }
 
-/** Each stop control a story card carries, in order: **Pause** / **Resume**, **Cut**, **Cut now**, **Abort**. */
+/** Each stop control a story card carries, in order: **Pause** / **Resume**, **Pause now**, **Cut**, **Cut now**, **Abort**. */
 export function stopControls(slot: StopSlot, idle: boolean): StopControl[] {
-  return [pauseControl(slot), cutControl(slot), cutNowControl(slot, idle), abortControl(slot)].filter((c): c is StopControl => c !== null);
+  return [pauseControl(slot), pauseNowControl(slot), cutControl(slot), cutNowControl(slot, idle), abortControl(slot)].filter((c): c is StopControl => c !== null);
 }
 
 /** A control's body with the reason the user gave, trimmed; null (post nothing) for a cancelled or blank answer. */

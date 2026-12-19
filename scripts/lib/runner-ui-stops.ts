@@ -16,14 +16,14 @@ import type { ActionBody, CutView, ReplyBody, StatusSlot } from "./runner-api.ts
 import type { RunnerSlot, RunnerStatus } from "./runner-status.ts";
 import { readCut } from "./story-cut.ts";
 
-/** A stop control's write: `pause` (`{ id, on }`), `cut` (`{ id, reason?, now?, rest?, clear? }`) or `abort` (`{ id, reason, then?, force?, retro? }`). */
+/** A stop control's write: `pause` (`{ id, on, now? }`), `cut` (`{ id, reason?, now?, rest?, clear? }`) or `abort` (`{ id, reason, then?, force?, retro? }`). */
 export type StopRequest = { action: "pause"; body: ActionBody<"pause"> } | { action: "cut"; body: ActionBody<"cut"> } | { action: "abort"; body: ActionBody<"abort"> };
 
 /** The command line a stop control's write stands for, with the defaults the command line gives. */
 export function stopArgs(request: StopRequest): StopControlArgs {
   switch (request.action) {
     case "pause":
-      return { command: "pause", id: request.body.id, on: request.body.on };
+      return { command: "pause", id: request.body.id, on: request.body.on, now: request.body.now === true };
     case "cut": {
       const { id, reason, now, rest, clear } = request.body;
       return { command: "cut", id, reason: clear ? null : reason!.trim(), rest: rest ?? "story", clear: clear === true, now: now === true };

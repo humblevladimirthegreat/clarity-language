@@ -237,6 +237,22 @@ const CASES = {
     writeLock(w.root, { pid: 0, started: null, merged: [], stories: [] });
     return { s, stopped: w.status() };
   },
+  /**
+   * A pause with `now` on the slot's story and on an idle one, and two idle stories whose phase ended partway: one's
+   * last spend `interrupted`, the other's gate owed.
+   */
+  endedNow: (w: StatusWorld) => {
+    w.put(story("s-paused", "running", null), { phases: ["1", "2"], phase: "2" });
+    w.put(story("s-cut", "running", null), { phases: ["1", "2"], phase: "2", spent: [{ step: phaseStep(phaseName("2")), points: 1, interrupted: true }] });
+    w.put(story("s-owed", "running", null), { phases: ["1", "2"], phase: "2" });
+    const dump = storeFor(w.root).dump();
+    const owed = storeFor(w.root).story(storyId("s-owed"))!;
+    dump.stories["s-owed"] = { ...owed, life: { ...owed.life, gateOwed: true } };
+    seedDump(w.root, dump);
+    const store = storeFor(w.root);
+    const applied = ["s-run", "s-paused"].map((id) => store.apply({ kind: "pause-set", id, on: true, now: true }, "ui").ok);
+    return { applied, s: w.status() };
+  },
   skippedRetro: (w: StatusWorld) => {
     w.put(story("s-small", "finishing", "e.md"), { phases: ["1"], phase: "1", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
     return w.status();

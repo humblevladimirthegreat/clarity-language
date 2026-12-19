@@ -14,6 +14,7 @@ import { replayAsync } from "./lib/git-replay.ts";
 import { CLOUD, DECIDE_ID, type Got, NOW, parked, putIn, reply, SCENES, sendTo } from "./lib/git-scenes/runner-ui.ts";
 import { parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
+import { writeLock } from "./lib/runner-lock.ts";
 import { writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
@@ -319,6 +320,18 @@ describe("runner-ui server", () => {
     assert.deepEqual({ status: on.status, ...JSON.parse(on.text) }, { status: 400, ok: false, message: "on must be true or false" });
   });
 
+  it("pauses all now as parallel 0 from ui, asking the end at once only while the runner runs", async () => {
+    put([]);
+    seedSettings(root, parseSettings('{"parallel": 2}') as RunnerSettings);
+    const pause = async () => reply(await send("POST", "/api/control/pause-all-now", "{}"));
+    const keys = () => [storedSettings(root)!.parallel, storedSettings(root)!.parallelNow];
+    const idle = await pause();
+    assert.deepEqual([idle.status, idle.message.split(":")[1], keys()], [200, " parallel 0; no runner runs, so no step was under way to end", [0, false]]);
+    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: [] });
+    const live = await pause();
+    assert.deepEqual([live.status, live.message.split(":")[1], keys()], [200, " parallel 0; the runner ends at once the steps of the stories it owes", [0, true]]);
+  });
+
   it("sets a story's priority as a command from ui, changing no file and committing nothing", async () => {
     const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     const store = put([lone]);
@@ -434,6 +447,11 @@ describe("runner-ui server", () => {
     assert.match(paused.message, /^runner-ui: story lone is paused, by ui: it holds at its next step boundary/);
     assert.equal(store.story(storyId("lone"))?.paused?.by, "ui");
     assert.deepEqual(await control("pause", { id: "lone", on: true }), { status: 409, ok: false, message: `runner-ui: story \`lone\` is paused already, by ui at ${store.story(storyId("lone"))?.paused?.at}` });
+    // Pause now raises the plain pause to one with `now`, and refuses a second.
+    const pausedNow = await control("pause", { id: "lone", on: true, now: true });
+    assert.equal(pausedNow.status, 200, pausedNow.message);
+    assert.equal(store.story(storyId("lone"))?.paused?.now, true);
+    assert.deepEqual(await control("pause", { id: "lone", on: true, now: true }), { status: 409, ok: false, message: `runner-ui: story \`lone\` is paused already now, by ui at ${store.story(storyId("lone"))?.paused?.at}` });
     assert.equal((await control("pause", { id: "lone", on: false })).status, 200);
     assert.equal(store.story(storyId("lone"))?.paused, undefined);
     const cut = await control("cut", { id: "lone", reason: "  enough for now " });
@@ -450,14 +468,14 @@ describe("runner-ui server", () => {
     assert.equal(aborted.status, 200, aborted.message);
     assert.match(aborted.message, /^runner-ui: uncommitted work in \.claude\/worktrees\/lone is thrown away/);
     assert.deepEqual([store.story(storyId("lone"))?.abort?.then, store.story(storyId("lone"))?.abort?.retro, store.story(storyId("lone"))?.abort?.by], ["to-idea", true, "ui"]);
-    assert.deepEqual(kinds(), [["ui", "pause-set"], ["ui", "pause-set"], ["ui", "cut-set"], ["ui", "cut-cleared"], ["ui", "abort-set"]]);
+    assert.deepEqual(kinds(), [["ui", "pause-set"], ["ui", "pause-set"], ["ui", "pause-set"], ["ui", "cut-set"], ["ui", "cut-cleared"], ["ui", "abort-set"]]);
     // A bad body is a 400, a missing story a 404, and neither writes.
     const statuses = [];
     for (const [action, body] of [["cut", { id: "lone" }], ["cut", { id: "lone", reason: " " }], ["cut", { id: "lone", reason: "x", rest: "box" }], ["abort", { id: "lone", reason: "" }], ["abort", { id: "lone", reason: "x", then: "drop" }], ["pause", { id: "lone" }], ["pause", { id: "../x", on: true }], ["pause", { id: "missing", on: true }]] as const) {
       statuses.push((await control(action, body)).status);
     }
     assert.deepEqual(statuses, [400, 400, 400, 400, 400, 400, 400, 404]);
-    assert.equal(store.events().length, before + 5);
+    assert.equal(store.events().length, before + 6);
   });
 
   it("gives each slot story its cut and its run worktree's Landable cut: line", () => {
@@ -1092,17 +1110,18 @@ describe("runner-ui page", () => {
     assert.equal(unitsText({ running: 3, kb: 4.1 * 1024 * 1024 }), "3 running, 4.1 GB");
   });
 
-  it("gives a story under way Pause, Cut, Cut now and Abort, each confirming with its Landable cut: line, and Resume and a pressed Cut once paused or cut", () => {
+  it("gives a story under way Pause, Pause now, Cut, Cut now and Abort, each confirming with its Landable cut: line, and Resume and a pressed Cut once paused or cut", () => {
     const slot = { id: "s", status: "running", paused: false, cut: null, landable: "C3: D1 and D2 hold through it" };
     const texts = (controls: { action: { text: string } }[]) => controls.map((c) => c.action.text);
-    assert.deepEqual(texts(stopControls(slot, false)), ["Pause", "Cut", "Cut now", "Abort"]);
-    assert.deepEqual(texts(stopControls(slot, true)), ["Pause", "Cut", "Abort"], "an idle story has no phase to end now");
-    assert.deepEqual(texts(stopControls({ ...slot, landable: "none (C2's parser change is still without its page)" }, false)), ["Pause", "Cut", "Abort"]);
+    assert.deepEqual(texts(stopControls(slot, false)), ["Pause", "Pause now", "Cut", "Cut now", "Abort"]);
+    assert.deepEqual(texts(stopControls(slot, true)), ["Pause", "Pause now", "Cut", "Abort"], "an idle story has no phase to end now");
+    assert.deepEqual(texts(stopControls({ ...slot, landable: "none (C2's parser change is still without its page)" }, false)), ["Pause", "Pause now", "Cut", "Abort"]);
     assert.deepEqual(texts(stopControls({ ...slot, status: "finishing" }, false)), [], "a merge once begun runs on");
     for (const c of stopControls(slot, false)) assert.match(c.action.confirm!, /Landable cut: C3: D1 and D2 hold through it|lands at C3/);
     assert.match(stopControls({ ...slot, landable: null }, false)[0]!.action.confirm!, /has no Landable cut: line yet/);
-    const [pause, cut, now, abort] = stopControls(slot, false);
+    const [pause, pauseNow, cut, now, abort] = stopControls(slot, false);
     assert.deepEqual([pause!.action.path, pause!.action.body, pause!.ask], ["pause", { id: "s", on: true }, null]);
+    assert.deepEqual([pauseNow!.action.path, pauseNow!.action.body, pauseNow!.ask], ["pause", { id: "s", on: true, now: true }, null]);
     assert.deepEqual([cut!.action.path, cut!.action.body], ["cut", { id: "s" }]);
     assert.deepEqual(now!.action.body, { id: "s", now: true });
     assert.deepEqual([abort!.action.path, abort!.action.body], ["abort", { id: "s" }]);
@@ -1110,10 +1129,12 @@ describe("runner-ui page", () => {
     assert.deepEqual(withReason(cut!.action.body, "  enough "), { id: "s", reason: "enough" });
     assert.deepEqual([withReason(cut!.action.body, null), withReason(cut!.action.body, " ")], [null, null], "a cancelled or blank reason posts nothing");
     const held = { ...slot, paused: true, cut: { reason: "enough", rest: "story" as const, by: "ui", at: "2026-12-19T10:00:00Z" } };
-    const [resume, uncut] = stopControls(held, false);
+    const [resume, raise, uncut] = stopControls(held, false);
     assert.deepEqual([resume!.action.text, resume!.action.body], ["Resume", { id: "s", on: false }]);
+    assert.deepEqual([raise!.action.text, raise!.action.body], ["Pause now", { id: "s", on: true, now: true }], "a plain pause can be raised to one with now");
     assert.deepEqual([uncut!.action.text, uncut!.action.body, uncut!.ask], ["Cut", { id: "s", clear: true }, null]);
-    assert.deepEqual(texts(stopControls({ ...held, cut: { ...held.cut, now: true } }, false)), ["Resume", "Cut", "Abort"], "a cut now already has no second");
+    assert.deepEqual(texts(stopControls({ ...held, cut: { ...held.cut, now: true } }, false)), ["Resume", "Pause now", "Cut", "Abort"], "a cut now already has no second");
+    assert.deepEqual(texts(stopControls({ ...held, pauseNow: true }, false)), ["Resume", "Cut", "Cut now", "Abort"], "a pause now already has no second");
     assert.deepEqual(texts(stopControls({ ...held, status: "todo", cut: null }, false)), ["Resume"], "a pause can always be taken off");
     assert.ok(namesCluster("C12: D1") && !namesCluster("none (x)") && !namesCluster(null));
   });

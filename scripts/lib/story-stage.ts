@@ -86,7 +86,9 @@ export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep;
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
  * cloud. `size`, when known, is the story's forecast in phases, and `cap` the phase cap, the last phase the runner
  * starts before it parks the story. `paused` says the user paused the story (`backlog pause`), which holds it at its
- * next step boundary.
+ * next step boundary, and `pauseNow` that the pause has `now` (`backlog pause --now`), which ends the step under way.
+ * `endedNow` says the story's phase ended partway (its last spend `interrupted`, or its gate owed), as a lowering
+ * with `now` ends it.
  */
 export type StageInput = {
   status: string | null;
@@ -102,6 +104,8 @@ export type StageInput = {
   running: boolean;
   cloud: boolean;
   paused?: boolean | undefined;
+  pauseNow?: boolean | undefined;
+  endedNow?: boolean | undefined;
 };
 
 /** What a slot's stage reads of its story: every `StageInput` field but where it runs, which `slotStage` sets. */
@@ -109,11 +113,12 @@ export type SlotStageFacts = Omit<StageInput, "idle" | "running" | "cloud">;
 
 /**
  * The stage of a story in the local runner's care (in a slot, held off one, or `idle` with none), `running` saying
- * whether a runner runs: `storyStage` over its own facts. The runner UI's cards and backlog and `--status` read it.
+ * whether a runner runs: `storyStage` over its own facts, its pause's `now` and a phase ended partway among them
+ * (`paused in P2 (now)`, `P2, pausing now`, `idle in P2 (now)`). The runner UI's cards and backlog and `--status` read it.
  */
 export function slotStage(slot: SlotStageFacts, idle: boolean, running: boolean): Stage {
-  const { status, step, phase, size, cap, rest, stop, park, held, paused } = slot;
-  return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false, paused });
+  const { status, step, phase, size, cap, rest, stop, park, held, paused, pauseNow, endedNow } = slot;
+  return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false, paused, pauseNow, endedNow });
 }
 
 /**
@@ -133,8 +138,10 @@ export type Stage = { word: string; tone: StageTone | null; title: string };
  * answered, which `blockers` no longer counts) gives `park lifted at X` (yellow, the runner's next pick) until the
  * take-up clears it, and beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one, set
  * down off its slot (a lowered `parallel`, a reload), `awaiting slot at <step, else phase, else P1>` while a runner
- * runs and `awaiting launch at …` while none does (violet). A paused story gives `paused at <the same>` when idle and
- * `<its status word>, pausing` while its slot still runs it, up to the next step boundary (both orange). A stopped
+ * runs and `awaiting launch at …` while none does (violet), or `idle in <the same> (now)` when its `running` phase
+ * ended partway (`endedNow`, as a lowering with `now` ends it). A paused story gives `paused at <the same>` when
+ * idle and `<its status word>, pausing` while its slot still runs it, up to the next step boundary (both orange); a
+ * pause with `now` (`pauseNow`) gives `paused in <the same> (now)` and `<its status word>, pausing now`. A stopped
  * one is red (`bad`), a held one orange (`warn`).
  * Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held story by `; held for
  * <by>: <paths>`.
@@ -154,8 +161,9 @@ export function storyStage(input: StageInput): Stage {
   }
   if (input.held) return { word: "held", tone: "warn", title };
   const at = input.step !== null && isEndStep(input.step) ? input.step : phaseWord(input.phase ?? "1");
-  if (input.paused && input.idle) return { word: `paused at ${at}`, tone: "warn", title };
-  if (input.paused) return { word: `${statusWord(input, false).word}, pausing`, tone: "warn", title };
+  if (input.paused && input.idle) return { word: input.pauseNow ? `paused in ${at} (now)` : `paused at ${at}`, tone: "warn", title };
+  if (input.paused) return { word: `${statusWord(input, false).word}, pausing${input.pauseNow ? " now" : ""}`, tone: "warn", title };
+  if (input.idle && input.endedNow && input.status === "running") return { word: `idle in ${at} (now)`, tone: "queued", title };
   if (input.idle) return { word: `awaiting ${input.running ? "slot" : "launch"} at ${at}`, tone: "queued", title };
   return { ...statusWord(input, true), title };
 }

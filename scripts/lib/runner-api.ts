@@ -115,7 +115,9 @@ export const ABORT_THEN_VIEWS = ["requeue", "remove", "turn-down", "to-idea"] as
  * story file names the id; `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
  * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
- * stage, an ISO time, null when nothing records it; `paused` whether the user paused it (`backlog pause`), `cut` its
+ * stage, an ISO time, null when nothing records it; `paused` whether the user paused it (`backlog pause`), `pauseNow`
+ * whether that pause has `now` (`--now`), `endedNow` whether its `running` phase ended partway (as a lowering with
+ * `now` ends it), which the stage words show (`storyStage`); `cut` its
  * cut, null with none, and `landable` the value of its run worktree's handoff's **Landable cut:** line, null with no
  * handoff or no such line, which the **Cut** and **Abort** controls show.
  */
@@ -138,6 +140,8 @@ export const statusSlotSchema = z.object({
   skipRetro: z.boolean(),
   since: z.string().nullable(),
   paused: z.boolean(),
+  pauseNow: z.boolean(),
+  endedNow: z.boolean(),
   /** Why it waits in its slot before an agent launch, in the words after *waiting* (`for the driver session`), null when it does not. */
   wait: z.string().nullable(),
   cut: cutViewSchema.nullable(),
@@ -459,7 +463,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "focus-epic", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "pause-all-now", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "focus-epic", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -546,8 +550,16 @@ const ACTION_SCHEMAS = {
   resume: z.object({}),
   /** Clears one stopped story's stop, as `npm run backlog -- resume <id>` does. */
   "resume-story": z.object({ id: fileName("id must be a story's id") }),
-  /** Pauses a story under way (`on`) or takes its pause off, as `npm run backlog -- pause <id>` / `unpause <id>` do. */
-  pause: z.object({ id: fileName("id must be a story's id"), on: flag("on") }),
+  /**
+   * Sets `parallel` to 0 as `npm run run-queue -- --parallel 0 --now` does: a live runner ends at once the steps of the
+   * stories in its slots, which give up their slots with no pause mark (the runner card's **Pause all now**).
+   */
+  "pause-all-now": z.object({}),
+  /**
+   * Pauses a story under way (`on`), ending its step under way at once with `now: true`, or takes its pause off, as
+   * `npm run backlog -- pause <id> [--now]` / `unpause <id>` do.
+   */
+  pause: z.object({ id: fileName("id must be a story's id"), on: flag("on"), now: flag("now").optional() }),
   /**
    * Cuts a story, as `npm run backlog -- cut <id> "<reason>" [--now] [--rest …]` does, or takes its cut off with
    * `clear: true`, which needs no reason.
