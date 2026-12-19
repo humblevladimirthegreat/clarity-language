@@ -1,18 +1,21 @@
 /**
  * `npm run forms`: the forms drill (docs/meta/grammar-tables.md#forms-drill), which trades the members of a set among
  * themselves, respells the doc examples and row witnesses that use the set, and reports per set whether the engines
- * give the same values up to the respelling; and the forms map (`--map REV`), which `retie-docs --forms` applies.
+ * give the same values up to the respelling; the forms map (`--map REV`), which `retie-docs --forms` applies; and the
+ * fragment tagger (`--tag-fragments`, src/forms/tag-fragments.ts).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { formsCorpus } from "../src/forms/corpus.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, savedSet, verdictOf, type SavedSet } from "../src/forms/drill.js";
 import { partIndex } from "../src/forms/drill-sets.js";
 import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMap } from "../src/forms/map.js";
+import { judgedPageNames, pageTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
-import { REPO_ROOT } from "../src/repo-paths.js";
+import { listMarkdown } from "../src/markdown-files.js";
+import { grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 
@@ -21,6 +24,8 @@ const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
 const LOG = ["forms-drill.log"] as const;
 /** The map `--map` writes when no `--out` is given. */
 const MAP = ["forms-map.json"] as const;
+/** The tagger's full list: each tag it writes, each `review` line, and each fragment it leaves. */
+const TAG_LOG = ["forms-tag-fragments.log"] as const;
 
 const cli = defineCli({
   summary:
@@ -38,7 +43,12 @@ const cli = defineCli({
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
     "                   form table, closed-word kind and overlay kind, by job): per changed set, each member moved\n" +
     "                   (job, old and new spelling), the jobs added or removed, and what the members are made of. One\n" +
-    "                   line per changed set; the map goes to tmp/state/forms-map.json, or --out PATH.",
+    "                   line per changed set; the map goes to tmp/state/forms-map.json, or --out PATH.\n" +
+    "  --tag-fragments  a dry run of the fragment tagger on the grammar pages: each untagged fragment on a page a\n" +
+    "                   family file judges takes the one member of its section's sets it spells, else the one form of\n" +
+    "                   any set it spells, form.letter set aside as a candidate. Every tag but the section rule's is a\n" +
+    "                   review line. Prints the counts; the review lines, the tags and each fragment left, with its\n" +
+    "                   page and line, go to tmp/logs/forms-tag-fragments.log. --write writes the tags.",
   flags: {
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
@@ -46,8 +56,10 @@ const cli = defineCli({
     compare: { type: "boolean", help: "compare the results with src/forms/drill-baseline.json; exit 1 when one differs" },
     map: { type: "string", value: "REV", help: "write the map between the inventories of git revision REV and of the working tree" },
     out: { type: "string", value: "PATH", path: true, help: "where --map writes the map (default tmp/state/forms-map.json)" },
+    "tag-fragments": { type: "boolean", help: "tag the grammar pages' untagged fragments a rule decides (a dry run without --write)" },
+    write: { type: "boolean", help: "with --tag-fragments, write the tags to the pages" },
   },
-  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), or the map was written", 1: "with --compare, a set's result differs from the baseline" },
+  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "with --compare, a set's result differs from the baseline" },
 });
 
 /** `--map REV`: writes the map between REV's inventory and the tree's, and prints one line per changed set. */
@@ -64,9 +76,64 @@ function writeMap(rev: string, out: string | undefined): void {
   console.log(`${summary} between ${rev} (${commit.slice(0, 9)}) and the tree. Map: ${relative(REPO_ROOT, path)}`);
 }
 
+/** One log line for a fragment: where it is, its span and section, and what the rules made of it. */
+function fragmentLine(kind: string, rel: string, f: { line: number; span: string; section: string; summary: boolean }, rest: string): string {
+  return `${kind}\t${rel}:${f.line}\t${f.span}\t#${f.section}${f.summary ? " (summary)" : ""}\t${rest}`;
+}
+
+/** `--tag-fragments [--write]`: tags each fragment a rule decides, and lists the rest. */
+function tagFragments(write: boolean): void {
+  const judged = judgedPageNames();
+  const results: { file: string; rel: string; text: string; result: PageTags }[] = [];
+  for (const file of listMarkdown(join(REPO_ROOT, "docs/grammar"))) {
+    const text = readFileSync(file, "utf8");
+    const page = basename(file);
+    // A family file judges a page by its name, which a Claritish lesson or a cheat sheet may share: only the stage
+    // page the name stands for (grammarFile) is judged.
+    const isJudged = judged.has(page) && grammarFile(page) === file;
+    results.push({ file, rel: relative(REPO_ROOT, file), text, result: pageTags(text, page, isJudged) });
+  }
+  const log: string[] = ["kind\tpage:line\tspan\tsection\ttag or candidates"];
+  const byRule = new Map<string, number>();
+  const leftByPage = new Map<string, number>();
+  let leftUnjudged = 0;
+  let written = 0;
+  for (const { file, rel, text, result } of results) {
+    for (const t of result.tags) {
+      byRule.set(t.rule, (byRule.get(t.rule) ?? 0) + 1);
+      log.push(fragmentLine(t.review ? "review" : "tag", rel, t.fragment, `{data-form=${t.tag}} by the ${t.rule} rule${t.review ? `; any set: ${t.fragment.anySet.join(" ")}` : ""}`));
+    }
+    for (const f of result.left) {
+      leftByPage.set(rel, (leftByPage.get(rel) ?? 0) + 1);
+      if (!result.judged) leftUnjudged += 1;
+      const why = !result.judged ? "page judged by no family file" : f.anySet.length ? `spells ${f.anySet.join(" ")}` : "spells no member";
+      log.push(fragmentLine("left", rel, f, why));
+    }
+    if (write && result.tags.length) {
+      writeFileSync(file, writeTags(text, result.tags));
+      written += 1;
+    }
+  }
+  const path = tmpPath("logs", ...TAG_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, [...log, ""].join("\n"));
+  const tagged = [...byRule.values()].reduce((a, b) => a + b, 0);
+  const reviews = tagged - (byRule.get("section") ?? 0);
+  const left = [...leftByPage.values()].reduce((a, b) => a + b, 0);
+  console.log(`${write ? "wrote" : "would write"} ${tagged} tags on ${write ? written : results.filter((r) => r.result.tags.length).length} pages: ${[...byRule].map(([rule, n]) => `${n} by the ${rule} rule`).join(", ")}; ${reviews} review lines`);
+  const top = [...leftByPage].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  console.log(`left ${left} fragments, ${leftUnjudged} of them on pages no family file judges; the most: ${top.map(([rel, n]) => `${basename(rel)} ${n}`).join(", ")}`);
+  console.log(`Each tag, review line and fragment left: ${tmpRel("logs", ...TAG_LOG)}`);
+}
+
 async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const drill = flags.drill;
+  if (flags.write && !flags["tag-fragments"]) return cli.refuse("--write goes with --tag-fragments");
+  if (flags["tag-fragments"]) {
+    if (drill !== undefined || flags.map !== undefined) return cli.refuse("--tag-fragments is a mode of its own: name no --drill or --map");
+    return tagFragments(flags.write === true);
+  }
   if (flags.map !== undefined && drill !== undefined) return cli.refuse("--map and --drill are two modes: name one");
   if (flags.all && drill === undefined) return cli.refuse("--all goes with --drill: give --drill SET…");
   if (flags.out !== undefined && flags.map === undefined) return cli.refuse("--out names where --map writes: give --map REV");
@@ -74,7 +141,7 @@ async function main(): Promise<void> {
     if (flags.save || flags.compare) return cli.refuse("--save and --compare go with --drill, not --map");
     return writeMap(flags.map, flags.out);
   }
-  if (drill === undefined) return cli.refuse("name a mode: --drill [SET…] or --map REV (see --help)");
+  if (drill === undefined) return cli.refuse("name a mode: --drill [SET…], --map REV or --tag-fragments (see --help)");
   const sets = drill.length ? drill : Object.keys(GRAMMAR_SETS);
   const unknown = sets.filter((set) => !Object.hasOwn(GRAMMAR_SETS, set));
   if (unknown.length) cli.refuse(`no grammar set ${unknown.join(", ")}`);
