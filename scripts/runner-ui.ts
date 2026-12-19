@@ -546,7 +546,7 @@ async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
   const runner = runnerStatus(root, process.env, process.ppid, deps.git ? { git: deps.git } : {});
-  return { ...stopMarked(root, runner), doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()) };
+  return { ...stopMarked(root, runner), doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()), readOnly: false };
 }
 
 /**
