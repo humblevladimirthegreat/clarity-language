@@ -98312,5 +98312,504 @@
       "id": "design-search-backtest",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T21:41:42.560Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-gen-compounds",
+      "kind": "phase-started"
+    },
+    "seq": 5290,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:41:44.258Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.94
+      },
+      "finished": "1",
+      "id": "forms-word-gen-compounds",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "cells": {
+          "opus/session": 7.94
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.94
+      }
+    },
+    "seq": 5291,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:41:44.395Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-gen-compounds",
+      "kind": "finishing"
+    },
+    "seq": 5292,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:41:44.429Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:41:44.420Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "57af0b79749508a9376127069edcf4a97649245c",
+      "step": "retro",
+      "tip": "9e8e443a2f5290049c258f9a36c9e451ff1fd920"
+    },
+    "seq": 5293,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:41:48.795Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-20T03:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 5294,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T21:43:57.030Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "forms-word-gen-compounds",
+        "phases": 1,
+        "size": 3
+      },
+      "from": 4,
+      "id": "forms-number-shapes",
+      "kind": "resize",
+      "phase": null,
+      "reason": "same kind as forms-word-gen-compounds (shape rows to generated word grammar under a differential test), which ran 1 phase at size 3 with the generator built from scratch; the number body adds glyph tables, three named functions and the overlap check, so 3 rather than the ratio's 2",
+      "to": 3
+    },
+    "seq": 5295,
+    "subject": {
+      "id": "forms-number-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:44:30.054Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-gen-compounds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "cells": {
+          "opus/session": 0.83
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.83
+      }
+    },
+    "seq": 5296,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:44:30.101Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:44:30.085Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "optimize",
+      "tip": "6f60ee6105b89d673fb139eb8e368d3fb61e518f"
+    },
+    "seq": 5297,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:45:47.741Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-gen-compounds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 5298,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:45:47.776Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:45:47.766Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "rebase",
+      "tip": "38d79f6e601cdf188bec487e02d10e11c8c778eb"
+    },
+    "seq": 5299,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:45:47.902Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:45:47.891Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "rebase",
+      "tip": "e8a7baa73ac3656843cc4a97db392406656bef52"
+    },
+    "seq": 5300,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:45:49.778Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:45:49.763Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "verify",
+      "tip": "bac53d16783649e19824624e8d14f90edbce9fa3"
+    },
+    "seq": 5301,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:46:40.848Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.883435800000003
+      }
+    },
+    "seq": 5302,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:46:40.990Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "finishing"
+    },
+    "seq": 5303,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:46:41.026Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T21:46:41.006Z",
+      "id": "mem-guard-floor-and-admission",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "rebase",
+      "tip": "8a67c8a1e77eecc7640a7b15ecf9a8bf5ab57f2b"
+    },
+    "seq": 5304,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:46:41.059Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T21:46:41.043Z",
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-landing-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "merged",
+      "tip": "8a67c8a1e77eecc7640a7b15ecf9a8bf5ab57f2b"
+    },
+    "seq": 5305,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:46:41.120Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T21:46:41.089Z",
+      "id": "mem-guard-floor-and-admission",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "rebase",
+      "tip": "8a67c8a1e77eecc7640a7b15ecf9a8bf5ab57f2b"
+    },
+    "seq": 5306,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:02.897Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-gen-compounds",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5307,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:02.947Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:48:02.938Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "12288e2c43485645af0cad8016399c27e4eead27",
+      "step": "merge",
+      "tip": "bac53d16783649e19824624e8d14f90edbce9fa3"
+    },
+    "seq": 5308,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:03.163Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:48:03.154Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "e855bc09037c76de20d176758e9c6a0e6ed1cd58",
+      "step": "fold",
+      "tip": "bac53d16783649e19824624e8d14f90edbce9fa3"
+    },
+    "seq": 5309,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:03.526Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:48:03.516Z",
+      "id": "forms-word-gen-compounds",
+      "kind": "step-begun",
+      "main": "e855bc09037c76de20d176758e9c6a0e6ed1cd58",
+      "step": "cleanup",
+      "tip": "bac53d16783649e19824624e8d14f90edbce9fa3"
+    },
+    "seq": 5310,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:04.268Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 18,
+        "lines": {
+          "backlog": {
+            "added": 11,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 3443,
+            "moved": 195,
+            "removed": 1517
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 64,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 92,
+            "moved": 0,
+            "removed": 214
+          },
+          "test": {
+            "added": 79,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 3689,
+        "lines_modified": 1083,
+        "lines_removed": 1733
+      },
+      "id": "forms-word-gen-compounds",
+      "kind": "done"
+    },
+    "seq": 5311,
+    "subject": {
+      "id": "forms-word-gen-compounds",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:04.658Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "merge-waited",
+      "ms": 83521
+    },
+    "seq": 5312,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:48:04.733Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T21:48:04.718Z",
+      "id": "mem-guard-floor-and-admission",
+      "kind": "step-begun",
+      "main": "e855bc09037c76de20d176758e9c6a0e6ed1cd58",
+      "step": "rebase",
+      "tip": "927f4f2953b117768a9b5508dd84902219e3c619"
+    },
+    "seq": 5313,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
   }
 ]

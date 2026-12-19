@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 6
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "forms-word-gen-compounds",
+        "phases": 1,
+        "size": 3
+      },
+      "at": "2026-12-19T21:43:57.030Z",
+      "by": "agent",
+      "from": 4,
+      "phase": null,
+      "reason": "same kind as forms-word-gen-compounds (shape rows to generated word grammar under a differential test), which ran 1 phase at size 3 with the generator built from scratch; the number body adds glyph tables, three named functions and the overlap check, so 3 rather than the ratio's 2",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
