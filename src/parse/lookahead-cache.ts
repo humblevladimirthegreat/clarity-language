@@ -79,13 +79,15 @@ export function saveLookahead(host: LookaheadHost, file: string = LOOKAHEAD_CACH
 
 /**
  * Seeds the shared sentence parser from the cache when it is built, and saves its DFAs when the process exits if it
- * learned states the file did not hold (`learnedStates`). A process that reads ALL(*) ambiguity reports (`scripts/grammar-check.ts`)
- * never calls it: a parser reports an ambiguity only on the miss path, the first time a sentence reaches it.
+ * learned states the file did not hold (`learnedStates`). With `save: false` it only seeds: a worker thread, which
+ * fires no `exit` when its pool terminates it, leaves the save to a process. A process that reads ALL(*) ambiguity
+ * reports (`scripts/grammar-check.ts`) never calls it: a parser reports an ambiguity only on the miss path, the first
+ * time a sentence reaches it.
  */
-export function useLookaheadCache(file: string = LOOKAHEAD_CACHE_FILE): void {
+export function useLookaheadCache(file: string = LOOKAHEAD_CACHE_FILE, { save = true }: { save?: boolean } = {}): void {
   whenSentenceParserBuilt((host) => {
     seedLookahead(host, file);
-    process.once("exit", () => {
+    if (save) process.once("exit", () => {
       if (host.strategy.learnedStates() > 0) saveLookahead(host, file);
     });
   });

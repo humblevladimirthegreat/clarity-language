@@ -178,6 +178,9 @@ const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
 // Preloaded into a test file's own process (runShard): its stdout, a pipe to the shard, written blocking. A stdout that
 // is a file has no handle and writes in sync already.
 const BLOCKING_STDOUT = "--import=data:text/javascript,process.stdout._handle?.setBlocking?.(true)";
+// Preloaded into a shard whose files share one process (runShard): its sentence parser seeds from the lookahead cache
+// and saves once at exit. A file in its own process starts cold, so a run does not rewrite the cache per file.
+const LOOKAHEAD_PRELOAD = `--import=${join(root, "scripts", "lib", "lookahead-preload.ts")}`;
 // --times logs apart from a full run's, which `npm run test-times` reads.
 const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
 if (record || opts.times) {
@@ -255,7 +258,7 @@ function runShard(index) {
   // the last event to stdout, and a pipe's writes are async, so events still queued for a parent slow to read
   // (one busy with two reporters) were lost, and the file passed with some of its tests never reported.
   const { files: shardFiles, own } = plan[index - 1];
-  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none"];
+  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD];
   const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {

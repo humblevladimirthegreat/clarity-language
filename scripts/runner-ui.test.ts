@@ -80,6 +80,7 @@ async function setUp(): Promise<void> {
   logged = [];
   ui = await createRunnerUi({
     root,
+    runsRoot: root,
     port: 0,
     log: (line) => logged.push(line),
     launch: (_root, o) => {
@@ -489,7 +490,7 @@ describe("runner-ui server", () => {
       const lines: string[] = [];
       let made: { close(): Promise<void> } | null = null;
       const real = restart?.({ close: () => made!.close() });
-      const own = await createRunnerUi({ root, port: 0, log: (l) => lines.push(l), restart: (mark) => (marks.push(mark), real?.(mark)), restartedFor });
+      const own = await createRunnerUi({ root, runsRoot: root, port: 0, log: (l) => lines.push(l), restart: (mark) => (marks.push(mark), real?.(mark)), restartedFor });
       made = own;
       const first = ui;
       return {

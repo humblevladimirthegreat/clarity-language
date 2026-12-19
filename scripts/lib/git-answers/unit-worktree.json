@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "53307b5b1573e694",
+  "sceneHash": "53941c235fce0769",
   "scenes": {
     "refusals": {
       "tree": {
@@ -1235,6 +1235,43 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "c37d271670a9421125255e990461b3e74371c87b"
+          ],
+          "ok": true,
+          "out": "b.txt\n",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'b.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "c37d271670a9421125255e990461b3e74371c87b:b.txt"
+          ],
+          "ok": true,
+          "out": "61780798228d17af2d34fce4cfbdf35556832472\n",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "diff",
             "--name-only",
             "HEAD...unit/U2"
@@ -1760,6 +1797,43 @@
           ],
           "ok": true,
           "out": "c37d271670a9421125255e990461b3e74371c87b\n",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "c37d271670a9421125255e990461b3e74371c87b"
+          ],
+          "ok": true,
+          "out": "b.txt\n",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'b.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "0d974f7c3f6a6c70"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "c37d271670a9421125255e990461b3e74371c87b:b.txt"
+          ],
+          "ok": true,
+          "out": "61780798228d17af2d34fce4cfbdf35556832472\n",
           "tree": "0d974f7c3f6a6c70"
         },
         {
@@ -2320,6 +2394,80 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "6248cc8c40ce04f2408fd14856bb887f95b19e82"
+          ],
+          "ok": true,
+          "out": "picked/1a.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/1a.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/1a.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "6248cc8c40ce04f2408fd14856bb887f95b19e82:picked/1a.txt"
+          ],
+          "ok": true,
+          "out": "a8994dc188ebbbc9e8a885470651a7fbb9127528\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "35cef5f5349291851f16174b19e7a707a48c4406"
+          ],
+          "ok": true,
+          "out": "picked/1b.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/1b.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/1b.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "35cef5f5349291851f16174b19e7a707a48c4406:picked/1b.txt"
+          ],
+          "ok": true,
+          "out": "6f8bafa51b6bfda80899f7614f4e27e39a352d82\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "rev-list",
             "--reverse",
             "--right-only",
@@ -2329,6 +2477,80 @@
           ],
           "ok": true,
           "out": "59323722d32849e937fd86089005d049804b0fa2\n51305fdf84db856b1011fed0909f16ba6d2cae4e\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "59323722d32849e937fd86089005d049804b0fa2"
+          ],
+          "ok": true,
+          "out": "picked/4.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/4.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/4.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "59323722d32849e937fd86089005d049804b0fa2:picked/4.txt"
+          ],
+          "ok": true,
+          "out": "b8626c4cff2849624fb67f87cd0ad72b163671ad\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "51305fdf84db856b1011fed0909f16ba6d2cae4e"
+          ],
+          "ok": true,
+          "out": "src/tables.generated.ts\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:src/tables.generated.ts"
+          ],
+          "ok": false,
+          "out": "fatal: path 'src/tables.generated.ts' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "51305fdf84db856b1011fed0909f16ba6d2cae4e:src/tables.generated.ts"
+          ],
+          "ok": true,
+          "out": "587be6b4c3f93f93c489c0111bba5596147a26cb\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -2522,6 +2744,43 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "e3eb6aa8ac740e30224f28e1a4cd2262e0291a87"
+          ],
+          "ok": true,
+          "out": "picked/2.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/2.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/2.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "e3eb6aa8ac740e30224f28e1a4cd2262e0291a87:picked/2.txt"
+          ],
+          "ok": true,
+          "out": "0cfbf08886fca9a91cb753ec8734c84fcbe52c9f\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "rev-list",
             "--reverse",
             "--right-only",
@@ -2546,6 +2805,80 @@
           ],
           "ok": true,
           "out": "6248cc8c40ce04f2408fd14856bb887f95b19e82\n35cef5f5349291851f16174b19e7a707a48c4406\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "6248cc8c40ce04f2408fd14856bb887f95b19e82"
+          ],
+          "ok": true,
+          "out": "picked/1a.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/1a.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/1a.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "6248cc8c40ce04f2408fd14856bb887f95b19e82:picked/1a.txt"
+          ],
+          "ok": true,
+          "out": "a8994dc188ebbbc9e8a885470651a7fbb9127528\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "35cef5f5349291851f16174b19e7a707a48c4406"
+          ],
+          "ok": true,
+          "out": "picked/1b.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/1b.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/1b.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "35cef5f5349291851f16174b19e7a707a48c4406:picked/1b.txt"
+          ],
+          "ok": true,
+          "out": "6f8bafa51b6bfda80899f7614f4e27e39a352d82\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -2686,6 +3019,43 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>/run-a",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "ee7bb10a240c671575a4a463f272b6515dedce16"
+          ],
+          "ok": true,
+          "out": "picked/a1.txt\nrun-a\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/a1.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/a1.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
+            "rev-parse",
+            "ee7bb10a240c671575a4a463f272b6515dedce16:picked/a1.txt"
+          ],
+          "ok": true,
+          "out": "da0f8ed91a8f2f0f067b3bdf26265d5ca48cf82c\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
             "rev-parse",
             "--show-toplevel"
           ],
@@ -2777,6 +3147,43 @@
           ],
           "ok": true,
           "out": "ee7bb10a240c671575a4a463f272b6515dedce16\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "ee7bb10a240c671575a4a463f272b6515dedce16"
+          ],
+          "ok": true,
+          "out": "picked/a1.txt\nrun-a\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/a1.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/a1.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/run-a",
+          "args": [
+            "rev-parse",
+            "ee7bb10a240c671575a4a463f272b6515dedce16:picked/a1.txt"
+          ],
+          "ok": true,
+          "out": "da0f8ed91a8f2f0f067b3bdf26265d5ca48cf82c\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -2921,6 +3328,42 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "7d26bb5f43925789fadf00952ae2927add5902e8"
+          ],
+          "ok": true,
+          "out": "picked/c.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/c.txt"
+          ],
+          "ok": true,
+          "out": "f2ad6c76f0115a6ba5b00456a849810e7ec0af20\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "7d26bb5f43925789fadf00952ae2927add5902e8:picked/c.txt"
+          ],
+          "ok": true,
+          "out": "7ed6ff82de6bcc2a78243fc9c54d3ef5ac14da69\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "rev-list",
             "--reverse",
             "--right-only",
@@ -2930,6 +3373,42 @@
           ],
           "ok": true,
           "out": "1a4ea50ebd1a97fe9a282b11aac50471bb973e08\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "1a4ea50ebd1a97fe9a282b11aac50471bb973e08"
+          ],
+          "ok": true,
+          "out": "picked/c.txt\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/c.txt"
+          ],
+          "ok": true,
+          "out": "f2ad6c76f0115a6ba5b00456a849810e7ec0af20\n",
+          "tree": "5fbe8c75bc5ebd6c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "1a4ea50ebd1a97fe9a282b11aac50471bb973e08:picked/c.txt"
+          ],
+          "ok": true,
+          "out": "1e8b314962144c26d5e0e50fd29d2ca327864913\n",
           "tree": "5fbe8c75bc5ebd6c"
         },
         {
@@ -3380,6 +3859,43 @@
           "args": [
             "diff-tree",
             "--no-commit-id",
+            "-r",
+            "--name-only",
+            "f41f2a29b2e536a02ff179d4fddc50dc51bd65dc"
+          ],
+          "ok": true,
+          "out": "picked/u.txt\n",
+          "tree": "7733e6abbe5fa03f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:picked/u.txt"
+          ],
+          "ok": false,
+          "out": "fatal: path 'picked/u.txt' does not exist in 'HEAD'",
+          "reason": "other",
+          "tree": "7733e6abbe5fa03f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "f41f2a29b2e536a02ff179d4fddc50dc51bd65dc:picked/u.txt"
+          ],
+          "ok": true,
+          "out": "4ae8ef021bf6fcfff43a13be5abfa52bb6fb5dbc\n",
+          "tree": "7733e6abbe5fa03f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
             "--name-only",
             "--no-renames",
             "-r",
@@ -3401,6 +3917,557 @@
           "ok": true,
           "out": "[main a1b3dc3] unit\n Date: Thu Jan 1 00:00:00 2026 +0000\n 1 file changed, 1 insertion(+)\n create mode 100644 picked/u.txt\n",
           "tree": "7733e6abbe5fa03f"
+        }
+      ]
+    },
+    "held": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.txt": "two\n",
+          "b.txt": "b\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--reverse",
+            "--right-only",
+            "--cherry-pick",
+            "--no-merges",
+            "HEAD...unit/U1"
+          ],
+          "ok": true,
+          "out": "15c040a058d1d418c40e9020f339ce6167415e87\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "15c040a058d1d418c40e9020f339ce6167415e87"
+          ],
+          "ok": true,
+          "out": "a.txt\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "15c040a058d1d418c40e9020f339ce6167415e87:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--reverse",
+            "--right-only",
+            "--cherry-pick",
+            "--no-merges",
+            "HEAD...unit/U2"
+          ],
+          "ok": true,
+          "out": "0e5b0dce9e446a6f5636b80ee327230e68400bd3\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3"
+          ],
+          "ok": true,
+          "out": "a.txt\nb.txt\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": true,
+          "out": "61780798228d17af2d34fce4cfbdf35556832472\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3:b.txt"
+          ],
+          "ok": true,
+          "out": "e6bfff5c1d0f0ecd501552b43a1e13d8008abc31\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/unit/U2"
+          ],
+          "ok": true,
+          "out": "0e5b0dce9e446a6f5636b80ee327230e68400bd3\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--reverse",
+            "--right-only",
+            "--cherry-pick",
+            "--no-merges",
+            "HEAD...unit/U2"
+          ],
+          "ok": true,
+          "out": "0e5b0dce9e446a6f5636b80ee327230e68400bd3\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3"
+          ],
+          "ok": true,
+          "out": "a.txt\nb.txt\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": true,
+          "out": "61780798228d17af2d34fce4cfbdf35556832472\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "0e5b0dce9e446a6f5636b80ee327230e68400bd3:b.txt"
+          ],
+          "ok": true,
+          "out": "e6bfff5c1d0f0ecd501552b43a1e13d8008abc31\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--absolute-git-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/unit/U1"
+          ],
+          "ok": true,
+          "out": "15c040a058d1d418c40e9020f339ce6167415e87\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--reverse",
+            "--right-only",
+            "--cherry-pick",
+            "--no-merges",
+            "HEAD...unit/U1"
+          ],
+          "ok": true,
+          "out": "15c040a058d1d418c40e9020f339ce6167415e87\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "15c040a058d1d418c40e9020f339ce6167415e87"
+          ],
+          "ok": true,
+          "out": "a.txt\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "15c040a058d1d418c40e9020f339ce6167415e87:a.txt"
+          ],
+          "ok": true,
+          "out": "f719efd430d52bcfc8566a43b2eb655688d38871\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD f79a403243e324dd606f125da4b3690bb1bebde4\nbranch refs/heads/main\n\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/unit/U1"
+          ],
+          "ok": true,
+          "out": "15c040a058d1d418c40e9020f339ce6167415e87\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "unit/U1"
+          ],
+          "ok": true,
+          "out": "Deleted branch unit/U1 (was 15c040a).\n",
+          "tree": "a9417d8612c5e7aa"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "--list",
+            "unit/*"
+          ],
+          "ok": true,
+          "out": "unit/U2",
+          "tree": "a9417d8612c5e7aa"
         }
       ]
     },
@@ -4208,6 +5275,42 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe"
+          ],
+          "ok": true,
+          "out": "b.txt\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": true,
+          "out": "e6bfff5c1d0f0ecd501552b43a1e13d8008abc31\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe:b.txt"
+          ],
+          "ok": true,
+          "out": "cd403fa586b5a7f8a9ec8bcfe2bdd3809012e867\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "rev-parse",
             "--show-toplevel"
           ],
@@ -4337,6 +5440,42 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe"
+          ],
+          "ok": true,
+          "out": "b.txt\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": true,
+          "out": "e6bfff5c1d0f0ecd501552b43a1e13d8008abc31\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe:b.txt"
+          ],
+          "ok": true,
+          "out": "cd403fa586b5a7f8a9ec8bcfe2bdd3809012e867\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
             "rev-list",
             "--count",
             "unit/U1..HEAD"
@@ -4440,6 +5579,42 @@
           ],
           "ok": true,
           "out": "2f0a8cfd22754d9144b4b252a75759c281171afe\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff-tree",
+            "--no-commit-id",
+            "-r",
+            "--name-only",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe"
+          ],
+          "ok": true,
+          "out": "b.txt\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD:b.txt"
+          ],
+          "ok": true,
+          "out": "e6bfff5c1d0f0ecd501552b43a1e13d8008abc31\n",
+          "tree": "24c303c0e8d3cf03"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "2f0a8cfd22754d9144b4b252a75759c281171afe:b.txt"
+          ],
+          "ok": true,
+          "out": "cd403fa586b5a7f8a9ec8bcfe2bdd3809012e867\n",
           "tree": "24c303c0e8d3cf03"
         },
         {

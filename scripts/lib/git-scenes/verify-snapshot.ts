@@ -91,17 +91,17 @@ function fakeSys(steps: Record<string, Step>) {
   return { sys, env, calls, ran, cwds, signals, started };
 }
 
-const writeBaseline: Step = (cwd) => {
+const writeBaseline = (cwd: string): number => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });
   writeFileSync(join(cwd, "tmp/state/verify-baseline.json"), JSON.stringify({ saved: "s", fast: false, keys: [] }));
   return 0;
 };
 /** A build that also leaves the full run's logs: verify-last.log and one shard's test times. */
-const writeBaselineAndLogs: Step = (cwd, env) => {
+const writeBaselineAndLogs: Step = (cwd) => {
   mkdirSync(join(cwd, "tmp/logs"), { recursive: true });
   writeFileSync(join(cwd, "tmp/logs/verify-last.log"), "log\n");
   writeFileSync(join(cwd, "tmp/logs/test-times-1.json"), "{}");
-  return writeBaseline(cwd, env);
+  return writeBaseline(cwd);
 };
 const writeRecord: Step = (cwd, env) => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });

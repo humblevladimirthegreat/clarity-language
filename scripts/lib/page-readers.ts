@@ -168,8 +168,14 @@ export function partLabel(contract: PageContract): string {
   return contract.part;
 }
 
-/** `#gap: requires (reader, reader)`; with `count`, the label carries it: `markers (3)`. */
+/**
+ * `#gap: requires (reader, reader)`; with `count`, the label carries it: `markers (3)`. The one writer of a contract's
+ * text into a page's read-by comment, so it throws on a `requires` or label that holds the comment's close.
+ */
 export function shapeLine(info: ContractInfo, count?: number): string {
+  for (const [what, text] of [["requires", info.contract.requires], ["label", partLabel(info.contract)]] as const)
+    if (text.includes(READ_BY_CLOSE))
+      throw new Error(`page contract ${info.name}: its ${what} holds \`${READ_BY_CLOSE}\`, which would end each page's read-by comment early; write it another way`);
   const label = count === undefined ? partLabel(info.contract) : `${partLabel(info.contract)} (${count})`;
   return `${label}: ${info.contract.requires} (${info.readers.join(", ")})`;
 }

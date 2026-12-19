@@ -498,12 +498,13 @@ export async function runJobs(jobs: readonly ScopedJob[], cwd: string, atOnce: n
 /**
  * Runs the scoped test job as runJobs does, with its stderr also printed as it is written: the run waits for a test slot
  * before its first shard and says so there (`waiting for a test slot`), and a check that waits in silence looks hung.
+ * `cwd`: where it runs, a reuse's snapshot for its reruns.
  */
-function runTestJob(job: ScopedJob): Promise<string> {
+export function runTestJob(job: ScopedJob, cwd: string = REPO_ROOT): Promise<string> {
   const start = performance.now();
   return new Promise((resolve, reject) => {
     const child = spawn(job.cmd, job.args, {
-      cwd: REPO_ROOT,
+      cwd,
       env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", BUILD_VERBOSE: "", ...job.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -565,7 +566,7 @@ async function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): Promi
 /**
  * A reuse's reruns (verify-reuse.ts): the jobs that read the backlog and plan folders, and the tests recorded as reading
  * a changed file there, run on the tree (in a snapshot of `head` when `snapshot` is set and the tree has a change
- * outside REUSABLE_ROOTS), the jobs side by side and the tests after them alone (runJobs), logged to LAST_LOG under
+ * outside REUSABLE_ROOTS), the jobs side by side and the tests after them alone with their stderr echoed (runJobs, runTestJob), logged to LAST_LOG under
  * `flags`. Their keys and a line saying what reran, or the first key
  * of a job that failed with no error line, which a reuse cannot trust.
  */
@@ -579,8 +580,12 @@ async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, hea
   let text: string;
   try {
     tests = docTestsFor([])(readerPaths([...pick.changed, ...(cwd === REPO_ROOT ? local : [])])).filter((test) => existsSync(join(cwd, test)));
-    jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
-    text = await runJobs(jobs, cwd, lintJobsAtOnce(waveActive(REPO_ROOT)));
+    const lints = LINT_JOBS.filter((job) => READER_JOBS.includes(job.label));
+    const test = tests.length ? testJob(tests) : undefined;
+    jobs = [...lints, ...(test ? [test] : [])];
+    text = await runJobs(lints, cwd, lintJobsAtOnce(waveActive(REPO_ROOT)));
+    // The tests alone after the lints, their stderr echoed, as the scoped check's: a wait for a test slot says so.
+    if (test) text += await runTestJob(test, cwd);
   } finally {
     if (cwd !== REPO_ROOT) removeSnapshot(REPO_ROOT);
   }

@@ -217,6 +217,14 @@ describe("token-report-parse: reading transcripts", () => {
     });
   });
 
+  it("starts a subagent with no Agent call at its first message, not at a leading attachment carrying the driver's start", () => {
+    const attachment = line({ type: "attachment", timestamp: "2026-01-01T09:00:00.000Z", attachment: { type: "queued_command" } });
+    withDir({ "s1.jsonl": `${stamped("m0")}\n`, "s1/subagents/agent-a1.jsonl": `${attachment}\n${stamped("c1")}\n` }, (dir) => {
+      const sub = listTranscripts(dir, all).find((t) => t.sub)!;
+      assert.equal(sub.start, "2026-01-01T10:00:00.000Z");
+    });
+  });
+
   it("counts a message with no usage, or with renamed token fields, as unpriced rather than as 0", () => {
     const lines = [
       stamped("m1"),

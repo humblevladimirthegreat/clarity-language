@@ -152,13 +152,21 @@ export function diagnose(taskId, outputPath, timedOutAfterMs, calls = SYSCALLS[p
   return `${head}\n${lines.join("\n")}${stuck}`;
 }
 
+/**
+ * Whether the hook's input is a Bash call the tool moved to the background: its response names a task and an output
+ * file, and the call did not ask for the background itself (`run_in_background`), as a phase owner's start baseline does.
+ */
+export function shouldDiagnose(input) {
+  const response = input?.tool_response ?? {};
+  return typeof response.backgroundTaskId === "string" && typeof response.backgroundOutputPath === "string" && input?.tool_input?.run_in_background !== true;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const response = input?.tool_response ?? {};
-    const { backgroundTaskId: taskId, backgroundOutputPath: outputPath } = response;
-    if (typeof taskId === "string" && typeof outputPath === "string" && SYSCALLS[process.arch] && process.platform === "linux") {
-      const text = diagnose(taskId, outputPath, response.timedOutAfterMs);
+    if (shouldDiagnose(input) && SYSCALLS[process.arch] && process.platform === "linux") {
+      const text = diagnose(response.backgroundTaskId, response.backgroundOutputPath, response.timedOutAfterMs);
       if (text) {
         logFire("diagnose-background", "nudge", input);
         process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));

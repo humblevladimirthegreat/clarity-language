@@ -198,7 +198,7 @@ describe("GET /api/done", () => {
   beforeEach(async () => {
     // A temp folder whose `.git` is an empty folder: no git repo, so a git call would fail.
     root = tempCheckout("runner-ui-done-");
-    ui = await createRunnerUi({ root, port: 0, git: noGit, doctor: async () => [] });
+    ui = await createRunnerUi({ root, runsRoot: root, port: 0, git: noGit, doctor: async () => [] });
   });
   afterEach(async () => {
     await ui?.close();
@@ -257,6 +257,28 @@ describe("GET /api/done", () => {
     assert.equal((await doneBody())[0]!.steps[0]!.wallMs, 1000);
     writeFileSync(runsFile(), `${JSON.stringify({ ...first, wall_ms: 30_000 })}\n`);
     assert.equal((await doneBody())[0]!.steps[0]!.wallMs, 30_000);
+  });
+});
+
+describe("GET /api/done with a runsRoot", () => {
+  it("takes the run-line figures from the runsRoot's full-runs.jsonl, not the server root's", async () => {
+    const main = tempCheckout("runner-ui-done-main-");
+    root = tempCheckout("runner-ui-done-wt-");
+    try {
+      seedDump(root, { stories: { full: record({ spent: [{ step: "phase 1", usd: 2 }] }) }, events: [doneEvent(1, "full", 1)] });
+      mkdirSync(join(root, "tmp", "state"), { recursive: true });
+      mkdirSync(join(main, "tmp", "state"), { recursive: true });
+      writeFileSync(runsFile(), `${JSON.stringify(line("full", "phase 1", "2026-12-18T10:00:00.000Z", { wall_ms: 1000 }))}\n`);
+      writeFileSync(join(main, "tmp", "state", "full-runs.jsonl"), `${JSON.stringify(line("full", "phase 1", "2026-12-18T10:00:00.000Z", { wall_ms: 7000 }))}\n`);
+      ui = await createRunnerUi({ root, runsRoot: main, port: 0, git: noGit, doctor: async () => [] });
+      assert.equal((await doneBody())[0]!.steps[0]!.wallMs, 7000);
+    } finally {
+      await ui?.close();
+      ui = null;
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+      rmSync(main, { recursive: true, force: true });
+    }
   });
 });
 

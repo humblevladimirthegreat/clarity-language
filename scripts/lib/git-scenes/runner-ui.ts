@@ -119,6 +119,7 @@ export async function serve(root: MainCheckout, git: GitRun, o: { now?: () => Da
   const s = { root, calls: [] as string[], watchers: [] as string[], logged: [] as string[] };
   const ui = await createRunnerUi({
     root,
+    runsRoot: root,
     port: 0,
     log: (line) => s.logged.push(line),
     startWatcher: (r, id) => {
