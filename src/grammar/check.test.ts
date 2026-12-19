@@ -7,6 +7,7 @@ import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
+import { grammar as knowingCore } from "./knowing/core.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, SlotTemplate, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -391,6 +392,15 @@ describe("grammar row statuses", () => {
       "holder into member: the row says passes (copy), the boundary table blocks",
       "holder into grounds: the row says passes (nesting), the boundary table passes (link)",
     ]);
+  });
+
+  it("derives a member's caseCites from every family deps.families holds, else from the checked files' own", () => {
+    // The stance channel's caseCites name attitude, mirative and sake, whose families sit in other files.
+    const stance = knowingCore.families.find((f) => f.family === "stance")!;
+    const run = (families?: readonly FamilyRow[]) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", families: [stance] }], { tables, readPage, ...(families && { families }) }).findings.filter((f) => f.message.startsWith("caseCites")).map((f) => `${f.row}: ${f.message}`);
+    assert.deepEqual(run(GRAMMAR_FILES.flatMap((file) => file.families ?? [])), []);
+    assert.deepEqual(run(), ["attitude", "mirative", "sake"].map((family) => `family stance member channel: caseCites cites a case with ${family}, which its traits derive no case with`));
   });
 
   it("reports English for a member its set does not have", () => {

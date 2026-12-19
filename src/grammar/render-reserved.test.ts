@@ -63,7 +63,7 @@ describe("render-reserved", () => {
       "- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`.",
       "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.",
       "- **open:** No guess. Spellings: `aor zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.fixture`.",
-      "- **open:** A shape. No spelling: the rule rejects a shape. Row `reserved.shape`.",
+      "- **open:** A shape. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.shape`.",
       "- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`.",
     ]);
     assert.equal(decisionLink("#hooked-joins"), "[hooked joins](design-decisions.md#hooked-joins)");

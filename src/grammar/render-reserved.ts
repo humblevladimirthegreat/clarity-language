@@ -13,7 +13,7 @@
 //   <!-- generated:unassigned-rows FAMILY -->
 //   - **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
 //   - **open:** NOTE Spellings: `aor zazozon vowurol.`, …; parser: `hookDiscourseStack`. Row `reserved.discourseStackedR`.
-//   - **open:** NOTE No spelling: the rule rejects a shape. Row `…`.        (a row with `noSpelling`)
+//   - **open:** NOTE No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `…`.  (a row with `noSpelling`)
 //   - **open:** NOTE ADVICE Spellings: …                                    (a row with `advice`: after the note,
 //                                                                            or after the decision link)
 //   <!-- /generated -->
@@ -267,7 +267,7 @@ export function entryLine(e: ReservedEntry): string {
   if (e.note) parts.push(sentence(e.note));
   if (e.advice) parts.push(sentence(e.advice));
   if (e.slot) parts.push(`Slot \`${e.slot}\`.`);
-  if (e.noSpelling) parts.push("No spelling: the rule rejects a shape.");
+  if (e.noSpelling) parts.push("No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness.");
   else if (e.spellings.length) parts.push(`Spellings: ${e.spellings.map((s) => `\`${s}\``).join(", ")}; parser: ${e.parser.join(", ")}.`);
   else parts.push(`Parser: ${e.parser.join(", ")}.`);
   parts.push(`Row \`${e.id}\`.`);

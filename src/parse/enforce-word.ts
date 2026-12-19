@@ -400,6 +400,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   enforceWordRow("number.percentExponent", word, tables);
   // Nor a second `yo` or `yu` group (`g+2%,300%`).
   enforceWordRow("number.percentGroups", word, tables);
+  // Nor `yo` or `yu` on a digit group before the last (`g+2%,300`).
+  enforceWordRow("number.percentNotLast", word, tables);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
     enforceThousandsGroups(word, word.family.numberStem);
     // A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not.

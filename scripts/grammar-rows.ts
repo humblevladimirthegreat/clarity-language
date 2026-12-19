@@ -330,7 +330,9 @@ function runCheck(names: string[]): boolean {
     for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
     return undefined;
   };
-  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)) });
+  // Every family of the grammar, so a scoped run derives the cases a member's traits cite from another file's family.
+  const families = GRAMMAR_FILES.flatMap((file) => file.families ?? []);
+  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)), families });
   const byKind = new Map<string, number>();
   for (const f of findings) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + 1);
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");

@@ -119,6 +119,20 @@ export const grammar = {
       accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
       reject: ["zogozelx g+2%,300% vehohel.", "zogozelx g+2%*,300% vehohel.", "zogozelx g+2%,003% vehohel."],
     },
+    // `yo` or `yu` on a digit group before the last (`g+2%,300`): the percent comes after every digit group. A second
+    // percent group fails first under `number.percentGroups`. The slot names no letter, so it reads a numeric prefix's body too.
+    {
+      id: "number.percentNotLast",
+      shape: "word",
+      rejection: "percentNotLast",
+      slotsList: "rejected",
+      slots: [{ family: ["number", "x"], body: { percentNotLast: true } }],
+      status: "allowed",
+      message: "`yo` or `yu` goes on the last digit group (`g+2,300%`)",
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "then `yo` or `yu`, then the ending" }],
+      accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
+      reject: ["zogozelx g+2%,300 vehohel."],
+    },
     // An exponent with digits in a word that has `yo` or `yu`, on its own group or on another (`g+2e3,5%`). The slots
     // name no letter, so they read a numeric prefix's body too.
     {

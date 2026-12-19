@@ -137,6 +137,7 @@ export function bodyString(body: NumberBody): string {
   if (body.percent) parts.push("percent");
   if (body.percentPoints) parts.push("percentPoints");
   if (body.percentGroups) parts.push(`percentGroups ${boundString(body.percentGroups)}`);
+  if (body.percentNotLast) parts.push("percentNotLast");
   if (body.groups) parts.push("groups");
   if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
   if (body.sign?.length) parts.push(`sign ${body.sign.join("|")}`);
@@ -380,7 +381,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("note", row.note);
   fact("decision", row.decision);
   fact("advice", row.advice);
-  fact("no spelling", row.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
+  fact("no spelling", row.noSpelling ? "the row rejects a shape or reserves a reading, not a form, so it has no witness" : undefined);
   fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
   fact("accept", row.accept[0] && witnessText(row.accept[0]));
   fact("teach", teachingTexts(row.accept).join(" ; "));
@@ -409,7 +410,7 @@ export function wordRuleLines(rule: WordRule): string[] {
   fact("decision", rule.decision);
   fact("advice", rule.advice);
   fact("site", rule.site);
-  fact("no spelling", rule.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
+  fact("no spelling", rule.noSpelling ? "the row rejects a shape or reserves a reading, not a form, so it has no witness" : undefined);
   fact("cites", [...new Set(citesOf(rule.cite).map((c) => c.anchor))].join(", "));
   fact("accept", rule.accept[0] && witnessText(rule.accept[0]));
   fact("teach", teachingTexts(rule.accept).join(" ; "));
