@@ -1,0 +1,78 @@
+# Agent ideas
+
+**Status:** READY, 2026-12-19. Written at the user's request; decided 2026-12-19: each idea a story takes is deleted from the folder, a ruling or decision story carries the refill's recommendation, a big new feature is one story of its own, and a refill may write more than 5 stories.
+**Standing:** stories 12
+**Related:** [ideas.md](../../meta/procedures/ideas.md), [backlog.md](../../meta/procedures/backlog.md), [standing-epics.md](../../meta/procedures/standing-epics.md), [planning.md](../../meta/procedures/planning.md)
+**Design authority:** the grammar rows and the page that teaches each (`docs/grammar/`, `src/grammar/`); a story of this epic settles no reading the user has not ruled
+
+## Charter
+<a id="charter"></a>
+
+Turn the ideas in `docs/backlog/ideas/agent-created/` into stories, so that folder drains instead of growing. Those ideas were written by AI processes (a follow-ups refill's leftovers, a story's cut-back leftovers) and most of them stopped where an unattended run cannot go on: a reading no grammar page states, or a call the retros tiered *needs-user* (spending, worker counts, the runner's machinery, a check made weaker). So this epic's stories make the user's choice quick before they build: each lays out the options, their effect on the learner or the user, and a recommendation, and its first phase parks on the user's pick.
+
+It covers every idea file directly in `docs/backlog/ideas/agent-created/` that no open story, no epic and no story under `docs/backlog/done/` names, and that no line under *Turned down* names. That includes a big new feature filed there: it stays in scope and gets a story of its own. It does not cover:
+
+- **Root-cause ideas** in `docs/backlog/ideas/root-cause/`: `npm run backlog -- refine` raises those.
+- **Optimization tips** in `docs/backlog/ideas/optimization/`: S4 of `optimization.md`'s refill takes them.
+- **Ideas in `docs/backlog/ideas/` itself**: those are the user's to turn into epics.
+
+## Kinds
+<a id="kinds"></a>
+
+A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules, and it touches nothing on the always-review list.
+
+| Kind | Tier | Effort | Rules |
+|------|------|--------|-------|
+| `ruling` | review | high | ideas that need a reading no grammar page states, grouped by subsystem (knowing, solver, speech acts, relations, …), at least 3 rulings a story unless one idea is all a subsystem has; each ruling with its options, the effect of each on a learner, the refill's recommendation, and the batched `parse.mjs` and `reading.mjs` probes behind it; phase 1 parks on the user's rulings, later phases make the row change with its page per [settling a difference](../../meta/grammar-tables.md#settling) |
+| `decision` | review | high | ideas a retro tiered *needs-user*, or that change spending (models, efforts, workers, budgets), the runner's machinery, or weaken a check; grouped by subsystem, at least 3 a story unless one idea is all a subsystem has; each decision with its options, the effect of each on the user's runs, and the refill's recommendation; phase 1 parks on the user's choices |
+| `feature` | review | by the idea | one big new feature: an idea needing more than about 2 phases, or a capability the repo does not have; one idea a story, its Problem and Sketch carried over, its open questions listed as the story's decisions with a recommendation each; `size` from its clusters by [sizing](../../meta/procedures/planning.md#phases), never `null` when the sketch names each change |
+| `solver-row` | auto | high | a solver or interpreter row for a reading a grammar page already teaches, the page's sentence quoted verbatim in the story; `npm run engine-diff -- --diff` changes only the story's rows; `npm run round-trip -- --check` and `npm test` pass; no `docs/grammar/` edit |
+| `tooling` | auto | medium | a change under `scripts/` that touches nothing on the always-review list and whose idea settles every choice; `npm test` and the tool's own check pass |
+| `measure` | review | medium | a paid eval or a paid run that answers an idea's question (an English helper eval, a fresh-reader test, a frequency estimate); the story names the run, its estimate and what each result would decide |
+
+**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
+
+A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`. A story under `src/` runs `npm run engine-diff -- --save --reuse` before and `npm run engine-diff -- --diff` after, `npm run round-trip -- --check` and `npm test`; a story that edits `docs/grammar/` runs `npm run build`.
+
+## Turned down
+<a id="turned-down"></a>
+
+## Refill
+<a id="refill"></a>
+
+Agent ideas refill `{story}` reads the idea files in `docs/backlog/ideas/agent-created/`, drops the stale ones, and turns the rest into at most **Standing:**'s `stories` stories of this epic, deleting each idea a story takes. Every story costs the same overhead however many ideas it holds (an audit or the user's review, a phase owner's start, a retro, a merge), so the refill groups the small ones and fills each story; only a `feature` holds one idea alone.
+
+Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedures/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks`; `read-ageben#parsing` for the probes.
+
+An idea the refill does not write stays in the folder: the next refill reads it again, so this epic keeps no list of ideas left out.
+
+### The ideas
+
+1. List the idea files directly in `docs/backlog/ideas/agent-created/`. Read `agent-ideas.md#kinds` and `agent-ideas.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`, then read the stories whose names suggest an overlap). Drop an idea an open story, an epic or a story under `docs/backlog/done/` names, and one a line under *Turned down* names.
+2. **Stale check.** Split the ideas left into groups of about 5 by subsystem, and give each group to a read-only `researcher` whose report file is `docs/plans/run-state/{story}/R<n>.md`. For each idea it reports whether the Problem still holds at today's commit, with the file and line numbers that show it, or the commit that fixed it.
+3. **Classify** each idea that still holds as one kind of `## Kinds`. An idea that is really two (a ruling and the build after it) is the kind of its first step. Ideas that share one cause, a list that grows a case per idea or a mechanism each works around, are written instead as one root-cause idea in `docs/backlog/ideas/root-cause/` per `ideas#write-idea`, after checking its name is free, and their files are deleted in the clean-up.
+4. For each `ruling` idea, gather every form its options cite and check them in one `node scripts/parse.mjs` call and one `node scripts/reading.mjs` call for the whole refill. Write the recommendation from the probes and the owning section's agent summary (`npm run -s outline -- --summaries`), weighing options by their effect on the learner per `AGENTS.md`'s *Evaluating ideas*.
+
+### The stories
+
+1. **Group** the ideas by kind, then by subsystem. Two stories never edit the same file. A story of grouped ideas has `size` at most 2; a `feature` is sized by its clusters.
+2. **Rank** the stories best first: a `ruling` or `decision` that other ideas or open stories wait on, then `solver-row` and `tooling`, then the other `ruling` and `decision` stories, then `measure`, then `feature` from the smallest down. Write at most **Standing:**'s `stories`; the cap is a ceiling, not a target.
+3. **Write** each with `npm run backlog -- new <id> --epic agent-ideas.md --kind K --audit auto|review --areas A,B --effort E`, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. The areas follow `backlog.md#areas`, each area the story changes in substance. The effort is the one its hardest idea needs, by `planning.md#choosing-effort`, never below the kind's in `## Kinds`. Add `--size N` when the scope is known, `--after` each open story of another epic that edits the same file, and `--cloud` when the [`cloud` field](../../meta/procedures/backlog.md#frontmatter-fields) allows. Never pass `--priority`: the auditor sets an `auto` story's, and the user a `review` story's. Write the body after the frontmatter: one sentence on what the story does; **Ideas:** each idea's file name, its title and its Problem quoted verbatim, since its file is deleted; for a `ruling`, `decision` or `feature`, **Decisions:** a numbered list, each with its options, their effect, and **Recommended:** the refill's pick and why; **The change.** numbered steps a phase owner with no other context can work from, naming each file and its lines today, those after a decision written for the recommended pick with what changes for another; **Files:**; and a `## Definition of Done` of proof commands as `- ` bullets: the kind's proof commands and `npm run verify -- --changed` once, last.
+4. Write `docs/plans/run-state/{story}/S.md` with four sections, each idea by file name: `## Written` (a `### <story id>` per story with its ideas), `## Stale` (each idea dropped with the commit or the lines that show it), `## Root cause` (each root-cause idea written, with the ideas it took), and `## Left` (the ideas not written for rank). Write `None.` under an empty section.
+5. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the root-cause ideas, the `R` files and `S.md` as `{story} S: write N stories from M ideas`.
+
+### The clean-up
+
+1. `git rm` every idea file `S.md` lists under *Written*, *Stale* or *Root cause*, and no other. Leave each idea under *Left*.
+2. For each file removed, run `npm run page-refs -- <path>` and fix any link to it outside `docs/backlog/` and `docs/plans/`, naming the story that took it by filename in backticks.
+3. Run `npm run verify -- --changed`, and commit as `{story} C: remove N ideas the stories took`.
+
+The refill fixes nothing itself: it writes stories, root-cause ideas and run-state files, removes the idea files its stories took, and probes in `tmp/scratch/`. It never edits `AGENTS.md`, anything under `.claude/`, `data/`, `docs/grammar/`, `src/` or `scripts/`, `package.json`, or this epic, never writes into `docs/backlog/ideas/agent-created/`, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks. No style pass, recall check or checkpoint work. The owner's final report ends with the line `refill: written N, auto N, stale N, root-cause N, left N`, and names each decision the user is asked for, story by story.
+
+### Definition of Done
+
+- `docs/plans/run-state/{story}/S.md` names every idea file the refill read, under *Written*, *Stale*, *Root cause* or *Left*, and is committed with the stories it names.
+- The refill wrote at most **Standing:**'s `stories` stories, each of one kind of `## Kinds`, no story of grouped ideas with `size` over 2, and no two of them naming the same file under **Files:**.
+- Every story the refill wrote has `priority: null`, an `audit` label its kind's tier allows, its ideas' Problems quoted, a recommendation for each decision it asks, and a `## Definition of Done` of proof commands; no `auto` story touches a file on the always-review list.
+- No idea file `S.md` lists under *Written*, *Stale* or *Root cause* remains in `docs/backlog/ideas/agent-created/`, and every one under *Left* does.
+- `npm test -- scripts/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
