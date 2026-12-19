@@ -347,7 +347,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     // Read before the term is written, which takes its tag.
-    if (lone && claim.predicate.length && standIn === undefined && !ranges.pieces.length) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
+    if (lone && claim.predicate.length && standIn === undefined) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
     return afterPhrase(withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ranges);
   };
   // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.

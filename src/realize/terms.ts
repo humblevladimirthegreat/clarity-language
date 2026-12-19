@@ -145,7 +145,7 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
       return own === "ln" ? `${named}.instance` : named;
     }
     if (!term.name || term.stem.length !== 1) throw noRule("a name of several parts");
-    // A name with no lexicon row: its gloss is the name itself (glosses.md#word-shape).
+    // fallback: optional data, a name with no lexicon row glosses as the name itself (glosses.md#word-shape).
     const named = leaf(pos, term.name, "n", tables) ?? `${pos}-${term.name.charAt(0).toUpperCase()}${term.name.slice(1)}n`;
     return own === "ln" ? `${named}.instance` : named;
   }
@@ -229,6 +229,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (ending === "r" && own && detail.hosted?.kind === "pronoun") return termRealizers()["pronoun"]!(detail.hosted, pos as RolePos, undefined, tables, STANDALONE);
   if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
+  // fallback: optional data, a name with no lexicon row glosses as the name itself (glosses.md#word-shape).
   if (root && ending === "n" && bare) return leaf(pos, root, "n", tables) ?? `${pos}-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
   if (root && detail.values["built"] === "lateral") return lateralWord(detail, pos, root, tables);
   // A role word on -r (roles.md#this-instance-r: `gwuzuvuvur`, *the one fighting*) is `←` and its built label, its stem

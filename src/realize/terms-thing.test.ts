@@ -74,6 +74,8 @@ describe("realizer: a thing term entry", () => {
       // A /b/ noun, plain and as a hook's landmark.
       "zazozon vowurol bodozel grudol.",
       "zazozon vowurol el blodozel grudol.",
+      // A range's far-end count.
+      "zodozelx gragel oel grazal grugel.",
     ];
     for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
   });
