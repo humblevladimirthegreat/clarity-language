@@ -1,12 +1,99 @@
 {
   "created": "2026-12-19T18:56:46.188Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 7,
+      "files_changed": 12,
+      "lines": {
+        "backlog": {
+          "added": 1,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 252,
+          "moved": 0,
+          "removed": 56
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 20,
+          "moved": 0,
+          "removed": 5
+        },
+        "test": {
+          "added": 120,
+          "moved": 2,
+          "removed": 31
+        }
+      },
+      "lines_added": 393,
+      "lines_modified": 35,
+      "lines_removed": 92
+    },
+    "finished": [],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "54224016-76cb-4654-b425-d28a7e5c9de7"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 9.238162399999997
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-19T19:55:17.022Z"
   },
-  "priority": {
-    "at": "2026-12-19T18:56:46.188Z",
-    "by": "ui",
-    "value": 2
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-19T19:55:17.022Z",
+    "landingBegun": {
+      "at": "2026-12-19T20:39:27.942Z",
+      "main": "50d5246f41755c980982da73042e9957b6a4fb56",
+      "step": "merged",
+      "tip": "a6c88e3e57d3f4dc74d8198a95a77f29ccbed382"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 76
+    },
+    "sessions": [
+      "54224016-76cb-4654-b425-d28a7e5c9de7"
+    ],
+    "worktree": ".claude/worktrees/gloss-index-lazy-roots"
   },
   "skipRetro": false,
   "staged": {}

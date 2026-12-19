@@ -96538,5 +96538,529 @@
       "id": "forms-word-shapes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T19:44:36.687Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T19:44:36.679Z",
+      "id": "forms-role-letter-readers",
+      "kind": "taken-up"
+    },
+    "seq": 5205,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:44:38.448Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5206,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:44:38.477Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "run-started"
+    },
+    "seq": 5207,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:53:46.931Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "phase-started"
+    },
+    "seq": 5208,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:54:07.210Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 8.02
+      },
+      "finished": "2",
+      "id": "runner-pause-now",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "cells": {
+          "opus/session": 8.02
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 8.02
+      }
+    },
+    "seq": 5209,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:54:21.637Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "gloss-index-lazy-roots",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 5210,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:54:25.720Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "gloss-index-lazy-roots",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 5211,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:55:05.787Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "session-added",
+      "session": "a793579406c852341"
+    },
+    "seq": 5212,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:55:07.688Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "cells": {
+          "opus/session": 0.36
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0.36
+      }
+    },
+    "seq": 5213,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T19:55:17.022Z",
+    "by": "session",
+    "command": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 76
+      },
+      "session": "54224016-76cb-4654-b425-d28a7e5c9de7",
+      "worktree": ".claude/worktrees/gloss-index-lazy-roots"
+    },
+    "seq": 5214,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:30:24.728Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "phase-started"
+    },
+    "seq": 5215,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:30:29.340Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.76
+      },
+      "id": "forms-role-letter-readers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "cells": {
+          "opus/session": 7.76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.76
+      }
+    },
+    "seq": 5216,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:30:29.428Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-19T20:30:29.348Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(b). The epic's goal is that a spelling move is a data edit, and that holds only when a newly traded part needs no edit at any builder. C1 lands under either answer. (a) is still defensible: it is smaller now, and (b) first needs a browser-safe inventory map.",
+            "text": "**Letters inside words: case by case, or one place that spells a built word.** After C1, which moved the parse, resolver and respeller readers (landed on the branch, landable), every drill difference left is `realize`: 1351 of 8034 texts on `parser.JOIN_BY_POS`, 876 on `parser.STACKED_JOIN_R_POS`, 1691 on `parser.WORD_PLURAL_CONSTRUCTIONS`. Nearly all are `gap noSpell`, where the glosser's index (`src/parse/gloss-inverse.ts` and about ten `gloss-leaf-*` and `src/realize/` files) writes a role part, a seam `th` or an inner role letter as its code. Fixing them is the fourth round of one recipe (endings, hooks and pronouns, front role letters, now inner letters), each round a `spellCode` / `spellFront` at every builder. The general change is the root-cause idea `surface-words-spelled-once.md`: build and gloss every candidate in codes, then respell each form under the tables' inventory in one step (the respeller's word step), with a browser-safe respeller inventory taken from the `FormInventory`, which does not exist yet. Case by case is about one phase. The general change is a story of about two phases.\n   - (a) carry on case by case: C2 spells each letter at its builder.\n   - (b) stop for the general change: cut this story at C1 (`npm run backlog -- cut forms-role-letter-readers`), write the general change as a story from `surface-words-spelled-once.md`, and let a new story take C2 and C3 after it.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). The epic's goal is that a spelling move is a data edit, and that holds only when a newly traded part needs no edit at any builder. C1 lands under either answer. (a) is still defensible: it is smaller now, and (b) first needs a browser-safe inventory map."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-role-letter-readers",
+        "kind": "story"
+      }
+    },
+    "seq": 5217,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:33:22.350Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "phase-started"
+    },
+    "seq": 5218,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:33:49.983Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 10.11
+      },
+      "finished": "3",
+      "id": "runner-pause-now",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "cells": {
+          "opus/session": 10.11
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 10.11
+      }
+    },
+    "seq": 5219,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:27.794Z",
+    "by": "session",
+    "command": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 9.238162399999997
+      }
+    },
+    "seq": 5220,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:27.904Z",
+    "by": "session",
+    "command": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "finishing"
+    },
+    "seq": 5221,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:27.930Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:27.918Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "step-begun",
+      "main": "50d5246f41755c980982da73042e9957b6a4fb56",
+      "step": "rebase",
+      "tip": "a6c88e3e57d3f4dc74d8198a95a77f29ccbed382"
+    },
+    "seq": 5222,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:27.952Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:27.942Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "session-landing-begun",
+      "main": "50d5246f41755c980982da73042e9957b6a4fb56",
+      "step": "merged",
+      "tip": "a6c88e3e57d3f4dc74d8198a95a77f29ccbed382"
+    },
+    "seq": 5223,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:27.978Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:27.966Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "step-begun",
+      "main": "50d5246f41755c980982da73042e9957b6a4fb56",
+      "step": "rebase",
+      "tip": "a6c88e3e57d3f4dc74d8198a95a77f29ccbed382"
+    },
+    "seq": 5224,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:28.050Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:28.041Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "step-begun",
+      "main": "50d5246f41755c980982da73042e9957b6a4fb56",
+      "step": "merge",
+      "tip": "e54827138d088e509ad1d2e10e5580dd1c83bb12"
+    },
+    "seq": 5225,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:28.200Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:28.191Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "step-begun",
+      "main": "eeaf711fa06b15b15747ae049e1e6c75ff38258e",
+      "step": "fold",
+      "tip": "e54827138d088e509ad1d2e10e5580dd1c83bb12"
+    },
+    "seq": 5226,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:28.735Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T20:39:28.725Z",
+      "id": "gloss-index-lazy-roots",
+      "kind": "step-begun",
+      "main": "eeaf711fa06b15b15747ae049e1e6c75ff38258e",
+      "step": "cleanup",
+      "tip": "e54827138d088e509ad1d2e10e5580dd1c83bb12"
+    },
+    "seq": 5227,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T20:39:29.179Z",
+    "by": "session",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 12,
+        "lines": {
+          "backlog": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 252,
+            "moved": 0,
+            "removed": 56
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 20,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 120,
+            "moved": 2,
+            "removed": 31
+          }
+        },
+        "lines_added": 393,
+        "lines_modified": 35,
+        "lines_removed": 92
+      },
+      "id": "gloss-index-lazy-roots",
+      "kind": "done"
+    },
+    "seq": 5228,
+    "subject": {
+      "id": "gloss-index-lazy-roots",
+      "kind": "story"
+    }
   }
 ]
