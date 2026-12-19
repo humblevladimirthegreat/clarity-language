@@ -101,6 +101,110 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("lets a lone read-only start of the UI through, by the plain command or the npm one", () => {
+    for (const command of [
+      "node --import tsx scripts/runner-ui.ts --read-only",
+      "node --import tsx scripts/runner-ui.ts --port 0 --read-only --idle-exit 60 --verbose",
+      "node --import tsx ./scripts/runner-ui.ts --read-only --root /workspaces/clarity-language",
+      " node --import tsx scripts/runner-ui.ts --read-only ",
+      "npm run runner-ui -- --read-only",
+      "npm run -s runner-ui -- --read-only --port 4790",
+      "npm --silent run-script runner-ui -- --idle-exit 5 --read-only",
+      // --help still passes beside it, as on any start.
+      "node --import tsx scripts/runner-ui.ts --read-only --help",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+    const named = /`([^`]*--read-only[^`]*)`/.exec(UI_REASON);
+    assert.ok(named, "UI_REASON names the read-only start");
+    assert.equal(named[1], "node --import tsx scripts/runner-ui.ts --read-only");
+    assert.equal(denial({ tool_input: { command: named[1] } }), null, "the start UI_REASON names passes");
+    const input = JSON.stringify({ tool_input: { command: "node --import tsx scripts/runner-ui.ts --read-only" } });
+    assert.equal(execFileSync("node", [hook], { input, encoding: "utf8" }), "", "the hook prints nothing for it");
+  });
+
+  it("denies every other start of the UI beside each read-only form", () => {
+    const denied = {
+      "no --read-only": [
+        "node --import tsx scripts/runner-ui.ts",
+        "node --import tsx scripts/runner-ui.ts --port 0 --idle-exit 60 --verbose",
+        "npm run runner-ui",
+        "npm run -s runner-ui -- --port 4790",
+      ],
+      "--read-only as another command's, or not as the start's flag": [
+        "echo --read-only; node --import tsx scripts/runner-ui.ts",
+        "node --import tsx scripts/runner-ui.ts | grep --read-only",
+        "node --read-only --import tsx scripts/runner-ui.ts",
+        "npm run runner-ui --read-only",
+        "npm run --read-only runner-ui --",
+        "npm run runner-ui --read-only -- --port 4790",
+        "node --import tsx scripts/runner-ui.ts --port --read-only",
+        "npm run runner-ui -- --root --read-only",
+        "node --import tsx scripts/runner-ui.ts -- --read-only",
+        "npm run runner-ui -- -- --read-only",
+      ],
+      "another runner, loader, wrapper, flag or word": [
+        "tsx scripts/runner-ui.ts --read-only",
+        "npx tsx scripts/runner-ui.ts --read-only",
+        "node --import=tsx scripts/runner-ui.ts --read-only",
+        "node --import tsx --inspect scripts/runner-ui.ts --read-only",
+        "node --import tsx scripts/runner-ui.mjs --read-only",
+        "pnpm run runner-ui -- --read-only",
+        "npm run --workspaces runner-ui -- --read-only",
+        "npm --loglevel=silent run runner-ui -- --read-only",
+        "npm run -s runner-ui -s -- --read-only",
+        "nohup node --import tsx scripts/runner-ui.ts --read-only",
+        "timeout 7200 npm run runner-ui -- --read-only",
+        "env node --import tsx scripts/runner-ui.ts --read-only",
+        "node --import tsx scripts/runner-ui.ts --read-only --stop",
+        "node --import tsx scripts/runner-ui.ts --read-only extra",
+        "npm run runner-ui -- --read-only --port=4790",
+      ],
+      "a second command, a redirect, a substitution or an assignment": [
+        "node --import tsx scripts/runner-ui.ts --read-only && npm run runner-ui",
+        "node --import tsx scripts/runner-ui.ts --read-only; echo started",
+        "cd /workspaces/clarity-language && node --import tsx scripts/runner-ui.ts --read-only",
+        "npm run runner-ui -- --read-only | tee tmp/logs/ui.log",
+        "npm run runner-ui -- --read-only &",
+        "npm run runner-ui -- --read-only || true",
+        "node --import tsx scripts/runner-ui.ts --read-only\nnpm run runner-ui",
+        "node --import tsx scripts/runner-ui.ts --read-only > tmp/logs/ui.log 2>&1",
+        "node --import tsx scripts/runner-ui.ts --read-only < /dev/null",
+        "node --import tsx scripts/runner-ui.ts --read-only --port $(echo 4790)",
+        "node --import tsx scripts/runner-ui.ts --read-only --port `echo 4790`",
+        "node --import tsx scripts/runner-ui.ts --read-only --root $HOME",
+        "node --import tsx scripts/runner-ui.ts --read-only --root ~/x",
+        "node --import tsx scripts/runner-ui.ts --read-only --root tmp/{a,b}",
+        "node --import tsx scripts/runner-ui.ts --read-only --root tmp/*",
+        "node --import tsx scripts/runner-ui.ts --verbose # --read-only",
+        "FOO=1 node --import tsx scripts/runner-ui.ts --read-only",
+        "NODE_OPTIONS=--inspect npm run runner-ui -- --read-only",
+      ],
+      "a quoted or escaped word": [
+        "node --import tsx scripts/runner-ui.ts '--read-only'",
+        'npm run runner-ui -- "--read-only"',
+        "node --import tsx scripts/runner-ui.ts --root 'x --read-only'",
+        'npm run runner-ui -- --port 4790 "--root x --read-only"',
+        'node --import tsx "scripts/runner-ui.ts" --read-only',
+        "npm run 'runner-ui' -- --read-only",
+        "node --import tsx scripts/runner-ui.ts \\--read-only",
+      ],
+    };
+    for (const [kind, commands] of Object.entries(denied)) {
+      for (const command of commands) assert.equal(denial({ tool_input: { command } }), UI_REASON, `${kind}: ${command}`);
+    }
+  });
+
+  it("denies a write-route URL beside a read-only start", () => {
+    for (const command of [
+      "node --import tsx scripts/runner-ui.ts --read-only --root localhost/api/control/stop",
+      "npm run runner-ui -- --read-only --root localhost/api/control/cloud",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), CONTROL_REASON, command);
+    }
+    assert.ok(denial({ tool_input: { command: "node --import tsx scripts/runner-ui.ts --read-only && curl -X POST http://127.0.0.1:4780/api/control/stop" } }));
+  });
+
   it("denies a story's cloud launch, watch, land and cancel, and lets --status and a mention through", () => {
     for (const command of [
       "npm run run-story -- foo --cloud",
