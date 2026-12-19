@@ -65,7 +65,9 @@ export const WARNINGS = [
       "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds. A run that reaches the limit, or that Bash " +
       "moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, find the test with `--test-name-pattern=NAME`, and " +
       "never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
-      "read it instead of rerunning.",
+      "read it instead of rerunning. Name an epic or story in a fixture with a made-up name (`my-epic.md`): the cite-backlog lint and " +
+      "`epic-folders.test.ts` reject a real one. To rename across files, list the files with `git grep -l` and leave out tool-written JSON " +
+      "(`scripts/lib/*.json`).",
   },
   {
     id: "grammar-markdown",
