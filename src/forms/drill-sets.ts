@@ -252,8 +252,9 @@ export function cutStartMembers(inventory: FormInventory = defaultFormInventory(
   return out;
 }
 
-/** The cite of the row that says a written number names the same word as the spoken one. */
-const SAME_WORD = { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Both writings name the same word, so the choice changes only how the page looks" };
+/** The section and the start of the cite by which a row says a written number names the same word as the spoken one. */
+const SAME_WORD_SECTION = "number-markers.md#writing-preferred-shorthand";
+const SAME_WORD_QUOTE = "Both writings name the same word, so the choice changes only how the page looks";
 
 /**
  * The members written with no letter of the inventory, held back: the written number markers of
@@ -266,12 +267,12 @@ export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, in
   const letters = Object.values(membersByJob(inventory, "form.letter"));
   const lettered = (member: string) => letters.some((letter) => member.includes(letter));
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
-  const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD.anchor && cite.quote?.startsWith(SAME_WORD.quote)));
+  const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD_SECTION && cite.quote?.startsWith(SAME_WORD_QUOTE)));
   const out: HeldBack[] = [];
   for (const set of Object.keys(inventory.sets)) {
     for (const member of Object.values(membersByJob(inventory, set))) {
       if (lettered(member)) continue;
-      invariant(own, `forms drill: no row cites ${SAME_WORD.anchor} for the written member ${member} of ${set}`);
+      invariant(own, `forms drill: no row cites ${SAME_WORD_SECTION} for the written member ${member} of ${set}`);
       out.push({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
     }
   }
