@@ -4,6 +4,17 @@
     "status": "todo"
   },
   "priority": null,
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-19T13:57:57.817Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "map forecast at phase 1: C2 rows and functions with C3 templates (~150k), C4 overlap check with C5 differential test, C6 generator (~96k before its iterations to zero differences) over two phases with C7, and the fixed close phase; 8 if decision 1 (number body) takes (b)",
+      "to": 6
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
