@@ -58,6 +58,7 @@ Write the report to the path your prompt names as your last tool call, after you
 - `- Checks:` your final `verify` line;
 - `- Inefficient:` anything wasteful in the phase, or `none`;
 - `- Same fix again:` each root-cause idea you wrote by `conducting.md#same-fix-again`, or `none`;
+- `- Approach check:` what the approach check found, in the words `conducting.md#approach-check` gives, or `none`;
 - `- Resized:` in phase 1, what you resized and why, or `none`, with any stories of the epic like this one (`runs.md#phase-report`).
 
 On `PARKED` the report ends with an `## Open decisions` section in the shape of `conducting.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
