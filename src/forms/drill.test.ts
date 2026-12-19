@@ -126,6 +126,16 @@ describe("forms drill", () => {
     }
   });
 
+  it("moves a traded hook in every set that spells it, so a discourse hook traded onto ur is not spelled as the point-back ur", async () => {
+    const ctx = drillContext([
+      // The discourse trade swaps `um` and `ur`, which `closed.pointBackHook` spells too (`ur`, from there).
+      { kind: "doc", text: "zazozon vowurol. ur zalazun vezuvel.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zazozon vowurol um blohahal.", page: "p.md", line: 2 },
+    ]);
+    const result = await drillSet("closed.discourseHook", ctx);
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
   it("drills a sample of the parser's hook sets: a named or stacked hook by its code, a hooked join's hook, a bare restrictor after h", async () => {
     const ctx = drillContext([
       // Hooked joins whose hooks the trades move onto other endings (`doxar` for, `domxar` used by, `zemxar` near).
