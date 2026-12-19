@@ -8,7 +8,7 @@ import { defaultFormInventory, formOfJob, membersByJob, perInventory, type FormI
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
-import { spellCode } from "./word-codes.js";
+import { spellCode, spellFront } from "./word-codes.js";
 
 /**
  * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
@@ -174,12 +174,13 @@ export function numberLabelCandidates(core: string, index: GlossIndex): string[]
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf || (leaf[2] && leaf[4])) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const front = spellFront(pos, index.inventory);
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
-    return [...(spoken ? [`${pos}${spoken}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`] : []), `${pos}${mark}${written.marker}${written.body}`];
+    return [...(spoken ? [`${front}${spoken}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`] : []), `${front}${mark}${written.marker}${written.body}`];
   });
 }
 

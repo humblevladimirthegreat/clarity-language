@@ -16,7 +16,7 @@ import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
-import { spellCode } from "../parse/word-codes.js";
+import { spellCode, spellFront } from "../parse/word-codes.js";
 import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
@@ -182,7 +182,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   if (frame.family === "ability") {
     // Read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending.
     const { pos, stanceVowel, ending } = frame.values;
-    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables) : undefined;
+    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${spellFront(pos, tables.inventory)}${tables.hostlessAbilityRoot}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
     return able;
   }

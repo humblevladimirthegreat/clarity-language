@@ -19,7 +19,7 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { codeInventory, hookedJoinHookSpellings, overlaySetOf, readCode, spellCode } from "./word-codes.js";
+import { codeInventory, hookedJoinHookSpellings, overlaySetOf, readCode, spellCode, spellFront, spellRole } from "./word-codes.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
@@ -196,7 +196,7 @@ function indexPronounForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const [job, form] of Object.entries(membersByJob(tables.inventory, "closed.pronoun"))) {
     const written = spellCode("closed.pronoun", formOfJob(codeInventory(), "closed.pronoun", job), tables.inventory);
     for (const prefix of [...POS, "gl", "bl"]) {
-      const surface = `${prefix}${written}`;
+      const surface = `${spellFront(prefix, tables.inventory)}${written}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -226,13 +226,16 @@ function indexSameRoleForms(index: GlossIndex, tables: ClassifyTables): void {
  */
 function indexOverlayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const row of tables.overlays.values()) {
+    // A same-role row is a citation with no role letter, indexed apart (`indexSameRoleForms`).
+    if (row.pos === SAME_ROLE_POS) continue;
     const written = writtenSense(row, tables.inventory);
-    for (const surface of [`${row.pos}${written}`, ...(row.pos === "g" ? [`gl${written}`] : [])]) {
+    for (const front of [row.pos, ...(row.pos === "g" ? ["gl"] : [])]) {
+      const surface = `${spellFront(front, tables.inventory)}${written}`;
       for (const ctx of CONTEXTS) {
         const gloss = glossOne(surface, tables, ctx);
         if (gloss) add(index.forms, gloss, surface);
       }
-      if (/^[A-Z][A-Z.]*$/.test(row.gloss)) add(index.forms, `${surface.slice(0, -row.senseForm.length)}-${row.gloss}`, surface);
+      if (/^[A-Z][A-Z.]*$/.test(row.gloss)) add(index.forms, `${front}-${row.gloss}`, surface);
     }
   }
 }
@@ -242,7 +245,7 @@ function indexSeriesForms(index: GlossIndex, tables: ClassifyTables): void {
     for (const ending of joinEndings(tables.inventory)) {
       // A hosted `bl-` join is a whole landmark (`hewom blar`, `zexual blual`).
       for (const prefix of [...POS, "bl", ""]) {
-        const surface = `${prefix}${series}${ending}`;
+        const surface = `${spellFront(prefix, tables.inventory)}${series}${ending}`;
         for (const ctx of CONTEXTS) {
           const gloss = glossOne(surface, tables, ctx);
           if (gloss) add(index.forms, gloss, surface);
@@ -269,7 +272,7 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   // A join's ending is a code, written as the inventory spells it (`zexam` *at and*, `zexan` when -m is written -n).
   const [l, m, r] = ["l", "m", "r"].map((code) => spellCode("parser.WORD_ENDING_CONSTRUCTIONS", code, tables.inventory));
   const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}${l}`, `${series}${m}`, `${series}${r}`, `${series}${r}x`]);
-  const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
+  const spell = (pos: string, hook: string, join: string) => `${spellFront(pos, tables.inventory)}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
     ...["z", "d", "b", "bl"].flatMap((pos) => hooks.flatMap((hook) => joins.map((join) => spell(pos, hook, join)))),
@@ -289,7 +292,7 @@ function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
     for (const part of ["z", "d", "b", "v"]) {
       for (const answer of ["a", "e", "o", "u"]) {
         for (const ending of ["l", "m", "r"]) {
-          const surface = `hw${reach}${part}${answer}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`;
+          const surface = `${spellRole("h", tables.inventory)}w${reach}${part}${answer}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`;
           const gloss = glossOne(surface, tables, {});
           if (gloss) add(index.forms, gloss, surface);
         }
@@ -320,7 +323,7 @@ export function indexRootForms(index: GlossIndex, root: string, tables: Classify
   const written = hooked ? listedCompoundForm(root, tables.inventory) : root;
   for (const ending of hooked ? [""] : glossEndings(tables.inventory)) {
     for (const prefix of [...POS, "gl", "bl", ""]) {
-      const surface = `${prefix}${written}${ending}`;
+      const surface = `${spellFront(prefix, tables.inventory)}${written}${ending}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -356,7 +359,7 @@ export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   for (const root of roots) {
     for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
-        const surface = `${prefix}${root}${ending}`;
+        const surface = `${spellFront(prefix, tables.inventory)}${root}${ending}`;
         const gloss = glossOne(surface, tables, {});
         if (!gloss) continue;
         glosses.set(surface, gloss);
@@ -404,7 +407,7 @@ function builtFrontClashes(
     ...HOOK_VOWELS.map((vowels) => `${vowels}m`),
   ];
   for (const body of bodies) {
-    const surface = `z${body}x${stem}l`;
+    const surface = `${spellRole("z", tables.inventory)}${body}x${stem}l`;
     const label = glossOne(surface, tables, {})?.match(/^z-(.+)-x-/)?.[1];
     if (label) fronts.set(label, surface);
   }
@@ -416,7 +419,7 @@ function builtFrontClashes(
     for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
         if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;
-        const surface = `${prefix}${root}${ending}`;
+        const surface = `${spellFront(prefix, tables.inventory)}${root}${ending}`;
         const body = glosses.get(surface)?.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, "");
         if (body) senses.set(body, surface);
       }

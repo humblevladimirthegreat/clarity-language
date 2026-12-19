@@ -1,0 +1,58 @@
+/**
+ * The role letters written through the code table (`roleLetter`, src/parse/code-table.ts): under an inventory that
+ * trades two role letters, the realizer and the glosser write each word with the letter the inventory gives its job
+ * (`spellFront`, src/parse/word-codes.ts), and the gloss, which names the role by its code, is the default's.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { type ClassifyTables, createClassifyTables } from "../parse/classify.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { wordParserFor } from "../parse/word-grammar.js";
+import { readData } from "../repo-paths.js";
+import { readTurn } from "../round-trip/corpus.js";
+import { realizeViews } from "../round-trip/round-trip.js";
+import { project } from "./meaning.js";
+
+/** The default tables with the role letters `a` and `b` traded, and the word parser that reads them so. */
+function tradedTables(a: string, b: string): ClassifyTables {
+  const inventory = movedFormInventory(defaultFormInventory(), "form.roleLetter", new Map([[a, b], [b, a]]), `role letters ${a} and ${b} traded`);
+  return createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, wordParserFor(inventory));
+}
+
+/** `text` with each word that starts with role letter `a` or `b` written with the other. */
+function tradeLetters(text: string, a: string, b: string): string {
+  return text.replace(/[a-z_#,0-9]+/g, (word) => {
+    const letter = word.startsWith("th") ? "th" : word[0]!;
+    return letter === a ? b + word.slice(a.length) : letter === b ? a + word.slice(b.length) : word;
+  });
+}
+
+const realized = (text: string, read: ClassifyTables, write: ClassifyTables) => realizeViews(project(readTurn(text, read), read), write, false);
+
+describe("role letters written by the code table", () => {
+  const tables = loadDefaultTables();
+  const cases: [string, string, string[]][] = [
+    // Content words, a pronoun, a hosted landmark, and a number on `bl-`.
+    ["z", "d", ["zazozon dohahal vayebel.", "zuwen dohahal vayebel.", "zazozon dohahal genam bl_#22,7 vayebel."]],
+    // Overlays on `/h/` and `/θ/` (residue, evidential).
+    ["h", "th", ["zalazun haram vudurul.", "zalazun thubom blral vowurol."]],
+    // A hosted `bl-` landmark and number word, and a digitless offset.
+    ["b", "d", ["zazozon henam bl_#22,7 vehohel al blohahal.", "zalazun thubom blral vowurol."]],
+  ];
+  for (const [a, b, texts] of cases) {
+    it(`writes each word with its traded letter when /${a}/ and /${b}/ trade`, () => {
+      const traded = tradedTables(a, b);
+      for (const text of texts) {
+        const before = realized(text, tables, tables);
+        const after = realized(text, tables, traded);
+        assert.ok("ageben" in before && "ageben" in after, `${text}: ${JSON.stringify(after)}`);
+        assert.equal(after.gloss, before.gloss, text);
+        assert.equal(after.ageben, tradeLetters(before.ageben, a, b), text);
+        // The traded text reads back, under the traded tables, as the default text reads.
+        assert.deepEqual(realized(after.ageben, traded, traded), after, after.ageben);
+      }
+    });
+  }
+});

@@ -6,6 +6,7 @@ import { type Node, unquote } from "./gloss-tree.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { isParseRejection } from "./try-parse.js";
+import { spellFront } from "./word-codes.js";
 
 const WRITTEN_BRACKET: Record<string, [string, string]> = {
   CITE: ["[", "]"],
@@ -56,7 +57,8 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
   const type = parts.shift()!;
   const about = parts.includes("about");
   const instance = parts.includes("instance");
-  const pos = prefix.replace(/-$/, "");
+  // The group's role letter is a code (`d-QUOTE[…]`), written as the inventory spells it.
+  const pos = spellFront(prefix.replace(/-$/, ""), index.inventory);
 
   const [lb, rb] = WRITTEN_BRACKET[type]!;
   const mark = (about ? "~" : "") + (isNamed ? (instance ? "^@" : "@") : "");

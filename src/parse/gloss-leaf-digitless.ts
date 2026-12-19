@@ -3,7 +3,7 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { formOfJob } from "../forms/inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { spellCode } from "./word-codes.js";
+import { spellCode, spellFront } from "./word-codes.js";
 
 /**
  * A mid-word `x` compound (compounds.md): its parts' senses joined at `-x-` (`z-peanut-x-butter` → `zuwedaxubudal`).
@@ -21,10 +21,10 @@ const EXPONENT_JOB: Record<string, string> = { e: "exponentUp", "e-": "exponentD
  */
 export function digitlessCandidates(core: string, index: GlossIndex): string[] {
   const offset = core.match(/^(bl?)-(later|earlier)(\.about)?$/);
-  if (offset) return [`${offset[1]}${spokenOfWritten(offset[2] === "later" ? "+" : "-", index.inventory)}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", offset[3] ? "m" : "l", index.inventory)}`];
+  if (offset) return [`${spellFront(offset[1]!, index.inventory)}${spokenOfWritten(offset[2] === "later" ? "+" : "-", index.inventory)}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", offset[3] ? "m" : "l", index.inventory)}`];
   const exp = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([+\-#])-(e-?)(\.about)?$/);
   if (!exp) return [];
-  const pos = (exp[1] ?? "").replace(/-$/, "");
+  const pos = spellFront((exp[1] ?? "").replace(/-$/, ""), index.inventory);
   return [`${pos}${spokenOfWritten(exp[2]!, index.inventory)}${formOfJob(index.inventory, "form.numberWord", EXPONENT_JOB[exp[3]!]!)}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", exp[4] ? "m" : "l", index.inventory)}`];
 }
 

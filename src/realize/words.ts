@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { codeMember, codeSets, spellCode } from "../parse/word-codes.js";
+import { codeMember, codeSets, spellCode, spellFront } from "../parse/word-codes.js";
 import { fillAskGloss, indexRootForms, listedCompoundForm, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
@@ -50,11 +50,11 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
   const pronoun = codeMember("closed.pronoun", `${root}${ending}`, tables.inventory);
-  if (pronoun !== undefined && pronoun.member !== `${root}${ending}`) return wordLeaf(`${pos}${spellCode("closed.pronoun", `${root}${ending}`, tables.inventory)}`, tables);
+  if (pronoun !== undefined && pronoun.member !== `${root}${ending}`) return wordLeaf(`${spellFront(pos, tables.inventory)}${spellCode("closed.pronoun", `${root}${ending}`, tables.inventory)}`, tables);
   const spelled = spelledOverlayCode(pos, root, ending, tables);
   // The ending is its code, written as the tables' inventory spells it, unless an overlay spelling gave it.
   const written = spelled.root === root && spelled.ending === ending ? spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory) : spelled.ending;
-  const surface = `${pos}${spelled.root}${written}`;
+  const surface = `${spellFront(pos, tables.inventory)}${spelled.root}${written}`;
   // A spelling on **-r** is no plain content form the index holds by root (`thevur`), so it is glossed whole.
   return formsOf(spelled.root, tables).get(surface) ?? (written === ending ? undefined : wordLeaf(surface, tables));
 }
@@ -93,7 +93,7 @@ export function wordLeaf(surface: string, tables: ClassifyTables): string | unde
  * inventory spells it.
  */
 export function listedLeaf(pos: string, stem: string, tables: ClassifyTables): string | undefined {
-  return formsOf(stem, tables).get(`${pos}${listedCompoundForm(stem, tables.inventory)}`);
+  return formsOf(stem, tables).get(`${spellFront(pos, tables.inventory)}${listedCompoundForm(stem, tables.inventory)}`);
 }
 
 /** A root's glossed forms, form → leaf gloss, from the gloss index. */
@@ -121,7 +121,8 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   const { series, ending } = values;
   if (!series || !ending) return undefined;
   const hook = values["hook"] === undefined ? undefined : spellCode(codeSets("hook"), values["hook"], tables.inventory);
-  const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
+  const letter = spellFront(pos, tables.inventory);
+  const front = hook === undefined ? letter : `${letter}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
   // The series and ending are codes, written as the tables' inventory spells them (a bare restrictor on `/h/` by
   // `parser.TIME_JOINS`, `restrictorShape`, classify.ts).
   const join = spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos });

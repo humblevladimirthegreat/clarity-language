@@ -5,7 +5,11 @@
  * word, the slot readers of `SET_PARTS` (slot-match.ts) and the spelling the realizer and the glosser write
  * (`spellCode`, word-codes.ts) all read their set's row here, so a set comes to be read by code by gaining a row.
  */
+import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
+
+/** A set the code table may hold: a set of the grammar sets, or a form table read by code (the role letters). */
+export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
 
 /**
  * The part of a word a set's members spell:
@@ -18,13 +22,15 @@ import type { SetName } from "../grammar/sets.generated.js";
  * - `ending`: a word's ending (`m`), as written;
  * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, so a code is read after its series and
  *   ending are spelled, and one the set does not hold is spelled by those parts;
- * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written.
+ * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
+ * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, so a word the realizer or the glosser builds from
+ *   a role letter's code (`spellRole`, word-codes.ts) starts with the letter the inventory writes for its job.
  */
-export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook";
+export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter";
 
 /** One set read by code. */
 export type CodeSetRow = {
-  readonly set: SetName;
+  readonly set: CodeSetName;
   readonly part: CodePart;
   /** The role letters the set's members sit after, where a grammar row places them (`placedAfter`, src/forms/drill-sets.ts). */
   readonly after?: readonly string[];
@@ -100,4 +106,6 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "parser.RANK_SERIES", part: "series", same: "parser.JOIN_SERIES" },
   { set: "parser.STAND_IN_CONSTRUCTIONS", part: "series", same: "parser.JOIN_SERIES" },
   { set: "parser.WORD_ENDING_CONSTRUCTIONS", part: "ending", slot: false },
+  // A slot names a role letter by `letters`, not by this set.
+  { set: "form.roleLetter", part: "roleLetter", slot: false },
 ];

@@ -3,7 +3,7 @@ import { membersByJob, perInventory } from "../forms/inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
-import { spellCode } from "./word-codes.js";
+import { spellCode, spellFront } from "./word-codes.js";
 
 /** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
 export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
@@ -38,7 +38,7 @@ export function numberCandidates(core: string, index: GlossIndex): string[] {
   if (!leaf) return [];
   const number = numberOfLabel(leaf[3]!);
   if (!number || (leaf[2] && leaf[4])) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const pos = spellFront((leaf[1] ?? "").replace(/-$/, ""), index.inventory);
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const syllables = [...number.digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("");
   return [`${pos}${spokenOfWritten(number.marker, index.inventory)}${syllables}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`, `${pos}${mark}${number.marker}${number.digits}`];
@@ -48,7 +48,7 @@ export function numberCandidates(core: string, index: GlossIndex): string[] {
 export function compoundCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z][a-z.-]*-x-[a-z.-]*[a-z])$/);
   if (!leaf) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const pos = spellFront((leaf[1] ?? "").replace(/-$/, ""), index.inventory);
   return chainStems(leaf[2]!, index).flatMap((stem) => ["l", "m"].map((ending) => `${pos}${stem}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, index.inventory)}`));
 }
 
