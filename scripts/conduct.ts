@@ -78,7 +78,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
  * story's own then, `launchEffort` and `launchModel`).
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
+export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; cut?: string; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -86,6 +86,7 @@ export type LaunchArgs = ConductArgs & { effort: string; model: string };
 /** A story given by id, file name or path: its id. */
 const storyName = (story: string): string => basename(story).replace(/\.md$/, "");
 const TWO_FIXES = "--fix-handoff and --fix-gate are two different fixes; give one";
+const CUT_ALONE = "--cut makes the phase a cut's final phase, so it goes with --final";
 
 export const cli = defineCli({
   summary:
@@ -126,6 +127,14 @@ export const cli = defineCli({
       help:
         "the last phase the runner's `phaseCap` allows: the owner ends it with the Definition of Done holding or at a\n" +
         "landable cut (`conducting.md#cap-cut`); it combines with --rest, --fix-handoff and --fix-gate",
+    },
+    cut: {
+      type: "string",
+      value: "REASON",
+      check: (text) => text.trim() !== "" || "a reason that is not empty",
+      help:
+        "the user cut the story (`npm run backlog -- cut`), for REASON: with --final, the prompt has the owner land\n" +
+        "the branch at a landable cut and move the rest into a new story (`conducting.md#cap-cut`)",
     },
     "fix-handoff": {
       type: "boolean",
@@ -193,6 +202,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     phase: args.phase,
     rest: flags.rest,
     final: flags.final,
+    ...(flags.cut === undefined ? {} : { cut: flags.cut.trim() }),
     fixHandoff: flags["fix-handoff"],
     fixGate: flags["fix-gate"],
     model: flags.model ?? null,
@@ -208,6 +218,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
 export function parseArgs(argv: readonly string[]): ConductArgs {
   const parsed = cli.read(argv);
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) throw new CliRefusal(TWO_FIXES);
+  if (parsed.flags.cut !== undefined && !parsed.flags.final) throw new CliRefusal(CUT_ALONE);
   return conductArgs(parsed);
 }
 
@@ -232,7 +243,9 @@ export function handoffRel(name: string): string {
 export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = [], reportPath: string = reportRel(args.name, args.phase)): string {
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
-  const final = args.final
+  const final = args.cut
+    ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), the rest moving into a new story, as at the phase cap. When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`conducting.md#cap-cut\` (\`npm run -s procedure -- conducting cap-cut --no-core\`).`
+    : args.final
     ? " This is the last phase the runner's `phaseCap` allows: plan it so that it ends either with the Definition of Done holding or at a landable cut, and keep enough context for the cut. The cut is taught in `conducting.md#cap-cut` (`npm run -s procedure -- conducting cap-cut --no-core`)."
     : "";
   const report = `Your session id is \`${session}\`; write your report to \`${reportPath}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
@@ -501,6 +514,7 @@ export function resultLine(report: string, ok: boolean, exit: number, session: s
 async function main(): Promise<void> {
   const parsed = cli.parse(process.argv.slice(2));
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) cli.refuse(TWO_FIXES);
+  if (parsed.flags.cut !== undefined && !parsed.flags.final) cli.refuse(CUT_ALONE);
   const given = conductArgs(parsed);
   const root = checkoutAt(REPO_ROOT);
   const story = storyFile(root, given.name);

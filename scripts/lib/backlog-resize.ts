@@ -6,13 +6,13 @@
  * (`commitFiles`). A refusal writes nothing.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 
 import { loadBacklog } from "./backlog.ts";
 import type { Who } from "./backlog-record.ts";
 import { phasesRan } from "./backlog-sizes.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
-import { type Checkout, mainCheckout, type MainCheckout } from "./checkouts.ts";
+import { type Checkout, mainOf } from "./checkouts.ts";
 import type { GitRun } from "./git-run.ts";
 import { type CommitResult, commitFiles } from "./main-commit.ts";
 import { commitChanges } from "./run-queue-branch-files.ts";
@@ -27,13 +27,6 @@ export type ResizeResult = { ok: true; commit: string; own: boolean; from: numbe
 
 /** The `size` line of a story file's frontmatter, as `storyFileText` writes it. */
 const SIZE_LINE = /^ {2}"size": (?:null|\d+)(,?)$/m;
-
-/** The main checkout of the clone `root` is in, from git's common folder. */
-function mainOf(root: Checkout, git: GitRun): MainCheckout {
-  const r = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir");
-  if (!r.ok || !r.out) throw new Error(`git cannot say which clone ${root} is in: ${r.out}`);
-  return mainCheckout(dirname(r.out.trim()));
-}
 
 /** Commits `text` at `rel` alone on the branch of the run worktree `root` (`commitChanges`), with `message`. */
 function commitOnRun(git: GitRun, root: Checkout, rel: string, text: string, message: string): CommitResult {

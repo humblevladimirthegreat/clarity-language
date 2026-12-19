@@ -6,7 +6,8 @@
 // worktree a `.git` file. The cloud's clone, which is both, gets both from `cloneCheckouts`.
 
 import { existsSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import type { GitRun } from "./git-run.ts";
 
 /** The main checkout's root: the story files and the commits of them. */
 export type MainCheckout = string & { readonly __checkout: "main" };
@@ -57,4 +58,16 @@ export function checkoutAt(path: string): Checkout {
  */
 export function cloneCheckouts(path: string): { main: MainCheckout; run: RunCheckout } {
   return { main: mainCheckout(path), run: path as RunCheckout };
+}
+
+/** The main checkout of the clone `root` is in, from git's common folder. */
+export function mainOf(root: Checkout, git: GitRun): MainCheckout {
+  const r = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir");
+  if (!r.ok || !r.out) throw new Error(`git cannot say which clone ${root} is in: ${r.out}`);
+  return mainCheckout(dirname(r.out.trim()));
+}
+
+/** The main checkout of the clone `root` is in: `root` itself when it is one, else `mainOf`'s, from git. */
+export function mainCheckoutOf(root: Checkout, git: GitRun): MainCheckout {
+  return gitKind(root) === "folder" ? (root as MainCheckout) : mainOf(root, git);
 }

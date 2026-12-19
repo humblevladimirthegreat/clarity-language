@@ -15,6 +15,7 @@ import { type Area, AREAS, isArea } from "./story-areas.ts";
 import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import { isModelWord, isParallel, parallelWord, type Parallel } from "./run-queue-settings.ts";
 import { md } from "./backlog-views.ts";
+import { CUT_RESTS, type CutRest } from "./story-cut.ts";
 
 /** A story or an epic, as a command names it. */
 export type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -47,6 +48,7 @@ export type BacklogArgs =
   | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "remove"; id: string; reason: string; mergedInto: string | null }
+  | { command: "cut"; id: string; reason: string | null; rest: CutRest; clear: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
@@ -308,6 +310,28 @@ export const cli = defineCli({
           "--merged-into naming no story, or the story itself",
           "a refused commit",
           STORE_REFUSED,
+        ],
+      },
+    },
+    cut: {
+      summary:
+        "Cuts a story under way (`queues.md#cutting-a-story`): its next phase runs as its final one, whose owner lands\n" +
+        "the branch at a landable cut and moves the rest into a new story, as at the phase cap (`conducting.md#cap-cut`).\n" +
+        "Writes a mark the runner reads before each phase; a phase under way runs on to its end first.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", optional: true, check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for the owner's prompt and the log; not with --clear" },
+      ],
+      flags: {
+        rest: { type: "string", value: "WHAT", choices: CUT_RESTS, default: "story", help: "what takes the work the cut leaves: `story`, a new story split from it" },
+        clear: { type: "boolean", help: "take the story's cut off, so it runs on" },
+      },
+      exits: {
+        0: "the story cut, or its cut taken off",
+        2: [
+          "a bad argument, a reason missing, or one given with --clear",
+          "no such story, one in the cloud or claimed by a session build, or one with no cut to clear",
+          "a story that has not started, is merging, or is done",
         ],
       },
     },
@@ -662,6 +686,12 @@ export function backlogArgs(line: Line): BacklogArgs {
       return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };
     case "remove":
       return { command: "remove", id: line.args.id, reason: line.args.reason.trim(), mergedInto: (line.flags["merged-into"] as string | undefined) ?? null };
+    case "cut": {
+      const reason = line.args.reason?.trim() ?? null;
+      if (line.flags.clear && reason !== null) refuse("--clear takes no reason");
+      if (!line.flags.clear && reason === null) refuse("give a reason for the cut");
+      return { command: "cut", id: line.args.id, reason, rest: line.flags.rest as CutRest, clear: line.flags.clear };
+    }
     case "done":
       return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };
     case "refill":

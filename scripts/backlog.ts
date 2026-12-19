@@ -34,7 +34,7 @@ import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
-import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
+import { type Checkout, checkoutAt, mainCheckout, mainCheckoutOf } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
 import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
@@ -46,6 +46,7 @@ import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { inCloud } from "./lib/run-story-cloud.ts";
+import { clearCut, cutFile, readCut, writeCut } from "./lib/story-cut.ts";
 import { claimOf } from "./lib/run-story-claim.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { md, p, queueLines, nextLines, urgentLines, readyLines, showJson, showLines, graphLines } from "./lib/backlog-views.ts";
@@ -269,6 +270,34 @@ function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs
   } catch (e) {
     throw new Error(`committed ${commit}, but ${(e as Error).message}`);
   }
+  return out;
+}
+
+/**
+ * Cuts story `args.id`, as `by` (`queues.md#cutting-a-story`): writes its cut mark in the main checkout of the clone
+ * (`mainCheckoutOf`, so a call from a worktree marks the runner's), which the
+ * runner reads before the story's next phase and runs that phase as its final one; with `clear`, takes the mark off.
+ * Refuses a story that has not started, is merging or is done, and one in the cloud or claimed by a session build,
+ * whose runs read no mark. A mark there already is replaced, so a cut phase that reached no landable cut gets another.
+ */
+function cutStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "cut" }>, by: Who, git: GitRun, now: () => Date): string[] {
+  const s = backlog.stories.find((x) => x.id === args.id);
+  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  const main = mainCheckoutOf(root, git);
+  const at = relative(main, cutFile(main, s.id)).replace(/\\/g, "/");
+  if (args.clear) {
+    if (!clearCut(main, s.id)) throw new Error(`story \`${s.id}\` has no cut to clear`);
+    return [`story ${s.id}'s cut is taken off, by ${by}: it runs on from its next phase (removed ${at})`];
+  }
+  if (s.status === "todo") throw new Error(`story \`${s.id}\` has not started: drop it with \`remove\` or \`turn-down\` instead`);
+  if (s.status === "finishing") throw new Error(`story \`${s.id}\` is merging already: its phases are done`);
+  if (s.status === "done") throw new Error(`story \`${s.id}\` is done`);
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: cut refused: ${CLOUD_OWNED}`);
+  if (claimOf(root, s.id)) throw new Error(`story ${s.id}: cut refused: ${SESSION_OWNED}`);
+  const before = readCut(main, s.id);
+  writeCut(main, s.id, { reason: args.reason!, rest: args.rest, by, at: now().toISOString() });
+  const out = [`story ${s.id} is cut, by ${by}: ${args.reason}${before ? ` (replacing its cut${before.phase ? ` at phase ${before.phase}` : ""})` : ""}`, `  wrote ${at}: its next phase runs as its final one, and a new story takes the rest`];
+  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) out.push("  the live runner reads the mark before the story's next phase; a phase under way runs on to its end first, and a runner launched before `backlog cut` existed needs a reload (`npm run run-queue -- --reload`)");
   return out;
 }
 
@@ -761,6 +790,8 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
       case "remove":
         return { lines: removeStory(root, backlog, args, by, git), code: 0 };
+      case "cut":
+        return { lines: cutStory(root, backlog, args, by, git, now), code: 0 };
       case "done":
         return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {

@@ -59,6 +59,16 @@ describe("conduct arguments", () => {
     assert.deepEqual([gate.final, gate.fixGate], [true, true]);
   });
 
+  it("--cut takes the cut's reason, only with --final, and its prompt has the owner cut the story now", () => {
+    const cut = parseArgs(["x", "3", "--final", "--cut", " scope grew "]);
+    assert.deepEqual([cut.final, cut.cut], [true, "scope grew"]);
+    assert.equal("cut" in parseArgs(["x", "3", "--final"]), false);
+    assert.throws(() => parseArgs(["x", "3", "--cut", "scope grew"]), (e) => e instanceof CliRefusal && /goes with --final/.test(e.message));
+    const prompt = buildPrompt(cut, "00000000-0000-4000-8000-000000000000", new Date("2026-12-18T10:00:00Z"));
+    assert.match(prompt, /The user cut this story \(`npm run backlog -- cut`\): scope grew\. This is its final phase, whatever the `phaseCap`: start no new cluster/);
+    assert.doesNotMatch(prompt, /This is the last phase the runner's `phaseCap` allows/);
+  });
+
   it("rejects a bad phase, context or story id", () => {
     const refused = (argv: string[], message: RegExp) => assert.throws(() => parseArgs(argv), (e) => e instanceof CliRefusal && message.test(e.message));
     refused(["x", "0"], /a phase number/);

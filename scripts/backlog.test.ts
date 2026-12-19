@@ -1216,6 +1216,42 @@ describe("backlog: done", () => {
   });
 });
 
+describe("backlog: cut", () => {
+  afterEach(cleanup);
+
+  it("refuses a story not started, merging, done, in the cloud or claimed, an unknown id, a clear with no cut, and a reason missing or given with --clear, and writes nothing", () => {
+    checkout([story("t"), story("f", { status: "finishing" }), story("d", { status: "done" }), story("c", { status: "running" }), story("s", { status: "running" }), story("r", { status: "running" })]);
+    seedCloud(root, "c");
+    seedSessionBuild(root, "s");
+    const cases: [string[], string, number][] = [
+      [["t", "no"], "story `t` has not started: drop it with `remove` or `turn-down` instead", 2],
+      [["f", "no"], "story `f` is merging already: its phases are done", 2],
+      [["d", "no"], "story `d` is done", 2],
+      [["c", "no"], `story c: cut refused: ${CLOUD_OWNED}`, 2],
+      [["s", "no"], `story s: cut refused: ${SESSION_OWNED}`, 2],
+      [["zz", "no"], "no story `zz`", 2],
+      [["r", "--clear"], "story `r` has no cut to clear", 2],
+      [["r"], "give a reason for the cut", 2],
+      [["r", "no", "--clear"], "--clear takes no reason", 2],
+    ];
+    for (const [argv, line, code] of cases) assert.deepEqual(agentCli("cut", ...argv), refused([`backlog: ${line}`], code), argv.join(" "));
+    assert.equal(existsSync(join(root, "tmp", "state", "queues", "cut")), false);
+  });
+
+  it("writes the cut mark of a story under way, replaces it on a second cut, and takes it off with --clear", () => {
+    checkout([story("r", { status: "running" })]);
+    const at = "tmp/state/queues/cut/r.json";
+    assert.deepEqual(agentCli("cut", "r", "scope grew"), { lines: ["story r is cut, by agent: scope grew", `  wrote ${at}: its next phase runs as its final one, and a new story takes the rest`], errors: [], code: 0 });
+    const mark = JSON.parse(readFileSync(join(root, at), "utf8"));
+    assert.deepEqual([mark.reason, mark.rest, mark.by, mark.phase], ["scope grew", "story", "agent", undefined]);
+    writeFileSync(join(root, at), JSON.stringify({ ...mark, phase: "2" }));
+    assert.equal(agentCli("cut", "r", "again", "--rest", "story").lines[0], "story r is cut, by agent: again (replacing its cut at phase 2)");
+    assert.equal(JSON.parse(readFileSync(join(root, at), "utf8")).phase, undefined);
+    assert.deepEqual(agentCli("cut", "r", "--clear").lines, [`story r's cut is taken off, by agent: it runs on from its next phase (removed ${at})`]);
+    assert.equal(existsSync(join(root, at)), false);
+  });
+});
+
 describe("backlog: remove", () => {
   afterEach(cleanup);
 

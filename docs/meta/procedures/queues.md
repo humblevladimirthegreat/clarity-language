@@ -13,6 +13,7 @@ How to run the stories of the product backlog one after another without a sessio
 | `merge-run` | follow a run through its rebases and its merge |
 | `run-retro` | run a queue story's retro, or work out why one was skipped |
 | `handle-stop` | resume after a recorded stop, or work out what a stop asks of the user |
+| `cut-story` | cut a story under way so that what holds lands and a new story takes the rest, or work out why a cut stopped one |
 | `settle-park` | see a parked story's or epic's decisions, or record the user's answer to one |
 | `read-window` | work out what the ceiling allows, or why the ceiling check stopped a story |
 | `read-costs` | look up a run's sessions, or what each step of a story cost |
@@ -363,6 +364,16 @@ Each of its turns ends in one line: `<request> launched; wait running` after a l
 - An owner that is a subagent ends when its turn ends, so it waits for its leaves and checks in the foreground (`.claude/agents/phase-owner.md`, **Harness**).
 - A hard stop ends the runner but not a subagent under way, which runs to its end, where its `done` still writes its line; the user stops it in the driver session. When the driver session ends, every subagent under way ends with it, and each of their launches fails once the heartbeat goes quiet.
 - A resume of an agent the driver session did not start (one from before the driver was opened again) starts a fresh agent, and its line counts the new agent alone.
+
+## Cutting a story
+<a id="cutting-a-story"></a>
+<!-- when: task=cut-story; edits=scripts/lib/story-cut.ts -->
+
+`npm run backlog -- cut <id> "<reason>"` cuts a story under way: its next phase runs as its final phase, as at the phase cap, so the branch lands at a landable cut and a new story takes the rest ([the cut at the phase cap](conducting.md#cap-cut)). `--rest story`, the default and for now the only value, names what takes the rest. The command writes a mark, `tmp/state/queues/cut/<id>.json` in the main checkout (`scripts/lib/story-cut.ts`), and changes nothing in the store, so a runner on code from before the command passes it over until it is [reloaded](#reload). It refuses a story that has not started (use [`remove` or `turn-down`](backlog.md#turning-down)), one merging or done, and one in the cloud or claimed by a session build.
+
+- **When it takes effect.** Before the story's next phase, fresh or a rest, the runner writes that phase into the mark and launches it with `conduct --final --cut "<reason>"`. A phase under way runs on to its end first. A stopped or parked story is cut at the phase it next runs.
+- **The cut phase.** Its owner starts no new cluster, lands the branch at the handoff's **Landable cut:** or the end of the cluster under way, and reports `DONE` with a `- Split:`, which the runner takes as at the cap. A Definition of Done that already holds lands with no split. A `DONE` takes the mark off.
+- **No landable cut.** A cut phase that reports `HANDOFF` stops the story before the phase after it ([stops](#stops)), and the mark stays. `cut <id> --clear` takes the cut off so the story runs on, and a second `cut` gives it one more final phase; then [resume](#resuming) it.
 
 ## Stops
 <!-- when: task=handle-stop -->

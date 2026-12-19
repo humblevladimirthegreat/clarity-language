@@ -40,6 +40,7 @@ import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
+import { clearCut, type CutMark, readCut, writeCut } from "./story-cut.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -64,6 +65,15 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The owner runs at the story's own `effort`, with no default: a story with none stops for its writer to set one.
     if (story.spec.effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
     const { phaseCap } = tr.settings;
+    // A cut (`backlog cut`, queues.md#cutting-a-story) makes the next phase the story's final one; a phase after the
+    // cut's stops the story, since the cut phase handed off without reaching a landable cut.
+    let cut: CutMark | null;
+    try {
+      cut = readCut(tr.deps.root, id);
+    } catch (e) { // fallback: user input that is reported: a hand-edited mark that does not read stops the story with why
+      return tr.stop(id, (e as Error).message, "story");
+    }
+    if (cut?.phase !== undefined && phaseNumber(phase) > phaseNumber(cut.phase as PhaseName)) await cutStop(tr, id, cut);
     if (phaseNumber(phase) > phaseCap) await capPark(tr, id, phase, phaseCap);
     const rest = story.life.rest;
     // A graceful stop lets a phase started before finish its rest: only a fresh phase waits.
@@ -99,8 +109,14 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.deps.phaseStart(id, rest);
     // The owner runs at the story's own `effort`; a story with none stopped above. The phase at the cap, its rest and
     // its fix are told they are the last, so the owner cuts the story where the branch would merge (conducting.md#cap-cut).
-    const final = phaseNumber(phase) === phaseCap;
-    const launch: PhaseLaunch = { rest, final, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+    if (cut !== null && cut.phase === undefined) {
+      cut = { ...cut, phase };
+      writeCut(tr.deps.root, id, cut);
+      tr.deps.log(`run-queue: ${id} is cut (${cut.reason}): phase ${phase} is its final phase, and a new story takes the rest`);
+    }
+    const cutHere = cut?.phase === phase;
+    const final = phaseNumber(phase) === phaseCap || cutHere;
+    const launch: PhaseLaunch = { rest, final, ...(cutHere ? { cut: cut!.reason } : {}), model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);
@@ -188,6 +204,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases })), id, left, storiesLimitNote(tr, id))}`);
     // A handoff the last phase left in the tree is removed here, so the loop's top finds the story done and merges.
     if (done && planText(cwd, id) !== null) await landLeftoverPlan(tr, id, phase);
+    if (done && cutHere) clearCut(tr.deps.root, id);
     // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
     // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
     await tr.mode.phaseEnded(tr, id);
@@ -206,8 +223,10 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
-  /** The phase is the last the `phaseCap` allows (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
+  /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
   final: boolean;
+  /** The reason of the user's cut (`backlog cut`), for the phase it makes final (`--cut`). */
+  cut?: string | undefined;
   model: string;
   effort: string;
   fableOverride: boolean;
@@ -274,6 +293,17 @@ async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number):
   const why = cut === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${cut}`;
   const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. No landable cut was reached, so nothing merged (\`conducting.md#cap-cut\`): ${why}. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
+}
+
+/**
+ * Stops story `id`, whose cut phase handed off without reaching a landable cut (`cut`, its mark). The mark stays, so a
+ * resume stops again until the user clears the cut (to let the story run on) or cuts it again (for another final phase).
+ */
+async function cutStop(tr: QueueRun, id: string, cut: CutMark): Promise<never> {
+  const handoff = planText(tr.deps.worktree(id), id);
+  const line = handoff === null ? null : landableCut(handoff);
+  const why = line === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${line}`;
+  return tr.stop(id, `story ${id} was cut (${cut.reason}) at phase ${cut.phase}, which handed off without reaching a landable cut, so nothing merged: ${why}. Clear the cut with \`npm run backlog -- cut ${id} --clear\` to let it run on, or cut it again for one more final phase, then resume it`, "story");
 }
 
 /**
