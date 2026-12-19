@@ -129,5 +129,6 @@ None.
    - (a) The user stages the check in a Claude Code session of their own: start a background agent told to start one foreground leaf that, in a new Bash call every 5 seconds for 3 minutes, appends the time to a scratch file; once the file has a few lines, stop the outer agent with TaskStop, note the time, and look at the file a minute later. A line stamped more than 10 seconds after the stop means the leaf ran on. Answer with the result; the next phase records it as D4's check, and when the leaf ran on raises how to stop it before C6.
    - (b) Land without the check: the next phase moves D4's session check to a follow-up with this finding, and D4 holds on the sweep and its faked test alone.
 
-   **Class:** blocking, Scope ((b) drops the check D4 names, and (a) needs the user's hands).
+   **Class:** blocking, Scope.
+   It is blocking on scope: (b) drops the check D4 names, and (a) needs the user's hands.
    **Recommendation (medium):** (a). The story runs at `xhigh` because a kill that leaves a leaf running would pass every check unseen, and this check is the one place that would show it; it costs a few minutes, while (b) leaves that risk unmeasured on runner machinery on the always-review list.
