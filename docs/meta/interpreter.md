@@ -142,7 +142,7 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 - **A filter** is a frame on the question that changes what is asked. It passes when the path carries a frame of the same family with equal `values`.
 - **Switches.** `widen` and `infer` are off by default, and a host turns them on in `switches`. A match found through one names it in `Match.switches`, and the default verdict does not count it.
 - **`widen`** matches a compound in the target on its head, the last root.
-- **`infer`** matches a query term to one member of a target *and* list where the claim says who goes with what, and takes a closed *every K* to hold of each K. It infers nothing with a collective verb or under a list frame.
+- **`infer`** matches a query term to one member of a target *and* list where the claim says who goes with what, and takes a closed *every K* to hold of each K. It infers nothing with a collective verb or under a list frame. It also fits a number the query compares against a value to a stated value that meets it: a [ray](../grammar/advanced/open-ranges.md#rays) or a [range of numbers](../grammar/intermediate/ranges.md#number-ranges) on the query's number (*more than 5 meters*, *at most 5*, *3 to 5*) fits the target's exact `-l` number on the same unit or counted noun, of the same kind, when the value lies in it, each end and hook read as the solver's `inRange` reads them (`meetsRange`, `src/interpret/match.ts`). An *about* number, a [vague amount](../grammar/intermediate/vague-amounts.md#vague-amounts) and a digitless one state no value, so none of them fits, and a rank or a percent never meets a plain amount.
 
 ## Standing
 

@@ -162,6 +162,37 @@ describe("match: switches", () => {
     assert.equal(match(readRaw("zogozel gragem.").claim, spoken.claim), undefined);
   });
 
+  it("open-ranges.md#rays, ranges.md#number-ranges: under infer a ray or a range fits a stated value of its unit and kind that lies in it", () => {
+    const fits = (query: string, target: string, infer = true): string[] | undefined => match(readRaw(query).claim, readRaw(target).claim, { switches: { infer } })?.switches;
+    const walks = (amount: string): string => `zazozon bozerom ${amount} vowurol.`;
+    const queries = { moreThan5: "grawal uel grazal", atMost5: "gruwal oel grazal", from3to5: "gragel oel grazal" };
+    // Each query against 7, 5, 4 and 3 meters: more than 5 leaves 5 out, at most 5 and 3 to 5 keep both ends.
+    const expected: Record<keyof typeof queries, boolean[]> = { moreThan5: [true, false, false, false], atMost5: [false, true, true, true], from3to5: [false, true, true, true] };
+    const stated = ["grarel", "grazal", "grahul", "gragel"];
+    for (const [name, query] of Object.entries(queries) as [keyof typeof queries, string][]) {
+      stated.forEach((amount, i) => {
+        assert.deepEqual(fits(walks(query), walks(amount)), expected[name][i] ? ["infer"] : undefined, `${name} / ${amount}`);
+        // With infer off, a comparison fits no stated value.
+        assert.equal(fits(walks(query), walks(amount), false), undefined, `${name} / ${amount}, infer off`);
+      });
+    }
+    // A count on a counted noun: five or more cats.
+    assert.deepEqual(fits("zogozelx grazal oel grawal vuzuvem.", "zogozelx grarel vuzuvem."), ["infer"]);
+    assert.equal(fits("zogozelx grazal oel grawal vuzuvem.", "zogozelx gragel vuzuvem."), undefined);
+    // Another unit (hours), another kind of number (the 7th), an *about* amount, a vague or a digitless amount: no fit.
+    for (const target of [walks("grarel").replace("bozerom", "bugorum"), walks("grorel"), walks("grarem")]) {
+      assert.equal(fits(walks(queries.moreThan5), target), undefined, target);
+    }
+    for (const target of ["zogozelx thubom zol gral vuzuvem.", "zogozelx gral vuzuvem."]) {
+      assert.equal(fits("zogozelx grazal oel grawal vuzuvem.", target), undefined, target);
+    }
+    // vague-amounts.md#vague-amounts: a vague amount as the query states no value, so no stated value meets it.
+    assert.equal(fits("zogozelx thubom zol gral vuzuvem.", "zogozelx grarel vuzuvem."), undefined);
+    // A range fits the same range as said, and not as a stated value.
+    assert.deepEqual(fits(walks(queries.from3to5), walks(queries.from3to5)), []);
+    assert.equal(fits(walks("grahul"), walks(queries.from3to5)), undefined);
+  });
+
   it("numeric-derivation.md#numeric-derivation: a numeric prefix is part of the kind; widen lets one that keeps the kind answer for its root", () => {
     const widen = (query: string, target: string, on: boolean): string[] | undefined =>
       match(readRaw(query).claim, readRaw(target).claim, { switches: { widen: on }, lexicon: tables })?.switches;

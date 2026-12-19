@@ -3,7 +3,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { compareValues, detailNumber, numberValue, wordStem, wordValue, type NumberValue } from "./value.js";
+import { numberRange, numberValue, stemInfinity, wordStem, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
@@ -81,61 +81,14 @@ export function valueText(value: NumberValue): string {
   return `cd(${value.fields.map(str).join(",")})`;
 }
 
-/** ±∞, a ray's open end (open-ranges.md#rays): a digitless `e` on an amount marker. */
-export function infinity(word: LexWord): 1 | -1 | undefined {
-  const stem = wordStem(word);
-  return stem ? stemInfinity(stem) : undefined;
-}
-
-function stemInfinity(stem: NumberStem): 1 | -1 | undefined {
-  if (stem.groups.length || stem.digitlessExp !== "e") return undefined;
-  if (stem.marker === "+" || stem.marker === "ra") return 1;
-  if (stem.marker === "-" || stem.marker === "ru") return -1;
-  return undefined;
-}
-
 // ── Ranges ──────────────────────────────────────────────────────────────────
-
-/** A stated range on a counted noun (ranges.md#number-ranges, open-ranges.md#rays): its ends in the order said, and its hook. */
-export type Range = { first: End; second: End; hook: string };
-export type End = { value?: NumberValue | undefined; infinite?: 1 | -1 | undefined };
 
 /** The range a number detail carries in its nested `range` detail (R1-7): the ends as said, the range, and its term. */
 export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range; text: string } | undefined {
-  const first = detailNumber(detail);
-  const span = detail.details?.find((d) => d.kind === "range");
-  const second = span?.hosted?.kind === "number" ? span.hosted.word : undefined;
-  if (!first || !span || !second || span.words.length !== 1) return undefined;
-  const hook = span.words[0]!.raw;
-  const end = (w: LexWord): End => ({ value: wordValue(w), infinite: infinity(w) });
-  return { ends: [first, second], range: { first: end(first), second: end(second), hook }, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(hook)})` };
-}
-
-/** Where a value sits against one end: negative below, zero at, positive above; undefined when they do not order. */
-export function against(value: NumberValue, end: End): number | undefined {
-  if (end.infinite) return -end.infinite;
-  return end.value ? compareValues(value, end.value) : undefined;
-}
-
-/**
- * Whether a value lies in a range (ranges.md#ranges): `oel` / `aol` keep both ends, `uel` leaves out the end said second,
- * `uol` both ends, `ual` keeps only what lies outside. A fuzzy or question ending reads as its hook. Undefined when an end
- * has no value or the kinds do not order. A question's fit to a `within` fact is decided here too.
- */
-export function inRange(value: NumberValue, range: Range): boolean | undefined {
-  const hook = range.hook.replace(/[lmr]$/, "");
-  if (!["oe", "ao", "ue", "uo", "ua"].includes(hook)) return undefined;
-  const { first, second } = range;
-  // An end with no value (`growal`, open-ranges.md) does not order.
-  const ends = first.infinite ? first.infinite : second.infinite ? -second.infinite : first.value && second.value ? compareValues(first.value, second.value) : undefined;
-  const a = against(value, first);
-  const b = against(value, second);
-  if (ends === undefined || a === undefined || b === undefined) return undefined;
-  const firstIn = hook !== "uo";
-  const secondIn = hook === "oe" || hook === "ao" || hook === "ua";
-  const [lo, loIn, hi, hiIn] = ends <= 0 ? [a, firstIn, b, secondIn] : [b, secondIn, a, firstIn];
-  const between = (lo > 0 || (lo === 0 && loIn)) && (hi < 0 || (hi === 0 && hiIn));
-  return hook === "ua" ? !between : between;
+  const stated = numberRange(detail);
+  if (!stated) return undefined;
+  const [first, second] = stated.ends;
+  return { ...stated, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
