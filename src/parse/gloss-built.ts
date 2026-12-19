@@ -3,7 +3,7 @@ import { type GlossIndex, glossEndings } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
-import { numberOfLabel, MARKER_VOWEL, digitSyllables, chainStems } from "./gloss-numbers.js";
+import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { codeInventory, spellCode } from "./word-codes.js";
@@ -21,16 +21,16 @@ const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
   }, new Map<string, string[]>());
 });
 
-/** A numeric prefix's digitless kind label → its marker vowel and spoken exponent (numeric-derivation.md). */
-const NUMERIC_KIND: Record<string, string> = {
-  infinity: "awa",
-  grain: "awu",
-  void: "uwa",
-  quasi: "uwu",
-  origin: "owu",
-  telos: "owa",
-  poly: "a",
-  de: "u",
+/** A numeric prefix's digitless kind label → its written body, marker and digitless exponent (numeric-derivation.md). */
+const NUMERIC_KIND: Record<string, { marker: string; body: string }> = {
+  infinity: { marker: "+", body: "e" },
+  grain: { marker: "+", body: "e-" },
+  void: { marker: "-", body: "e" },
+  quasi: { marker: "-", body: "e-" },
+  origin: { marker: "#", body: "e-" },
+  telos: { marker: "#", body: "e" },
+  poly: { marker: "+", body: "" },
+  de: { marker: "-", body: "" },
 };
 
 /** A numeric prefix's zero × exponent label and its wiped rank → the shorthand body (numeric-derivation.md#zero-exponent-derivation). */
@@ -84,14 +84,13 @@ function withDigits(marker: string, body: (digits: string) => string, count: str
 /** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`, `total-null` → `ramowa`. */
 function numericStem(label: string, inventory: FormInventory): string | undefined {
   const kind = NUMERIC_KIND[label];
-  if (kind) return `r${kind}`;
+  if (kind) return spokenNumber(kind, inventory);
   const body = numericBodyOfLabel(label);
   if (body) return spokenNumber(body, inventory);
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
-  const vowel = number && (number.marker === "_" ? "e" : MARKER_VOWEL[number.marker]);
-  if (!number || !vowel) return spokenNumberStems(label, inventory)[0];
-  return `r${vowel}${[...number.digits].map((digit) => digitSyllables(inventory)[Number(digit)]).join("")}`;
+  if (!number) return spokenNumberStems(label, inventory)[0];
+  return spokenNumber({ marker: number.marker, body: number.digits }, inventory);
 }
 
 const REACH_LABELS = Object.keys(REACH_BY_LABEL).join("|");

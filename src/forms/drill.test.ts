@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { parseOverlayCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
-import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
+import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
 
 describe("forms drill sets", () => {
@@ -27,6 +27,13 @@ describe("forms drill sets", () => {
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.ln");
     assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${h.member}`)));
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
+  });
+
+  it("holds back the written number markers, symbols no inventory spells, named with the row that says both writings are one word", () => {
+    const held = writtenMembers();
+    assert.deepEqual(held.map((h) => [h.set, h.member]), ["+", "-", "#", "#-", "_", "_-"].map((m) => ["parser.SPAN_ENDPOINT_KIND", m]));
+    assert.ok(held.every((h) => h.row === "src/grammar/numbers/markers.ts#number.writingMark.~"));
+    assert.ok(heldBackMembers().some((h) => h.set === "parser.SPAN_ENDPOINT_KIND" && h.member === "#-"));
   });
 
   it("measures what a set's members are made of from the parse", () => {
@@ -172,6 +179,24 @@ describe("forms drill", () => {
     ]);
     const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
     assert.ok(result.texts >= 2, "the trade respells the texts that use an ending");
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
+  it("drills the number markers: a label spelled as the start of another marker, a numeric prefix, and the glossers' spoken numbers", async () => {
+    const ctx = drillContext([
+      // The trade spells the label `ro`, the start of the rank `roe` (`growamol` → `groewamol`).
+      { kind: "doc", text: "zalazun growamol blazozon vowurol.", page: "p.md", line: 1 },
+      // A numeric prefix on `rue`, which starts with the date's `ru` and is no stacked marker.
+      { kind: "doc", text: "zahelan gruwuxahuyayel.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zrawaxolamal vuzuvem.", page: "p.md", line: 3 },
+      // A scale word, a fraction, an offset from now and a count, each spelled back with the traded marker.
+      { kind: "doc", text: "zedudal hwuvam blalazun zol gral.", page: "p.md", line: 4 },
+      { kind: "doc", text: "zogozelx grudol vehohel.", page: "p.md", line: 5 },
+      { kind: "doc", text: "zazozon thubom blral vowurol.", page: "p.md", line: 6 },
+      { kind: "doc", text: "hragel zazozon vowurol.", page: "p.md", line: 7 },
+    ]);
+    const result = await drillSet("parser.SPAN_ENDPOINT_KIND", ctx);
+    assert.equal(result.texts, 7, "the trade respells every text");
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 

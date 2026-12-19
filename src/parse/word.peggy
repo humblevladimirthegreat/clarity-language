@@ -85,7 +85,8 @@ function codeFieldsOk(groups) {
 // the bare `+e-N` (a kind has no band below tens), `-eN`, `-N%`, and a rank (`#`, `#-`) with exponent digits,
 // a decimal or a percent (a hyperbole keeps its decimal mantissa: `#1.1e`). A `#-` body with a digitless exponent
 // is `specialValueMarker` (enforce-word.ts).
-// The stacked markers `ua` / `oe` are left out by the grammar (PoslessNumberStem).
+// The stacked markers (`errorBound` and `labelRank`) are left out by the grammar (PoslessNumberStem), by the job
+// its marker reads as, so a marker that only starts with one is not.
 function numericBodyOk(stem) {
   if (stem.groups.some((g) => g.percent === "yu")) return false;
   const { marker } = stem;
@@ -496,8 +497,10 @@ WritingDigitlessExp
 Digit = [0-9]
 
 // Speech-style: PoS + r + V + groups + ending. Marker normalizes to writing glyphs.
+// A label opens a spoken code only when no longer marker starts there: an inventory may spell the label as the
+// start of another marker (the label `ro` beside the rank `roe`), which the label alternative would cut short.
 SpeechNumberStem
-  = LabelMarker !BackVowel body:SpeechCodeBody {
+  = !(m:SpeechMarker &{ return m !== "label"; }) LabelMarker !BackVowel body:SpeechCodeBody {
       return { marker: "_", groups: body };
     }
   / marker:SpeechMarker body:SpeechDigitGroups
@@ -604,10 +607,10 @@ SpeechDigitlessTail
 // shorthand (`+3`, `#e`) is for free numbers, never inside a numeric prefix. The stacked markers `ua` (±) and `oe`
 // (calendar ordinal) give no prefix (unassigned-reserved.md#numeric-prefixes).
 PoslessNumberStem
-  = LabelMarker !BackVowel body:SpeechCodeBody {
+  = !(m:SpeechMarker &{ return m !== "label"; }) LabelMarker !BackVowel body:SpeechCodeBody {
       return { marker: "_", groups: body };
     }
-  / !StackedMarker marker:SpeechMarker body:SpeechDigitGroups
+  / marker:SpeechMarker &{ return marker !== "errorBound" && marker !== "labelRank"; } body:SpeechDigitGroups
     digitless:SpeechDigitlessTail? {
       const stem = { marker: WRITTEN_MARKERS[marker], groups: body.groups };
       if (digitless) foldDigitlessTail(stem, digitless);
@@ -1361,12 +1364,6 @@ SpeechMarker
 // generated: forms LabelMarker
 LabelMarker
   = "re" { return "re"; }
-// /generated
-
-// generated: forms StackedMarker
-StackedMarker
-  = "rua" { return "rua"; }
-  / "roe" { return "roe"; }
 // /generated
 
 // generated: forms ExponentSign

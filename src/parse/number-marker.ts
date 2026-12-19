@@ -1,6 +1,8 @@
 /**
  * The number markers by job (number-markers.md#writing-preferred-shorthand): a written marker is a symbol, and its
- * spoken form is its job's member of `form.numberMarker` in the inventory the text is read with.
+ * spoken form is its job's member of `form.numberMarker` in the inventory the text is read with. A parsed stem holds
+ * the written symbol whichever writing the word used, so the symbol is the marker's code: the engines read it, and
+ * every spelling of a spoken marker goes through `spokenOfWritten` (code-table.ts says why no row holds them).
  */
 import { invariant } from "../assert.js";
 import { formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";

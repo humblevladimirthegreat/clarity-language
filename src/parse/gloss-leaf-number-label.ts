@@ -116,19 +116,22 @@ function writtenNumbers(label: string, pos: string): Written[] {
   return [];
 }
 
+/** A syllable of `form.numberWord` in the inventory (`decimalPoint` → `ye`). */
+const numberWord = (job: string, inventory: FormInventory): string => formOfJob(inventory, "form.numberWord", job);
+
 const spokenDigits = (digits: string, inventory: FormInventory): string =>
-  [...digits].map((digit) => (digit === "." ? "ye" : digitSyllables(inventory)[Number(digit)])).join("");
+  [...digits].map((digit) => (digit === "." ? numberWord("decimalPoint", inventory) : digitSyllables(inventory)[Number(digit)])).join("");
 
 /** One group spoken: a digitless exponent after its mantissa (`1e` → `bawa`), exponent digits before it (`2e1` → `wabayado`). */
 function spokenGroup(group: string, inventory: FormInventory): string | undefined {
   const parts = group.match(/^(\d*(?:\.\d+)?)(?:e(-?)(\d*))?(%\*|%)?$/);
   if (!parts) return undefined;
   const [, mantissa = "", minus, exponent, percent] = parts;
-  const sign = minus ? "wu" : "wa";
+  const sign = numberWord(minus ? "exponentDown" : "exponentUp", inventory);
   let text = spokenDigits(mantissa, inventory);
-  if (exponent) text = sign + spokenDigits(exponent, inventory) + (mantissa ? "ya" + text : "");
+  if (exponent) text = sign + spokenDigits(exponent, inventory) + (mantissa ? numberWord("exponentEnd", inventory) + text : "");
   else if (minus !== undefined) text += sign;
-  return text + (percent === "%*" ? "yu" : percent ? "yo" : "");
+  return text + (percent === "%*" ? numberWord("percentagePoints", inventory) : percent ? numberWord("percent", inventory) : "");
 }
 
 /** One code field spoken: digits, the point `ye`, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
@@ -138,7 +141,7 @@ function spokenCode(field: string, inventory: FormInventory): string | undefined
     const ch = field.startsWith("th", i) ? "th" : field[i]!;
     i += ch.length - 1;
     const syllable =
-      ch === "." ? "ye"
+      ch === "." ? numberWord("decimalPoint", inventory)
       : /\d/.test(ch) ? digitSyllables(inventory)[Number(ch)]
       : (letterNames(inventory).get(ch) ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
     if (syllable === undefined) return undefined;
@@ -152,7 +155,7 @@ export function spokenNumber({ marker, body }: Written, inventory: FormInventory
   const code = marker === "_" || marker === "_#";
   const groups = body === "" ? [] : body.split(",").map((field) => (code ? spokenCode : spokenGroup)(field, inventory));
   if (groups.some((group) => group === undefined)) return undefined;
-  return spokenOfWritten(marker, inventory) + groups.join(formOfJob(inventory, "form.numberWord", "groupSeparator"));
+  return spokenOfWritten(marker, inventory) + groups.join(numberWord("groupSeparator", inventory));
 }
 
 /** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */

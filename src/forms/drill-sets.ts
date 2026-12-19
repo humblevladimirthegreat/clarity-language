@@ -3,6 +3,8 @@
  * the parse of the corpus words; the members a row holds back from a trade; and the traded inventory, in which each
  * member takes the next member's spelling.
  */
+import { invariant } from "../assert.js";
+import { citesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
@@ -157,8 +159,8 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
 
 /**
  * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
- * member and more (a composed ending), or a form table cuts it off the start of closed words the trade leaves as
- * written; `row` names the row, or the form tables.
+ * member and more (a composed ending), a form table cuts it off the start of closed words the trade leaves as
+ * written, or it is written with no letter (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -170,11 +172,12 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id; each composed ending ({@link composedMembers}); and each member a form
- * table cuts off the start of its members ({@link cutStartMembers}).
+ * before), named with the row's file and id; each composed ending ({@link composedMembers}); each member a form
+ * table cuts off the start of its members ({@link cutStartMembers}); and each member written with no letter
+ * ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files)];
+  const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files), ...writtenMembers(files)];
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -244,6 +247,32 @@ export function cutStartMembers(inventory: FormInventory = defaultFormInventory(
       if (!tables || root.start !== "" || root.end !== "") continue;
       const names = [...tables].join(", ");
       out.push({ set, member, row: names, why: `dropStart: ${names} cuts ${rootRef(root)} off the start of closed words the trade leaves as written` });
+    }
+  }
+  return out;
+}
+
+/** The cite of the row that says a written number names the same word as the spoken one. */
+const SAME_WORD = { anchor: "number-markers.md#writing-preferred-shorthand", quote: "Both writings name the same word, so the choice changes only how the page looks" };
+
+/**
+ * The members written with no letter of the inventory, held back: the written number markers of
+ * `parser.SPAN_ENDPOINT_KIND` (`+`, `#-`, `_`), symbols of the shorthand as a digit is. A written number names the same
+ * word as its spoken one and changes only how the page looks, so an inventory, which spells what is said, holds no
+ * written marker, and a cycle through one would spell a spoken marker as a symbol. The spoken members trade among
+ * themselves. Named with the row that cites the shorthand's sameness.
+ */
+export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] {
+  const letters = Object.values(membersByJob(inventory, "form.letter"));
+  const lettered = (member: string) => letters.some((letter) => member.includes(letter));
+  const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
+  const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD.anchor && cite.quote?.startsWith(SAME_WORD.quote)));
+  const out: HeldBack[] = [];
+  for (const set of Object.keys(inventory.sets)) {
+    for (const member of Object.values(membersByJob(inventory, set))) {
+      if (lettered(member)) continue;
+      invariant(own, `forms drill: no row cites ${SAME_WORD.anchor} for the written member ${member} of ${set}`);
+      out.push({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
     }
   }
   return out;
