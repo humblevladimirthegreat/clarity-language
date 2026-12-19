@@ -61,9 +61,11 @@ export type StoryRun = {
 
 /**
  * One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock, or, with
- * `kind: "test"`, a run of named test files that waited for a test slot. A row with no `kind` is a heavy run.
+ * `kind: "test"`, a run of named test files that waited for a test slot. A row with no `kind` is a heavy run. A row of
+ * `tmp/state/shared-holds.jsonl` has its shape with `kind: "shared"`: a scoped check's shared hold of its checkout's
+ * lock, with no `slotsHeld` or `slots`.
  */
-export type HeavyRun = { kind?: "test"; checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
+export type HeavyRun = { kind?: "test" | "shared"; checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
 
 /** A transcript's model (its first API call's), its last timestamp, and its dollars (null when a model has no price). */
 export type Priced = { model: string; lastAt: string; usd: number | null };
@@ -362,13 +364,18 @@ export function readTestRuns(mainRoot: string): HeavyRun[] {
   return readRunLog(mainRoot).filter((o) => o.kind === "test");
 }
 
-/** Every row of the main checkout's `tmp/state/heavy-runs.jsonl`; [] when it is missing. */
-function readRunLog(mainRoot: string): HeavyRun[] {
-  const file = path.join(mainRoot, "tmp", "state", "heavy-runs.jsonl");
+/** The shared holds of the main checkout's `tmp/state/shared-holds.jsonl`, the scoped checks' holds of their checkout's lock; [] when it is missing. */
+export function readSharedRuns(mainRoot: string): HeavyRun[] {
+  return readRunLog(mainRoot, "shared-holds.jsonl", ["shared"]);
+}
+
+/** Every row of the main checkout's `tmp/state/<name>`, each of one of `kinds`; [] when it is missing. */
+function readRunLog(mainRoot: string, name = "heavy-runs.jsonl", kinds: readonly HeavyRun["kind"][] = [undefined, "test"]): HeavyRun[] {
+  const file = path.join(mainRoot, "tmp", "state", name);
   if (!fs.existsSync(file)) return [];
   return readJsonl<HeavyRun>(file).map((o, i) => {
-    if (o && typeof o.checkout === "string" && typeof o.asked === "string" && (o.kind === undefined || o.kind === "test")) return o;
-    throw new Error(`${file}:${i + 1}: not a heavy-lock row (no checkout or asked, or a kind other than "test")`);
+    if (o && typeof o.checkout === "string" && typeof o.asked === "string" && kinds.includes(o.kind)) return o;
+    throw new Error(`${file}:${i + 1}: not a heavy-lock row (no checkout or asked, or a kind other than ${kinds.map((k) => k ?? "none").join(" or ")})`);
   });
 }
 

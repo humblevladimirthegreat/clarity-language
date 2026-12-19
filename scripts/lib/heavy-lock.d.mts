@@ -56,6 +56,10 @@ export function testSlotCount(env?: NodeJS.ProcessEnv): number;
 export function testSlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** The shared-hold log, one line per ended shared hold (a scoped check): `shared-holds.jsonl` beside the heavy-run log; null outside git. */
+export function sharedHoldLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** The shared-hold log for the heavy-run log `runs`, found already: `shared-holds.jsonl` beside it. */
+export function sharedLogBeside(runs: string): string;
 /** The memory guard's log: MEM_GUARD_LOG, else `mem-guard.jsonl` beside the heavy-run log; null outside git. */
 export function memGuardLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 /** The memory guard's log for the heavy-run log `runs`, found already: MEM_GUARD_LOG, else `mem-guard.jsonl` beside it. */

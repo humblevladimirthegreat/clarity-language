@@ -125,6 +125,10 @@ export const runLineSchema = z.looseObject({
   heavy_wait_ms: z.number().optional(),
   /** The test-slot wait of the session's checkout and its unit worktrees (`testWaitMs`), as `heavy_wait_ms` is the heavy lock's. */
   test_wait_ms: z.number().optional(),
+  /** The heavy lock held exclusive by the session's checkout and its unit worktrees (`heavyHeldMs`): builds, full test runs, `engine-diff`, `npm ci`. */
+  heavy_held_ms: z.number().optional(),
+  /** Their checkout's lock held shared (`sharedHeldMs`): the scoped checks, each counted, even side by side. */
+  shared_held_ms: z.number().optional(),
   /** The largest context of any one call of the session's own, input plus cache read plus cache write; absent when its transcript could not be read. */
   peak_context: z.number().optional(),
   /** On a phase owner's line, when the context hook warned it (its marker under `tmp/cache/context-threshold/`). */

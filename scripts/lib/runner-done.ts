@@ -125,6 +125,8 @@ function stepOf(step: string, entry: Spent | null, line: RunLine | null): DoneSt
     wallMs: line?.wall_ms ?? null,
     heavyWaitMs: line?.heavy_wait_ms ?? null,
     testWaitMs: line?.test_wait_ms ?? null,
+    heavyHeldMs: line?.heavy_held_ms ?? null,
+    sharedHeldMs: line?.shared_held_ms ?? null,
     peak: line?.peak_context ?? null,
     warned: line?.context_warned === true,
     agents,
@@ -175,7 +177,7 @@ export function doneSteps(spent: readonly Spent[], lines: readonly RunLine[]): D
 }
 
 /** The sum of the lines' `key`, null when none keeps it. */
-function sumOf(lines: readonly RunLine[], key: "heavy_wait_ms" | "test_wait_ms"): number | null {
+function sumOf(lines: readonly RunLine[], key: "heavy_wait_ms" | "test_wait_ms" | "heavy_held_ms" | "shared_held_ms"): number | null {
   const kept = lines.flatMap((line) => (typeof line[key] === "number" ? [line[key]] : []));
   return kept.length === 0 ? null : kept.reduce((a, b) => a + b, 0);
 }
@@ -197,6 +199,7 @@ export function doneRow(facts: DoneFacts): DoneRow {
     changes: life.changes ? mergeStats(life.changes) : null,
     takenUp: life.takenUp ?? null,
     waits: { heavy: sumOf(lines, "heavy_wait_ms"), test: sumOf(lines, "test_wait_ms"), merge: life.mergeWaitMs ?? null },
+    held: { heavy: sumOf(lines, "heavy_held_ms"), shared: sumOf(lines, "shared_held_ms") },
     model: file ? (file.model ?? OWNER_MODEL) : null,
     effort: file?.effort ?? null,
     peak: peaks.length === 0 ? null : Math.max(...peaks),

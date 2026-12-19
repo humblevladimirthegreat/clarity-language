@@ -158,8 +158,9 @@ const holderSchema = z.object({ checkout: z.string().nullable(), command: z.stri
  * subagent's with its type in `agent`; `quietSince` the last write of its transcripts once it is 15 minutes old and no
  * checkout holds or waits on a lock, else null; `context` its owner's latest context, threshold and whether the hook
  * warned it; `memory` its checkouts' memory in kB in the latest load sample, null with none fresh; `waits` the lock
- * waits under way, each with the lock's holders; `phaseWaits` the phase's heavy-lock and test-slot waits so far, null
- * when both are zero or no phase start is recorded.
+ * waits under way, each with the lock's holders; `phaseWaits` the phase's heavy-lock and test-slot waits so far and its
+ * time holding the heavy lock, exclusive (`heldMs`) and shared (`sharedMs`), null when all are zero or no phase start
+ * is recorded.
  */
 export const slotLiveSchema = z.object({
   activity: activitySchema.extend({ sub: activitySchema.extend({ type: z.string() }).nullable() }).nullable(),
@@ -168,7 +169,7 @@ export const slotLiveSchema = z.object({
   context: z.object({ tokens: z.number(), limit: z.number(), warned: z.boolean() }).nullable(),
   memory: z.object({ kb: z.number(), at: z.string(), parts: z.array(z.object({ checkout: z.string(), kb: z.number() })) }).nullable(),
   waits: z.array(z.object({ lock: z.enum(["heavy lock", "test slot", "merge lock"]), since: z.string(), checkout: z.string().nullable(), holders: z.array(holderSchema) })),
-  phaseWaits: z.object({ heavyMs: z.number(), testMs: z.number() }).nullable(),
+  phaseWaits: z.object({ heavyMs: z.number(), testMs: z.number(), heldMs: z.number(), sharedMs: z.number() }).nullable(),
 });
 export type SlotLiveView = z.infer<typeof slotLiveSchema>;
 
@@ -380,7 +381,7 @@ export type ChangeStats = z.infer<typeof changeStatsSchema>;
 /**
  * One step of a done story's breakdown, from its `spent` entry, its run line, or both (matched by step and order): its
  * step and the run line's tag, its dollars (the entry's, else the line's `cost_usd`), window points and model, the line's
- * wall time, lock waits, peak context (`warned` when the context hook warned its phase owner) with each agent type's
+ * wall time, lock waits, time holding the heavy lock exclusive and shared, peak context (`warned` when the context hook warned its phase owner) with each agent type's
  * peak, its change stats, whether the entry is `shared`, and a skipped step's reason. A field its sources do not keep is null.
  */
 export const doneStepSchema = z.object({
@@ -394,6 +395,8 @@ export const doneStepSchema = z.object({
   wallMs: z.number().nullable(),
   heavyWaitMs: z.number().nullable(),
   testWaitMs: z.number().nullable(),
+  heavyHeldMs: z.number().nullable(),
+  sharedHeldMs: z.number().nullable(),
   peak: z.number().nullable(),
   warned: z.boolean(),
   agents: z.array(z.object({ type: z.string(), peak: z.number() })),
@@ -407,7 +410,8 @@ export type DoneStep = z.infer<typeof doneStepSchema>;
  * One row of the **Done** panel (scripts/lib/runner-done.ts builds it): the story, its label (`refill`, `cloud` or
  * `session`, null when its sources cannot tell), its epic's file name without `.md`, its done time and whether the
  * runner merged it (a `done` event, not `marked-done`), the phases it ran and its first estimate, its spend, its merge's
- * change stats, when it was taken up, its lock waits (each null when unrecorded), its file's model and effort (null with
+ * change stats, when it was taken up, its lock waits and its time holding the heavy lock exclusive and shared (each
+ * null when unrecorded), its file's model and effort (null with
  * no file), its largest peak context and whether a phase owner was warned, its stops, and its steps in the order they ran.
  */
 export const doneRowSchema = z.object({
@@ -421,6 +425,7 @@ export const doneRowSchema = z.object({
   changes: changeStatsSchema.nullable(),
   takenUp: z.string().nullable(),
   waits: z.object({ heavy: z.number().nullable(), test: z.number().nullable(), merge: z.number().nullable() }),
+  held: z.object({ heavy: z.number().nullable(), shared: z.number().nullable() }),
   model: z.string().nullable(),
   effort: z.string().nullable(),
   peak: z.number().nullable(),

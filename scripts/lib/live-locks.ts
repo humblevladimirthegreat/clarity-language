@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
+import { sharedLogBeside } from "./heavy-lock.mjs";
 import { parseJsonl } from "./jsonl.ts";
 import { latestSample, machineLoadLog } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -80,12 +81,12 @@ export function checkoutsMemory(mainRoot: string, checkouts: readonly StoryCheck
 }
 
 /** The clone's lock folders and heavy-run log, as heavy-lock.mjs finds them, from the environment and the main checkout's `.git`. */
-export function lockFiles(mainRoot: string, env: NodeJS.ProcessEnv = process.env): { heavy: string; test: string; log: string } {
+export function lockFiles(mainRoot: string, env: NodeJS.ProcessEnv = process.env): { heavy: string; test: string; log: string; shared: string } {
   const git = join(mainRoot, ".git");
   const heavy = env["HEAVY_SLOTS_DIR"] || (env["HEAVY_LOCK_PATH"] ? join(env["HEAVY_LOCK_PATH"], "..", "heavy-slots") : join(git, "heavy-slots"));
   const test = env["TEST_SLOTS_DIR"] || join(git, "test-slots");
   const log = env["HEAVY_RUN_LOG"] || (env["HEAVY_SLOTS_DIR"] || env["HEAVY_LOCK_PATH"] ? join(heavy, "heavy-runs.jsonl") : join(mainRoot, "tmp", "state", "heavy-runs.jsonl"));
-  return { heavy, test, log };
+  return { heavy, test, log, shared: sharedLogBeside(log) };
 }
 
 /** The live holders in slots folder `dir`, from their holder files. */
@@ -138,7 +139,7 @@ export function mergeWaitOf(lock: RunnerLock | null, id: string, mainRoot: strin
 }
 
 /** One line of the heavy-run log, the fields read here. */
-type RunLine = { kind?: string; checkout?: string; asked?: string; waitedMs?: number };
+type RunLine = { kind?: string; checkout?: string; asked?: string; waitedMs?: number; ranMs?: number };
 
 /** Each heavy-run log's lines and the size they were read at. */
 const runLogs = new Map<string, { size: number; lines: RunLine[] }>();
@@ -155,18 +156,23 @@ function runLines(file: string): RunLine[] {
 }
 
 /**
- * The heavy-lock and test-slot waits of `checkouts`' runs asked since `since` in heavy-run log `file`, in ms; null
- * when both are zero. A line with `kind: "test"` is a test-slot run, any other a heavy run.
+ * The lock times of `checkouts`' runs asked since `since`, in ms, each summed over the runs that ended: from heavy-run
+ * log `files.log`, `heavyMs` and `testMs`, the heavy-lock and test-slot waits, and `heldMs`, the heavy lock held
+ * exclusive (a line with no `kind`); from shared-hold log `files.shared`, `sharedMs`, the lock held shared (a scoped
+ * check each). Null when all four are zero. A shared hold's wait counts in none of the waits, as `heavy_wait_ms`
+ * leaves it out.
  */
-export function phaseWaits(file: string, checkouts: readonly StoryCheckout[], since: string): { heavyMs: number; testMs: number } | null {
+export function phaseWaits(files: { log: string; shared: string }, checkouts: readonly StoryCheckout[], since: string): { heavyMs: number; testMs: number; heldMs: number; sharedMs: number } | null {
   const from = Date.parse(since);
-  let heavyMs = 0;
-  let testMs = 0;
-  for (const line of runLines(file)) {
-    if (!ours(checkouts, line.checkout) || !line.asked || Date.parse(line.asked) < from) continue;
-    const ms = line.waitedMs ?? 0;
-    if (line.kind === "test") testMs += ms;
-    else heavyMs += ms;
+  const t = { heavyMs: 0, testMs: 0, heldMs: 0, sharedMs: 0 };
+  const inPhase = (line: RunLine): boolean => ours(checkouts, line.checkout) && !!line.asked && Date.parse(line.asked) >= from;
+  for (const line of runLines(files.log).filter(inPhase)) {
+    if (line.kind === "test") t.testMs += line.waitedMs ?? 0;
+    else {
+      t.heavyMs += line.waitedMs ?? 0;
+      t.heldMs += line.ranMs ?? 0;
+    }
   }
-  return heavyMs || testMs ? { heavyMs, testMs } : null;
+  for (const line of runLines(files.shared).filter(inPhase)) t.sharedMs += line.ranMs ?? 0;
+  return t.heavyMs || t.testMs || t.heldMs || t.sharedMs ? t : null;
 }

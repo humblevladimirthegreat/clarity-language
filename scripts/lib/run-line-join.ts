@@ -80,15 +80,38 @@ export function testWaitMs(span: { start: string; end: string }, checkout: strin
   return waitMs(span, checkout, runs, "test");
 }
 
+/**
+ * The milliseconds `checkout` (a run worktree) and its unit worktrees held the heavy lock exclusive (`ranMs`) in the
+ * heavy runs asked for inside `span`; undefined when `runs` is empty, as heavyWaitMs.
+ */
+export function heavyHeldMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[]): number | undefined {
+  return sumMs(span, checkout, runs, undefined, "ranMs");
+}
+
+/**
+ * The milliseconds `checkout` (a run worktree) and its unit worktrees held their checkout's lock shared, summed over
+ * the shared holds (`kind: "shared"`, readSharedRuns, a scoped check each) asked for inside `span`, so two side by side
+ * both count; undefined when `runs` is empty (no shared hold in the log to read).
+ */
+export function sharedHeldMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[]): number | undefined {
+  return sumMs(span, checkout, runs, "shared", "ranMs");
+}
+
 /** The `waitedMs` summed over the rows of `runs` of `kind` that `checkout` or a unit of it asked for inside `span`; undefined when `runs` is empty. */
 function waitMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[], kind: HeavyRun["kind"]): number | undefined {
+  return sumMs(span, checkout, runs, kind, "waitedMs");
+}
+
+/** `field` summed over the rows of `runs` of `kind` that `checkout` or a unit of it asked for inside `span`; undefined when `runs` is empty. */
+function sumMs(span: { start: string; end: string }, checkout: string, runs: HeavyRun[], kind: HeavyRun["kind"], field: "waitedMs" | "ranMs"): number | undefined {
   if (!runs.length) return undefined;
   const start = Date.parse(span.start);
   const end = Date.parse(span.end);
   let total = 0;
   for (const r of runs) {
     const asked = Date.parse(r.asked);
-    if (r.kind === kind && asked >= start && asked <= end && ofRun(r.checkout, checkout) && typeof r.waitedMs === "number") total += r.waitedMs;
+    const ms = r[field];
+    if (r.kind === kind && asked >= start && asked <= end && ofRun(r.checkout, checkout) && typeof ms === "number") total += ms;
   }
   return total;
 }
