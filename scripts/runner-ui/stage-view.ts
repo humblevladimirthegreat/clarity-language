@@ -34,6 +34,10 @@ export type CardSlot = {
   held: { by: string; paths: readonly string[] } | null;
   /** Whether the user paused it (`backlog pause`); absent reads as not. */
   paused?: boolean | undefined;
+  /** Whether its pause has `now` (`backlog pause --now`); absent reads as not. */
+  pauseNow?: boolean | undefined;
+  /** Whether its `running` phase ended partway, as a lowering with `now` ends it; absent reads as not. */
+  endedNow?: boolean | undefined;
   /** Its cut (`backlog cut`), null or absent with none. */
   cut?: CutView | null | undefined;
   /** Its handoff's **Landable cut:** line, null or absent with none. */

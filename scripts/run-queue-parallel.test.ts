@@ -14,6 +14,7 @@ import { limitsOf, pending, storyOf, until, world, type World, type WorldOptions
 import { seedCloud, seedSessionBuild, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
+import { readPause } from "./lib/story-cut.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { gitLines, loneOf, RUNNER_FILE, SCENES } from "./lib/git-scenes/run-queue-parallel.ts";
 
@@ -269,6 +270,28 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one", "two", "three"]);
     assert.deepEqual(w.started, ["one:1", "two:1", "one:2", "two:2", "three:1", "three:2"]);
+  });
+
+  it("lowered with now, ends at once the step of the story it owes whose step began latest, with no pause mark, and a raise carries it on as its rest under --ended", async () => {
+    const w = parallelWorld(["one", "two"]);
+    const releaseOne = w.gate("one", "1");
+    w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
+    w.limits = limitsOf({ ceiling: 98, parallelNow: true }, { parallel: 1 });
+    w.pollNow();
+    await until(() => w.lines.some((l) => l.includes("two gives up its slot at phase 1 (rest): parallel 1 was lowered with now")));
+    assert.deepEqual(w.ended, ["two process"], "one, whose step began first, runs on");
+    assert.equal(w.limits!.parallelNow, false, "the runner clears the key");
+    assert.equal(readPause(w.root, "two"), null, "no pause mark");
+    assert.equal(w.story("two").spent?.at(-1)?.interrupted, true);
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 2 });
+    w.tickNow();
+    await until(() => w.started.filter((s) => s === "two:1").length === 2);
+    assert.equal(w.owners.find((o) => o.phase === "two:1" && o.rest)?.ended, true, "the rest goes out under --ended");
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
   });
 
   it("gives up only the slots over a lowered parallel when the stories reach their next phase together", async () => {

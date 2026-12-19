@@ -242,7 +242,7 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
 
 /**
  * A card for a story under way in the runner's care (`storyCardOf`): `label` before its id; its **Skip retro** and
- * **Stop after** buttons, then its stop controls (`stopControls`: **Pause** / **Resume**, **Cut**, **Cut now**, **Abort**); its stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner
+ * **Stop after** buttons, then its stop controls (`stopControls`: **Pause** / **Resume**, **Pause now**, **Cut**, **Cut now**, **Abort**); its stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner
  * runs; `tone`, when given, in place of its stage's), then its park, stop and hold, and a slot's `live` rows (`liveRows`) or an idle
  * story's `why`; last, the decisions of the park it waits on, its own or its epic's, to answer
  * there (`parkPanel`).

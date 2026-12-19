@@ -78,6 +78,13 @@ export type RunnerSlot = {
   skipRetro: boolean;
   /** The user paused it (`backlog pause`): the stage says it holds, or holds once its step ends (`storyStage`). */
   paused: boolean;
+  /** Its pause has `now` (`backlog pause --now`), which ends the step under way (`storyStage`: `paused in P2 (now)`). */
+  pauseNow: boolean;
+  /**
+   * Its `running` phase ended partway: its last spend is marked `interrupted`, or its life owes the gate (`gateOwed`),
+   * as a lowering with `now` leaves it (`storyStage`: `idle in P2 (now)`).
+   */
+  endedNow: boolean;
   since: string | null;
   /**
    * Why it waits in its slot before an agent launch, in the words after *waiting* (the lock's `wait` line:
@@ -360,6 +367,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
       areas: spec ? (declaredAreas(backlog, spec) ?? []) : [],
       skipRetro: spec?.skipRetro === true,
       paused: spec?.paused !== undefined,
+      pauseNow: spec?.paused?.now === true,
+      endedNow: state.spent?.at(-1)?.interrupted === true || ("gateOwed" in state && state.gateOwed === true),
       ...parts,
     };
   };

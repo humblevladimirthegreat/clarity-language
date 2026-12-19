@@ -43,8 +43,8 @@ describe("runner-status", () => {
         lockError: null,
       });
       assert.deepEqual(stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null, wait: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null, wait: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, pauseNow: false, endedNow: false, since: null, wait: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, pauseNow: false, endedNow: false, since: null, wait: null },
       ]);
       // The whole text: no load, stale-code, backup, lock, stop or session line follows the lock line.
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
@@ -117,6 +117,13 @@ describe("runner-status", () => {
       assert.match(runnerLine(s), /, idle with no slot: s-idle \(awaiting slot at retro\), s-later \(awaiting slot at P2\), 2 stories merged/);
       assert.equal(stopped.idle[0]!.step, "merge");
       assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(awaiting launch at merge\), /);
+    });
+
+    it("reads a pause's now and a phase ended partway (an interrupted spend, an owed gate) into the stage", () => {
+      const { applied, s } = cases().endedNow.result;
+      assert.deepEqual(applied, [true, true]);
+      assert.deepEqual([...s.stories, ...s.idle].map((x) => [x.id, x.pauseNow, x.endedNow]), [["s-run", true, false], ["s-stop", false, false], ["s-cut", false, true], ["s-owed", false, true], ["s-paused", true, false]]);
+      assert.match(runnerLine(s), /, at s-run \(P2, pausing now\), at s-stop \(stopped at taking up\), idle with no slot: s-cut \(idle in P2 \(now\)\), s-owed \(idle in P2 \(now\)\), s-paused \(paused in P2 \(now\)\), 2 stories merged/);
     });
 
     it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {

@@ -5,7 +5,7 @@
  * branch at a landable cut and moves the rest into a new story, as at the phase cap (conducting.md#cap-cut). The runner
  * writes the phase it cut at into the mark; a later phase, which the cut phase handed off to without reaching a
  * landable cut, stops the story. The mark goes once the cut phase reports `DONE`. A pause holds the story at its next
- * step boundary, its slot freed, until it is taken off.
+ * step boundary, its slot freed, until it is taken off; a pause with `now` ends the step under way at once first.
  */
 import { CUT_RESTS, type CutMark, type CutRest, type Pause, type Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
@@ -37,7 +37,7 @@ export function readPause(root: Checkout, id: string): Pause | null {
   return storeFor(root).story(storyId(id))?.paused ?? null;
 }
 
-/** Pauses story `id` (`on`) or takes its pause off, as `by`. */
-export function setPause(root: Checkout, id: string, on: boolean, by: Who): void {
-  sendCommand(root, { kind: "pause-set", id, on }, by);
+/** Pauses story `id` (`on`), with `now` ending its step under way at once, or takes its pause off, as `by`. */
+export function setPause(root: Checkout, id: string, on: boolean, by: Who, now = false): void {
+  sendCommand(root, { kind: "pause-set", id, on, ...(on && now ? { now: true as const } : {}) }, by);
 }

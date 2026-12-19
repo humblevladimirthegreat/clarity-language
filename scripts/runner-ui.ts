@@ -15,11 +15,12 @@
 // story in a slot of the running runner, its open session (a `claude -p` one, or an agent of the driver session) and that
 // session's last turns (scripts/lib/live-log.ts); `/api/status`'s `live` gives each slot story's live readouts, read from
 // files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,pause-all-now,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
 // `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
-// `stories` as `run-queue --stop` does; `pause` (`{ id, on }`), `cut` (`{ id, reason, now?, rest?, clear? }`) and `abort` (`{ id, reason, then?, force?, retro? }`) run
+// `stories` as `run-queue --stop` does; `pause-all-now` (`{}`) sets `parallel` to 0 as `run-queue --parallel 0 --now` does, with `now` while the runner runs
+// (scripts/lib/runner-settings-store.ts's `askParallel`); `pause` (`{ id, on, now? }`), `cut` (`{ id, reason, now?, rest?, clear? }`) and `abort` (`{ id, reason, then?, force?, retro? }`) run
 // `npm run backlog -- pause | unpause | cut | abort` as the writer `ui` (scripts/lib/runner-ui-stops.ts), 404 for a missing story and 409 with the command's refusal, and `/api/status` gives each
 // story its cut and its handoff's **Landable cut:** line for them; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
@@ -79,7 +80,7 @@ import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyRetro } from "./lib/story-retro.ts";
 import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
-import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
+import { askParallel, sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
@@ -236,6 +237,9 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return replied(setReloadCommand(root, request.body.command));
     case "advice-mark":
       return replied(setAdviceMark(root, request.body.on));
+    case "pause-all-now":
+      // As `run-queue --parallel 0 --now`: with no runner no step is under way to end, so `now` goes only to a live one.
+      return replied(askParallel(root, 0, isRunning(root).running, "ui"));
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
       const running = isRunning(root).running;

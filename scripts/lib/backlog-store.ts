@@ -133,6 +133,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   13: cutMarksInRecords,
   14: stepCellsField,
   15: interruptedMark,
+  16: pauseNowAndGateOwed,
 };
 
 /**
@@ -177,6 +178,14 @@ function stepCellsField(): void {}
  * knows only version 15 from refusing a record that holds it.
  */
 function interruptedMark(): void {}
+
+/**
+ * The step from version 16: a story's pause may hold `now` (`backlog pause --now`, which ends the step under way at
+ * once), and a running story's life `gateOwed`, the mark of a phase whose gate a pause now ended. Every version-16
+ * record is already valid, so the step changes nothing; the raise keeps code that knows only version 16 from refusing
+ * a record that holds either.
+ */
+function pauseNowAndGateOwed(): void {}
 
 /**
  * The step from version 13: a story's record may hold `cut`, its cut mark, and `paused`, its pause. Each cut mark the

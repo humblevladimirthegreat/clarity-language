@@ -11,7 +11,8 @@ import { nextTimeOfDay } from "./runner-stops.ts";
 export { logStamp } from "./run-queue-settings.ts";
 
 export type QueueArgs = {
-  mode: "run" | "stop" | "reload" | "status" | "focus";
+  /** `parallel`: `--parallel N --now`, a settings command that sets `parallel` and ends at once the steps it owes. */
+  mode: "run" | "stop" | "reload" | "status" | "focus" | "parallel";
   resume: boolean;
   ceiling?: number;
   stories?: number;
@@ -108,6 +109,15 @@ export const QUEUE_SPEC = {
         "a story of the standing epic it refills. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
+    now: {
+      type: "boolean",
+      help:
+        "with --parallel N, a settings command and never a launch: set `parallel` to N whether or not the runner runs,\n" +
+        "and while it runs end at once the steps of the stories the lowering owes, those whose step began latest, with\n" +
+        "no pause mark: a phase owner, its fix, the gate, the retro, the applier and the auditor end within 15 seconds, a\n" +
+        "take-up, a rebase, the run merger and the merge run to their end first. Each such story idles with no slot and\n" +
+        "goes on, its phase as a rest and an ended step from its start, when a raise gives it one",
+    },
     "fable-override": {
       type: "boolean",
       help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except a phase owner's whose story names its `model` (the later of the two fable flags wins)",
@@ -156,7 +166,7 @@ export const QUEUE_SPEC = {
   exits: {
     0: [
       "the run ended: no story open, the stories limit reached, a graceful stop, or a stop-at or stop-after reached",
-      "--status printed, --stop or --reload asked, or --focus-epic set",
+      "--status printed, --stop or --reload asked, --focus-epic set, or --parallel N --now set",
     ],
     1: ["the runner's child could not start", "an unexpected error"],
     2: [
@@ -165,6 +175,7 @@ export const QUEUE_SPEC = {
       "no limit: neither --stories nor --ceiling, and none in the runner's settings; or a Claude Code session's launch",
       "--stop or --reload refused: the store refused the settings command (a Claude Code session's, or no settings yet for --reload), or the story to stop after is not open",
       "--focus-epic refused: no epic file has that name, or the store refused it (a Claude Code session's)",
+      "--parallel N --now refused: the store refused it (a Claude Code session's)",
       "node_modules could not be brought in step with the lock file",
       "the backlog's store is not ready (its doctor stops), or at another version than this code",
       "MAX_WORKERS is not a whole number of at least 1",
@@ -183,13 +194,15 @@ const STOP_SHAPE = `--stop [${STOP_WHENS.map((w) => (w === "after-story" ? "afte
 
 /**
  * `QUEUE_SPEC`'s reading of `argv` as `QueueArgs`; a line the spec reads but the runner does not takes throws a
- * `CliRefusal` naming the problem. Of `--stop`, `--status`, `--reload` and `--focus-epic` the last one given sets the mode.
+ * `CliRefusal` naming the problem. Of `--stop`, `--status`, `--reload`, `--focus-epic` and `--now` the last one given
+ * sets the mode; `--now` takes `--parallel N`.
  */
 export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, argv: readonly string[]): QueueArgs {
   const out: QueueArgs = { mode: "run", resume: flags.resume };
   for (const { name } of given) {
     if (name === "stop" || name === "status" || name === "reload") out.mode = name;
     else if (name === "focus-epic") out.mode = "focus";
+    else if (name === "now") out.mode = "parallel";
     else if (name === "fable-override") out.fableOverride = true;
     else if (name === "no-fable-override") out.fableOverride = false;
   }
@@ -200,6 +213,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
   if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
   if (flags["focus-epic"] !== undefined) out.focusEpic = focusWord(flags["focus-epic"]);
+  if (out.mode === "parallel" && out.parallel === undefined) throw new CliRefusal("--now goes with --parallel N: it ends at once the steps the lowering owes");
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);
   if (words.length) {
     if (!flags.stop) throw new CliRefusal(`the runner takes no queue name (there is one queue, the product backlog): ${words[0]}`);

@@ -62,6 +62,12 @@ export const SETTINGS_COMMANDS = [
   /** A merge counted off `stories` (`countedMerge`). */
   z.strictObject({ kind: z.literal("settings-merge-counted") }),
   /**
+   * `--parallel N --now` and **Pause all now** (`user`, `ui`): `parallel` set, and with `now` `parallelNow` on, so the
+   * runner ends at once the steps the lowering owes; with `now` false `parallel` alone, as with no runner running.
+   * The `runner` sends it with no `parallel` and `now` false, which clears `parallelNow` once it has ended them.
+   */
+  z.strictObject({ kind: z.literal("settings-parallel"), parallel: z.number().optional(), now: z.boolean() }),
+  /**
    * A launch's settings (`launchApplied`): its flags; whether a reload started it and whether it is a `--resume`; when
    * it began (`now`); where each story a mark named stood when the launcher read it (`standings`; a story not listed
    * stands open); the `--stop-at` time it resolved; and the run's default ceiling.
@@ -89,8 +95,9 @@ export function isSettingsKind(kind: string): kind is SettingsKind {
 }
 
 /**
- * Who may send each settings command: `user` (the `run-queue` launch, `--stop` and `--reload`), `ui` (the runner UI),
- * `runner` (its count of merges, its clearing of a mark, a reload's launch, and a flagged merge's reload), and the
+ * Who may send each settings command: `user` (the `run-queue` launch, `--stop`, `--reload` and `--parallel N --now`), `ui`
+ * (the runner UI), `runner` (its count of merges, its clearing of a mark or of `parallelNow`, a reload's launch, and a
+ * flagged merge's reload), and the
  * `watcher` and `session` (a flagged merge's reload alone). `agent` is never one: a Claude Code session changes no setting.
  */
 export const SETTINGS_WRITERS: { readonly [K in SettingsKind]: readonly Who[] } = {
@@ -99,6 +106,7 @@ export const SETTINGS_WRITERS: { readonly [K in SettingsKind]: readonly Who[] } 
   "settings-mark": ["user", "ui", "runner"],
   "settings-reload": ["user", "ui", "runner", "watcher", "session"],
   "settings-merge-counted": ["runner"],
+  "settings-parallel": ["user", "ui", "runner"],
   "settings-launch": ["user", "runner"],
 };
 
@@ -153,7 +161,8 @@ function withKeys(base: RunnerSettings, keys: Readonly<Record<string, unknown>>)
 /**
  * The settings after `c`, sent by `by`, over the settings `current` (null for none). Throws an `Error` naming why it is
  * refused: a writer `SETTINGS_WRITERS` does not list for it (a runner, watcher or `session` reload that is not a story's
- * flag, a runner mark that sets one), a command on no settings but `settings-set` and `settings-launch`, a key that is
+ * flag, a runner mark that sets one, a runner's `settings-parallel` that sets anything, a person's with no `parallel`), a
+ * command on no settings but `settings-set`, a mark set, `settings-parallel` and `settings-launch`, a key that is
  * none, and a value the settings' schema refuses.
  */
 export function applySettings(current: RunnerSettings | null, c: SettingsCommand, by: Who): RunnerSettings {
@@ -182,6 +191,16 @@ export function applySettings(current: RunnerSettings | null, c: SettingsCommand
       break;
     case "settings-merge-counted":
       next = countedMerge(current ?? none());
+      break;
+    case "settings-parallel":
+      if (by === "runner") {
+        if (c.parallel !== undefined || c.now) throw new Error("the runner only clears parallelNow");
+        next = { ...(current ?? none()), parallelNow: false };
+      } else {
+        if (c.parallel === undefined) throw new Error(`${by} sets parallel with settings-parallel`);
+        const base = current ?? DEFAULTS;
+        next = { ...base, parallel: c.parallel, parallelNow: c.now || base.parallelNow };
+      }
       break;
     case "settings-launch": {
       const launched = launchApplied(current, c).settings;

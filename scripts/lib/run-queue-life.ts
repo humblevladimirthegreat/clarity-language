@@ -73,13 +73,18 @@ const plannedSchema = z.strictObject({
   held: planHeld,
 });
 
-/** Its phases under way: the phases begun so far, the phase to run, whether it was started before (`rest`), and the phases finished. */
+/**
+ * Its phases under way: the phases begun so far, the phase to run, whether it was started before (`rest`), and the
+ * phases finished. `gateOwed` says the phase's owner handed off but a pause now ended its gate, so the next pass runs
+ * the handoff check and the gate again with no owner session.
+ */
 const runningSchema = z.strictObject({
   status: z.literal("running"),
   ...history,
   phases: z.array(phaseNameSchema),
   phase: phaseNameSchema,
   rest: z.boolean().default(false),
+  gateOwed: z.literal(true).optional(),
   finished: z.array(phaseNameSchema).default([]),
   small: z.boolean().optional(),
   trimmed: z.boolean().optional(),
@@ -397,6 +402,12 @@ export function addFinished(run: StoryRun<Running>, name: PhaseName): StoryRun<R
 export function toPhase(run: StoryRun<Running>, name: PhaseName): StoryRun<Running> {
   const phases = run.life.phases.includes(name) ? run.life.phases : [...run.life.phases, name];
   return withLife(run, { ...run.life, phases, phase: name, rest: false });
+}
+
+/** Story `run` with its phase's gate owed (`on`, a pause now ended it) or not: off leaves no key. */
+export function withGateOwed(run: StoryRun<Running>, on: boolean): StoryRun<Running> {
+  const { gateOwed: _gateOwed, ...life } = run.life;
+  return withLife(run, on ? { ...life, gateOwed: true } : life);
 }
 
 /** Story `run`'s phase started, so a later pass resumes it (`--rest`) rather than starting it fresh. */

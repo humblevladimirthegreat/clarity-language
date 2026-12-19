@@ -149,6 +149,19 @@ describe("run-queue settings", () => {
     assert.equal(limitsLine(settingsOf({ stories: 0 }), 70), "ceiling 70% (default), stories 0 left");
     assert.equal(limitsLine(settingsOf({ stories: 2 })), "ceiling default (use at launch + 20, at most 98%), stories 2 left");
     assert.equal(limitsLine(settingsOf({ ceiling: 90, reload: true })), "ceiling 90%, stories no cap, reload asked");
+    assert.equal(limitsLine(settingsOf({ ceiling: 90, parallelNow: true })), "ceiling 90%, stories no cap, parallel now asked");
+  });
+
+  it("reads parallelNow as a flag, missing as false, and every launch clears it", () => {
+    assert.equal((parseSettingsValue({}) as RunnerSettings).parallelNow, false);
+    assert.equal((parseSettingsValue({ parallelNow: true }) as RunnerSettings).parallelNow, true);
+    assert.equal(parseSettingsValue({ parallelNow: "yes" }), "parallelNow must be true or false");
+    const asked = settingsOf({ ceiling: 90, parallel: 0, parallelNow: true });
+    for (const [flags, reloaded, resumed] of [[{}, false, false], [{}, true, false], [{}, false, true], [{ stories: 2 }, false, false]] as const) {
+      const launched = launchSettings(asked, flags, reloaded, resumed)!;
+      assert.equal(launched.parallelNow, false, JSON.stringify({ flags, reloaded, resumed }));
+      assert.equal(launched.parallel, 0, "the lowered parallel stands");
+    }
   });
 
   it("--stop now sets stories to 0, after-story lowers it to the stories under way and never raises it but from a stop now's 0, clear sets null", () => {

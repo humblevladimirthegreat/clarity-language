@@ -48,6 +48,13 @@ describe("run-queue args", () => {
     assert.throws(() => parseArgs(["now", "--stop"]), /--stop's words come right after it/);
   });
 
+  it("--now with --parallel N is the parallel mode, and refused without it", () => {
+    assert.deepEqual(parseArgs(["--parallel", "0", "--now"]), { mode: "parallel", resume: false, parallel: 0 });
+    assert.deepEqual(parseArgs(["--now", "--parallel", "2"]), { mode: "parallel", resume: false, parallel: 2 });
+    assert.throws(() => parseArgs(["--now"]), (e: unknown) => e instanceof CliRefusal && /^--now goes with --parallel N/.test(e.message));
+    assert.deepEqual(parseArgs(["--parallel", "1", "--now", "--status"]), { mode: "status", resume: false, parallel: 1 }, "a later mode flag wins");
+  });
+
   it("of --stop, --status and --reload the last one given sets the mode", () => {
     assert.deepEqual(parseArgs(["--stop", "now", "--status"]), { mode: "status", resume: false, when: "now" });
     assert.deepEqual(parseArgs(["--status", "--reload"]), { mode: "reload", resume: false });
