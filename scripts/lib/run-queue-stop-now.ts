@@ -1,15 +1,18 @@
 /**
  * The runner's side of the user's controls on a story under way (queues.md#cutting-a-story), besides the plain cut:
- * the pause, which holds a story at its next step boundary and frees its slot; the cut `--now`, which ends the phase
- * under way at once and lands the branch at the landable cut its handoff names; and the abort, which ends the phase
- * under way and lands nothing (`finishAbort`). `scripts/lib/run-queue-phases.ts` and `scripts/run-queue.ts` call them,
- * with the `QueueRun` passed as `tr`.
+ * the pause, which holds a story at its next step boundary and frees its slot, and with `now` ends the step under way
+ * first, its work kept; a lowering of `parallel` with `now`, which does the same for the slots it owes, with no mark;
+ * the cut `--now`, which ends the phase under way at once and lands the branch at the landable cut its handoff names;
+ * and the abort, which ends the phase under way and lands nothing (`finishAbort`). `scripts/lib/run-queue-phases.ts`
+ * and `scripts/run-queue.ts` call them, with the `QueueRun` passed as `tr`.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { assertNever } from "../../src/assert.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { finishAbort } from "../backlog.ts";
+import type { Pause } from "./backlog-record.ts";
 import { loadFiles, type StoryFile, storyFileText } from "./backlog-files.ts";
 import { mainCheckout, type RunCheckout } from "./checkouts.ts";
 import { h2Sections, landableCut } from "./handoff-check.ts";
@@ -20,7 +23,7 @@ import { narrow } from "./run-queue-life.ts";
 import { SlotEnd } from "./run-queue-modes.ts";
 import { phaseGate, runRetro } from "./run-queue-phases.ts";
 import { acceptSplit } from "./run-queue-split.ts";
-import type { Transport } from "./run-queue-settings.ts";
+import { type RunnerSettings, standingOf, type Transport } from "./run-queue-settings.ts";
 import { type AbortMark, readAbort } from "./story-abort.ts";
 import { type CutMark, type CutRest, readCut, readPause, writeCut } from "./story-cut.ts";
 
@@ -30,24 +33,71 @@ export const STOP_POLL_MS = 15_000;
 /** Where an idea a cut `--now` cuts its rest back to goes: the folder of ideas an AI process wrote (`ideas.md#folder-and-links`). */
 export const REST_IDEAS_DIR = `${IDEAS_DIR}/agent-created`;
 
-/** A mark that ends a story's phase under way at once: its abort, else a cut with `now`. */
-export type StopNow = { kind: "abort"; mark: AbortMark } | { kind: "cut"; mark: CutMark };
+/**
+ * A mark that ends a story's step under way at once: its abort, a cut with `now`, a pause with `now`, or the slot a
+ * lowering of `parallel` with `now` owes (`owed`, the story in `QueueRun.owedNow`).
+ */
+export type StopNow = { kind: "abort"; mark: AbortMark } | { kind: "cut"; mark: CutMark } | { kind: "pause"; mark: Pause } | { kind: "owed" };
 
-/** Story `id`'s mark that ends its phase under way at once (`StopNow`), read from its record; null when it has none. */
+/**
+ * Whether `stop` keeps the story's work and holds it off its slot, so the step it ended goes on later (a phase as its
+ * rest, any other step from its start): a pause now or an owed slot. An abort or a cut now throws the work away.
+ */
+export function holdsWork(stop: StopNow | null): boolean {
+  return stop?.kind === "pause" || stop?.kind === "owed";
+}
+
+/**
+ * Story `id`'s mark that ends its step under way at once (`StopNow`), read from its record, in that order; null when it
+ * has none. The settings are read first, so a lowering of `parallel` with `now` is acted on within a poll of any
+ * watch (`QueueRun.refreshLimits`, `endOwedNow`).
+ */
 export function stopNowOf(tr: QueueRun, id: string): StopNow | null {
   const abort = readAbort(tr.deps.root, id);
   if (abort !== null) return { kind: "abort", mark: abort };
   const cut = readCut(tr.deps.root, id);
-  return cut?.now ? { kind: "cut", mark: cut } : null;
+  if (cut?.now) return { kind: "cut", mark: cut };
+  const pause = readPause(tr.deps.root, id);
+  if (pause?.now) return { kind: "pause", mark: pause };
+  tr.refreshLimits();
+  return tr.owedNow.has(id) ? { kind: "owed" } : null;
 }
 
+/** The log's words for `mark`, after the story's id: `is paused now, by user at …`. */
+function stopWords(mark: StopNow): string {
+  switch (mark.kind) {
+    case "abort":
+      return `is aborted (${mark.mark.reason}), by ${mark.mark.by}`;
+    case "cut":
+      return `is cut now (${mark.mark.reason}), by ${mark.mark.by}`;
+    case "pause":
+      return `is paused now, by ${mark.mark.by} at ${mark.mark.at}`;
+    case "owed":
+      return "gives up its slot now, for parallel lowered with now";
+    default:
+      return assertNever(mark, "stop-now kind");
+  }
+}
+
+/** What a watched step settled to (`value`), and the mark that ended it at once (`ended`); null when it ended by itself. */
+export type Watched<T> = { value: T; ended: StopNow | null };
+
 /**
- * Waits for `run`, an owner's session of story `id`, reading the story's marks every `STOP_POLL_MS`: once it has an
- * abort or a cut `--now` (`stopNowOf`), its phase is ended at once (`deps.endPhase`, by `transport`), the other slots'
- * stories running on, and `run` settles as the ended session does. The reads end with `run`.
+ * How a step is watched: the transport its agents run under, which `deps.endPhase` ends; `what` the log names (`its
+ * gate`); and `ends`, which marks end it, every one when not given (a phase's owner, its fix and its gate).
  */
-export async function watched<T>(tr: QueueRun, id: string, transport: Transport, run: Promise<T>): Promise<T> {
+export type WatchedStep = { transport: Transport; what: string; ends?: (mark: StopNow) => boolean };
+
+/**
+ * Runs `run`, a step of story `id`, reading the story's marks every `STOP_POLL_MS` while it runs: once it has one that
+ * ends the step (`stopNowOf`, `step.ends`), the step is ended at once (`deps.endPhase`, by `step.transport`), the other
+ * slots' stories running on, and `run` settles as the ended step does. `run` is given `ended`, true from then on, so a
+ * step of several processes (the gate's verify and test, the optimize's relaunch) starts no next one. The reads end
+ * with `run`; the mark that ended it comes back with its value.
+ */
+export async function watched<T>(tr: QueueRun, id: string, step: WatchedStep, run: (ended: () => boolean) => Promise<T>): Promise<Watched<T>> {
   let live = true;
+  const state: { ended: StopNow | null } = { ended: null };
   const watch = async (): Promise<void> => {
     while (live) {
       await tr.deps.stopPoll();
@@ -56,20 +106,22 @@ export async function watched<T>(tr: QueueRun, id: string, transport: Transport,
       try {
         mark = stopNowOf(tr, id);
       } catch (e) { // fallback: user input that is reported: a mark that does not read stops the story at the next boundary, which reads it again
-        tr.deps.log(`run-queue: ${id}: its marks did not read while its phase runs (${(e as Error).message})`);
+        tr.deps.log(`run-queue: ${id}: its marks did not read while ${step.what} runs (${(e as Error).message})`);
         continue;
       }
-      if (mark === null) continue;
-      tr.deps.log(`run-queue: ${id} is ${mark.kind === "abort" ? "aborted" : "cut now"} (${mark.mark.reason}), by ${mark.mark.by}: its phase under way ends at once`);
-      const end = await tr.deps.endPhase(id, transport);
-      tr.deps.log(`run-queue: ${id}: ${end.line}${end.ended ? "" : "; the runner waits for the phase to end by itself"}`);
+      if (mark === null || !(step.ends?.(mark) ?? true)) continue;
+      state.ended = mark;
+      tr.deps.log(`run-queue: ${id} ${stopWords(mark)}: ${step.what} ends at once`);
+      const end = await tr.deps.endPhase(id, step.transport);
+      tr.deps.log(`run-queue: ${id}: ${end.line}${end.ended ? "" : `; the runner waits for ${step.what} to end by itself`}`);
       return;
     }
   };
-  // fallback: best-effort cleanup: a watch that fails leaves the phase to end by itself, and the next boundary reads the mark
+  // fallback: best-effort cleanup: a watch that fails leaves the step to end by itself, and the next boundary reads the mark
   const watching = watch().catch((e: unknown) => tr.deps.log(`run-queue: ${id}: the watch on its marks failed: ${(e as Error).message}`));
   try {
-    return await run;
+    const value = await run(() => state.ended !== null);
+    return { value, ended: state.ended };
   } finally {
     live = false;
     void watching;
@@ -77,18 +129,77 @@ export async function watched<T>(tr: QueueRun, id: string, transport: Transport,
 }
 
 /**
- * Holds story `id` at the step boundary `at` when it is paused (`backlog pause`): its slot is given up with no stop
- * recorded, and the pick passes it over until the pause is taken off (`pickStory`). Returns when it is not paused.
+ * Holds story `id` at the step boundary `at` when it is paused (`backlog pause`, with `now` or not): its slot is given
+ * up with no stop recorded, and the pick passes it over until the pause is taken off (`pickStory`). Returns when it is
+ * not paused.
  */
 export async function pauseHold(tr: QueueRun, id: string, at: string): Promise<void> {
   const pause = readPause(tr.deps.root, id);
   if (pause === null) return;
-  return tr.giveUpSlot(id, `run-queue: ${id} is paused, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
+  return tr.giveUpSlot(id, `run-queue: ${id} is paused${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
+}
+
+/**
+ * Gives up story `id`'s slot at the step boundary `at` when a lowering of `parallel` with `now` owes it
+ * (`QueueRun.owedNow`): no mark and no stop is recorded, and the runner carries it on before any new story once a slot
+ * frees, as at a plain lowering (`yieldOverParallel`). Returns when it is not owed.
+ */
+export async function owedHold(tr: QueueRun, id: string, at: string): Promise<void> {
+  if (!tr.owedNow.delete(id)) return;
+  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot at ${at}: parallel ${tr.settings.parallel} was lowered with now; it goes on before any new story once a slot frees`);
+}
+
+/** Both holds at the step boundary `at` of story `id`'s phase: its pause (`pauseHold`), then an owed slot (`owedHold`). */
+export async function phaseHolds(tr: QueueRun, id: string, at: string): Promise<void> {
+  await pauseHold(tr, id, at);
+  await owedHold(tr, id, at);
+}
+
+/**
+ * Before story `id`'s end step `at` (the audit, the retro, the optimize, the rebase): a pause with `now` or an owed slot
+ * holds it there, its slot freed, so the step runs from its start when the story goes on; a plain pause does not, since
+ * a story's end once begun runs on to its merge.
+ */
+export async function endStepHold(tr: QueueRun, id: string, at: string): Promise<void> {
+  if (readPause(tr.deps.root, id)?.now) await pauseHold(tr, id, at);
+  await owedHold(tr, id, at);
+}
+
+/**
+ * Story `id`'s end step `what` (the audit, the retro, the optimize) ended at once by `mark`, a pause now or an owed slot
+ * (`watched` with `holdsWork`): the step's spend is recorded, and the story gives up its slot with no stop, its journal
+ * still naming the step, so the step runs again from its start when the story goes on.
+ */
+export async function endStepEnded(tr: QueueRun, id: string, what: string, mark: StopNow): Promise<never> {
+  if (mark.kind === "owed") tr.owedNow.delete(id);
+  const why = mark.kind === "owed" ? `parallel ${tr.settings.parallel} was lowered with now` : "it is paused now";
+  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot with ${what} ended partway: ${why}; ${what} runs again from its start when it goes on, with no stop recorded`);
+}
+
+/**
+ * A lowering of `parallel` with `now` read in the settings `read` (`parallelNow`, `run-queue --parallel N --now`):
+ * the slots it still owes are taken as stories owed now (`QueueRun.takeOwedNow`, those whose current step began
+ * latest), each one's step ended by its watch within a poll (`stopNowOf`), and one in a step that runs on (the take-up, a
+ * rebase, the run merger, the merge) giving its slot up once that step ends (`owedHold`). Then the key is cleared as
+ * the runner, and the settings after it are the run's (`current`), so the next read of the same settings acts on
+ * nothing; a clear the store refuses leaves `read` with `parallelNow` off as the run's. Returns them.
+ */
+export function endOwedNow(tr: QueueRun, read: RunnerSettings): RunnerSettings {
+  const owed = tr.mode.idles ? tr.takeOwedNow() : [];
+  const { parallel } = standingOf(read);
+  const one = owed.length === 1;
+  tr.deps.log(owed.length ? `run-queue: parallel ${parallel}, lowered with now: ${owed.join(", ")} ${one ? "ends its step" : "end their steps"} at once and give${one ? "s" : ""} up ${one ? "its slot" : "their slots"}, a phase going on as its rest` : `run-queue: parallel ${parallel}, lowered with now: no slot is owed, so no step ends`);
+  const sent = tr.deps.setSettings({ kind: "settings-parallel", now: false });
+  if (sent.ok) tr.readKey = JSON.stringify(sent.settings);
+  else tr.deps.log(`run-queue: parallelNow was not cleared in the store (${sent.refusal}); this run acts on it once`);
+  tr.current = sent.ok ? sent.settings : { ...read, parallelNow: false };
+  return tr.current;
 }
 
 /**
  * The marks of story `id` at `finishing`, before its end steps (`RunMode.finishEnd`): an abort is carried out
  * (`carryOutAbort`), and a pause holds the story while no end step has begun (`pauseHold`); a merge once begun runs on.
+ * A pause now or an owed slot holds it before each end step too, which each step reads itself (`endStepHold`).
  */
 export async function finishMarks(tr: QueueRun, id: string): Promise<void> {
   const abort = readAbort(tr.deps.root, id);

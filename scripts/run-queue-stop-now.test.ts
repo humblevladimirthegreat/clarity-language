@@ -6,9 +6,10 @@ import { describe, it } from "node:test";
 import { HANDOFF_SECTIONS } from "./lib/handoff-check.ts";
 import { DONE_STORIES_DIR } from "./lib/plan-paths.ts";
 import { clusterCommit, doneBullets, holdingIds, REST_IDEAS_DIR, trimmedStory } from "./lib/run-queue-stop-now.ts";
-import { limitsOf, putStory, storyOf, until, world } from "./lib/run-queue-world.ts";
+import { limitsOf, loneOf, putStory, storyOf, until, world, writeStoryFileOf, type World } from "./lib/run-queue-world.ts";
+import type { Transport } from "./lib/run-queue-settings.ts";
 import { writeAbort } from "./lib/story-abort.ts";
-import { readCut, setPause, writeCut } from "./lib/story-cut.ts";
+import { readCut, readPause, setPause, writeCut } from "./lib/story-cut.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { QueueRun } from "./run-queue.ts";
 
@@ -171,6 +172,122 @@ describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", ()
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual([w.owners[0]!.cut, w.owners[0]!.cutRest], ["scope grew", "drop"]);
     assert.match(w.story("alpha").stop?.reason ?? "", /but the user's cut drops the rest in place of a new story/);
+  });
+});
+
+/** The steps a pause now ends at once, each held in its fake until the runner ends it (`World.gate`). */
+const ENDED_STEPS = ["owner", "fix", "gate", "auditor", "retro", "optimize"] as const;
+type EndedStep = (typeof ENDED_STEPS)[number];
+
+/**
+ * A world whose story `alpha`, of two phases, is held in step `step` under `transport`, with `started` true once the
+ * step runs: the owner of phase 1; the fix of phase 1's gate, whose first test fails; the gate's verify; the auditor of
+ * a refill that added story `opt-a`; the retro; the optimize.
+ */
+function heldWorld(step: EndedStep, transport: Transport): { w: World; started: () => boolean } {
+  const w = world(["alpha"], { phases: 2 });
+  w.usage = [10];
+  w.limits = limitsOf({ ceiling: 98, transport });
+  const wt = w.deps.worktree("alpha");
+  if (step === "owner") w.gate("alpha", "1");
+  if (step === "fix") {
+    let failed = false;
+    w.npmHook = (_cwd, script) => {
+      if (script !== "test" || failed) return null;
+      failed = true;
+      w.gate("alpha", "1");
+      return false;
+    };
+  }
+  if (step === "gate") w.gate("alpha", "verify");
+  if (step === "auditor") {
+    putStory(w.root, storyOf("alpha", { kind: "refill" }));
+    w.gitHook = (cwd, args) => (cwd === wt && args.join(" ") === "merge-base main HEAD" ? { ok: true, out: "base\n" } : args[0] === "diff" && args.includes("--diff-filter=A") ? { ok: true, out: "docs/backlog/stories/opt-a.md\0" } : null);
+    w.onPhase = (_cwd, _id, phase) => {
+      if (phase === "2") writeStoryFileOf(wt, loneOf("opt-a", null));
+      return undefined;
+    };
+  }
+  if (step === "auditor" || step === "retro" || step === "optimize") w.gate("alpha", step);
+  const held = step === "owner" ? "alpha:1" : step === "gate" ? "alpha:verify" : `alpha:${step}`;
+  return { w, started: step === "fix" ? () => w.owners.some((o) => o.gate !== undefined) : () => w.started.includes(held) };
+}
+
+describe("run-queue: a pause now (queues.md#cutting-a-story)", () => {
+  for (const transport of ["process", "session"] as const) {
+    for (const step of ENDED_STEPS) {
+      it(`ends the ${step} at once under ${transport}, keeps the story's work with no stop, and the step goes on when the pause lifts`, async () => {
+        const { w, started } = heldWorld(step, transport);
+        const run = new QueueRun(w.deps, { resume: false }).run();
+        await until(started);
+        setPause(w.root, "alpha", true, "user", true);
+        w.pollNow();
+        assert.equal(await run, 0, w.lines.join("\n"));
+        assert.deepEqual(w.ended, [`alpha ${transport}`], w.lines.join("\n"));
+        const held = w.story("alpha");
+        assert.deepEqual([held.stop, readPause(w.root, "alpha")?.now], [undefined, true]);
+        const phaseStep = step === "owner" || step === "fix" || step === "gate";
+        assert.equal(held.status, phaseStep ? "running" : "finishing");
+        // A phase's owner or fix that ended partway has its spend marked so; an ended gate is owed.
+        if (step === "owner" || step === "fix") assert.equal(held.spent?.at(-1)?.interrupted, true);
+        if (step === "gate") assert.equal("gateOwed" in held && held.gateOwed, true);
+        const ended = step === "fix" ? "its handoff fix" : step === "owner" ? "its phase under way" : `its ${step === "auditor" ? "audit" : step}`;
+        assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha is paused now, by user") && l.endsWith(`${ended} ends at once`)), w.lines.join("\n"));
+        setPause(w.root, "alpha", false, "user");
+        w.limits = limitsOf({ ceiling: 98, transport });
+        assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+        assert.equal(w.story("alpha").status, "done", w.lines.join("\n"));
+        // A phase goes on as its rest under `--ended`, an owed gate runs with no owner, and an end step from its start.
+        const owners = w.phases.filter((p) => p.startsWith("alpha:1"));
+        if (step === "owner") assert.deepEqual([owners, w.owners[1]?.ended], [["alpha:1:ended", "alpha:1:rest"], true]);
+        if (step === "fix") assert.deepEqual([owners, w.owners[2]?.ended], [["alpha:1", "alpha:1:ended", "alpha:1:rest"], true]);
+        if (step === "gate") assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
+        const roles = w.agents.map((a) => a.role);
+        if (step === "auditor") assert.deepEqual(roles, ["auditor", "auditor", "retro"]);
+        if (step === "retro") assert.deepEqual(roles, ["retro", "retro"]);
+        if (step === "optimize") assert.equal(w.detached.filter((d) => d.includes(" optimize ")).length, 2);
+      });
+    }
+  }
+
+  it("lets the take-up run on, the story holding before its first phase", async () => {
+    const w = world(["alpha"], { phases: 2 });
+    w.usage = [10];
+    const make = w.deps.makeWorktree;
+    w.deps.makeWorktree = (id) => {
+      setPause(w.root, id, true, "user", true);
+      return make(id);
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([w.ended, w.started, w.story("alpha").status], [[], [], "running"]);
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha is paused now, by user") && l.includes("it holds at phase 1")), w.lines.join("\n"));
+  });
+
+  it("lets a rebase and its run merger run on, the story holding after the rebase", async () => {
+    const w = world(["alpha"], { phases: 2 });
+    w.usage = [10];
+    // Main has moved, and the rebase conflicts, so the run merger settles it.
+    w.gitHook = (cwd, args) => (cwd === w.root && args.join(" ") === "merge-base --is-ancestor main run/alpha" ? { ok: false, out: "", reason: "other" } : args.join(" ") === "rebase main" ? { ok: false, out: "CONFLICT", reason: "conflict" } : null);
+    const agent = w.deps.agent;
+    w.deps.agent = async (launch) => {
+      if (launch.role !== "run-merger") return agent(launch);
+      setPause(w.root, "alpha", true, "user", true);
+      return { session: "s-merger", exit: 0, result: { outcome: "rebased" }, log: "log" };
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([w.ended, w.started], [[], []]);
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha is paused now, by user") && l.includes("it holds at phase 1")), w.lines.join("\n"));
+  });
+
+  it("lets the merge run on to the story's end", async () => {
+    const w = world(["alpha"], { phases: 1 });
+    w.usage = [10];
+    w.gitHook = (cwd, args) => {
+      if (cwd === w.root && args[0] === "merge" && args[1] === "--no-ff") setPause(w.root, "alpha", true, "user", true);
+      return null;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([w.ended, w.merges, w.story("alpha").status], [[], ["alpha"], "done"]);
   });
 });
 

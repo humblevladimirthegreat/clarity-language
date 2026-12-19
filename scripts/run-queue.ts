@@ -101,7 +101,7 @@ import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
-import { askFocus, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
+import { askFocus, askParallel, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, focusEpicOf, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
@@ -109,7 +109,7 @@ import { cloudHeldBy, cloudIds } from "./lib/run-story-cloud.ts";
 import { claimIds, elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, DRIVER_WAIT, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
+import { askReload, askStop, DRIVER_WAIT, isRunning, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
 import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
@@ -119,7 +119,7 @@ import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
-import { finishMarks } from "./lib/run-queue-stop-now.ts";
+import { endOwedNow, finishMarks } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
@@ -165,8 +165,9 @@ export type Deps = {
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
   /**
-   * Ends story `id`'s phase under way at once (`endStoryPhase` of run-queue-procs.ts), by `transport`, for a cut `--now`
-   * or an abort: the other slots' stories run on. `ended` says whether it ended, `line` what happened.
+   * Ends story `id`'s step under way at once (`endStoryPhase` of run-queue-procs.ts), by `transport`, for a mark that
+   * ends it (`StopNow` of run-queue-stop-now.ts: a cut `--now`, an abort, a pause now, an owed slot): the other slots'
+   * stories run on. `ended` says whether it ended, `line` what happened.
    */
   endPhase(id: string, transport: Transport): Promise<{ ended: boolean; line: string }>;
   /** Settles after `STOP_POLL_MS` (run-queue-stop-now.ts) without keeping the process alive: the wait between reads of a running phase's marks. */
@@ -284,8 +285,22 @@ export class QueueRun {
   }
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
-  /** The stories in `busy` giving up their slot for a lowered `parallel` (`yieldOverParallel`), until the loop takes the slot out. */
+  /** The stories in `busy` giving up their slot for a lowered `parallel` (`yieldOverParallel`, `takeOwedNow`), until the loop takes the slot out. */
   readonly leaving = new Set<string>();
+  /**
+   * The stories a lowering of `parallel` with `now` owes their slots at once (`takeOwedNow`), by id: each one's watch
+   * ends its step (`stopNowOf`), and it gives up its slot at its next boundary (`owedHold`), or its slot ends first.
+   */
+  readonly owedNow = new Set<string>();
+  /**
+   * When each story in a slot began its current step, as the order of what this process told the lock: its step
+   * (`deps.step`, the lock's `stepAt`) with its count, and its phase (`deps.phaseStart`, `phaseAt`; at first its take-up,
+   * `start`). The larger count began later. `takeOwedNow` reads them; a slot's end drops its story's.
+   */
+  private readonly stepAt = new Map<string, { step: RunStep; n: number }>();
+  private readonly phaseAt = new Map<string, number>();
+  /** The count of starts `stepAt` and `phaseAt` were told, the order they keep. */
+  private starts = 0;
   /** The order each story was first taken up, by id (`seqOf`): its `takenUp` in milliseconds; a story back in a slot keeps its place. */
   readonly seqs = new Map<string, number>();
   /** The latest `takenUp` known, in milliseconds, so a new one comes after it (`nextTakenUp`); null until first needed. */
@@ -365,7 +380,8 @@ export class QueueRun {
     }
     this.current = read;
     this.countedOut = false;
-    return read;
+    // A lowering with `now` (`--parallel N --now`, **Pause all now**): the slots it owes end their steps at once.
+    return read.parallelNow ? endOwedNow(this, read) : read;
   }
 
   /**
@@ -396,6 +412,15 @@ export class QueueRun {
     const out: Deps = {
       ...base,
       log,
+      step: (id, step) => {
+        if (step === null) this.stepAt.delete(id);
+        else if (this.stepAt.get(id)?.step !== step) this.stepAt.set(id, { step, n: ++this.starts });
+        base.step(id, step);
+      },
+      phaseStart: (id, keep) => {
+        if (!keep || !this.phaseAt.has(id)) this.phaseAt.set(id, ++this.starts);
+        base.phaseStart(id, keep);
+      },
       agent: async (launch) => {
         const what = `${launch.id} ${launch.role}${launch.tag ? `[${launch.tag}]` : ""}`;
         for (;;) {
@@ -553,6 +578,9 @@ export class QueueRun {
       stopHold(this, null);
       this.busy.splice(this.busy.indexOf(slot), 1);
       this.leaving.delete(slot.id);
+      this.owedNow.delete(slot.id);
+      this.stepAt.delete(slot.id);
+      this.phaseAt.delete(slot.id);
       this.waits.delete(slot.id);
       try {
         const ended = this.mode.exit(ok, error);
@@ -803,14 +831,33 @@ export class QueueRun {
   }
 
   /**
+   * Takes the slots a lowered `parallel` still owes (`owed`, brought down first by `clampOwed`) as stories owed now
+   * (`owedNow`), for a lowering with `now` (`endOwedNow`): those staying in slots whose current step began latest
+   * (`stepAt`, else `phaseAt`), which have the least to lose. Each leaves its slot (`leaving`). Returns their ids.
+   */
+  takeOwedNow(): string[] {
+    this.clampOwed(this.claims(loadBacklog(this.deps.root, this.deps.now())).length);
+    const startOf = (id: string): number => this.stepAt.get(id)?.n ?? this.phaseAt.get(id) ?? 0;
+    const staying = this.busy.filter((s) => !this.leaving.has(s.id)).map((s) => s.id);
+    const owed = staying.sort((a, b) => startOf(b) - startOf(a)).slice(0, Math.max(0, this.owed));
+    this.owed -= owed.length;
+    for (const id of owed) {
+      this.owedNow.add(id);
+      this.leaving.add(id);
+    }
+    return owed;
+  }
+
+  /**
    * Brings the slots owed down to what the stories staying in slots and the `claims` are over `parallel` now, at each
    * read of the claims (`fill`, `raised`'s polls, `owedSlot`): a claim released meanwhile lowers what is owed, and a
-   * claim made later adds nothing to it.
+   * claim made later adds nothing to it. The settings are read first, since a read may take owed slots (`takeOwedNow`).
    */
   private clampOwed(claims: number): void {
+    const { parallel } = this.settings;
     if (this.owed <= 0) return;
     const staying = this.busy.filter((s) => !this.leaving.has(s.id)).length;
-    this.owed = Math.max(0, Math.min(this.owed, staying + claims - this.settings.parallel));
+    this.owed = Math.max(0, Math.min(this.owed, staying + claims - parallel));
   }
 
   /** What each story in a slot waits for before an agent launch, as `waitInSlot` last wrote it, by id. */
@@ -865,6 +912,8 @@ export class QueueRun {
     // In the list before any of its code runs, so its own first steps see it under way.
     const at = this.busy.findIndex((s) => s.seq > slot.seq);
     this.busy.splice(at < 0 ? this.busy.length : at, 0, slot);
+    // Its take-up is its first step's start, for which slots a lowering with `now` takes (`takeOwedNow`).
+    this.phaseAt.set(id, ++this.starts);
     this.deps.stories(this.busy.map((s) => s.id));
     slot.done = this.slot
       .run(id, async () => {
@@ -1388,6 +1437,13 @@ async function main(): Promise<void> {
   }
   if (args.mode === "focus") {
     const asked = askFocus(REPO_ROOT, args.focusEpic ?? null, settingsWriter());
+    (asked.ok ? console.log : console.error)(asked.message);
+    if (!asked.ok) process.exit(2);
+    return;
+  }
+  if (args.mode === "parallel") {
+    // A settings command, never a launch: with no live runner no step is under way to end, so `now` goes only to a live one.
+    const asked = askParallel(REPO_ROOT, args.parallel!, isRunning(REPO_ROOT).running, settingsWriter());
     (asked.ok ? console.log : console.error)(asked.message);
     if (!asked.ok) process.exit(2);
     return;

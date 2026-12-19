@@ -1,7 +1,7 @@
 // The fake world for the runner's tests: a temp main checkout, fake agents, phases and git.
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
-import { join, dirname, relative } from "node:path";
+import { basename, join, dirname, relative } from "node:path";
 import { mock } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
@@ -132,7 +132,7 @@ export type World = {
   costs: Map<string, Map<string, number>>;
   phases: string[];
   /** Each phase call as it ends, `id:phase`, with `:rest` for a rest and `:fix` for a handoff fix. */
-  /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
+  /** Each phase call as it begins, `id:phase`, and each call of a gated step (`gate`), `id:step`; `phases` records each phase as it ends. */
   started: string[];
   /** Each phase call's launch as it begins: `id:phase`, and what `deps.phase` was given. */
   owners: ({ phase: string } & PhaseLaunch)[];
@@ -156,7 +156,11 @@ export type World = {
   outcomesBy: Record<string, string[]>;
   /** Answers a usage reading by its label (`before <id>.md phase X`) before the shared `usage` queue; null to fall through. */
   usageAt: ((label: string) => Reading | null) | null;
-  /** Makes story `id`'s `phase` call await until the returned release runs. */
+  /**
+   * Makes story `id`'s `phase` call await until the returned release runs; or with `phase` a step's name, its call in
+   * story `id`'s run worktree: the gate's npm `verify` or `test`, the `retro` or `auditor` agent, the `optimize`.
+   * A step the runner ends meanwhile (`deps.endPhase`) fails as an ended process does.
+   */
   gate(id: string, phase: string): () => void;
   /** Answers the handoff a phase that does not end the story writes, by story, phase and whether it is a fix; null for the default (`handoffWith`). */
   handoffHook: ((id: string, phase: string, fix: boolean) => string | null) | null;
@@ -192,7 +196,7 @@ export type World = {
   tickNow(): void;
   /** Ends the waits between reads of a running phase's marks begun so far (`deps.stopPoll`); a wait never ends otherwise. */
   pollNow(): void;
-  /** Each phase the run ended at once (`deps.endPhase`), `<id> <transport>`: its gate, if any, is released, and the phase fails as an ended `conduct` does. */
+  /** Each step the run ended at once (`deps.endPhase`), `<id> <transport>`: its gate, if any, is released, and the step fails as an ended `conduct`, `npm` or agent does. */
   ended: string[];
   /** The retro's exit code. */
   retroExit: number;
@@ -298,8 +302,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   const polls: (() => void)[] = [];
   /** Each gated phase's release, by `id:phase`, so an ended phase lets its call go on. */
   const releases = new Map<string, () => void>();
-  /** The stories whose phase under way was ended (`deps.endPhase`): the phase call fails once its gate opens. */
+  /** The stories whose step under way was ended (`deps.endPhase`): the phase or step call fails once its gate opens. */
   const killed = new Set<string>();
+  /**
+   * Waits at story `id`'s gate for `step` (`gate`), when one is set, noting the call in `started` as `id:step`; true
+   * when the runner ended the step meanwhile, so the fake fails as an ended process does. With no gate there is
+   * nothing to end.
+   */
+  const held = async (id: string, step: string): Promise<boolean> => {
+    const gate = gates.get(`${id}:${step}`);
+    if (gate === undefined) return false;
+    w.started.push(`${id}:${step}`);
+    await gate;
+    return killed.delete(id);
+  };
   const read =(id: string) => {
     const run = runOf(root, id);
     return { ...storyOfRun(run), ...saveParts(run).state };
@@ -524,6 +540,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     agent: async (launch): Promise<AgentRun> => {
       w.agents.push(launch);
       if (w.driverGone !== null) return { session: `s-${w.agents.length}`, exit: 1, result: null, log: "log", driver: w.driverGone };
+      if (await held(launch.id, launch.role)) return { session: `s-${w.agents.length}`, exit: 143, result: null, log: "log" };
       const result: unknown = null;
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
@@ -571,13 +588,17 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return r.ok ? { ok: true, out: r.out.trim() } : r;
     }),
     gitRaw,
-    npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
+    npm: async (cwd, script, ...args) => {
+      if (await held(basename(cwd), script)) return false;
+      return w.npmHook?.(cwd, script, args) ?? true;
+    },
     npmCi: async (checkout, log) => {
       w.npmCis.push({ checkout, log });
       return w.npmCiHook?.(checkout, log) ?? true;
     },
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
+      if (args.includes("optimize") && (await held(basename(cwd), "optimize"))) return 143;
       return 0;
     },
     capture: async (cwd, command, args) => {

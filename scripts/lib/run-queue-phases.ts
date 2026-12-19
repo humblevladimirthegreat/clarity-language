@@ -25,7 +25,8 @@ import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, checkerAgent, contextTokens, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
+import { type NewStepCost, type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
+import type { Command } from "./backlog-commands.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
@@ -41,7 +42,7 @@ import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
 import { clearCut, type CutMark, type CutRest, readCut, writeCut } from "./story-cut.ts";
-import { carryOutAbort, cutNow, pauseHold, stopNowOf, watched } from "./run-queue-stop-now.ts";
+import { carryOutAbort, cutNow, endStepEnded, endStepHold, holdsWork, phaseHolds, stopNowOf, watched } from "./run-queue-stop-now.ts";
 import { readAbort } from "./story-abort.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
@@ -69,13 +70,15 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       return;
     }
     // The owner runs at the story's own `effort`, with no default: a story with none stops for its writer to set one.
-    if (story.spec.effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
+    const effort = story.spec.effort;
+    if (effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
     // A cut `--now` lands the landable cut the handoff names, with no owner unless none of its commits is named for
-    // it; a pause holds the story here, before a phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
+    // it; a pause, with `now` or not, and a slot a lowering of `parallel` with `now` owes hold the story here, before a
+    // phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
     const marked = marks(() => readCut(tr.deps.root, id));
     if (marked?.now && (await cutNow(tr, id, cwd, phase, marked)) === "landed") continue;
     const at = `phase ${phase}${story.life.rest ? " (rest)" : ""}`;
-    await pauseHold(tr, id, at);
+    await phaseHolds(tr, id, at);
     const { phaseCap } = tr.settings;
     // A cut (`backlog cut`, queues.md#cutting-a-story) makes the next phase the story's final one; a phase after the
     // cut's stops the story, since the cut phase handed off without reaching a landable cut.
@@ -96,8 +99,17 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // Read once, so the driver check and the owner's launch agree: a change of `transport` between the two would
     // otherwise send a launch to a driver no check had found (queues.md#the-driver-session).
     const transport = sessionTransport(tr);
+    // A phase whose owner handed off but whose gate a mark ended (`gateOwed`): the handoff check and the gate run again
+    // with no owner session, so no rebase, reading, ceiling or driver is waited for; a fix waits for its driver as ever.
+    if (story.life.gateOwed) {
+      tr.deps.log(`run-queue: ${id} phase ${phase}'s gate ended partway: the handoff check and the gate run again, with no owner session`);
+      await checkPhase(tr, { id, cwd, phase, launch: ownerLaunch(tr, story, phase, cut, effort, transport), transport, ended: null, outcome: "HANDOFF" });
+      continue;
+    }
     // The rebase needs no driver session: a conflict's run merger waits for one in the slot (`QueueRun.logged`).
     await tr.mode.rebaseBeforePhase(tr, id, cwd, phase);
+    // A mark that came during the rebase or its run merger holds the story here, the rebase run on to its end.
+    await phaseHolds(tr, id, at);
     // A failed reading, the ceiling and a missing driver session each hold the story in its slot with nothing
     // recorded, for a poll at a time (`waitHere`): each poll is a pass of its own, which reads the marks, the
     // settings and the reading again. A cloud run stops the runner on the first two, as its one story ends the run.
@@ -127,42 +139,34 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     }
     tr.waitOver(id);
     tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
-    // Resolved once, so the launch and the phase's records agree on the owner's model: the story's own `model` on
-    // main, over `fableOverride`; else `OWNER_MODEL` through `fableOverride`.
-    const s = tr.settings;
-    const model = story.spec.model ?? ownerModel(s);
     tr.begin(id, cwd, phaseStep(phase), before);
     // The phase's start, for the runner UI's waits so far: a rest goes on with its phase's.
     tr.deps.phaseStart(id, rest);
-    // The owner runs at the story's own `effort`; a story with none stopped above. The phase at the cap, its rest and
-    // its fix are told they are the last, so the owner cuts the story where the branch would merge (conducting.md#cap-cut).
+    // The phase at the cap, its rest and its fix are told they are the last, so the owner cuts the story where the
+    // branch would merge (conducting.md#cap-cut).
     if (cut !== null && cut.phase === undefined) {
       cut = { ...cut, phase };
       writeCut(tr.deps.root, id, cut);
       tr.deps.log(`run-queue: ${id} is cut (${cut.reason}): phase ${phase} is its final phase, and a new story takes the rest`);
     }
-    const cutHere = cut?.phase === phase;
-    const final = phaseNumber(phase) === phaseCap || cutHere;
-    const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
-    // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
-    const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
-    const launch: PhaseLaunch = { rest, ...partway, final, ...cutFields, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+    const launch = ownerLaunch(tr, story, phase, cut, effort, transport);
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
-    const ending = transport.transport ?? "process";
-    const run = await watched(tr, id, ending, tr.deps.phase(cwd, id, phase, launch));
+    const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
     const { entry } = tr.spend(id, false);
     // `begin` opened the step above, so `spend` has its entry to hand back.
     if (!entry) throw new Error(`${id} phase ${phase}: its usage entry is missing`);
-    const spent = { ...entry, model };
+    const spent = { ...entry, model: launch.model };
     if (!run.ok || run.report === null) {
-      // A launch the driver session's side gave up ended the phase partway, with no report, and is no fault of the
-      // story's: its spend is marked `interrupted` and nothing else is recorded, so the breaker counts nothing.
-      tr.apply({ kind: "spend-recorded", id, spent: run.driver ? { ...spent, interrupted: true } : spent });
-      // A phase an abort or a cut `--now` ended: the top of the loop carries the mark out.
-      if (stopNowNamed(tr, id)) continue;
+      // A launch the driver session's side gave up, or one a pause now or an owed slot ended (`holdsWork`), ended the
+      // phase partway, with no report, and is no fault of the story's: its spend is marked `interrupted`, so its rest
+      // goes out under `--ended`, and nothing else is recorded, so the breaker counts nothing.
+      tr.apply({ kind: "spend-recorded", id, spent: run.driver || holdsWork(endedBy) ? { ...spent, interrupted: true } : spent });
+      // A phase a mark ended at once: the top of the loop carries it out (an abort, a cut now) or holds the story (a
+      // pause now, an owed slot).
+      if (endedBy !== null || stopNowNamed(tr, id)) continue;
       if (run.driver) {
         await endedWait(tr, id, phase, `phase ${phase} was given up on the driver session's side (${run.line})`);
         continue;
@@ -170,98 +174,175 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       return tr.stop(id, `phase ${phase} failed: ${run.line}`, "story");
     }
     const outcome = reportOutcome(run.report);
-    const cost = entry.usd !== undefined ? { phase, units: 0, usd: entry.usd, model } : null;
-    const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}) } as const;
-    // A handoff fix's step, recorded after the phase's own.
-    const fixes: (typeof spent)[] = [];
-    const record = (end: { finished?: PhaseName; next: PhaseName | null }): void => {
-      tr.apply({ ...ended, ...end });
-      for (const fix of fixes) tr.apply({ kind: "spend-recorded", id, spent: fix });
-    };
+    const cost = entry.usd !== undefined ? { phase, units: 0, usd: entry.usd, model: launch.model } : null;
+    const ended: PhaseEnded = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}) };
     // A stop after the phase records how it ended first, leaving the phase as it is, so a `--resume` after one reruns
     // the phase as its rest.
     const stopEnded = (reason: string): Promise<never> => {
-      record({ next: null });
+      tr.apply({ ...ended, next: null });
       return tr.stop(id, reason, "story");
     };
-    const dirtyCheck = async (): Promise<void> => {
-      let entries: { code: string; path: string }[] = [];
-      try {
-        entries = statusEntries(cwd, tr.deps.gitRaw);
-        // fallback: an unread status stops the story with git's message
-      } catch (e) {
-        return stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
-      }
-      const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? "", cwd);
-      if (dirty.length) return stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
-    };
-    await dirtyCheck();
+    await dirtyCheck(tr, id, cwd, phase, stopEnded);
     if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
     // A `- Split:` is taken only on a `DONE` from the final phase, naming a story file on the run branch whose `from`
     // names this story; any other stops the story (conducting.md#cap-cut).
     const split = reportSplit(run.report);
     if (split !== null) {
-      const refused = acceptSplit(tr, id, cwd, { phase, outcome, final, split, cut: cutHere ? cut : null });
+      const refused = acceptSplit(tr, id, cwd, { phase, outcome, final: launch.final, split, cut: cut?.phase === phase ? cut : null });
       if (refused !== null) return stopEnded(refused);
     }
     if (outcome === "PARKED" || outcome === "BLOCKED") {
-      record({ next: null });
+      tr.apply({ ...ended, next: null });
       return blocked(tr, id, cwd, phase);
     }
-    // A handoff that fails the handoff check, or then the gate (the full `npm test` and verify), gets one fix, a fresh
-    // owner session on the same phase, as a step of its own; the check and the gate run again after it.
-    const check = async (): Promise<{ what: string; issues: string[]; gate: boolean }> => {
-      const issues = handoffCheck(cwd, id);
-      if (issues.length) return { what: "the handoff check", issues, gate: false };
-      return { what: "the gate", issues: await phaseGate(tr, id, cwd), gate: true };
-    };
-    // The gate's step, and the fix's below, show on the slot's stage (`P2 gate`, `P2 fix`) until the checks are through.
-    if (handsOff(outcome)) tr.deps.step(id, "gate");
-    const first = handsOff(outcome) ? await check() : null;
-    if (first?.issues.length) {
-      tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
-      tr.deps.step(id, "fix");
-      // A mark that came while the fix waited for a driver leaves the phase as it is, for the loop's top.
-      if (!(await fixDriver(tr, id, phase, transport, () => record({ next: null })))) continue;
-      tr.begin(id, cwd, phaseStep(phase, true));
-      // The fix follows the phase's report: nothing of it ended partway, whatever the phase's own launch said.
-      const { ended: _ended, ...owner } = launch;
-      const fixLaunch = { ...owner, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
-      const fix = await watched(tr, id, ending, tr.deps.phase(cwd, id, phase, fixLaunch));
-      queueRunSession(tr, id, fix.session);
-      const fixed = tr.spend(id, false).entry;
-      if (fixed) fixes.push({ ...fixed, model, ...(fix.driver ? { interrupted: true as const } : {}) });
-      // A fix an abort or a cut `--now` ended: the phase stays as it is, and the top of the loop carries the mark out.
-      if (!fix.ok && stopNowNamed(tr, id)) {
-        record({ next: null });
-        continue;
-      }
-      // A fix the driver session's side gave up ended partway, as a phase's launch does: the phase stays as it is, and
-      // goes on as its rest under `--ended`, whose handoff the check and the gate then read again.
-      if (fix.driver) {
-        record({ next: null });
-        tr.deps.step(id, null);
-        await endedWait(tr, id, phase, `phase ${phase}'s fix was given up on the driver session's side (${fix.line})`);
-        continue;
-      }
-      await dirtyCheck();
-      if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
-      const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
-      if (still.issues.length) return stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
-    }
-    tr.deps.step(id, null);
-    const done = outcome === "DONE";
-    // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
-    record({ finished: phase, next: done ? null : phaseName(phaseNumber(phase) + 1) });
-    tr.deps.log(`run-queue: ${id} phase ${phase} ${outcome}`);
-    const left = done ? 0 : phasesLeft(tr.get(id));
-    tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases })), id, left, storiesLimitNote(tr, id))}`);
-    // A handoff the last phase left in the tree is removed here, so the loop's top finds the story done and merges.
-    if (done && planText(cwd, id) !== null) await landLeftoverPlan(tr, id, phase);
-    // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
-    // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
-    await tr.mode.phaseEnded(tr, id);
+    await checkPhase(tr, { id, cwd, phase, launch, transport, ended, outcome });
   }
+}
+
+/**
+ * Story `story`'s owner launch for phase `phase` (`PhaseLaunch`), resolved once, so the launch and the phase's records
+ * agree on the owner's model: the story's own `model` on main, over `fableOverride`, else `OWNER_MODEL` through it. It
+ * runs at the story's `effort`; it is final at the `phaseCap` or at the phase of the user's cut (`cut`); the rest of a
+ * phase that ended partway goes out under `--ended` (`endedPartway`); `transport` is the one the pass read.
+ */
+function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, cut: CutMark | null, effort: string, transport: { transport?: "session" }): PhaseLaunch {
+  const s = tr.settings;
+  const { rest } = story.life;
+  const cutHere = cut?.phase === phase;
+  const final = phaseNumber(phase) === s.phaseCap || cutHere;
+  const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
+  // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
+  const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
+  return { rest, ...partway, final, ...cutFields, model: story.spec.model ?? ownerModel(s), effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+}
+
+/** A phase's `phase-ended` but for how it ended (`PhaseEndAt`): the owner's spend, and its cost when it has one. */
+type PhaseEnded = Omit<Extract<Command, { kind: "phase-ended" }>, "finished" | "next" | "gateOwed">;
+
+/** How a phase ended, besides its spend: the phase finished or not, the phase to run next, and whether its gate is owed. */
+type PhaseEndAt = { finished?: PhaseName; next: PhaseName | null; gateOwed?: true };
+
+/** What the checks after a phase's report read (`checkPhase`). */
+type PhaseEnd = {
+  id: string;
+  cwd: RunCheckout;
+  phase: PhaseName;
+  /** The owner's launch, which its fix follows. */
+  launch: PhaseLaunch;
+  /** The launch's transport field, read once at the pass's start (`sessionTransport`). */
+  transport: { transport?: "session" };
+  /** The owner's `phase-ended`; null on a pass that runs an owed gate (`gateOwed`), which runs no owner. */
+  ended: PhaseEnded | null;
+  outcome: Outcome;
+};
+
+/**
+ * After story `ctx.id`'s phase `ctx.phase` reported (docs/meta/procedures/runs.md#after-each-phase): a handoff that
+ * fails the handoff check, or then the gate (the full `npm test` and verify), gets one fix, a fresh owner session on
+ * the same phase, as a step of its own, and the check and the gate run again after it; then how the phase ended is
+ * recorded (`recordEnd`) with the phase to run next. A gate a mark ended at once (`watched`) that had not passed is
+ * recorded owed (`gateOwed`) and the top of the loop carries the mark out or holds the story; the pass that goes on
+ * runs this again with no owner (`ctx.ended` null).
+ */
+async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
+  const { id, cwd, phase, launch, outcome } = ctx;
+  const ending = ctx.transport.transport ?? "process";
+  // A handoff fix's step, recorded after the phase's own.
+  const fixes: NewStepCost[] = [];
+  const record = (end: PhaseEndAt): void => recordEnd(tr, ctx, fixes, end);
+  const stopEnded = (reason: string): Promise<never> => {
+    record({ next: null });
+    return tr.stop(id, reason, "story");
+  };
+  const check = async (): Promise<{ what: string; issues: string[]; gate: boolean; ended: boolean }> => {
+    const issues = handoffCheck(cwd, id);
+    if (issues.length) return { what: "the handoff check", issues, gate: false, ended: false };
+    const gated = await watched(tr, id, { transport: ending, what: "its gate" }, (ended) => phaseGate(tr, id, cwd, ended));
+    // A gate that passed before its end came keeps its pass.
+    return { what: "the gate", issues: gated.value, gate: true, ended: gated.ended !== null && gated.value.length > 0 };
+  };
+  const gateEnded = (): void => {
+    record({ next: null, gateOwed: true });
+    tr.deps.step(id, null);
+    tr.deps.log(`run-queue: ${id} phase ${phase}'s gate ended partway; it runs again, after the handoff check, when the story goes on`);
+  };
+  // The gate's step, and the fix's below, show on the slot's stage (`P2 gate`, `P2 fix`) until the checks are through.
+  if (handsOff(outcome)) tr.deps.step(id, "gate");
+  const first = handsOff(outcome) ? await check() : null;
+  if (first?.ended) return gateEnded();
+  if (first?.issues.length) {
+    tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
+    tr.deps.step(id, "fix");
+    // A mark that came while the fix waited for a driver leaves the phase as it is, for the loop's top.
+    if (!(await fixDriver(tr, id, phase, ctx.transport, () => record({ next: null })))) return;
+    tr.begin(id, cwd, phaseStep(phase, true));
+    // The fix follows the phase's report: nothing of it ended partway, whatever the phase's own launch said.
+    const { ended: _ended, ...owner } = launch;
+    const fixLaunch = { ...owner, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
+    const { value: fix, ended: fixEnded } = await watched(tr, id, { transport: ending, what: "its handoff fix" }, () => tr.deps.phase(cwd, id, phase, fixLaunch));
+    queueRunSession(tr, id, fix.session);
+    const fixed = tr.spend(id, false).entry;
+    // A fix that ended partway (its driver lost, a pause now, an owed slot) is marked so: its phase's rest goes out under `--ended`.
+    if (fixed) fixes.push({ ...fixed, model: launch.model, ...(fix.driver || holdsWork(fixEnded) ? { interrupted: true as const } : {}) });
+    // A fix a mark ended: the phase stays as it is, and the top of the loop carries the mark out or holds the story.
+    if (!fix.ok && (fixEnded !== null || stopNowNamed(tr, id))) {
+      record({ next: null });
+      return;
+    }
+    // A fix the driver session's side gave up ended partway, as a phase's launch does: the phase stays as it is, and
+    // goes on as its rest under `--ended`, whose handoff the check and the gate then read again.
+    if (fix.driver) {
+      record({ next: null });
+      tr.deps.step(id, null);
+      return endedWait(tr, id, phase, `phase ${phase}'s fix was given up on the driver session's side (${fix.line})`);
+    }
+    await dirtyCheck(tr, id, cwd, phase, stopEnded);
+    if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
+    const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`], ended: false };
+    if (still.ended) return gateEnded();
+    if (still.issues.length) return stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
+  }
+  tr.deps.step(id, null);
+  const done = outcome === "DONE";
+  // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
+  record({ finished: phase, next: done ? null : phaseName(phaseNumber(phase) + 1) });
+  tr.deps.log(`run-queue: ${id} phase ${phase} ${outcome}`);
+  const left = done ? 0 : phasesLeft(tr.get(id));
+  tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases })), id, left, storiesLimitNote(tr, id))}`);
+  // A handoff the last phase left in the tree is removed here, so the loop's top finds the story done and merges.
+  if (done && planText(cwd, id) !== null) await landLeftoverPlan(tr, id, phase);
+  // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
+  // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
+  await tr.mode.phaseEnded(tr, id);
+}
+
+/**
+ * Records how story `ctx.id`'s phase ended (`end`): its owner's `phase-ended`, then each fix's spend (`fixes`). On a
+ * pass that runs an owed gate, with no owner, the first fix's spend takes the owner's place; with no fix either, only a
+ * finished phase is recorded (`phase-skipped`, which takes `gateOwed` off), and the phase else stays as it is.
+ */
+function recordEnd(tr: QueueRun, ctx: PhaseEnd, fixes: readonly NewStepCost[], end: PhaseEndAt): void {
+  const { id } = ctx;
+  const head: PhaseEnded | null = ctx.ended ?? (fixes[0] ? { kind: "phase-ended", id, spent: fixes[0] } : null);
+  if (head !== null) tr.apply({ ...head, ...end });
+  else if (end.finished !== undefined) tr.apply({ kind: "phase-skipped", id, finished: end.finished, next: end.next });
+  for (const fix of ctx.ended === null ? fixes.slice(1) : fixes) tr.apply({ kind: "spend-recorded", id, spent: fix });
+}
+
+/**
+ * Stops story `id` by `stopEnded`, which records how its phase `phase` ended first, when its run worktree `cwd` is
+ * dirty after the phase's owner or its fix, but for the paths a phase may leave (`blockingDirtyPaths`).
+ */
+async function dirtyCheck(tr: QueueRun, id: string, cwd: RunCheckout, phase: PhaseName, stopEnded: (reason: string) => Promise<never>): Promise<void> {
+  let entries: { code: string; path: string }[] = [];
+  try {
+    entries = statusEntries(cwd, tr.deps.gitRaw);
+    // fallback: an unread status stops the story with git's message
+  } catch (e) {
+    return stopEnded(`the run worktree's status could not be read after phase ${phase}: ${(e as Error).message}`);
+  }
+  const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? "", cwd);
+  if (dirty.length) return stopEnded(`the run worktree is dirty after phase ${phase}: ${dirty.join(", ")}`);
 }
 
 /**
@@ -276,7 +357,7 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
-  /** With `rest`, the phase ended partway, with no report, when its driver was lost (`--ended`, queues.md#an-ended-phase). */
+  /** With `rest`, the phase ended partway, with no report, when its driver was lost or a pause now or an owed slot ended it (`--ended`, queues.md#an-ended-phase). */
   ended?: boolean | undefined;
   /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
   final: boolean;
@@ -387,11 +468,13 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
  * `npm run verify -- --since main --reuse` in the run worktree, which the runner rebased onto `main` before the phase,
  * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
  * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and each new verify error in a closed
- * file or naming no file (`closedFileErrors`); empty when it passes.
+ * file or naming no file (`closedFileErrors`); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
+ * no test starts after the verify, and the gate fails with `GATE_ENDED`.
  */
-export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
+export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ended: () => boolean = () => false): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
+  if (ended()) return [GATE_ENDED];
   const errors = verified ? null : closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
   if (errors?.held) tr.deps.log(`run-queue: ${id}: ${errors.held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
   const verifyIssues = verified || errors?.failing.length === 0 ? [] : [verifyIssue(errors?.failing ?? null)];
@@ -404,6 +487,9 @@ export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Pro
   const tests = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
   return [...tests, ...verifyIssues];
 }
+
+/** The issue of a gate a mark ended at once (`phaseGate`), which runs again when the story goes on. */
+const GATE_ENDED = "the gate was ended at once, before its test";
 
 /**
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held and
@@ -519,6 +605,9 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   if (tr.get(id).spec.kind === REFILL_KIND) await audit(tr, id, cwd);
   await optimize(tr, id, cwd, await retro(tr, id, cwd));
   beginEnd(tr, id, "rebase");
+  // A pause now or an owed slot that came during the end steps holds the story here, past them: when it goes on, the
+  // rebase and the merge run, and no end step again.
+  await endStepHold(tr, id, "its rebase onto main");
 }
 
 /**
@@ -939,11 +1028,15 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
   if (added.length) {
     const s = tr.settings;
     await tr.checkStop(id, "the audit");
+    await endStepHold(tr, id, "the audit");
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
-    const run = await tr.deps.agent({ role: "auditor", id, ...checkerAgent(s), cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...sessionTransport(tr) });
+    const transport = sessionTransport(tr);
+    const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its audit", ends: holdsWork }, () => tr.deps.agent({ role: "auditor", id, ...checkerAgent(s), cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...transport }));
     queueRunSession(tr, id, run.session);
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
+    // An audit a mark ended before it finished records no outcome, so it runs again from its start.
+    if (ended !== null && run.exit !== 0) return endStepEnded(tr, id, "its audit", ended);
     tr.spend(id);
   } else tr.deps.log(`run-queue: the refill ${id} added no story; no audit`);
   tr.apply({ kind: "refill-recorded", id, written: outcome.written, auto: outcome.auto });
@@ -990,6 +1083,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
     return { kind: "skipped" };
   }
+  await endStepHold(tr, id, "the retro");
   return { kind: "ran", exit: await runRetro(tr, id, cwd, verdict.why, { reports, sizes }) };
 }
 
@@ -1020,8 +1114,12 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd, tr.get(id).life.takenUp ?? null);
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
-  const run = await tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
+  const transport = sessionTransport(tr);
+  // An abort's retro is never ended: its mark comes first (`stopNowOf`), and an abort is no pause now (`holdsWork`).
+  const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its retro", ends: holdsWork }, () => tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...transport }));
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
+  // A retro a mark ended before it finished records no exit, so it runs again from its start (its journal names it).
+  if (ended !== null && run.exit !== 0) return endStepEnded(tr, id, "its retro", ended);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
   const { entry } = tr.spend(id, false);
   if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, exit: run.exit } });
@@ -1066,6 +1164,7 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
     tr.deps.log(`run-queue: ${id} optimize skipped: ${others.join(", ")} ${others.length > 1 ? "are" : "is"} under way; the retro's idea waits for the next optimize`);
     return;
   }
+  await endStepHold(tr, id, "the optimize");
   const { root } = tr.deps;
   const logFile = optimizeLogPath(id, root);
   const log = relative(root, logFile);
@@ -1074,16 +1173,23 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   tr.begin(id, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
   const model = resolveModel("opus", tr.settings);
-  const transport = sessionTransport(tr).transport ? ["--transport", "session"] : [];
+  const session = sessionTransport(tr).transport;
+  const transport = session ? ["--transport", "session"] : [];
   // Under the session transport the applier launches through the driver session: the story waits in its slot for one,
   // and an applier whose launch the driver's side gave up (`DRIVER_EXIT`) launches again from its start once one is.
-  for (;;) {
-    if (transport.length) await tr.driverFor(id, "the optimization applier");
-    const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
-    tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
-    if (!transport.length || exit !== DRIVER_EXIT) break;
-    await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
-  }
+  // Ended by a mark (`watched`), it launches no more: the end sweeps `npm run optimize` and its applier.
+  const { value: exit, ended } = await watched(tr, id, { transport: session ?? "process", what: "its optimize", ends: holdsWork }, async (stopped) => {
+    for (;;) {
+      if (transport.length) await tr.driverFor(id, "the optimization applier");
+      if (stopped()) return null;
+      const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
+      tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
+      if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
+      await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
+    }
+  });
+  // An optimize a mark ended before it finished runs again from its start (its journal names it).
+  if (ended !== null && exit !== 0) return endStepEnded(tr, id, "its optimize", ended);
   tr.spend(id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }
