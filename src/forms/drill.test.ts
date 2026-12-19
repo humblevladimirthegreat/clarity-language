@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { parseOverlayCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
-import { cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
+import { cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
 
 describe("forms drill sets", () => {
@@ -11,6 +11,14 @@ describe("forms drill sets", () => {
     const held = heldBackMembers().filter((h) => h.set === "closed.discourseHook");
     assert.deepEqual(held.map((h) => h.member).sort(), ["ar", "er", "or"]);
     assert.ok(held.every((h) => h.row === "src/grammar/hooks/discourse.ts#hook"));
+  });
+
+  it("holds back the joiner letter, which parser.LINKER_ENGLISH cuts off the start of the linkers", () => {
+    const held = cutStartMembers();
+    for (const set of ["parser.JOIN_BY_POS", "parser.STACKED_JOIN_R_POS", "parser.WORD_PLURAL_CONSTRUCTIONS"]) {
+      assert.deepEqual(held.filter((h) => h.set === set).map((h) => [h.member, h.row]), [["x", "parser.LINKER_ENGLISH"]], set);
+    }
+    assert.ok(heldBackMembers().some((h) => h.set === "parser.JOIN_BY_POS" && h.member === "x"));
   });
 
   it("measures what a set's members are made of from the parse", () => {

@@ -8,9 +8,10 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, membersByJob, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { textWords, type Inventory, type TradeSlot } from "./respell.js";
+import { FORM_TABLES } from "./tables.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
 export type PartIndex = {
@@ -154,7 +155,10 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
   }));
 }
 
-/** A member a row holds back from its set's trade, since the row gives its spelling a second job. */
+/**
+ * A member held back from its set's trade, since a row gives its spelling a second job, or a form table cuts it off
+ * the start of closed words the trade leaves as written; `row` names the row, or the form tables.
+ */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
 /** The set a set row (`eachMember`) stands for one row per member of: its first set-naming slot's. */
@@ -165,10 +169,11 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id.
+ * before), named with the row's file and id; and each member a form table cuts off the start of its members
+ * ({@link cutStartMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = [];
+  const out: HeldBack[] = cutStartMembers();
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -179,6 +184,37 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
         if (to === undefined || to === row.reads?.to) continue;
         out.push({ set, member, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
       }
+    }
+  }
+  return out;
+}
+
+/**
+ * The members held back since a form table cuts their spelling off the start of its members (`dropStart`): a trade
+ * moves the cut spelling but not the closed words spelled with it, so the cut no longer fits. `parser.LINKER_ENGLISH`
+ * cuts `form.roleLetter.joiner` off each `closed.linker` word, and a trade of the role letters (`parser.JOIN_BY_POS`)
+ * moves the joiner's letter while every linker still starts with it. Held back in each set whose member has that
+ * spelling root whole, named with the tables that cut it.
+ */
+export function cutStartMembers(inventory: FormInventory = defaultFormInventory()): HeldBack[] {
+  const rootRef = (root: SpellingRoot) => `${root.set}.${root.job}`;
+  const cutBy = new Map<string, Set<string>>();
+  for (const table of FORM_TABLES) {
+    for (const member of table.members) {
+      if (!("same" in member) || member.dropStart === undefined) continue;
+      const at = member.dropStart.lastIndexOf(".");
+      const ref = rootRef(spellingRoot(inventory, member.dropStart.slice(0, at), member.dropStart.slice(at + 1)));
+      cutBy.set(ref, (cutBy.get(ref) ?? new Set()).add(table.name));
+    }
+  }
+  const out: HeldBack[] = [];
+  for (const set of Object.keys(inventory.sets)) {
+    for (const [job, member] of Object.entries(membersByJob(inventory, set))) {
+      const root = spellingRoot(inventory, set, job);
+      const tables = cutBy.get(rootRef(root));
+      if (!tables || root.start !== "" || root.end !== "") continue;
+      const names = [...tables].join(", ");
+      out.push({ set, member, row: names, why: `dropStart: ${names} cuts ${rootRef(root)} off the start of closed words the trade leaves as written` });
     }
   }
   return out;
