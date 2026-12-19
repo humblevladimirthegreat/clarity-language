@@ -6517,6 +6517,18 @@
     ],
     "tracked": true
   },
+  "src/parse/gloss-index-lazy.test.ts": {
+    "hash": "b9e5171e52ee",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/gloss-inverse.test.ts": {
     "hash": "a1dc4a42e46f",
     "reads": [

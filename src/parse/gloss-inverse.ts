@@ -10,14 +10,15 @@
  * re-glossed; only a line whose gloss matches the input is returned.
  */
 
+import { CLOSED } from "../closed-roots.js";
 import { type FormInventory, formOfJob, formsOfJobs, membersByJob, perInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
-import { sameRoleLabel } from "./morph-gloss-labels.js";
+import { hyphenEnglish, rootSense, sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
-import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
+import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
 import { codeInventory, hookedJoinHookSpellings, overlaySetOf, readCode, spellCode, spellFront, spellRole } from "./word-codes.js";
 import type { OverlayRow } from "../lexicon-search.js";
@@ -121,10 +122,15 @@ export function seamGloss(surface: string, tables: ClassifyTables): string | und
   return glossOne(surface, tables, {});
 }
 
+/** The published roots and compounds the index glosses, in the order {@link buildGlossIndex} walks them. */
+function indexedRoots(tables: ClassifyTables): Set<string> {
+  return new Set<string>([...tables.published.keys(), ...tables.compounds.keys()]);
+}
+
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
   const index: GlossIndex = { inventory: tables.inventory, forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
-  for (const root of new Set<string>([...tables.published.keys(), ...tables.compounds.keys()])) indexRootForms(index, root, tables);
+  for (const root of indexedRoots(tables)) indexRootForms(index, root, tables);
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
   indexSayForms(index, tables);
@@ -137,11 +143,232 @@ export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = [
 
 const bareIndexes = new WeakMap<ClassifyTables, GlossIndex>();
 
-/** {@link buildGlossIndex} with no extra lines, built once per tables object and shared by every caller; read it, never add to it. */
+/**
+ * {@link buildGlossIndex} with no extra lines, made once per tables object and shared by every caller; read it, never
+ * add to it. Its closed forms are built at once and a root's forms when a lookup first names the root
+ * ({@link RootFills}), so a tables object costs only the roots it spells. Built whole and stored nowhere while
+ * `withWordShapeRows` swaps the shape rows.
+ */
 export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
+  if (shapeRowsOverridden()) return buildGlossIndex(tables);
   let index = bareIndexes.get(tables);
-  if (!index) bareIndexes.set(tables, (index = buildGlossIndex(tables)));
+  if (!index) bareIndexes.set(tables, (index = lazyGlossIndex(tables)));
   return index;
+}
+
+/** The bare index: the closed forms in buildGlossIndex's order, and the two maps that hold root forms filled on lookup. */
+function lazyGlossIndex(tables: ClassifyTables): GlossIndex {
+  const closed = buildSeriesGlossIndex(tables);
+  indexPronounForms(closed, tables);
+  const fills = new RootFills(tables);
+  return { ...closed, forms: new FilledOnLookup(fills, "forms", closed.forms), roots: new FilledOnLookup(fills, "roots", closed.roots) };
+}
+
+// ── The bare index's root forms, filled on lookup ──
+
+/** One root's own entries, as {@link indexRootForms} writes them. */
+type RootEntries = Pick<GlossIndex, "forms" | "roots">;
+
+/** A gloss's role letter or `gl-` / `bl-` front, which a body is read without. */
+const ROLE_FRONT = /^(?:th|gl|bl|[zdbvgwhxy])-/;
+/** The endings a root's forms take, as the codes the glosser reads. */
+const ROOT_ENDINGS = ["l", "m", "n"] as const;
+
+/**
+ * The root forms of one tables object's bare index, each root glossed with {@link indexRootForms} the first time a
+ * lookup may need it. A key may need a root when it starts with one of the root's labels ({@link rowLabels}), which
+ * its rows give with no parse. A root a closed form or table names ({@link closedNamedRoots}) can gloss as that form
+ * instead, so its forms are glossed at once and found by their keys. The entries belong to this tables object alone.
+ */
+class RootFills {
+  /** Each root's place in buildGlossIndex's walk: a key's forms are listed in that order. */
+  private readonly rank = new Map<string, number>();
+  /** A label → the roots whose rows give it. */
+  private readonly byLabel = new Map<string, Set<string>>();
+  /** A key → the closed-named roots whose entries hold it. */
+  private readonly namedByKey = new Map<string, Set<string>>();
+  private readonly filled = new Map<string, RootEntries>();
+
+  constructor(private readonly tables: ClassifyTables) {
+    const named = closedNamedRoots(tables);
+    for (const root of indexedRoots(tables)) {
+      this.rank.set(root, this.rank.size);
+      if (named.has(root)) {
+        const { forms, roots } = this.entries(root);
+        for (const key of [...forms.keys(), ...roots.keys()]) add(this.namedByKey, key, root);
+      } else {
+        for (const label of rowLabels(root, tables)) add(this.byLabel, label, root);
+      }
+    }
+  }
+
+  /** The roots whose entries may hold `key` (a gloss of `forms` or a body of `roots`), in walk order. */
+  rootsFor(key: string): string[] {
+    const found = new Set(this.namedByKey.get(key));
+    for (const body of new Set([key, key.replace(ROLE_FRONT, "")])) {
+      const head = body.replace(/^←/, "");
+      // The body up to each `-` or `.`, and whole: `z-glasses.named` may need a root labeled `glasses`.
+      for (let end = 1; end <= head.length; end++) {
+        if (end < head.length && head[end] !== "-" && head[end] !== ".") continue;
+        for (const root of this.byLabel.get(head.slice(0, end)) ?? []) found.add(root);
+      }
+    }
+    return [...found].sort((a, b) => this.rank.get(a)! - this.rank.get(b)!);
+  }
+
+  /** Every root, in walk order. */
+  all(): string[] {
+    return [...this.rank.keys()];
+  }
+
+  /** A root's entries, glossed the first time; kept only while the grammar's shape rows are in place. */
+  entries(root: string): RootEntries {
+    const kept = this.filled.get(root);
+    if (kept) return kept;
+    const index: GlossIndex = { inventory: this.tables.inventory, forms: new Map(), roots: new Map() };
+    indexRootForms(index, root, this.tables);
+    const entries = { forms: index.forms, roots: index.roots };
+    if (!shapeRowsOverridden()) this.filled.set(root, entries);
+    return entries;
+  }
+}
+
+/**
+ * The roots a closed form or table names, whose forms can gloss as that form rather than by the root's rows: a closed
+ * root (`CLOSED`: the house cast, the greeting's wave), a sake root, the hostless ability root, a root that begins a
+ * closed form or an overlay's sense form (`abe` of `abel`, `INTUITION.strong`; a pronoun's root, a linker's), and a
+ * compound that begins with one (an overlay's sense form and then a root, glossed as the two).
+ */
+function closedNamedRoots(tables: ClassifyTables): Set<string> {
+  const forms = [
+    ...Object.values(tables.inventory.sets).flatMap((set) => Object.values(set)),
+    ...[...tables.overlays.values()].flatMap((row) => [row.senseForm, writtenSense(row, tables.inventory)]),
+  ].filter((form) => form.length >= 3);
+  const whole = new Set(forms);
+  const begins = new Set<string>();
+  for (const form of forms) for (let end = 3; end <= form.length; end++) begins.add(form.slice(0, end));
+  const closed = new Set<string>(Object.values(CLOSED));
+  const startsWithForm = (root: string) => {
+    for (let end = 3; end < root.length; end++) if (whole.has(root.slice(0, end))) return true;
+    return false;
+  };
+  return new Set(
+    [...indexedRoots(tables)].filter(
+      (root) => closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || begins.has(root) || startsWithForm(root),
+    ),
+  );
+}
+
+/**
+ * The labels a root's forms may gloss under, from its rows with no parse: the sense the glosser gives the root under
+ * each ending, role letter and name reading (`rootSense`), and each English of its rows; each also with a leading
+ * role letter's front taken off, as {@link indexRootForms} takes it off a body (`ogobel` glosses `x-ray`, body `ray`).
+ */
+function rowLabels(root: string, tables: ClassifyTables): Set<string> {
+  const labels = new Set<string>();
+  const row = tables.published.get(root);
+  const compound = tables.compounds.get(root);
+  for (const english of [row?.concrete, row?.abstract, compound?.concrete, compound?.abstract]) if (english) labels.add(hyphenEnglish(english));
+  for (const ending of ROOT_ENDINGS) {
+    for (const pos of [...POS, undefined]) {
+      for (const named of [false, true]) {
+        try {
+          labels.add(rootSense(root, ending, tables, { named, pos }));
+        } catch (error) {
+          // A compound has no published row for the readings that look one up: its rows' English stands for them.
+          if (!(error instanceof UnknownWordError)) throw error;
+        }
+      }
+    }
+  }
+  for (const label of [...labels]) labels.add(label.replace(ROLE_FRONT, ""));
+  return labels;
+}
+
+/**
+ * The bare index's `forms` or `roots`: a key's root entries are merged in the first time it is looked up, in walk
+ * order, then the closed entries, as buildGlossIndex lists them; a walk over the map fills every root first. Read-only.
+ */
+class FilledOnLookup extends Map<string, Set<string>> {
+  private readonly settled = new Set<string>();
+  private whole = false;
+
+  constructor(
+    private readonly fills: RootFills,
+    private readonly part: keyof RootEntries,
+    private readonly closed: ReadonlyMap<string, Set<string>>,
+  ) {
+    super();
+  }
+
+  override get(key: string): Set<string> | undefined {
+    return this.settle(key);
+  }
+
+  override has(key: string): boolean {
+    return this.settle(key) !== undefined;
+  }
+
+  override keys(): MapIterator<string> {
+    this.settleAll();
+    return super.keys();
+  }
+
+  override values(): MapIterator<Set<string>> {
+    this.settleAll();
+    return super.values();
+  }
+
+  override entries(): MapIterator<[string, Set<string>]> {
+    this.settleAll();
+    return super.entries();
+  }
+
+  override [Symbol.iterator](): MapIterator<[string, Set<string>]> {
+    this.settleAll();
+    return super[Symbol.iterator]();
+  }
+
+  override forEach(callback: (value: Set<string>, key: string, map: Map<string, Set<string>>) => void, thisArg?: unknown): void {
+    this.settleAll();
+    super.forEach(callback, thisArg);
+  }
+
+  override set(): this {
+    throw new Error("the bare gloss index is read-only");
+  }
+
+  override delete(): boolean {
+    throw new Error("the bare gloss index is read-only");
+  }
+
+  override clear(): void {
+    throw new Error("the bare gloss index is read-only");
+  }
+
+  /** `key`'s forms: its roots' entries in walk order, then the closed ones; kept once the key is settled. */
+  private settle(key: string): Set<string> | undefined {
+    if (this.whole || this.settled.has(key)) return super.get(key);
+    const merged = new Set<string>();
+    for (const root of this.fills.rootsFor(key)) for (const value of this.fills.entries(root)[this.part].get(key) ?? []) merged.add(value);
+    for (const value of this.closed.get(key) ?? []) merged.add(value);
+    const found = merged.size ? merged : undefined;
+    if (shapeRowsOverridden()) return found;
+    this.settled.add(key);
+    if (found) super.set(key, found);
+    return found;
+  }
+
+  /** Every key, as buildGlossIndex adds them: each root's entries in walk order, then the closed ones. */
+  private settleAll(): void {
+    if (this.whole) return;
+    const sets = new Map<string, Set<string>>();
+    for (const root of this.fills.all()) for (const [key, values] of this.fills.entries(root)[this.part]) for (const value of values) add(sets, key, value);
+    for (const [key, values] of this.closed) for (const value of values) add(sets, key, value);
+    super.clear();
+    for (const [key, set] of sets) super.set(key, set);
+    if (!shapeRowsOverridden()) this.whole = true;
+  }
 }
 
 const seriesIndexes = new WeakMap<ClassifyTables, GlossIndex>();
