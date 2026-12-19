@@ -115,6 +115,8 @@ A phase owner or its fix that ended with no report, because the driver was lost 
    **Class:** blocking, Spending.
    **Recommendation (medium):** (a). It follows the rule the rest of the story sets, and a raised ceiling then takes effect within a poll, with no `--resume`. The runner still spends nothing past the ceiling, since the check runs before each phase as it does now.
 
+   **User decision (2026-12-19):** (a). It follows the rule the rest of the story sets, and a raised ceiling then takes effect within a poll, with no `--resume`. The runner still spends nothing past the ceiling, since the check runs before each phase as it does now.
+
 ## Definition of Done
 
 - `parallel` takes `0` in the settings schema, `--parallel`, `backlog next` and the runner UI's control, with the refusal message naming it, with a test in `scripts/lib/run-queue-settings.test.ts`.
