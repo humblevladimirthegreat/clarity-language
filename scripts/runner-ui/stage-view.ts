@@ -11,6 +11,7 @@ import type { CloudState } from "./cloud-view.ts";
 import { elapsed } from "./times.ts";
 import { type Block, BLOCK_KIND_LABELS, type BlockKind, itemKinds, type KindItem } from "../lib/block-kinds.ts";
 import { backlogWhere, type LiveStory } from "./live-stories.ts";
+import type { CutView } from "../lib/runner-api.ts";
 
 // ---- The shapes read ----
 
@@ -31,6 +32,12 @@ export type CardSlot = {
   stop: Stop | null;
   park?: CardPark | null | undefined;
   held: { by: string; paths: readonly string[] } | null;
+  /** Whether the user paused it (`backlog pause`); absent reads as not. */
+  paused?: boolean | undefined;
+  /** Its cut (`backlog cut`), null or absent with none. */
+  cut?: CutView | null | undefined;
+  /** Its handoff's **Landable cut:** line, null or absent with none. */
+  landable?: string | null | undefined;
 };
 
 /** What a story card reads of a story's park: its decisions, each answered or not. */
@@ -80,9 +87,14 @@ export function doneText(done: { hold: number; total: number }): string {
 /** A story card: the stage its badge shows (word, tone and hover title), then its own rows. */
 export type StoryCardView = { stage: Stage; rows: CardRow[] };
 
+/** A cut as its card row words it: its reason and where the rest goes, `now` for a cut now, and the phase it was cut at once the runner did. */
+export function cutText(cut: CutView): string {
+  return `${cut.reason}; rest ${cut.rest}${cut.now ? ", now" : ""}${cut.phase ? `, at phase ${cut.phase}` : ""}`;
+}
+
 /**
  * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then the rows of its
- * own, its park, stop and hold. The page draws its epic and Done items before them as on every card
+ * own, its park, stop and hold, its cut (`cutText`, orange) and its handoff's **Landable cut:** line, what a cut would land. The page draws its epic and Done items before them as on every card
  * (`storyFactRows`), with the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
  * and its word the phase, so no row repeats either.
  */
@@ -91,6 +103,8 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
   if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "parked" }]);
   if (slot.stop) rows.push(stopRow(stopText(slot.stop)));
   if (slot.held) rows.push(heldRow([slot.held.by], slot.held.paths.join(", ")));
+  if (slot.cut) rows.push(["cut", { text: cutText(slot.cut), tone: "warn", title: `cut by ${slot.cut.by} at ${slot.cut.at}` }]);
+  if (slot.landable) rows.push(["landable cut", { text: slot.landable }]);
   return { stage: slotStage(slot, idle, running), rows };
 }
 

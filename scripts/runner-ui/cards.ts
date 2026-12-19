@@ -19,6 +19,7 @@ import type { PostAction } from "./post-action.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
 import { storyFactRows, storyCardView, stageAge, idleWhyRow } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
+import { type StopControl, stopControls, withReason } from "./stop-controls.ts";
 import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
 
 /**
@@ -236,7 +237,7 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
 
 /**
  * A card for a story under way in the runner's care (`storyCardOf`): `label` before its id; its **Skip retro** and
- * **Stop after** buttons; its stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner
+ * **Stop after** buttons, then its stop controls (`stopControls`: **Pause** / **Resume**, **Cut**, **Cut now**, **Abort**); its stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner
  * runs; `tone`, when given, in place of its stage's), then its park, stop and hold, and a slot's `live` rows (`liveRows`) or an idle
  * story's `why`; last, the decisions of the park it waits on, its own or its epic's, to answer
  * there (`parkPanel`).
@@ -249,9 +250,22 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   // `next`'s case for this story: what the runner starts when it ends.
   const ends = lastBacklog?.next.find((c) => c.ends === slot.id);
   if (ends) rows.push(["next when this ends", ends.id === null ? { text: "none", tone: "muted" } : { text: ends.id }]);
-  const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons: [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)], rows });
+  const buttons = [skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), ...stopControls(slot, idle).map(stopButton)];
+  const card = storyCardOf({ head: label, id: slot.id, stage, story: slot, buttons, rows });
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
   return card;
+}
+
+/**
+ * A stop control's button (`stopControls`): a press asks for the reason when the control needs one (`withReason`; a
+ * blank or cancelled answer posts nothing), then confirms with the handoff's **Landable cut:** line, posts, and polls
+ * the status. **Cut** shows pressed while the story has a cut.
+ */
+function stopButton(control: StopControl): HTMLButtonElement {
+  const { action, ask } = control;
+  const pressed = action.path === "cut" && action.text === "Cut" ? { pressed: ask === null } : {};
+  const body = ask === null ? {} : { body: () => withReason(action.body, prompt(ask)) };
+  return postButton(action, { poll: pollStatus, ...pressed, ...body });
 }
 
 /** How long a card's story has been at its stage, muted after the badge, with the time it entered it on hover; none with no time. */

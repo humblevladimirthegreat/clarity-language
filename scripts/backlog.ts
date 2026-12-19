@@ -799,6 +799,28 @@ export function resumeStory(root: Checkout, id: string, by: Who): string[] {
   return [`story ${id}'s stop is cleared, by ${by} (was: ${stop.reason}); the runner takes it up at its next pick, or at its next launch`];
 }
 
+/** The commands the runner UI's **Pause**, **Cut** and **Abort** run. */
+export type StopControlArgs = CutCommand | Extract<BacklogArgs, { command: "pause" }> | AbortCommand;
+
+/**
+ * `cut`, `pause` / `unpause` or `abort` on a command line already read, as `by` (the runner UI's `ui`), with the
+ * backlog loaded as `runArgs` loads it: the runner UI's **Cut**, **Pause** / **Resume** and **Abort** on a slot.
+ * Gives the command's lines; a refusal throws with its reason.
+ */
+export function stopControl(root: Checkout, args: StopControlArgs, by: Who, git: GitRun = realGit, now: () => Date = () => new Date()): string[] {
+  const backlog = loadBacklog(root, now(), git);
+  switch (args.command) {
+    case "cut":
+      return cutStory(root, backlog, args, by, git, now);
+    case "pause":
+      return pauseStory(root, backlog, args.id, args.on, by);
+    case "abort":
+      return abortStory(root, backlog, args, by, git, now);
+    default:
+      return assertNever(args, "stop control");
+  }
+}
+
 /** How many events `state-log` prints; past that it prints the newest and writes them all to `STATE_LOG_FILE`. */
 const STATE_LOG_LIMIT = 40;
 const STATE_LOG_FILE = "backlog-state-log.txt";
