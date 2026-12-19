@@ -6666,7 +6666,7 @@
     "tracked": true
   },
   "src/parse/word-codes.test.ts": {
-    "hash": "fc8d21b86652",
+    "hash": "42093b8fe781",
     "reads": [
       "tsconfig.json"
     ],
@@ -7039,7 +7039,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "3f244d279356",
+    "hash": "2c4e59dd5f57",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7199,6 +7199,18 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/realize/role-letters.test.ts": {
+    "hash": "a1ddcc1e8a71",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
