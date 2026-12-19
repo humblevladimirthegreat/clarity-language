@@ -56,6 +56,55 @@ export function activityOf(call: ToolCall | null): Activity {
   return "shell";
 }
 
+/** A call input's string field `key`, or null. */
+function field(input: unknown, key: string): string | null {
+  const value = input && typeof input === "object" ? (input as Record<string, unknown>)[key] : undefined;
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+/** An Agent call's title: its agent type and description (`worker: C1`); null with neither. */
+export function agentTitle(input: unknown): string | null {
+  return [field(input, "subagent_type"), field(input, "description")].filter(Boolean).join(": ") || null;
+}
+
+/** The first line of `text`, trimmed. */
+function firstLine(text: string): string {
+  return text.trim().split("\n")[0]!.trim();
+}
+
+/**
+ * What a call works on, for the runner UI's `now` row: a Bash call's `description` when it has one, else its
+ * `firstCommand` on one line; the file's base name for Read, Edit, Write, MultiEdit and NotebookEdit; the pattern for
+ * Grep and Glob; the type and description for Agent (`agentTitle`). Null when the call gives none.
+ */
+export function callLabel(call: ToolCall): string | null {
+  const input = call.input;
+  switch (call.name) {
+    case "Bash": {
+      const description = field(input, "description");
+      if (description) return firstLine(description);
+      const command = field(input, "command");
+      return command ? firstLine(firstCommand(command)) || null : null;
+    }
+    case "Read":
+    case "Edit":
+    case "Write":
+    case "MultiEdit":
+    case "NotebookEdit": {
+      const path = field(input, "file_path") ?? field(input, "notebook_path");
+      return path ? (path.replace(/\/+$/, "").split("/").at(-1) ?? null) : null;
+    }
+    case "Grep":
+    case "Glob":
+      return field(input, "pattern");
+    case "Agent":
+    case "Task":
+      return agentTitle(input);
+    default:
+      return null;
+  }
+}
+
 /** The activities that are a check run. */
 export const CHECKS: readonly Activity[] = ["scoped verify", "full verify", "tests", "build"];
 

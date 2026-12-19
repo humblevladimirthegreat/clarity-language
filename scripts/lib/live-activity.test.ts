@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ACTIVITIES, activityOf, firstCommand, isCheck } from "./live-activity.ts";
+import { ACTIVITIES, activityOf, callLabel, firstCommand, isCheck } from "./live-activity.ts";
 
 const bash = (command: string) => activityOf({ name: "Bash", input: { command } });
 
@@ -56,6 +56,23 @@ describe("live activity", () => {
     assert.equal(firstCommand("cd a || ls"), "ls");
     assert.equal(firstCommand("cd a"), "");
     assert.equal(firstCommand(""), "");
+  });
+
+  it("labels a call by what it works on", () => {
+    const label = (name: string, input?: unknown) => callLabel({ name, input });
+    assert.equal(label("Bash", { command: "cd /wt && npm test -- a.test.ts", description: "shape tests of C1" }), "shape tests of C1");
+    assert.equal(label("Bash", { command: "cd /wt && timeout 90 npm test -- a.test.ts | tail -3" }), "npm test -- a.test.ts");
+    assert.equal(label("Bash", { command: "cd /wt && python3 - <<'EOF'\nprint(1)\nEOF" }), "python3 - <<'EOF'");
+    assert.equal(label("Bash", { command: "cd /wt", description: " " }), null);
+    assert.equal(label("Read", { file_path: "/wt/scripts/lib/live-stats.ts" }), "live-stats.ts");
+    for (const name of ["Edit", "Write", "MultiEdit"]) assert.equal(label(name, { file_path: "/wt/a/b.md" }), "b.md");
+    assert.equal(label("NotebookEdit", { notebook_path: "/wt/n.ipynb" }), "n.ipynb");
+    assert.equal(label("Grep", { pattern: "nowRow", path: "/wt" }), "nowRow");
+    assert.equal(label("Glob", { pattern: "scripts/**/*.ts" }), "scripts/**/*.ts");
+    assert.equal(label("Agent", { subagent_type: "worker", description: "C1", prompt: "…" }), "worker: C1");
+    assert.equal(label("Agent", { description: "C1" }), "C1");
+    assert.equal(label("Read"), null);
+    assert.equal(label("WebFetch", { url: "x" }), null);
   });
 
   it("marks the checks", () => {
