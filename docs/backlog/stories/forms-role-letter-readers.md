@@ -16,6 +16,8 @@
 ---
 Split from `forms-role-letters` on 2026-12-19 by the user, before that story started. That story made every site that writes a role letter by its code spell it through the code table (`src/parse/code-table.ts`: the `roleLetter` part, `spellFront`, `spellRole`). This story brings the three role-letter sets row-driven in the drill, as `forms-from-rows.md#drill` and `forms-from-rows.md#word-grammar` design it. Every site that **reads** a role letter by its letter is to read it through the table (`readCode` on the `roleLetter` part). Every role letter that a word builder still writes as written inside a word is to be spelled through the table too.
 
+The glossers' readers, the role letters written inside words, and the drill's row-driven report of the three sets moved to `forms-inner-role-letters` on 2026-12-19, cut by the user at the second phase.
+
 ## Where it stands
 
 Measured 2026-12-19, after `forms-role-letters` landed. `npm run forms -- --drill parser.JOIN_BY_POS parser.STACKED_JOIN_R_POS parser.WORD_PLURAL_CONSTRUCTIONS` (about 70 s) reports none of the three row-driven: `JOIN_BY_POS` 2619 of 8030 texts differ, `STACKED_JOIN_R_POS` 2151 of 7969, `WORD_PLURAL_CONSTRUCTIONS` 2848 of 8140. Each holds back `x` (`parser.LINKER_ENGLISH` cuts `form.roleLetter.joiner` off the start of closed words). For `JOIN_BY_POS`, `--all` puts every difference in `tmp/logs/forms-drill.log`: 1750 are first at `parse`, 820 at `realize` and 49 at `read`. The counts equal those at the end of `forms-role-letters`, so what is left is readers and letters inside words.
@@ -38,10 +40,7 @@ Measured 2026-12-19, after `forms-role-letters` landed. `npm run forms -- --dril
 
 ## Definition of Done
 
-- Every site that reads a role letter by its letter, in the parser, the glossers and the interpreter, reads it through the code table, by a row and no other code, unless the table cannot state its shape and the code names why. The handoff lists the sites.
-- Every role letter that the realizer or a glosser writes inside a word (a say word's role parts, a role compound's parts, the seam `th` of sake and lateral words) is spelled through the code table, unless the table cannot state its shape and the code names why. The handoff lists the sites.
-- `npm run forms -- --drill parser.JOIN_BY_POS parser.STACKED_JOIN_R_POS parser.WORD_PLURAL_CONSTRUCTIONS` reports each set as row-driven, and each member it holds back is named with its row.
-- `src/forms/drill-baseline.json` is saved with `npm run forms -- --drill --save` once the three sets are row-driven, committed alone.
+- Every site in the parser, the resolver, the respeller and the interpreter that reads a role letter by its letter reads it through the code table, by a row and no other code, unless the table cannot state its shape and the code names why. `src/parse/role-letter-readers.test.ts` reads them under a traded inventory.
 - `src/parse/word.test.ts` passes with no test changed.
 - `npm run engine-diff -- --diff` gives zero differences.
 - `npm run verify -- --changed` passes.
