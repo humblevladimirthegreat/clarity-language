@@ -238,7 +238,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
-  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
+  // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
+  const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame) && !tones.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a
   // likeness pair (relations.md#likeness: `wewem blohahal gelazem`), its model a `bl-` word.
@@ -268,7 +270,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // by the compound's own row (`g-against-x-leave`).
   const stemHook = detail.values["stemHook"];
   const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
-  const head = built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables);
+  const head = marked(tones, built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables));
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
@@ -296,7 +298,7 @@ function lateralWord(detail: MeaningDetail, pos: string, root: string, tables: C
   const house = HOUSE_CAST.some((name) => CLOSED[name] === anchor);
   const label =
     ending === "n"
-      ? (leaf("z", anchor, "n", tables)?.slice(2) ?? `${anchor.charAt(0).toUpperCase()}${anchor.slice(1)}n`)
+      ? leafOf("z", anchor, "n", tables).slice(2)
       : ending === "r"
         ? `←${leafOf("z", anchor, house ? "n" : "l", tables).slice(2)}`
         : leafOf("z", anchor, ending, tables).slice(2);

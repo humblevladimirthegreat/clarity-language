@@ -10,7 +10,7 @@ import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
-import { isPlainCount } from "./numbers.js";
+import { isPlainCount, isPlainCountEnd } from "./numbers.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */
 const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
@@ -48,22 +48,30 @@ function nounSides(term: Extract<MeaningTerm, { kind: "thing" }>, style: ListSty
   return { relations, before, after: (term.details ?? []).filter((d) => !before.includes(d)) };
 }
 
-/** A plain noun on **-l**: one unnamed, unbuilt root, which makes a minus number right after it a fraction (measures-and-percent.md#fractions). */
+/**
+ * A plain noun on **-l**, one unnamed, unbuilt root, or one thing a name applies to on **-ln** (`zazozoln grudol`,
+ * proper-names.md#name-instance--ln), which makes a minus number right after it a fraction (measures-and-percent.md#fractions).
+ */
 const isPlainNoun = (term: Extract<MeaningTerm, { kind: "thing" }>, ending: Ending | undefined): boolean =>
-  !term.named && ending === "l" && term.stem.length === 1 && !term.values["built"];
+  term.stem.length === 1 && !term.values["built"] && (term.named ? term.values["ending"] === "ln" : ending === "l");
 
 /**
  * Whether a minus number written right after `term`'s phrase is a fraction (measures-and-percent.md#fractions), as the
- * glosser decides it from the word before: the phrase ends in its plain noun on **-l**, or in a plain count. A count
- * with a range ends in the range's far end, and a tag or a unit's amount after the noun ends it too; none of those is
- * taken as a fraction's word before.
+ * glosser decides it from the word before: the phrase ends in its plain noun on **-l** (or a name's instance on
+ * **-ln**), in a plain count, or in a count's range whose far end is a plain count. A tag or a unit's amount after the
+ * noun ends it too, and neither is taken as a fraction's word before.
  */
 export function endsBeforeFraction(term: MeaningTerm, ending: Ending | undefined, style?: ListStyle): boolean {
   if (term.kind !== "thing" || term.values["reading"] === "kind" || style?.tags?.has(term)) return false;
   const { after } = nounSides(term, style);
   const last = after.at(-1);
   if (!last) return isPlainNoun(term, ending);
-  return isPlainCount(last) && !last.hosted && !last.details?.length && !last.frames?.length && !last.content;
+  if (!isPlainCount(last) || last.hosted || last.frames?.length || last.content) return false;
+  if (!last.details?.length) return true;
+  // A count's one range ends the phrase in its far end (terms-range.ts: `[z-dog-x | g-three] | through | g-five`),
+  // which is the word before when it is a plain count; a range on **-n** makes the phrase a name.
+  const [range, ...more] = last.details;
+  return !more.length && range!.kind === "range" && range!.key === "hookJob:span" && range!.values["ending"] !== "n" && !!range!.hosted && isPlainCountEnd(range!.hosted);
 }
 
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */

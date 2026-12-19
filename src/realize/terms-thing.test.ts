@@ -63,4 +63,18 @@ describe("realizer: a thing term entry", () => {
     const before = preferRows().map((row) => (row.id === "sentence.npPackage.gPackage" ? { ...row, prefer: { ...row.prefer, preferSlot: "beforeHost" as const } } : row));
     assert.equal(withPreferRows(before, () => realized("zodozel dogozel gonumul vowurol.").out.join(" ")), "zodozel glonumul dogozel vowurol.");
   });
+
+  it("spells a minus number as a fraction after each word the glosser takes before one (measures-and-percent.md#fractions)", () => {
+    const texts = [
+      // A name's instance on -ln (proper-names.md#name-instance--ln), as the predicate and as an adjective.
+      "zazozoln grudol.",
+      "zazozoln grudol vowurol.",
+      // A spoken count, on the marker ra.
+      "zogozelx gradol grugel vehohel.",
+      // A /b/ noun, plain and as a hook's landmark.
+      "zazozon vowurol bodozel grudol.",
+      "zazozon vowurol el blodozel grudol.",
+    ];
+    for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
+  });
 });

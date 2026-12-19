@@ -64,6 +64,11 @@ function listSharedDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDe
   });
 }
 
+/** A tone mark that is a list's own frame (tone-marks.md#showing-your-tone), which the list's join word writes. */
+function ownTone(inner: MeaningFrame, list: MeaningTerm & { kind: "list" }): boolean {
+  return inner.key === "edge:tone" && !inner.hosted && !inner.inner?.length && (list.frames ?? []).some((f) => f.key === inner.key && JSON.stringify(f.values) === JSON.stringify(inner.values));
+}
+
 /**
  * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
  * the list's join writes it.
@@ -76,7 +81,9 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
   const list = frame.hosted;
   const ownDenial = (inner: MeaningFrame): boolean =>
     inner.key === `joinSeries:${list.values["series"]}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
-  if (frame.inner?.length && (frame.key !== "joinSeries:u:kind" || !frame.inner.every(ownDenial))) return undefined;
+  // A tone mark on the join word (tone-marks.md#showing-your-tone: `?zual godozel`) is the list's own frame, which the
+  // join word writes too.
+  if (!(frame.inner ?? []).every((inner) => ownTone(inner, list) || (frame.key === "joinSeries:u:kind" && ownDenial(inner)))) return undefined;
   if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
   return ROLES.find((r) => roles[r] === frame.hosted);
 }
@@ -93,9 +100,7 @@ export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<R
   if (list?.kind !== "list" || list.values["ending"] !== "r" || list.members.length) return undefined;
   // A tone mark on the join word (tone-marks.md#showing-your-tone: `?zar vowurol.`) is the list's own frame too, which
   // the join word writes; any other inner frame is not the join word's.
-  const own = (inner: MeaningFrame): boolean =>
-    inner.key === "edge:tone" && !inner.hosted && !inner.inner?.length && (list.frames ?? []).some((f) => f.key === inner.key && JSON.stringify(f.values) === JSON.stringify(inner.values));
-  if (!(frame.inner ?? []).every(own)) return undefined;
+  if (!(frame.inner ?? []).every((inner) => ownTone(inner, list))) return undefined;
   const keys = Object.keys(frame.values);
   if (keys.length !== Object.keys(list.values).length || keys.some((k) => frame.values[k] !== list.values[k])) return undefined;
   // A hook's landmark, on the clause or on a role's noun (`zodozel om blar vowurol.`, *someone's dog walks*), which

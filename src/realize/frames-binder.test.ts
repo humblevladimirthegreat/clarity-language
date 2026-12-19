@@ -31,6 +31,10 @@ describe("realizer: binder frames", () => {
       "zual ul blazozon vowurol.",
       // A one-vowel join's -r list with items brings in a new member, as an and-list does (joins.md#everything-ua).
       "zazozon dur vayebel.",
+      // A tone mark on a two-vowel join, which the join word writes, and on its shared adjective, in front of it
+      // (tone-marks.md#showing-your-tone).
+      "?zual godozel vowurol.",
+      "zual ?godozel vowurol.",
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
