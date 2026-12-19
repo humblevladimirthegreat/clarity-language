@@ -154,8 +154,8 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
   "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // A word's code, the default spelling of its job, and how the tables' inventory spells the job it names, by the code
-  // table's row of its set.
-  "src/parse/word-codes.ts": { names: ["actCodeJob", "codeInventory", "codeMember", "codeSets", "hookCodeKeyed", "spellCode"] },
+  // table's row of its set, and a word's role letter written from its code (`spellFront`).
+  "src/parse/word-codes.ts": { names: ["actCodeJob", "codeInventory", "codeMember", "codeSets", "hookCodeKeyed", "spellCode", "spellFront"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {

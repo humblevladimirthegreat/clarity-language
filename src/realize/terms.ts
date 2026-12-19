@@ -6,7 +6,7 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed, spellCode } from "../parse/word-codes.js";
+import { hookCodeKeyed, spellCode, spellFront } from "../parse/word-codes.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -377,7 +377,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // letter, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && series && ending ? fillAskGloss(`${pos}${spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos })}`, tables) : undefined;
+    const gloss = pos && series && ending ? fillAskGloss(`${spellFront(pos, tables.inventory)}${spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos })}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -518,7 +518,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
       const spelled = spelledOverlayCode(p, root!, ending!, tables);
       // The ending is its code, written as the inventory spells it, unless an overlay spelling gave it (as in `leaf`).
       const written = spelled.root === root && spelled.ending === ending ? spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending!, tables.inventory) : spelled.ending;
-      return `${p}${spelled.root}${written}`;
+      return `${spellFront(p, tables.inventory)}${spelled.root}${written}`;
     };
     const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(spell(p), tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
     if (written.length === 1) return written[0]!;
@@ -526,7 +526,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   }
   const root = oneRoot(term, tables);
   if (built === "ability") {
-    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending ?? "", tables.inventory)}`, tables) : undefined;
+    const able = pos && stanceVowel ? seamGloss(`${spellFront(pos, tables.inventory)}${root}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending ?? "", tables.inventory)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
     return able;
   }

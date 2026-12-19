@@ -4,7 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { fillAskGloss } from "../parse/gloss-inverse.js";
-import { spellCode } from "../parse/word-codes.js";
+import { spellCode, spellFront } from "../parse/word-codes.js";
 import { type ListStyle, hookFront } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -39,7 +39,7 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: st
   // The series and ending are codes, written as the tables' inventory spells them (an asked time, `har`, by
   // `parser.TIME_JOINS`, `restrictorShape`).
   const join = spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos });
-  const plain = fillAskGloss(`${pos}${join}`, tables);
+  const plain = fillAskGloss(`${spellFront(pos, tables.inventory)}${join}`, tables);
   if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${plain.slice(pos.length + 1)}`, term.values));
   const details = [...(term.details ?? [])];
