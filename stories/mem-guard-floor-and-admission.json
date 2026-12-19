@@ -95,23 +95,6 @@
     "by": "ui",
     "value": 4
   },
-  "sessionBuild": {
-    "claimed": "2026-12-19T21:28:01.030Z",
-    "landingBegun": {
-      "at": "2026-12-19T21:46:41.043Z",
-      "main": "12288e2c43485645af0cad8016399c27e4eead27",
-      "step": "merged",
-      "tip": "8a67c8a1e77eecc7640a7b15ecf9a8bf5ab57f2b"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 78
-    },
-    "sessions": [
-      "dc843fc8-977e-4744-b36d-4479a0c53704"
-    ],
-    "worktree": ".claude/worktrees/mem-guard-floor-and-admission"
-  },
   "skipRetro": false,
   "staged": {}
 }

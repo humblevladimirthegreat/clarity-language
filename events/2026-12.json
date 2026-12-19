@@ -99021,5 +99021,77 @@
       "id": "mem-guard-floor-and-admission",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T21:50:47.449Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 5323,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:50:47.474Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T21:50:47.464Z",
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-landing-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "pushed",
+      "tip": "8a67c8a1e77eecc7640a7b15ecf9a8bf5ab57f2b"
+    },
+    "seq": 5324,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:50:47.748Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 5325,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:50:47.891Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 5326,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:50:47.908Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "session-ended"
+    },
+    "seq": 5327,
+    "subject": {
+      "id": "mem-guard-floor-and-admission",
+      "kind": "story"
+    }
   }
 ]
