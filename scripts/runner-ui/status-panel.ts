@@ -22,7 +22,7 @@ const statusBox = byId<HTMLDivElement>("status");
 export let lastStatus: RunnerStatus | null = null;
 
 /**
- * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
+ * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), the `load` and `units` rows from the
  * last load sample, the `parallel`, `measured` (with its table) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
@@ -33,13 +33,13 @@ export function renderStatus(status: RunnerStatus): void {
   // A poll leaves the panel as it is while an answer is being typed on a card; the box's blur draws it again.
   if (editingIn(statusBox)) return;
   const rows: [string | null, Child | Child[]][] = [
+    ["usage", usageEntry(status.usage, status.settings)],
     ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
     ["units", unitsEntry(status.load)],
     ...adviceRows(status.load, status.parallel),
-    ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
   const lag = status.backupBehind;
@@ -148,8 +148,9 @@ function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
 }
 
 /**
- * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), then its time, muted. The 7-day
- * figure is orange once it reaches the settings' `ceiling`, the window the ceiling is set in.
+ * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), the 7-day points used since
+ * 06:00 local time (`today`), then its time, muted. The 7-day figure is orange once it reaches the settings' `ceiling`,
+ * the window the ceiling is set in.
  */
 function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
   if (usage === null) return [el("span", "muted", "no reading")];
@@ -158,7 +159,9 @@ function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settin
   const high = usage.sevenDay !== null && ceiling !== null && usage.sevenDay >= ceiling;
   const seven = el("span", high ? "warn" : undefined, `7d ${pct(usage.sevenDay)}`);
   if (high) seven.title = `At or past the ceiling, ${ceiling}%`;
-  return [seven, ` · 5h ${pct(usage.fiveHour)} `, el("span", "muted", `at ${clock(usage.at)}`)];
+  const today = el("span", undefined, `today +${usage.today === null ? "–" : usage.today}`);
+  today.title = "7-day points used since 06:00 local time";
+  return [seven, ` · 5h ${pct(usage.fiveHour)} · `, today, " ", el("span", "muted", `at ${clock(usage.at)}`)];
 }
 
 /** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */

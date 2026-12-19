@@ -175,7 +175,7 @@ export type SlotLiveView = z.infer<typeof slotLiveSchema>;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample; `advice` whether
  * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`); `usage` the
- * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
+ * newest usage reading on disk (`today` the 7-day points used since 06:00 local time), null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
  * `session` each story a session build has claimed; `live` each slot story's live readouts. Each `cloud` and `session` entry carries its `story`: the facts a
@@ -215,7 +215,7 @@ export const statusBodySchema = z.object({
       }),
     })
     .nullable(),
-  usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
+  usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable(), today: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),
   slotHold: z.string().nullable(),

@@ -438,8 +438,8 @@ input[type="number"] {
   width: 6rem;
 }
 
-/* A control's number of three digits at most (ceiling, stories): room for its `none` placeholder and no spinner, so
-   ceiling, stories and parallel share one row in the narrow left column. */
+/* A control's number of three digits at most (ceiling): room for its `none` placeholder and no spinner, so ceiling,
+   stories and parallel share one row in the narrow left column. */
 input[type="number"].narrow {
   width: 4ch;
   padding: 0.2rem 0.35rem;
@@ -451,6 +451,17 @@ input[type="number"].narrow::-webkit-inner-spin-button,
 input[type="number"].narrow::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* A control's small count stepped by its up / down buttons (stories, phase cap): room for its placeholder and the
+   buttons; `wide-spin` for four digits (context). */
+input[type="number"].spin {
+  width: 7ch;
+  padding: 0.2rem 0.35rem;
+}
+
+input[type="number"].spin.wide-spin {
+  width: 8ch;
 }
 
 .control-row select {

@@ -396,7 +396,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     cloud,
     sessionBuilds,
     load: loadOf(root, parallel, opts.claims?.now ?? new Date(), env, opts.git),
-    usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
+    usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root, opts.claims?.now ?? new Date()),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
     slotHold: running ? (lock?.hold ?? null) : null,
