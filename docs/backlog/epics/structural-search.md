@@ -1,6 +1,6 @@
 # Search by what was claimed
 
-**Status:** REFINING, 2026-12-18. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the search is a surface over the shared interpreter; its record is the interpreter's reading and its matching is the interpreter's matcher (`ask`), so this epic keeps only what a person sees and chooses. Decided 2026-12-02 in `shared-interpretation.md` (user, decisions 6 and 7): a heading names a standing, read by the shared standing table, so the search adds no frame rule of its own; the condition of *only if* is `supposed` and its outcome `conditional`, *no longer* is the `former` mode, and a command is `directed`, each its own heading.  
+**Status:** REFINING, 2026-12-18. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the search is a surface over the shared interpreter; its record is the interpreter's reading and its matching is the interpreter's matcher (`ask`), so this epic keeps only what a person sees and chooses. Decided 2026-12-02 in `shared-interpretation.md` (user, decisions 6 and 7): a heading names a standing, read by the shared standing table, so the search adds no frame rule of its own; the condition of *only if* is `supposed` and its outcome `conditional`, *no longer* is the `former` mode, and a command is `directed`, each its own heading. User decision (2026-12-19), structural-search.md, decision 2: (b), and `infer` on as well (a query term matches one member of a stated *and* list, and a closed *every K* holds of each K), each widened or inferred match labelled.
 **Related:** the matcher [ask.ts](../../../src/interpret/ask.ts) and [match.ts](../../../src/interpret/match.ts), with its `widen` and `infer` switches ([matching](../../meta/interpreter.md#matching)); `standingOf` and `commitment` in [standing.ts](../../../src/interpret/standing.ts) ([standing](../../meta/interpreter.md#standing)); `evidenceOf` in [evidence.ts](../../../src/interpret/evidence.ts); `inForce` in [in-force.ts](../../../src/interpret/in-force.ts); the interpreter CLI [cli.ts](../../../src/interpret/cli.ts) and its `ask` command; the browser entry [browser.ts](../../../src/interpret/browser.ts) ([browser entries](../../meta/code-layout.md#browser-entries)); the doc example reader [examples.ts](../../../src/find/examples.ts); the Inspect page [inspect.md](../../grammar/inspect.md) and its `GlossViewer`; grammar pages [questions](/questions), [fill-ask roles](/fill-ask-roles), [knowing](/knowing), [evidentiality](/evidentiality), [holder](/holder), [pronouns](/pronouns), [topic](/topic), [comparatives](/comparatives), [measures and percent](/measures-and-percent), [compounds](/compounds).  
 **Areas:** `engine`, `tooling`  
 **Parallel:** yes  
@@ -123,6 +123,8 @@ A meta page, `docs/meta/structural-search.md`, owns the design above once it is 
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (b). A compound's head is in the text itself, and the label keeps the match explainable; leave (c) until real searches show what (b) misses.
+
+   **User decision (2026-12-19):** (b), and `infer` on as well (a query term matches one member of a stated *and* list, and a closed *every K* holds of each K), each widened or inferred match labelled.
 
 3. **How a person who can't yet write Ageben asks.**
    - (a) Ageben queries only.
