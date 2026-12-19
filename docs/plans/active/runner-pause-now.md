@@ -131,4 +131,5 @@ None.
 
    **Class:** blocking, Scope.
    It is blocking on scope: (b) drops the check D4 names, and (a) needs the user's hands.
+   **Check run (2026-12-19):** (a)'s check was staged in the user's own session. A fork, the outer background agent, started one foreground `worker` leaf that appended the time to a scratch file every 5 s, each tick a new Bash call. Ticks came at 21:28:29, :39, :46 and :53 UTC; TaskStop on the outer agent came at about 21:28:56; no tick came after it, checked at 21:30:18, where the next was due at about 21:29:01. So the driver's TaskStop on an agent also stops the foreground leaf it waits on: the leaf did not run on.
    **Recommendation (medium):** (a). The story runs at `xhigh` because a kill that leaves a leaf running would pass every check unseen, and this check is the one place that would show it; it costs a few minutes, while (b) leaves that risk unmeasured on runner machinery on the always-review list.
