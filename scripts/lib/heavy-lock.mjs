@@ -100,6 +100,8 @@ const HARNESS_LOCK_HELD = "HARNESS_LOCK_HELD";
 const SLOTS_DIR = "heavy-slots";
 const TEST_SLOTS_DIR = "test-slots";
 const RUN_LOG_FILE = "heavy-runs.jsonl";
+/** The memory guard's log, beside the heavy-run log (memGuardLogPath). */
+const GUARD_LOG_FILE = "mem-guard.jsonl";
 /** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
 const DEFAULT_SLOTS = 1;
 /** Test slots when TEST_SLOTS is unset or not a whole number ≥ 1: the two test-running leaves a phase ran at once before the slots. */
@@ -120,7 +122,8 @@ const TICKET = /^wait-(\d+)-(\d+)\.json$/;
 const WAIT_REPORT_MS = 5 * 60_000;
 /**
  * The share of the machine's memory that must be available before a heavy run takes a free slot, when HEAVY_MIN_FREE_MB
- * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.6 GB, `tmp/logs/mem-guard.log`). A
+ * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.0 GB cold on 2026-12-19, with the
+ * build's tests run after its other jobs; every full run's peak is in `mem-guard.jsonl`, memGuardLogPath). A
  * full `npm test` started at 4.8 GB available froze the machine on 2026-12-13, its five shards building the parser at once.
  */
 const DEFAULT_MIN_FREE_SHARE = 0.4;
@@ -272,6 +275,21 @@ export function heavyRunLogPath(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return join(heavySlotsDir(root, env, run), RUN_LOG_FILE);
   const main = mainCheckoutRoot(root, run);
   return main && join(main, "tmp", "state", RUN_LOG_FILE);
+}
+
+/**
+ * The memory guard's log, one JSON line per stopped job and per job's peak (scripts/lib/mem-guard.mjs): MEM_GUARD_LOG;
+ * else `mem-guard.jsonl` in the heavy-run log's folder, so every checkout of the clone writes the one file. Null outside git.
+ */
+export function memGuardLogPath(root, env = process.env, run = cleanGit.git) {
+  if (env.MEM_GUARD_LOG) return env.MEM_GUARD_LOG;
+  const runs = heavyRunLogPath(root, env, run);
+  return runs && guardLogBeside(runs, env);
+}
+
+/** The memory guard's log for heavy-run log `runs` (memGuardLogPath), for a caller that has found that log already. */
+export function guardLogBeside(runs, env = process.env) {
+  return env.MEM_GUARD_LOG || join(dirname(runs), GUARD_LOG_FILE);
 }
 
 /**

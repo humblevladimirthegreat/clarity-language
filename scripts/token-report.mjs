@@ -211,7 +211,7 @@ export const cli = defineCli({
         "no zone is local), such as a crash, as one time-ordered list: every Bash call of every transcript in\n" +
         "this repo's folders under ~/.claude/projects (main sessions and subagents) that overlaps the window,\n" +
         "with its call number, background task id and when it ended, or that it never did; the heavy lock's runs\n" +
-        "(tmp/state/heavy-runs.jsonl), each checkout's memory guard reports (tmp/logs/mem-guard.log), and the\n" +
+        "(tmp/state/heavy-runs.jsonl), the memory guard's stops and job ends (tmp/state/mem-guard.jsonl), and the\n" +
         "runner's machine-load samples (tmp/state/machine-load.jsonl). Only --minutes, --dir and --skip combine\n" +
         "with it",
       check: (value) => (value !== "" && isDate(value)) || "a time such as 2026-12-13T12:44:55Z",
@@ -334,12 +334,12 @@ export async function tokenReport(argv, io = {}) {
 
   // ---------- report ----------
 
-  // --around prints only its own view, from every folder of the repo (or the one --dir names) and every checkout's logs.
+  // --around prints only its own view, from every folder of the repo (or the one --dir names) and the main checkout's logs.
   if (opts.around) {
     const { aroundReport } = await import("./lib/token-report-around.ts");
     const mainRoot = mainCheckoutRoot(cwd, git);
     const dirs = opts.explicitDir ? [opts.dir] : repoProjectDirs(mainRoot, projects);
-    for (const line of aroundReport({ at: new Date(opts.around), minutes: opts.minutes, mainRoot, roots: worktreeRoots(mainRoot, git), dirs, heavyRuns: readHeavyRuns(mainRoot), skip: opts.skip === undefined ? [] : [opts.skip] })) out(line);
+    for (const line of aroundReport({ at: new Date(opts.around), minutes: opts.minutes, mainRoot, dirs, heavyRuns: readHeavyRuns(mainRoot), skip: opts.skip === undefined ? [] : [opts.skip] })) out(line);
     return 0;
   }
 

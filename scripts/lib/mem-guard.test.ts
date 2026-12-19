@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { commonCommands, guardJob, JOB_ENV, jobMb, limitsFrom, newJob, parseMeminfo, parseStat, peakNote, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
+import { commonCommands, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, parseMeminfo, parseStat, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
 
@@ -126,9 +126,9 @@ describe("the memory guard's verdict", () => {
   });
 
   it("stops a job over the process limit, over the memory limit, or holding 1 GB or more on a machine under its floor", () => {
-    assert.match(verdict({ procs: 251, heldMb: 900, availableMb: 20000 }, limits) ?? "", /^it has 251 processes, over the limit of 250 \(MEM_GUARD_MAX_PROCS\)$/);
-    assert.match(verdict({ procs: 40, heldMb: 19001, availableMb: 9000 }, limits) ?? "", /^it holds 18\.6 GB of memory, over the limit of 18\.6 GB \(MEM_GUARD_MAX_MB\)$/);
-    assert.match(verdict({ procs: 40, heldMb: 1024, availableMb: 2499 }, limits) ?? "", /^the machine has 2\.4 GB of memory left, under the floor of 2\.4 GB \(MEM_GUARD_FLOOR_MB\), and it holds 1\.0 GB$/);
+    assert.deepEqual(verdict({ procs: 251, heldMb: 900, availableMb: 20000 }, limits), { reason: "processes", text: "it has 251 processes, over the limit of 250 (MEM_GUARD_MAX_PROCS)" });
+    assert.deepEqual(verdict({ procs: 40, heldMb: 19001, availableMb: 9000 }, limits), { reason: "memory", text: "it holds 18.6 GB of memory, over the limit of 18.6 GB (MEM_GUARD_MAX_MB)" });
+    assert.deepEqual(verdict({ procs: 40, heldMb: 1024, availableMb: 2499 }, limits), { reason: "floor", text: "the machine has 2.4 GB of memory left, under the floor of 2.4 GB (MEM_GUARD_FLOOR_MB), and it holds 1.0 GB" });
   });
 
   it("leaves a small job alone on a machine under its floor: the runaway is someone else's", () => {
@@ -139,11 +139,23 @@ describe("the memory guard's verdict", () => {
 describe("a job that ended", () => {
   const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
 
-  it("leaves a line with its most processes and memory when either came over half its limit, or when asked for always", () => {
-    assert.equal(peakNote("npm test -- a.test.ts", { procs: 125, heldMb: 9500 }, limits), null);
-    assert.equal(peakNote("npm run verify", { procs: 90, heldMb: 12800 }, limits), "mem-guard: npm run verify ended; it had at most 90 processes (limit 250) and held at most 12.5 GB (limit 18.6 GB)");
-    assert.match(peakNote("npm test", { procs: 126, heldMb: 100 }, limits) ?? "", /at most 126 processes/);
-    assert.match(peakNote("npm test -- a.test.ts", { procs: 6, heldMb: 150 }, limits, true) ?? "", /at most 6 processes \(limit 250\) and held at most 0\.1 GB/);
+  it("leaves a line when its processes or its memory came over half its limit, or when asked for always", () => {
+    assert.equal(logsEnd({ procs: 125, heldMb: 9500 }, limits), false);
+    assert.equal(logsEnd({ procs: 90, heldMb: 12800 }, limits), true);
+    assert.equal(logsEnd({ procs: 126, heldMb: 100 }, limits), true);
+    assert.equal(logsEnd({ procs: 6, heldMb: 150 }, limits, true), true);
+  });
+
+  it("records its checkout, command, most processes and memory, and the least memory the machine had left", () => {
+    const at = "2026-12-19T17:00:00.000Z";
+    const base = { at, checkout: "/repo", command: "npm run verify", most: { procs: 120, heldMb: 17600 }, leastAvailableMb: 5800, limits };
+    assert.deepEqual(guardRecord({ ...base, stop: null }), { at, event: "ended", checkout: "/repo", command: "npm run verify", procs: 120, heldMb: 17600, availableMb: 5800, limits });
+    const stop = { reason: "floor" as const, text: "the machine has 2.4 GB of memory left", count: 41, commands: ["8 × node --test"] };
+    assert.deepEqual(guardRecord({ ...base, stop }), {
+      at, event: "stopped", checkout: "/repo", command: "npm run verify",
+      reason: "floor", why: "the machine has 2.4 GB of memory left", stopped: 41, commands: ["8 × node --test"],
+      procs: 120, heldMb: 17600, availableMb: 5800, limits,
+    });
   });
 });
 
@@ -198,11 +210,11 @@ describe("guardJob", () => {
 
   it("starts one detached guard on this process, before it marks the job and raises its own kill preference", () => {
     const { started, order, env, sys } = fake();
-    const job = guardJob("npm test", "/logs/mem-guard.log", { env, sys });
+    const job = guardJob("npm test", { env, sys, checkout: "/repo", log: "/logs/mem-guard.jsonl", peaks: true });
     assert.match(job ?? "", new RegExp(`^${process.pid}-`));
     assert.equal(env[JOB_ENV], job);
     assert.deepEqual(order, ["start", "unref", "prefer"]);
-    assert.deepEqual(started[0]!.args.slice(1), [String(process.pid), job, "npm test", "/logs/mem-guard.log"]);
+    assert.deepEqual(started[0]!.args.slice(1), [String(process.pid), job, "npm test", "/logs/mem-guard.jsonl", "/repo", "1"]);
     assert.match(started[0]!.args[0]!, /scripts\/lib\/mem-guard\.mjs$/);
     assert.deepEqual([started[0]!.detached, started[0]!.marked], [true, false]);
   });
@@ -211,7 +223,7 @@ describe("guardJob", () => {
     for (const [env, hasProc] of [[{ [JOB_ENV]: "1-a" }, true], [{ MEM_GUARD: "0" }, true], [{}, false]] as const) {
       const { started, order, sys } = fake(hasProc);
       const given = { ...env };
-      assert.equal(guardJob("npm test", "/logs/mem-guard.log", { env: given, sys }), null);
+      assert.equal(guardJob("npm test", { env: given, sys, log: "/logs/mem-guard.jsonl" }), null);
       assert.deepEqual([started.length, order, given], [0, [], env]);
     }
   });
@@ -220,15 +232,15 @@ describe("guardJob", () => {
 // Spawned on purpose, the guard's one real-process test: a real guard reads the real /proc and stops a real job, a
 // shell and three sleeps, one of them detached and one started with a bare environment. Nothing here can multiply.
 describe("the memory guard as a process", { skip: process.platform === "linux" ? false : "no /proc on this system" }, () => {
-  it("stops a job over its process limit, every process of it, and says why on stderr and in its log", async () => {
+  it("stops a job over its process limit, every process of it, and says why on stderr and in a record of its log", async () => {
     const dir = mkdtempSync(join(tmpdir(), "mem-guard-"));
     try {
-      const log = join(dir, "logs", "mem-guard.log");
+      const log = join(dir, "state", "mem-guard.jsonl");
       const mark = `test-${process.pid}`;
       const root = spawn("sh", ["-c", "sleep 60 & setsid sleep 60 & env -i sleep 60 & echo started; wait"], { stdio: ["ignore", "pipe", "ignore"], env: { PATH: process.env["PATH"], [JOB_ENV]: mark } });
       // All three are started before the guard is, so its first reading already finds the job over its limit.
       await once(root.stdout, "data");
-      const guard = spawn(process.execPath, [join(import.meta.dirname, "mem-guard.mjs"), String(root.pid), mark, "the test job", log], {
+      const guard = spawn(process.execPath, [join(import.meta.dirname, "mem-guard.mjs"), String(root.pid), mark, "the test job", log, "/repo", "0"], {
         stdio: ["ignore", "ignore", "pipe"],
         env: { PATH: process.env["PATH"], MEM_GUARD_MAX_PROCS: "3", MEM_GUARD_TICK_MS: "5" },
       });
@@ -237,7 +249,9 @@ describe("the memory guard as a process", { skip: process.platform === "linux" ?
       const [[code], [, signal]] = await Promise.all([once(guard, "close"), once(root, "exit")]);
       assert.deepEqual([code, signal], [0, "SIGKILL"]);
       assert.match(stderr, /^mem-guard: stopped the test job \(pid \d+\) and all 4 of its processes: it has 4 processes, over the limit of 3 \(MEM_GUARD_MAX_PROCS\)\.\nmem-guard: its most common commands:\n/);
-      assert.equal(readFileSync(log, "utf8").split("\n").slice(1).join("\n"), stderr);
+      const records = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
+      assert.equal(records.length, 1);
+      assert.deepEqual([records[0]!["event"], records[0]!["checkout"], records[0]!["command"], records[0]!["reason"], records[0]!["stopped"], records[0]!["procs"]], ["stopped", "/repo", "the test job", "processes", 4, 4]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -62,6 +62,8 @@ export interface HeavyRunRecord {
 export interface MachineLoadSummaryOptions {
   /** Keep only samples taken, and runs that asked for a slot, at or after this time. */
   since?: string | Date | undefined;
+  /** The memory guard's records (mem-guard.jsonl); given, the summary ends with its line of them. */
+  guard?: readonly GuardRecord[] | undefined;
 }
 
 /** The order signals are listed in; a signal not named here follows, alphabetically. */
@@ -84,7 +86,7 @@ export function machineLoadSummary(
   const keptRuns = runs.filter((r) => since === null || timeMs(r.asked) >= since).sort((a, b) => timeMs(a.asked) - timeMs(b.asked));
   const window = since === null ? "" : ` since ${new Date(since).toISOString()}`;
   return {
-    lines: [...sampleLines(kept, samples.length, window), ...unitLines(kept), ...runLines(keptRuns, runs.length, window), oomLine(kept)],
+    lines: [...sampleLines(kept, samples.length, window), ...unitLines(kept), ...runLines(keptRuns, runs.length, window), oomLine(kept), ...(opts.guard ? [guardSummaryLine(opts.guard, since)] : [])],
     listing: runListing(keptRuns, window),
   };
 }
@@ -239,4 +241,6 @@ export function duration(ms: number): string {
   if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
   const m = Math.round(s / 60);
   return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
-}
+}import { guardSummaryLine } from "./mem-guard-log.ts";
+import type { GuardRecord } from "./mem-guard.mjs";
+

@@ -11,7 +11,8 @@ import { dirname, join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
-import { heavyRunLogPath, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
+import { heavyRunLogPath, mainCheckoutRoot, memGuardLogPath } from "./lib/heavy-lock.mjs";
+import { readGuardRecords } from "./lib/mem-guard-log.ts";
 import { heavyHistory } from "./lib/machine-load-history.js";
 import { machineLoadSummary } from "./lib/machine-load-report.js";
 import { machineLoadLog, readHeavyRuns, readSamples } from "./lib/machine-load.js";
@@ -19,7 +20,8 @@ import { machineLoadLog, readHeavyRuns, readSamples } from "./lib/machine-load.j
 const cli = defineCli({
   summary:
     "Machine load under heavy builds: time share and overload at each number of stories under way, memory used\n" +
-    "at each number of units running, and heavy runs by slots held, with their waits and OOM kills. The full\n" +
+    "at each number of units running, and heavy runs by slots held, with their waits, OOM kills and the memory\n" +
+    "guard's stops by reason with the jobs it logged at their end (tmp/state/mem-guard.jsonl). The full\n" +
     "listing goes to tmp/logs/machine-load.txt.",
   flags: {
     since: {
@@ -46,7 +48,7 @@ function main(): number {
   }
   const samples = readSamples(machineLoadLog(mainRoot), since);
   const runs = readHeavyRuns(heavyRunLogPath(mainRoot));
-  const summary = machineLoadSummary(samples, runs, { since });
+  const summary = machineLoadSummary(samples, runs, { since, guard: readGuardRecords(memGuardLogPath(mainRoot)) });
   const out = [...summary.lines];
   const listing = ["# Heavy runs", ...summary.listing];
   if (flags.history) {

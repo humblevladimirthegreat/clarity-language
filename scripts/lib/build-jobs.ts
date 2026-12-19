@@ -72,6 +72,18 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
   });
 }
 
+/**
+ * Runs the build's jobs with `run`: every job but `test` side by side, then the test job alone once they have all
+ * ended, and returns their results in that order. Side by side, the test shards and the heaviest other jobs
+ * (`lint-typed`, vitepress, `round-trip`) held about 17.6 GB at once, past the free memory a heavy run starts with
+ * (HEAVY_MIN_FREE_MB, scripts/lib/heavy-lock.mjs) and near the memory guard's limit for one job (scripts/lib/mem-guard.mjs).
+ */
+export async function runBuildJobs<J extends { label: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
+  const others = await Promise.all(jobs.filter((job) => job.label !== "test").map(run));
+  const tests = await Promise.all(jobs.filter((job) => job.label === "test").map(run));
+  return [...others, ...tests].flat();
+}
+
 /** Every label the jobs report, parts included, in order. */
 export function jobLabels(jobs: readonly BuildJob[] = BUILD_JOBS): string[] {
   return jobs.flatMap((job) => job.parts ?? [job.label]);
@@ -87,8 +99,8 @@ const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "arg
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
 export const BUILD_JOBS: readonly BuildJob[] = [
-  // Four test shards, packed by recorded file times (7.4-7.9 GB; about 80 s, the whole build about 100, where three shards or six
-  // are no faster): the heavy lock keeps scoped checks out while the build runs.
+  // Four test shards, packed by recorded file times (about 10 GB at their peak, about 100 s), run alone after every other job
+  // (runBuildJobs): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
   { label: "tsc vitepress", command: "vue-tsc", args: ["-p", "docs/grammar/.vitepress"], cache: { own: "its build info" } },

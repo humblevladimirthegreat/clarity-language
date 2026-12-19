@@ -69,8 +69,8 @@ const cli = defineCli({
     "A bare `tsx --test` or `node --test` is refused by a hook when its output reaches the transcript (a failed\n" +
     "assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run `npx vitest`.\n" +
     "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.\n" +
-    "A memory guard stops a run that runs away, with every process it started, and says why on stderr and in\n" +
-    "tmp/logs/mem-guard.log: over 250 processes, over 60% of the machine's memory, or the machine nearly out of it\n" +
+    "A memory guard stops a run that runs away, with every process it started, and says why on stderr and in the\n" +
+    "main checkout's tmp/state/mem-guard.jsonl: over 250 processes, over 60% of the machine's memory, or the machine nearly out of it\n" +
     "(MEM_GUARD_MAX_PROCS, MEM_GUARD_MAX_MB, MEM_GUARD_FLOOR_MB; MEM_GUARD=0 turns it off; scripts/lib/mem-guard.mjs).",
   flags: {
     "test-name-pattern": { type: "string", value: "NAME", multiple: true, help: "run only the tests whose name matches NAME (a regular expression): one test of a file" },
@@ -129,7 +129,7 @@ if (refusal) {
   process.exit(1);
 }
 // Before any process starts: the guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test", tmpPath("logs", "mem-guard.log"));
+guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test");
 if (!named.length) await holdHeavyLock(root);
 // A run of named files waits here for a test slot, and runs again under it; under a slot already, it goes on.
 else await holdTestSlot(root);

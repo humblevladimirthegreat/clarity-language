@@ -60,6 +60,16 @@ describe("runner-status", () => {
       ]);
     });
 
+    it("names the memory guard's stops of the last 24 hours after the load and the advice, and nothing with none", () => {
+      const { result: s } = cases().base;
+      const advice = { since: null, verdict: "hold" as const, line: "hold: calm", rows: [], idleLine: "no story under way: calm", heavyLine: "", failures: false };
+      const load = { at: "2026-12-06T10:00:00.000Z", line: "memory 20.0 GB available of 31 GB", overloaded: [], units: null, advice, guard: null };
+      const lines = (guard: typeof load.guard | { stops: number; reasons: string; last: string }) => runnerLine({ ...s, cloud: [], load: { ...load, guard } }).split("\n").filter((l) => /^(load at|parallel|no story|memory guard)/.test(l));
+      assert.deepEqual(lines(null).map((l) => l.split(" ")[0]), ["load", "parallel:", "no"]);
+      const [, , , guardLine] = lines({ stops: 2, reasons: "floor 2", last: "2026-12-06T09:30:00.000Z" });
+      assert.match(guardLine ?? "", /^memory guard: 2 stops \(floor 2\) in the last 24 h, the last at \d\d:\d\d$/);
+    });
+
     it("lists a claimed story in the Session block after the cloud lines, and not as idle", () => {
       const { s, calls } = replay(SCENES, "claimed").result;
       assert.deepEqual(calls, [COMMON_DIR, "rev-parse --verify --quiet --short refs/heads/run/s-session", COMMON_DIR, COMMON_DIR, "for-each-ref --format=%(refname) %(objectname) refs/backlog/state refs/backlog/origin"]);
@@ -152,7 +162,7 @@ describe("runner-status", () => {
       const s = cases().load.result;
       const idleLine = "no story under way: no time measured in 24h";
       const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], idleLine, heavyLine: "no heavy runs in 24h", failures: false };
-      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice });
+      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice, guard: null });
       assert.match(runnerLine(s), new RegExp(`^running, pid [^\\n]+\\nload at \\d\\d:\\d\\d: memory 12\\.5 GB available of 32 GB, no swap, load 3\\.4 on 12 cores\\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m\\n${idleLine}$`));
     });
 
