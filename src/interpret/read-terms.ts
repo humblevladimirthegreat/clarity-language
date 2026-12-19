@@ -20,6 +20,7 @@ import { readParse, readDependent, holderFrame, holderParty, readIsland, readUni
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
+import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 
 /**
@@ -67,12 +68,13 @@ export function pronoun(word: LexWord, here: Here): Term {
   const role: Record<string, string> =
     bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which,
-  // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`).
+  // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`); so does an
+  // unbound role compound (`zwuzoguyor`, roles.md#role-compounds), the party of the event its stem names.
   const known: Record<string, string> = bound
     ? {}
     : family.kind === "content"
       ? { root: family.roots.join("") }
-      : bind?.kind === "content" && builtValues(word)["built"]
+      : (bind?.kind === "content" || bind?.kind === "role") && builtValues(word)["built"]
         ? { root: stemOf(word) }
         : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
@@ -479,11 +481,16 @@ export function resumedSnapshot(word: LexWord, here: Here, detail: Detail): void
 /** A `/ɡ/` on a noun or a clause-level adjective: a detail, or a frame nested under the adjective (rule 2). */
 export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   const word = pkg.word;
-  const key = wordKey(word);
+  // A hook the parser hands over as an adjective (a landmark list member's, `blul(blohahal al blezahol)`) has no unit
+  // job; it is read by the job the parser gives an item's hook (`itemHookJob`), as a clause unit's is by `readHook`, and
+  // it describes the noun on its left, as an extra-noun hook right after a landmark does (`onLeft`).
+  const itemHook = word.family.kind === "hook" && itemHookJob(word) === "extraNoun";
+  const key = itemHook ? "hookJob:extraNoun" : wordKey(word);
   const aside = asideDetail(word, here);
   const row = aside ? undefined : classOf(key);
   if (!row && !aside) unread(here, "noRow", key, word);
   const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row, here.ctx.options.tables);
+  if (itemHook) detail.values["onLeft"] = "true";
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
   // A role word with the ability vowel (`gwuzaruyoxam`, can-and-cant.md#role-ability) names the role, with *can* over it
   // as the ability vowel in a verb is: the `xFamily:ability` frame (`role.ability`).

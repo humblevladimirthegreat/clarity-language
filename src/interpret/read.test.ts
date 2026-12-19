@@ -566,6 +566,18 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     const [path] = readText("zazozon ul blurahal g_3 oel blurahal g_5 vowurol.", tables);
     assert.deepEqual(path!.claim.details.map((d) => d.key), ["hookJob:extraNoun", "hookJob:extraNoun"]);
   });
+
+  it("in-clause-hooks.md: a landmark list member's hook reads by its extra-noun job, as the plain landmark's does", () => {
+    const hookOf = (text: string) => {
+      const landmark = readText(text, tables)[0]!.claim.details.find((d) => d.key === "hookJob:extraNoun")?.hosted;
+      const member = landmark?.kind === "list" ? landmark.members[0] : landmark;
+      const hook = member?.kind === "thing" ? member.details.find((d) => d.words[0]?.raw === "al") : undefined;
+      return [hook?.key, hook?.kind, hook?.hosted?.kind === "thing" ? hook.hosted.head.raw : undefined];
+    };
+    // The same nested hook, in a `blul` list (*not at the house at the station*) and in the plain landmark.
+    assert.deepEqual(hookOf("zazozon el blohahal al blezahol blul."), hookOf("zazozon el blohahal al blezahol."));
+    assert.deepEqual(hookOf("zazozon el blohahal al blezahol blul."), ["hookJob:extraNoun", "place", "blezahol"]);
+  });
 });
 
 describe("reader: links that point back past a period", () => {
