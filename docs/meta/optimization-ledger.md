@@ -4198,3 +4198,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /xargs sed -i/` or `edit scripts/**/*.test.ts`
 - **Status:** trial
 - **Runs:**
+
+### OPT-119 Re-record warning on a settings-key edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `1064ddf66`, `tips-from_focus-epic.md` #3
+- **Cause:** in `focus-epic` a new settings key (`focusEpic`) changed the store's settings snapshot, so the replay of `backlog-store-backup` scenes failed in the landing's full verify, and the re-record took calls 136 to 138 (about 75k weighted over recording at C1); the `store` warning names the re-record only for `scripts/lib/backlog-schemas.ts`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `settings-key` path warning for `scripts/lib/run-queue-settings.ts`: run `record-git -- --all --check` and record each module it names before the full verify)
+- **Expected:** about 75k weighted tokens per run that adds or renames a settings key
+- **Watch:** sessions that edit `scripts/lib/run-queue-settings.ts`: whether they run `record-git -- --all --check` before the full verify, and whether a full verify still fails on a git scene's replay after it
+- **Harm:** sessions that re-record git scenes after a settings edit that adds no key, at a cost over the warning's saving
+- **Probe:** `edit scripts/lib/run-queue-settings.ts`
+- **Status:** trial
+- **Runs:**
