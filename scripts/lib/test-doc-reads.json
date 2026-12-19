@@ -4996,6 +4996,24 @@
     ],
     "tracked": true
   },
+  "src/grammar/shape-rows-corpus.test.ts": {
+    "hash": "37db809f1ecd",
+    "reads": [
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/shape-rows.test.ts": {
+    "hash": "396eb965243d",
+    "reads": [
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/slot-forms.test.ts": {
     "hash": "d0eea173238e",
     "reads": [

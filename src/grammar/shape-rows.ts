@@ -85,7 +85,7 @@ export const grammar = {
       },
     },
     { id: "PrefixedBody.1", shape: { parts: [{ name: "body", shape: "tagWord" }], value: { given: "body" } } },
-    { id: "PrefixedBody.2", shape: { parts: [{ name: "body", shape: "xWord" }], value: { given: "body" } } },
+    { id: "PrefixedBody.2", shape: { parts: [{ name: "body", shape: "xWord" }], value: { given: "body" }, priority: 3 } },
     { id: "PrefixedBody.3", shape: { parts: [{ name: "body", shape: "plainContent" }], value: { given: "body" }, priority: 2 } },
     { id: "PrefixedBody.4", shape: { parts: [{ name: "body", shape: "hookCompound" }], value: { given: "body" }, priority: 1 } },
     { id: "PrefixedBody.5", shape: { parts: [{ name: "body", shape: "hookedJoin" }], value: { given: "body" } } },
@@ -238,6 +238,7 @@ export const grammar = {
       shape: {
         parts: [{ name: "body", shape: "CitedCompound" }],
         fields: { ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
+        priority: 3,
       },
     },
     { id: "citation.2", shape: { parts: [{ name: "word", shape: "numberCitation" }], value: { given: "word" } } },
