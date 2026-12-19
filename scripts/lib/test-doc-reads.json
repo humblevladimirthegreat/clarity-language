@@ -380,7 +380,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "62dc0b89a30b",
+    "hash": "ef2357c9a4e3",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -388,7 +388,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "e826f3ef3976",
+    "hash": "e43df41142c0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -473,7 +473,7 @@
     "tracked": true
   },
   "scripts/hooks/inject-run-story-session.test.ts": {
-    "hash": "2d05ef1222fd",
+    "hash": "1d859767b923",
     "reads": [
       "package.json",
       "tsconfig.json"
