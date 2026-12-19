@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
@@ -37,6 +37,15 @@ describe('agent bundle', () => {
 
   it('reports an input, then its gloss', () => {
     assert.match(mod.report('zahelan howar voguvol.'), /^zahelan howar voguvol\.\n {2}\S/)
+  })
+
+  // The check's solver is the one import the bundle leaves out: `clingo-wasm`, linked here as if installed beside it.
+  it('checks a tool call against a policy, with clingo-wasm installed beside it', async () => {
+    mkdirSync(join(dir, 'node_modules'))
+    symlinkSync(join(import.meta.dirname, '..', '..', 'node_modules', 'clingo-wasm'), join(dir, 'node_modules', 'clingo-wasm'), 'dir')
+    const turns = [{ speaker: 'policy', at: 0, text: 'zazozon d<src/a.ts> varuyol hwuval.' }]
+    const r = await mod.checkPermission(turns, { action: 'write', payload: 'src/a.ts', agent: 'azozon' })
+    assert.deepEqual([r.verdict, r.basis, r.records.length], ['allow', 'allowed', 1])
   })
 
   // Two spawns of the bundle: the CLI's wiring, and that importing it runs nothing, which only a fresh process shows.

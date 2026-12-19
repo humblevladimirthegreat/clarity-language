@@ -39,6 +39,9 @@ export async function agentBundle(): Promise<string> {
     format: 'esm',
     target: 'es2022',
     mainFields: ['module', 'main'],
+    // The permissions check's solver loads it on its first call (src/interpret/solve-clingo.ts): installed beside the
+    // bundle, it runs there; the parser needs nothing installed.
+    external: ['clingo-wasm'],
     minify: true,
     legalComments: 'none',
     write: false,
