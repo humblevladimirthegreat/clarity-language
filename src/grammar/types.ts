@@ -618,7 +618,10 @@ export type ShapePart =
  *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`), or, on a part that
  *   reads no set's member, the text it read (a writing mark's ending);
  * - `first`: the first of the values that is not missing, else the `default` (several parts that fill one field);
- * - `given`: what a `shape` part's shape gives (its analysis), or the one `field` of it (a body's `ending`);
+ * - `given`: what a `shape` part's shape gives (its analysis), or the one `field` of it (a body's `ending`), a field
+ *   that shape leaves `unset` taken over as unset;
+ * - `unset`: a field present with no value, which the drop rule keeps (a stand-in's `plural`, which a prefixed word
+ *   takes over as it stands);
  * - `fn`: what a named function computes from the parts `of` names.
  */
 export type ShapeValue =
@@ -633,6 +636,7 @@ export type ShapeValue =
   | { carried: string; values: Record<string, string> }
   | { first: ShapeValue[]; default?: ShapeValue }
   | { given: string; field?: string }
+  | { unset: true }
   | { fn: string; of?: string[] };
 
 /**

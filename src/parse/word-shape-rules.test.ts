@@ -1,18 +1,22 @@
 // The shape rules generator (word-shape-rules.ts): each row written as the alternative it mirrors, its set parts from
-// the inventory and its fields through `shapeFields`, and a refusal for a row it cannot write.
+// the inventory and its fields through `shapeFields`, the frame (the word's `raw`, the probes), and a refusal for a row
+// it cannot write.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { grammar as shapeRows } from "../grammar/shape-rows.js";
 import type { ShapeRow } from "../grammar/types.js";
 import { GENERATED_SHAPE_RULES, renderShapeRules } from "./word-shape-rules.js";
 
 const base = defaultFormInventory();
 
-/** The rows of the generated rules with `rows` in place of a rule's own. */
+/** The shape rows with `rows` in place of their rule's own. */
 const only = (rows: ShapeRow[]): ShapeRow[] => {
   const rule = rows[0]!.id.split(".")[0]!;
-  return GENERATED_SHAPE_RULES.flatMap((name) => (name === rule ? rows : [{ id: `${name}.1`, shape: { parts: [{ name: "x", shape: "Ending" }], value: { given: "x" } } }]));
+  const rest = shapeRows.wordShapes.filter((row) => row.id.split(".")[0] !== rule);
+  const at = shapeRows.wordShapes.findIndex((row) => row.id.split(".")[0] === rule);
+  return [...rest.slice(0, at), ...rows, ...rest.slice(at)];
 };
 
 /** The text the generator writes for one rule. */
@@ -22,9 +26,33 @@ const ruleText = (rows: ShapeRow[], inventory = base): string => {
 };
 
 describe("renderShapeRules", () => {
-  it("writes the rules in their order, each row an alternative", () => {
+  it("writes every rule of the rows in their order, then a probe of each top-level word and the prefixed probes", () => {
     const rules = renderShapeRules(base).split("\n\n").map((text) => text.split("\n")[0]);
-    assert.deepEqual(rules, GENERATED_SHAPE_RULES);
+    const probes = ["writingSpan", "freeNumber", "hook", "prefixedWord", "citation", "prefixedX", "prefixedPlain", "prefixedJoin"];
+    assert.deepEqual(rules, [...GENERATED_SHAPE_RULES, ...probes.map((name) => `probe_${name}`)]);
+    assert.equal(GENERATED_SHAPE_RULES.length, 37);
+  });
+
+  it("gives a top-level word its raw, and writes a prefixed probe on one body family, less the checks it makes true", () => {
+    const text = renderShapeRules(base);
+    const rule = (name: string): string => text.split("\n\n").find((block) => block.startsWith(`${name}\n`))!;
+    assert.match(rule("hook"), /\{ return makeWord\(text\(\), shapeFields\(\[\["ending", lastLetter\(form\)\]/);
+    assert.doesNotMatch(rule("tagWord"), /makeWord/);
+    assert.equal(rule("probe_hook"), "probe_hook\n  = word:hook EOF\n    { return word; }");
+    assert.match(rule("probe_prefixedX"), /body:xWord &\{ return bodyPosOk\(pos, body\); \} EOF\n/);
+    assert.doesNotMatch(rule("probe_prefixedX"), /blBodyOk/);
+    assert.equal(rule("probe_prefixedJoin").split("\n  / ").length, 2);
+    assert.doesNotMatch(rule("probe_prefixedJoin"), /bodyPosOk|"bl"/);
+  });
+
+  it("writes an inherited shape's fields first, a carried value, a part's letters, an unset field and a given field", () => {
+    const text = renderShapeRules(base);
+    const rule = (name: string): string => text.split("\n\n").find((block) => block.startsWith(`${name}\n`))!;
+    assert.match(rule("freeNumber"), /makeWord\(text\(\), \{ \.\.\.role, \.\.\.shapeFields\(\[\["ending", \(\(\{"~":"m","@":"n","=":"r"\}\)\[mark\] \?\? ending \?\? "l"\)\]/);
+    assert.match(rule("tagWord"), /\["family\.vowels", shapeLetters\(vowels\)\]/);
+    assert.match(rule("joinMarker"), /\["plural", shapeUnset\]/);
+    assert.match(rule("prefixedWord"), /\["plural", shapeGiven\(body, "plural"\)\]/);
+    assert.match(rule("ClusterRoot"), /&\{ return clusterRootOk\(shapeCode\(root\)\); \}/);
   });
 
   it("writes a set part as its members, longest first, each returning its code, and a name group through a label", () => {
@@ -56,10 +84,10 @@ describe("renderShapeRules", () => {
   });
 
   it("refuses a rule with no rows, a row out of its place, priorities out of order and a term it does not write yet", () => {
-    assert.throws(() => renderShapeRules(base, []), /xWord has no shape rows/);
+    assert.throws(() => renderShapeRules(base, []), /no rows of Word/);
     const row = (id: string, priority?: number): ShapeRow => ({ id, shape: { parts: [{ name: "x", shape: "Ending" }], value: { given: "x" }, ...(priority !== undefined && { priority }) } });
     assert.throws(() => renderShapeRules(base, only([row("xWord.2")])), /xWord.2 stands at xWord.1/);
     assert.throws(() => renderShapeRules(base, only([row("xWord.1", 1), row("xWord.2", 2)])), /xWord.2 has priority 2, above a row before it/);
-    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }], fields: { y: { fn: "spanEnding", of: ["x"] } } } }]), /xWord.1: the value fn, of is not generated yet/);
+    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }], fields: { y: { job: "x" } } } }]), /xWord.1: the value job is not generated yet/);
   });
 });

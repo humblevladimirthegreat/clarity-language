@@ -34,10 +34,8 @@ function rule(name: string, table: string, jobs?: readonly string[], returns: Re
   };
 }
 
-const ROLE = "form.roleLetter";
 const ENDING = "parser.WORD_ENDING_CONSTRUCTIONS";
 const LETTER = "form.letter";
-const MARK = "form.wordMark";
 const NUMBER = "form.numberWord";
 const MARKER = "form.numberMarker";
 const VOWELS = ["openVowel", "frontVowel", "backVowel", "closeVowel"] as const;
@@ -96,26 +94,7 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
       return `  const ROOT_VOWELS = ${JSON.stringify(vowels)};\n  const ROOT_CONS = ${JSON.stringify(onsets)};\n`;
     },
   },
-  rule("Pos", ROLE),
-  rule("AdjectivePos", ROLE, ["adjective"]),
-  rule("ExtraNounPos", ROLE, ["extraNoun"]),
-  rule("AdverbPos", ROLE, ["adverb"]),
-  rule("SayPart", ROLE, ["subject", "object", "extraNoun", "verb"]),
-  rule("HostedMark", MARK, ["hosted"]),
-  rule("RoleMarker", MARK, ["roleMarker"]),
-  rule("CompoundSeam", MARK, ["compoundSeam"]),
-  rule("PluralMark", "form.pluralMark"),
   rule("Ending", ENDING, ["standInLocked", "standInOpen", "standInNamed", "concrete", "abstract", "named", "resume"]),
-  rule("HookEnding", ENDING, ["concrete", "abstract", "named", "resume"]),
-  rule("SayEnding", ENDING, ["concrete", "abstract", "resume"]),
-  rule("HookedJoinEnding", ENDING, ["concrete", "abstract", "resume"]),
-  rule("HookedJoinHookEnding", ENDING, ["abstract", "resume"]),
-  rule("NameInstanceEnding", ENDING, ["nameInstance"]),
-  rule("StandInBackEnding", ENDING, ["standInBack"]),
-  rule("StandInCoda", ENDING, ["standInLocked", "standInOpen", "standInNamed", "standInBack"]),
-  rule("StandInSeries", "parser.STAND_IN_CONSTRUCTIONS"),
-  rule("JoinSeries", "parser.JOIN_SERIES"),
-  rule("SeriesVowels", "form.vowelSeries"),
   rule("Vowel", LETTER, VOWELS),
   rule("BackVowel", LETTER, ["backVowel"]),
   rule("Onset", LETTER, ONSETS),

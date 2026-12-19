@@ -7,30 +7,38 @@
     return !(f && f.kind === "x" && f.xFamily === "role" && f.stanceVowel) || pos === "g";
   }
 
-  // An x-word body, which the shape rows generate, leaves out a plural it has not, so its word's `plural` drops when
-  // missing as a false one does; a hand-written body with no plural keeps it, undefined.
+  // A top-level word: its text, then the fields its shape rule gives, each dropped already by the shape rule's own.
   function makeWord(raw, fields) {
-    const word = { raw, ...fields };
-    if (word.gl === false) delete word.gl;
-    if (word.bl === false) delete word.bl;
-    if (word.plural === false || (word.plural === undefined && word.family && word.family.kind === "x")) delete word.plural;
-    if (word.ending === undefined) delete word.ending;
-    return word;
+    return { raw, ...fields };
   }
+
+  // A field stated `unset`: present in the analysis with no value (a stand-in's `plural`).
+  const shapeUnset = Symbol("unset");
 
   // The analysis a generated shape rule gives (src/parse/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
   // in order, each keyed by its path, an object made for a path's head where it first stands, and a field whose value is
-  // missing (undefined, null) or false dropped.
+  // missing (undefined, null) or false dropped; an unset field stays, undefined.
   function shapeFields(fields) {
     const out = {};
     for (const [path, value] of fields) {
-      if (value === undefined || value === null || value === false) continue;
+      if (value !== shapeUnset && (value === undefined || value === null || value === false)) continue;
       const keys = path.split(".");
       let at = out;
       for (const key of keys.slice(0, -1)) at = at[key] ??= {};
-      at[keys[keys.length - 1]] = value;
+      at[keys[keys.length - 1]] = value === shapeUnset ? undefined : value;
     }
     return out;
+  }
+
+  // A shape value's `given` with a `field`: that field of what the part gave, one it leaves unset taken over as unset.
+  function shapeGiven(value, field) {
+    if (value === undefined || value === null) return undefined;
+    return value[field] === undefined && Object.hasOwn(value, field) ? shapeUnset : value[field];
+  }
+
+  // A shape value's `letters`: the letters of a code, `th` one.
+  function shapeLetters(code) {
+    return code === undefined || code === null ? undefined : code.match(/th|./g);
   }
 
   // A shape value's `concat`: the values that are not missing, joined, else the default.
@@ -54,27 +62,29 @@
     return f.kind !== "joinMarker" || ["r", "l", "m", "rl", "rm", "rn", "rth"].includes(body.ending);
   }
 
-  function contentFamily(roots) {
-    return { kind: "content", roots };
+  // A `[]` or `()` span whose payload is `=` alone is no word.
+  function spanNotBlank(bracketed) {
+    return !(bracketed.bracket === "[" || bracketed.bracket === "(") || bracketed.payload.trim() !== "=";
   }
 
-  function numberFamily(stem, writingEndingMark) {
-    const family = { kind: "number", stem };
-    if (writingEndingMark) family.writingEndingMark = writingEndingMark;
-    return family;
+  // A written number takes an ending only after a body: a digit group or a digitless exponent.
+  function endingAfterBody(ending, stem) {
+    return !ending || stem.groups.length > 0 || !!stem.digitlessExp;
   }
 
-  function xFamily(name, extra) {
-    return { kind: "x", xFamily: name, ...extra };
+  // A cited written number with no body is a word only with the blank mark `=` (`=+`).
+  function citedNumberHasBody(stem, mark) {
+    return stem.groups.length > 0 || !!stem.digitlessExp || mark === "=";
   }
 
-  function writingSpanFamily(bracket, payload, marks) {
-    return {
-      kind: "writingSpan",
-      bracket,
-      payload,
-      marks: marks || [],
-    };
+  // A place-name root has a consonant cluster and no **-l** / **-m** + `r` (phonology.md#place-name-roots).
+  function clusterRootOk(root) {
+    return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root);
+  }
+
+  // A hook's ending: the last letter of its form.
+  function lastLetter(form) {
+    return form.charAt(form.length - 1);
   }
 
   // The written marker of a spoken one, by the spoken marker's job (number-markers.md#body).
@@ -159,13 +169,6 @@ function foldBareExponent(stem) {
     return "l";
   }
 
-  function endingFromWritingMark(mark, fallback) {
-    if (mark === "~") return "m";
-    if (mark === "@") return "n";
-    if (mark === "=") return "r";
-    return fallback;
-  }
-
   function compactGroup(group) {
     const out = {};
     for (const [key, value] of Object.entries(group)) {
@@ -227,123 +230,10 @@ WordEnd = &(WS / EOF)
 
 NumberBodyEnd = &(Ending / PluralSuffix EOF / WS / EOF)
 
-Word
-  = writingSpan
-  / freeNumber
-  / hook
-  / prefixedWord
-  / citation
-
-// Independent probes for the ambiguity checker (not used by ordinary parse).
-probe_writingSpan = word:writingSpan EOF { return word; }
-probe_freeNumber = word:freeNumber EOF { return word; }
-probe_hook = word:hook EOF { return word; }
-probe_prefixedWord = word:prefixedWord EOF { return word; }
-probe_citation = word:citation EOF { return word; }
 // A PoS-less number stem alone, with no numericBodyOk test: the word-shape matcher reads a rejected body with it.
 probe_numberStem = s:PoslessNumberStem EOF { return s; }
 
-probe_prefixedX
-  = pos:AdjectivePos HostedMark body:xWord EOF {
-      return makeWord(text(), {
-        pos,
-        gl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:ExtraNounPos HostedMark body:xWord EOF {
-      return makeWord(text(), {
-        pos,
-        bl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:Pos body:xWord &{ return bodyPosOk(pos, body); } EOF {
-      return makeWord(text(), {
-        pos,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-
-probe_prefixedPlain
-  = pos:AdjectivePos HostedMark body:plainContent EOF {
-      return makeWord(text(), {
-        pos,
-        gl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:ExtraNounPos HostedMark body:plainContent EOF {
-      return makeWord(text(), {
-        pos,
-        bl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:Pos body:plainContent EOF {
-      return makeWord(text(), {
-        pos,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-
-probe_prefixedJoin
-  = pos:AdjectivePos HostedMark body:joinMarker EOF {
-      return makeWord(text(), {
-        pos,
-        gl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:Pos body:joinMarker EOF {
-      return makeWord(text(), {
-        pos,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-
 // ── Writing bracket atoms (`[]` `()`; `<>` is foreign / opaque) ────────
-
-writingSpan
-  = pos:AdjectivePos HostedMark marks:WritingMarks? bracketed:BracketedPayload WordEnd
-    &{ return !(bracketed.bracket === "[" || bracketed.bracket === "(") || bracketed.payload.trim() !== "="; }
-    {
-      return makeWord(text(), {
-        pos,
-        gl: true,
-        ending: spanEnding(marks),
-        family: writingSpanFamily(bracketed.bracket, bracketed.payload, marks),
-      });
-    }
-  / role:RolePrefix marks:WritingMarks? bracketed:BracketedPayload WordEnd
-    &{ return !(bracketed.bracket === "[" || bracketed.bracket === "(") || bracketed.payload.trim() !== "="; }
-    {
-      const ending = spanEnding(marks);
-      return makeWord(text(), {
-        ...role,
-        ending,
-        family: writingSpanFamily(bracketed.bracket, bracketed.payload, marks),
-      });
-    }
-
-WritingMarks
-  = marks:("^@" / "@" / "~")+ { return marks; }
 
 BracketedPayload
   = "[" payload:SquareInner "]" { return { bracket: "[", payload }; }
@@ -378,31 +268,7 @@ RoundChar
 OpaqueIsland
   = "<" p:$((!">" .)*) ">" { return "<" + p + ">"; }
 
-// ── Free number words (writing + speech) ────────────────────────────────────
-
-// Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels). A written word with
-// nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body).
-freeNumber
-  = role:RolePrefix mark:WritingEndingMark? stem:WritingNumberStem ending:Ending?
-    &{ return !ending || stem.groups.length > 0 || !!stem.digitlessExp; } plural:PluralSuffix? {
-      return makeWord(text(), {
-        ...role,
-        ending: endingFromWritingMark(mark, ending || "l"),
-        plural: !!plural,
-        family: numberFamily(stem, mark || undefined),
-      });
-    }
-  / role:RolePrefix mark:WritingEndingMark? stem:SpeechNumberStem ending:Ending plural:PluralSuffix? WordEnd {
-      return makeWord(text(), {
-        ...role,
-        ending: endingFromWritingMark(mark, ending),
-        plural: !!plural,
-        family: numberFamily(stem, mark || undefined),
-      });
-    }
-
-WritingEndingMark
-  = "~" / "@" / "="
+// ── The number body (writing + speech), hand-written until its rows are written ─────
 
 // Writing-style number stem (mantissa, then exponent — opposite of speech)
 WritingNumberStem
@@ -541,7 +407,6 @@ SpeechNumberStem
       return stem;
     }
 
-
 // Groups after the first are opened by the separator `the` (digitless-exponents.md#group-separator).
 SpeechDigitGroups
   = head:SpeechDigitGroup tail:(GroupSeparator g:SpeechDigitGroup { return g; })* {
@@ -647,97 +512,83 @@ PoslessNumberStem
       return stem;
     }
 
-// ── Hooks (prefix-less; ending required; -r on a simplex vowel, extra-noun point-back, or a range hook; no -x) ────────────────────────
-
-hook
-  = form:HookForm WordEnd {
-      return makeWord(form, {
-        ending: form.charAt(form.length - 1),
-        family: { kind: "hook", form },
-      });
-    }
-
-HookForm
-  = SeriesVowels HookEnding { return text(); }
-
-// ── Prefixed words (PoS + body) ─────────────────────────────────────────────
-
-prefixedWord
-  = pos:AdjectivePos HostedMark body:PrefixedBody {
-      return makeWord(text(), {
-        pos,
-        gl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:ExtraNounPos HostedMark body:PrefixedBody &{ return blBodyOk(body); } {
-      return makeWord(text(), {
-        pos,
-        bl: true,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:AdverbPos body:sayWord {
-      return makeWord(text(), {
-        pos,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / pos:Pos body:PrefixedBody &{ return bodyPosOk(pos, body); } {
-      return makeWord(text(), {
-        pos,
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-
-PrefixedBody
-  = tagWord
-  / xWord
-  / plainContent
-  / hookCompound
-  / hookedJoin
-  / joinMarker
-
-// ── Tag pronouns (pronouns.md#tag-pronouns) ─────────────────────────────────
-
-// Role letter + `w` + tag vowel + ending (`zwal` assign, `zwar` recall, `zwam` share). Roots start with a
-// vowel, so a `w` right after the role letter is always this marker. A stacked vowel is two tags at once
-// (`zwaor` *A and O*). enforce.ts keeps the slots and endings.
-tagWord
-  = RoleMarker vowels:SeriesVowels ending:Ending plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: { kind: "tag", vowels: vowels.split("") },
-      };
-    }
-
-// ── Say words (feelings.md#say-words) ───────────────────────────────────────────
-
-// `w` + label reach + whose say (`z` / `d` / `b` / `v`) + answer vowel + **-l** / **-m** / **-r** (`hwavam`, `hwadum`).
-// A consonant after the reach vowel keeps it apart from a tag (`zwar`). Only on `/h/`: elsewhere the shape is a role pointer's.
-sayWord
-  = RoleMarker reach:SeamVowel part:SayPart answer:Vowel ending:SayEnding plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: { kind: "say", reach, part, answer },
-      };
-    }
-
 // ── Generated from the shape rows (src/grammar/shape-rows.ts) ──────────────────
 
-// The rules of GENERATED_SHAPE_RULES (src/parse/word-shape-rules.ts), each row as the alternative it mirrors;
-// `npm run grammar-sets -- --write` writes them.
+// Every rule of the shape rows, each row as the alternative it mirrors, then the probes the ambiguity checker reads
+// (src/parse/word-shape-rules.ts); `npm run grammar-sets -- --write` writes them.
 // generated: shapes
+Word
+  = word:writingSpan
+    { return word; }
+  / word:freeNumber
+    { return word; }
+  / word:hook
+    { return word; }
+  / word:prefixedWord
+    { return word; }
+  / word:citation
+    { return word; }
+
+writingSpan
+  = pos:("g" { return "g"; }) ("l" { return "l"; }) marks:WritingMarks? bracketed:BracketedPayload WordEnd &{ return spanNotBlank(bracketed); }
+    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]])); }
+  / role:RolePrefix marks:WritingMarks? bracketed:BracketedPayload WordEnd &{ return spanNotBlank(bracketed); }
+    { return makeWord(text(), { ...role, ...shapeFields([["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]) }); }
+
+WritingMarks
+  = marks:("^@" / "@" / "~")+
+    { return marks; }
+
+freeNumber
+  = role:RolePrefix mark:WritingEndingMark? stem:WritingNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix?
+    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
+  / role:RolePrefix mark:WritingEndingMark? stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending)], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
+
+WritingEndingMark
+  = mark:("~" / "@" / "=")
+    { return mark; }
+
+hook
+  = form:HookForm WordEnd
+    { return makeWord(text(), shapeFields([["ending", lastLetter(form)], ["family.kind", "hook"], ["family.form", form]])); }
+
+HookForm
+  = form:((("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ("l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })))
+    { return shapeCode(form); }
+
+prefixedWord
+  = pos:("g" { return "g"; }) ("l" { return "l"; }) body:PrefixedBody
+    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("b" { return "b"; }) ("l" { return "l"; }) body:PrefixedBody &{ return blBodyOk(body); }
+    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("h" { return "h"; }) body:sayWord
+    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:PrefixedBody &{ return bodyPosOk(pos, body); }
+    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+
+PrefixedBody
+  = body:tagWord
+    { return body; }
+  / body:xWord
+    { return body; }
+  / body:plainContent
+    { return body; }
+  / body:hookCompound
+    { return body; }
+  / body:hookedJoin
+    { return body; }
+  / body:joinMarker
+    { return body; }
+
+tagWord
+  = ("w" { return "w"; }) vowels:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "tag"], ["family.vowels", shapeLetters(vowels)]]); }
+
+sayWord
+  = ("w" { return "w"; }) reach:SeamVowel part:("z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; }) answer:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "say"], ["family.reach", reach], ["family.part", part], ["family.answer", answer]]); }
+
 xWord
   = body:RolePointer
     { return body; }
@@ -800,15 +651,144 @@ OrdinaryCompound
   = left:ContentRoot ("x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) ending:NounEnding plural:PluralSuffix? WordEnd
     { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "compound"], ["family.leftRoots", (left == null ? undefined : [left])], ["family.rightRoots", roots]]); }
 
+hookedJoin
+  = hook:HookedJoinHook ("x" { return "x"; }) series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series], ["family.hook", hook]]); }
+
+HookedJoinHook
+  = hook:GeneratedHookedJoinHook &("x" { return "x"; })
+    { return hook; }
+  / vowels:HookPrefixVowels end:("m" { return "m"; } / "r" { return "r"; })?
+    { return shapeConcat([vowels, (end ?? "l")]); }
+
+joinMarker
+  = series:("a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; } / "u" { return "u"; }) ending:("rth" { return "rth"; } / "rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; }) WordEnd
+    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+  / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series]]); }
+  / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rth" { return "rth"; }) WordEnd
+    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+  / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("ln" { return "ln"; }) WordEnd
+    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+
+plainContent
+  = "<" payload:ForeignPayload ">" ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })
+    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "foreign"], ["family.payload", payload]]); }
+  / root:PlainRoot ending:NounEnding plural:PluralSuffix?
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "content"], ["family.roots", (root == null ? undefined : [root])]]); }
+
+PlainRoot
+  = root:ClusterRoot
+    { return root; }
+  / root:ContentRoot
+    { return root; }
+
+citation
+  = body:CitedCompound
+    { return makeWord(text(), shapeFields([["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / word:numberCitation
+    { return makeWord(text(), word); }
+  / marks:WritingMarks? "<" payload:ForeignPayload ">" WordEnd
+    { return makeWord(text(), shapeFields([["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", "<"], ["family.payload", payload], ["family.marks", (marks ?? [])]])); }
+  / root:PlainRoot ending:NounEnding plural:PluralSuffix?
+    { return makeWord(text(), shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "content"], ["family.roots", (root == null ? undefined : [root])]])); }
+  / body:hookCompound
+    { return makeWord(text(), shapeFields([["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+
+CitedCompound
+  = body:HookPrefix
+    { return body; }
+  / body:ValueCompound
+    { return body; }
+  / body:LateralCompound
+    { return body; }
+  / body:AbilityCompound
+    { return body; }
+  / body:NumericPrefix
+    { return body; }
+  / body:OrdinaryCompound
+    { return body; }
+
+numberCitation
+  = mark:WritingEndingMark? stem:WritingNumberStem &{ return citedNumberHasBody(stem, mark); } ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]); }
+  / stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem]]); }
+
+RolePrefix
+  = pos:("b" { return "b"; }) ("l" { return "l"; })
+    { return shapeFields([["pos", pos], ["bl", true]]); }
+  / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; })
+    { return shapeFields([["pos", pos]]); }
+
+NounEnding
+  = ending:("ln" { return "ln"; })
+    { return ending; }
+  / ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })
+    { return ending; }
+
+PluralSuffix
+  = ("x" { return "x"; })
+    { return true; }
+
 ContentRoot
   = first:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) rest:RootTail
     { return shapeConcat([first, rest]); }
 
+ClusterRoot
+  = root:((("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) (("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; })+ ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)) &{ return clusterRootOk(shapeCode(root)); }
+    { return shapeCode(root); }
+
 RootTail
   = tail:((("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; }) ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)
     { return shapeCode(tail); }
+
+probe_writingSpan
+  = word:writingSpan EOF
+    { return word; }
+
+probe_freeNumber
+  = word:freeNumber EOF
+    { return word; }
+
+probe_hook
+  = word:hook EOF
+    { return word; }
+
+probe_prefixedWord
+  = word:prefixedWord EOF
+    { return word; }
+
+probe_citation
+  = word:citation EOF
+    { return word; }
+
+probe_prefixedX
+  = pos:("g" { return "g"; }) ("l" { return "l"; }) body:xWord EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("b" { return "b"; }) ("l" { return "l"; }) body:xWord EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:xWord &{ return bodyPosOk(pos, body); } EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+
+probe_prefixedPlain
+  = pos:("g" { return "g"; }) ("l" { return "l"; }) body:plainContent EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("b" { return "b"; }) ("l" { return "l"; }) body:plainContent EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:plainContent EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+
+probe_prefixedJoin
+  = pos:("g" { return "g"; }) ("l" { return "l"; }) body:joinMarker EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+  / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:joinMarker EOF
+    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
 // /generated
 
+// ── Named functions (src/parse/word-shape-fns.ts) ───────────────────────────────
+
+// A foreign payload: any text up to `>`.
 ForeignPayload
   = chars:$( (!">" .)* ) { return chars; }
 
@@ -834,27 +814,7 @@ HookCompoundCite
     &{ return splitHookCompound(chars) != null; }
     { return chars; }
 
-// ── Join markers ────────────────────────────────────────────────────────────
-
-// Hooked join: extra-noun hook vowel(s) + the hook's ending (`m` the zone, `r` point back; **-l** unwritten) + `x` +
-// join vowel(s) + join ending (`zexual` *everyone at …*, `zemxuam`, `zerxarx`; hooks.md#hooked-joins). After the seam a
-// hook prefix has a root (vowel, consonant, vowel), and this has only vowels and an ending, so the two never meet.
-// The join's **-n** and stand-in codas have no reading here, nor `l` or `n` before the seam.
-hookedJoin
-  = hook:HookedJoinHook CompoundSeam series:JoinSeries ending:HookedJoinEnding plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: { kind: "joinMarker", series, hook },
-      };
-    }
-
-// A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and ending,
-// which classify.ts rejects or reads as written.
-HookedJoinHook
-  = hook:GeneratedHookedJoinHook &CompoundSeam { return hook; }
-  / vowels:HookPrefixVowels hookEnd:HookedJoinHookEnding? { return vowels + (hookEnd || "l"); }
-
+// A hooked join's written hooks, which the row `HookedJoinHook.1` names.
 // generated: forms HookedJoinHook
 GeneratedHookedJoinHook
   = "aom" { return "aom"; }
@@ -889,160 +849,7 @@ GeneratedHookedJoinHook
   / "o" { return "ol"; }
 // /generated
 
-
-joinMarker
-  = series:StandInSeries cluster:StandInCoda WordEnd {
-      return {
-        ending: cluster,
-        family: { kind: "joinMarker", series },
-      };
-    }
-  / series:JoinSeries ending:Ending plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: { kind: "joinMarker", series },
-      };
-    }
-  // `-rth` on two vowels (`daerth`) reads as a join word with the stand-in's ending so that its row
-  // (`reserved.standInSeries`, `reserved.standInRole.yx`) rejects it, as it does `-rl` / `-rm` (`daerl`).
-  / series:JoinSeries ending:StandInBackEnding WordEnd {
-      return {
-        ending,
-        family: { kind: "joinMarker", series },
-      };
-    }
-  // `-ln` on a join series (`daln`, `zaeln`) reads as a join word with the name ending so that its row
-  // (`reserved.joinNameInstance`) rejects it, where the word grammar had no reading of it.
-  / series:JoinSeries ending:NameInstanceEnding WordEnd {
-      return {
-        ending,
-        family: { kind: "joinMarker", series },
-      };
-    }
-
-// generated: forms StandInSeries
-StandInSeries
-  = "a" { return "a"; }
-  / "o" { return "o"; }
-  / "e" { return "e"; }
-  / "u" { return "u"; }
-// /generated
-
-// generated: forms StandInCoda
-StandInCoda
-  = "rth" { return "rth"; }
-  / "rl" { return "rl"; }
-  / "rm" { return "rm"; }
-  / "rn" { return "rn"; }
-// /generated
-
-// generated: forms JoinSeries
-JoinSeries
-  = "ao" { return "ao"; }
-  / "ua" { return "ua"; }
-  / "uo" { return "uo"; }
-  / "ae" { return "ae"; }
-  / "oe" { return "oe"; }
-  / "ue" { return "ue"; }
-  / "a" { return "a"; }
-  / "o" { return "o"; }
-  / "u" { return "u"; }
-  / "e" { return "e"; }
-// /generated
-
-// ── Plain content / foreign ─────────────────────────────────────────────────
-
-plainContent
-  = "<" payload:ForeignPayload ">" ending:Ending {
-      return {
-        ending,
-        family: { kind: "foreign", payload },
-      };
-    }
-  / root:(ClusterRoot / ContentRoot) ending:NounEnding plural:PluralSuffix? {
-      return {
-        ending,
-        plural: !!plural,
-        family: contentFamily([root]),
-      };
-    }
-
-// ── Citation (prefix-less root + ending) ────────────────────────────────────
-
-citation
-  = body:(HookPrefix / ValueCompound / LateralCompound / AbilityCompound / NumericPrefix / OrdinaryCompound)
-    {
-      return makeWord(text(), {
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-  / numberCitation
-  / marks:WritingMarks? "<" payload:ForeignPayload ">" WordEnd {
-      const ending = spanEnding(marks);
-      return makeWord(text(), {
-        ending,
-        family: writingSpanFamily("<", payload, marks),
-      });
-    }
-  / root:(ClusterRoot / ContentRoot) ending:NounEnding plural:PluralSuffix? {
-      return makeWord(text(), {
-        ending,
-        plural: !!plural,
-        family: contentFamily([root]),
-      });
-    }
-  / body:hookCompound {
-      return makeWord(text(), {
-        ending: body.ending,
-        plural: body.plural,
-        family: body.family,
-      });
-    }
-
-// A number with no role letter (word-endings.md#citation-forms): `ragel` / `+3` *three*, `rodol` / `#2` *second*. Written,
-// it needs a digit or an exponent after the marker, so a bare `+` or an ending mentioned as `-l` is not a word, except
-// a blank, whose `=` mark shows it (`=+`). A resume (`=+3`, `rager`) and a blank (`=+`, `rar`) cite like any number.
-numberCitation
-  = mark:WritingEndingMark? stem:WritingNumberStem
-    &{ return stem.groups.length > 0 || !!stem.digitlessExp || mark === "="; }
-    ending:Ending? &{ return !ending || stem.groups.length > 0 || !!stem.digitlessExp; } plural:PluralSuffix? WordEnd {
-      return makeWord(text(), {
-        ending: endingFromWritingMark(mark, ending || "l"),
-        plural: !!plural,
-        family: numberFamily(stem, mark || undefined),
-      });
-    }
-  / stem:SpeechNumberStem ending:Ending plural:PluralSuffix? WordEnd {
-      return makeWord(text(), {
-        ending,
-        plural: !!plural,
-        family: numberFamily(stem, undefined),
-      });
-    }
-
 // ── Lexical primitives ──────────────────────────────────────────────────────
-
-// Role letter, or hosted `/b/` `bl-` (clause.md#extra-nouns), before a number or a writing span.
-RolePrefix
-  = pos:ExtraNounPos HostedMark { return { pos, bl: true }; }
-  / pos:Pos { return { pos }; }
-
-// generated: forms Pos
-Pos
-  = "th" { return "th"; }
-  / "z" { return "z"; }
-  / "d" { return "d"; }
-  / "b" { return "b"; }
-  / "v" { return "v"; }
-  / "g" { return "g"; }
-  / "w" { return "w"; }
-  / "h" { return "h"; }
-  / "x" { return "x"; }
-  / "y" { return "y"; }
-// /generated
 
 // generated: forms Ending
 Ending
@@ -1054,22 +861,6 @@ Ending
   / "n" { return "n"; }
   / "r" { return "r"; }
 // /generated
-
-// A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
-NounEnding
-  = NameInstanceEnding
-  / Ending
-
-PluralSuffix
-  = PluralMark { return true; }
-
-// A place-name root with a consonant cluster (phonology.md#place-name-roots): a vowel first and last,
-// no vowel run, and no **-l** / **-m** + `r` (the closed root-first numeric shape). Only a plain content word
-// or a citation takes one; compounds and seams take ordinary roots.
-ClusterRoot
-  = root:$(Vowel (Onset+ Vowel)+) &{ return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root); } {
-      return root;
-    }
 
 // generated: forms Onset
 Onset
@@ -1088,101 +879,6 @@ Onset
 // /generated
 
 // ── Generated parts (src/parse/word-blocks.ts) ─────────────────────────────────
-
-// generated: forms AdjectivePos
-AdjectivePos
-  = "g" { return "g"; }
-// /generated
-
-// generated: forms ExtraNounPos
-ExtraNounPos
-  = "b" { return "b"; }
-// /generated
-
-// generated: forms AdverbPos
-AdverbPos
-  = "h" { return "h"; }
-// /generated
-
-// generated: forms SayPart
-SayPart
-  = "z" { return "z"; }
-  / "d" { return "d"; }
-  / "b" { return "b"; }
-  / "v" { return "v"; }
-// /generated
-
-// generated: forms HostedMark
-HostedMark
-  = "l" { return "l"; }
-// /generated
-
-// generated: forms RoleMarker
-RoleMarker
-  = "w" { return "w"; }
-// /generated
-
-// generated: forms CompoundSeam
-CompoundSeam
-  = "x" { return "x"; }
-// /generated
-
-// generated: forms PluralMark
-PluralMark
-  = "x" { return "x"; }
-// /generated
-
-// generated: forms HookEnding
-HookEnding
-  = "l" { return "l"; }
-  / "m" { return "m"; }
-  / "n" { return "n"; }
-  / "r" { return "r"; }
-// /generated
-
-// generated: forms SayEnding
-SayEnding
-  = "l" { return "l"; }
-  / "m" { return "m"; }
-  / "r" { return "r"; }
-// /generated
-
-// generated: forms HookedJoinEnding
-HookedJoinEnding
-  = "l" { return "l"; }
-  / "m" { return "m"; }
-  / "r" { return "r"; }
-// /generated
-
-// generated: forms HookedJoinHookEnding
-HookedJoinHookEnding
-  = "m" { return "m"; }
-  / "r" { return "r"; }
-// /generated
-
-// generated: forms NameInstanceEnding
-NameInstanceEnding
-  = "ln" { return "ln"; }
-// /generated
-
-// generated: forms StandInBackEnding
-StandInBackEnding
-  = "rth" { return "rth"; }
-// /generated
-
-// generated: forms SeriesVowels
-SeriesVowels
-  = "ao" { return "ao"; }
-  / "ae" { return "ae"; }
-  / "oe" { return "oe"; }
-  / "ua" { return "ua"; }
-  / "ue" { return "ue"; }
-  / "uo" { return "uo"; }
-  / "a" { return "a"; }
-  / "e" { return "e"; }
-  / "o" { return "o"; }
-  / "u" { return "u"; }
-// /generated
 
 // generated: forms Vowel
 Vowel

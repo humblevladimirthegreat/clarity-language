@@ -47,21 +47,21 @@ describe("lint-form-literals on the word grammar", () => {
     assert.ok(grammar.includes(from), from);
     return grammarFindings("w.peggy", grammar.replace(from, to)).map((f) => `${f.marker} ${f.value}`);
   };
-  const plural = "PluralSuffix\n  = PluralMark { return true; }";
+  const payload = 'ForeignPayload\n  = chars:$( (!">" .)* ) { return chars; }';
 
   it("finds nothing in the tree's grammar", () => {
     assert.deepEqual(grammarFindings(WORD_GRAMMAR, grammar), []);
   });
 
   it("finds a letter written in a rule outside a generated block, unless its line gives a reason", () => {
-    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; }'), ['letter = "x" { return true; }']);
-    assert.deepEqual(lintGrammar(plural, "PluralSuffix\n  = [wx] { return true; }"), ["letter = [wx] { return true; }"]);
-    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; } // form: a test'), []);
-    assert.deepEqual(lintGrammar(plural, 'PluralSuffix\n  = "x" { return true; } // form:'), ['letter = "x" { return true; } // form:', "bare "]);
+    assert.deepEqual(lintGrammar(payload, 'ForeignPayload\n  = "x" { return true; }'), ['letter = "x" { return true; }']);
+    assert.deepEqual(lintGrammar(payload, "ForeignPayload\n  = [wx] { return true; }"), ["letter = [wx] { return true; }"]);
+    assert.deepEqual(lintGrammar(payload, 'ForeignPayload\n  = "x" { return true; } // form: a test'), []);
+    assert.deepEqual(lintGrammar(payload, 'ForeignPayload\n  = "x" { return true; } // form:'), ['letter = "x" { return true; } // form:', "bare "]);
   });
 
   it("finds a generated block that differs from what the form tables write, and says how to write it", () => {
-    const findings = grammarFindings("w.peggy", grammar.replace('  / "uo" { return "uo"; }', '  / "uo" { return "ua"; }'));
+    const findings = grammarFindings("w.peggy", grammar.replace('  / "w" { return "w"; }', '  / "w" { return "v"; }'));
     assert.deepEqual(findings.map((f) => f.marker), ["stale"]);
     assert.match(report(findings)[0]!, /the generated block \w+ is stale; Fix: npm run grammar-sets -- --write/);
   });

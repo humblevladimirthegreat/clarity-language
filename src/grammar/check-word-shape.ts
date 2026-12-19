@@ -110,7 +110,7 @@ function valueRefs(value: ShapeValue): { parts: string[]; fns: string[] } {
     return { parts: refs.flatMap((r) => r.parts), fns: refs.flatMap((r) => r.fns) };
   }
   if ("fn" in value) return { parts: value.of ?? [], fns: [value.fn] };
-  if ("constant" in value) return { parts: [], fns: [] };
+  if ("constant" in value || "unset" in value) return { parts: [], fns: [] };
   if ("carried" in value) return { parts: [value.carried], fns: [] };
   if ("given" in value) return { parts: [value.given], fns: [] };
   const [ref] = Object.values(value) as string[];
