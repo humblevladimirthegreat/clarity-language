@@ -42,6 +42,7 @@ describe("the runner UI on a parked story", () => {
     const refuse = (what: string) => () => assert.fail(`the server ran ${what}`);
     const ui = await createRunnerUi({
       root: w.root,
+      runsRoot: w.root,
       port: 0,
       git: w.deps.git,
       now: w.deps.now,
@@ -76,6 +77,7 @@ describe("the runner UI on a parked story", () => {
     const refuse = (what: string) => () => assert.fail(`the server ran ${what}`);
     const ui = await createRunnerUi({
       root: w.root,
+      runsRoot: w.root,
       port: 0,
       git: w.deps.git,
       now: w.deps.now,

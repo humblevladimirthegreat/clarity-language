@@ -1,8 +1,8 @@
 /**
  * The runner UI's **Done** panel (`/api/done`, docs/meta/procedures/queues.md#the-runner-ui): the stories most recently
  * done, newest first, each a row of what the run records keep, with its steps. It reads the backlog's store (each
- * story's last `done` or `marked-done` event, its record), the run lines of the checkout's `tmp/state/full-runs.jsonl`
- * and each story's file, and nothing else: no git and no other process. `doneRow`, `doneSteps` and `lastDone` take plain
+ * story's last `done` or `marked-done` event, its record), the run lines of `tmp/state/full-runs.jsonl` (the checkout's, or
+ * the `runsRoot` the server passes: the main checkout's) and each story's file, and nothing else: no git and no other process. `doneRow`, `doneSteps` and `lastDone` take plain
  * values, so a test calls them without a store.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -224,12 +224,12 @@ function fileFacts(root: Checkout, id: string): DoneFile | null {
   return { epic: parsed.epic, model: parsed.model ?? null, effort: parsed.effort ?? null, size: parsed.size, standing: parsed.standing !== undefined };
 }
 
-/** The panel's rows for the checkout at `root`: its `DONE_LIMIT` done stories most recently done, newest first. */
-export function doneRows(root: Checkout): DoneRow[] {
+/** The panel's rows for the checkout at `root`: its `DONE_LIMIT` done stories most recently done, newest first. The run lines come from `runsRoot`'s `tmp/state/full-runs.jsonl` (default `root`'s: a server in a worktree passes the main checkout's). */
+export function doneRows(root: Checkout, runsRoot: string = root): DoneRow[] {
   const store = storeFor(root);
   const events = store.events();
   const fired = firedIds(events);
-  const byStory = linesBy(join(root, "tmp", "state", "full-runs.jsonl"));
+  const byStory = linesBy(join(runsRoot, "tmp", "state", "full-runs.jsonl"));
   // A story set done and then reopened has a `done` event but is not done: only a done record is listed.
   const records = new Map<string, StoryRecord & { life: Done }>();
   const done = new Map<string, DoneAt>();

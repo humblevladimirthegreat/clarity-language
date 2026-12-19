@@ -96,6 +96,7 @@ import { assertNever } from "../src/assert.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
 import { doneRows } from "./lib/runner-done.ts";
+import { mainCheckoutRoot } from "./lib/token-report-story.ts";
 import { setAdviceMark } from "./lib/advice-mark.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { liveSessions } from "./lib/live-log.ts";
@@ -137,7 +138,7 @@ export type StartWatcher = (root: string, id: string) => number | null;
  * `decide` write dates its answers with, a `refill` write names its story by and the backlog's today counts its urgent items' age from, and the doctor's
  * lines (cached); tests pass stubs.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]> };
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]>; runsRoot: string };
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -546,7 +547,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       return body ? { status: 200, body } : refused(404, `no log named ${JSON.stringify(name)}`);
     }
     case "/api/done": {
-      const body: DoneBody = doneRows(root);
+      const body: DoneBody = doneRows(root, deps.runsRoot);
       return { status: 200, body };
     }
     case "/api/story": {
@@ -685,6 +686,8 @@ export async function createRunnerUi(o: {
   verbose?: boolean;
   restart?: (mark: string) => void;
   restartedFor?: string | null;
+  /** The main checkout's root, where the Done panel reads the run lines; found with git at the start when not given. */
+  runsRoot?: string;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
   const root = checkoutAt(o.root);
   const log = o.log ?? (() => {});
@@ -700,6 +703,8 @@ export async function createRunnerUi(o: {
     git: o.git,
     now,
     doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(root), now, log),
+    // Found once here: it runs git, which a route may not.
+    runsRoot: o.runsRoot ?? mainCheckoutRoot(o.root),
   };
   let port = o.port;
   // Whether a version error was decided on already: one restart, or one line saying there is none, per process.
