@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { WHOS, type Who } from "./backlog-record.ts";
@@ -6,8 +8,9 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot, seedSettings } from "./backlog-store-seed.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
-import { sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
+import { askFocus, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { EPICS_DIR } from "./plan-paths.ts";
 
 const AT = "2026-12-12T10:00:00.000Z";
 /** The one subject of every settings command. */
@@ -20,6 +23,7 @@ const SAMPLES: { command: SettingsCommand; after: RunnerSettings }[] = [
   { command: { kind: "settings-set", keys: { parallel: 2, ceiling: null } }, after: { ...BASE, parallel: 2, ceiling: null } },
   { command: { kind: "settings-stop", when: "after-story", underWay: 1 }, after: { ...BASE, stories: 1 } },
   { command: { kind: "settings-mark", key: "forceNext", id: "alpha", on: true }, after: { ...BASE, forceNext: "alpha" } },
+  { command: { kind: "settings-mark", key: "focusEpic", id: "alpha.md", on: true }, after: { ...BASE, focusEpic: "alpha.md" } },
   { command: { kind: "settings-reload", on: true, reason: MANUAL_RELOAD }, after: { ...BASE, reload: true } },
   { command: { kind: "settings-merge-counted" }, after: { ...BASE, stories: 2 } },
   { command: { kind: "settings-launch", flags: { stories: 5 }, reloaded: false, resumed: false, now: AT, standings: {}, stopAt: null, runCeiling: null }, after: { ...BASE, ceiling: null, stories: 5 } },
@@ -49,6 +53,27 @@ describe("the runner's settings commands", () => {
           forgetStore(root);
         }
       }
+    }
+  });
+
+  it("askFocus sets the focus epic as its writer, moves it, clears it with null, and is refused for a Claude Code session", () => {
+    const root = rootWith(BASE);
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    for (const name of ["alpha.md", "beta.md"]) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n`);
+    try {
+      assert.deepEqual(askFocus(root, "gone.md", "user"), { ok: false, message: "run-queue: no epic file gone.md" });
+      assert.deepEqual(askFocus(root, null, "user"), { ok: true, message: "run-queue: no focus epic is set" });
+      assert.equal(askFocus(root, "alpha.md", "user").ok, true);
+      assert.equal(storedSettings(root)?.focusEpic, "alpha.md");
+      askFocus(root, "beta.md", "user");
+      assert.equal(storedSettings(root)?.focusEpic, "beta.md");
+      assert.deepEqual(askFocus(root, null, "user"), { ok: true, message: "run-queue: cleared the focus on beta.md" });
+      assert.equal(storedSettings(root)?.focusEpic, null);
+      const refused = askFocus(root, "alpha.md", "agent");
+      assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
+      assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "user", "user"]);
+    } finally {
+      forgetStore(root);
     }
   });
 
@@ -94,6 +119,11 @@ describe("the runner's settings commands", () => {
     assert.equal(applySettings(marked, { kind: "settings-mark", key: "stopAfter", id: "alpha", on: false }, "runner").stopAfter, null);
     assert.equal(applySettings(marked, { kind: "settings-mark", key: "stopAfter", id: "beta", on: false }, "runner").stopAfter, "alpha", "a clear for another story changes nothing");
     assert.throws(() => applySettings(BASE, { kind: "settings-mark", key: "forceNext", id: "alpha", on: true }, "runner"), /the runner only clears forceNext/);
+    const focused = applySettings(BASE, { kind: "settings-mark", key: "focusEpic", id: "alpha.md", on: true }, "ui");
+    assert.equal(applySettings(focused, { kind: "settings-mark", key: "focusEpic", id: "beta.md", on: true }, "user").focusEpic, "beta.md", "a mark on another epic moves the focus");
+    assert.equal(applySettings(focused, { kind: "settings-mark", key: "focusEpic", id: "alpha.md", on: false }, "runner").focusEpic, null);
+    assert.throws(() => applySettings(BASE, { kind: "settings-mark", key: "focusEpic", id: "alpha", on: true }, "ui"), /focusEpic must be null or an epic's file name/);
+    assert.throws(() => applySettings(BASE, { kind: "settings-mark", key: "focusEpic", id: "alpha.md", on: true }, "agent"), new RegExp(AGENT_SETTINGS));
   });
 
   it("refuses a stop, a reload and a count with no settings in the store, and makes them at a set or a launch", () => {

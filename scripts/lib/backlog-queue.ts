@@ -15,8 +15,8 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import type { GitRun } from "./git-run.ts";
 import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
-import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type RankedNext, rankedNext, slotBlock } from "./run-queue-slots.ts";
-import { epicFile } from "./plan-paths.ts";
+import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, parallelEpic, type RankedNext, rankedNext, slotBlock } from "./run-queue-slots.ts";
+import { type EpicFile, epicFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
 
@@ -224,6 +224,8 @@ export type PickContext = {
   prioritize: Prioritize | null;
   /** The run key `forceNext` (`queues.md#run-keys`): the story a new start takes first, once it is ready and passes the slot checks. None when left out. */
   forceNext?: string | null;
+  /** The standing key `focusEpic` (`queues.md#standing-keys`): the epic whose ready story a new start takes before any other. None when left out. */
+  focusEpic?: string | null;
   /** Whether this pick may clear story `s`'s stop: the runner's `--resume`, for a stop recorded before this launch. None when left out. */
   resumable?: (s: Story) => boolean;
   /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
@@ -255,7 +257,8 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
  * on, taken up again or started while its pause holds; then a story parked
  * mid-run whose park is lifted (each decision answered), and with `resume` also one parked before it was taken up;
  * else `forceNext`'s story when it is ready and nothing holds it (`forcedPick`), ahead of priority order, `prioritize`
- * and the area preference; else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
+ * and the area preference; else a ready story of the focus epic (`focusPick`), ahead of the same three; else
+ * `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
  * carried on nor started. The stories in the cloud or claimed by a session build count as under way for the slot
  * checks, as does every story under way outside the slots but a parked one. A story in
  * the cloud or claimed is never taken up. A new
@@ -300,6 +303,10 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const { result, fallback } = lastPick(backlog, held, choose);
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, stopped };
+  // A story of the focus epic before any other new story, while the focus applies (`focusOff`).
+  const focus = ctx.focusEpic ?? null;
+  const focused = focus !== null && focusOff(backlog, focus, focusUnderWay(cloud, stateOf, inSlot)) === null ? focusPick(backlog, focus, held, choose, result) : null;
+  if (focused) return { pick: { kind: "start", story: focused.result.story!, result: focused.result, ...(focused.fallback ? { fallback: focused.fallback } : {}) }, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, stopped };
 }
 
@@ -325,6 +332,73 @@ function lastPick(backlog: Backlog, held: HoldReason, choose: (exclude: HoldReas
   const again = choose(held);
   if (!again.result.story) return again;
   return { ...again, result: { ...again.result, why: again.result.why ? `${LAST_TAKEN}; ${again.result.why}` : LAST_TAKEN } };
+}
+
+/** The reason a story outside the focus epic waits in the focus pass (`focusPick`). */
+export const FOCUS_ONLY = "focus: not the focus epic";
+
+/**
+ * Whether a story counts as under way for the focus (`focusOff`): in one of `inSlot`'s slots, in the cloud or claimed
+ * by a session build (`cloud`, `elsewhere`'s read of the store), past `todo` (idle off a slot included), or parked or stopped.
+ */
+export function focusUnderWay(cloud: (s: Story) => string | null, stateOf: (s: Story) => BlockedState, inSlot: ReadonlySet<string> = new Set()): (s: Story) => boolean {
+  return (s) => inSlot.has(s.id) || cloud(s) !== null || begun(s.status) || stateOf(s).park !== undefined || stateOf(s).stop !== undefined;
+}
+
+/** Whether story `s` is a part of epic `epic` (a file name). */
+const inEpic = (s: Story, epic: string): boolean => s.epic !== null && epicFile(s.epic) === epic;
+
+/**
+ * Why the focus on epic `focusEpic` (`queues.md#standing-keys`) is off now, before any story's readiness: `no story
+ * names it` when no story of the backlog does, `no such epic` when stories name it but its file is gone, or, for an
+ * epic that is not parallel, the story of it that is under way (`underWay`: in a slot, idle, stopped, in the cloud,
+ * claimed, or parked). Null when the focus pass runs; a parallel epic's runs whatever of it is under way.
+ */
+export function focusOff(backlog: Backlog, focusEpic: string, underWay: (s: Story) => boolean): string | null {
+  const epic = backlog.epics.get(focusEpic as EpicFile);
+  if (epic === undefined) return "no story names it";
+  if (!epic.found) return "no such epic";
+  if (parallelEpic(backlog, focusEpic)) return null;
+  const busy = backlog.stories.find((s) => inEpic(s, focusEpic) && s.status !== "done" && underWay(s));
+  return busy ? `${busy.id} under way` : null;
+}
+
+/**
+ * The start the focus epic `focusEpic` gives (`queues.md#standing-keys`): `choose` (the area preference, or plain rank
+ * under `prioritize` `blocking`) over the epic's stories alone, each other story held back (`FOCUS_ONLY`) and each
+ * story marked last too (`LAST_WAITS`), so a last story still waits while any other story could start. Its `why` names
+ * the focus and the story `plain`, the pick without it, that it goes before. Null when `plain` already takes a story of
+ * the epic, or when no story of it starts: the focus makes no story ready, so `plain` stands then.
+ */
+function focusPick(backlog: Backlog, focusEpic: string, held: HoldReason, choose: (exclude: HoldReason) => AreaPick, plain: RankedNext): AreaPick | null {
+  if (plain.story && inEpic(plain.story, focusEpic)) return null;
+  const pass = choose((s) => held(s) ?? (s.last ? LAST_WAITS : null) ?? (inEpic(s, focusEpic) ? null : FOCUS_ONLY));
+  const story = pass.result.story;
+  if (!story) return null;
+  const why = `focus ${focusEpic}: taking ${story.id}${plain.story ? ` before ${plain.story.id}` : ""}`;
+  return { ...pass, result: { ...pass.result, passedOver: [], why: pass.result.why ? `${why}; ${pass.result.why}` : why } };
+}
+
+/**
+ * What keeps every story of the focus epic `focusEpic` from starting, whatever is under way, for `next` and
+ * `--status`: no story names it, its file is gone, its missing priority, its `REFINING` keyword, or `no story of it is
+ * ready`. Null when one of its stories is ready: the focus makes none ready that is not.
+ */
+export function focusBlock(backlog: Backlog, focusEpic: string): string | null {
+  const epic = backlog.epics.get(focusEpic as EpicFile);
+  if (epic === undefined) return "no story names it";
+  if (!epic.found) return "no such epic";
+  if (epic.priority === null) return "the epic has no priority";
+  if (epic.status !== "READY") return `the epic is ${epic.status ?? "missing its **Status:** keyword"}`;
+  return backlog.stories.some((s) => inEpic(s, focusEpic) && readiness(backlog, s).ready) ? null : "no story of it is ready";
+}
+
+/**
+ * Why the focus epic `focusEpic` gives no start now, for `next`'s last line: why it is off (`focusOff`), what keeps
+ * its stories back (`focusBlock`), or else `held beside the stories under way`.
+ */
+export function focusWaits(backlog: Backlog, focusEpic: string, underWay: (s: Story) => boolean): string {
+  return focusOff(backlog, focusEpic, underWay) ?? focusBlock(backlog, focusEpic) ?? "held beside the stories under way";
 }
 
 /**
@@ -366,11 +440,11 @@ export function forceNextWaits(backlog: Backlog, forceNext: string, held: (s: St
 
 /**
  * The settings `pickStory` reads, from the runner's settings in the store of `root`: the standing keys `parallel` (its
- * default with no settings) and `prioritize` (plain priority order then), and the run key `forceNext`.
+ * default with no settings), `prioritize` (plain priority order then) and `focusEpic`, and the run key `forceNext`.
  */
-export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null; forceNext: string | null } {
+export function pickSettings(root: string): { parallel: number; prioritize: Prioritize | null; forceNext: string | null; focusEpic: string | null } {
   const settings = storedSettings(root, { readOnly: true });
-  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null, forceNext: settings?.forceNext ?? null };
+  return { parallel: settings?.parallel ?? DEFAULT_PARALLEL, prioritize: settings?.prioritize ?? null, forceNext: settings?.forceNext ?? null, focusEpic: settings?.focusEpic ?? null };
 }
 
 /**

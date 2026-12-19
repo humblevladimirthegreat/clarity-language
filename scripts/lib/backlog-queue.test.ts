@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -260,6 +260,105 @@ describe("pickStory", () => {
     assert.equal(pick.kind === "start" && pick.story.id, "z");
     assert.equal(pick.kind === "start" && pick.result.why, LAST_TAKEN);
     assert.equal(picked({ ...b, stories: b.stories.filter((s) => s.id !== "z") }, { ...ctx(2), busy: [busy] }), "none");
+  });
+
+  describe("the focus epic", () => {
+    const epic = (name: string, extra: Partial<EpicInfo> = {}): [EpicFile, EpicInfo] => [epicFile(name), { name, found: true, status: "READY", priority: 1, dependsOn: [], standing: null, ...extra }];
+    /** A ready story of epic `in`, running with `running`. */
+    const of_ = (id: string, priority: number, inEpic = "f.md", running = false): Story => ({ ...ready(id, priority, false, running), epic: inEpic });
+    /** `stories` with the top epic `t.md` at priority 1 and the focus epic `f.md` at 5, `focus` over its defaults. */
+    const world = (stories: Story[], focus: Partial<EpicInfo> = {}): Backlog => ({ ...of(...stories), epics: new Map([epic("t.md"), epic("f.md", { priority: 5, ...focus })]) });
+    const focused = (c: Parameters<typeof pickStory>[1]) => ({ ...c, focusEpic: "f.md" });
+
+    it("starts the focus epic's story ahead of a higher-priority item's, naming the pick it went before", () => {
+      const b = world([of_("a", 1, "t.md"), of_("f1", 1)]);
+      assert.equal(picked(b, ctx()), "start a");
+      const { pick } = pickStory(b, focused(ctx()));
+      assert.equal(pick.kind === "start" && pick.story.id, "f1");
+      assert.equal(pick.kind === "start" && pick.result.why, "focus f.md: taking f1 before a");
+      assert.deepEqual(pick.kind === "start" && pick.result.passedOver, []);
+      assert.equal(picked(world([of_("f1", 1)]), focused(ctx())), "start f1", "the plain pick itself carries no focus line");
+    });
+
+    it("starts it ahead of the area preference and of `prioritize`", () => {
+      const busy: Story = { ...ready("w", 1, false, true), areas: ["workflow"] };
+      const free: Story = { ...ready("b", 1), areas: ["language"] };
+      const shares: Story = { ...of_("fs", 1), areas: ["workflow"] };
+      const b = world([busy, free, shares]);
+      assert.equal(picked(b, { ...ctx(2), busy: [busy] }), "start b");
+      const { pick } = pickStory(b, focused({ ...ctx(2), busy: [busy] }));
+      assert.equal(pick.kind === "start" && pick.story.id, "fs");
+      assert.ok(pick.kind === "start" && pick.fallback !== undefined, "the area preference falls back within the epic");
+      const sizedIn = (id: string, size: number, inEpic: string): Story => ({ ...of_(id, 1, inEpic), size });
+      const ranked = world([sizedIn("big", 3, "t.md"), sizedIn("small", 1, "f.md")]);
+      assert.equal(picked(ranked, ctx(1, "largest")), "start big");
+      assert.equal(picked(ranked, focused(ctx(1, "largest"))), "start small");
+      assert.equal(picked(ranked, focused(ctx(1, "blocking"))), "start small");
+    });
+
+    it("lets `forceNext`'s story win over the focus", () => {
+      const b = world([of_("a", 1, "t.md"), of_("f1", 1), ready("forced", 9)]);
+      assert.equal(picked(b, { ...focused(ctx()), forceNext: "forced" }), "start forced");
+    });
+
+    it("is off for an epic that is not parallel while one of its stories is in a slot, idle, stopped, parked, in the cloud or claimed", () => {
+      const run = of_("f0", 1, "f.md", true);
+      const b = world([of_("a", 1, "t.md"), run, of_("f2", 2)]);
+      assert.equal(picked(b, focused({ ...ctx(2), busy: [run] })), "start a", "in a slot");
+      assert.equal(picked(b, focused(ctx(1, null, { f0: stopped() }))), "start a", "stopped");
+      const parkedAtTodo = world([of_("a", 1, "t.md"), of_("f0", 1), of_("f2", 2)]);
+      assert.equal(picked(parkedAtTodo, focused(ctx(1, null, { f0: parked(false) }))), "start a", "parked: the slot checks alone would let f2 start");
+      const todo = world([of_("f0", 1), of_("f2", 2)]);
+      const none = (): string | null => null;
+      assert.equal(focusOff(todo, "f.md", focusUnderWay(none, stateFrom({}))), null);
+      assert.equal(focusOff(world([of_("f0", 1)], { found: false }), "f.md", focusUnderWay(none, stateFrom({}))), "no such epic");
+      assert.equal(focusOff(todo, "f.md", focusUnderWay((s) => (s.id === "f0" ? "in cloud" : null), stateFrom({}))), "f0 under way", "in the cloud");
+      assert.equal(focusOff(todo, "f.md", focusUnderWay((s) => (s.id === "f0" ? "claimed by a session build" : null), stateFrom({}))), "f0 under way", "claimed");
+      assert.equal(focusOff(world([of_("f0", 1, "f.md", true)]), "f.md", focusUnderWay(none, stateFrom({}))), "f0 under way", "idle off a slot: past todo");
+      assert.equal(focusOff(todo, "gone.md", focusUnderWay(none, stateFrom({}))), "no story names it");
+    });
+
+    it("takes a parallel epic's ready story in every free slot, whatever of it is under way", () => {
+      const run = of_("f0", 1, "f.md", true);
+      const b = world([of_("a", 1, "t.md"), run, of_("f2", 2)], { parallel: "yes" });
+      assert.equal(picked(b, focused({ ...ctx(2), busy: [run] })), "start f2");
+      const slots = fillSlots(world([of_("a", 1, "t.md"), of_("f1", 1), of_("f2", 2)], { parallel: "yes" }), focused(ctx(2)));
+      assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["f1", "f2"]);
+    });
+
+    it("makes nothing ready: an epic with no priority or refining, and no ready story in it, leave the plain pick", () => {
+      const stories = [of_("a", 1, "t.md"), of_("f1", 1)];
+      assert.equal(picked(world(stories, { priority: null }), focused(ctx())), "start a", "no epic priority");
+      assert.equal(picked(world(stories, { status: "REFINING" }), focused(ctx())), "start a", "refining");
+      assert.equal(picked(world([of_("a", 1, "t.md"), { ...of_("f1", 1), priority: null }]), focused(ctx())), "start a", "no story priority");
+      assert.equal(picked(world([of_("a", 1, "t.md"), of_("f1", 1), { ...of_("f2", 1), after: [storyId("f1")] }], { parallel: "yes" }), focused(ctx(2))), "start f1", "f2 waits on its `after`, so the focus takes f1, not a");
+    });
+
+    it("keeps the slot checks: an `after` path to a story under way, a global story, a story beside a refill of its standing epic", () => {
+      const x: Story = { ...ready("x", 1, false, true), after: [storyId("fa")] };
+      assert.equal(picked(world([x, ready("a", 1), of_("fa", 1)]), focused({ ...ctx(2), busy: [x] })), "start a", "after path");
+      const w = ready("w", 1, false, true);
+      assert.equal(picked(world([w, ready("a", 1), { ...of_("fg", 1), global: true }]), focused({ ...ctx(2), busy: [w] })), "start a", "global");
+      const refill: Story = { ...ready("r", 1, true, true) };
+      const b: Backlog = { ...of(refill, ready("a", 1), of_("o1", 1, "opt.md")), epics: new Map([epic("opt.md", { priority: 5 })]) };
+      assert.equal(picked(b, { ...ctx(2), busy: [refill], focusEpic: "opt.md" }), "start a", "beside its refill");
+    });
+
+    it("holds a last story of the focus epic back while a story outside it can start", () => {
+      const last: Story = { ...of_("fl", 1), last: true };
+      assert.equal(picked(world([of_("a", 1, "t.md"), last]), focused(ctx())), "start a");
+      assert.equal(picked(world([last]), focused(ctx())), "start fl", "with no other story, it starts");
+    });
+
+    it("focusWaits says why the focus gives no start", () => {
+      const off = focusUnderWay(() => null, stateFrom({}));
+      assert.equal(focusWaits(world([of_("f1", 1)], { priority: null }), "f.md", off), "the epic has no priority");
+      assert.equal(focusWaits(world([of_("f1", 1)], { status: "REFINING" }), "f.md", off), "the epic is REFINING");
+      assert.equal(focusWaits(world([{ ...of_("f1", 1), priority: null }]), "f.md", off), "no story of it is ready");
+      assert.equal(focusWaits(world([of_("f1", 1)]), "f.md", off), "held beside the stories under way");
+      assert.equal(focusWaits(world([of_("f0", 1, "f.md", true), of_("f1", 1)]), "f.md", off), "f0 under way");
+      assert.equal(focusWaits(world([]), "zz.md", off), "no story names it");
+    });
   });
 
   it("forceNextWaits names a forced story's blocks, or none when it is ready", () => {

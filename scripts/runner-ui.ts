@@ -14,7 +14,7 @@
 // story in a slot of the running runner, its open session (a `claude -p` one, or an agent of the driver session) and that
 // session's last turns (scripts/lib/live-log.ts); `/api/status`'s `live` gives each slot story's live readouts, read from
 // files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,cut,abort,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
 // `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
@@ -28,7 +28,7 @@
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`, and `last` (`{ name, on }`) its mark `last`;
 // all three are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
-// when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic, urgent? }`) writes standing epic `epic`'s refill story, its urgent refill with
+// when it names that story, `force-next` (`{ name, on }`) sets or clears `forceNext` the same way, and `focus-epic` (`{ epic, on }`) sets or clears the standing key `focusEpic` for an epic with a file; `refill` (`{ epic, urgent? }`) writes standing epic `epic`'s refill story, its urgent refill with
 // `urgent: true`, and commits it alone (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
 // (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
 // epic's decisions as the writer `ui` (scripts/lib/backlog-decide.ts), committing the file alone, with 409 for its refusal; `cloud` (`{ id, again? }`) runs
@@ -70,12 +70,12 @@ import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { moveStory, setStoryAgent, setStoryFlag, type StoryEditResult } from "./lib/backlog-story-edit.ts";
 import type { Subject } from "./lib/backlog-store-for.ts";
-import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, findEpic, epicFile, epicPath, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
@@ -231,6 +231,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return storyMark(root, "stopAfter", request.body);
     case "force-next":
       return storyMark(root, "forceNext", request.body);
+    case "focus-epic":
+      return focusMark(root, request.body);
     case "refill": {
       const { epic, urgent } = request.body;
       const scope = urgent ? "urgent" : "full";
@@ -402,6 +404,21 @@ function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBod
   const sent = sendSettings(root, { kind: "settings-mark", key, id: name, on }, "ui");
   if (!sent.ok) return replied({ ok: false, message: sent.refusal });
   return replied({ ok: true, message: `runner-ui: ${on ? "set" : "cleared"} ${words} ${name}: ${limitsLine(sent.settings)}` });
+}
+
+/**
+ * Sets (`on` true) the standing key `focusEpic` to epic `epic` (`{ epic, on }`), moving it off any other, or clears it
+ * while it names `epic`, with one settings command as the writer `ui` (`settings-mark`), as
+ * `docs/meta/procedures/queues.md#standing-keys` says. A set is refused for a name with no epic file, as `run-queue
+ * --focus-epic` refuses it; a clear never is, so a focus left on an epic since closed can still be taken off.
+ */
+function focusMark(root: Checkout, body: ActionBody<"focus-epic">): Answer {
+  const { epic, on } = body;
+  if (on && !existsSync(epicPath(root, epicFile(epic)))) return replied({ ok: false, message: `run-queue: no epic file ${epic}` });
+  if (!on && storedSettings(root)?.focusEpic !== epic) return replied({ ok: true, message: `runner-ui: the focus is not on ${epic}; nothing to clear` });
+  const sent = sendSettings(root, { kind: "settings-mark", key: "focusEpic", id: epic, on }, "ui");
+  if (!sent.ok) return replied({ ok: false, message: sent.refusal });
+  return replied({ ok: true, message: `runner-ui: ${on ? "set" : "cleared"} the focus on ${epic}: ${standingLine(sent.settings)}` });
 }
 
 /**

@@ -4,7 +4,7 @@
  * (`lastBacklog`) the other parts read.
  */
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
-import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge } from "./cards.ts";
+import { focusEpicButton, postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, toneText, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
@@ -220,6 +220,7 @@ export function renderBacklog(view: BacklogView): void {
       stopped && badge("stopped", "bad"),
       parked && badge("parked", "parked", "A park awaits your decisions"),
     );
+    if (epic) badges.append(focusEpicButton(item.name, item.parallel));
     if (item.refill) badges.append(...refillControls(item.name, item.refill));
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
     const head = el("div", "item-head", el("div", "item-title", title, badges), label);

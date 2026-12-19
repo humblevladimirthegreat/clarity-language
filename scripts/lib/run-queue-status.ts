@@ -12,7 +12,7 @@ import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { phaseCapOf } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
-import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
+import { focusBlock, pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
 import { fileDecisions } from "./backlog-decisions.ts";
@@ -398,6 +398,12 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runne
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
 }
 
+/** The focus epic `epic`'s mark on its head in `--status`: `, focus`, and what keeps its stories back when anything does (`focusBlock`). */
+function focusText(backlog: Backlog, epic: string): string {
+  const block = focusBlock(backlog, epic);
+  return `, focus${block === null ? "" : `: ${block}`}`;
+}
+
 /**
  * What `--status` prints before the settings' lines: each top-level item and its open stories, and the open
  * opportunities. A parked epic's head and a parked story's line are each followed by the park's decisions, one
@@ -428,7 +434,8 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH, runner: 
     const openUrgent = item.refill?.urgentRefill?.open ? `, open urgent refill ${item.refill.urgentRefill.open}` : "";
     const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
     const parked = item.park ? `, ${parkHead(item.park)}` : "";
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${urgent}${openUrgent}${last}${held}${parked}`;
+    const focus = item.kind === "epic" && item.name === read?.focusEpic ? focusText(backlog, item.name) : "";
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}${focus}): ${item.stories.length} open${open}${urgent}${openUrgent}${last}${held}${parked}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${held ? `:${held.slice(1)}` : ""}`);
     if (item.park) out.push(...decisionLines(item.park, "    "));
     for (const s of item.stories) {

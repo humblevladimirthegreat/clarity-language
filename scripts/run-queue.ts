@@ -100,10 +100,10 @@ import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
-import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
+import { askFocus, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
-import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, exceptCloudHolders, focusEpicOf, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
 import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
@@ -722,7 +722,7 @@ export class QueueRun {
 
   /**
    * The story to run, as `pickStory` picks it with the stories in this runner's slots busy, the settings' `parallel`,
-   * `prioritize` and `forceNext` (`forceNextOf`), and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
+   * `prioritize`, `forceNext` (`forceNextOf`) and `focusEpic` (`focusEpicOf`), and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
    * Besides the pick, it logs each stopped story passed over once, and logs the items `rankedNext` passed over and why `prioritize` took a story ahead of
    * priority order. The local runner's `pick` (`LocalMode`). While a stop holds, `fill` holds back every pick, a carried
    * or resumed story included (`stopHold`).
@@ -748,6 +748,7 @@ export class QueueRun {
       parallel: this.settings.parallel,
       prioritize: this.settings.prioritize,
       forceNext: forceNextOf(this, backlog),
+      focusEpic: focusEpicOf(this),
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
       aborted: (s) => readAbort(this.deps.root, s.id) !== null,
@@ -1222,6 +1223,12 @@ async function main(): Promise<void> {
       process.exit(2);
     }
     console.log(`run-queue: stop after ${args.stopAfter}: ${limitsLine(marked.settings)}`);
+    return;
+  }
+  if (args.mode === "focus") {
+    const asked = askFocus(REPO_ROOT, args.focusEpic ?? null, settingsWriter());
+    (asked.ok ? console.log : console.error)(asked.message);
+    if (!asked.ok) process.exit(2);
     return;
   }
   if (args.mode === "reload" || args.mode === "stop") {

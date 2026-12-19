@@ -3,7 +3,7 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
+import { EPIC_FILE, STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -11,7 +11,7 @@ import { nextTimeOfDay } from "./runner-stops.ts";
 export { logStamp } from "./run-queue-settings.ts";
 
 export type QueueArgs = {
-  mode: "run" | "stop" | "reload" | "status";
+  mode: "run" | "stop" | "reload" | "status" | "focus";
   resume: boolean;
   ceiling?: number;
   stories?: number;
@@ -26,6 +26,8 @@ export type QueueArgs = {
   stopAfter?: string;
   /** `--stop-at HH:MM`: the local time of day to start no new story from, as typed. */
   stopAt?: string;
+  /** `--focus-epic <epic>|none`: the epic's file name, `.md` added when left off, or null for `none`. */
+  focusEpic?: string | null;
 };
 
 /** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
@@ -119,6 +121,14 @@ export const QUEUE_SPEC = {
         "the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`",
     },
     reload: { type: "boolean", help: "ask the running runner to start again at its next phase or story" },
+    "focus-epic": {
+      type: "string",
+      value: "EPIC",
+      help:
+        "set the standing key `focusEpic` to epic EPIC (its file name; `.md` may be left off), whether or not the runner\n" +
+        "runs, or clear it with `none`: while it is set, a slot that frees takes a ready story of that epic before any other\n" +
+        "new story (one at a time, or in every free slot for a parallel epic), and the runner clears it once the epic's file is gone",
+    },
     status: {
       type: "boolean",
       help:
@@ -146,7 +156,7 @@ export const QUEUE_SPEC = {
   exits: {
     0: [
       "the run ended: no story open, the stories limit reached, a graceful stop, or a stop-at or stop-after reached",
-      "--status printed, or --stop or --reload asked",
+      "--status printed, --stop or --reload asked, or --focus-epic set",
     ],
     1: ["the runner's child could not start", "an unexpected error"],
     2: [
@@ -154,6 +164,7 @@ export const QUEUE_SPEC = {
       "the runner is already running",
       "no limit: neither --stories nor --ceiling, and none in the runner's settings; or a Claude Code session's launch",
       "--stop or --reload refused: the store refused the settings command (a Claude Code session's, or no settings yet for --reload), or the story to stop after is not open",
+      "--focus-epic refused: no epic file has that name, or the store refused it (a Claude Code session's)",
       "node_modules could not be brought in step with the lock file",
       "the backlog's store is not ready (its doctor stops), or at another version than this code",
       "MAX_WORKERS is not a whole number of at least 1",
@@ -172,12 +183,13 @@ const STOP_SHAPE = `--stop [${STOP_WHENS.map((w) => (w === "after-story" ? "afte
 
 /**
  * `QUEUE_SPEC`'s reading of `argv` as `QueueArgs`; a line the spec reads but the runner does not takes throws a
- * `CliRefusal` naming the problem. Of `--stop`, `--status` and `--reload` the last one given sets the mode.
+ * `CliRefusal` naming the problem. Of `--stop`, `--status`, `--reload` and `--focus-epic` the last one given sets the mode.
  */
 export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, argv: readonly string[]): QueueArgs {
   const out: QueueArgs = { mode: "run", resume: flags.resume };
   for (const { name } of given) {
     if (name === "stop" || name === "status" || name === "reload") out.mode = name;
+    else if (name === "focus-epic") out.mode = "focus";
     else if (name === "fable-override") out.fableOverride = true;
     else if (name === "no-fable-override") out.fableOverride = false;
   }
@@ -187,6 +199,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags.stories !== undefined) out.stories = Number(flags.stories);
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
   if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
+  if (flags["focus-epic"] !== undefined) out.focusEpic = focusWord(flags["focus-epic"]);
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);
   if (words.length) {
     if (!flags.stop) throw new CliRefusal(`the runner takes no queue name (there is one queue, the product backlog): ${words[0]}`);
@@ -199,6 +212,14 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
     if (args.story !== undefined) out.stopAfter = args.story;
   }
   return out;
+}
+
+/** `--focus-epic`'s word as an epic's file name, `.md` added when left off, or null for `none`; any other word is refused. */
+function focusWord(word: string): string | null {
+  if (word === "none") return null;
+  const name = word.endsWith(".md") ? word : `${word}.md`;
+  if (!EPIC_FILE.test(name)) throw new CliRefusal(`--focus-epic wants an epic's file name or none, not "${word}"`);
+  return name;
 }
 
 /** `argv` read through `QUEUE_SPEC` into `QueueArgs`: a bad one throws a `CliRefusal`, and `--help` prints the help and ends the process. */

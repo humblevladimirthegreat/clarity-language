@@ -1,6 +1,6 @@
 // The start check: `stopAt` (a time) and `stopAfter` (a story) hold every story not in a slot, one carried on included,
 // and end no slot;
-// `forceNext` (a story) is the story the next start takes first.
+// `forceNext` (a story) is the story the next start takes first, and `focusEpic` (an epic) the epic it takes a story of first.
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -245,6 +245,27 @@ describe("force next", () => {
     assert.deepEqual([settingsIn(w).forceNext, settingsIn(w).stopAfter], [null, null]);
     assert.ok(w.lines.includes("run-queue: force next ghost names no story; cleared it"), w.lines.join("\n"));
     assert.ok(w.lines.includes("run-queue: stop after spook names no story; cleared it"), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+  });
+});
+
+describe("focus epic", () => {
+  it("starts the focus epic's story first, ahead of priority order, and clears the mark once the epic's last story has landed", async () => {
+    const w = world(["alpha", "beta", "gamma"]);
+    w.limits = limitsOf({ ceiling: 98 }, { focusEpic: "gamma-epic.md" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["gamma", "alpha", "beta"]);
+    assert.ok(w.lines.includes("run-queue: focus gamma-epic.md: taking gamma before alpha"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: focus gamma-epic.md names no epic file; cleared it"), w.lines.join("\n"));
+    assert.equal(settingsIn(w).focusEpic, null);
+  });
+
+  it("a focusEpic naming no epic file is cleared at the next pick", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 98 }, { focusEpic: "ghost.md" });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.equal(settingsIn(w).focusEpic, null);
+    assert.ok(w.lines.includes("run-queue: focus ghost.md names no epic file; cleared it"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
   });
 });

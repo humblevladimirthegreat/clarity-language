@@ -33,8 +33,8 @@ export const MANUAL_RELOAD = "manual";
 export const storyFlagReason = (id: string): string => `story flag: ${id}`;
 const STORY_FLAG = /^story flag: [a-z0-9][a-z0-9._-]*$/i;
 
-/** The settings keys that name a story: `stopAfter` and `forceNext`, each set and cleared by `settings-mark`. */
-export const MARK_KEYS = ["stopAfter", "forceNext"] as const;
+/** The settings keys that name a story or an epic: `stopAfter` and `forceNext` a story, `focusEpic` an epic, each set and cleared by `settings-mark`. */
+export const MARK_KEYS = ["stopAfter", "forceNext", "focusEpic"] as const;
 export type MarkKey = (typeof MARK_KEYS)[number];
 
 const storyStandingSchema = z.enum(["done", "open", "missing"]);
@@ -55,7 +55,7 @@ export const SETTINGS_COMMANDS = [
   z.strictObject({ kind: z.literal("settings-set"), keys: z.record(z.string(), z.unknown()) }),
   /** `--stop <when>`: `stories` as `stopLimits` gives it, with `underWay` the stories under way when it was asked. */
   z.strictObject({ kind: z.literal("settings-stop"), when: z.enum(STOP_WHENS), underWay: z.number().int().min(0) }),
-  /** A story mark (`stopAfter` or `forceNext`) set to story `id`, or with `on` false cleared only while it names `id`. */
+  /** A mark (`stopAfter` or `forceNext` a story, `focusEpic` an epic) set to `id`, or with `on` false cleared only while it names `id`. */
   z.strictObject({ kind: z.literal("settings-mark"), key: z.enum(MARK_KEYS), id: z.string().min(1), on: z.boolean() }),
   /** `reload` set, for `reason` (`manual`, or `story flag: <id>`), or with `on` false taken back, with no reason. */
   z.strictObject({ kind: z.literal("settings-reload"), on: z.boolean(), reason: z.string().min(1).optional() }),

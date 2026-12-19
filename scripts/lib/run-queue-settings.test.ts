@@ -66,10 +66,21 @@ describe("run-queue settings", () => {
     assert.equal(parseSettings('{"stories": 1, "prioritize": "smallest"}'), 'prioritize must be null, "largest", "widest" or "blocking"');
   });
 
+  it("reads focusEpic as an epic's file name, shows it on the standing line, keeps it across launches, and refuses anything else", () => {
+    const set = parseSettings('{"stories": 1, "focusEpic": "my-epic.md"}') as RunnerSettings;
+    assert.equal(standingOf(set).focusEpic, "my-epic.md");
+    assert.equal(standingLine(set), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), focus my-epic.md");
+    assert.equal(launchSettings(set, { stories: 2 })!.focusEpic, "my-epic.md", "a limit flag keeps it");
+    assert.equal(launchSettings(set, {})!.focusEpic, "my-epic.md", "a launch with no flags keeps it");
+    assert.equal(launchSettings(set, {}, true)!.focusEpic, "my-epic.md", "a reload keeps it");
+    const refusal = "focusEpic must be null or an epic's file name, such as my-epic.md";
+    for (const bad of ['"my-epic"', '"../x.md"', "3", "true"]) assert.equal(parseSettings(`{"stories": 1, "focusEpic": ${bad}}`), refusal, bad);
+  });
+
   it("reads the standing keys, each null or missing one its default, and parallel 1 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null });
-    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null });
+    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
     assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 300 (default)");
     assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)");
     const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;

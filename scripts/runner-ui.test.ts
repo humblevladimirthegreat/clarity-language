@@ -37,7 +37,7 @@ import { worktreePath } from "./lib/run-queue-procs.ts";
 import { CUT_RESTS } from "./lib/story-cut.ts";
 import { ABORT_THENS } from "./lib/story-abort.ts";
 import { type Block, block } from "./lib/block-kinds.ts";
-import { areasMark, capSplitMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { areasMark, capSplitMark, focusPressed, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { MainCheckout } from "./lib/checkouts.ts";
@@ -269,6 +269,27 @@ describe("runner-ui server", () => {
       assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
       assert.equal(read()[key], null);
     }
+  });
+
+  it("sets the focus epic for an epic with a file, moves it, clears it on the focused epic only, and refuses an epic with no file", async () => {
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    for (const name of ["e.md", "f.md"]) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n`);
+    put([]);
+    seedSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+    const focus = (body: unknown): Promise<Got> => send("POST", "/api/control/focus-epic", JSON.stringify(body));
+    const held = (): string | null => storedSettings(root)!.focusEpic;
+    assert.equal((await focus({ epic: "e.md", on: true })).status, 200);
+    assert.equal(held(), "e.md");
+    assert.equal((await focus({ epic: "f.md", on: true })).status, 200);
+    assert.equal(held(), "f.md", "focusing another epic moves the focus");
+    assert.equal((await focus({ epic: "e.md", on: false })).status, 200);
+    assert.equal(held(), "f.md", "a clear for an epic not focused changes nothing");
+    assert.equal((await focus({ epic: "f.md", on: false })).status, 200);
+    assert.equal(held(), null);
+    const missing = await focus({ epic: "gone.md", on: true });
+    assert.deepEqual([missing.status, JSON.parse(missing.text)], [409, { ok: false, message: "run-queue: no epic file gone.md" }]);
+    assert.equal((await focus({ epic: "../x", on: true })).status, 400);
+    assert.equal(held(), null);
   });
 
   it("refuses a stop or a reload when the runner is not running, and a stop's when or a reload's on of another value", async () => {
@@ -1350,6 +1371,12 @@ describe("runner-ui page", () => {
     assert.equal(stopAfterPressed("one", null), false);
     assert.deepEqual(stopAfterBody("one", false), { name: "one", on: true });
     assert.deepEqual(stopAfterBody("one", true), { name: "one", on: false });
+  });
+
+  it("shows Focus pressed on the focus epic's head only", () => {
+    assert.equal(focusPressed("e.md", { focusEpic: "e.md" }), true);
+    assert.equal(focusPressed("f.md", { focusEpic: "e.md" }), false);
+    assert.equal(focusPressed("e.md", null), false);
   });
 
   it("shows Stop after step pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {

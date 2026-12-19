@@ -435,7 +435,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "focus-epic", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -551,6 +551,8 @@ const ACTION_SCHEMAS = {
   last: z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "force-next": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
+  /** Sets the standing key `focusEpic` to epic `epic` (`on`), moving it from any other, or clears it while it names `epic`. */
+  "focus-epic": z.object({ epic: fileName("epic must be an epic's file name"), on: flag("on") }),
   /** Writes standing epic `epic`'s refill story; `urgent: true` writes its urgent refill, which takes only the tagged items. */
   refill: z.object({ epic: fileName("epic must be an epic's file name"), urgent: flag("urgent").optional() }),
   decide: decideSchema,
