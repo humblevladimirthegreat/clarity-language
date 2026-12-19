@@ -95096,5 +95096,418 @@
       "id": "runner-idle-and-pause",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T17:57:03.308Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 5131,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T17:58:07.622Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-now-row",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 5132,
+    "subject": {
+      "id": "runner-now-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:00:56.643Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-19T18:00:56.630Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 93,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 5133,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:00:59.492Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T18:00:59.481Z",
+      "id": "forms-word-shapes",
+      "kind": "taken-up"
+    },
+    "seq": 5134,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:00:59.651Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T18:00:59.641Z",
+      "id": "runner-pause-now",
+      "kind": "taken-up"
+    },
+    "seq": 5135,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:01:03.142Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5136,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:01:03.196Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "run-started"
+    },
+    "seq": 5137,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:01:10.494Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-shapes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5138,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:01:10.937Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-shapes",
+      "kind": "run-started"
+    },
+    "seq": 5139,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:01:19.733Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-shapes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "shared": true,
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 5140,
+    "subject": {
+      "id": "forms-word-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:07:38.245Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 73
+      },
+      "session": "c2c7d6b7-f1a2-4bbe-8520-1763c427996e",
+      "worktree": ".claude/worktrees/mem-guard-stats-serial-tests"
+    },
+    "seq": 5141,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:09:40.354Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 5142,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T18:10:03.082Z",
+    "by": "ui",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 5143,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.716Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 8.1135364
+      }
+    },
+    "seq": 5144,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.811Z",
+    "by": "session",
+    "command": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "finishing"
+    },
+    "seq": 5145,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.845Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:34.829Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "step-begun",
+      "main": "47dd118c2f1d5f385f6985e84f5051dee0558f64",
+      "step": "rebase",
+      "tip": "d540c35dfe7d1b29bc8bf107c7d912bd1bc74c7c"
+    },
+    "seq": 5146,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.870Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:34.860Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "session-landing-begun",
+      "main": "47dd118c2f1d5f385f6985e84f5051dee0558f64",
+      "step": "merged",
+      "tip": "d540c35dfe7d1b29bc8bf107c7d912bd1bc74c7c"
+    },
+    "seq": 5147,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.898Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:34.888Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "step-begun",
+      "main": "47dd118c2f1d5f385f6985e84f5051dee0558f64",
+      "step": "rebase",
+      "tip": "d540c35dfe7d1b29bc8bf107c7d912bd1bc74c7c"
+    },
+    "seq": 5148,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:34.979Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:34.970Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "step-begun",
+      "main": "47dd118c2f1d5f385f6985e84f5051dee0558f64",
+      "step": "merge",
+      "tip": "4cf3da4fa13366c590deaeeada066cb758df86fd"
+    },
+    "seq": 5149,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:35.182Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:35.172Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "step-begun",
+      "main": "3fcc7b217f3dcd688493f41767bc907933a8aa72",
+      "step": "fold",
+      "tip": "4cf3da4fa13366c590deaeeada066cb758df86fd"
+    },
+    "seq": 5150,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:35.764Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-19T18:12:35.749Z",
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "step-begun",
+      "main": "3fcc7b217f3dcd688493f41767bc907933a8aa72",
+      "step": "cleanup",
+      "tip": "4cf3da4fa13366c590deaeeada066cb758df86fd"
+    },
+    "seq": 5151,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T18:12:36.067Z",
+    "by": "session",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 26,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 251,
+            "moved": 1,
+            "removed": 88
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 27,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 152,
+            "moved": 0,
+            "removed": 31
+          }
+        },
+        "lines_added": 430,
+        "lines_modified": 112,
+        "lines_removed": 123
+      },
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "done"
+    },
+    "seq": 5152,
+    "subject": {
+      "id": "mem-guard-stats-serial-tests",
+      "kind": "story"
+    }
   }
 ]

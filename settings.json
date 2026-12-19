@@ -5,13 +5,13 @@
   "focusEpic": "forms-from-rows.md",
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 2,
+  "parallel": 1,
   "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 1,
+  "stories": null,
   "transport": "session"
 }
