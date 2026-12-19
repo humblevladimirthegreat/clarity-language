@@ -1,4 +1,4 @@
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done (the classification); split after it at the user's word, so this story now builds the word shapes alone and waits on story `forms-shape-terms`.
+**Status:** IN PROGRESS, 2026-12-19, phase 1 done (the classification); split after it at the user's word, so this story now writes the word-shape rows alone and waits on story `forms-shape-terms`.
 **Landable cut:** C1: D1 holds through it.
 
 The story's handoff: what later phases need from phase 1, in the sections of the handoff (`conducting.md#consolidate`). The classification below is the phase 1 report the story asks for (D1); it carries the measurements later phases set their tests by. Before phase 2, the branch is rebased onto `main` with story `forms-shape-terms` landed, since the rows are written in the terms it adds.
@@ -10,21 +10,16 @@ The story's handoff: what later phases need from phase 1, in the sections of the
 - D3: C2, open (the matcher `forms-shape-terms` leaves reads the shape rows too).
 - D4: C3, open.
 - D5: C2, open.
-- D6: C5, open.
-- D7: C4, open (built before the generator, so the generator is written against it).
-- D8: C7, open.
-- D9: C5, open (checked again at C7).
-- D10: C6, open.
-- D11: C7, open.
-- D12: C7, open (each cluster also runs `verify --changed`).
+- D6: C2, open.
+- D7: C4, open.
+- D8: C5, open.
+- D9: C5, open (each cluster also runs `verify --changed`).
 
 - C1 (D1): landable (a handoff only; no code changed).
-- C2 (D2, D3, D5): landable (new rows and a function table that only the matcher and its tests read yet).
+- C2 (D2, D3, D5, D6): landable (new rows and a function table that only the matcher and the rows checks read).
 - C3 (D4): landable (a rows check over the shape rows, green on rows that state their priorities).
-- C4 (D7): landable (the hand-written grammar copied under another name and the differential test comparing it with the live parser, both hand-written until C5).
-- C5 (D6, D9): not landable (until the differential test passes on the generated grammar, the live parser is the generator's work in progress).
-- C6 (D10): landable (the grammar-tables page states what C2 to C5 built).
-- C7 (D8, D11, D12): landable (the close: the hand-written copy deleted, `engine-diff` and the full verify).
+- C4 (D7): landable (the grammar-tables page states the rows).
+- C5 (D8, D9): landable (the close: `engine-diff` and the full verify).
 
 ## Done items that hold
 
@@ -36,16 +31,14 @@ none: phase 1 changed no file but this handoff.
 
 ## Clusters left
 
-In order. Sizes are `outline --cluster` on the files each reads, times its factor. The templates (the old C3) moved to story `forms-shape-terms`, and the number body to story `forms-number-shapes`.
+In order. Sizes are `outline --cluster` on the files each reads, times its factor. The templates went to story `forms-shape-terms`, the differential harness to `forms-word-diff`, the generator to `forms-word-gen-compounds` and `forms-word-gen-words`, and the number body to `forms-number-shapes`; **Facts** keeps what phase 1 measured for them, and their bodies carry it too.
 
-1. **C2 (D2, D3, D5): the word-shape rows and the functions that stay.** A new grammar file of the rows for the 35 word-shape rules (decision settled below: one file, `src/grammar/word-shapes.ts`), in the shape terms story `forms-shape-terms` adds to `src/grammar/types.ts`; the `GrammarFile` field that holds them (`src/grammar/types.ts`, near line 1103) and `src/grammar/index.ts`; the function table with a reason per key, a new `src/parse/word-fns.ts` with its test, modelled on `src/interpret/predicate-fns.ts`: the 10 keys of this story (`spanPayload`, `splitHookCompound`, `spanNotBlank`, `spanEnding`, `endingAfterBody`, `citedNumberHasBody`, `numericBodyOk`, `bodyPosOk`, `blBodyOk`, `clusterRootOk`); `src/parse/word-shape.ts` reading the rows as it reads the templates (D3). Reads `src/parse/word.peggy` whole (~11.6k tokens). ~56k, plus about 55 rows written.
+1. **C2 (D2, D3, D5, D6): the word-shape rows and the functions that stay.** A new grammar file of the rows for the 35 word-shape rules (decision settled below: one file, `src/grammar/word-shapes.ts`), in the shape terms story `forms-shape-terms` adds to `src/grammar/types.ts`; the `GrammarFile` field that holds them (`src/grammar/types.ts`, near line 1103) and `src/grammar/index.ts`; the function table with a reason per key, a new `src/parse/word-fns.ts` with its test, modelled on `src/interpret/predicate-fns.ts`: the 10 keys of the word shapes (`spanPayload`, `splitHookCompound`, `spanNotBlank`, `spanEnding`, `endingAfterBody`, `citedNumberHasBody`, `numericBodyOk`, `bodyPosOk`, `blBodyOk`, `clusterRootOk`); `src/parse/word-shape.ts` reading the rows as it reads the templates (D3); the check that lays the rows over today's grammar (D6): strings drawn from each row parse with its family, and each word-shape string the corpus accepts is matched by a row of its family. Reads `src/parse/word.peggy` whole (~11.6k tokens). ~56k, plus about 55 rows written.
 2. **C3 (D4): the overlap check.** `src/grammar/check.ts` (lines 60-140, where the word-shape checks are wired), a new check beside `src/grammar/check-word-shape.ts`, its test. ~17k.
-3. **C4 (D7): the differential test.** The hand-written grammar copied to `src/parse/word-hand.peggy` with its compiled parser (a second `peggy` line in `package.json` beside `generate:word`), and a test that runs both parsers over the corpus in **Facts** (*The differential test*), its start rule and every probe rule, comparing the analysis, and on a rejection the peggy message. `src/parse/word.ts` (the probe lists, `parseOrError`), `src/parse/ambiguity.ts` (the probes' reader). Keep the comparison in a helper story `forms-number-shapes` can run again against the parser this story leaves. ~20k.
-4. **C5 (D6, D9): the generator.** `src/parse/word.peggy` becomes the template: the frame, the named-function rules, the number body (its 22 rules and the preamble functions they call: `foldDigitlessTail`, `foldBareExponent`, `codeFieldsOk`), the generated blocks it has now, and one marker pair the generator fills with the word-shape rules. `src/parse/word-blocks.ts` (`fillWordGrammar`) emits them from the shape rows, `scripts/grammar-sets.ts` writes them with `--write` and its check fails a stale file, `scripts/lint-form-literals.ts` (the word-shape rules are now generated text), `src/parse/word-grammar.ts` (in-memory generation for another inventory), `src/parse/word-blocks.test.ts`, `src/parse/word-grammar.test.ts`, `package.json`. ~96k before the iterations to zero differences; the riskiest cluster, so the phase that takes it takes nothing after it.
-5. **C6 (D10): the page.** `docs/meta/grammar-tables.md`: *The word grammar* (lines 159-167) and *Functions that stay* (lines 51-57), after the terms story `forms-shape-terms` adds there. ~36k.
-6. **C7 (D8, D11, D12): the close.** Delete `src/parse/word-hand.peggy`, its parser and its `package.json` line in the story's last commit, after the differential test passes on the final generator; `npm run engine-diff -- --diff`; the full verify.
+3. **C4 (D7): the page.** `docs/meta/grammar-tables.md`, *Functions that stay* (lines 51-57) and a section on the shape rows beside the one on the shape terms `forms-shape-terms` adds. ~36k.
+4. **C5 (D8, D9): the close.** `npm run engine-diff -- --diff` and the full verify.
 
-**Forecast.** Phase 2 C2 and C3 (~100k with the rows), phase 3 C4 and C5, phase 4 C5's iterations and C6, phase 5 the close (the fixed close phase, since the story adds grammar rows): **5 phases**, the size set after the split. The epic's last comparable story, `forms-word-grammar`, ran 8 phases on an estimate of 3, through its drill rather than its generator.
+**Forecast.** Phase 2 C2 and C3 (~100k with the rows), phase 3 C4 and the close (the fixed close phase, since the story adds grammar rows): **3 phases** with phase 1, the size set after the second split.
 
 ## Open files
 
@@ -135,7 +128,7 @@ The vocabulary the S and P rows need (and the templates share, D3):
 
 ### The order probe
 
-`tmp/scratch/order-probe.ts` (scratch, not committed; its method is here so it can be rebuilt): for each of the 54 ordered choices with two or more alternatives outside a generated block, and each pair i < j (234 pairs), a variant grammar moves alternative j before alternative i; each variant parses a corpus and the strings whose analysis or rejection changes are counted. The corpus: the 4,697 words of the grammar pages' backtick spans (`scanWordTokens` on each span; 3,939 parse), every string of length 3 or less over the 47-symbol alphabet below, every string of length 5 or less over the 18 letters, and every string of length 4 or less over 21 number symbols (`g z b l n r e x 0 1 3 + - # _ % . , ~ @ =`): 2,301,196 strings, 33,162 accepted. 49 of the 234 pairs change some string, in 18 choices; the other 185 change none, and every variant compiles. Moving j before i jumps it over the alternatives between, so several pairs can show one overlap (`PrefixedBody`'s three pairs are all `plainContent` against `hookCompound`). The overlap behind each, with its shortest changed string:
+`tmp/scratch/order-probe.ts` (scratch, not committed; its method is here so it can be rebuilt): for each of the 54 ordered choices with two or more alternatives outside a generated block, and each pair i < j (234 pairs), a variant grammar moves alternative j before alternative i; each variant parses a corpus and the strings whose analysis or rejection changes are counted. The corpus: the 4,697 words of the grammar pages' backtick spans (`scanWordTokens` on each span; 3,939 parse), every string of length 3 or less over the 47-symbol alphabet below, every string of length 5 or less over the 18 letters, and every string of length 4 or less over 21 number symbols (`g z b l n r e x 0 1 3 + - # _ % . , ~ @ =`): 2,301,196 strings, 33,162 accepted. 49 of the 234 pairs change some string, in 19 choices; the other 185 change none, and every variant compiles. Moving j before i jumps it over the alternatives between, so several pairs can show one overlap (`PrefixedBody`'s three pairs are all `plainContent` against `hookCompound`). The overlap behind each, with its shortest changed string:
 
 - `WritingNumberStem`: the code `_` after the markers (`b_-`, `b_#`; `_` alone would commit).
 - `WritingMarker`, `WritingPercent`, `WritingDigitlessExp`: longest first (`#-2`, `+%*`, `+e0`).
@@ -175,3 +168,4 @@ The vocabulary the S and P rows need (and the templates share, D3):
 - **A rejection is the same only with the same peggy message** (Autonomous, stated by an owner: the epic's **Design authority** line, *No spelling, reading, rejection or message changes*): the inspector shows the expected list. So each row mirrors its hand-written alternative part for part, and a predicate stays at the point it stands at today; restating a predicate as split rows (as `endingAfterBody` could be) would change the expected list (`g+l` today: *Expected "%", "%*", ".", …, "rl", "rm", "rn", or [0-9] but "l" found.*).
 - **Decision 5 of `forms-from-rows.md#open-decisions`** (blocking, Scope; the user, 2026-12-19): (b), the number body is generated too.
 - **The split** (blocking, Scope; the user, 2026-12-19): the story was split after phase 1 into `forms-shape-terms` (the shape terms and the templates, priority 1), this story (the word shapes, priority 2, after `forms-shape-terms`) and `forms-number-shapes` (the number body, priority 3, after this story).
+- **The second split** (blocking, Scope; the user, 2026-12-19): the differential harness went to `forms-word-diff` (priority 3), the generator to `forms-word-gen-compounds` (the x-word families, priority 4) and `forms-word-gen-words` (the other 21 word-shape rules, priority 5); `forms-number-shapes` moved to priority 6, after `forms-word-gen-words`.
