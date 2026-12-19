@@ -18,10 +18,14 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { project } from "../realize/meaning.js";
+import { rowsOver, warmRealizer } from "./lean-test-tables.js";
 import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { cycleOf, tradedMembers } from "./drill-sets.js";
 import { drillContext, tradedTables } from "./drill.js";
+
+// The sentence parser and the default gloss index, once per shard: setup, not this file's time.
+before(warmRealizer);
 
 const STAGES = ["parse", "read", "realize", "solve"] as const;
 type Stage = (typeof STAGES)[number];
@@ -87,8 +91,11 @@ describe("two inventories in one process", () => {
   const first = new Map<string, { default: Values; traded: Values }>();
 
   before(async () => {
-    const ctx = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 }))));
-    defaults = ctx.tables;
+    const drill = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 }))));
+    defaults = drill.tables;
+    // The traded tables hold only the lexicon rows of the texts: each new tables object builds its own gloss index,
+    // over every root it holds. The default tables stay whole, so a value one leaks into the other still shows.
+    const ctx = { ...drill, ...rowsOver(CASES.flatMap((c) => c.texts)) };
     for (const c of CASES) {
       const traded = tradedTables(c.set, cycleOf(tradedMembers(ctx.madeOf.get(c.set)!, ctx.held.filter((h) => h.set === c.set))), ctx);
       for (const text of c.texts) runs.push({ set: c.set, text, traded, differ: c.differ });

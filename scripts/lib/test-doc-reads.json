@@ -331,7 +331,7 @@
     "tracked": true
   },
   "scripts/hooks/check-new-skills.test.ts": {
-    "hash": "428672406302",
+    "hash": "764f7114ba37",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1351,7 +1351,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "e8329ebc5c4f",
+    "hash": "26dce8d1d492",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -4394,7 +4394,7 @@
     "tracked": true
   },
   "src/forms/inventory-isolation.test.ts": {
-    "hash": "ba43a0222011",
+    "hash": "dd44c988ad36",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6783,7 +6783,7 @@
     "tracked": true
   },
   "src/realize/act-and-denial.test.ts": {
-    "hash": "0baccadce8a6",
+    "hash": "5d668a7ace99",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7273,7 +7273,7 @@
     "tracked": true
   },
   "src/realize/role-letters.test.ts": {
-    "hash": "a1ddcc1e8a71",
+    "hash": "b9a0829209da",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7315,7 +7315,7 @@
     "tracked": true
   },
   "src/realize/terms-bar.test.ts": {
-    "hash": "6fec518ddcd9",
+    "hash": "069d84ec9f24",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
