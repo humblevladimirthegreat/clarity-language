@@ -5,7 +5,8 @@ import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { realNpmCi } from "./node-modules-sync.ts";
-import { capture, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, worktreePath } from "./run-queue-procs.ts";
+import { capture, endStoryPhase, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, worktreePath } from "./run-queue-procs.ts";
+import { STOP_POLL_MS } from "./run-queue-stop-now.ts";
 import { git, gitRaw } from "./git-run.ts";
 import { driverQuiet, launchesDir } from "./launch-requests.ts";
 import { runnerCode } from "./run-queue-reload.ts";
@@ -68,6 +69,8 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     pause,
     tick,
     stopRequested: opts.stopRequested,
+    endPhase: (id, transport) => endStoryPhase(root, id, { transport }),
+    stopPoll: () => tick(STOP_POLL_MS),
     settings: () => storedSettings(root),
     setSettings: (command) => sendSettings(root, command, "runner"),
     merged: opts.merged,

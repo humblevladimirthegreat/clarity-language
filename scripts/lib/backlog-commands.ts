@@ -15,6 +15,8 @@ import type { Subject } from "./backlog-store-for.ts";
 import {
   type Cloud,
   cloudHeldSchema,
+  abortMarkSchema,
+  cutMarkSchema,
   type EpicRecord,
   forcedSchema,
   type SessionBuild,
@@ -161,6 +163,19 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
   /** Story `id` marked last (`on`), so the runner starts it only when no other story can start, or the mark taken off; off leaves no key. */
   z.strictObject({ kind: z.literal("last-set"), id, on: z.boolean() }),
+  /** Story `id` cut (`backlog cut`): its record's `cut` set to `mark`, replacing one there. */
+  z.strictObject({ kind: z.literal("cut-set"), id, mark: cutMarkSchema }),
+  /** Story `id`'s cut taken off; one with none stays so. */
+  z.strictObject({ kind: z.literal("cut-cleared"), id }),
+  /** Story `id` paused (`on`, `backlog pause`), its record's `paused` set with who and when, or the pause taken off; off leaves no key. */
+  z.strictObject({ kind: z.literal("pause-set"), id, on: z.boolean() }),
+  /** Story `id`'s abort recorded for the runner to carry out (`backlog abort`): its record's `abort` set to `mark`, replacing one there. */
+  z.strictObject({ kind: z.literal("abort-set"), id, mark: abortMarkSchema }),
+  /**
+   * Story `id` aborted (`backlog abort`): its run is gone, so its life goes back to `todo` (`toTodo`) with its stop
+   * lifted, and its cut, pause and abort marks go. Its priority and history stay.
+   */
+  z.strictObject({ kind: z.literal("aborted"), id }),
   /**
    * Story `id`'s `size` changed (`resizeShape`, `backlog-resize.ts`): its record's `sizes` gains the change, with who
    * made it and when.
@@ -328,6 +343,11 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "priority-staged": false,
   "skip-retro-set": false,
   "last-set": false,
+  "cut-set": false,
+  "cut-cleared": false,
+  "pause-set": false,
+  "abort-set": false,
+  aborted: true,
   resize: false,
   "cloud-launched": false,
   "cloud-fired": false,
@@ -527,6 +547,23 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "last-set": {
       const { last: _last, ...record } = storyOf(records, c.id, ctx.at);
       return withStory(records, c.id, c.on ? { ...record, last: true } : record);
+    }
+    case "cut-set":
+      return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), cut: c.mark });
+    case "cut-cleared": {
+      const { cut: _cut, ...record } = storyOf(records, c.id, ctx.at);
+      return withStory(records, c.id, record);
+    }
+    case "pause-set": {
+      const { paused: _paused, ...record } = storyOf(records, c.id, ctx.at);
+      return withStory(records, c.id, c.on ? { ...record, paused: { by: ctx.by, at: ctx.at } } : record);
+    }
+    case "abort-set":
+      return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), abort: c.mark });
+    case "aborted": {
+      const after = withLife(records, c.id, ctx.at, (r) => clearStop(toTodo(asOpen(r))));
+      const { cut: _cut, paused: _paused, abort: _abort, ...record } = after.stories[storyId(c.id)]!;
+      return withStory(after, c.id, record);
     }
     case "removed":
       return c.subject.kind === "story" ? { ...records, stories: without(records.stories, c.subject.id) } : { ...records, epics: without(records.epics, c.subject.id) };

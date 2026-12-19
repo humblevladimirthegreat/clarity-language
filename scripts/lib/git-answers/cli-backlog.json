@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a7807b4931a38804",
+  "sceneHash": "2975936bec4b9c8a",
   "scenes": {
     "doctor": {
       "tree": {
@@ -468,8 +468,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
           "ok": true,
-          "out": "16058559be00749a3a6d7bf192c91fa229db6879\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
-          "tree": "8966d5424896972d"
+          "out": "27a6070438b18d4e96b20743591c84bb63dad31f\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "d1ecf806dda84223"
         },
         {
           "runner": "gitInput",
@@ -514,9 +514,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 27a6070438b18d4e96b20743591c84bb63dad31f\tversion.json\u0000",
           "ok": true,
-          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
+          "out": "8a436cd32eaa517d24fdc31d961ef9ec99dbd368\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -524,12 +524,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "b35f35d2253f25aad36dc3276297faf07315d9e6",
+            "8a436cd32eaa517d24fdc31d961ef9ec99dbd368",
             "-m",
             "backlog snapshot: stories 1, epics 3, events 1"
           ],
           "ok": true,
-          "out": "17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
+          "out": "7c3af23c53a48b2468695834997ae15efc13d343\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -538,7 +538,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "17f7783db6dc5dcb9c3e50d64a555b81902128b7",
+            "7c3af23c53a48b2468695834997ae15efc13d343",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -580,7 +580,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
+          "out": "refs/backlog/state 7c3af23c53a48b2468695834997ae15efc13d343\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -589,10 +589,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "17f7783db6dc5dcb9c3e50d64a555b81902128b7^{tree}"
+            "7c3af23c53a48b2468695834997ae15efc13d343^{tree}"
           ],
           "ok": true,
-          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
+          "out": "8a436cd32eaa517d24fdc31d961ef9ec99dbd368\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -606,8 +606,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n",
           "ok": true,
-          "out": "16058559be00749a3a6d7bf192c91fa229db6879\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
-          "tree": "8966d5424896972d"
+          "out": "27a6070438b18d4e96b20743591c84bb63dad31f\n85e2feedf576c7be0ab807035598436ff48eef53\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n",
+          "tree": "d1ecf806dda84223"
         },
         {
           "runner": "gitInput",
@@ -652,9 +652,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
+          "input": "040000 tree 32fc95815e54a01a89e7d627daee0d9cc9da5fc5\tstories\u0000040000 tree a267159681c9e4e66163777e8fbf7b3e47d58d06\tepics\u0000040000 tree 051584ed90fd727b9535993ef8e128c9ed4cdfef\tevents\u0000100644 blob 27a6070438b18d4e96b20743591c84bb63dad31f\tversion.json\u0000",
           "ok": true,
-          "out": "b35f35d2253f25aad36dc3276297faf07315d9e6\n",
+          "out": "8a436cd32eaa517d24fdc31d961ef9ec99dbd368\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -675,7 +675,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "17f7783db6dc5dcb9c3e50d64a555b81902128b7"
+            "7c3af23c53a48b2468695834997ae15efc13d343"
           ],
           "ok": true,
           "out": "",
@@ -689,7 +689,7 @@
             "--format=%(refname) %(objectname)"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 17f7783db6dc5dcb9c3e50d64a555b81902128b7\nrefs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\nrefs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
+          "out": "refs/backlog/origin 7c3af23c53a48b2468695834997ae15efc13d343\nrefs/backlog/state 7c3af23c53a48b2468695834997ae15efc13d343\nrefs/heads/main 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/HEAD 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/remotes/origin/main 9442ec23d290a100a26c642a710f2073408d5fd4",
           "tree": "f75872f27984a475"
         },
         {
@@ -712,7 +712,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 17f7783db6dc5dcb9c3e50d64a555b81902128b7\n",
+          "out": "refs/backlog/state 7c3af23c53a48b2468695834997ae15efc13d343\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -723,10 +723,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "17f7783db6dc5dcb9c3e50d64a555b81902128b7"
+            "7c3af23c53a48b2468695834997ae15efc13d343"
           ],
           "ok": true,
-          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tepics/r.md.json\u0000100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\tevents/2026-01.json\u0000100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\tstories/a.json\u0000100644 blob 16058559be00749a3a6d7bf192c91fa229db6879\tversion.json\u0000",
+          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob 73ab4f0a98cd851881bb89038d6d3b806ad5963d\tepics/r.md.json\u0000100644 blob 4c10029594d9758c3047d921e6dd2e46cf8bd0c9\tevents/2026-01.json\u0000100644 blob 85e2feedf576c7be0ab807035598436ff48eef53\tstories/a.json\u0000100644 blob 27a6070438b18d4e96b20743591c84bb63dad31f\tversion.json\u0000",
           "tree": "f75872f27984a475"
         },
         {
@@ -736,9 +736,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n85e2feedf576c7be0ab807035598436ff48eef53\n16058559be00749a3a6d7bf192c91fa229db6879\n",
+          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\n73ab4f0a98cd851881bb89038d6d3b806ad5963d\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9\n85e2feedf576c7be0ab807035598436ff48eef53\n27a6070438b18d4e96b20743591c84bb63dad31f\n",
           "ok": true,
-          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\n73ab4f0a98cd851881bb89038d6d3b806ad5963d blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  }\n}\n\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9 blob 286\n[\n  {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"a\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n85e2feedf576c7be0ab807035598436ff48eef53 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n16058559be00749a3a6d7bf192c91fa229db6879 blob 20\n{\n  \"version\": 13\n}\n\n",
+          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\n73ab4f0a98cd851881bb89038d6d3b806ad5963d blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  }\n}\n\n4c10029594d9758c3047d921e6dd2e46cf8bd0c9 blob 286\n[\n  {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"a\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"a\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n85e2feedf576c7be0ab807035598436ff48eef53 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n27a6070438b18d4e96b20743591c84bb63dad31f blob 20\n{\n  \"version\": 14\n}\n\n",
           "tree": "f75872f27984a475"
         },
         {
@@ -3009,6 +3009,420 @@
           "ok": true,
           "out": "37bcee328832bccb05009ba025bf91a5c401f2fb",
           "tree": "8874d1a540b8f74e"
+        }
+      ]
+    },
+    "cutNow": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "refs/heads/run/a:docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "# a\n\n**Status:** IN PROGRESS\n\n**Landable cut:** none (C2 is half made)\n\n## Work map",
+          "tree": "ab8caeccee5f8a2d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "refs/heads/run/b:docs/plans/active/b.md"
+          ],
+          "ok": true,
+          "out": "# a\n\n**Status:** IN PROGRESS\n\n**Landable cut:** C1 (D1 holds through it)\n\n## Work map",
+          "tree": "ab8caeccee5f8a2d"
+        }
+      ]
+    },
+    "abortRequeue": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n",
+          "docs/plans/run-state/a/state.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "ba5808fab8469927c1274b488cc77e41ed7c00d3",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/tags/aborted/a/2026-12-19"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "aborted/a/2026-12-19",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/a (was ba5808f).",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/a/state.json",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\tdocs/plans/run-state/a/state.json\u0000",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted (wrong design), its handoff and its run state deleted",
+            "--",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "21441a7a7d6d5a1726b3b3bf845d497d5ea69e7b",
+          "tree": "131f950a3618f55b"
+        }
+      ]
+    },
+    "abortToIdea": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "60727353f9b6ab9c22fb7a2c398ec2eb8be947ae",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/tags/aborted/a/2026-12-19"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "aborted/a/2026-12-19",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/a (was 6072735).",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted (not now), its handoff deleted",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "685027b44d8ed7cdafbd814564ee6357b760c9c7",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/ideas/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 f49c670823d58aad12294be172e3797d01452101 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/ideas/a.md",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7387de872ae3f782"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted and cut back to an idea (not now)",
+            "--",
+            "docs/backlog/ideas/a.md",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7387de872ae3f782"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f64555f12719fdcf1b4664a6407f081d4d9b452c",
+          "tree": "7387de872ae3f782"
         }
       ]
     },

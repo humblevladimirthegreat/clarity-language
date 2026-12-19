@@ -228,6 +228,8 @@ export type PickContext = {
   resumable?: (s: Story) => boolean;
   /** The runner's `--resume`: a story parked before it was taken up comes back once its park is lifted, as one parked mid-run does. */
   resume?: boolean;
+  /** Whether story `s` carries an abort mark (`backlog abort`) for the runner to carry out. None when left out. */
+  aborted?: (s: Story) => boolean;
   /** What answers `next`'s age of an item with no `created` (`firstCommit`): real git when left out. */
   git?: GitRun;
 };
@@ -248,7 +250,9 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
 
 /**
  * The story the runner takes up at its next pick (`queues.md`): first one under way (past `todo`, or stopped) and not
- * in a slot, so a stop or a reload carries on where it was; then a story parked
+ * in a slot, so a stop or a reload carries on where it was, and first of those one with an abort mark (`aborted`),
+ * stopped, parked or paused, so the runner carries the abort out; a paused story (`backlog pause`) is never carried
+ * on, taken up again or started while its pause holds; then a story parked
  * mid-run whose park is lifted (each decision answered), and with `resume` also one parked before it was taken up;
  * else `forceNext`'s story when it is ready and nothing holds it (`forcedPick`), ahead of priority order, `prioritize`
  * and the area preference; else `rankedNext`'s pick under `prioritize`. A stopped story waits unless `resumable` clears its stop: it is neither
@@ -276,12 +280,15 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const underWay = [...busy, ...others];
   const stopped = runs.filter((s) => cloud(s) === null && stateOf(s).stop !== undefined && !resumable(s));
   // In priority order, as `next` ranks items, so `--resume` takes up the highest-priority stopped story first.
-  const carry = runs.filter((s) => carried(s.status, stateOf(s).stop, stateOf(s).park) && cloud(s) === null && !stopped.includes(s)).sort(byItemPriority(backlog));
+  // An abort is carried out whatever holds its story: a stop, a park or a pause.
+  const aborting = ctx.aborted ? runs.filter((s) => cloud(s) === null && ctx.aborted!(s)).sort(byItemPriority(backlog)) : [];
+  if (aborting[0]) return { pick: { kind: "carry", story: aborting[0] }, stopped };
+  const carry = runs.filter((s) => carried(s.status, stateOf(s).stop, stateOf(s).park) && cloud(s) === null && !stopped.includes(s) && s.paused === undefined).sort(byItemPriority(backlog));
   const under = carry[0];
   if (under) return { pick: { kind: "carry", story: under }, stopped };
   // A stopped story is never started either: one stopped at `todo` passes `readiness`, and `fill` refuses a stop this pick may not clear.
   const held = (s: Story): string | null =>
-    cloud(s) ?? (stopped.includes(s) ? "stopped" : null) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
+    cloud(s) ?? (stopped.includes(s) ? "stopped" : null) ?? (s.paused !== undefined ? "paused" : null) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
   // A story parked mid-run comes back once each decision of its park is answered, `resume` or not (a stop beside the
   // park still waits for it); one parked before it was taken up comes through `rankedNext`.
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);

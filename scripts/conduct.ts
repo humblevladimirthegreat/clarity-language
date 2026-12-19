@@ -78,7 +78,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
  * story's own then, `launchEffort` and `launchModel`).
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; cut?: string; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
+export type ConductArgs = { name: string; phase: string; rest: boolean; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -87,6 +87,11 @@ export type LaunchArgs = ConductArgs & { effort: string; model: string };
 const storyName = (story: string): string => basename(story).replace(/\.md$/, "");
 const TWO_FIXES = "--fix-handoff and --fix-gate are two different fixes; give one";
 const CUT_ALONE = "--cut makes the phase a cut's final phase, so it goes with --final";
+const REST_ALONE = "--cut-rest says where a cut's rest goes, so it goes with --cut";
+
+/** Where a user's cut sends its rest besides a new story (`backlog cut --rest`): cut back to an idea, or dropped. */
+export const CUT_BACK_RESTS = ["idea", "drop"] as const;
+export type CutBackRest = (typeof CUT_BACK_RESTS)[number];
 
 export const cli = defineCli({
   summary:
@@ -135,6 +140,14 @@ export const cli = defineCli({
       help:
         "the user cut the story (`npm run backlog -- cut`), for REASON: with --final, the prompt has the owner land\n" +
         "the branch at a landable cut and move the rest into a new story (`conducting.md#cap-cut`)",
+    },
+    "cut-rest": {
+      type: "string",
+      value: "REST",
+      choices: CUT_BACK_RESTS,
+      help:
+        "with --cut, where the rest goes in place of a new story (`backlog cut --rest`): `idea` cuts it back to an\n" +
+        "idea (`ideas.md#dropping-and-cutting-back`), `drop` drops it; either way the report names no split",
     },
     "fix-handoff": {
       type: "boolean",
@@ -203,6 +216,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     rest: flags.rest,
     final: flags.final,
     ...(flags.cut === undefined ? {} : { cut: flags.cut.trim() }),
+    ...(flags["cut-rest"] === undefined ? {} : { cutRest: flags["cut-rest"] as CutBackRest }),
     fixHandoff: flags["fix-handoff"],
     fixGate: flags["fix-gate"],
     model: flags.model ?? null,
@@ -219,7 +233,18 @@ export function parseArgs(argv: readonly string[]): ConductArgs {
   const parsed = cli.read(argv);
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) throw new CliRefusal(TWO_FIXES);
   if (parsed.flags.cut !== undefined && !parsed.flags.final) throw new CliRefusal(CUT_ALONE);
+  if (parsed.flags["cut-rest"] !== undefined && parsed.flags.cut === undefined) throw new CliRefusal(REST_ALONE);
   return conductArgs(parsed);
+}
+
+/**
+ * Where a user's cut sends the rest, as the cut's prompt says it: into a new story as at the phase cap (the default),
+ * cut back to an idea, or dropped; the last two make no new story, so the report names no split.
+ */
+function cutRestText(rest: CutBackRest | undefined): string {
+  if (rest === "idea") return "the rest cut back to an idea in `docs/backlog/ideas/agent-created/` (`ideas.md#dropping-and-cutting-back`) in place of a new story, so the report names no `- Split:`, and this story's Definition of Done trimmed to the items that hold, as at the phase cap.";
+  if (rest === "drop") return "the rest dropped, with no new story and no idea, so the report names no `- Split:`; this story's Definition of Done is trimmed to the items that hold, as at the phase cap.";
+  return "the rest moving into a new story, as at the phase cap.";
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -244,7 +269,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
   const final = args.cut
-    ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), the rest moving into a new story, as at the phase cap. When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`conducting.md#cap-cut\` (\`npm run -s procedure -- conducting cap-cut --no-core\`).`
+    ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), ${cutRestText(args.cutRest)} When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`conducting.md#cap-cut\` (\`npm run -s procedure -- conducting cap-cut --no-core\`).`
     : args.final
     ? " This is the last phase the runner's `phaseCap` allows: plan it so that it ends either with the Definition of Done holding or at a landable cut, and keep enough context for the cut. The cut is taught in `conducting.md#cap-cut` (`npm run -s procedure -- conducting cap-cut --no-core`)."
     : "";
@@ -515,6 +540,7 @@ async function main(): Promise<void> {
   const parsed = cli.parse(process.argv.slice(2));
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) cli.refuse(TWO_FIXES);
   if (parsed.flags.cut !== undefined && !parsed.flags.final) cli.refuse(CUT_ALONE);
+  if (parsed.flags["cut-rest"] !== undefined && parsed.flags.cut === undefined) cli.refuse(REST_ALONE);
   const given = conductArgs(parsed);
   const root = checkoutAt(REPO_ROOT);
   const story = storyFile(root, given.name);

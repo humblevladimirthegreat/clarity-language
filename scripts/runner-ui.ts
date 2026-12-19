@@ -14,11 +14,13 @@
 // story in a slot of the running runner, its open session (a `claude -p` one, or an agent of the driver session) and that
 // session's last turns (scripts/lib/live-log.ts); `/api/status`'s `live` gives each slot story's live readouts, read from
 // files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,cut,abort,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
 // `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
-// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
+// `stories` as `run-queue --stop` does; `pause` (`{ id, on }`), `cut` (`{ id, reason, now?, rest?, clear? }`) and `abort` (`{ id, reason, then?, force?, retro? }`) run
+// `npm run backlog -- pause | unpause | cut | abort` as the writer `ui` (scripts/lib/runner-ui-stops.ts), 404 for a missing story and 409 with the command's refusal, and `/api/status` gives each
+// story its cut and its handoff's **Landable cut:** line for them; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
 // break or too long, and 403 unless the connection comes from this machine; `advice-mark` (`{ on }`) sets the mark the advice on
@@ -105,6 +107,7 @@ import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
 import { landingLive } from "./lib/run-story-record.ts";
+import { stopAnswer, stopMarked } from "./lib/runner-ui-stops.ts";
 import { type Checkout, checkoutAt } from "./lib/checkouts.ts";
 
 const DEFAULT_PORT = 4780;
@@ -242,6 +245,10 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return replied(deps.launch(root, { resume: true }));
     case "resume-story":
       return resumeStopped(root, request.body.id);
+    case "pause":
+    case "cut":
+    case "abort":
+      return stopAnswer(root, request, deps.git ?? git, deps.now);
     case "cloud":
       return cloud(root, request.body, deps.cloudLaunch);
     case "cancel":
@@ -323,12 +330,6 @@ function priority(root: Checkout, body: ActionBody<"priority">): Answer {
 }
 
 /**
- * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`) in the backlog's store, as the writer `ui`;
- * no file changes and nothing is committed. Refused once the story's `spent` has a `retro` entry, recorded or skipped,
- * since the field no longer changes anything; a value the record already holds sends no command, and a command the
- * store refuses answers with its refusal.
- */
-/**
  * Clears stopped story `id`'s stop as `ui`, with the code `npm run backlog -- resume <id>` runs (`resumeStory`): 404 for
  * no story of that name, 409 for one with no stop.
  */
@@ -359,6 +360,12 @@ function lastMark(root: Checkout, body: ActionBody<"last">): Answer {
   }
 }
 
+/**
+ * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`) in the backlog's store, as the writer `ui`;
+ * no file changes and nothing is committed. Refused once the story's `spent` has a `retro` entry, recorded or skipped,
+ * since the field no longer changes anything; a value the record already holds sends no command, and a command the
+ * store refuses answers with its refusal.
+ */
 function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
   const { name, on } = body;
   if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
@@ -497,7 +504,7 @@ async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
   const runner = runnerStatus(root, process.env, process.ppid, deps.git ? { git: deps.git } : {});
-  return { ...runner, doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()) };
+  return { ...stopMarked(root, runner), doctor: await deps.doctor(), live: liveReadouts(root, runner.settings, deps.now()) };
 }
 
 /**

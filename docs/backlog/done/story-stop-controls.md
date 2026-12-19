@@ -4,7 +4,7 @@
   "after": [],
   "related": [],
   "effort": "high",
-  "size": null,
+  "size": 3,
   "defer_until": null,
   "areas": [
     "tooling"

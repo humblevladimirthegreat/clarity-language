@@ -18,9 +18,10 @@ import type { GitResult } from "./lib/git-run.ts";
 import { loadBacklog } from "./lib/backlog.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
+import { writeLock } from "./lib/runner-lock.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 import { replay } from "./lib/git-replay.ts";
-import { DECIDE_SUBJECT, FIRE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, MISSING_SUBJECT, pruneStories, REVIEW_LEDGER, REVIEW_SOURCE, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED, URGENT_ITEMS } from "./lib/git-scenes/cli-backlog.ts";
+import { ABORT_AT, DECIDE_SUBJECT, FIRE, RUN_STATE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, MISSING_SUBJECT, pruneStories, REVIEW_LEDGER, REVIEW_SOURCE, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED, URGENT_ITEMS } from "./lib/git-scenes/cli-backlog.ts";
 
 // test-process: own
 
@@ -45,6 +46,13 @@ const agentCli = (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, NO_
 const refused = (lines: string[], code: number) => ({ lines, errors: lines, code });
 
 /** Story `id`'s file in the checkout, as its file reads. */
+/** What `cut`, `pause` and `abort` say of story `id` in the cloud, and claimed by a session build. */
+const cloudRefusal = (id: string, what: string) => `story ${id}: ${what} refused: ${CLOUD_OWNED}; stop that session from its URL and let its watcher land or stop it (\`cloud-runs.md\`), or end a launch that never fired with \`npm run run-story -- ${id} --cancel\`, then ${what} it here`;
+const sessionRefusal = (id: string, what: string) => `story ${id}: ${what} refused: ${SESSION_OWNED}; have that session stop (\`npm run run-story -- ${id} --session --stop\`) or hand the story to the runner (\`--session --release\`), then ${what} it here`;
+
+/** A live runner holding `stories`: this process's pid in the checkout's lock. */
+const liveRunner = (...stories: string[]) => writeLock(root, { pid: process.pid, started: null, merged: [], stories });
+
 const fileAt = (id: string): StoryFile => parseStoryFile(storyId(id), readFileSync(storyFile(root, id), "utf8"), false).file;
 
 function cleanup(): void {
@@ -628,7 +636,7 @@ describe("backlog: turn-down", () => {
     standingCheckout([...stories, standing("a"), standing("b", { after: ["a"] }), standing("c", { after: ["a"] }), lone("l")]);
     const before = [epicText(), ledgerText()];
     for (const [id, status] of [["p", "planned"], ["r", "running"], ["g", "finishing"]] as const)
-      assert.deepEqual(cli("turn-down", id, "no"), refused([`backlog: story \`${id}\` is ${status}: only a story that has not started is turned down`], 2));
+      assert.deepEqual(cli("turn-down", id, "no"), refused([`backlog: story \`${id}\` is ${status}: only a story that has not started is turned down; one under way is turned down through \`npm run backlog -- abort ${id} "<reason>" --turn-down\``], 2));
     assert.match(cli("turn-down", "d", "no").lines[0]!, /is done: .*takes `--reverted`/);
     assert.deepEqual(cli("turn-down", "a", "no").lines, ["backlog: story `a` is named in `after` by b, c"]);
     assert.match(cli("turn-down", "l", "no").lines[0]!, /is a lone story/);
@@ -1227,28 +1235,161 @@ describe("backlog: cut", () => {
       [["t", "no"], "story `t` has not started: drop it with `remove` or `turn-down` instead", 2],
       [["f", "no"], "story `f` is merging already: its phases are done", 2],
       [["d", "no"], "story `d` is done", 2],
-      [["c", "no"], `story c: cut refused: ${CLOUD_OWNED}`, 2],
-      [["s", "no"], `story s: cut refused: ${SESSION_OWNED}`, 2],
+      [["c", "no"], cloudRefusal("c", "cut"), 2],
+      [["s", "no"], sessionRefusal("s", "cut"), 2],
       [["zz", "no"], "no story `zz`", 2],
       [["r", "--clear"], "story `r` has no cut to clear", 2],
       [["r"], "give a reason for the cut", 2],
       [["r", "no", "--clear"], "--clear takes no reason", 2],
     ];
     for (const [argv, line, code] of cases) assert.deepEqual(agentCli("cut", ...argv), refused([`backlog: ${line}`], code), argv.join(" "));
-    assert.equal(existsSync(join(root, "tmp", "state", "queues", "cut")), false);
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind.startsWith("cut-")).length, 0);
   });
 
   it("writes the cut mark of a story under way, replaces it on a second cut, and takes it off with --clear", () => {
     checkout([story("r", { status: "running" })]);
-    const at = "tmp/state/queues/cut/r.json";
-    assert.deepEqual(agentCli("cut", "r", "scope grew"), { lines: ["story r is cut, by agent: scope grew", `  wrote ${at}: its next phase runs as its final one, and a new story takes the rest`], errors: [], code: 0 });
-    const mark = JSON.parse(readFileSync(join(root, at), "utf8"));
+    const cutOf = () => storeFor(root).story(storyId("r"))?.cut;
+    assert.deepEqual(agentCli("cut", "r", "scope grew"), { lines: ["story r is cut, by agent: scope grew", "  recorded in the store: its next phase runs as its final one, and a new story takes the rest"], errors: [], code: 0 });
+    const mark = cutOf()!;
     assert.deepEqual([mark.reason, mark.rest, mark.by, mark.phase], ["scope grew", "story", "agent", undefined]);
-    writeFileSync(join(root, at), JSON.stringify({ ...mark, phase: "2" }));
+    storeFor(root).apply({ kind: "cut-set", id: "r", mark: { ...mark, phase: "2" } }, "runner");
     assert.equal(agentCli("cut", "r", "again", "--rest", "story").lines[0], "story r is cut, by agent: again (replacing its cut at phase 2)");
-    assert.equal(JSON.parse(readFileSync(join(root, at), "utf8")).phase, undefined);
-    assert.deepEqual(agentCli("cut", "r", "--clear").lines, [`story r's cut is taken off, by agent: it runs on from its next phase (removed ${at})`]);
-    assert.equal(existsSync(join(root, at)), false);
+    assert.equal(cutOf()?.phase, undefined);
+    assert.deepEqual(agentCli("cut", "r", "--clear").lines, ["story r's cut is taken off, by agent: it runs on from its next phase"]);
+    assert.equal(cutOf(), undefined);
+  });
+
+  it("with --now, refuses a story no live runner holds and one whose handoff on its branch names no landable cluster, and records a cut now that first says what it throws away", () => {
+    checkout([story("r", { status: "running" })]);
+    const other = 'plain `npm run backlog -- cut r "<reason>"` runs its next phase as its final one, and `abort` lands nothing';
+    assert.deepEqual(agentCli("cut", "r", "stop", "--now"), refused([`backlog: story \`r\` has no phase under way in a live runner, so \`--now\` has nothing to end: ${other}`], 2));
+    assert.deepEqual(agentCli("cut", "r", "--clear", "--now"), refused(["backlog: --clear and --now do not go together"], 2));
+    const r = replay(SCENES, "cutNow").result;
+    assert.deepEqual(r.a.lines, ["backlog: story `a`'s handoff on run/a names no landable cut (`none (C2 is half made)`), so `--now` has nothing to land: plain `npm run backlog -- cut a \"<reason>\"` runs its next phase as its final one, and `abort` lands nothing"]);
+    assert.deepEqual(r.b, {
+      lines: [
+        "uncommitted work in .claude/worktrees/b is thrown away: the live runner ends the phase under way now and resets run/b to C1's last commit",
+        "story b is cut now, by agent: stop",
+        "  recorded in the store: the branch lands at its landable cut once the gate passes, and the rest is cut back to an idea",
+      ],
+      errors: [],
+      code: 0,
+    });
+    assert.deepEqual(r.mark, { reason: "stop", rest: "idea", by: "agent", at: ABORT_AT, now: true });
+  });
+});
+
+describe("backlog: pause", () => {
+  afterEach(cleanup);
+
+  it("refuses a story not started, merging, done, in the cloud or claimed, an unknown id, and an unpause with no pause, and writes nothing", () => {
+    checkout([story("t"), story("f", { status: "finishing" }), story("d", { status: "done" }), story("c", { status: "running" }), story("s", { status: "running" }), story("r", { status: "running" })]);
+    seedCloud(root, "c");
+    seedSessionBuild(root, "s");
+    const cases: [string[], string][] = [
+      [["pause", "t"], "story `t` has not started, so it has nothing to pause: `priority t none` or `last t on` holds a story back"],
+      [["pause", "f"], "story `f` is merging: a merge once begun runs on"],
+      [["pause", "d"], "story `d` is done"],
+      [["pause", "c"], cloudRefusal("c", "pause")],
+      [["pause", "s"], sessionRefusal("s", "pause")],
+      [["pause", "zz"], "no story `zz`"],
+      [["unpause", "r"], "story `r` is not paused"],
+    ];
+    for (const [argv, line] of cases) assert.deepEqual(agentCli(...argv), refused([`backlog: ${line}`], 2), argv.join(" "));
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "pause-set").length, 0);
+  });
+
+  it("pauses a story a live runner holds, refuses a second pause, and takes the pause off", () => {
+    checkout([story("r", { status: "running" })]);
+    liveRunner("r");
+    assert.deepEqual(agentCli("pause", "r").lines, [
+      "story r is paused, by agent: it holds at its next step boundary, with no stop recorded and its slot freed; `npm run backlog -- unpause r` takes it up again",
+      "  the live runner holds it once the step under way ends; a runner launched before `backlog pause` existed needs a reload (`npm run run-queue -- --reload`)",
+    ]);
+    const paused = storeFor(root).story(storyId("r"))!.paused!;
+    assert.equal(paused.by, "agent");
+    assert.deepEqual(agentCli("pause", "r"), refused([`backlog: story \`r\` is paused already, by agent at ${paused.at}`], 2));
+    assert.deepEqual(agentCli("unpause", "r").lines, ["story r's pause is taken off, by agent: the runner takes it up again at its next pick"]);
+    assert.equal(storeFor(root).story(storyId("r"))?.paused, undefined);
+  });
+});
+
+describe("backlog: abort", () => {
+  afterEach(cleanup);
+
+  it("refuses a story not started or done, in the cloud or claimed, merging in the live runner, named in after, an outcome that would be refused, an unknown id and two outcomes, and writes nothing", () => {
+    checkout([story("t"), story("d", { status: "done" }), story("c", { status: "running" }), story("s", { status: "running" }), story("f", { status: "finishing" }), story("a", { status: "running" }), story("b", { after: ["a"] }), lone("l", { status: "running" })]);
+    seedCloud(root, "c");
+    seedSessionBuild(root, "s");
+    liveRunner("f");
+    mkdirSync(join(root, "docs/backlog/ideas"), { recursive: true });
+    writeFileSync(join(root, "docs/backlog/ideas/l.md"), "# L\n");
+    const cases: [string[], string][] = [
+      [["t", "no"], "story `t` has not started, so it has no run to abort: `remove` or `turn-down` drops it"],
+      [["d", "no"], "story `d` is done"],
+      [["c", "no"], cloudRefusal("c", "abort")],
+      [["s", "no"], sessionRefusal("s", "abort")],
+      [["f", "no"], "story `f` is merging in the live runner: a merge once begun runs on"],
+      [["a", "no"], "story `a` is named in `after` by b: `--force` aborts it all the same"],
+      [["l", "no", "--turn-down"], "story `l` is a lone story: only a standing epic's story is turned down"],
+      [["l", "no", "--to-idea"], "docs/backlog/ideas/l.md exists already, so story `l` cannot be cut back to it"],
+      [["zz", "no"], "no story `zz`"],
+      [["a", "no", "--remove", "--to-idea"], "give one of --requeue, --remove, --turn-down and --to-idea, not --remove and --to-idea"],
+    ];
+    for (const [argv, line] of cases) assert.deepEqual(agentCli("abort", ...argv), refused([`backlog: ${line}`], 2), argv.join(" "));
+    assert.deepEqual(storeFor(root).events(), []);
+  });
+
+  it("records the abort of a story the live runner holds, or one with --retro, for the runner, first saying what it throws away", () => {
+    checkout([story("r", { status: "running" }), story("q", { status: "running" }), story("b", { after: ["q"] }), story("p", { status: "running" })]);
+    liveRunner("r");
+    assert.deepEqual(agentCli("abort", "r", "wrong design", "--remove").lines, [
+      "uncommitted work in .claude/worktrees/r is thrown away, and run/r is deleted once its tip is tagged `aborted/r/<date>`",
+      "story r is aborted, by agent: wrong design; it is left removed",
+      "  recorded in the store: the live runner ends its phase under way at once, then carries it out; a runner launched before `backlog abort` existed needs a reload (`npm run run-queue -- --reload`)",
+    ]);
+    assert.deepEqual(agentCli("abort", "q", "later", "--retro", "--force").lines.slice(1), ["story q is aborted, by agent: later; it is left todo again with its priority", "  b still names it in `after`", "  recorded in the store: the live runner, at its next pick, runs its retro and carries it out"]);
+    rmSync(join(root, "tmp/state/queues/runner.lock"));
+    assert.equal(agentCli("abort", "p", "later", "--retro", "--to-idea").lines.at(-1), "  recorded in the store: no runner is live, so the abort waits for the runner's next start, which runs its retro and carries it out");
+    const marks = ["r", "q", "p"].map((id) => {
+      const { at: _at, ...mark } = storeFor(root).story(storyId(id))!.abort!;
+      return mark;
+    });
+    assert.deepEqual(marks, [
+      { reason: "wrong design", then: "remove", by: "agent" },
+      { reason: "later", then: "requeue", force: true, retro: true, by: "agent" },
+      { reason: "later", then: "to-idea", retro: true, by: "agent" },
+    ]);
+    assert.equal(storeFor(root).story(storyId("r"))!.life.status, "running");
+  });
+
+  it("tags the branch tip, removes the run worktree and branch, deletes the handoff and run state in a commit, and requeues the story with its priority", () => {
+    const r = replay(SCENES, "abortRequeue").result;
+    const commit = /^ {2}committed ([0-9a-f]{12}):/.exec(r.out.lines[6]!)![1]!;
+    assert.deepEqual(r.out.lines, [
+      "uncommitted work in .claude/worktrees/a is thrown away, and run/a is deleted once its tip is tagged `aborted/a/<date>`",
+      "story a is aborted, by agent: wrong design; it is left todo again with its priority",
+      "  tagged run/a's tip aborted/a/2026-12-19",
+      "  fold-run-state: full-runs.jsonl 0 → 0, rate-limits.jsonl 0 → 0, hook-fires.jsonl 0 → 1, 0 phase reports copied",
+      "  removed worktree .claude/worktrees/a, its uncommitted work with it",
+      "  deleted branch run/a",
+      `  committed ${commit}: deleted ${HANDOFF}, docs/plans/run-state/a/`,
+      "  story a is todo again, priority 3",
+    ]);
+    assert.deepEqual(r.calls.filter((c) => /^(tag|worktree|branch|commit) /.test(c)).map((c) => c.replace(/ \S*\.claude/, " .claude")), [
+      "tag aborted/a/2026-12-19 refs/heads/run/a",
+      "worktree remove --force .claude/worktrees/a",
+      "branch -D run/a",
+      `commit --only --quiet -m a: aborted (wrong design), its handoff and its run state deleted -- ${HANDOFF} ${RUN_STATE}`,
+    ]);
+    assert.deepEqual([r.left, r.record, r.events], [[false, false], { status: "todo", priority: 3 }, [["agent", { kind: "aborted", id: "a" }]]]);
+  });
+
+  it("with --to-idea, cuts the story back to an idea in its own commit and removes its record", () => {
+    const r = replay(SCENES, "abortToIdea").result;
+    assert.match(r.out.lines.at(-1)!, /^ {2}committed [0-9a-f]{12}: docs\/backlog\/stories\/a\.md → docs\/backlog\/ideas\/a\.md, cut back to an idea$/);
+    assert.equal(r.idea, "# A\n\n**Status:** IDEA (2026-12-19). Cut back from story `a`, aborted: not now.\n\n## Problem\n\nThe part.\n\n## Sketch\n\n### Definition of Done\n\n- The part is done.\n\n## Open questions\n\nNone recorded.\n");
+    assert.deepEqual([r.story, r.record], [false, null]);
   });
 });
 
@@ -1260,7 +1401,7 @@ describe("backlog: remove", () => {
     seedCloud(root, "c");
     seedSessionBuild(root, "s");
     const cases: [string[], string][] = [
-      [["p", "no"], "story `p` is planned: only a story that has not started is removed"],
+      [["p", "no"], 'story `p` is planned: only a story that has not started is removed; one under way is removed through `npm run backlog -- abort p "<reason>" --remove`'],
       [["c", "no"], `story c: removed refused: ${CLOUD_OWNED}`],
       [["s", "no"], `story s: removed refused: ${SESSION_OWNED}`],
       [["a", "no"], "story `a` is named in `after` by b"],

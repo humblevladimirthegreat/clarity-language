@@ -16,6 +16,7 @@ import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import { isModelWord, isParallel, parallelWord, type Parallel } from "./run-queue-settings.ts";
 import { md } from "./backlog-views.ts";
 import { CUT_RESTS, type CutRest } from "./story-cut.ts";
+import type { AbortThen } from "./story-abort.ts";
 
 /** A story or an epic, as a command names it. */
 export type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -48,7 +49,9 @@ export type BacklogArgs =
   | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "remove"; id: string; reason: string; mergedInto: string | null }
-  | { command: "cut"; id: string; reason: string | null; rest: CutRest; clear: boolean }
+  | { command: "cut"; id: string; reason: string | null; rest: CutRest; clear: boolean; now: boolean }
+  | { command: "pause"; id: string; on: boolean }
+  | { command: "abort"; id: string; reason: string; then: AbortThen; force: boolean; retro: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
@@ -279,7 +282,7 @@ export const cli = defineCli({
         2: [
           "a bad argument",
           "no such story, or one in the cloud or claimed by a session build",
-          "a story that has started, a lone story, or one another story names in `after`",
+          "a story that has started (`abort --turn-down` takes one), a lone story, or one another story names in `after`",
           "--reverted on a story that is not a done `auto` story, or names no kind",
           STORE_REFUSED,
         ],
@@ -306,7 +309,7 @@ export const cli = defineCli({
         2: [
           "a bad argument",
           "no such story, or one in the cloud, claimed by a session build, or held by the live runner",
-          "a story that has started, or one another story names in `after`",
+          "a story that has started (`abort --remove` takes one), or one another story names in `after`",
           "--merged-into naming no story, or the story itself",
           "a refused commit",
           STORE_REFUSED,
@@ -317,7 +320,7 @@ export const cli = defineCli({
       summary:
         "Cuts a story under way (`queues.md#cutting-a-story`): its next phase runs as its final one, whose owner lands\n" +
         "the branch at a landable cut and moves the rest into a new story, as at the phase cap (`conducting.md#cap-cut`).\n" +
-        "Writes a mark the runner reads before each phase; a phase under way runs on to its end first.",
+        "Writes a mark the runner reads before each phase; a phase under way runs on to its end first, unless --now.",
       args: [
         { name: "id", help: "the story's id" },
         { name: "reason", optional: true, check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for the owner's prompt and the log; not with --clear" },
@@ -325,13 +328,66 @@ export const cli = defineCli({
       flags: {
         rest: { type: "string", value: "WHAT", choices: CUT_RESTS, default: "story", help: "what takes the work the cut leaves: `story`, a new story split from it" },
         clear: { type: "boolean", help: "take the story's cut off, so it runs on" },
+        now: {
+          type: "boolean",
+          help:
+            "end the phase under way at once, throwing away uncommitted work in the run worktree, and land the branch\n" +
+            "at the handoff's **Landable cut:** with no owner session; needs a live runner holding the story",
+        },
       },
       exits: {
         0: "the story cut, or its cut taken off",
         2: [
-          "a bad argument, a reason missing, or one given with --clear",
-          "no such story, one in the cloud or claimed by a session build, or one with no cut to clear",
+          "a bad argument, a reason missing, or one given with --clear, or --now with --clear",
+          "no such story, one in the cloud or claimed by a session build (the line says what to do), or one with no cut to clear",
           "a story that has not started, is merging, or is done",
+          "--now for a story no live runner holds, or whose handoff on `run/<id>` names no landable cluster",
+        ],
+      },
+    },
+    pause: {
+      summary:
+        "Pauses a story under way (`queues.md#cutting-a-story`): the runner holds it at its next step boundary, with no\n" +
+        "stop recorded and its slot freed, and does not take it up until `unpause`. Set in the store.",
+      args: [{ name: "id", help: "the story's id" }],
+      exits: {
+        0: "the pause recorded",
+        2: ["a bad argument", "no such story, one paused already, or one in the cloud or claimed by a session build (the line says what to do)", "a story that has not started, is merging, or is done", STORE_REFUSED],
+      },
+    },
+    unpause: {
+      summary: "Takes a story's pause off, so the runner takes it up again at its next pick. Set in the store.",
+      args: [{ name: "id", help: "the story's id" }],
+      exits: { 0: "the pause taken off", 2: ["a bad argument", "no such story, or one not paused", STORE_REFUSED] },
+    },
+    abort: {
+      summary:
+        "Aborts a story under way, landing nothing (`queues.md#cutting-a-story`).\n" +
+        "Tags its branch's tip `aborted/<id>/<date>`, then removes its run worktree (uncommitted work thrown away), its\n" +
+        "branch, its handoff and its run state, and leaves the story todo with its priority, or as a flag says. A story\n" +
+        "a live runner holds, or an abort with --retro, is recorded for the runner, which ends a phase under way at once.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for the log and the commits" },
+      ],
+      flags: {
+        requeue: { type: "boolean", help: "leave the story todo with its priority (the default)" },
+        remove: { type: "boolean", help: "then remove the story, as `remove` does" },
+        "turn-down": { type: "boolean", help: "then turn the story down, as `turn-down` does" },
+        "to-idea": { type: "boolean", help: "then cut the story back to an idea in `docs/backlog/ideas/` (`ideas.md#dropping-and-cutting-back`)" },
+        force: { type: "boolean", help: "abort a story another story names in `after`" },
+        retro: { type: "boolean", help: "have the runner run the story's retro first, so what it spent can be looked at" },
+      },
+      exits: {
+        0: "the story aborted, or its abort recorded for the runner",
+        2: [
+          "a bad argument, or two of --requeue, --remove, --turn-down and --to-idea",
+          "no such story, or one in the cloud or claimed by a session build (the line says what to do)",
+          "a story that has not started or is done, one merging in the live runner, or one whose branch `main` holds",
+          "a story another story names in `after`, without --force",
+          "an outcome that would be refused: --turn-down of a lone story, --to-idea with its idea file there already",
+          "a refused git step or commit, which the line names with what is done already",
+          STORE_REFUSED,
         ],
       },
     },
@@ -690,7 +746,17 @@ export function backlogArgs(line: Line): BacklogArgs {
       const reason = line.args.reason?.trim() ?? null;
       if (line.flags.clear && reason !== null) refuse("--clear takes no reason");
       if (!line.flags.clear && reason === null) refuse("give a reason for the cut");
-      return { command: "cut", id: line.args.id, reason, rest: line.flags.rest as CutRest, clear: line.flags.clear };
+      if (line.flags.clear && line.flags.now) refuse("--clear and --now do not go together");
+      return { command: "cut", id: line.args.id, reason, rest: line.flags.rest as CutRest, clear: line.flags.clear, now: line.flags.now };
+    }
+    case "pause":
+    case "unpause":
+      return { command: "pause", id: line.args.id, on: line.command === "pause" };
+    case "abort": {
+      const f = line.flags;
+      const thens = (["requeue", "remove", "turn-down", "to-idea"] as const).filter((t) => f[t]);
+      if (thens.length > 1) refuse(`give one of --requeue, --remove, --turn-down and --to-idea, not ${thens.map((t) => `--${t}`).join(" and ")}`);
+      return { command: "abort", id: line.args.id, reason: line.args.reason.trim(), then: thens[0] ?? "requeue", force: f.force, retro: f.retro };
     }
     case "done":
       return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };

@@ -270,6 +270,8 @@ describe("run-queue status", () => {
       areas: [],
       skipRetro: false,
       last: false,
+      cut: null,
+      paused: false,
       cloudReady: true,
       cloud: null,
       cloudBlock: null,
@@ -344,6 +346,18 @@ describe("run-queue status", () => {
     const marks = (id: string) => [stories.get(id)!.skipRetro, stories.get(id)!.reload, stories.get(id)!.last];
     assert.deepEqual([marks("c"), marks("a")], [[true, true, true], [false, false, false]]);
     assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l)), ["  a: todo; ready", "  c: todo; ready (no retro) (last)"]);
+  });
+
+  it("shows a cut and a pause of a story under way, in the view and on its `--status` line", () => {
+    checkout();
+    put(story("u", { status: "running" }), PLAN);
+    const mark = { reason: "scope grew", rest: "idea", by: "user", at: "2026-12-18T10:00:00.000Z", now: true, phase: "1" } as const;
+    storeFor(root).apply({ kind: "cut-set", id: "u", mark }, "user");
+    storeFor(root).apply({ kind: "pause-set", id: "u", on: true }, "user");
+    const backlog = load();
+    const u = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "u")!;
+    assert.deepEqual([u.cut, u.paused], [mark, true]);
+    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  u:"))!, /^ {2}u: P1, pausing, cut \(scope grew; rest idea, now, at phase 1\)/);
   });
 
   it("names the parent of a story split at the phase cap, and shows one with no priority as waiting on one on its `--status` line", () => {

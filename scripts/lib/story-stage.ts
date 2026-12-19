@@ -85,7 +85,8 @@ export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep;
  * `held` the story it waits for and the paths they share. `idle` says
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
  * cloud. `size`, when known, is the story's forecast in phases, and `cap` the phase cap, the last phase the runner
- * starts before it parks the story.
+ * starts before it parks the story. `paused` says the user paused the story (`backlog pause`), which holds it at its
+ * next step boundary.
  */
 export type StageInput = {
   status: string | null;
@@ -100,6 +101,7 @@ export type StageInput = {
   idle: boolean;
   running: boolean;
   cloud: boolean;
+  paused?: boolean | undefined;
 };
 
 /** What a slot's stage reads of its story: every `StageInput` field but where it runs, which `slotStage` sets. */
@@ -110,8 +112,8 @@ export type SlotStageFacts = Omit<StageInput, "idle" | "running" | "cloud">;
  * whether a runner runs: `storyStage` over its own facts. The runner UI's cards and backlog and `--status` read it.
  */
 export function slotStage(slot: SlotStageFacts, idle: boolean, running: boolean): Stage {
-  const { status, step, phase, size, cap, rest, stop, park, held } = slot;
-  return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false });
+  const { status, step, phase, size, cap, rest, stop, park, held, paused } = slot;
+  return storyStage({ status, step, phase, size, cap, rest, stop, park, held, idle, running, cloud: false, paused });
 }
 
 /**
@@ -131,7 +133,9 @@ export type Stage = { word: string; tone: StageTone | null; title: string };
  * answered, which `blockers` no longer counts) gives `park lifted at X` (yellow, the runner's next pick) until the
  * take-up clears it, and beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one, set
  * down off its slot (a lowered `parallel`, a reload), `awaiting slot at <step, else phase, else P1>` while a runner
- * runs and `awaiting launch at …` while none does (violet). A stopped one is red (`bad`), a held one orange (`warn`).
+ * runs and `awaiting launch at …` while none does (violet). A paused story gives `paused at <the same>` when idle and
+ * `<its status word>, pausing` while its slot still runs it, up to the next step boundary (both orange). A stopped
+ * one is red (`bad`), a held one orange (`warn`).
  * Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held story by `; held for
  * <by>: <paths>`.
  */
@@ -149,10 +153,10 @@ export function storyStage(input: StageInput): Stage {
     return { word: `${what} at ${statusWord(input, false).word}`, tone: stopped ? "bad" : "park", title };
   }
   if (input.held) return { word: "held", tone: "warn", title };
-  if (input.idle) {
-    const at = input.step !== null && isEndStep(input.step) ? input.step : phaseWord(input.phase ?? "1");
-    return { word: `awaiting ${input.running ? "slot" : "launch"} at ${at}`, tone: "queued", title };
-  }
+  const at = input.step !== null && isEndStep(input.step) ? input.step : phaseWord(input.phase ?? "1");
+  if (input.paused && input.idle) return { word: `paused at ${at}`, tone: "warn", title };
+  if (input.paused) return { word: `${statusWord(input, false).word}, pausing`, tone: "warn", title };
+  if (input.idle) return { word: `awaiting ${input.running ? "slot" : "launch"} at ${at}`, tone: "queued", title };
   return { ...statusWord(input, true), title };
 }
 

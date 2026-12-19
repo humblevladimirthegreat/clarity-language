@@ -91,3 +91,5 @@ Once the claim is released, the runner's next pick or a cloud launch carries the
 <!-- when: edits=docs/meta/procedures/session-builds.md, scripts/run-queue.ts, scripts/lib/run-queue-planning.ts, scripts/lib/run-queue-phases.ts -->
 
 This page repeats, step for step, what the runner does for one story ([the loop](queues.md#the-loop)). When a step is added to or removed from the runner's loop, change this page in the same commit.
+
+A story a session build has claimed takes no pause, cut or abort mark: `npm run backlog -- pause`, `cut` and `abort` refuse it, naming what to do instead, to stop the build (`--session --stop`) or hand the story to the runner (`--session --release`), then run the command ([cutting a story](queues.md#cutting-a-story)).

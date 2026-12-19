@@ -40,7 +40,9 @@ import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
-import { clearCut, type CutMark, readCut, writeCut } from "./story-cut.ts";
+import { clearCut, type CutMark, type CutRest, readCut, writeCut } from "./story-cut.ts";
+import { carryOutAbort, cutNow, pauseHold, stopNowOf, watched } from "./run-queue-stop-now.ts";
+import { readAbort } from "./story-abort.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -53,6 +55,10 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const running = (): StoryRun<Running> => narrow(tr.get(id), "running");
   for (;;) {
+    // An abort (`backlog abort`) lands nothing: carried out at the top of each pass, before anything else is read.
+    const abort = marks(() => readAbort(tr.deps.root, id));
+    if (abort === undefined) return tr.stop(id, `story ${id}'s abort mark does not read`, "story");
+    if (abort !== null) return carryOutAbort(tr, id, abort);
     if (!existsSync(cwd)) return tr.stop(id, `the run worktree ${relative(tr.deps.root, cwd)} is missing`, "story");
     const story = running();
     const phase = story.life.phase;
@@ -64,6 +70,11 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     }
     // The owner runs at the story's own `effort`, with no default: a story with none stops for its writer to set one.
     if (story.spec.effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
+    // A cut `--now` lands the landable cut the handoff names, with no owner unless none of its commits is named for
+    // it; a pause holds the story here, before a phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
+    const marked = marks(() => readCut(tr.deps.root, id));
+    if (marked?.now && (await cutNow(tr, id, cwd, phase, marked)) === "landed") continue;
+    await pauseHold(tr, id, `phase ${phase}${story.life.rest ? " (rest)" : ""}`);
     const { phaseCap } = tr.settings;
     // A cut (`backlog cut`, queues.md#cutting-a-story) makes the next phase the story's final one; a phase after the
     // cut's stops the story, since the cut phase handed off without reaching a landable cut.
@@ -116,10 +127,12 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     }
     const cutHere = cut?.phase === phase;
     const final = phaseNumber(phase) === phaseCap || cutHere;
-    const launch: PhaseLaunch = { rest, final, ...(cutHere ? { cut: cut!.reason } : {}), model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+    const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
+    const launch: PhaseLaunch = { rest, final, ...cutFields, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
-    const run = await tr.deps.phase(cwd, id, phase, launch);
+    const ending = transport.transport ?? "process";
+    const run = await watched(tr, id, ending, tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
     const { entry } = tr.spend(id, false);
@@ -128,6 +141,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const spent = { ...entry, model };
     if (!run.ok || run.report === null) {
       tr.apply({ kind: "spend-recorded", id, spent });
+      // A phase an abort or a cut `--now` ended: the top of the loop carries the mark out.
+      if (stopNowNamed(tr, id)) continue;
       // A launch the driver session's side gave up is no fault of the story's: every story's would fail the same way.
       if (run.driver) return tr.stop(id, `phase ${phase} was not launched: ${tr.deps.driver() ?? "the driver session gave its launch request up"} (${run.line}); ${DRIVER_FIX}`, "runner");
       return tr.stop(id, `phase ${phase} failed: ${run.line}`, "story");
@@ -164,7 +179,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // names this story; any other stops the story (conducting.md#cap-cut).
     const split = reportSplit(run.report);
     if (split !== null) {
-      const refused = acceptSplit(tr, id, cwd, { phase, outcome, final, split });
+      const refused = acceptSplit(tr, id, cwd, { phase, outcome, final, split, cut: cutHere ? cut : null });
       if (refused !== null) return stopEnded(refused);
     }
     if (outcome === "PARKED" || outcome === "BLOCKED") {
@@ -186,10 +201,15 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       tr.begin(id, cwd, phaseStep(phase, true));
       tr.deps.step(id, "fix");
       const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
-      const fix = await tr.deps.phase(cwd, id, phase, fixLaunch);
+      const fix = await watched(tr, id, ending, tr.deps.phase(cwd, id, phase, fixLaunch));
       queueRunSession(tr, id, fix.session);
       const fixed = tr.spend(id, false).entry;
       if (fixed) fixes.push({ ...fixed, model });
+      // A fix an abort or a cut `--now` ended: the phase stays as it is, and the top of the loop carries the mark out.
+      if (!fix.ok && stopNowNamed(tr, id)) {
+        record({ next: null });
+        continue;
+      }
       await dirtyCheck();
       if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
       const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
@@ -204,7 +224,6 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases })), id, left, storiesLimitNote(tr, id))}`);
     // A handoff the last phase left in the tree is removed here, so the loop's top finds the story done and merges.
     if (done && planText(cwd, id) !== null) await landLeftoverPlan(tr, id, phase);
-    if (done && cutHere) clearCut(tr.deps.root, id);
     // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
     // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
     await tr.mode.phaseEnded(tr, id);
@@ -227,6 +246,8 @@ export type PhaseLaunch = {
   final: boolean;
   /** The reason of the user's cut (`backlog cut`), for the phase it makes final (`--cut`). */
   cut?: string | undefined;
+  /** Where the user's cut sends its rest when not into a new story (`--cut-rest`). */
+  cutRest?: Exclude<CutRest, "story"> | undefined;
   model: string;
   effort: string;
   fableOverride: boolean;
@@ -239,6 +260,20 @@ export type PhaseLaunch = {
   /** The gate's issues (`phaseGate`), for the one fresh session that fixes what the full `npm test` or verify found. */
   gate?: string[] | undefined;
 };
+
+/** `read` of a mark, or undefined when the mark does not read (a hand-edited record), so the caller stops the story with why. */
+function marks<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch { // fallback: user input that is reported: the caller stops the story naming the mark
+    return undefined;
+  }
+}
+
+/** Whether story `id` has a mark that ends its phase at once (`stopNowOf`); a mark that does not read counts, so the top of the loop stops on it. */
+function stopNowNamed(tr: QueueRun, id: string): boolean {
+  return marks(() => stopNowOf(tr, id)) !== null;
+}
 
 /** A phase's number: `3` for `3` (or an older plan's `P3`); 0 when it names none. */
 export function phaseNumber(phase: PhaseName): number {
@@ -266,7 +301,7 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
  * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and each new verify error in a closed
  * file or naming no file (`closedFileErrors`); empty when it passes.
  */
-async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
+export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
   const errors = verified ? null : closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
@@ -462,6 +497,8 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
         tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
         // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
         tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
+        // A user's cut stays on the record until here, so the split's steps at the merge say who cut it (run-queue-split.ts).
+        if (marks(() => readCut(root, id)) !== null) clearCut(root, id);
       });
     }, { log: (line) => tr.deps.log(line), onWait: (since) => {
       waiting = true;
@@ -847,9 +884,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
     return recorded?.skipped !== undefined ? { kind: "skipped" } : { kind: "recorded", exit: recorded?.exit ?? null };
   }
   beginEnd(tr, id, "retro");
-  const dir = join(cwd, "tmp", "state", "full-runs");
-  const prefix = `${id}-phase-`;
-  const reports = (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
+  const reports = phaseReports(cwd, id);
   const { life, spec } = tr.get(id);
   const limits = tr.refreshLimits();
   const sizes = retroSizes(tr.deps.root, id, tr.deps.now());
@@ -867,7 +902,26 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
     return { kind: "skipped" };
   }
-  tr.deps.log(`run-queue: retro for ${id} runs (${verdict.why})`);
+  return { kind: "ran", exit: await runRetro(tr, id, cwd, verdict.why, { reports, sizes }) };
+}
+
+/** Story `id`'s phase reports in its run worktree `cwd`: each file, its phase and its text. */
+function phaseReports(cwd: string, id: string): { file: string; phase: string; text: string }[] {
+  const dir = join(cwd, "tmp", "state", "full-runs");
+  const prefix = `${id}-phase-`;
+  return (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
+}
+
+/**
+ * Runs story `id`'s retro agent in its run worktree `cwd`, `why` saying why in the log: `retroPack`, the prompt with the
+ * phase reports' *Inefficient* and *Same fix again* lines, and its entry with its exit in `spent`; returns the exit.
+ * `retro` calls it at a merge, past the retro gate, and an abort with `--retro` does (`run-queue-stop-now.ts`). `reads`
+ * are the reports and sizes the gate read already; read here when not given.
+ */
+export async function runRetro(tr: QueueRun, id: string, cwd: string, why: string, reads?: { reports: ReturnType<typeof phaseReports>; sizes: ReturnType<typeof retroSizes> }): Promise<number> {
+  const reports = reads?.reports ?? phaseReports(cwd, id);
+  const sizes = reads?.sizes ?? retroSizes(tr.deps.root, id, tr.deps.now());
+  tr.deps.log(`run-queue: retro for ${id} runs (${why})`);
   const inefficient = reports.map((r) => `${r.file}: ${reportInefficient(r.text)}`);
   const sameFix = reports.map((r) => `${r.file}: ${reportSameFix(r.text)}`);
   const first = reports.find((r) => r.phase === "1");
@@ -884,7 +938,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const { entry } = tr.spend(id, false);
   if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, exit: run.exit } });
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
-  return { kind: "ran", exit: run.exit };
+  return run.exit;
 }
 
 /** The `skipped` reason, and the log's, of a story whose file carries `"skipRetro": true`. */

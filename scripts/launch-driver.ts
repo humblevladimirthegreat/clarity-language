@@ -16,7 +16,7 @@ import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { sessionLineStats } from "./lib/git-line-stats.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { treeCost } from "./lib/launch-cost.ts";
-import { answerableRequest, beat, claim, launchesDir, LaunchRefusal, openRequests, POLL_MS, promptPath, requestText, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
+import { answerableRequest, beat, cancelText, claim, launchesDir, LaunchRefusal, openRequests, pendingCancels, POLL_MS, promptPath, requestText, takeCancel, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
 import { endFields } from "./lib/run-line.ts";
 import { mainCheckoutRoot, repoProjectDirs } from "./lib/token-report-story.ts";
 
@@ -38,6 +38,8 @@ export const cli = defineCli({
         "Claims the next launch request and prints it.\n" +
         "Prints the request's id, the agent file, model, effort, description and the agent to resume (or none),\n" +
         "then the prompt to pass: one line naming the request and the prompt file beside it, which the agent reads.\n" +
+        "A cancel the runner wrote comes first, printed as `launch-driver: cancel REQUEST`: stop the agent this\n" +
+        "session started for REQUEST with TaskStop, then run `done REQUEST --agent ID --error cancelled`.\n" +
         "Prints `launch-driver: no request` when none came within the time; run it again. Each poll keeps the\n" +
         "driver's heartbeat, which the runner reads before it writes a request.",
       flags: {
@@ -67,16 +69,21 @@ export const cli = defineCli({
   },
 });
 
+/** What a wait returns: a request it claimed, for the driver to launch, or a cancel it took, for the driver to stop. */
+export type WaitEntry = { kind: "launch"; request: StoredRequest & { promptFile: string } } | { kind: "cancel"; request: StoredRequest };
+
 /**
- * Claims the oldest open request in `dir`, polling until `timeoutMs` has passed, and beating the heartbeat at each
- * poll; null when none came. `clock` and `pid` stand in for the real ones in a test.
+ * Takes the oldest cancel the runner wrote in `dir` (`pendingCancels`), else claims the oldest open request, polling
+ * until `timeoutMs` has passed, and beating the heartbeat at each poll; null when none came. A cancel comes first, so
+ * the driver stops an agent before it starts another. `clock` and `pid` stand in for the real ones in a test.
  */
-export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<(StoredRequest & { promptFile: string }) | null> {
+export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<WaitEntry | null> {
   const deadline = clock.now() + timeoutMs;
   for (;;) {
     const now = new Date(clock.now());
     beat(dir, now, pid);
-    for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return withPromptFile(dir, request);
+    for (const request of pendingCancels(dir)) if (takeCancel(dir, request.id, now, pid)) return { kind: "cancel", request };
+    for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return { kind: "launch", request: withPromptFile(dir, request) };
     if (clock.now() >= deadline) return null;
     await clock.sleep(POLL_MS);
   }
@@ -141,8 +148,9 @@ async function main(): Promise<void> {
   const dir = launchesDir(mainRoot);
   if (parsed.command === "wait") {
     const clock = { now: () => Date.now(), sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
-    const request = await waitForRequest(dir, Number(parsed.flags.minutes) * 60_000, clock);
-    console.log(request ? requestText(request) : `launch-driver: no request in ${parsed.flags.minutes} min; run wait again`);
+    const entry = await waitForRequest(dir, Number(parsed.flags.minutes) * 60_000, clock);
+    if (!entry) console.log(`launch-driver: no request in ${parsed.flags.minutes} min; run wait again`);
+    else console.log(entry.kind === "cancel" ? cancelText(entry.request) : requestText(entry.request));
     return;
   }
   const { request: id } = parsed.args;

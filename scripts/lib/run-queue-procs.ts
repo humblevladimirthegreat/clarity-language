@@ -14,7 +14,7 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
-import { DRIVER_EXIT, launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./launch-requests.ts";
+import { CANCEL_WAIT_MS, cancelStoryLaunches, DRIVER_EXIT, launchesDir, launchNote, POLL_MS, realClock, requestId, requestLaunch, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
 import type { Transport } from "./run-queue-settings.ts";
 import type { RunLine, UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
@@ -72,27 +72,79 @@ export type AgentRun = { session: string; exit: number; result: unknown | null; 
 export type AgentSys = { spawn: typeof spawn; now: () => Date; request?: typeof requestLaunch; launches?: string };
 
 /**
- * The child processes running now. Each starts in a process group of its own (`detached`), so a Ctrl-C in the
- * runner's terminal reaches only the runner, which then lets the running phase or agent finish (a graceful stop).
+ * The child processes running now, each with the story it runs for (null for one of no story's: a usage reading, an
+ * npm script). Each starts in a process group of its own (`detached`), so a Ctrl-C in the runner's terminal reaches
+ * only the runner, which then lets the running phase or agent finish (a graceful stop).
  */
-const active = new Set<ChildProcess>();
+const active = new Map<ChildProcess, string | null>();
 
-function track(child: ChildProcess): ChildProcess {
-  active.add(child);
+/** Counts `child` among the running children until it closes, as story `story`'s when it runs for one (`killStory`). */
+export function track(child: ChildProcess, story: string | null = null): ChildProcess {
+  active.set(child, story);
   child.on("close", () => active.delete(child));
   return child;
 }
 
+/** Sends `signal` to `child`'s process group: false when the group has already gone. */
+function signalGroup(child: ChildProcess, signal: NodeJS.Signals): boolean {
+  try {
+    if (child.pid) process.kill(-child.pid, signal);
+    return true;
+  } catch (e) {
+    // fallback: the group has already gone
+    if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
+    return false;
+  }
+}
+
 /** Ends every running child's process group: the hard stop, on a second interrupt. */
 export function killActive(signal: NodeJS.Signals = "SIGTERM"): void {
-  for (const child of active) {
-    try {
-      if (child.pid) process.kill(-child.pid, signal);
-    } catch (e) {
-      // The group has already gone.
-      if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
-    }
+  for (const child of active.keys()) signalGroup(child, signal);
+}
+
+/**
+ * Ends the process groups of story `id`'s running children (its `conduct`, its agents), as `killActive` ends every
+ * one, and leaves the other stories' and those of no story running. Returns how many groups it signalled.
+ */
+export function killStory(id: string, signal: NodeJS.Signals = "SIGTERM"): number {
+  let signalled = 0;
+  for (const [child, story] of active) if (story === id && signalGroup(child, signal)) signalled++;
+  return signalled;
+}
+
+/** How long `endStoryPhase` waits for a story's processes to close, or the driver to answer its cancels: 10 minutes. */
+export const END_WAIT_MS = CANCEL_WAIT_MS;
+
+/**
+ * Ends story `id`'s phase under way at once, leaving the other slots' stories running, for a cut `--now` or an abort.
+ * Under the session transport it cancels the story's launch requests in the main checkout `root`'s launches folder
+ * (`cancelStoryLaunches`: the driver stops each agent and answers `done --error cancelled`; one no driver took the
+ * runner answers itself, ending its launch-log line with exit 1), and leaves its `conduct` to read its answer and exit.
+ * Under the process transport it ends the story's process groups (`killStory`) and waits for them to close. Either
+ * way it gives up after `waitMs` (`END_WAIT_MS`); `ended` says whether the phase ended, and `line` what happened, for
+ * the runner's log. `clock` stands in for the real clock and pause in a test, `launches` for the launches folder.
+ */
+export async function endStoryPhase(
+  root: string,
+  id: string,
+  opts: { transport: Transport; clock?: LaunchClock; waitMs?: number; pollMs?: number; launches?: string },
+): Promise<{ ended: boolean; line: string }> {
+  const clock = opts.clock ?? realClock;
+  const waitMs = opts.waitMs ?? END_WAIT_MS;
+  if (opts.transport === "session") {
+    const outcome = await cancelStoryLaunches(opts.launches ?? launchesDir(root), id, { clock, waitMs, ...(opts.pollMs ? { pollMs: opts.pollMs } : {}) });
+    const end = new Date(clock.now()).toISOString();
+    for (const request of outcome.answered) recordEnd(request.runs, request.line, { end, exit: 1 });
+    return { ended: outcome.ended, line: outcome.line };
   }
+  const signalled = killStory(id);
+  if (signalled === 0) return { ended: true, line: `no process of story ${id} was running` };
+  const until = clock.now() + waitMs;
+  const running = (): number => [...active.values()].filter((story) => story === id).length;
+  while (running() > 0 && clock.now() < until) await clock.sleep(opts.pollMs ?? POLL_MS);
+  const left = running();
+  if (left > 0) return { ended: false, line: `story ${id}'s processes did not end: ${left} of ${signalled} still running ${Math.round(waitMs / 60_000)} min after SIGTERM` };
+  return { ended: true, line: `story ${id}'s processes ended: ${signalled} process group${signalled === 1 ? "" : "s"} sent SIGTERM` };
 }
 
 export type AgentLaunch = {
@@ -176,7 +228,7 @@ export async function runAgent(launch: AgentLaunch, run?: GitRun, sys: Partial<A
   const jsonFd = openSync(json, "w");
   // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
   const env = { ...childEnv(), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
-  const child = track(startChild("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }));
+  const child = track(startChild("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }), launch.id);
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
     child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));
@@ -342,12 +394,12 @@ export type PhaseRun = { ok: boolean; exit: number; session: string | null; repo
 /**
  * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
  * threshold, `--rest`, `--fable-override` (which turns its subagents' `opus` into `fable`), `--transport session` under
- * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason, and `--fix-handoff` for the one fix of a
+ * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, and `--fix-handoff` for the one fix of a
  * failed handoff, or `--fix-gate` for the one fix of a failed gate.
  */
 export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...fixes];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
   return ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
 }
 
@@ -363,7 +415,7 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
     writeFileSync(gate, `${launch.gate.join("\n")}\n`);
   }
   const args = phaseArgs(id, phase, launch);
-  const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }));
+  const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }), id);
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));
   const exit = await new Promise<number>((resolve) => {

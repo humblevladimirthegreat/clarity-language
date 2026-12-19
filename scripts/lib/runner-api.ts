@@ -90,12 +90,34 @@ export const sessionBuildViewSchema = z.object({
 });
 export type SessionBuildView = z.infer<typeof sessionBuildViewSchema>;
 
+/** Where a cut sends the rest (`backlog cut --rest`): a new story, an idea, or nowhere. */
+export const CUT_REST_VIEWS = ["story", "idea", "drop"] as const;
+
+/**
+ * A story's cut as the page reads it (`backlog cut`, the record's `cut`): its reason, where the rest goes, who cut it
+ * and when, `now` for a cut that ends the phase under way at once, and the phase the runner cut it at once it did.
+ */
+export const cutViewSchema = z.object({
+  reason: z.string(),
+  rest: z.enum(CUT_REST_VIEWS),
+  by: z.string(),
+  at: z.string(),
+  now: z.literal(true).optional(),
+  phase: z.string().optional(),
+});
+export type CutView = z.infer<typeof cutViewSchema>;
+
+/** What an abort leaves of the story (`backlog abort`): todo again, removed, turned down, or cut back to an idea. */
+export const ABORT_THEN_VIEWS = ["requeue", "remove", "turn-down", "to-idea"] as const;
+
 /**
  * A story in one of the runner's slots (or idle): `status` is its story file's status, null when no
  * story file names the id; `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
  * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
- * stage, an ISO time, null when nothing records it.
+ * stage, an ISO time, null when nothing records it; `paused` whether the user paused it (`backlog pause`), `cut` its
+ * cut, null with none, and `landable` the value of its run worktree's handoff's **Landable cut:** line, null with no
+ * handoff or no such line, which the **Cut** and **Abort** controls show.
  */
 export const statusSlotSchema = z.object({
   id: z.string(),
@@ -115,6 +137,9 @@ export const statusSlotSchema = z.object({
   areas: z.array(z.string()),
   skipRetro: z.boolean(),
   since: z.string().nullable(),
+  paused: z.boolean(),
+  cut: cutViewSchema.nullable(),
+  landable: z.string().nullable(),
 });
 export type StatusSlot = z.infer<typeof statusSlotSchema>;
 
@@ -238,6 +263,10 @@ export const backlogStorySchema = z.object({
   skipRetro: z.boolean(),
   /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
   last: z.boolean(),
+  /** Its record's cut (`backlog cut`), null with none. */
+  cut: cutViewSchema.nullable(),
+  /** Whether its record pauses it (`backlog pause`). */
+  paused: z.boolean(),
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
   cloudBlock: z.string().nullable(),
@@ -406,7 +435,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "priority", "skip-retro", "last", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -493,6 +522,29 @@ const ACTION_SCHEMAS = {
   resume: z.object({}),
   /** Clears one stopped story's stop, as `npm run backlog -- resume <id>` does. */
   "resume-story": z.object({ id: fileName("id must be a story's id") }),
+  /** Pauses a story under way (`on`) or takes its pause off, as `npm run backlog -- pause <id>` / `unpause <id>` do. */
+  pause: z.object({ id: fileName("id must be a story's id"), on: flag("on") }),
+  /**
+   * Cuts a story, as `npm run backlog -- cut <id> "<reason>" [--now] [--rest …]` does, or takes its cut off with
+   * `clear: true`, which needs no reason.
+   */
+  cut: z
+    .object({
+      id: fileName("id must be a story's id"),
+      reason: z.string({ error: "reason must be a string" }).optional(),
+      now: flag("now").optional(),
+      rest: z.enum(CUT_REST_VIEWS, { error: `rest must be one of ${CUT_REST_VIEWS.join(", ")}` }).optional(),
+      clear: flag("clear").optional(),
+    })
+    .refine((b) => b.clear === true || (b.reason ?? "").trim() !== "", { error: "a cut needs a reason, or clear true" }),
+  /** Aborts a story, as `npm run backlog -- abort <id> "<reason>" [--requeue | --remove | --turn-down | --to-idea] [--force] [--retro]` does. */
+  abort: z.object({
+    id: fileName("id must be a story's id"),
+    reason: z.string({ error: "reason must be a string" }).trim().min(1, { error: "an abort needs a reason" }),
+    then: z.enum(ABORT_THEN_VIEWS, { error: `then must be one of ${ABORT_THEN_VIEWS.join(", ")}` }).optional(),
+    force: flag("force").optional(),
+    retro: flag("retro").optional(),
+  }),
   priority: z.discriminatedUnion("kind", [priorityOf("story"), priorityOf("epic")], { error: "kind must be story or epic" }),
   "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   /** Marks a story last (`on`), so the runner starts it only when no other story can start, or takes the mark off. */

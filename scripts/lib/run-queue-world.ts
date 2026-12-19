@@ -179,6 +179,10 @@ export type World = {
   ticks: number[];
   /** Ends the waits begun so far: the loop then reads `parallel` again. A wait never ends otherwise. */
   tickNow(): void;
+  /** Ends the waits between reads of a running phase's marks begun so far (`deps.stopPoll`); a wait never ends otherwise. */
+  pollNow(): void;
+  /** Each phase the run ended at once (`deps.endPhase`), `<id> <transport>`: its gate, if any, is released, and the phase fails as an ended `conduct` does. */
+  ended: string[];
   /** The retro's exit code. */
   retroExit: number;
   /** What `deps.driver()` answers: why no driver session is there, or null while one is. */
@@ -279,6 +283,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   const gates = new Map<string, Promise<void>>();
   /** The ends of the loop's waits for a raised `parallel` still pending (`tickNow`). */
   const waiting: (() => void)[] = [];
+  /** The ends of the waits between reads of a phase's marks still pending (`pollNow`). */
+  const polls: (() => void)[] = [];
+  /** Each gated phase's release, by `id:phase`, so an ended phase lets its call go on. */
+  const releases = new Map<string, () => void>();
+  /** The stories whose phase under way was ended (`deps.endPhase`): the phase call fails once its gate opens. */
+  const killed = new Set<string>();
   const read =(id: string) => {
     const run = runOf(root, id);
     return { ...storyOfRun(run), ...saveParts(run).state };
@@ -305,6 +315,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     gate: (id, phase) => {
       let release!: () => void;
       gates.set(`${id}:${phase}`, new Promise<void>((resolve) => (release = resolve)));
+      releases.set(`${id}:${phase}`, release);
       return release;
     },
     reportBody: "",
@@ -317,6 +328,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     tickNow: () => {
       for (const end of waiting.splice(0)) end();
     },
+    pollNow: () => {
+      for (const end of polls.splice(0)) end();
+    },
+    ended: [],
     retroExit: 0,
     driverQuiet: null,
     driverGone: null,
@@ -502,6 +517,11 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       if (w.driverGone !== null) return { ok: false, exit: DRIVER_EXIT, session: null, report: null, line: `conduct: FAIL report missing tmp/state/full-runs/${id}-phase-${phase}.md exit ${DRIVER_EXIT} session x`, driver: true };
       w.owners.push({ phase: `${id}:${phase}`, ...launch });
       await gates.get(`${id}:${phase}`);
+      // A phase the runner ended fails as an ended `conduct` does: no report, a signal's exit.
+      if (killed.delete(id)) {
+        w.phases.push(`${id}:${phase}:ended`);
+        return { ok: false, exit: 143, session: `p-${w.phases.length}`, report: null, line: `conduct: FAIL report missing tmp/state/full-runs/${id}-phase-${phase}.md exit 143 session x` };
+      }
       const fix = !!(launch.fix?.length || launch.gate?.length);
       w.phases.push(`${id}:${phase}${launch.rest ? ":rest" : ""}${fix ? ":fix" : ""}`);
       const last = Number(phase) >= (opts.phases ?? 2);
@@ -555,6 +575,13 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
     stopRequested: () => stop && w.signalAfterPhase !== null,
+    endPhase: async (id, transport) => {
+      w.ended.push(`${id} ${transport}`);
+      killed.add(id);
+      for (const [key, release] of releases) if (key.startsWith(`${id}:`)) release();
+      return { ended: true, line: `story ${id}'s phase ended` };
+    },
+    stopPoll: () => new Promise((resolve) => polls.push(resolve)),
     settings: () => w.limits,
     // A cloud run's settings are its own: the store keeps none of them (`ownSettings`).
     setSettings: (command) => (opts.branchStore === undefined ? sendSettings(root, command, "runner") : { ok: false, refusal: "this run's settings are its own, and the store keeps none of them" }),
