@@ -1018,7 +1018,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   await tr.checkStop(id, "the retro");
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
-  const pack = await retroPack(tr, id, cwd);
+  const pack = await retroPack(tr, id, cwd, tr.get(id).life.takenUp ?? null);
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
   const run = await tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);

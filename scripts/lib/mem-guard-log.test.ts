@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { guardStops, guardSummaryLine, readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
+import { guardStops, guardSummaryLine, readGuardRecords, recentGuardStops, stopLines, stopsText } from "./mem-guard-log.ts";
 import type { GuardRecord } from "./mem-guard.mjs";
 
 const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
@@ -43,5 +43,15 @@ describe("the memory guard's log", () => {
     assert.equal(guardSummaryLine(RECORDS, null), "Memory guard: 3 stops (floor 2, memory 1); 1 job logged at its end, the most held 17.6 GB (npm run build).");
     assert.equal(guardSummaryLine(RECORDS, Date.parse("2026-12-19T12:30:00.000Z")), "Memory guard: 2 stops (floor 2); no job logged at its end.");
     assert.equal(guardSummaryLine([], null), "Memory guard: no stops; no job logged at its end.");
+  });
+
+  it("lists the stops of a run's window, one line each with when, checkout, command and reason", () => {
+    const records = [...RECORDS, stop("2026-12-19T13:30:00.000Z", "processes")];
+    records[4] = { ...records[4]!, checkout: "/repo/.claude/worktrees/my-story", command: "npm run verify --changed" };
+    assert.deepEqual(stopLines(records, Date.parse("2026-12-19T12:30:00Z"), Date.parse("2026-12-19T13:45:00Z"), "/repo"), [
+      "2026-12-19T13:00:00Z  main checkout  npm run verify  floor: words",
+      "2026-12-19T13:30:00Z  .claude/worktrees/my-story  npm run verify --changed  processes: words",
+    ]);
+    assert.deepEqual(stopLines(RECORDS, Date.parse("2026-12-19T15:00:00Z"), Date.parse("2026-12-19T16:00:00Z"), "/repo"), []);
   });
 });

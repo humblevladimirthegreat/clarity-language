@@ -307,7 +307,7 @@ function watchDeps(root: MainCheckout, push = true): WatchDeps {
     session: {
       cost: (at, id) => void recordSessionBuildCost(at, storyId(id)),
       skipRetro: () => storedSettings(root)?.skipRetro ?? false,
-      retroPack: (id, cwd) => retroPack(queueRun("session"), id, cwd),
+      retroPack: (id, cwd, since) => retroPack(queueRun("session"), id, cwd, since),
       backup: (at) => backupLine(backupMain(at)),
     },
   };
