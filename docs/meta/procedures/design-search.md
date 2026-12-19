@@ -15,7 +15,7 @@ For whoever runs the paid frequency estimates of the design search. What the fil
 - **Dry run first.** `npm run job-frequency -- --dry-run` prints the calls and the estimated cost, and calls no model.
 - **The cost.** The guard prints the estimate before any call. Under the cap the run proceeds without asking, a phase owner's included; above it the run refuses, and only the user passes `--over-cap`. After the run it prints what it spent beside the estimate. The whole file costs about a dollar at the default model.
 - **A fixture.** `--keys KEY…` estimates only those keys, and their rows replace theirs in the file; `--out FILE` writes elsewhere. Try a change to the prompt on a few keys before a full run.
-- **A job not yet in the language.** `--job "ENGLISH" --band BAND` estimates it the same way from its English job, prints the rate and the spread, and writes nothing. Feature mode and the hole finder call `estimateJob` for the same estimate.
+- **A job not yet in the language.** `--job "ENGLISH" --band BAND` estimates it the same way from its English job, prints the rate and the spread, and writes nothing. Feature mode calls `estimateJob` for the same estimate. A [hole](../design-search.md#holes) takes its set's rate, and this is how to estimate its predicted job on its own.
 
 ### When to rerun
 

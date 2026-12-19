@@ -1,6 +1,11 @@
 # Design search
 
-The design search is a helper that measures what the grammar costs a learner and a speaker, and later proposes better slots for its forms. It changes no form and no reading: what it finds reaches the language only as an idea the user decides on. Its command is `npm run design-search`, and its code is `scripts/design-search.ts` with its library in `scripts/lib/design-search/`.
+The design search is a helper that measures what the grammar costs a learner and a speaker, and later proposes better slots for its forms. It changes no form and no reading: what it finds reaches the language only as an idea the user decides on. Its command is `npm run design-search`, and its code is `scripts/design-search.ts` with its library in `scripts/lib/design-search/`. It takes one mode at a time:
+
+- `--cost` prints the [cost](#cost) terms, for the whole language, a family (`--family`) or a candidate (`--candidate FILE`).
+- `--facts [FAMILY…]` writes the [form space](#form-space) of the families named, or of every family, as the Clingo [program](#program) to `tmp/out/design-search/facts.lp`. It prints each family's cells by state, each set with no cells and why, and each family that is *not searchable*.
+- `--holes [FAMILY…]` lists the [paradigm holes](#holes).
+- `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
 
 ## Cost
 <a id="cost"></a>
@@ -131,6 +136,17 @@ Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrit
 | `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
 
 `checkCandidate` runs the program over the spaces of the families that name a traded set, each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
+
+### Holes
+<a id="holes"></a>
+
+A **hole** is an *open* or *free* cell that a paradigm's rules already predict, a feature a learner could guess. `scripts/lib/design-search/holes.ts` finds them (`findHoles`), and `--holes` lists them under their family and paradigm. A cell is a hole when:
+
+- each of its [dimensions](#dimensions) gives its exponents a value;
+- along each dimension it has a live **neighbour**, a live cell of the paradigm that shares every other dimension's value;
+- its set spells no member with the job it predicts.
+
+Each line gives the cell, its state (an *open* cell with its row) and position, and the **reading**: its values' English in the paradigm's order (`out of, there`). Where every value is a part of a job, as in a paradigm read off the jobs, it also gives the predicted job, the stem's job and the suffix (`outOfThere`). The cell's cost terms follow. A predicted cell adds no exception, no rule and no inventory. To the speaker cost it adds its syllables times its **rate**, which is the rate a new member of its set would get: the largest rate of the keys every live member of the set has ([frequency](#frequency)). Whether a hole is worth having is the user's call. A job's own estimate, made from its English with a model, is the paid `npm run job-frequency -- --job ENGLISH --band BAND`, which no mode of `design-search` calls.
 
 ## Spending
 <a id="spending"></a>
