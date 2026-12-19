@@ -4466,3 +4466,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
+
+### OPT-122 Leave an owner's opening out of the lookup chain
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `e2b6f9f87`, `tips-from_forms-role-letter-readers.md` #3
+- **Cause:** in `forms-role-letter-readers` OPT-065's once-per-agent `lookup-chain` nudge fired at call 3 in all three owner sessions, on the fixed opening (the Read of the launch prompt, `procedure -- conducting own-phase`, `wc -l` of its saved output); the real one-lookup chains after it (P1 calls 14 to 16 and 71 to 73, the resume's calls 16 to 18) cost about 104k weighted with no nudge, batched about a third of that
+- **Change:** `scripts/hooks/context-threshold.mjs` (`lookupChain` ends a chain at an opening turn: a Read under `tmp/state/queues/launches/`, an `npm run -s procedure` call, or a lookup of a path under `tool-results/`), `scripts/hooks/context-threshold.test.ts`
+- **Expected:** about 65k weighted tokens per run whose owners make one-lookup chains after their opening
+- **Watch:** phase owners the `lookup-chain` hook fired for: whether it fires on a chain after the opening rather than at call 3, and how many weighted tokens their one-lookup chains cost after the fire
+- **Harm:** an owner whose real chain starting with a procedure call or saved-output lookup goes un-nudged and costs more, or that the later nudge makes halt or hand off early
+- **Probe:** `hook lookup-chain`
+- **Status:** trial
+- **Runs:**
