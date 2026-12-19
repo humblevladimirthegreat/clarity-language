@@ -144,3 +144,15 @@ describe('llms-txt', () => {
     }
   })
 })
+
+it('drops fragment tags from prose, cells, headings and Rules lines', () => {
+  const source = [
+    '### Doers (`z`{data-form=none}) {#doers}',
+    '<!-- Agent summary: `z`{data-form=none} = the doer. -->',
+    '| `b`{data-form=form.letter.b} | `bu`{data-form=form.letterName.b} |',
+    'Say `-r`{data-form=none} here.',
+  ].join('\n')
+  const out = cleanPageMarkdown(source, 'roles', '/nowhere.md')
+  assert.ok(!out.includes('data-form'), out)
+  assert.ok(out.includes('> Rules: `z` = the doer.') && out.includes('| `b` | `bu` |'))
+})

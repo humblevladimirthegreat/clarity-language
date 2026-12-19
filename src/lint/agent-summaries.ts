@@ -7,6 +7,7 @@
  */
 import { grammarHeadings, type Heading } from "./grammar-anchors.js";
 import { sectionRules } from "./section-rules.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { isLessonPage } from "../page-contracts.js";
 import { forEachMarkdownCodeSpan } from "../retie/tokens.js";
@@ -47,7 +48,7 @@ export function headingSummaries(markdown: string): HeadingSummary[] {
     let i = heading.line + 1;
     while (i < lines.length && (lines[i]!.trim() === "" || ANCHOR_LINE_RE.test(lines[i]!.trim()))) i++;
     const match = i < lines.length ? SUMMARY_RE.exec(lines[i]!.trim()) : null;
-    return match ? { heading, line: i, text: match[1]!.trim() } : { heading };
+    return match ? { heading, line: i, text: stripFormTags(match[1]!.trim()) } : { heading };
   });
 }
 

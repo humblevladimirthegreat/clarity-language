@@ -188,3 +188,10 @@ describe("summaryFormMisses", () => {
     ]);
   });
 });
+
+describe("headingSummaries — tags", () => {
+  it("reads a tagged span in a summary as the untagged one", () => {
+    const got = headingSummaries("### Ability {#ability}\n<!-- Agent summary: `xa`{data-form=none} = can. -->\n").map((a) => a.text);
+    assert.deepEqual(got, ["`xa` = can."]);
+  });
+});

@@ -2,6 +2,7 @@
 // flows: a flow names a cell (row label × column header, or a cell by its English), a column
 // header, or a prose line, and never a spelling. So a lesson edit that reaches the sheet, or a
 // respelling by retie-docs, reaches the editor with no change to the flow data.
+import { stripFormTags } from "../forms/form-tag.js";
 import { cells, spans, tables } from "../lint/cheat-sheet-tables.js";
 
 /** A place on the sheet. String fields may hold `{question}`, filled from the writer's answers. */
@@ -28,7 +29,8 @@ type SheetTable = { header: string[]; rows: string[][] };
 
 export type Sheet = { tables: Map<string, SheetTable[]>; lines: Map<string, string[]> };
 
-export function readSheet(markdown: string): Sheet {
+export function readSheet(source: string): Sheet {
+  const markdown = stripFormTags(source);
   const byTable = new Map<string, SheetTable[]>();
   for (const table of tables(markdown)) {
     if (!table.section) continue;
@@ -48,7 +50,7 @@ export function readSheet(markdown: string): Sheet {
 
 /** Markdown to plain text: links to their text, emphasis and backticks dropped. */
 export function plain(md: string): string {
-  return md
+  return stripFormTags(md)
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/\*\*([^*]*)\*\*/g, "$1")
@@ -59,7 +61,7 @@ export function plain(md: string): string {
 
 /** A cell's English: the text after its leading form (`` `ahu` autonomy `` → `autonomy`). */
 export function cellEnglish(cell: string): string {
-  return plain(cell.replace(/^`[^`]+`[,\s]*/, ""));
+  return plain(stripFormTags(cell).replace(/^`[^`]+`[,\s]*/, ""));
 }
 
 /** A header's English without its ending tag (`**-l** strong` → `strong`). */
@@ -169,7 +171,8 @@ function sheetLine(sheet: Sheet, section: string, opening: string): string {
 }
 
 /** An entry of a line that lists endings: `-m` in `How long it lasts: **-l** settled in, **-m** open.` → `m` or `open`. */
-function lineItem(line: string, item: string, take: NonNullable<SheetRef["take"]>, where: string): string {
+function lineItem(source: string, item: string, take: NonNullable<SheetRef["take"]>, where: string): string {
+  const line = stripFormTags(source);
   const entries = [...line.matchAll(/(?:\*\*-([a-z])\*\*|`-([a-z])`)\s*([^,.;]+)/g)].map((m) => ({ ending: (m[1] ?? m[2])!, english: m[3]!.trim() }));
   const entry = entries.find((e) => `-${e.ending}` === item);
   if (!entry) throw new Error(`item \`${item}\` is not on the line \`${plain(line)}\` in ${where}`);
@@ -179,7 +182,8 @@ function lineItem(line: string, item: string, take: NonNullable<SheetRef["take"]
 }
 
 /** A word formula on the sheet: `` Sake word: `th` + sake + stance + ending. `` → literal and slot parts. */
-export function readFormula(line: string): ({ literal: string } | { slot: string })[] {
+export function readFormula(source: string): ({ literal: string } | { slot: string })[] {
+  const line = stripFormTags(source);
   const body = line.slice(line.indexOf(":") + 1).trim().replace(/\.$/, "");
   const parts = body.split(/\s*\+\s*/).map((part) => {
     const literal = /^`([^`]+)`$/.exec(part)?.[1];
@@ -192,7 +196,8 @@ export function readFormula(line: string): ({ literal: string } | { slot: string
 }
 
 /** A swap rule on the sheet: `` `g` for `th` `` → replace the literal `th` with `g`. */
-export function readSwap(line: string): { from: string; to: string } {
+export function readSwap(source: string): { from: string; to: string } {
+  const line = stripFormTags(source);
   const m = /`([^`]+)` for `([^`]+)`/.exec(line);
   if (!m) throw new Error(`\`${line}\` has no \`X\` for \`Y\` swap`);
   return { to: m[1]!, from: m[2]! };

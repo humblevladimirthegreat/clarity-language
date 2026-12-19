@@ -101,3 +101,10 @@ describe("sectionRules", () => {
     assert.equal(ROW_BLOCK_END, BLOCK_END);
   });
 });
+
+describe("sectionRules — tags", () => {
+  it("reads a tagged span in a summary as the untagged one", () => {
+    const rules = sectionRules(`### Ability {#ability}\n${S("`xa`{data-form=none} = can.")}\n`);
+    assert.equal(rules[0]!.summary, "`xa` = can.");
+  });
+});

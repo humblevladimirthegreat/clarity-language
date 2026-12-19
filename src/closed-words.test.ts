@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { CLOSED_WORD_KINDS, loadClosedWords, parseClosedWordsCsv } from "./closed-words.ts";
+import { stripFormTags } from "./forms/form-tag.ts";
 import { pageSections } from "./lint/learning-order.ts";
 import { parseWord } from "./parse/word.ts";
 import { grammarFile } from "./repo-paths.ts";
@@ -55,7 +56,7 @@ describe("closed-words.csv", () => {
 
 describe("closed-word cues", () => {
   it("states every cue verbatim on the page that owns the word", () => {
-    const missing = rows.filter((r) => !readFileSync(grammarFile(r.anchor.split("#")[0]!), "utf8").includes(r.cue)).map((r) => `${r.form}: ${r.cue}`);
+    const missing = rows.filter((r) => !stripFormTags(readFileSync(grammarFile(r.anchor.split("#")[0]!), "utf8")).includes(r.cue)).map((r) => `${r.form}: ${r.cue}`);
     assert.deepEqual(missing, [], "closed-words.csv cues missing from their anchor page; add the cue to the page");
   });
 });

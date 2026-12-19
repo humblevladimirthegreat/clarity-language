@@ -31,3 +31,8 @@ test('clause.md names every noun-role letter the map draws', () => {
   const letters = parseRoleLetters(readFileSync(new URL('../../beginner/clause.md', import.meta.url), 'utf8'))
   assert.deepEqual(['z', 'd', 'b', 'v', 'g', 'w', 'h', 'th'].filter((letter) => !letters[letter]), [])
 })
+
+test('a tagged span reads as the untagged one', () => {
+  const page = '### Role letters\n\n| Ageben | Use |\n|---|---|\n| `z`{data-form=none} | `doer`{data-form=none}: who acts |\n'
+  assert.deepEqual(parseRoleLetters(page), { z: { form: 'z', name: 'doer', use: 'doer: who acts' } })
+})

@@ -13,6 +13,7 @@ import { join } from "node:path";
 
 import nlp from "compromise";
 
+import { stripFormTags } from "../forms/form-tag.js";
 import { parseCsv } from "../csv.js";
 import { CLARITISH_FOLDER, CLARITISH_NOT_LESSONS, lessonForms, lessonGap, lessonOrder, lessonPracticeItems, lessonTitle, claritishSheetTables, onlyPage } from "../page-contracts.js";
 import { GRAMMAR_DIR, REPO_ROOT, readData } from "../repo-paths.js";
@@ -141,7 +142,7 @@ function section(markdown: string, id: string): string | undefined {
  */
 export function lessonPractice(markdown: string): Omit<PracticeItem, "forms">[] {
   return [...markdown.matchAll(lessonPracticeItems.pattern!)].map((m) => {
-    const answer = m[4]!.replace(/`/g, "").trim();
+    const answer = stripFormTags(m[4]!).replace(/`/g, "").trim();
     if (m[1] !== undefined) return { prompt: m[1], note: m[3] ?? "", answer };
     const instruction = m[2]!.trim().replace(/\.$/, "");
     return { prompt: "", note: m[3] ? `${instruction}: ${m[3]}` : instruction, answer };
