@@ -1,6 +1,6 @@
 # Agent tool permissions in plain Ageben
 
-**Status:** REFINING, 2026-12-18. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the tool is a host on the shared interpreter, and keeps only what is specific to permissions. Decided 2026-12-02 and 2026-12-07 in `shared-interpretation.md` (user): one precedence rule for say words across sources, for every tool, shipped as `sayStands(log, act)` in [solve-say.ts](../../../src/interpret/solve-say.ts) and owned by [say precedence](/permission-consent#say-precedence) and [holders and say words](../../meta/solver.md#holders-and-say-words). This epic adds no precedence of its own. User decision (2026-12-19), agent-tool-permissions.md, decision 2: (b) Ageben's own set words (universals and domains, *everything but*). User decision (2026-12-19), agent-tool-permissions.md, decision 5: (c) A setting: an option of the call, `ask` or `deny`, defaulting to `deny`; no `allow` value. User decision (2026-12-19), agent-tool-permissions.md, decision 7: (a) Yes. User decision (2026-12-19), agent-tool-permissions.md, decision 8: (c) A library with no host.
+**Status:** READY, 2026-12-19. Written from the idea of 2026-11-13 at the user's request. Decided 2026-11-13: the tool is a host on the shared interpreter, and keeps only what is specific to permissions. Decided 2026-12-02 and 2026-12-07 in `shared-interpretation.md` (user): one precedence rule for say words across sources, for every tool, shipped as `sayStands(log, act)` in [solve-say.ts](../../../src/interpret/solve-say.ts) and owned by [say precedence](/permission-consent#say-precedence) and [holders and say words](../../meta/solver.md#holders-and-say-words). This epic adds no precedence of its own. User decision (2026-12-19), agent-tool-permissions.md, decision 2: (b) Ageben's own set words (universals and domains, *everything but*). User decision (2026-12-19), agent-tool-permissions.md, decision 5: (c) A setting: an option of the call, `ask` or `deny`, defaulting to `deny`; no `allow` value. User decision (2026-12-19), agent-tool-permissions.md, decision 7: (a) Yes. User decision (2026-12-19), agent-tool-permissions.md, decision 8: (c) A library with no host. User decision (2026-12-19), agent-tool-permissions.md, decision 1: (a). The person reads the verb, and software matches the payload exactly. User decision (2026-12-19), agent-tool-permissions.md, decision 3: (a). A fallback would bring back the config syntax decision 2 turned down. User decision (2026-12-19), agent-tool-permissions.md, decision 4: (a). A library with no host has no world of its own, and facts keep the verdict a function of its input. User decision (2026-12-19), agent-tool-permissions.md, decision 6: (a). It is what the form says, and the tacit ending is nobody's say, so it grants nothing on its own. User decision (2026-12-19), agent-tool-permissions.md, decision 9: (a). The person reads and writes Ageben (decision 7), so the question is part of the answer. User decision (2026-12-19), agent-tool-permissions.md, decision 10: (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
 
 **Related:** grammar pages [say words](/permission-consent#say-words), [how far the say reaches](/permission-consent#say-reach), [say precedence](/permission-consent#say-precedence), [every kind](/universals-domains#universals-domains-generics), [every and none, by set](/universals-domains), [questions](/questions#question), [ability](/can-and-cant#ability), [spans](/spans); [the host](../../meta/interpreter.md#the-host) and [writing a host](../../meta/interpreter.md#writing-a-host); [matching](../../meta/interpreter.md#matching) (the `infer` switch); [holders and say words](../../meta/solver.md#holders-and-say-words); [the realizer](../../meta/realizer.md); the agent bundle [ageben.ts](../../../src/agent/ageben.ts); [solve-say.ts](../../../src/interpret/solve-say.ts), [match.ts](../../../src/interpret/match.ts), [translate-body.ts](../../../src/interpret/translate-body.ts) (`universalBody`); [ageben-spec.md](../../meta/ageben-spec.md) (the nearest precedent: a meta page, a folder under `src/` and one CLI).
 
@@ -113,6 +113,8 @@ The second and third share the library's files and its meta page, so they run on
    **Class:** blocking, Scope.
    **Recommendation (high):** (a). The person reads the verb, and software matches the payload exactly.
 
+   **User decision (2026-12-19):** (a). The person reads the verb, and software matches the payload exactly.
+
 2. **How does one grant cover many resources?**
    - (a) A glob inside the payload, in the host system's syntax.
    - (b) Ageben's own set words (universals and domains, *everything but*).
@@ -129,12 +131,16 @@ The second and third share the library's files and its meta page, so they run on
    **Class:** blocking, Scope.
    **Recommendation (high):** (a). A fallback would bring back the config syntax decision 2 turned down.
 
+   **User decision (2026-12-19):** (a). A fallback would bring back the config syntax decision 2 turned down.
+
 4. **How does the library know what is in a set?**
    - (a) The caller describes each resource as facts (its kind, the folders it sits in), and the solver matches them through the existing universal and location readings; the library never reads the disk.
    - (b) The library reads the file system.
 
    **Class:** blocking, Scope.
    **Recommendation (high):** (a). A library with no host has no world of its own, and facts keep the verdict a function of its input.
+
+   **User decision (2026-12-19):** (a). A library with no host has no world of its own, and facts keep the verdict a function of its input.
 
 5. **What does silence mean?** No matching record (`sayStands` gives `none`):
    - (a) ask;
@@ -152,6 +158,8 @@ The second and third share the library's files and its meta page, so they run on
 
    **Class:** blocking, Scope.
    **Recommendation (high):** (a). It is what the form says, and the tacit ending is nobody's say, so it grants nothing on its own.
+
+   **User decision (2026-12-19):** (a). It is what the form says, and the tacit ending is nobody's say, so it grants nothing on its own.
 
 7. **Must the person write Ageben?**
    - (a) Yes.
@@ -180,9 +188,13 @@ The second and third share the library's files and its meta page, so they run on
    **Class:** blocking, Scope.
    **Recommendation (high):** (a). The person reads and writes Ageben (decision 7), so the question is part of the answer.
 
+   **User decision (2026-12-19):** (a). The person reads and writes Ageben (decision 7), so the question is part of the answer.
+
 10. **The library's scope.**
     - (a) Its code in its own folder under `src/`, exported from the agent bundle; a small CLI that takes a log file and a tool call and prints the verdict; reading the state back (yes / no, fill and why questions, and the canonical text) in scope; grants bound to a purpose out, left as an idea; an action with no fitting published root takes the nearest existing root with a follow-up logged, and no root is added.
     - (b) As (a), but new roots are added for the actions that lack one, which makes the epic design authority for the lexicon.
 
     **Class:** blocking, Scope.
     **Recommendation (high):** (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
+
+   **User decision (2026-12-19):** (a). It keeps the design authority *none*, and a follow-up puts the missing roots before the user on their own.
