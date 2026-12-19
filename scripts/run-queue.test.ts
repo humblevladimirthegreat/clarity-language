@@ -25,6 +25,7 @@ import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, writeStoryFileOf } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
+import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
 import { type Checkout, runCheckout } from "./lib/checkouts.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 import { replayAsync } from "./lib/git-replay.ts";
@@ -315,6 +316,30 @@ describe("run-queue loop", () => {
       assert.ok(w.lines.includes(`run-queue: note: alpha was split at the phase cap: alpha-rest takes the rest, ${note}`), w.lines.join("\n"));
       if (!parentPriority) assert.ok(w.lines.some((l) => /alpha-rest +blocked no priority: split from alpha at the phase cap, it waits on one/.test(l)), w.lines.join("\n"));
     }
+  });
+
+  it("adds a split to no dependent's after that it already waits on, directly or through others, and logs each skip", async () => {
+    // The 2026-12-19 case: the split waits on gamma, which waits on alpha; epsilon is reached through gamma.
+    const w = world(["alpha", "beta"], { settings: { phaseCap: 2 } });
+    w.usage = [10];
+    w.limits = limitsOf({ ceiling: 98, stories: 1 }, { phaseCap: 2 });
+    putStory(w.root, storyOf("beta", { priority: 2, after: ["alpha"] }));
+    putStory(w.root, storyOf("epsilon", { priority: 3, after: ["alpha"] }));
+    putStory(w.root, storyOf("gamma", { priority: 4, after: ["alpha", "epsilon"] }));
+    w.onPhase = (cwd, _id, phase) => {
+      if (phase !== "2") return undefined;
+      writeStoryFileOf(runCheckout(cwd), storyOf("alpha-rest", { epic: "alpha-epic.md", from: "alpha", priority: null, after: ["gamma"] }));
+      return "- Split: `alpha-rest`\n";
+    };
+    // gamma's and epsilon's epics have no priority, so once alpha merges nothing is ready.
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual([w.story("beta").after, w.story("epsilon").after, w.story("gamma").after], [["alpha", "alpha-rest"], ["alpha"], ["alpha", "epsilon"]]);
+    assert.ok(branchCommits(w).some((c) => c.message === "alpha: alpha-rest, split from it at the phase cap, added to the after of beta"));
+    for (const [dependent, path] of [["epsilon", "alpha-rest -> gamma -> epsilon"], ["gamma", "alpha-rest -> gamma"]]) {
+      const line = `run-queue: alpha: alpha-rest, split from it at the phase cap, not added to the after of ${dependent}, which it waits on (${path}): the link would close a cycle`;
+      assert.ok(w.lines.includes(line), w.lines.join("\n"));
+    }
+    assert.deepEqual(validateFiles(loadFiles(w.root, new Date())).filter((p) => p.includes("cycle")), []);
   });
 
   it("stops a story whose report names a split it may not take: not DONE, not the final phase, no such story, or one split from another", async () => {
