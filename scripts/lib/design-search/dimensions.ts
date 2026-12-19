@@ -134,7 +134,7 @@ export function tableParadigm(design: Design, family: string, table: DimensionTa
 export type RuleVariant = { rules: Dimension["values"][]; swap?: { dimension: number; keys: [string, string] } };
 
 /**
- * The descriptions a search may choose (docs/meta/design-search.md#moves): the paradigm's own rules, and each with
+ * The descriptions a search may choose (docs/meta/design-search.md#dimensions): the paradigm's own rules, and each with
  * two keys of one dimension transposed, where the two give different values. A one-move neighbourhood needs no other:
  * an exponent swap is the move whose members follow such a transposition.
  */
