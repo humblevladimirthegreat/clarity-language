@@ -78,23 +78,6 @@
     "takenUp": "2026-12-19T18:07:38.245Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-19T18:07:38.245Z",
-    "landingBegun": {
-      "at": "2026-12-19T18:12:34.860Z",
-      "main": "47dd118c2f1d5f385f6985e84f5051dee0558f64",
-      "step": "merged",
-      "tip": "d540c35dfe7d1b29bc8bf107c7d912bd1bc74c7c"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 74
-    },
-    "sessions": [
-      "c2c7d6b7-f1a2-4bbe-8520-1763c427996e"
-    ],
-    "worktree": ".claude/worktrees/mem-guard-stats-serial-tests"
-  },
   "skipRetro": false,
   "staged": {}
 }
