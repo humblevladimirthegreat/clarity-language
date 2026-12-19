@@ -9,7 +9,7 @@
  * the `noWord` rows whose failing reject words no row's shape covers.
  */
 import { peelWordChunk } from "../parse/peel.js";
-import { GLYPH_CLASSES, atomKind, matchWordShape, setForms, wordShapeMatches } from "../parse/word-shape.js";
+import { ATOM_KINDS, GLYPH_CLASSES, hasSet, matchWordShape, setForms, wordShapeMatches } from "../parse/word-shape.js";
 import { WORD_SHAPE_FNS } from "../parse/word-shape-fns.js";
 import type { NumberBody, Reject, ShapeAtom, ShapePart, ShapeValue, WordShape } from "./types.js";
 
@@ -54,13 +54,8 @@ type ShapeScope = { shapes?: ReadonlySet<string>; names: Set<string> };
 
 /** A set part's or a letter class's set and jobs: the set exists, and each job it names is one of its members'. */
 function checkSet(set: string, jobs: readonly string[] | undefined, notJobs: readonly string[] | undefined, at: string, field: Field): void {
-  let forms: Readonly<Record<string, string>>;
-  try {
-    forms = setForms(set);
-  } catch {
-    // fallback: an unknown set is the finding itself, reported as such.
-    return field(`${at} names the set ${set}, which is neither a form table nor a data set`);
-  }
+  if (!hasSet(set)) return field(`${at} names the set ${set}, which is neither a form table nor a data set`);
+  const forms = setForms(set);
   if (jobs && notJobs) field(`${at} names both jobs and notJobs; give one`);
   for (const [key, list] of [["jobs", jobs], ["notJobs", notJobs]] as const) {
     if (list?.length === 0) field(`${at} ${key} names no job; omit it`);
@@ -70,13 +65,8 @@ function checkSet(set: string, jobs: readonly string[] | undefined, notJobs: rea
 
 /** One atom: exactly one kind, and what that kind names exists. */
 function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field): void {
-  let kind: ReturnType<typeof atomKind>;
-  try {
-    kind = atomKind(atom);
-  } catch (error) {
-    // fallback: an atom with no kind or several is the finding itself, reported as such.
-    return field(`${at}: ${(error as Error).message.replace(/^word shape part \S+: /, "")}`);
-  }
+  const kinds = ATOM_KINDS.filter((key) => key in atom);
+  if (kinds.length !== 1) return field(`${at}: one of ${ATOM_KINDS.join(", ")} (has ${kinds.join(", ") || "none"})`);
   if ("set" in atom) checkSet(atom.set, atom.jobs, atom.notJobs, at, field);
   else if ("letters" in atom) {
     if (atom.letters in GLYPH_CLASSES) {
@@ -86,7 +76,7 @@ function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field)
     if (atom.glyph.length === 0 || atom.glyph.some((g) => g === "")) field(`${at} glyph names no spelling`);
   } else if ("body" in atom) checkBody(atom.body, `${at} body`, field);
   else if ("shape" in atom && !scope.shapes?.has(atom.shape)) field(`${at} names the shape ${atom.shape}, which no row with a wordShape is`);
-  if (kind === "rest" && (atom as { rest: unknown }).rest !== true) field(`${at} rest is not true`);
+  if (kinds[0] === "rest" && (atom as { rest: unknown }).rest !== true) field(`${at} rest is not true`);
 }
 
 /** Each part under a part, its names gathered into `scope.names` for the fields. */

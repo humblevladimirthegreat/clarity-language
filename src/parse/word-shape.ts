@@ -25,6 +25,11 @@ export type ShapeContext = { shapes?: ReadonlyMap<string, WordShape>; fns?: Read
 
 const SET_JOBS = new Map<string, Readonly<Record<string, string>>>(FORM_TABLES.map((table) => [table.name, formsByJob(table)]));
 
+/** Whether a set is a form table or a data set, so `setForms` reads it. */
+export function hasSet(set: string): boolean {
+  return SET_JOBS.has(set) || set in DATA_FORMS;
+}
+
 /** A set's spellings by job: a form table's, or a data set's; a set that is neither throws. */
 export function setForms(set: string): Readonly<Record<string, string>> {
   const forms = SET_JOBS.get(set) ?? (DATA_FORMS as DataForms)[set];
