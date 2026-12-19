@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { countPageLines } from "../../src/lint/page-lines.js";
+import * as contracts from "../../src/page-contracts.ts";
 import type { PageContract } from "../../src/page-contracts.ts";
 import {
   codeOnly,
@@ -156,6 +157,14 @@ describe("shape lines", () => {
   it("labels the part and lists the readers", () => {
     assert.equal(shapeLine({ name: "lessonGap", contract: gap, readers: ["a.ts", "b.ts"] }), "#gap: a gap section (a.ts, b.ts)");
     assert.equal(shapeLine({ name: "m", contract: marker, readers: ["c.ts"] }, 2), "m markers (2): each names a sheet (c.ts)");
+  });
+
+  it("refuses a contract whose requires or label would close the read-by comment, and takes every contract today", () => {
+    assert.throws(() => shapeLine({ name: "closes", contract: { ...gap, requires: "ends at `<!-- /generated -->`" }, readers: ["a.ts"] }), /page contract closes: its requires holds `-->`/);
+    assert.throws(() => shapeLine({ name: "labelled", contract: { ...marker, label: "m -->" }, readers: ["a.ts"] }), /page contract labelled: its label holds `-->`/);
+    const today = Object.entries(contracts).filter((entry): entry is [string, PageContract] => typeof entry[1] === "object" && entry[1] !== null && "requires" in entry[1]);
+    assert.ok(today.length > 10);
+    for (const [name, contract] of today) assert.match(shapeLine({ name, contract, readers: ["a.ts"] }), /\(a\.ts\)$/);
   });
 
   it("counts a part on the page, markers kept and other comments skipped", () => {
