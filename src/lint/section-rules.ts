@@ -5,8 +5,9 @@
  * text. The dump (`outline --summaries`), the published files, the English helper and the forms check all read
  * summaries through {@link sectionRules}; none parses a summary or a block on its own.
  *
- * Node-free (the site bundles the English helper): imports only from src/lint/.
+ * Node-free (the site bundles the English helper): imports only from src/lint/ and the import-free src/forms/form-tag.ts.
  */
+import { stripFormTags } from "../forms/form-tag.js";
 import { headingSummaries } from "./agent-summaries.js";
 import type { Heading } from "./grammar-anchors.js";
 
@@ -37,7 +38,8 @@ export type SectionRule = {
   blockLines: string[];
   /**
    * The section: the heading line down to the next heading of the same or a higher level (subsections included),
-   * without fenced code (fences found as `grammarHeadings` finds them) or the summary line, row blocks kept.
+   * without fenced code (fences found as `grammarHeadings` finds them) or the summary line, row blocks kept, fragment
+   * tags dropped (src/forms/form-tag.ts).
    */
   text: string;
 };
@@ -79,7 +81,7 @@ export function sectionRules(markdown: string): SectionRule[] {
     const section: string[] = [];
     for (let l = heading.line; l < nextSame; l++) if (l !== summaryLine && !inFence[l]) section.push(lines[l]!);
 
-    out.push({ heading, title: heading.title, level: heading.level, ids, summaryLine, summary, blockLines, text: section.join("\n") });
+    out.push({ heading, title: heading.title, level: heading.level, ids, summaryLine, summary, blockLines, text: stripFormTags(section.join("\n")) });
   });
   return out;
 }
