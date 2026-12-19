@@ -94170,5 +94170,466 @@
       "id": "forms-fragment-tags",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T15:55:27.020Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T15:55:27.009Z",
+      "id": "forms-shape-terms",
+      "kind": "taken-up"
+    },
+    "seq": 5089,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:29.468Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5090,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:55:29.495Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "run-started"
+    },
+    "seq": 5091,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:57:51.131Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "phase-started"
+    },
+    "seq": 5092,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:58:24.151Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.49
+      },
+      "finished": "2",
+      "id": "runner-idle-and-pause",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.49
+      }
+    },
+    "seq": 5093,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T15:58:29.412Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 5094,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:14:36.104Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-idle-and-pause",
+      "kind": "phase-started"
+    },
+    "seq": 5095,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:15:19.556Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.56
+      },
+      "finished": "3",
+      "id": "runner-idle-and-pause",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.56
+      }
+    },
+    "seq": 5096,
+    "subject": {
+      "id": "runner-idle-and-pause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:23:14.427Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "phase-started"
+    },
+    "seq": 5097,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:23:16.118Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.05
+      },
+      "finished": "1",
+      "id": "forms-shape-terms",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.05
+      }
+    },
+    "seq": 5098,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:23:16.281Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "finishing"
+    },
+    "seq": 5099,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:23:16.320Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:23:16.310Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "58f52d57cdbfdbda7f48e208884cc62295769967",
+      "step": "retro",
+      "tip": "3c2f1b194837fdfdb2bac0b1e8e998f6fd0db5d8"
+    },
+    "seq": 5100,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:26:28.822Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.12
+      }
+    },
+    "seq": 5101,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:26:28.853Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:26:28.843Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "58f52d57cdbfdbda7f48e208884cc62295769967",
+      "step": "rebase",
+      "tip": "a769620b122b8987ca0acd1a6e06fc22486f9c71"
+    },
+    "seq": 5102,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:26:28.943Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:26:28.934Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "58f52d57cdbfdbda7f48e208884cc62295769967",
+      "step": "rebase",
+      "tip": "5c8366229484a91a023df207fdcac7ffe3259881"
+    },
+    "seq": 5103,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:26:30.806Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:26:30.793Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "58f52d57cdbfdbda7f48e208884cc62295769967",
+      "step": "verify",
+      "tip": "43456cdd6d5b2ae8ab758bdd5b3114dc6b833488"
+    },
+    "seq": 5104,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:28:42.063Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-shape-terms",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5105,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:28:42.114Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:28:42.106Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "58f52d57cdbfdbda7f48e208884cc62295769967",
+      "step": "merge",
+      "tip": "43456cdd6d5b2ae8ab758bdd5b3114dc6b833488"
+    },
+    "seq": 5106,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:28:42.333Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:28:42.327Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "7ba2e4c5ef1a9529aea39e1c58077a589b9fb001",
+      "step": "fold",
+      "tip": "43456cdd6d5b2ae8ab758bdd5b3114dc6b833488"
+    },
+    "seq": 5107,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:28:42.843Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T16:28:42.835Z",
+      "id": "forms-shape-terms",
+      "kind": "step-begun",
+      "main": "7ba2e4c5ef1a9529aea39e1c58077a589b9fb001",
+      "step": "cleanup",
+      "tip": "43456cdd6d5b2ae8ab758bdd5b3114dc6b833488"
+    },
+    "seq": 5108,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T16:28:43.211Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 44,
+        "lines": {
+          "backlog": {
+            "added": 84,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 716,
+            "moved": 2,
+            "removed": 701
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 38,
+            "moved": 0,
+            "removed": 38
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 9,
+            "moved": 0,
+            "removed": 9
+          },
+          "test": {
+            "added": 199,
+            "moved": 0,
+            "removed": 186
+          }
+        },
+        "lines_added": 1057,
+        "lines_modified": 652,
+        "lines_removed": 934
+      },
+      "id": "forms-shape-terms",
+      "kind": "done"
+    },
+    "seq": 5109,
+    "subject": {
+      "id": "forms-shape-terms",
+      "kind": "story"
+    }
   }
 ]
