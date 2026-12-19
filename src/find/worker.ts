@@ -6,12 +6,16 @@
  */
 import { parentPort, workerData } from "node:worker_threads";
 
+import { useLookaheadCache } from "../parse/lookahead-cache.js";
 import { parseFindArgs } from "./pass.js";
 import { currentContext, runTask, type WorkerReply, type WorkerRequest, type WorkerSetup } from "./pool.js";
 import { importRevParser } from "./rev-parser.js";
 
 const port = parentPort;
 if (!port) throw new Error("find worker must run in a worker thread");
+
+// Seed only: the pool terminates its last workers, and a terminated thread fires no `exit` to save on.
+useLookaheadCache(undefined, { save: false });
 
 const setup = workerData as WorkerSetup;
 const options = parseFindArgs(setup.args);

@@ -152,3 +152,44 @@ test("two processes saving at once leave a file that loads", async () => {
   assert.deepEqual(await Promise.all([run(child(0)), run(child(1000))]), [0, 0]);
   assert.equal(seedLookahead(freshHost(), file), true);
 });
+
+test("a process started with the test shards' preload seeds its shared parser from the file, and saves when it learned", async () => {
+  coldRun();
+  const seededFile = join(dir, "preload-seeded.json");
+  writeFileSync(seededFile, readFileSync(saved, "utf8"));
+  const coldFile = join(dir, "preload-cold.json");
+  const url = (name: string): string => JSON.stringify(pathToFileURL(join(import.meta.dirname, name)).href);
+  const preload = join(import.meta.dirname, "..", "..", "scripts", "lib", "lookahead-preload.ts");
+  // The child parses texts the saved file learned from with the shared parser, then prints what its parser holds.
+  const code = `
+    const { parseSentenceTokens, whenSentenceParserBuilt } = await import(${url("sentence-parser.ts")});
+    const { loadDefaultTables } = await import(${url("default-tables.ts")});
+    const { tokenizeUtterance } = await import(${url("tokenize.ts")});
+    const { enforceTones } = await import(${url("enforce-word.ts")});
+    const tables = loadDefaultTables();
+    for (const text of ${JSON.stringify(texts.slice(0, 40))}) {
+      try { parseSentenceTokens(enforceTones(tokenizeUtterance(text, tables)).tokens, tables); } catch {}
+    }
+    whenSentenceParserBuilt((host) => console.log(JSON.stringify({ dfas: host.strategy.exportDFAs().length, learned: host.strategy.learnedStates() })));
+  `;
+  const run = (file: string) =>
+    new Promise<{ code: number | null; out: string }>((resolve) => {
+      const proc = spawn(process.execPath, ["--import", "tsx", `--import=${preload}`, "--input-type=module", "-e", code], {
+        env: { ...process.env, LOOKAHEAD_CACHE_FILE: file },
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+      let out = "";
+      proc.stdout.on("data", (d) => (out += d));
+      proc.on("exit", (exitCode) => resolve({ code: exitCode, out }));
+    });
+  const seeded = await run(seededFile);
+  assert.equal(seeded.code, 0);
+  const seededState = JSON.parse(seeded.out) as { dfas: number; learned: number };
+  assert.ok(seededState.dfas > 0, "the shared parser holds DFAs");
+  assert.equal(seededState.learned, 0, "every prediction came from the seed");
+  assert.equal(readFileSync(seededFile, "utf8"), readFileSync(saved, "utf8"), "a process that learned nothing leaves the file");
+  const cold = await run(coldFile);
+  assert.equal(cold.code, 0);
+  assert.ok((JSON.parse(cold.out) as { learned: number }).learned > 0, "with no file the parser starts cold");
+  assert.equal(seedLookahead(freshHost(), coldFile), true, "the cold process saved at exit");
+});
