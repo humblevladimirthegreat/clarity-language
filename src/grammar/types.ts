@@ -563,7 +563,9 @@ export type GlyphClass = "digit";
  * - `letters`: one letter (`th` one) of a letter class: the letters a set's members (or those of its `jobs`, or all
  *   but its `notJobs`) are spelled with, or a {@link GlyphClass};
  * - `glyph`: one of these spellings, which no set holds (a written marker `#-`, the bracket `[`, `%*`);
- * - `shape`: the whole of another shape, by its name (a row's id);
+ * - `shape`: the whole of another shape, by its name: a reservation row's id; a rule of the shape rows ({@link ShapeRow}),
+ *   any one of its rows; or a rule of `src/parse/word.peggy` that stays hand-written, a key of `WORD_SHAPE_FNS` with
+ *   `ends` (the number body's three stems, a span's payload, a hook compound);
  * - `root`: a content root (`V(CV)+`, `th` one letter);
  * - `body`: a number body that the {@link NumberBody} picks out;
  * - `rest`: any letters, at least one.
@@ -585,7 +587,10 @@ export type ShapeAtom = { name?: string } & (
  *   reading at least one letter, with the `separator` part between two of them;
  * - `followedBy`, `notFollowedBy`: a lookahead, which reads nothing: the part does, or does not, match from here on;
  * - `capture`: the part, its text kept under its `name` for the fields;
- * - `check`: a named function ({@link WordShape}), a predicate on the word and the place reached, which reads nothing.
+ * - `check`: a named function ({@link WordShape}), a predicate on the word, the place reached and the parts read so
+ *   far, which reads nothing.
+ *
+ * The word's end, `WordEnd` in the word grammar, is `{ notFollowedBy: { rest: true } }`: no letter follows.
  */
 export type ShapePart =
   | ShapeAtom
@@ -601,21 +606,24 @@ export type ShapePart =
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
  * - `code`: the spelling the part read; `job`: the job of the set member it read;
- * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`);
+ * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
  * - `present`: whether the part read anything (an optional `plural`);
- * - `list`: what each time of a `repeat` read, in order (`rightRoots`); `letters`: the letters the part read, `th` one
+ * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
+ *   repeat read (a lateral's `leftRoots`); `letters`: the letters the part read, `th` one
  *   (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
  *   zone, else `l`);
  * - `carried`: a value the member the part read carries: the spelling of the member of `from` with its job (a spoken
- *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`);
+ *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`), or, on a part that
+ *   reads no set's member, the text it read (a writing mark's ending);
  * - `first`: the first of the values that is not missing, else the `default` (several parts that fill one field);
+ * - `given`: what a `shape` part's shape gives (its analysis), or the one `field` of it (a body's `ending`);
  * - `fn`: what a named function computes from the parts `of` names.
  */
 export type ShapeValue =
   | { code: string }
   | { job: string }
-  | { constant: string | number | boolean }
+  | { constant: string | number | boolean | readonly [] }
   | { present: string }
   | { list: string }
   | { letters: string }
@@ -623,16 +631,31 @@ export type ShapeValue =
   | { carried: string; from: string }
   | { carried: string; values: Record<string, string> }
   | { first: ShapeValue[]; default?: ShapeValue }
+  | { given: string; field?: string }
   | { fn: string; of?: string[] };
 
 /**
  * A word shape in the shape terms: its parts in spelling order, laid over the whole word; the fields of the word's
- * analysis, each read off parts by their names (a field whose value is missing or empty is dropped, by one rule for
- * every shape); `inherit`, the `shape` parts whose shapes' fields this shape takes over as its own; and its `priority`
- * where two shapes can match one string (the higher wins). A named function (a `check` part, a `fn` value) is a key of
+ * analysis, each read off parts by their names, keyed by its path in the analysis (`family.kind`) and written in the
+ * analysis's key order (a field whose value is missing or `false` is dropped, by one rule for every shape); `inherit`,
+ * the `shape` parts whose shapes' fields this shape takes over as its own, before its own fields; `value`, in place of
+ * fields, for a shape whose analysis is one value (a root's text, a host's roots); and its `priority` where two shapes
+ * can match one string (the higher wins). A named function (a `check` part, a `fn` value) is a key of
  * `WORD_SHAPE_FNS` (src/parse/word-shape-fns.ts), held as the functions that stay are (grammar-tables.md#functions-that-stay).
  */
-export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; priority?: number };
+export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; value?: ShapeValue; priority?: number };
+
+/**
+ * One shape row of the word grammar (grammar-tables.md#shape-rows): one alternative of a structural rule of
+ * `src/parse/word.peggy`, in the shape terms, as its generator will write it. The rows of a rule stand together in
+ * the rule's order, which their priorities state where two of them overlap (the higher first); a `shape` part names
+ * the rule, so any one of its rows. Every word the top-level rows give takes its text as `raw`, which no row states.
+ */
+export type ShapeRow = {
+  /** The rule, then the row's place among its rows from 1: `prefixedWord.4`. */
+  id: string;
+  shape: WordShape;
+};
 
 /** What the reader gives for a construction. */
 export type Reads = {
@@ -1200,6 +1223,8 @@ export type GrammarFile = {
   summaries?: JudgedVerdicts;
   /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
   unruledMessages?: UnruledMessage[];
+  /** The word grammar's shape rows ({@link ShapeRow}), each rule's rows together, in its order. */
+  wordShapes?: ShapeRow[];
 };
 
 /**

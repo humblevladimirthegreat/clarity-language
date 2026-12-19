@@ -5,7 +5,8 @@
 // with no `${`, or an array or object literal of literals. A name (`OTHER`, `OTHER.field`) may stand for another
 // constant, and a spread may spread one; a spread of anything else is a computed value. A function, a call (`new` and
 // tagged templates included), a template with `${`, a computed key and any other expression are findings.
-// Out of scope: types.ts, index.ts (the list of value imports), check.ts, check-word-shape.ts, check-slots.ts, expand.ts,
+// Out of scope: types.ts, index.ts (the list of value imports), check.ts, check-word-shape.ts, check-shape-rows.ts (the
+// shape rows' ids, priorities and overlaps), check-slots.ts, expand.ts,
 // registry.ts, render.ts, render-reserved.ts, rulings.ts (the agent-rulings ledger's reader), traits.ts (the trait values and `effectiveTraits`),
 // trait-badge.ts (the plain-words badge under a heading), stamp.ts (the section stamp in a heading's block),
 // teaching.ts and mark-teaching.ts (teaching witnesses: where one stands, and the bulk mark), add-verdicts.ts (the bulk
@@ -22,7 +23,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files directly under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "taught-rejections.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "taught-rejections.ts"]);
 
 const TABLES = "src/grammar";
 const TABLES_DIR = join(REPO_ROOT, TABLES);

@@ -345,6 +345,14 @@ function peg$parse(input, options) {
     probe_prefixedPlain: peg$parseprobe_prefixedPlain,
     probe_prefixedJoin: peg$parseprobe_prefixedJoin,
     probe_numberStem: peg$parseprobe_numberStem,
+    WritingNumberStem: peg$parseWritingNumberStem,
+    SpeechNumberStem: peg$parseSpeechNumberStem,
+    PoslessNumberStem: peg$parsePoslessNumberStem,
+    BracketedPayload: peg$parseBracketedPayload,
+    ForeignPayload: peg$parseForeignPayload,
+    hookCompound: peg$parsehookCompound,
+    GeneratedHookedJoinHook: peg$parseGeneratedHookedJoinHook,
+    PrefixedBody: peg$parsePrefixedBody,
   };
   let peg$startRuleFunction = peg$parsestart;
 
@@ -9517,7 +9525,15 @@ const peg$allowedStartRules = [
   "probe_prefixedX",
   "probe_prefixedPlain",
   "probe_prefixedJoin",
-  "probe_numberStem"
+  "probe_numberStem",
+  "WritingNumberStem",
+  "SpeechNumberStem",
+  "PoslessNumberStem",
+  "BracketedPayload",
+  "ForeignPayload",
+  "hookCompound",
+  "GeneratedHookedJoinHook",
+  "PrefixedBody"
 ];
 
 export {

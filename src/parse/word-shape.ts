@@ -1,17 +1,19 @@
-// A word shape laid over a string the word grammar or the lexicon rejects (after-the-tables.md#words): which
-// reservation rows' shapes the string has. The shape's parts, in the shape terms (grammar-tables.md#shape-terms), are
-// read off the raw letters, backtracking over the whole word, with no word grammar: `set` a member of a set, `letters`
-// one letter of a class, `glyph` a listed spelling, `shape` another shape, `root` a content root, `body` a number body
-// the part's `NumberBody` picks out, `rest` any letters left. The matcher answers which shapes a string has; it fills
-// no field and reads no priority, which the word grammar's generator reads.
+// A word shape laid over a string: which reservation rows' shapes a string the word grammar or the lexicon rejects has
+// (after-the-tables.md#words), and which shape rows of the word grammar (grammar-tables.md#shape-rows) lay over a
+// string. The shape's parts, in the shape terms (grammar-tables.md#shape-terms), are read off the raw letters,
+// backtracking over the whole word, with no word grammar: `set` a member of a set, `letters` one letter of a class,
+// `glyph` a listed spelling, `shape` another shape (a rule of the shape rows is any one of its rows, and a rule that
+// stays hand-written reads where its named function says), `root` a content root, `body` a number body the part's
+// `NumberBody` picks out, `rest` any letters left. The matcher answers which shapes a string has; it fills no field and
+// reads no priority, which the word grammar's generator reads.
 import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
-import type { NumberBody, ShapeAtom, ShapePart, WordShape } from "../grammar/types.js";
+import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
 import { type DataForms, FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { bodyMatches } from "./number-body.js";
 import type { LexWord } from "./types.js";
 import { parseNumberStem } from "./word.js";
-import { WORD_SHAPE_FNS, type WordShapeFn } from "./word-shape-fns.js";
+import { type PartSpans, WORD_SHAPE_FNS, type WordShapeFn } from "./word-shape-fns.js";
 
 /** A content root's letters: vowels, and the onsets a root reads between them (`Onset` in word.peggy). */
 const ROOT_VOWELS = "aeou";
@@ -97,7 +99,8 @@ function bodyEnds(text: string, from: number, body: NumberBody): number[] {
   return ends;
 }
 
-type Next = (at: number) => boolean;
+/** What comes after a part: the rest of the shape from `at`, with the spans of the parts the shape has read. */
+type Next = (at: number, parts: PartSpans) => boolean;
 
 /** The atoms' kinds, exactly one of which an atom has (`checkWordShape` holds a row's shape to it). */
 export const ATOM_KINDS = ["set", "letters", "glyph", "shape", "root", "body", "rest"] as const;
@@ -138,46 +141,84 @@ function atomEnds(text: string, from: number, atom: ShapeAtom): number[] {
 }
 
 /** `count` to `max` more times of `one`, each of which reads at least one letter, then `next`; `separator` between two. */
-function repeatFrom(at: number, count: number, min: number, max: number | undefined, one: (at: number, next: Next) => boolean, separator: ((at: number, next: Next) => boolean) | undefined, next: Next): boolean {
-  if (count >= min && next(at)) return true;
+function repeatFrom(at: number, parts: PartSpans, count: number, min: number, max: number | undefined, one: (at: number, parts: PartSpans, next: Next) => boolean, separator: ((at: number, parts: PartSpans, next: Next) => boolean) | undefined, next: Next): boolean {
+  if (count >= min && next(at, parts)) return true;
   if (max !== undefined && count >= max) return false;
-  const again: Next = (end) => end > at && repeatFrom(end, count + 1, min, max, one, separator, next);
-  return count > 0 && separator ? separator(at, (sepEnd) => one(sepEnd, again)) : one(at, again);
+  const again: Next = (end, read) => end > at && repeatFrom(end, read, count + 1, min, max, one, separator, next);
+  return count > 0 && separator ? separator(at, parts, (sepEnd, read) => one(sepEnd, read, again)) : one(at, parts, again);
 }
 
-function matchPart(text: string, part: ShapePart, at: number, next: Next, context: ShapeContext): boolean {
-  if ("seq" in part) return matchSequence(text, part.seq, 0, at, next, context);
-  if ("choice" in part) return part.choice.some((alternative) => matchPart(text, alternative, at, next, context));
-  if ("optional" in part) return matchPart(text, part.optional, at, next, context) || next(at);
+/** Where a hand-written rule a `shape` part names ends, started at `at`: its named function's `ends`. */
+function handWrittenEnds(text: string, name: string, at: number, context: ShapeContext): number[] | undefined {
+  return (context.fns ?? WORD_SHAPE_FNS)[name]?.ends?.(text, at);
+}
+
+function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, next: Next, context: ShapeContext): boolean {
+  // A named part keeps its span for the checks after it.
+  const name = "name" in part ? part.name : undefined;
+  const then: Next = name === undefined ? next : (end, read) => next(end, { ...read, [name]: { from: at, to: end } });
+  if ("seq" in part) return matchSequence(text, part.seq, 0, at, parts, then, context);
+  if ("choice" in part) return part.choice.some((alternative) => matchPart(text, alternative, at, parts, then, context));
+  if ("optional" in part) return matchPart(text, part.optional, at, parts, then, context) || next(at, parts);
   if ("repeat" in part) {
-    const one = (from: number, then: Next) => matchPart(text, part.repeat, from, then, context);
-    const separator = part.separator && ((from: number, then: Next) => matchPart(text, part.separator!, from, then, context));
-    return repeatFrom(at, 0, part.min ?? 1, part.max, one, separator, next);
+    const one = (from: number, read: PartSpans, after: Next) => matchPart(text, part.repeat, from, read, after, context);
+    const separator = part.separator && ((from: number, read: PartSpans, after: Next) => matchPart(text, part.separator!, from, read, after, context));
+    return repeatFrom(at, parts, 0, part.min ?? 1, part.max, one, separator, then);
   }
-  if ("followedBy" in part) return matchPart(text, part.followedBy, at, () => true, context) && next(at);
-  if ("notFollowedBy" in part) return !matchPart(text, part.notFollowedBy, at, () => true, context) && next(at);
-  if ("capture" in part) return matchPart(text, part.capture, at, next, context);
+  if ("followedBy" in part) return matchPart(text, part.followedBy, at, parts, () => true, context) && next(at, parts);
+  if ("notFollowedBy" in part) return !matchPart(text, part.notFollowedBy, at, parts, () => true, context) && next(at, parts);
+  if ("capture" in part) return matchPart(text, part.capture, at, parts, then, context);
   if ("check" in part) {
     const fn = (context.fns ?? WORD_SHAPE_FNS)[part.check];
     if (!fn?.test) throw new Error(`word shape: check ${part.check} is no named function with a test (WORD_SHAPE_FNS)`);
-    return fn.test(text, at) && next(at);
+    return fn.test(text, at, parts) && next(at, parts);
   }
   if ("shape" in part) {
+    // Another shape reads its own parts: the checks inside it see its spans, and this shape sees the part's.
     const shape = context.shapes?.get(part.shape);
-    if (!shape) throw new Error(`word shape: part ${part.name ?? "(unnamed)"} names the shape ${part.shape}, which is not given`);
-    return matchSequence(text, shape.parts, 0, at, next, context);
+    if (shape) return matchSequence(text, shape.parts, 0, at, {}, (end) => then(end, parts), context);
+    const ends = handWrittenEnds(text, part.shape, at, context);
+    if (!ends) throw new Error(`word shape: part ${part.name ?? "(unnamed)"} names the shape ${part.shape}, which is not given and is no hand-written rule (WORD_SHAPE_FNS)`);
+    return ends.filter((end) => cutOk(text, end)).some((end) => then(end, parts));
   }
-  return atomEnds(text, at, part).some((end) => next(end));
+  return atomEnds(text, at, part).some((end) => then(end, parts));
 }
 
-function matchSequence(text: string, parts: readonly ShapePart[], index: number, at: number, next: Next, context: ShapeContext): boolean {
-  if (index === parts.length) return next(at);
-  return matchPart(text, parts[index]!, at, (end) => matchSequence(text, parts, index + 1, end, next, context), context);
+function matchSequence(text: string, parts: readonly ShapePart[], index: number, at: number, read: PartSpans, next: Next, context: ShapeContext): boolean {
+  if (index === parts.length) return next(at, read);
+  return matchPart(text, parts[index]!, at, read, (end, after) => matchSequence(text, parts, index + 1, end, after, next, context), context);
 }
 
 /** Whether a word shape lays over the whole of `text`, part by part (backtracking). */
 export function matchWordShape(shape: WordShape, text: string, context: ShapeContext = {}): boolean {
-  return matchSequence(text, shape.parts, 0, 0, (end) => end === text.length, context);
+  return matchSequence(text, shape.parts, 0, 0, {}, (end) => end === text.length, context);
+}
+
+/** Every place a word shape laid from the start of `text` may end, in order: the prefixes of `text` it lays over. */
+export function wordShapeEnds(shape: WordShape, text: string, context: ShapeContext = {}): number[] {
+  const ends = new Set<number>();
+  matchSequence(text, shape.parts, 0, 0, {}, (end) => (ends.add(end), false), context);
+  return [...ends].sort((a, b) => a - b);
+}
+
+/** The rule a shape row is a row of: its id before the last `.` (`prefixedWord.4` is a row of `prefixedWord`). */
+export function ruleOf(row: Pick<ShapeRow, "id">): string {
+  const cut = row.id.lastIndexOf(".");
+  if (cut <= 0) throw new Error(`shape row ${row.id}: an id is <rule>.<n>`);
+  return row.id.slice(0, cut);
+}
+
+/** Each rule of the shape rows as one shape, by name: any one of its rows, in their order. */
+export function shapeRules(rows: readonly ShapeRow[]): Map<string, WordShape> {
+  const byRule = new Map<string, ShapeRow[]>();
+  for (const row of rows) byRule.set(ruleOf(row), [...(byRule.get(ruleOf(row)) ?? []), row]);
+  return new Map([...byRule].map(([rule, of]) => [rule, { parts: [{ choice: of.map((row) => ({ seq: row.shape.parts })) }] }]));
+}
+
+/** The ids of the rows of `rule` that lay over the whole of `text`, a `shape` part naming any rule of `rows`. */
+export function shapeRowMatches(text: string, rows: readonly ShapeRow[], rule: string, context: ShapeContext = {}): string[] {
+  const shapes = context.shapes ?? shapeRules(rows);
+  return rows.filter((row) => ruleOf(row) === rule && matchWordShape(row.shape, text, { ...context, shapes })).map((row) => row.id);
 }
 
 /** The ids of the rows whose `wordShape` lays over `text`; a `shape` part names one of these rows by its id. */

@@ -4,8 +4,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { checkWordShape } from "../grammar/check-word-shape.js";
+import { grammar as shapeRowsGrammar } from "../grammar/shape-rows.js";
 import type { WordShape } from "../grammar/types.js";
-import { matchWordShape, wordShapeMatches } from "./word-shape.js";
+import { matchWordShape, shapeRowMatches, shapeRules, wordShapeEnds, wordShapeMatches } from "./word-shape.js";
 
 /** A hook prefix with two hook vowels: `g-` + `e` `a` + `x` + root + ending (`geaxavuvul`). */
 const TWO_HOOK_VOWELS: WordShape = {
@@ -114,5 +116,45 @@ describe("wordShapeMatches", () => {
     assert.deepEqual(wordShapeMatches("z1,2m", rows), ["test.digitList"]);
     assert.deepEqual(wordShapeMatches("n", rows), ["test.ending"]);
     assert.deepEqual(wordShapeMatches("zradoxolamal", rows), []);
+  });
+});
+
+describe("the shape rows of the word grammar (grammar-tables.md#shape-rows)", () => {
+  const rows = shapeRowsGrammar.wordShapes;
+  const names = new Set([...shapeRules(rows).keys()]);
+
+  it("each row passes the shape check, naming rules of the rows and hand-written rules", () => {
+    const problems: string[] = [];
+    for (const row of rows) checkWordShape(row.shape, (message) => problems.push(`${row.id}: ${message}`), names);
+    assert.deepEqual(problems, []);
+  });
+
+  it("lays a rule's rows over a word by its rows, the checks and the hand-written rules included", () => {
+    const cases: [string, string, string[]][] = [
+      ["gl[azozon]", "writingSpan", ["writingSpan.1"]],
+      ["gl[=]", "writingSpan", []],
+      ["z+3", "freeNumber", ["freeNumber.1"]],
+      ["z+l", "freeNumber", []],
+      ["zragel", "freeNumber", ["freeNumber.2"]],
+      ["ar", "hook", ["hook.1"]],
+      ["zwazuduyel", "prefixedWord", ["prefixedWord.4"]],
+      ["hwazam", "prefixedWord", ["prefixedWord.3"]],
+      ["blabal", "prefixedWord", ["prefixedWord.2"]],
+      ["blerulal", "prefixedWord", ["prefixedWord.2"]],
+      ["ragel", "citation", ["citation.2"]],
+      ["=+", "citation", ["citation.2"]],
+      ["abalbbal", "citation", ["citation.4"]], ["zabalbbal", "prefixedWord", ["prefixedWord.4"]],
+      ["erulal", "citation", ["citation.4", "citation.5"]],
+      ["guwathamam", "prefixedWord", ["prefixedWord.4"]],
+      ["ragexabal", "citation", ["citation.1"]],
+    ];
+    for (const [text, rule, ids] of cases) assert.deepEqual(shapeRowMatches(text, rows, rule), ids, `${text} as ${rule}`);
+    assert.deepEqual(shapeRowMatches("guwathamam", rows, "xWord", { shapes: shapeRules(rows) }), [], "the PoS is no part of an x-word");
+    assert.deepEqual(shapeRowMatches("uwathamam", rows, "xWord"), ["xWord.4", "xWord.5"]);
+  });
+
+  it("gives every end of a shape laid from the start", () => {
+    const shapes = shapeRules(rows);
+    assert.deepEqual(wordShapeEnds(shapes.get("NounEnding")!, "ln", { shapes }), [1, 2]);
   });
 });

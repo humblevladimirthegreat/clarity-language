@@ -169,7 +169,7 @@ export type ParserTracerEvent
       readonly result: unknown;
     };
 
-export type StartRuleNames = "start" | "words" | "probe_writingSpan" | "probe_freeNumber" | "probe_hook" | "probe_prefixedWord" | "probe_citation" | "probe_prefixedX" | "probe_prefixedPlain" | "probe_prefixedJoin" | "probe_numberStem";
+export type StartRuleNames = "start" | "words" | "probe_writingSpan" | "probe_freeNumber" | "probe_hook" | "probe_prefixedWord" | "probe_citation" | "probe_prefixedX" | "probe_prefixedPlain" | "probe_prefixedJoin" | "probe_numberStem" | "WritingNumberStem" | "SpeechNumberStem" | "PoslessNumberStem" | "BracketedPayload" | "ForeignPayload" | "hookCompound" | "GeneratedHookedJoinHook" | "PrefixedBody";
 export interface ParseOptions<T extends StartRuleNames = "start"> {
   /**
    * String or object that will be attached to the each `LocationRange` object
@@ -248,6 +248,46 @@ declare function ParseFunction<Options extends ParseOptions<"probe_prefixedJoin"
 ): any;
 
 declare function ParseFunction<Options extends ParseOptions<"probe_numberStem">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"WritingNumberStem">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"SpeechNumberStem">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"PoslessNumberStem">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"BracketedPayload">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"ForeignPayload">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"hookCompound">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"GeneratedHookedJoinHook">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"PrefixedBody">>(
   input: string,
   options?: Options,
 ): any;

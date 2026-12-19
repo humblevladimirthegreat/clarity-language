@@ -75,7 +75,9 @@ function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field)
   } else if ("glyph" in atom) {
     if (atom.glyph.length === 0 || atom.glyph.some((g) => g === "")) field(`${at} glyph names no spelling`);
   } else if ("body" in atom) checkBody(atom.body, `${at} body`, field);
-  else if ("shape" in atom && !scope.shapes?.has(atom.shape)) field(`${at} names the shape ${atom.shape}, which no row with a wordShape is`);
+  else if ("shape" in atom && !scope.shapes?.has(atom.shape) && !WORD_SHAPE_FNS[atom.shape]?.ends) {
+    field(`${at} names the shape ${atom.shape}, which is no shape given and no hand-written rule of WORD_SHAPE_FNS`);
+  }
   if (kinds[0] === "rest" && (atom as { rest: unknown }).rest !== true) field(`${at} rest is not true`);
 }
 
@@ -109,16 +111,18 @@ function valueRefs(value: ShapeValue): { parts: string[]; fns: string[] } {
   if ("fn" in value) return { parts: value.of ?? [], fns: [value.fn] };
   if ("constant" in value) return { parts: [], fns: [] };
   if ("carried" in value) return { parts: [value.carried], fns: [] };
+  if ("given" in value) return { parts: [value.given], fns: [] };
   const [ref] = Object.values(value) as string[];
   return { parts: [ref!], fns: [] };
 }
 
-/** A row's `wordShape`: each part passes ({@link walkPart}), and each field, `inherit` and priority holds. */
+/** A row's `wordShape`: each part passes ({@link walkPart}), and each field, `value`, `inherit` and priority holds. */
 export function checkWordShape(shape: WordShape, field: Field, shapes?: ReadonlySet<string>): void {
   const scope: ShapeScope = { ...(shapes && { shapes }), names: new Set() };
   if (!Array.isArray(shape.parts) || shape.parts.length === 0) field("wordShape names no part");
   for (const part of shape.parts ?? []) walkPart(part, "wordShape", scope, field);
-  for (const [key, value] of Object.entries(shape.fields ?? {})) {
+  if (shape.value && shape.fields) field("wordShape gives both a value and fields; a shape's analysis is one or the other");
+  for (const [key, value] of [...Object.entries(shape.fields ?? {}), ...(shape.value ? [["value", shape.value] as const] : [])]) {
     const refs = valueRefs(value);
     for (const ref of refs.parts) if (!scope.names.has(ref)) field(`wordShape field ${key} reads the part ${ref}, which the shape does not name`);
     for (const fn of refs.fns) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape field ${key} names the function ${fn}, which is no key of WORD_SHAPE_FNS`);

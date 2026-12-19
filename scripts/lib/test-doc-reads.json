@@ -4918,7 +4918,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "96bd0951789c",
+    "hash": "a13debe43d07",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4992,6 +4992,24 @@
   "src/grammar/rulings.test.ts": {
     "hash": "f600bd5a69a5",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/shape-rows-corpus.test.ts": {
+    "hash": "37db809f1ecd",
+    "reads": [
+      "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/shape-rows.test.ts": {
+    "hash": "396eb965243d",
+    "reads": [
+      "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6762,7 +6780,7 @@
     "tracked": true
   },
   "src/parse/word-shape.test.ts": {
-    "hash": "dd62655705a9",
+    "hash": "6b25f243c5ad",
     "reads": [
       "tsconfig.json"
     ],
