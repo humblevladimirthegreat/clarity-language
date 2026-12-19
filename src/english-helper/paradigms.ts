@@ -6,6 +6,7 @@
  * is shown whole, never matched as a cue.
  */
 import { BANDS, type Band } from "../lint/learning-order.js";
+import { stripFormTags } from "../forms/form-tag.js";
 
 /**
  * One table row: the sections it links (`page.md#slug`, canonical), its band (from the Stage
@@ -39,6 +40,7 @@ export type Reach = (typeof REACHES)[number];
 
 /** Split a table line into its cells, on pipes outside code spans (`a|b` in backticks stays one cell). */
 export function tableCells(line: string): string[] {
+  line = stripFormTags(line);
   const cells: string[] = [];
   let cell = "";
   let code = false;
@@ -105,7 +107,7 @@ export function parseParadigmBlocks(
     const line = lines[k]!;
     if (/^\s*```/.test(line)) fence = !fence;
     if (fence) continue;
-    const h = /^#{1,6}\s+(.*?)\s*(?:\{#[^}]+\})?$/.exec(line);
+    const h = /^#{1,6}\s+(.*?)\s*(?:\{#[^}]+\})?$/.exec(stripFormTags(line));
     if (h) heading = h[1]!;
     if (!line.startsWith("|") || !/^\|[\s:|-]+\|$/.test(lines[k + 1] ?? "")) continue;
     const header = tableCells(line);

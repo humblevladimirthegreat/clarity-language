@@ -2,6 +2,7 @@
  * Anchor ids a grammar page publishes: explicit `<a id="…">` plus VitePress
  * heading slugs (default mdit-vue `slugify`, or a `{#custom}` heading id).
  */
+import { stripFormTags } from "../forms/form-tag.js";
 
 const rControl = /[\u0000-\u001f]/g;
 const rSpecial = /[\s~`!@#$%^&*()\-_+=[\]{}|\;:"'“”‘’<>,.?/]+/g;
@@ -22,7 +23,7 @@ export function headingSlug(text: string): string {
 
 /** Heading text as rendered (markdown emphasis, code ticks, and links stripped). */
 export function headingText(raw: string): string {
-  return raw
+  return stripFormTags(raw)
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[`*]/g, "")
     .replace(/<[^>]+>/g, "")

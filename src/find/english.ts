@@ -13,6 +13,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { extractTranslationExercises } from "../lint/morph-gloss-docs.js";
 import { pageSections, sectionAt, type Band } from "../lint/learning-order.js";
 import { fillSelf } from "../learner-name.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import { posEnglishLemmaList, type PublishedRow } from "../lexicon-search.js";
 import { type EntryKind } from "./entry-kinds.js";
 
@@ -108,7 +109,7 @@ function stem(word: string): string {
 
 /** Markdown emphasis, code ticks, links, and tags removed. */
 export function plainText(text: string): string {
-  return text
+  return stripFormTags(text)
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]+>/g, " ")
     .replace(/[`*]/g, "")
@@ -130,7 +131,7 @@ function isDividerRow(line: string): boolean {
 }
 
 function splitRow(line: string): string[] {
-  const t = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  const t = stripFormTags(line).trim().replace(/^\|/, "").replace(/\|$/, "");
   return t.split(/(?<!\\)\|/).map((cell) => cell.trim());
 }
 
@@ -178,7 +179,7 @@ function firstLink(cell: string): string | undefined {
 type Heading = { level: number; text: string; id?: string | undefined };
 
 function heading(line: string): Heading | undefined {
-  const m = line.match(/^(#{1,6})\s+(.*?)\s*(?:\{#([^}]+)\})?\s*$/);
+  const m = stripFormTags(line).match(/^(#{1,6})\s+(.*?)\s*(?:\{#([^}]+)\})?\s*$/);
   return m ? { level: m[1]!.length, text: m[2]!, id: m[3] } : undefined;
 }
 

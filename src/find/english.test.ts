@@ -6,7 +6,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { listMarkdown } from "../markdown-files.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
 import { dataPath } from "../repo-paths.js";
-import { collectEnglishEntries, collectRootEntries, lintRecipeTables, searchEnglish, tokens } from "./english.js";
+import { collectEnglishEntries, collectRootEntries, lintRecipeTables, plainText, searchEnglish, tokens } from "./english.js";
 
 const tables = loadDefaultTables();
 
@@ -194,5 +194,11 @@ describe("recipe table harvest", () => {
     const pages = listMarkdown("docs/grammar").filter((f) => /\/(english|say-[a-z-]+)\.md$/.test(f));
     assert.ok(pages.length > 1);
     assert.deepEqual(pages.flatMap((f) => lintRecipeTables(readFileSync(f, "utf8"), f)), []);
+  });
+});
+
+describe("fragment tags", () => {
+  it("plainText reads a tagged span as the untagged one", () => {
+    assert.equal(plainText("a `xa`{data-form=a.b} b"), "a xa b");
   });
 });

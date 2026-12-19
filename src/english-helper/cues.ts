@@ -6,6 +6,7 @@
  */
 import type { EnglishEntry } from "../find/english.js";
 import { plainText } from "../find/english.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import type { Band } from "../lint/learning-order.js";
 
 /** One grammar job an English cue can do: a row of a doc table, with the section that teaches it. */
@@ -84,7 +85,8 @@ const BARE_VOWELS = /^[aeiou]{1,3}$/;
  */
 function namedSection(sections: ReadonlyMap<string, { title: string }>, page: string, cue: string): { link: string; forms: string[] } | undefined {
   let best: { link: string; title: string } | undefined;
-  for (const [link, { title }] of sections) {
+  for (const [link, { title: rawTitle }] of sections) {
+    const title = stripFormTags(rawTitle);
     if (!link.startsWith(`${page}#`) || title.replace(/\s*\(.*\)\s*$/, "").replace(/[`*]/g, "").toLowerCase() !== cue.toLowerCase()) continue;
     if (!best || link.length < best.link.length) best = { link, title };
   }

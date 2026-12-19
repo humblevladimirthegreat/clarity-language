@@ -12,6 +12,7 @@
  *   morph-gloss lines.
  */
 import { anchorTags, grammarHeadings } from "./grammar-anchors.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import { PRACTICE_H3_RE, isPracticeBoundary } from "./practice-sections.js";
 
 export const LEAD_ID = "(lead)";
@@ -48,7 +49,7 @@ export function pageSections(markdown: string): PageSections {
 }
 
 function sectionText(section: Section): string {
-  return section.lines.join("\n").replace(/\s+$/, "");
+  return stripFormTags(section.lines.join("\n")).replace(/\s+$/, "");
 }
 
 // ---------------------------------------------------------------------------
@@ -161,7 +162,7 @@ function fenceMask(lines: readonly string[]): boolean[] {
 
 function headingItems(markdown: string): Item[] {
   const lines = splitLines(markdown);
-  return grammarHeadings(markdown).map((h) => ({ text: lines[h.line]!.trimEnd(), line: h.line }));
+  return grammarHeadings(markdown).map((h) => ({ text: stripFormTags(lines[h.line]!.trimEnd()), line: h.line }));
 }
 
 function lineAt(markdown: string, offset: number): number {
