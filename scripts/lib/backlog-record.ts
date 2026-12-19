@@ -110,6 +110,28 @@ export const pauseSchema = z.strictObject({ by: whoSchema, at: z.string() });
 export type Pause = z.infer<typeof pauseSchema>;
 
 /**
+ * What an abort leaves of a story (`backlog abort`): `requeue`, `todo` with its priority; `remove`, removed; `turn-down`,
+ * turned down; `to-idea`, cut back to an idea (`ideas.md#dropping-and-cutting-back`).
+ */
+export const ABORT_THENS = ["requeue", "remove", "turn-down", "to-idea"] as const;
+export type AbortThen = (typeof ABORT_THENS)[number];
+
+/**
+ * An abort waiting for the runner (`backlog abort` of a story a live runner holds, or one with `--retro`): the user's
+ * reason, what it leaves of the story, `force` when the story may be removed though another names it in `after`,
+ * `retro` when the runner runs the story's retro first, and who aborted it and when (an ISO time).
+ */
+export const abortMarkSchema = z.strictObject({
+  reason: z.string().trim().min(1),
+  then: z.enum(ABORT_THENS),
+  force: z.literal(true).optional(),
+  retro: z.literal(true).optional(),
+  by: whoSchema,
+  at: z.iso.datetime(),
+});
+export type AbortMark = z.infer<typeof abortMarkSchema>;
+
+/**
  * A story's record: its lifecycle, its priority (null when it has none), whether its retro is skipped, and when it was
  * created (an ISO time; null when unknown). `staged` holds the priorities set for stories whose files are not on main
  * yet, by story id: they wait on the record of the story whose run branch holds those files, and become records of
@@ -120,7 +142,8 @@ export type Pause = z.infer<typeof pauseSchema>;
  * first (`backlog-sizes.ts`); a record with none has no key. `last` marks a story the runner starts only when no other
  * story can start (`pickStory`, `queues.md#last-stories`); a record with no key is not marked. `cut` is a cut of the
  * story (`CutMark`), and `paused` its pause (`Pause`), which holds it at its next step boundary with its slot freed;
- * both sit outside `life`, so the runner's writes of the life never touch them, and a record with no key has none.
+ * `abort` is an abort the runner is still to carry out (`AbortMark`). All three sit outside `life`, so the runner's
+ * writes of the life never touch them, and a record with no key has none.
  */
 export const storyRecordSchema = z
   .strictObject({
@@ -135,6 +158,7 @@ export const storyRecordSchema = z
     sizes: z.array(sizeChangeSchema).optional(),
     cut: cutMarkSchema.optional(),
     paused: pauseSchema.optional(),
+    abort: abortMarkSchema.optional(),
   })
   .superRefine((record, ctx) => {
     const staged = Object.keys(record.staged);

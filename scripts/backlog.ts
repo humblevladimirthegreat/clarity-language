@@ -46,7 +46,10 @@ import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { inCloud } from "./lib/run-story-cloud.ts";
-import { clearCut, readCut, writeCut } from "./lib/story-cut.ts";
+import { clearCut, readCut, readPause, setPause, writeCut } from "./lib/story-cut.ts";
+import { abortRun, type AbortMark, ideaPath, readAbort, storyToIdea, writeAbort } from "./lib/story-abort.ts";
+import { landableCut } from "./lib/handoff-check.ts";
+import { assertNever } from "../src/assert.ts";
 import { claimOf } from "./lib/run-story-claim.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { md, p, queueLines, nextLines, urgentLines, readyLines, showJson, showLines, graphLines } from "./lib/backlog-views.ts";
@@ -77,6 +80,35 @@ function send(root: Checkout, command: Command, by: Who, git?: GitRun): void {
 }
 
 const removed = (kind: "story" | "epic", id: string): Command => ({ kind: "removed", subject: { kind, id } });
+
+/** Whether a live runner holds story `id` in one of its slots. */
+const heldByRunner = (root: Checkout, id: string): boolean => isRunning(root).running && (readLock(root)?.stories ?? []).includes(id);
+
+/**
+ * Why `what` (a command's name) is refused for story `id` in the cloud or claimed by a session build, with what to do
+ * instead (`backlog.md#turning-down`); null for a story that is neither.
+ */
+function ownedRefusal(root: Checkout, id: string, what: string): string | null {
+  if (inCloud(root, id)) return `story ${id}: ${what} refused: ${CLOUD_OWNED}; stop that session from its URL and let its watcher land or stop it (\`cloud-runs.md\`), or end a launch that never fired with \`npm run run-story -- ${id} --cancel\`, then ${what} it here`;
+  if (claimOf(root, id)) return `story ${id}: ${what} refused: ${SESSION_OWNED}; have that session stop (\`npm run run-story -- ${id} --session --stop\`) or hand the story to the runner (\`--session --release\`), then ${what} it here`;
+  return null;
+}
+
+/** Throws `ownedRefusal`'s line when there is one. */
+function refuseOwned(root: Checkout, id: string, what: string): void {
+  const why = ownedRefusal(root, id, what);
+  if (why) throw new Error(why);
+}
+
+/** Story `id` of `backlog`, or a throw naming a story that does not parse or is missing. */
+function storyNamed(backlog: Backlog, id: string): Story {
+  const s = backlog.stories.find((x) => x.id === id);
+  if (!s) throw new Error(backlog.unparsed.includes(id) ? `story \`${id}\` does not parse` : `no story \`${id}\``);
+  return s;
+}
+
+/** The stories of `backlog` whose `after` names story `id`. */
+const namedInAfter = (backlog: Backlog, id: string): string[] => backlog.stories.filter((x) => x.after.includes(id)).map((x) => x.id);
 
 /**
  * The command that gives story `id` priority `value` (null takes it away). A story whose file `main` does not
@@ -183,13 +215,27 @@ const setReviewTier = (kind: string, what: string) => (body: string[]): string[]
  * `## Turned down` line, since a refill is only the epic asking for more stories. Refuses one that has started, and one named
  * in another story's `after`.
  */
-function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who): string[] {
+function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who, force = false): string[] {
   if (s.status !== "todo" || stateOf(root, s.id).takenUp !== undefined) throw new Error(`refill ${s.id} has started`);
-  const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
-  if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  const blocked = namedInAfter(backlog, s.id);
+  if (blocked.length && !force) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
   send(root, removed("story", s.id), by);
   rmSync(storyFile(root, s.id));
   return [`deleted refill ${s.id}`];
+}
+
+/**
+ * The epic that turns story `s` down: its name, its file and how a refusal names it. Throws for a lone story, an epic
+ * with no file, and one with no `## Turned down` section, writing nothing.
+ */
+function turnDownEpic(root: Checkout, s: Story): { epic: string; file: string; what: string } {
+  if (s.epic === null) throw new Error(`story \`${s.id}\` is a lone story: only a standing epic's story is turned down`);
+  const epic = md(s.epic);
+  const file = findEpic(root, epicFile(epic));
+  if (!file) throw new Error(`no epic \`${epic}\` in an epic folder`);
+  const what = `epic \`${epic}\``;
+  editSection(readFileSync(file, "utf8"), "Turned down", what, (lines) => lines);
+  return { epic, file, what };
 }
 
 /**
@@ -198,26 +244,22 @@ function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who): st
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
  * A refill story takes `turnDownRefill`. A story in the cloud or claimed by a session build is refused whichever
  * way, in the store's words, since its session owns its run. Checks everything before it writes; `ledger` is the ledger page.
+ * `force`, from an abort's `--force`, turns down a story another names in `after`.
  */
-function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
-  const s = backlog.stories.find((x) => x.id === args.id);
-  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who, force = false): string[] {
+  const s = storyNamed(backlog, args.id);
   const owned = inCloud(root, s.id) ? CLOUD_OWNED : claimOf(root, s.id) ? SESSION_OWNED : null;
   if (owned) throw new Error(`story ${s.id}: ${args.reverted && s.kind !== REFILL_KIND ? "turn-down --reverted" : "removed"} refused: ${owned}`);
-  if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by);
+  if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by, force);
   if (args.reverted) {
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
     if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);
   } else {
-    if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is turned down${s.status === "done" ? " (a reverted one takes `--reverted`)" : ""}`);
-    const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
-    if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+    if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is turned down${s.status === "done" ? " (a reverted one takes `--reverted`)" : `; one under way is turned down through \`npm run backlog -- abort ${s.id} "<reason>" --turn-down\``}`);
+    const blocked = namedInAfter(backlog, s.id);
+    if (blocked.length && !force) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
   }
-  if (s.epic === null) throw new Error(`story \`${s.id}\` is a lone story: only a standing epic's story is turned down`);
-  const epic = md(s.epic);
-  const file = findEpic(root, epicFile(epic));
-  if (!file) throw new Error(`no epic \`${epic}\` in an epic folder`);
-  const what = `epic \`${epic}\``;
+  const { epic, file, what } = turnDownEpic(root, s);
   const line = `- ${backlog.today}, \`${s.id}\`, ${s.kind ? `\`${s.kind}\`` : "no kind"}${args.reverted ? ", reverted" : ""}: ${args.reason}`;
   let text = editSection(readFileSync(file, "utf8"), "Turned down", what, addTurnedDown(line));
   if (args.reverted) text = editSection(text, "Kinds", what, setReviewTier(s.kind!, what));
@@ -240,16 +282,16 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
  * (<reason>)`, then its record from the store, and writes no `## Turned down` line. With `mergedInto`, the story it was
  * merged into takes its priority when it has none. Refuses a story that has started, one in the cloud, claimed by a
  * session build or held by the live runner, and one another story names in `after`. Checks everything before it writes.
+ * `abort`, from an abort that has removed the run, skips the live runner's check, and with `force` the `after` one.
  */
-function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "remove" }>, by: Who, git: GitRun): string[] {
-  const s = backlog.stories.find((x) => x.id === args.id);
-  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
-  if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is removed`);
+function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "remove" }>, by: Who, git: GitRun, abort: { force: boolean } | null = null): string[] {
+  const s = storyNamed(backlog, args.id);
+  if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is removed${s.status === "done" ? "" : `; one under way is removed through \`npm run backlog -- abort ${s.id} "<reason>" --remove\``}`);
   if (inCloud(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${CLOUD_OWNED}`);
   if (claimOf(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${SESSION_OWNED}`);
-  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
-  const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
-  if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  if (!abort && heldByRunner(root, s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
+  const blocked = namedInAfter(backlog, s.id);
+  if (blocked.length && !abort?.force) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
   let target: Story | null = null;
   if (args.mergedInto !== null) {
     if (args.mergedInto === s.id) throw new Error(`\`--merged-into\` names \`${s.id}\` itself`);
@@ -273,15 +315,28 @@ function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs
   return out;
 }
 
+/** What takes the rest of a cut, as `cut` says it: `rest`'s words. */
+const REST_WORDS: Record<CutCommand["rest"], string> = { story: "a new story takes the rest", idea: "the rest is cut back to an idea", drop: "the rest is dropped" };
+
+type CutCommand = Extract<BacklogArgs, { command: "cut" }>;
+
+/** The **Landable cut:** line of story `id`'s handoff as `run/<id>` commits it, or null when the branch has no handoff or the handoff no such line. */
+function branchLandableCut(root: Checkout, id: string, git: GitRun): string | null {
+  const shown = git(root, "show", `refs/heads/${runBranch(id)}:${PLANS_ACTIVE_DIR}/${id}.md`);
+  return shown.ok ? landableCut(shown.out) : null;
+}
+
 /**
  * Cuts story `args.id`, as `by` (`queues.md#cutting-a-story`): writes its cut mark on its record in the store, which the
  * runner reads before the story's next phase and runs that phase as its final one; with `clear`, takes the mark off.
  * Refuses a story that has not started, is merging or is done, and one in the cloud or claimed by a session build,
- * whose runs read no mark. A mark there already is replaced, so a cut phase that reached no landable cut gets another.
+ * whose runs read no mark (`ownedRefusal`). A mark there already is replaced, so a cut phase that reached no landable
+ * cut gets another. With `now`, the live runner ends the phase under way at once and lands the landable cut its
+ * handoff names: refused for a story no live runner holds, and for a handoff on `run/<id>` that names no cluster as its
+ * **Landable cut:** (`branchLandableCut`). Its first line says that uncommitted work in the run worktree is thrown away.
  */
-function cutStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "cut" }>, by: Who, git: GitRun, now: () => Date): string[] {
-  const s = backlog.stories.find((x) => x.id === args.id);
-  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+function cutStory(root: Checkout, backlog: Backlog, args: CutCommand, by: Who, git: GitRun, now: () => Date): string[] {
+  const s = storyNamed(backlog, args.id);
   if (args.clear) {
     if (!clearCut(root, s.id, by)) throw new Error(`story \`${s.id}\` has no cut to clear`);
     return [`story ${s.id}'s cut is taken off, by ${by}: it runs on from its next phase`];
@@ -289,13 +344,127 @@ function cutStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
   if (s.status === "todo") throw new Error(`story \`${s.id}\` has not started: drop it with \`remove\` or \`turn-down\` instead`);
   if (s.status === "finishing") throw new Error(`story \`${s.id}\` is merging already: its phases are done`);
   if (s.status === "done") throw new Error(`story \`${s.id}\` is done`);
-  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: cut refused: ${CLOUD_OWNED}`);
-  if (claimOf(root, s.id)) throw new Error(`story ${s.id}: cut refused: ${SESSION_OWNED}`);
+  refuseOwned(root, s.id, "cut");
+  const held = heldByRunner(root, s.id);
+  const out: string[] = [];
+  if (args.now) {
+    const other = `plain \`npm run backlog -- cut ${s.id} "<reason>"\` runs its next phase as its final one, and \`abort\` lands nothing`;
+    if (!held) throw new Error(`story \`${s.id}\` has no phase under way in a live runner, so \`--now\` has nothing to end: ${other}`);
+    const cut = branchLandableCut(root, s.id, git);
+    const cluster = cut === null ? null : /^(C\d+)\b/.exec(cut)?.[1] ?? null;
+    if (cluster === null) throw new Error(`story \`${s.id}\`'s handoff on ${runBranch(s.id)} ${cut === null ? "has no **Landable cut:** line" : `names no landable cut (\`${cut}\`)`}, so \`--now\` has nothing to land: ${other}`);
+    const at = relative(root, worktreePath(s.id, root)).replace(/\\/g, "/");
+    out.push(`uncommitted work in ${at} is thrown away: the live runner ends the phase under way now and resets ${runBranch(s.id)} to ${cluster}'s last commit`);
+  }
   const before = readCut(root, s.id);
-  writeCut(root, s.id, { reason: args.reason!, rest: args.rest, by, at: now().toISOString() }, by);
-  const out = [`story ${s.id} is cut, by ${by}: ${args.reason}${before ? ` (replacing its cut${before.phase ? ` at phase ${before.phase}` : ""})` : ""}`, "  recorded in the store: its next phase runs as its final one, and a new story takes the rest"];
-  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) out.push("  the live runner reads the mark before the story's next phase; a phase under way runs on to its end first, and a runner launched before `backlog cut` existed needs a reload (`npm run run-queue -- --reload`)");
+  writeCut(root, s.id, { reason: args.reason!, rest: args.rest, by, at: now().toISOString(), ...(args.now ? { now: true as const } : {}) }, by);
+  out.push(`story ${s.id} is cut${args.now ? " now" : ""}, by ${by}: ${args.reason}${before ? ` (replacing its cut${before.phase ? ` at phase ${before.phase}` : ""})` : ""}`);
+  out.push(`  recorded in the store: ${args.now ? "the branch lands at its landable cut once the gate passes" : "its next phase runs as its final one"}, and ${REST_WORDS[args.rest]}`);
+  if (held && !args.now) out.push("  the live runner reads the mark before the story's next phase; a phase under way runs on to its end first, and a runner launched before `backlog cut` existed needs a reload (`npm run run-queue -- --reload`)");
   return out;
+}
+
+/**
+ * Pauses story `id` (`on`) or takes its pause off, as `by` (`queues.md#cutting-a-story`): the runner holds a paused
+ * story at its next step boundary, with no stop recorded and its slot freed, and takes it up again once the pause is
+ * off. Refuses a story that has not started, is merging or is done, one paused already, one in the cloud or claimed by
+ * a session build (`ownedRefusal`), and an unpause of a story with no pause.
+ */
+function pauseStory(root: Checkout, backlog: Backlog, id: string, on: boolean, by: Who): string[] {
+  const s = storyNamed(backlog, id);
+  const pause = readPause(root, s.id);
+  if (!on) {
+    if (pause === null) throw new Error(`story \`${s.id}\` is not paused`);
+    setPause(root, s.id, false, by);
+    return [`story ${s.id}'s pause is taken off, by ${by}: the runner takes it up again at its next pick`];
+  }
+  if (s.status === "todo") throw new Error(`story \`${s.id}\` has not started, so it has nothing to pause: \`priority ${s.id} none\` or \`last ${s.id} on\` holds a story back`);
+  if (s.status === "finishing") throw new Error(`story \`${s.id}\` is merging: a merge once begun runs on`);
+  if (s.status === "done") throw new Error(`story \`${s.id}\` is done`);
+  refuseOwned(root, s.id, "pause");
+  if (pause !== null) throw new Error(`story \`${s.id}\` is paused already, by ${pause.by} at ${pause.at}`);
+  setPause(root, s.id, true, by);
+  const out = [`story ${s.id} is paused, by ${by}: it holds at its next step boundary, with no stop recorded and its slot freed; \`npm run backlog -- unpause ${s.id}\` takes it up again`];
+  if (heldByRunner(root, s.id)) out.push("  the live runner holds it once the step under way ends; a runner launched before `backlog pause` existed needs a reload (`npm run run-queue -- --reload`)");
+  return out;
+}
+
+type AbortCommand = Extract<BacklogArgs, { command: "abort" }>;
+
+/** What an abort leaves of the story, as its lines say it. */
+const THEN_WORDS: Record<AbortMark["then"], string> = { requeue: "todo again with its priority", remove: "removed", "turn-down": "turned down", "to-idea": "cut back to an idea" };
+
+/**
+ * Aborts story `args.id`, as `by` (`queues.md#cutting-a-story`): lands nothing, and leaves the story as `args.then`
+ * says. Refuses a story that has not started or is done, one in the cloud or claimed by a session build
+ * (`ownedRefusal`), one merging in the live runner or whose branch `main` holds already, one another story names in
+ * `after` unless `force`, and an outcome that would be refused (`turnDownEpic`; an idea file there already), having
+ * written nothing. A story a live runner holds, or an abort with `retro`, is recorded as the story's abort mark for the
+ * runner, which ends a phase under way at once and runs `finishAbort`; any other is carried out here. Its first line
+ * says that uncommitted work in the run worktree is thrown away.
+ */
+function abortStory(root: Checkout, backlog: Backlog, args: AbortCommand, by: Who, git: GitRun, now: () => Date): string[] {
+  const s = storyNamed(backlog, args.id);
+  if (s.status === "todo") throw new Error(`story \`${s.id}\` has not started, so it has no run to abort: \`remove\` or \`turn-down\` drops it`);
+  if (s.status === "done") throw new Error(`story \`${s.id}\` is done`);
+  refuseOwned(root, s.id, "abort");
+  const held = heldByRunner(root, s.id);
+  if (s.status === "finishing" && held) throw new Error(`story \`${s.id}\` is merging in the live runner: a merge once begun runs on`);
+  if (s.status === "finishing" && git(root, "merge-base", "--is-ancestor", `refs/heads/${runBranch(s.id)}`, "refs/heads/main").ok) throw new Error(`story \`${s.id}\`'s branch is in \`main\` already: settle it with \`npm run backlog -- doctor\``);
+  const blocked = namedInAfter(backlog, s.id);
+  if (blocked.length && !args.force) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}: \`--force\` aborts it all the same`);
+  if (args.then === "turn-down" && s.kind !== REFILL_KIND) turnDownEpic(root, s);
+  if (args.then === "to-idea" && existsSync(join(root, ideaPath(s.id)))) throw new Error(`${ideaPath(s.id)} exists already, so story \`${s.id}\` cannot be cut back to it`);
+  const mark: AbortMark = { reason: args.reason, then: args.then, ...(args.force ? { force: true as const } : {}), ...(args.retro ? { retro: true as const } : {}), by, at: now().toISOString() };
+  const at = relative(root, worktreePath(s.id, root)).replace(/\\/g, "/");
+  const out = [
+    `uncommitted work in ${at} is thrown away, and ${runBranch(s.id)} is deleted once its tip is tagged \`aborted/${s.id}/<date>\``,
+    `story ${s.id} is aborted, by ${by}: ${args.reason}; it is left ${THEN_WORDS[args.then]}`,
+  ];
+  if (blocked.length) out.push(`  ${blocked.join(", ")} still name${blocked.length === 1 ? "s" : ""} it in \`after\``);
+  if (held || args.retro) {
+    writeAbort(root, s.id, mark, by, git);
+    const runner = held ? "the live runner ends its phase under way at once, then" : isRunning(root).running ? "the live runner, at its next pick," : "no runner is live, so the abort waits for the runner's next start, which";
+    out.push(`  recorded in the store: ${runner} ${args.retro ? "runs its retro and " : ""}carries it out${held ? "; a runner launched before `backlog abort` existed needs a reload (`npm run run-queue -- --reload`)" : ""}`);
+    return out;
+  }
+  return [...out, ...finishAbort(root, s.id, git, now, mark)];
+}
+
+/**
+ * Carries out story `id`'s abort, `mark` or the one on its record (`readAbort`), once no phase of it is under way: the
+ * run goes (`abortRun`, which leaves the story `todo`), then the story is left as `mark.then` says, as `mark.by`:
+ * requeued, removed (`removeStory`), turned down (`turnDown`) or cut back to an idea (`storyToIdea`). The runner calls
+ * it for a mark it holds (C4, after the retro of an abort with `retro`). An outcome that fails after the run is gone
+ * throws, naming the command that finishes it. Gives a line for each step.
+ */
+export function finishAbort(root: Checkout, id: string, git: GitRun = realGit, now: () => Date = () => new Date(), given: AbortMark | null = null): string[] {
+  const mark = given ?? readAbort(root, id, git);
+  if (mark === null) throw new Error(`story \`${id}\` has no abort to carry out`);
+  const out = abortRun(root, id, mark, git, now);
+  const reason = `aborted: ${mark.reason}`;
+  const finish = (command: string, step: () => string[]): string[] => {
+    try {
+      return step().map((line) => (line.startsWith("  ") ? line : `  ${line}`));
+    } catch (e) {
+      throw new Error(`${out.map((l) => l.trim()).join("; ")}; story ${id} is todo again, but ${(e as Error).message}: finish with \`npm run backlog -- ${command}\``);
+    }
+  };
+  const then = mark.then;
+  switch (then) {
+    case "requeue": {
+      const priority = storeFor(root, { git }).story(storyId(id))?.priority?.value ?? null;
+      return [...out, `  story ${id} is todo again, ${priority === null ? "with no priority" : `priority ${priority}`}`];
+    }
+    case "remove":
+      return [...out, ...finish(`remove ${id} "<reason>"`, () => removeStory(root, loadBacklog(root, now(), git), { command: "remove", id, reason, mergedInto: null }, mark.by, git, { force: mark.force === true }))];
+    case "turn-down":
+      return [...out, ...finish(`turn-down ${id} "<reason>"`, () => turnDown(root, loadBacklog(root, now(), git), { command: "turn-down", id, reason, reverted: false }, join(root, relative(REPO_ROOT, LEDGER_PATH)), mark.by, mark.force === true))];
+    case "to-idea":
+      return [...out, ...finish(`abort ${id}`, () => storyToIdea(root, id, mark.reason, mark.by, git, now))];
+    default:
+      return assertNever(then, "abort outcome");
+  }
 }
 
 /**
@@ -315,7 +484,7 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
   // The store refuses a story in the cloud or claimed by a session build; said here, in its words, before any file is written.
   if (inCloud(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: ${CLOUD_OWNED}`);
   if (claimOf(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: ${SESSION_OWNED}`);
-  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
+  if (heldByRunner(root, s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
   const from = `${STORIES_DIR}/${s.id}.md`;
   const to = `${DONE_STORIES_DIR}/${s.id}.md`;
   const handoff = `${PLANS_ACTIVE_DIR}/${s.id}.md`;
@@ -789,6 +958,10 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
         return { lines: removeStory(root, backlog, args, by, git), code: 0 };
       case "cut":
         return { lines: cutStory(root, backlog, args, by, git, now), code: 0 };
+      case "pause":
+        return { lines: pauseStory(root, backlog, args.id, args.on, by), code: 0 };
+      case "abort":
+        return { lines: abortStory(root, backlog, args, by, git, now), code: 0 };
       case "done":
         return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {

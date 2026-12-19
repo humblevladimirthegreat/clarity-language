@@ -4,8 +4,9 @@
  * --stale` naming the commit that deleted a path; `backup` and `restore` in a clone with a bare origin; `migrate`,
  * written in a repo and dry in a folder that is no repo; `decide` committing answers; `review` committing the ledger
  * and a follow-up; and `done` committing the story's
- * move, with the ledger, the run state and the run worktree; `remove` committing the story file's deletion; and `refill --urgent` committing an urgent refill beside an
- * open full one. The checkout fixture lives here, so the scene's hash
+ * move, with the ledger, the run state and the run worktree; `remove` committing the story file's deletion; `cut --now`
+ * reading the handoff on the run branch; `abort` tagging and removing the run, requeued or cut back to an idea; and
+ * `refill --urgent` committing an urgent refill beside an open full one. The checkout fixture lives here, so the scene's hash
  * covers it; the test builds its own checkouts with it.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +23,8 @@ import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, must, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
-import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, IDEAS_DIR, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { writeLock } from "../runner-lock.ts";
 import { AGENT_DECISIONS_HEADER } from "../agent-decisions.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
@@ -198,6 +200,12 @@ export const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH).replace(/\\/g, "/");
 export const HANDOFF = `${PLANS_ACTIVE_DIR}/a.md`;
 export const RUN_STATE = `${RUN_STATE_DIR}/a/state.json`;
 
+/** The clock of the `abort` scenes, which name the day in the tag. */
+export const ABORT_AT = "2026-12-19T09:00:00.000Z";
+
+/** A handoff whose **Landable cut:** line says `cut`. */
+const handoffWith = (cut: string): string => `# a\n\n**Status:** IN PROGRESS\n\n**Landable cut:** ${cut}\n\n## Work map\n`;
+
 /** A hook fire in story `a`'s run state. */
 export const FIRE = JSON.stringify({ t: "2026-12-10T10:00:00.000Z", hook: "h", kind: "nudge", session: "s" });
 
@@ -209,7 +217,7 @@ type DoneRun = { root: string; at: Checkout; calls: string[] } & ReturnType<type
  * keeps `tmp/` out as the repo's does; its run lays the same files again with a seeded store, then acts. With `worktree`,
  * the setup adds story `a`'s run worktree on branch `run/a`, and the run writes a hook fire in its run state.
  */
-function doneScene<T>(stories: Story[], extra: Record<string, string>, act: (d: DoneRun) => T, worktree = false): Scene<T> & { run: (c: SceneContext) => T } {
+function doneScene<T>(stories: Story[], extra: Record<string, string>, act: (d: DoneRun) => T, worktree = false, now?: () => Date): Scene<T> & { run: (c: SceneContext) => T } {
   const files = { ...checkoutFiles(stories), [HANDOFF]: "# a\n", ...extra };
   const setup = (s: SceneSetup): void => void s.git("worktree", "add", "-q", "-b", "run/a", ".claude/worktrees/a");
   return {
@@ -228,7 +236,7 @@ function doneScene<T>(stories: Story[], extra: Record<string, string>, act: (d: 
         }
         const calls: string[] = [];
         const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
-        return act({ root, at, calls, ...clis(root, logged) });
+        return act({ root, at, calls, ...clis(root, logged, now) });
       }),
   };
 }
@@ -580,6 +588,62 @@ export const SCENES = defineScenes("cli-backlog", {
     const priorities = ["b", "c"].map((id) => storeFor(at).story(storyId(id))?.priority?.value ?? null);
     return { runs, files, events: written(at), priorities, again: agentCli("remove", "a", "again") };
   }),
+  /**
+   * `cut --now` of running stories `a` and `b`, which a live runner (this process, in the lock) holds: `run/a`'s handoff
+   * says `Landable cut: none (…)`, so `a` is refused; `run/b`'s names `C1`, so `b`'s cut is recorded. The lines, the git
+   * calls, and `b`'s mark.
+   */
+  cutNow: {
+    repo: { files: { ...checkoutFiles([story("a", { status: "running" }), story("b", { status: "running" })]), ".gitignore": "tmp/\n" } },
+    setup: (s) => {
+      for (const [id, cut] of [["a", "none (C2 is half made)"], ["b", "C1 (D1 holds through it)"]]) {
+        s.git("checkout", "-q", "-b", `run/${id}`);
+        s.commit({ [`${PLANS_ACTIVE_DIR}/${id}.md`]: handoffWith(cut!) }, `${id}: phase 1 handoff`);
+        s.git("checkout", "-q", "-");
+      }
+    },
+    ignore: [{ path: "tmp", why: "the runner lock, which names the pid of the process that records or replays" }],
+    run: ({ root, git }) =>
+      cases(root, (lay) => {
+        const at = lay([story("a", { status: "running" }), story("b", { status: "running" })]);
+        writeLock(root, { pid: process.pid, started: null, merged: [], stories: ["a", "b"] });
+        const calls: string[] = [];
+        const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+        const { agentCli } = clis(root, logged, () => new Date(ABORT_AT));
+        const a = agentCli("cut", "a", "stop", "--now");
+        const b = agentCli("cut", "b", "stop", "--now", "--rest", "idea");
+        return { a, b, calls, mark: storeFor(at).story(storyId("b"))?.cut };
+      }),
+  },
+  /**
+   * `abort` as an agent of running story `a` (priority 3), its run state committed, its handoff on `main` and an
+   * untracked file in its run worktree: tagged, the worktree and branch removed, the handoff and run state deleted in a
+   * commit, and the story requeued. The lines, the git calls, whether the run state and the handoff are left, and the record.
+   */
+  abortRequeue: doneScene(
+    [story("a", { status: "running", priority: 3 })],
+    { [RUN_STATE]: "{}\n" },
+    ({ root, at, calls, agentCli }) => {
+      writeFileSync(join(root, ".claude/worktrees/a/notes.md"), "notes\n");
+      const out = agentCli("abort", "a", "wrong design");
+      const record = storeFor(at).story(storyId("a"));
+      const left = [`${RUN_STATE_DIR}/a`, HANDOFF].map((rel) => existsSync(join(root, rel)));
+      return { out, calls, left, record: { status: record?.life.status, priority: record?.priority?.value }, events: written(at) };
+    },
+    true,
+    () => new Date(ABORT_AT),
+  ),
+  /** `abort --to-idea` of running story `a`, with its run worktree: the idea file it writes, whether the story file is left, and its record. */
+  abortToIdea: doneScene(
+    [story("a", { status: "running" })],
+    {},
+    ({ root, at, agentCli }) => {
+      const out = agentCli("abort", "a", "not now", "--to-idea");
+      return { out, idea: readFileSync(join(root, IDEAS_DIR, "a.md"), "utf8"), story: existsSync(join(root, STORIES_DIR, "a.md")), record: storeFor(at).story(storyId("a")) };
+    },
+    true,
+    () => new Date(ABORT_AT),
+  ),
   /** `scripts/brief.ts` committed, then deleted in `main`'s last commit; `scripts/kept.ts` on disk, and the Source's items naming both. */
   stale: {
     repo: { files: { "scripts/brief.ts": "// a brief\n" } },

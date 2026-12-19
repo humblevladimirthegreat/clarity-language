@@ -180,6 +180,18 @@ describe("each command", () => {
     assert.deepEqual([Object.hasOwn(at.stories[storyId("s")]!, "cut"), Object.hasOwn(at.stories[storyId("s")]!, "paused")], [false, false]);
   });
 
+  it("records an abort for the runner beside the life, and on `aborted` puts the story back to todo with its stop lifted, its marks gone and its priority kept", () => {
+    const mark = { reason: "wrong design", then: "requeue", retro: true, by: "user", at: AT } as const;
+    const priority = { value: 2, by: "user", at: AT } as const;
+    let at = apply(of({ s: rec(running, { priority, cut: { reason: "r", rest: "story", by: "user", at: AT }, paused: { by: "ui", at: AT } }) }), { kind: "abort-set", id: "s", mark }, "user");
+    at = apply(at, { kind: "stopped", id: "s", reason: "a gate failed" }, "runner");
+    assert.deepEqual(at.stories[storyId("s")]!.abort, mark);
+    at = apply(at, { kind: "aborted", id: "s" }, "user");
+    const record = at.stories[storyId("s")]!;
+    assert.deepEqual([record.life.status, "stop" in record.life, "takenUp" in record.life, record.priority], ["todo", false, false, priority]);
+    assert.deepEqual(["cut", "paused", "abort"].map((key) => Object.hasOwn(record, key)), [false, false, false]);
+  });
+
   it("sets a story's and an epic's priority, to a number or to none, recording each writer", () => {
     let at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
@@ -471,6 +483,8 @@ const samples: Sample = (() => {
     "cut-set": { from: story(running), command: { kind: "cut-set", id: "s", mark: { reason: "scope grew", rest: "idea", by: "user", at: AT, now: true } } },
     "cut-cleared": { from: story(running, { cut: { reason: "r", rest: "story", by: "user", at: AT } }), command: { kind: "cut-cleared", id: "s" } },
     "pause-set": { from: story(running), command: { kind: "pause-set", id: "s", on: true } },
+    "abort-set": { from: story(running), command: { kind: "abort-set", id: "s", mark: { reason: "wrong design", then: "to-idea", force: true, by: "user", at: AT } } },
+    aborted: { from: story(running), command: { kind: "aborted", id: "s" } },
     resize: { from: story(todo), command: { kind: "resize", id: "s", from: 2, to: 4, reason: "the map", after: null, phase: null } },
     removed: { from: story(todo), command: { kind: "removed", subject: { kind: "story", id: "s" } } },
     "cloud-launched": { from: story(todo), command: { kind: "cloud-launched", id: "s" } },
