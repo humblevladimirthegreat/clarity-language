@@ -15,8 +15,15 @@
 // - the job has more than MEM_GUARD_MAX_PROCS processes (default 250; a full verify has about 75);
 // - the job holds more than MEM_GUARD_MAX_MB of memory (default 60% of the machine's; a full verify holds about 12 GB,
 //   its test shards, which the build runs after its other jobs; 2026-12-19, cold, on a 31 GB machine);
-// - the machine has less than MEM_GUARD_FLOOR_MB available (default 8% of its memory, at least 2 GB) and the job
-//   holds 1 GB or more, so a small run beside someone else's runaway is left alone.
+// - the machine has less than MEM_GUARD_FLOOR_MB available (default 8% of its memory, at least 2 GB), the job holds
+//   1 GB or more, so a small run beside someone else's runaway is left alone, and no other guarded job holds more, so
+//   the floor stops the one job whose stop frees the most, not every job that reads the floor (on 2026-12-19 the
+//   floor stopped ten verifies in 45 minutes, three of them holding under 2 GB). The guards learn each other's memory
+//   from a shared folder, `mem-guard-jobs/` beside the log (readingsDir): each guard writes its job's memory there at
+//   every reading (writeReading) and removes it when it ends; under the floor it reads the others' (peerReadings),
+//   leaving out a reading over READING_STALE_MS old or whose guard is gone. A guard whose job is not the largest
+//   leaves it running and checks again at its next reading, once the largest job's guard has stopped it. A guard with
+//   no log has no folder and judges its job alone.
 // To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
 // another, then SIGKILL to them all. It prints one report on the job's stderr. It ends when the job has no process left.
 //
@@ -31,7 +38,7 @@
 // `token-report --around` read it. MEM_GUARD=0 turns the guard off.
 // Outside Linux (no /proc) there is no guard.
 import { spawn } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { memGuardLogPath } from "./heavy-lock.mjs";
@@ -43,6 +50,13 @@ const TICK_MS = 50;
 const SCAN_EVERY = 5;
 /** The memory a job must hold before the machine's floor stops it. */
 const FLOOR_SHARE_MB = 1024;
+/** The folder of the guards' readings, beside the log (readingsDir). */
+const READINGS_DIR = "mem-guard-jobs";
+/**
+ * Age past which another guard's reading counts for nothing: a guard reads every quarter second, so a reading this old
+ * is a guard that has stopped reading.
+ */
+export const READING_STALE_MS = 5000;
 /** The `oom_score_adj` of a job's processes (0 is the default; higher dies first). */
 const OOM_SCORE_ADJ = "500";
 
@@ -125,14 +139,59 @@ export function jobMb(job, proc) {
 const gb = (mb) => `${(mb / 1024).toFixed(1)} GB`;
 
 /**
- * Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it. `reason` is the
- * kind (`processes`, `memory`, `floor`), `text` the words of the report.
+ * Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it while no other
+ * guarded job holds more. `mark` is the job's own, `peers` the other jobs' readings (peerReadings); of two jobs that
+ * hold the same, the one whose mark sorts first is the largest. `reason` is the kind (`processes`, `memory`, `floor`),
+ * `text` the words of the report.
  */
-export function verdict({ procs, heldMb, availableMb }, { maxProcs, maxMb, floorMb }) {
+export function verdict({ procs, heldMb, availableMb, mark = "", peers = [] }, { maxProcs, maxMb, floorMb }) {
   if (procs > maxProcs) return { reason: "processes", text: `it has ${procs} processes, over the limit of ${maxProcs} (MEM_GUARD_MAX_PROCS)` };
   if (heldMb > maxMb) return { reason: "memory", text: `it holds ${gb(heldMb)} of memory, over the limit of ${gb(maxMb)} (MEM_GUARD_MAX_MB)` };
-  if (availableMb < floorMb && heldMb >= FLOOR_SHARE_MB) return { reason: "floor", text: `the machine has ${gb(availableMb)} of memory left, under the floor of ${gb(floorMb)} (MEM_GUARD_FLOOR_MB), and it holds ${gb(heldMb)}` };
-  return null;
+  if (availableMb >= floorMb || heldMb < FLOOR_SHARE_MB) return null;
+  const larger = peers.find((p) => p.heldMb > heldMb || (p.heldMb === heldMb && p.mark < mark));
+  if (larger) return null;
+  const others = peers.length ? `, the most of the ${peers.length + 1} guarded jobs` : "";
+  return { reason: "floor", text: `the machine has ${gb(availableMb)} of memory left, under the floor of ${gb(floorMb)} (MEM_GUARD_FLOOR_MB), and it holds ${gb(heldMb)}${others}` };
+}
+
+/** The folder of the guards' readings for log `log`: `mem-guard-jobs/` beside it. */
+export function readingsDir(log) {
+  return join(dirname(log), READINGS_DIR);
+}
+
+/** Writes job `mark`'s reading into `dir`: its guard's pid, the memory the job holds, and when (ms). A reader never sees half a file. */
+export function writeReading(dir, mark, { pid, heldMb, at }) {
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${mark}.json`);
+  writeFileSync(`${file}.${pid}.tmp`, `${JSON.stringify({ pid, heldMb, at })}\n`);
+  renameSync(`${file}.${pid}.tmp`, file);
+}
+
+/** Removes job `mark`'s reading from `dir`, when it is there. */
+export function dropReading(dir, mark) {
+  rmSync(join(dir, `${mark}.json`), { force: true });
+}
+
+/**
+ * The readings in `dir` of every job but `mark`, each `{ mark, heldMb }`, leaving out one taken before `now` less
+ * READING_STALE_MS and one whose guard `alive` says is gone.
+ */
+export function peerReadings(dir, mark, now, alive) {
+  if (!existsSync(dir)) return [];
+  const peers = [];
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".json") || name === `${mark}.json`) continue;
+    let reading;
+    try {
+      reading = JSON.parse(readFileSync(join(dir, name), "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+      continue; // fallback: optional data: its guard removed it between the listing and the read
+    }
+    if (now - reading.at > READING_STALE_MS || !alive(reading.pid)) continue;
+    peers.push({ mark: name.slice(0, -".json".length), heldMb: reading.heldMb });
+  }
+  return peers;
 }
 
 /** The job's most common command lines, most common first, each with its count. */
@@ -244,6 +303,16 @@ const realSys = {
     }
   },
   pause: (ms) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms),
+  alive: (pid) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (error) {
+      if (error?.code === "EPERM") return true;
+      if (error?.code !== "ESRCH") throw error;
+      return false; // fallback: optional data: the guard that wrote the reading is gone, so the reading counts for nothing
+    }
+  },
 };
 
 /**
@@ -279,6 +348,11 @@ if (process.argv[1] === GUARD) {
   const most = { procs: 0, heldMb: 0 };
   let leastAvailableMb = Infinity;
   const note = log ? notePath(log, mark) : null;
+  const readings = log ? readingsDir(log) : null;
+  const end = () => {
+    if (readings) dropReading(readings, mark);
+    process.exit(0);
+  };
   const logged = (stop) => {
     if (!log) return;
     const record = guardRecord({ at: new Date().toISOString(), checkout, command: name, most, leastAvailableMb, limits, stop, note: takeNote(note) });
@@ -294,14 +368,17 @@ if (process.argv[1] === GUARD) {
     if (!scan(job, realProc).size) {
       if (most.procs && logsEnd(most, limits, always)) logged(null);
       else takeNote(note);
-      process.exit(0);
+      end();
     }
     const heldMb = jobMb(job, realProc);
     const { availableMb } = parseMeminfo(readFileSync("/proc/meminfo", "utf8"));
     most.procs = Math.max(most.procs, job.members.size);
     most.heldMb = Math.max(most.heldMb, heldMb);
     leastAvailableMb = Math.min(leastAvailableMb, availableMb);
-    const found = verdict({ procs: job.members.size, heldMb, availableMb }, limits);
+    if (readings) writeReading(readings, mark, { pid: process.pid, heldMb, at: Date.now() });
+    // The others' readings are read only under the floor, the one verdict that weighs them.
+    const peers = readings && availableMb < limits.floorMb ? peerReadings(readings, mark, Date.now(), realSys.alive) : [];
+    const found = verdict({ procs: job.members.size, heldMb, availableMb, mark, peers }, limits);
     if (!found) return;
     const stopped = stopJob(job, realProc, realSys);
     const text = report(name, root, found.text, stopped);
@@ -312,7 +389,7 @@ if (process.argv[1] === GUARD) {
       if (error?.code !== "EPIPE") throw error;
       // fallback: optional data: nobody reads the job's stderr any more; the log holds the record
     }
-    process.exit(0);
+    end();
   };
   check();
   setInterval(check, every);

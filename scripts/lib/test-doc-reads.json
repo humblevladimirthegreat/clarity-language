@@ -1680,7 +1680,7 @@
     "tracked": true
   },
   "scripts/lib/mem-guard.test.ts": {
-    "hash": "f11c29bb15c0",
+    "hash": "a39eea3820ce",
     "reads": [
       "tsconfig.json"
     ],
