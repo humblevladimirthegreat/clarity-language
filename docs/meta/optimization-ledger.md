@@ -4338,3 +4338,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm test -- .*run-queue/` or `hook diagnose-background`
 - **Status:** trial
 - **Runs:**
+
+### OPT-121 Session build starts the closing full verify with an hour's timeout
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `9c0545ccf`, `tips-from_gloss-index-lazy-roots.md` #1
+- **Cause:** in `gloss-index-lazy-roots` the session build started its closing `npm run verify` in the background with the default 10-minute Bash timeout, then stopped it (ToolSearch, TaskStop) and started it again with an hour: three turns at about 268k context, about 57k weighted avoidable; *Landing* step 1 of `session-builds.md` did not say how to start it, and only the baseline's line in `conducting.md#quiet-verification` gave the timeout
+- **Change:** `docs/meta/procedures/session-builds.md` (*Landing* step 1: run the full verify with `run_in_background` and a Bash timeout of 3600000 ms, as for the baseline)
+- **Expected:** about 57k weighted tokens per session build
+- **Watch:** session builds at landing: whether the full `npm run verify` is started once with `run_in_background` and a 3600000 ms timeout, or stopped and started again
+- **Harm:** a full verify that hangs for the hour where a shorter timeout would have stopped it sooner
+- **Probe:** `session-build: bash /^(sleep [0-9]+; )?pgrep -af "scripts\/verify/` or `session-build: bash /^npm run verify 2>&1/`
+- **Status:** trial
+- **Runs:**
