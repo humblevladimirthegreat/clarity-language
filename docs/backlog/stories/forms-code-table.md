@@ -2,8 +2,7 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-word-grammar",
-    "forms-word-drill"
+    "forms-word-grammar"
   ],
   "related": [],
   "effort": "high",
