@@ -3160,7 +3160,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "51600bcc9c2d",
+    "hash": "0bd102b85bd0",
     "reads": [
       "src/parse/word.peggy",
       "tsconfig.json"
@@ -6767,7 +6767,7 @@
     "tracked": true
   },
   "src/parse/word-blocks.test.ts": {
-    "hash": "3256663275c0",
+    "hash": "0d5bf2da4b4e",
     "reads": [
       "src/parse/word.peggy",
       "tsconfig.json"
@@ -6811,7 +6811,7 @@
     "tracked": true
   },
   "src/parse/word-shape-rules.test.ts": {
-    "hash": "4efa5ecd6f9c",
+    "hash": "d69ba7f347b5",
     "reads": [
       "tsconfig.json"
     ],

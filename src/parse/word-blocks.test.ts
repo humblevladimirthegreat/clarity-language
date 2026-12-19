@@ -21,26 +21,29 @@ describe("word grammar blocks", () => {
   });
 
   it("writes a rule's members longest first, each returning its job's code", () => {
-    assert.deepEqual(blockOf(grammar, "StandInCoda"), [
-      "StandInCoda",
-      '  = "rth" { return "rth"; }',
-      '  / "rl" { return "rl"; }',
+    assert.deepEqual(blockOf(grammar, "Ending"), [
+      "Ending",
+      '  = "rl" { return "rl"; }',
       '  / "rm" { return "rm"; }',
       '  / "rn" { return "rn"; }',
+      '  / "l" { return "l"; }',
+      '  / "m" { return "m"; }',
+      '  / "n" { return "n"; }',
+      '  / "r" { return "r"; }',
     ]);
   });
 
   it("spells a rule in another inventory and still returns the default code", () => {
-    const traded = movedFormInventory(defaultFormInventory(), "parser.JOIN_SERIES", new Map([["a", "ao"], ["ao", "a"]]), "traded");
-    const block = blockOf(fillWordGrammar(grammar, traded), "JoinSeries");
-    assert.ok(block.includes('  = "a" { return "ao"; }') || block.includes('  / "a" { return "ao"; }'), block.join("\n"));
-    assert.ok(block.some((line) => line.endsWith('"ao" { return "a"; }')), block.join("\n"));
+    const traded = movedFormInventory(defaultFormInventory(), "form.letter", new Map([["a", "e"], ["e", "a"]]), "traded");
+    const block = blockOf(fillWordGrammar(grammar, traded), "Vowel");
+    assert.ok(block.includes('  = "e" { return "a"; }') || block.includes('  / "e" { return "a"; }'), block.join("\n"));
+    assert.ok(block.some((line) => line.endsWith('"a" { return "e"; }')), block.join("\n"));
   });
 
   it("refuses a block with no markers, a close with no open, an unknown block, and one left open", () => {
-    assert.throws(() => blockSpans(grammar.replace(/\/\/ generated: forms Pos\n((?:.*\n)*?)\/\/ \/generated\n/, "$1")), /block Pos has no markers/);
-    assert.throws(() => blockSpans(grammar.replace("// generated: forms Pos\n", "")), /a block's close with no open/);
+    assert.throws(() => blockSpans(grammar.replace(/\/\/ generated: forms Ending\n((?:.*\n)*?)\/\/ \/generated\n/, "$1")), /block Ending has no markers/);
+    assert.throws(() => blockSpans(grammar.replace("// generated: forms Ending\n", "")), /a block's close with no open/);
     assert.throws(() => blockSpans(`// generated: forms Nothing\n// /generated\n${grammar}`), /no generated block Nothing/);
-    assert.throws(() => blockSpans(`${grammar}\n// generated: forms Pos\n`), /Pos/);
+    assert.throws(() => blockSpans(`${grammar}\n// generated: forms Ending\n`), /Ending/);
   });
 });

@@ -1,11 +1,10 @@
-// The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 35 structural rules of
-// src/parse/word.peggy that state a word's shape, as a row in the shape terms, in the rule's order. Two inline choices
-// whose order matters are rules of their own, which is the same PEG: `PlainRoot` (a cluster root before a plain one)
-// and `CitedCompound` (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays
-// hand-written (src/parse/word-shape-fns.ts): the number body's three stems, a span's payload, a hook compound and the
-// hooked join's generated hooks. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. The rules of
-// `GENERATED_SHAPE_RULES` (src/parse/word-shape-rules.ts) are generated from their rows into the grammar; the rows of
-// the rest mirror rules still written by hand, and the rows check lays them over the grammar.
+// The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 37 rules of
+// src/parse/word.peggy that state a word's shape, as a row in the shape terms, in the rule's order. Two choices whose
+// order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and `CitedCompound`
+// (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written
+// (src/parse/word-shape-fns.ts): the number body's three stems, a span's payload, a hook compound and the hooked join's
+// generated hooks. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. Every rule of these rows is
+// generated from them into the grammar (src/parse/word-shape-rules.ts), with the word's `raw` and the probes.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -17,27 +16,31 @@ export const grammar = {
     { id: "Word.4", shape: { parts: [{ name: "word", shape: "prefixedWord" }], value: { given: "word" } } },
     { id: "Word.5", shape: { parts: [{ name: "word", shape: "citation" }], value: { given: "word" } } },
 
+    // A writing span: a role letter (or hosted `gl-`, `bl-`), its marks, and a bracketed payload (`[]` `()`; `<>` is
+    // foreign / opaque); a `[]` or `()` span of `=` alone is no word.
     {
       id: "writingSpan.1",
       shape: {
-        parts: [{ name: "pos", set: "form.roleLetter", jobs: ["adjective"] }, { set: "form.wordMark", jobs: ["hosted"] }, { optional: { name: "marks", shape: "WritingMarks" } }, { name: "bracketed", shape: "BracketedPayload" }, { notFollowedBy: { rest: true } }, { check: "spanNotBlank" }],
+        parts: [{ name: "pos", set: "form.roleLetter", jobs: ["adjective"] }, { set: "form.wordMark", jobs: ["hosted"] }, { optional: { name: "marks", shape: "WritingMarks" } }, { name: "bracketed", shape: "BracketedPayload" }, { notFollowedBy: { rest: true } }, { check: "spanNotBlank", of: ["bracketed"] }],
         fields: { pos: { code: "pos" }, gl: { constant: true }, ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
       },
     },
     {
       id: "writingSpan.2",
       shape: {
-        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "marks", shape: "WritingMarks" } }, { name: "bracketed", shape: "BracketedPayload" }, { notFollowedBy: { rest: true } }, { check: "spanNotBlank" }],
+        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "marks", shape: "WritingMarks" } }, { name: "bracketed", shape: "BracketedPayload" }, { notFollowedBy: { rest: true } }, { check: "spanNotBlank", of: ["bracketed"] }],
         inherit: ["role"],
         fields: { ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
       },
     },
     { id: "WritingMarks.1", shape: { parts: [{ name: "marks", repeat: { glyph: ["^@", "@", "~"] } }], value: { list: "marks" } } },
 
+    // Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels). A written word with
+    // nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body).
     {
       id: "freeNumber.1",
       shape: {
-        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody" }, { optional: { name: "plural", shape: "PluralSuffix" } }],
+        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }],
         inherit: ["role"],
         fields: { ending: { first: [{ carried: "mark", values: { "~": "m", "@": "n", "=": "r" } }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { given: "mark" } },
       },
@@ -52,6 +55,7 @@ export const grammar = {
     },
     { id: "WritingEndingMark.1", shape: { parts: [{ name: "mark", glyph: ["~", "@", "="] }], value: { code: "mark" } } },
 
+    // Hooks: prefix-less, the ending required; -r on a simplex vowel, an extra-noun point-back, or a range hook; no -x.
     { id: "hook.1", shape: { parts: [{ name: "form", shape: "HookForm" }, { notFollowedBy: { rest: true } }], fields: { ending: { fn: "lastLetter", of: ["form"] }, "family.kind": { constant: "hook" }, "family.form": { given: "form" } } } },
     { id: "HookForm.1", shape: { parts: [{ name: "form", capture: { seq: [{ set: "form.vowelSeries" }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] } }], value: { code: "form" } } },
 
@@ -65,7 +69,7 @@ export const grammar = {
     {
       id: "prefixedWord.2",
       shape: {
-        parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }, { name: "body", shape: "PrefixedBody" }, { check: "blBodyOk" }],
+        parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }, { name: "body", shape: "PrefixedBody" }, { check: "blBodyOk", of: ["body"] }],
         fields: { pos: { code: "pos" }, bl: { constant: true }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
       },
     },
@@ -80,7 +84,7 @@ export const grammar = {
     {
       id: "prefixedWord.4",
       shape: {
-        parts: [{ name: "pos", set: "form.roleLetter" }, { name: "body", shape: "PrefixedBody" }, { check: "bodyPosOk" }],
+        parts: [{ name: "pos", set: "form.roleLetter" }, { name: "body", shape: "PrefixedBody" }, { check: "bodyPosOk", of: ["pos", "body"] }],
         fields: { pos: { code: "pos" }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
         priority: 1,
       },
@@ -92,6 +96,9 @@ export const grammar = {
     { id: "PrefixedBody.5", shape: { parts: [{ name: "body", shape: "hookedJoin" }], value: { given: "body" } } },
     { id: "PrefixedBody.6", shape: { parts: [{ name: "body", shape: "joinMarker" }], value: { given: "body" } } },
 
+    // Tag pronouns (pronouns.md#tag-pronouns): role letter + `w` + tag vowel + ending (`zwal` assign, `zwar` recall,
+    // `zwam` share). Roots start with a vowel, so a `w` right after the role letter is always this marker. A stacked
+    // vowel is two tags at once (`zwaor` *A and O*). enforce.ts keeps the slots and endings.
     {
       id: "tagWord.1",
       shape: {
@@ -99,6 +106,9 @@ export const grammar = {
         fields: { ending: { code: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "tag" }, "family.vowels": { letters: "vowels" } },
       },
     },
+    // Say words (feelings.md#say-words): `w` + label reach + whose say (`z` / `d` / `b` / `v`) + answer vowel + **-l** /
+    // **-m** / **-r** (`hwavam`, `hwadum`). A consonant after the reach vowel keeps it apart from a tag (`zwar`). Only on
+    // `/h/`: elsewhere the shape is a role pointer's.
     {
       id: "sayWord.1",
       shape: {
@@ -205,6 +215,10 @@ export const grammar = {
       },
     },
 
+    // Hooked join: extra-noun hook vowel(s) + the hook's ending (`m` the zone, `r` point back; **-l** unwritten) + `x` +
+    // join vowel(s) + join ending (`zexual` *everyone at …*, `zemxuam`, `zerxarx`; hooks.md#hooked-joins). After the seam
+    // a hook prefix has a root (vowel, consonant, vowel), and this has only vowels and an ending, so the two never meet.
+    // The join's **-n** and stand-in codas have no reading here, nor `l` or `n` before the seam.
     {
       id: "hookedJoin.1",
       shape: {
@@ -212,13 +226,15 @@ export const grammar = {
         fields: { ending: { code: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" }, "family.hook": { given: "hook" } },
       },
     },
+    // A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and
+    // ending, which classify.ts rejects or reads as written.
     { id: "HookedJoinHook.1", shape: { parts: [{ name: "hook", shape: "GeneratedHookedJoinHook" }, { followedBy: { set: "form.wordMark", jobs: ["compoundSeam"] } }], value: { given: "hook" }, priority: 2 } },
     { id: "HookedJoinHook.2", shape: { parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "end", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }], value: { concat: [{ given: "vowels" }, { first: [{ code: "end" }], default: { constant: "l" } }] }, priority: 1 } },
     {
       id: "joinMarker.1",
       shape: {
         parts: [{ name: "series", set: "parser.STAND_IN_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInLocked", "standInOpen", "standInNamed", "standInBack"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { code: "ending" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        fields: { ending: { code: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
         priority: 2,
       },
     },
@@ -230,19 +246,23 @@ export const grammar = {
         priority: 1,
       },
     },
+    // `-rth` on two vowels (`daerth`) reads as a join word with the stand-in's ending so that its row
+    // (`reserved.standInSeries`, `reserved.standInRole.yx`) rejects it, as it does `-rl` / `-rm` (`daerl`).
     {
       id: "joinMarker.3",
       shape: {
         parts: [{ name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInBack"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { code: "ending" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        fields: { ending: { code: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
         priority: 1,
       },
     },
+    // `-ln` on a join series (`daln`, `zaeln`) reads as a join word with the name ending so that its row
+    // (`reserved.joinNameInstance`) rejects it, where the word grammar had no reading of it.
     {
       id: "joinMarker.4",
       shape: {
         parts: [{ name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { code: "ending" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        fields: { ending: { code: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
       },
     },
 
@@ -250,7 +270,7 @@ export const grammar = {
       id: "plainContent.1",
       shape: {
         parts: [{ glyph: ["<"] }, { name: "payload", shape: "ForeignPayload" }, { glyph: [">"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }],
-        fields: { ending: { code: "ending" }, "family.kind": { constant: "foreign" }, "family.payload": { given: "payload" } },
+        fields: { ending: { code: "ending" }, plural: { unset: true }, "family.kind": { constant: "foreign" }, "family.payload": { given: "payload" } },
       },
     },
     {
@@ -301,10 +321,14 @@ export const grammar = {
     { id: "CitedCompound.4", shape: { parts: [{ name: "body", shape: "AbilityCompound" }], value: { given: "body" } } },
     { id: "CitedCompound.5", shape: { parts: [{ name: "body", shape: "NumericPrefix" }], value: { given: "body" } } },
     { id: "CitedCompound.6", shape: { parts: [{ name: "body", shape: "OrdinaryCompound" }], value: { given: "body" } } },
+    // A number with no role letter (word-endings.md#citation-forms): `ragel` / `+3` *three*, `rodol` / `#2` *second*.
+    // Written, it needs a digit or an exponent after the marker, so a bare `+` or an ending mentioned as `-l` is not a
+    // word, except a blank, whose `=` mark shows it (`=+`). A resume (`=+3`, `rager`) and a blank (`=+`, `rar`) cite
+    // like any number.
     {
       id: "numberCitation.1",
       shape: {
-        parts: [{ optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { check: "citedNumberHasBody" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody" }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        parts: [{ optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { check: "citedNumberHasBody", of: ["stem", "mark"] }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
         fields: { ending: { first: [{ carried: "mark", values: { "~": "m", "@": "n", "=": "r" } }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { given: "mark" } },
       },
     },
@@ -316,16 +340,21 @@ export const grammar = {
       },
     },
 
+    // Role letter, or hosted `/b/` `bl-` (clause.md#extra-nouns), before a number or a writing span.
     { id: "RolePrefix.1", shape: { parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }], fields: { pos: { code: "pos" }, bl: { constant: true } }, priority: 2 } },
     { id: "RolePrefix.2", shape: { parts: [{ name: "pos", set: "form.roleLetter" }], fields: { pos: { code: "pos" } }, priority: 1 } },
+    // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
     { id: "NounEnding.1", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }], value: { code: "ending" }, priority: 2 } },
     { id: "NounEnding.2", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }], value: { code: "ending" }, priority: 1 } },
     { id: "PluralSuffix.1", shape: { parts: [{ set: "form.pluralMark" }], value: { constant: true } } },
     { id: "ContentRoot.1", shape: { parts: [{ name: "first", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "rest", shape: "RootTail" }], value: { concat: [{ code: "first" }, { given: "rest" }] } } },
+    // A place-name root with a consonant cluster (phonology.md#place-name-roots): a vowel first and last, no vowel run,
+    // and no **-l** / **-m** + `r` (the closed root-first numeric shape). Only a plain content word or a citation takes
+    // one; compounds and seams take ordinary roots.
     {
       id: "ClusterRoot.1",
       shape: {
-        parts: [{ name: "root", capture: { seq: [{ set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { repeat: { seq: [{ repeat: { set: "form.letter", jobs: ["glottalFricative", "labialGlide", "alveolarStop", "palatalGlide", "labialStop", "velarStop", "alveolarFricative", "labialNasal", "alveolarNasal", "labiodentalFricative", "lateral", "approximant"] } }, { set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }] } }, { check: "clusterRootOk" }],
+        parts: [{ name: "root", capture: { seq: [{ set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { repeat: { seq: [{ repeat: { set: "form.letter", jobs: ["glottalFricative", "labialGlide", "alveolarStop", "palatalGlide", "labialStop", "velarStop", "alveolarFricative", "labialNasal", "alveolarNasal", "labiodentalFricative", "lateral", "approximant"] } }, { set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }] } }, { check: "clusterRootOk", of: ["root"] }],
         value: { code: "root" },
       },
     },

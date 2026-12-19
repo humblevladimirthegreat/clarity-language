@@ -45,9 +45,9 @@ function requireDefault(from: Inventory): void {
 
 /**
  * The slot whose map trades a slot's values: a feeling word's horizon is a word ending turned mid-word, which the word
- * grammar spells from the endings (`Horizon`, word-blocks.ts; how-you-feel.md#feeling-word), so the ending map trades it;
- * and a part consonant is a role letter (`RolePart`, `SayPart`, word-blocks.ts; roles.md#role-compounds), so the role
- * letter map trades it.
+ * grammar spells from the endings (the row `ValueCompound.1`, src/grammar/shape-rows.ts; how-you-feel.md#feeling-word),
+ * so the ending map trades it; and a part consonant is a role letter (the rows `RoleCompound.1`, `sayWord.1`;
+ * roles.md#role-compounds), so the role letter map trades it.
  */
 function slotSpelledAs(slot: TradeSlot): TradeSlot {
   return slot === "horizon" ? "ending" : slot === "part" ? "pos" : slot;
