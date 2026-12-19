@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import { memoryStore } from "./backlog-store.ts";
-import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
+import { type BacklogStore, forgetStore, openForReading, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { phaseName, storyId, epicFile } from "./plan-paths.ts";
 import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
@@ -48,6 +48,13 @@ describe("storeFor", () => {
     store.close();
   });
 
+  it("opens a provided store for reading with no upgrade line, and hands it on", () => {
+    const store = memory();
+    provideStore(root, store);
+    assert.deepEqual([openForReading(root), storeFor(root) === store], [null, true]);
+    store.close();
+  });
+
   it("opens the clone's store when none was provided, once, after the clone's one line while it had none, and a provided store wins over it", () => {
     const r = replay(SCENES, "opens").result;
     // A new checkout with no remote has no store; a story file that still holds its status makes it a clone to migrate.
@@ -62,6 +69,8 @@ describe("storeFor", () => {
     ]);
     assert.deepEqual(r.beta, RUNNING);
     assert.deepEqual(r.wins, { same: true, alpha: null });
+    // Opened for reading at the code's version: no upgrade line, and no git call but the one that finds the store.
+    assert.deepEqual(r.reading, { line: null, alpha: 2, calls: [where] });
   });
 
   it("finds the clone's store through the git it is given", () => {

@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { fetchSnapshot, hasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
-import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreUpgradeStepError, StoreVersionError, type UpgradeSteps } from "./backlog-store.ts";
+import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreUpgradeStepError, StoreVersionError, type UpgradeResult, type UpgradeSteps } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
@@ -54,7 +54,7 @@ export type BusyOptions = { tries?: number; pauseMs?: number; pause?: (ms: numbe
  * `readOnly` is for a caller that only reads: a store older than the code is then read from an upgraded copy
  * (`openUpgradedCopy`, with `steps` in tests), whose `apply` refuses.
  */
-export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean; cloud?: boolean; readOnly?: boolean; steps?: UpgradeSteps };
+export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean; cloud?: boolean; readOnly?: boolean; steps?: UpgradeSteps; upgraded?: (result: UpgradeResult) => void };
 
 const REAL_GIT: SnapshotGit = { run: gitRaw, input: gitInput };
 
@@ -159,7 +159,8 @@ function otherVersion(main: string, e: StoreVersionError, running: (root: string
  * version, and makes, upgrades and writes no database either way; looking for a snapshot may fetch `origin`'s into the
  * clone's snapshot ref. Throws as git does when `root` is not in a git checkout. With `readOnly`, a store older than
  * the code opens as an upgraded copy whose `apply` refuses, as after a merge that raised the store's version and
- * before the runner's reload; one that no upgrade step reaches is refused as without it.
+ * before the runner's reload, and `upgraded` is given what the copy's upgrade did; one that no upgrade step reaches is
+ * refused as without it.
  */
 export function openClone(root: string, opts: CloneStoreOptions = {}): Store<StoryRecord, EpicRecord, Command> {
   const git = opts.git ?? REAL_GIT;

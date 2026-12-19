@@ -130,11 +130,12 @@ export const SCENES = defineScenes("backlog-store-clone", {
       const older = keeps(() => refusal(c, git, { version: STORE_VERSION + 1 }));
       const before = bytes(c.root);
       let stepped = 0;
-      const store: BacklogStore = openClone(c.root, { git, version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ } });
-      let copy: { stepped: number; all: unknown; refusal: string | null; kept: boolean; version: number };
+      let upgraded: number[] = [];
+      const store: BacklogStore = openClone(c.root, { git, version: STORE_VERSION + 1, readOnly: true, running: () => true, steps: { [STORE_VERSION]: () => void stepped++ }, upgraded: (u) => void (upgraded = [u.from, u.to]) });
+      let copy: { stepped: number; upgraded: number[]; all: unknown; refusal: string | null; kept: boolean; version: number };
       try {
         const applied = store.apply({ kind: "settings-merge-counted" }, "runner");
-        copy = { stepped, all: store.all(), refusal: applied.ok ? null : applied.refusal, kept: false, version: 0 };
+        copy = { stepped, upgraded, all: store.all(), refusal: applied.ok ? null : applied.refusal, kept: false, version: 0 };
       } finally {
         store.close();
       }

@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "b166a691d48fcf06",
+  "sceneHash": "9be905d838b23c4c",
   "scenes": {
     "opens": {
       "tree": {
@@ -59,6 +59,17 @@
           "out": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
           "reason": "other",
           "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "1b192a6667ad0c91"
         },
         {
           "runner": "gitRaw",

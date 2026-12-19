@@ -82,7 +82,7 @@ describe("opening a clone's store", () => {
 
     it("opens a store one version older for reading, from an upgraded copy whose apply refuses, and leaves the file as it was", () => {
       const { result: r } = replay(SCENES, "versions");
-      assert.deepEqual({ ...r.copy, refusal: "" }, { stepped: 1, all: { stories: {}, epics: {}, settings: {} }, refusal: "", kept: true, version: STORE_VERSION });
+      assert.deepEqual({ ...r.copy, refusal: "" }, { stepped: 1, upgraded: [STORE_VERSION, STORE_VERSION + 1], all: { stories: {}, epics: {}, settings: {} }, refusal: "", kept: true, version: STORE_VERSION });
       assert.match(r.copy.refusal!, /opened for reading only/);
       // A store no step upgrades, or a store newer than the code, is refused as without the option.
       assert.deepEqual([r.noStep, r.newerRead], [versions("older-runner", STORE_VERSION, STORE_VERSION + 1, "the runner upgrades the store at its next reload"), versions("newer", STORE_VERSION + 1, STORE_VERSION, "this checkout is behind the store, rebase it onto main")]);

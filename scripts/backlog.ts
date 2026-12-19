@@ -31,7 +31,7 @@ import { resize } from "./lib/backlog-resize.ts";
 import { candidatesLines, sizeHintLines, storeSizeReader } from "./lib/backlog-sizes.ts";
 import { CLUSTER_MIN, epicKinds, FOLLOW_UPS_EPIC, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
-import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
+import { openForReading, stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
@@ -937,82 +937,103 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
   } catch (e) { // fallback: user input that is reported: a path outside a checkout is printed and exits 2
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
   }
-  const by = writerOf(env);
   try {
-    if (args.command === "migrate" && args.write) {
-      const { lines, code } = migrateToStore(root, { git, env });
-      return { lines, code };
-    }
-    if (args.command === "migrate") {
-      const upgrade = upgradeDryRun(root, { git });
-      if (upgrade) return upgrade;
-      // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
-      const { store, lines, errors, code } = migrateDryRun(root, { git });
-      store.close();
-      return { lines, errors, code };
-    }
-    // These load no backlog (`decide` and `review` read only their own files), so a backlog that does not load stops none of them.
-    if (args.command === "backup") return backup(root, git);
-    if (args.command === "restore") return restore(root, git);
-    if (args.command === "doctor") return doctorRun(root, git);
-    if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
-    if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
-    if (args.command === "last") return { lines: setLast(root, args.id, args.on, by, git), code: 0 };
-    if (args.command === "resize") return { lines: resizeStory(root, args, env, git, now), code: 0 };
-    if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
-    if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
-    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
-    if (args.command === "review") return { lines: reviewDecisions(root, args, env, git, now), code: 0 };
-    if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
-    if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
-    const backlog = loadBacklog(root, now(), git);
-    switch (args.command) {
-      case "next":
-        if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
-        return { lines: [...nextLines(backlog, args.explain), ...urgentLines(backlog)], code: 0 };
-      case "ready":
-        return { lines: readyLines(backlog, args.epic), code: 0 };
-      case "show":
-        return { lines: args.json ? showJson(root, args.id) : showLines(backlog, args.id), code: 0 };
-      case "graph":
-        return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
-      case "new":
-        return { lines: newStory(root, backlog, args, by, git), code: 0 };
-      case "turn-down":
-        return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
-      case "remove":
-        return { lines: removeStory(root, backlog, args, by, git), code: 0 };
-      case "cut":
-        return { lines: cutStory(root, backlog, args, by, git, now), code: 0 };
-      case "pause":
-        return { lines: pauseStory(root, backlog, args.id, args.on, by), code: 0 };
-      case "abort":
-        return { lines: abortStory(root, backlog, args, by, git, now), code: 0 };
-      case "done":
-        return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
-      case "refill": {
-        const standing = backlog.epics.get(epicFile(args.epic))?.standing;
-        if (args.urgent && standing && standing.source === undefined) throw new Error(`${args.epic} has no **Source:** line, so it has no urgent items to refill`);
-        const r = writeRefill(root, args.epic, { git, scope: args.urgent ? "urgent" : "full" });
-        return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
-      }
-      case "close-epic":
-        return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
-      case "areas":
-        if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree, git), code: 0 };
-        return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id, git), code: 0 };
-      case "resize-candidates":
-        return { lines: candidatesLines(backlog, args.id, args.all, storeSizeReader(root)), code: 0 };
-      case "size-hint":
-        return { lines: sizeHintLines(backlog, args.id, storeSizeReader(root)), code: 0 };
-      case "refine":
-        return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git), code: 0 };
-      case "follow-ups-prune":
-        if (args.clusters) return { lines: followUpsClusters(root, backlog), code: 0 };
-        return { lines: args.stale ? followUpsStale(root, backlog, git) : followUpsPrune(root, backlog, args.write), code: 0 };
-    }
+    const notice = readsOnly(args) ? openForReading(root, git) : null;
+    const r = dispatch(args, root, env, git, now);
+    // The notice goes to stderr, so a command's stdout (`show --json`) stays as it is.
+    return notice === null ? r : { lines: [notice, ...r.lines], errors: [notice, ...(r.errors ?? (r.code ? r.lines : []))], code: r.code };
   } catch (e) { // fallback: user input that is reported: a bad story id, or a store that cannot be opened or refuses a write, is printed and exits 2
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
+  }
+}
+
+/**
+ * Whether `args` is a command that never writes the store, and so may read one older than this code from an upgraded
+ * copy while the runner, which alone upgrades it, has yet to reload.
+ */
+export function readsOnly(args: BacklogArgs): boolean {
+  if (args.command === "areas") return args.set === null;
+  if (args.command === "follow-ups-prune") return !args.write;
+  return READING.has(args.command);
+}
+
+/** The commands that never write the store, whatever their flags. */
+const READING: ReadonlySet<BacklogArgs["command"]> = new Set(["next", "ready", "show", "graph", "state-log", "doctor", "refine", "resize-candidates", "size-hint"]);
+
+/** {@link runCommand}'s commands on the checkout at `root`, throwing where a command is refused. */
+function dispatch(args: BacklogArgs, root: Checkout, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): { lines: string[]; errors?: string[]; code: number } {
+  const by = writerOf(env);
+  if (args.command === "migrate" && args.write) {
+    const { lines, code } = migrateToStore(root, { git, env });
+    return { lines, code };
+  }
+  if (args.command === "migrate") {
+    const upgrade = upgradeDryRun(root, { git });
+    if (upgrade) return upgrade;
+    // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
+    const { store, lines, errors, code } = migrateDryRun(root, { git });
+    store.close();
+    return { lines, errors, code };
+  }
+  // These load no backlog (`decide` and `review` read only their own files), so a backlog that does not load stops none of them.
+  if (args.command === "backup") return backup(root, git);
+  if (args.command === "restore") return restore(root, git);
+  if (args.command === "doctor") return doctorRun(root, git);
+  if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
+  if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
+  if (args.command === "last") return { lines: setLast(root, args.id, args.on, by, git), code: 0 };
+  if (args.command === "resize") return { lines: resizeStory(root, args, env, git, now), code: 0 };
+  if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
+  if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
+  if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
+  if (args.command === "review") return { lines: reviewDecisions(root, args, env, git, now), code: 0 };
+  if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
+  if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
+  const backlog = loadBacklog(root, now(), git);
+  switch (args.command) {
+    case "next":
+      if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
+      return { lines: [...nextLines(backlog, args.explain), ...urgentLines(backlog)], code: 0 };
+    case "ready":
+      return { lines: readyLines(backlog, args.epic), code: 0 };
+    case "show":
+      return { lines: args.json ? showJson(root, args.id) : showLines(backlog, args.id), code: 0 };
+    case "graph":
+      return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
+    case "new":
+      return { lines: newStory(root, backlog, args, by, git), code: 0 };
+    case "turn-down":
+      return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
+    case "remove":
+      return { lines: removeStory(root, backlog, args, by, git), code: 0 };
+    case "cut":
+      return { lines: cutStory(root, backlog, args, by, git, now), code: 0 };
+    case "pause":
+      return { lines: pauseStory(root, backlog, args.id, args.on, by), code: 0 };
+    case "abort":
+      return { lines: abortStory(root, backlog, args, by, git, now), code: 0 };
+    case "done":
+      return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
+    case "refill": {
+      const standing = backlog.epics.get(epicFile(args.epic))?.standing;
+      if (args.urgent && standing && standing.source === undefined) throw new Error(`${args.epic} has no **Source:** line, so it has no urgent items to refill`);
+      const r = writeRefill(root, args.epic, { git, scope: args.urgent ? "urgent" : "full" });
+      return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
+    }
+    case "close-epic":
+      return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
+    case "areas":
+      if (args.id === null) return { lines: doneAreasLines(root, backlog, args.disagree, git), code: 0 };
+      return { lines: args.set ? setStoryAreas(backlog, args.id, args.set) : storyAreasLines(root, backlog, args.id, git), code: 0 };
+    case "resize-candidates":
+      return { lines: candidatesLines(backlog, args.id, args.all, storeSizeReader(root)), code: 0 };
+    case "size-hint":
+      return { lines: sizeHintLines(backlog, args.id, storeSizeReader(root)), code: 0 };
+    case "refine":
+      return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git), code: 0 };
+    case "follow-ups-prune":
+      if (args.clusters) return { lines: followUpsClusters(root, backlog), code: 0 };
+      return { lines: args.stale ? followUpsStale(root, backlog, git) : followUpsPrune(root, backlog, args.write), code: 0 };
   }
 }
 

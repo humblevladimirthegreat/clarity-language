@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import type { StoryState } from "./backlog.ts";
 import type { BacklogRecords, Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { type Store, STORE_VERSION, StoreRecordError, type StoredSubject, storePath, storeVersion } from "./backlog-store.ts";
+import { type Store, STORE_VERSION, StoreRecordError, type StoredSubject, storePath, storeVersion, type UpgradeResult } from "./backlog-store.ts";
 import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { openClone } from "./backlog-store-clone.ts";
 import { type GitRun, gitInput } from "./git-run.ts";
@@ -21,8 +21,8 @@ export { StoreRecordError };
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
 /** Builds the store of a root nothing was provided for: the store of the clone the root is a checkout of. */
-const defaultProvider = (root: string, readOnly: boolean, run?: GitRun): BacklogStore =>
-  openClone(root, run ? { readOnly, git: { run, input: gitInput } } : { readOnly });
+const defaultProvider = (root: string, readOnly: boolean, run?: GitRun, upgraded?: (result: UpgradeResult) => void): BacklogStore =>
+  openClone(root, { readOnly, ...(run ? { git: { run, input: gitInput } } : {}), ...(upgraded ? { upgraded } : {}) });
 
 /** The environment variable that, set to `none`, has `storeFor` throw where it would build a store by default. */
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -48,14 +48,14 @@ function drop(key: string): void {
  * opens a store older than the code for reading (`openClone`); it counts only on the call that opens the store, as
  * does `git`, the git that finds the clone's store (the real one when not given).
  */
-export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun | undefined } = {}): BacklogStore {
+export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun | undefined; upgraded?: (result: UpgradeResult) => void } = {}): BacklogStore {
   const key = resolve(root);
   const have = kept.get(key);
   if (have) return have.store;
   if (process.env[DEFAULT_ENV] === "none") {
     throw new Error(`no backlog store was provided for ${key}, and ${DEFAULT_ENV}=none forbids the default one: seed the folder with seedRoot or provideStore`);
   }
-  const store = defaultProvider(key, opts.readOnly ?? false, opts.git);
+  const store = defaultProvider(key, opts.readOnly ?? false, opts.git, opts.upgraded);
   kept.set(key, { store, built: true });
   return store;
 }
@@ -67,8 +67,22 @@ export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun 
  */
 export function pendingUpgradeLine(root: string): string | null {
   const stored = storeVersion(storePath(resolve(root)));
-  if (stored >= STORE_VERSION) return null;
-  return `the backlog store is at version ${stored} and this code is at version ${STORE_VERSION}: this status reads an upgraded copy; the runner upgrades the store at its next reload, and \`npm run backlog -- migrate --write\` does with no runner`;
+  return stored >= STORE_VERSION ? null : upgradeLine(stored, "this status");
+}
+
+/** The line of a store at version `stored`, older than this code, that `reader` reads from an upgraded copy. */
+const upgradeLine = (stored: number, reader: string): string =>
+  `the backlog store is at version ${stored} and this code is at version ${STORE_VERSION}: ${reader} reads an upgraded copy; the runner upgrades the store at its next reload, and \`npm run backlog -- migrate --write\` does with no runner`;
+
+/**
+ * Opens the store of `root` for a process that only reads (`storeFor`'s `readOnly`), so a store older than the code
+ * reads from an upgraded copy, and gives the line naming the upgrade the store waits for when this call made that
+ * copy, else null: for a store at the code's version, one provided (`provideStore`), and one this process opened already.
+ */
+export function openForReading(root: string, git?: GitRun): string | null {
+  let from: number | null = null;
+  storeFor(root, { readOnly: true, git, upgraded: (r) => void (from = r.from) });
+  return from === null ? null : upgradeLine(from, "this command");
 }
 
 /** Makes `store` the store of `root` for this process, in place of any it had. The caller closes `store`. */

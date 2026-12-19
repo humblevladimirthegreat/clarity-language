@@ -11,7 +11,7 @@ import { type Story, type StoryState, storyText } from "../backlog.ts";
 import { backlogRules } from "../backlog-commands.ts";
 import { createStore, memoryStore } from "../backlog-store.ts";
 import { CloneStoreError } from "../backlog-store-clone.ts";
-import { forgetStore, provideStore, stateOf, storeFor } from "../backlog-store-for.ts";
+import { forgetStore, openForReading, provideStore, stateOf, storeFor } from "../backlog-store-for.ts";
 import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout, runCheckout } from "../checkouts.ts";
 import { defineScenes } from "../git-scene.ts";
@@ -52,7 +52,7 @@ export const SCENES = defineScenes("backlog-store-for", {
   /**
    * A clone with no origin and no store; then a story file that still holds its status; then a store with `alpha`
    * and running `beta`, opened once and handed again with no git, and a store provided for the root over it. The git
-   * calls of each open, and what the store holds.
+   * calls of each open, and what the store holds; then the store opened again for reading, with no upgrade line.
    */
   opens: {
     repo: { files: { "a.md": "a\n" } },
@@ -76,7 +76,12 @@ export const SCENES = defineScenes("backlog-store-for", {
         provideStore(root, provided);
         const wins = { same: storeFor(root) === provided, alpha: storeFor(root).story(storyId("alpha")) };
         provided.close();
-        return { ...opened, wins };
+        // Opened again for reading, at the code's version.
+        forgetStore(root);
+        git.calls.splice(0);
+        const line = openForReading(root, git.run);
+        const reading = { line, alpha: storeFor(root).story(storyId("alpha"))?.priority?.value ?? null, calls: git.calls.splice(0).map((a) => a.join(" ")) };
+        return { ...opened, wins, reading };
       } finally {
         forgetStore(root);
       }

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
-import { run } from "./backlog.ts";
+import { readsOnly, run } from "./backlog.ts";
 import { parseArgs } from "./lib/backlog-cli.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { CLOUD_OWNED, SESSION_OWNED } from "./lib/backlog-commands.ts";
@@ -187,6 +187,18 @@ describe("backlog: parseArgs", () => {
 });
 
 // ── Reading the backlog: doctor, next, ready, show, graph ──
+
+describe("backlog: readsOnly", () => {
+  it("is true of the commands that never write the store, and false of each that may", () => {
+    const lines: [string[], boolean][] = [
+      [["next"], true], [["ready"], true], [["show", "a"], true], [["graph"], true], [["state-log"], true], [["doctor"], true],
+      [["refine"], true], [["resize-candidates", "a"], true], [["size-hint", "a"], true], [["areas", "a"], true], [["areas", "--done"], true],
+      [["follow-ups-prune"], true], [["follow-ups-prune", "--stale"], true],
+      [["areas", "a", "--set", "engine"], false], [["follow-ups-prune", "--write"], false], [["priority", "a", "1"], false], [["migrate"], false],
+    ];
+    assert.deepEqual(lines.map(([argv]) => [argv.join(" "), readsOnly(parseArgs(argv))]), lines.map(([argv, want]) => [argv.join(" "), want]));
+  });
+});
 
 describe("backlog: doctor", () => {
   it("prints nothing and exits 0 on a clean backlog, a note with its fix and exits 0, and exits 1 when a line stops the runner", () => {
