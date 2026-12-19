@@ -37,7 +37,7 @@ English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix
 stamp: #reach | rows a48968720e54 | prose d2d5fb0dc714 | first stamp by agent 2026-12-18
 rows: 1 (src/grammar/roles/core.ts)
 row reserved.roleReachAfterStem | word | closed
-  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
+  shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
   reject: zwazuduyethel vezuvel.
@@ -190,7 +190,7 @@ When nobody has named the landmark, name it as *somewhere* with [`el blar`](/her
 stamp: #content-of-the-event | rows fb2a5d0e438e | prose ddab017d43b0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row roleCompoundEventPart | word | allowed
-  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
+  shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
   also cites: roles.md#the-event-itself, role-parts.md#content-of-the-event
   accept: zazozon dowurol vayebel.
   teach: dowurol ; zazozon duvuvul vayebel.
@@ -278,7 +278,7 @@ row pointerOtherExtent | word | allowed | rejects pointerOtherExtent
   teach: zazozon vowurol. zahelan dwuwer vayebel.
   reject: zazozon dodozel vowurol. zahelan dwuwar vayebel.
 row reserved.roleNonPart | word | closed
-  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u ((nonPart:m|n|l|r vowel:a|e|o|u{1,2}) | (part:th|z|d|b|h|g|y|w|x|v vowel:a|e|o|u{2,2})) ending:l|m|n|r|rl|rm|rn plural:x?
+  shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo ((nonPart:l|m|n|r vowel:a|e|o|u{1,2}) | (part:z|d|b|v|g|w|h|th|x|y vowel:a|e|o|u{2,2})) ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#kind-indefinites
   advice: Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.
   reject: zweyual vowurol.

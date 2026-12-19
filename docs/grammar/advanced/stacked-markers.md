@@ -144,14 +144,14 @@ row number.reserved.boundOnG | word | closed | rejects boundOnG
   reject: zazozon dogozelx grazal gruabal vayebel.
 row number.reserved.stackRao | word | open
   slot: family number body(markers rao)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
   also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
   slot: family number body(markers rae)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:rae body:…+
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marker:rae body:…+
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
   also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
@@ -162,7 +162,7 @@ stamp: #stacked-markers | rows 54b26f8f0b1a | prose 3d53b338d1e3 | confirmed by 
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
   slot: family number body(markers rue)
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:#_ body:…*
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? marker:#_ body:…*
   decision: D-92
   advice: The label below zero is written `_-` (`g_-1`).
   also cites: stacked-markers.md#stacked-markers

@@ -580,7 +580,7 @@ stamp: #role-letters | rows 66ff9e502dc6 | prose d9296fda70f8 | confirmed by age
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
   slot: z|d|v|h|th|w
-  shape: [word] PoS:z|d|v|h|th|w lean:l rest:…
+  shape: [word] PoS:z|d|v|w|h|th lean:l rest:…
   note: No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.
   advice: Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.
   also cites: clause.md#role-letters

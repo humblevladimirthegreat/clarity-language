@@ -262,7 +262,7 @@ stamp: #quasi-the-shape-of-a-kind | rows f1ea7c162cc9 | prose 18f0e8933ce1 | fir
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.quasiZero | word | open
   slot: family x body(markers ru, tails wu)
-  shape: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
+  shape: [word] PoS:z|d|b|v|g|w|h|th|x|y NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   note: Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)
   accept: zrumoxaram vayebel.
   reject: zruwumoxaram vayebel.
