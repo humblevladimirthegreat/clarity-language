@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { preferLines, preferWitnesses, runCase, writer } from "./prefer-witnesses.js";
+import { preferLines, preferWitnesses, runCase, writer, type Written } from "./prefer-witnesses.js";
 
 const tables = loadDefaultTables();
 const written = writer(tables);
@@ -41,8 +41,26 @@ describe("prefer witnesses", () => {
     const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;
     const [out] = preferWitnesses([file], tables, written);
     assert.equal(out?.problem, undefined);
-    assert.equal(out?.preferred, "zodozel vowurol.");
+    assert.deepEqual(out?.preferred, ["zodozel vowurol."]);
     assert.deepEqual(out?.cases.map((c) => [c.kind, c.text]), [["self", "zodozel vowurol."], ["toPreferred", "yal zodozel vowurol."]]);
+  });
+
+  it("takes every witness that trips to itself as preferred, one per meaning, each with its own cases", () => {
+    const own = ["zodozel vowurol.", "han blalazun zazozon vowurol."];
+    const stub = (text: string): Written => ({ realized: own.includes(text) ? text : "zodozel vowurol." });
+    const row = { id: "test.twoPreferred", shape: "placement", accept: [own[0], "yal zodozel vowurol.", own[1]], reject: [], prefer: { preferSlot: "front" } };
+    const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;
+    const [out] = preferWitnesses([file], tables, stub);
+    assert.equal(out?.problem, undefined);
+    assert.deepEqual(out?.preferred, own);
+    assert.deepEqual(out?.cases.map((c) => [c.kind, c.text, c.expect]), [
+      ["self", own[0], own[0]],
+      ["toPreferred", "yal zodozel vowurol.", own[0]],
+      ["self", own[1], own[1]],
+    ]);
+    const { lines, failed } = preferLines([out!], (c) => runCase(c, tables, stub));
+    assert.equal(failed, 0);
+    assert.match(lines[0]!, /preferred `zodozel vowurol\.`, `han blalazun zazozon vowurol\.`\)$/);
   });
 
   it("skips a row the realizer leaves as a gap", () => {
