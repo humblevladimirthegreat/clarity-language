@@ -9,7 +9,8 @@ import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { gitCalls, mockGit } from "./git-mock.ts";
-import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
+import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -215,6 +216,20 @@ describe("run-queue status", () => {
       statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
       ["epic p.md (p1, parallel): 1 open", "epic q.md (p2): 1 open"],
     );
+  });
+
+  it("marks the focus epic's head, with what keeps its stories back when anything does", () => {
+    root = tempCheckout("run-queue-status-");
+    putEpic("f.md", 2);
+    putEpic("g.md", null);
+    put(story("f1", { epic: "f.md" }));
+    put(story("g1", { epic: "g.md" }));
+    const heads = (focusEpic: string): string[] => {
+      seedSettings(root, { ...NO_STANDING, ...NO_RUN_KEYS, focusEpic });
+      return statusLines(loadBacklog(root, new Date()), noLedger()).filter((l) => l.startsWith("epic "));
+    };
+    assert.deepEqual(heads("f.md"), ["epic f.md (p2, focus): 1 open", "epic g.md (no priority): 1 open, no priority"]);
+    assert.deepEqual(heads("g.md"), ["epic f.md (p2): 1 open", "epic g.md (no priority, focus: the epic has no priority): 1 open, no priority"]);
   });
 
   it("orders items of one priority by the older `created`, then the name, one with none last, whose first commit it asks git for", () => {

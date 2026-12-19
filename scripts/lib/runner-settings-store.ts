@@ -1,7 +1,7 @@
 /**
  * The runner's settings in the backlog's store (docs/meta/procedures/queues.md#the-settings): read them
  * (`storedSettings`), change them with one settings command as its writer (`sendSettings`), and read who asked for a
- * pending reload and why (`pendingReload`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
+ * pending reload and why (`pendingReload`), and set or clear the focus epic (`askFocus`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
  * the landings' `skipRetro`) and every writer goes through here. No CLI.
  */
 import type { Who } from "./backlog-record.ts";
@@ -30,6 +30,19 @@ export function sendSettings(root: string, command: SettingsCommand, by: Who): S
   const result = storeFor(root).apply(command, by);
   if (!result.ok) return { ok: false, refusal: result.refusal };
   return { ok: true, settings: storedSettings(root)! };
+}
+
+/**
+ * Sets the standing key `focusEpic` to epic `epic` (a file name, `.md` included), moving it from any other, or with
+ * null clears whatever it holds, with one settings command as `by` (`settings-mark`), whether or not a runner runs;
+ * `ok` false with the store's refusal (a Claude Code session's, a name that is no epic file name).
+ */
+export function askFocus(root: string, epic: string | null, by: Who): { ok: boolean; message: string } {
+  const held = epic === null ? (storedSettings(root)?.focusEpic ?? null) : epic;
+  if (held === null) return { ok: true, message: "run-queue: no focus epic is set" };
+  const sent = sendSettings(root, { kind: "settings-mark", key: "focusEpic", id: held, on: epic !== null }, by);
+  if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
+  return { ok: true, message: epic === null ? `run-queue: cleared the focus on ${held}` : `run-queue: focus ${epic}: ${standingLine(sent.settings)}` };
 }
 
 /** A reload the settings ask for: who asked (the event's writer), why (`manual`, or `story flag: <id>`), and when. */

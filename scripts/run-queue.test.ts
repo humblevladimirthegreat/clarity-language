@@ -112,6 +112,13 @@ describe("run-queue arguments", () => {
     assert.throws(() => parseArgs(["--owner", "fable"]), /unknown flag --owner/);
     assert.throws(() => parseArgs(["--checker", "opus/medium"]), /unknown flag --checker/);
   });
+
+  it("takes --focus-epic with an epic's file name, `.md` added when left off, or none, and refuses any other word", () => {
+    assert.deepEqual(parseArgs(["--focus-epic", "my-epic.md"]), { mode: "focus", resume: false, focusEpic: "my-epic.md" });
+    assert.deepEqual(parseArgs(["--focus-epic", "my-epic"]), { mode: "focus", resume: false, focusEpic: "my-epic.md" });
+    assert.deepEqual(parseArgs(["--focus-epic", "none"]), { mode: "focus", resume: false, focusEpic: null });
+    assert.throws(() => parseArgs(["--focus-epic", "../x"]), /--focus-epic wants an epic's file name or none, not "..\/x"/);
+  });
 });
 
 describe("run-queue loop", () => {

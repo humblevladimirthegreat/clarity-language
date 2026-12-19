@@ -349,13 +349,15 @@ export function focusUnderWay(cloud: (s: Story) => string | null, stateOf: (s: S
 const inEpic = (s: Story, epic: string): boolean => s.epic !== null && epicFile(s.epic) === epic;
 
 /**
- * Why the focus on epic `focusEpic` (`queues.md#standing-keys`) is off now, before any story's readiness: `no such
- * epic` when no epic file has that name, or, for an epic that is not parallel, the story of it that is under way
- * (`underWay`: in a slot, idle, stopped, in the cloud, claimed, or parked). Null when the focus pass runs; a parallel
- * epic's runs whatever of it is under way.
+ * Why the focus on epic `focusEpic` (`queues.md#standing-keys`) is off now, before any story's readiness: `no story
+ * names it` when no story of the backlog does, `no such epic` when stories name it but its file is gone, or, for an
+ * epic that is not parallel, the story of it that is under way (`underWay`: in a slot, idle, stopped, in the cloud,
+ * claimed, or parked). Null when the focus pass runs; a parallel epic's runs whatever of it is under way.
  */
 export function focusOff(backlog: Backlog, focusEpic: string, underWay: (s: Story) => boolean): string | null {
-  if (backlog.epics.get(focusEpic as EpicFile)?.found !== true) return "no such epic";
+  const epic = backlog.epics.get(focusEpic as EpicFile);
+  if (epic === undefined) return "no story names it";
+  if (!epic.found) return "no such epic";
   if (parallelEpic(backlog, focusEpic)) return null;
   const busy = backlog.stories.find((s) => inEpic(s, focusEpic) && s.status !== "done" && underWay(s));
   return busy ? `${busy.id} under way` : null;
@@ -378,17 +380,25 @@ function focusPick(backlog: Backlog, focusEpic: string, held: HoldReason, choose
 }
 
 /**
- * Why the focus epic `focusEpic` gives no start now, for `next`'s last line: why it is off (`focusOff`), its epic's
- * missing priority or `REFINING` keyword, `no story of it is ready`, or else `held beside the stories under way`.
+ * What keeps every story of the focus epic `focusEpic` from starting, whatever is under way, for `next` and
+ * `--status`: no story names it, its file is gone, its missing priority, its `REFINING` keyword, or `no story of it is
+ * ready`. Null when one of its stories is ready: the focus makes none ready that is not.
  */
-export function focusWaits(backlog: Backlog, focusEpic: string, underWay: (s: Story) => boolean): string {
-  const off = focusOff(backlog, focusEpic, underWay);
-  if (off !== null) return off;
-  const epic = backlog.epics.get(focusEpic as EpicFile)!;
+export function focusBlock(backlog: Backlog, focusEpic: string): string | null {
+  const epic = backlog.epics.get(focusEpic as EpicFile);
+  if (epic === undefined) return "no story names it";
+  if (!epic.found) return "no such epic";
   if (epic.priority === null) return "the epic has no priority";
   if (epic.status !== "READY") return `the epic is ${epic.status ?? "missing its **Status:** keyword"}`;
-  const ready = backlog.stories.some((s) => inEpic(s, focusEpic) && readiness(backlog, s).ready);
-  return ready ? "held beside the stories under way" : "no story of it is ready";
+  return backlog.stories.some((s) => inEpic(s, focusEpic) && readiness(backlog, s).ready) ? null : "no story of it is ready";
+}
+
+/**
+ * Why the focus epic `focusEpic` gives no start now, for `next`'s last line: why it is off (`focusOff`), what keeps
+ * its stories back (`focusBlock`), or else `held beside the stories under way`.
+ */
+export function focusWaits(backlog: Backlog, focusEpic: string, underWay: (s: Story) => boolean): string {
+  return focusOff(backlog, focusEpic, underWay) ?? focusBlock(backlog, focusEpic) ?? "held beside the stories under way";
 }
 
 /**

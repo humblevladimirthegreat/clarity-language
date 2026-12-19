@@ -3,13 +3,15 @@
 // merge-safe paths), as a session build's footprint warning reads them; and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
+import { existsSync } from "node:fs";
+
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, explainNext, next, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { declaredAreas, slotAreas } from "./backlog-areas.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { epicFile } from "./plan-paths.ts";
+import { epicFile, epicPath } from "./plan-paths.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import { type Life, parkOf, stopOf } from "./run-queue-life.ts";
@@ -463,13 +465,13 @@ export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
 }
 
 /**
- * The settings' `focusEpic` for a pick, read again: one that names no epic file `backlog` holds (an epic is deleted
- * once its last story lands) is cleared and logged, and null comes back (docs/meta/procedures/queues.md#standing-keys).
+ * The settings' `focusEpic` for a pick, read again: one that names no epic file in the runner's checkout (an epic is
+ * deleted once its last story lands) is cleared and logged, and null comes back (docs/meta/procedures/queues.md#standing-keys).
  */
-export function focusEpicOf(run: QueueRun, backlog: Backlog): string | null {
+export function focusEpicOf(run: QueueRun): string | null {
   const { focusEpic } = run.refreshLimits();
   if (focusEpic === null) return null;
-  if (backlog.epics.get(epicFile(focusEpic))?.found === true) return focusEpic;
+  if (existsSync(epicPath(run.deps.root, epicFile(focusEpic)))) return focusEpic;
   clearMark(run, "focusEpic", focusEpic);
   run.deps.log(`run-queue: focus ${focusEpic} names no epic file; cleared it`);
   return null;

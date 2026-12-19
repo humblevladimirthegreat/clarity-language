@@ -311,10 +311,11 @@ describe("pickStory", () => {
       const todo = world([of_("f0", 1), of_("f2", 2)]);
       const none = (): string | null => null;
       assert.equal(focusOff(todo, "f.md", focusUnderWay(none, stateFrom({}))), null);
+      assert.equal(focusOff(world([of_("f0", 1)], { found: false }), "f.md", focusUnderWay(none, stateFrom({}))), "no such epic");
       assert.equal(focusOff(todo, "f.md", focusUnderWay((s) => (s.id === "f0" ? "in cloud" : null), stateFrom({}))), "f0 under way", "in the cloud");
       assert.equal(focusOff(todo, "f.md", focusUnderWay((s) => (s.id === "f0" ? "claimed by a session build" : null), stateFrom({}))), "f0 under way", "claimed");
       assert.equal(focusOff(world([of_("f0", 1, "f.md", true)]), "f.md", focusUnderWay(none, stateFrom({}))), "f0 under way", "idle off a slot: past todo");
-      assert.equal(focusOff(todo, "gone.md", focusUnderWay(none, stateFrom({}))), "no such epic");
+      assert.equal(focusOff(todo, "gone.md", focusUnderWay(none, stateFrom({}))), "no story names it");
     });
 
     it("takes a parallel epic's ready story in every free slot, whatever of it is under way", () => {
@@ -356,7 +357,7 @@ describe("pickStory", () => {
       assert.equal(focusWaits(world([{ ...of_("f1", 1), priority: null }]), "f.md", off), "no story of it is ready");
       assert.equal(focusWaits(world([of_("f1", 1)]), "f.md", off), "held beside the stories under way");
       assert.equal(focusWaits(world([of_("f0", 1, "f.md", true), of_("f1", 1)]), "f.md", off), "f0 under way");
-      assert.equal(focusWaits(world([]), "zz.md", off), "no such epic");
+      assert.equal(focusWaits(world([]), "zz.md", off), "no story names it");
     });
   });
 

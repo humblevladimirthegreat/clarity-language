@@ -52,7 +52,7 @@
 // a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream, mkdirSync, rmSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, rmSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -65,7 +65,7 @@ import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { pickStory, type PickRead, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
+import { epicFile, epicPath, type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
@@ -100,7 +100,7 @@ import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
-import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
+import { askFocus, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, focusEpicOf, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
@@ -748,7 +748,7 @@ export class QueueRun {
       parallel: this.settings.parallel,
       prioritize: this.settings.prioritize,
       forceNext: forceNextOf(this, backlog),
-      focusEpic: focusEpicOf(this, backlog),
+      focusEpic: focusEpicOf(this),
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
       aborted: (s) => readAbort(this.deps.root, s.id) !== null,
@@ -1223,6 +1223,17 @@ async function main(): Promise<void> {
       process.exit(2);
     }
     console.log(`run-queue: stop after ${args.stopAfter}: ${limitsLine(marked.settings)}`);
+    return;
+  }
+  if (args.mode === "focus") {
+    const epic = args.focusEpic ?? null;
+    if (epic !== null && !existsSync(epicPath(checkoutAt(REPO_ROOT), epicFile(epic)))) {
+      console.error(`run-queue: no epic file ${epic}`);
+      process.exit(2);
+    }
+    const asked = askFocus(REPO_ROOT, epic, settingsWriter());
+    (asked.ok ? console.log : console.error)(asked.message);
+    if (!asked.ok) process.exit(2);
     return;
   }
   if (args.mode === "reload" || args.mode === "stop") {

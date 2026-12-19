@@ -6,7 +6,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot, seedSettings } from "./backlog-store-seed.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
-import { sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
+import { askFocus, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 const AT = "2026-12-12T10:00:00.000Z";
@@ -50,6 +50,24 @@ describe("the runner's settings commands", () => {
           forgetStore(root);
         }
       }
+    }
+  });
+
+  it("askFocus sets the focus epic as its writer, moves it, clears it with null, and is refused for a Claude Code session", () => {
+    const root = rootWith(BASE);
+    try {
+      assert.deepEqual(askFocus(root, null, "user"), { ok: true, message: "run-queue: no focus epic is set" });
+      assert.equal(askFocus(root, "alpha.md", "user").ok, true);
+      assert.equal(storedSettings(root)?.focusEpic, "alpha.md");
+      askFocus(root, "beta.md", "user");
+      assert.equal(storedSettings(root)?.focusEpic, "beta.md");
+      assert.deepEqual(askFocus(root, null, "user"), { ok: true, message: "run-queue: cleared the focus on beta.md" });
+      assert.equal(storedSettings(root)?.focusEpic, null);
+      const refused = askFocus(root, "alpha.md", "agent");
+      assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
+      assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "user", "user"]);
+    } finally {
+      forgetStore(root);
     }
   });
 
