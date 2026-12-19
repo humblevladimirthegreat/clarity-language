@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { drillContext } from "../../../src/forms/drill.js";
+import { recordUnder } from "../../engine-diff.js";
+import { treeDesign } from "./cost.js";
+import { failures, judgeCandidate, oracleLines, verdictOf, type Judged, type OracleReport } from "./oracle.js";
+
+const examples = ["yel zazozon vowurol.", "zazozon vowurol.", "yal zazozon vowurol."];
+const ctx = drillContext(examples.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+const verdicts = { "closed.turn": { verdict: "row-driven" } };
+
+describe("the oracle", () => {
+  it("builds and judges a cell swap in one process: every respelled sentence reads as its record did", async () => {
+    const swap = { name: "swap the statement and question words", trade: { "closed.turn": { statement: "yel", question: "yal" } } };
+    const report = await judgeCandidate(swap, ctx, { kinds: ["parse", "read", "realize"], examples, realize: examples.slice(0, 1) }, recordUnder, { verdicts });
+    assert.deepEqual(failures(report), []);
+    assert.ok(report.judged.some((j) => j.source === "parse" && j.text === "yel zazozon vowurol." && j.respelled === "yal zazozon vowurol." && j.verdict === "same"));
+    assert.equal(oracleLines(report).at(-1), "oracle: swap the statement and question words passes");
+  });
+
+  it("sweeps a swap of two polar words through the witnesses of the families naming their set", async () => {
+    const polar = ["yaol.", "yuol."];
+    const polarCtx = drillContext(polar.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const swap = { name: "swap yes and no", trade: { "closed.polar": { yes: "yuol", no: "yaol" } } };
+    const report = await judgeCandidate(swap, polarCtx, { kinds: ["parse"], examples: polar, realize: [] }, recordUnder, { verdicts: { "closed.polar": { verdict: "row-driven" } }, design: treeDesign(), budget: 3 });
+    assert.deepEqual(failures(report).map((j) => `${j.source}: ${j.text}: ${j.expected} / ${j.got}`), []);
+    assert.ok(report.sweep && report.sweep.ran > 0, "the sweep judged the swap in the rows' witnesses");
+  });
+
+  it("gives a parse its verdict: gained, lost, changed or same", () => {
+    assert.equal(verdictOf("parse", "reject a", "accept b"), "gained");
+    assert.equal(verdictOf("sub", "accept a", "reject b"), "lost");
+    assert.equal(verdictOf("sweep", "accept a", "accept b"), "changed");
+    assert.equal(verdictOf("read", "a", "error b"), "changed");
+    assert.equal(verdictOf("solve", "a", "a"), "same");
+  });
+
+  it("counts each verdict, shows five examples of each failure, and reports a declared change apart", () => {
+    const line = (verdict: Judged["verdict"], i: number, declared = false): Judged => ({ source: "parse", text: `t${i}`, respelled: `t${i}`, verdict, expected: "accept a", got: "reject b", declared });
+    const report: OracleReport = { candidate: "c", skipped: 2, judged: [...[0, 1, 2, 3, 4, 5].map((i) => line("lost", i)), line("changed", 6, true), line("same", 7)] };
+    const lines = oracleLines(report);
+    assert.equal(lines[0], "oracle: c: same 1, changed 1, lost 6, gained 0; 2 skipped (a word the base parser rejects, or a homograph of an act word)");
+    assert.equal(lines[1], "lost (6, the first 5):");
+    assert.equal(lines.filter((l) => l.startsWith("  parse: t")).length, 6, "five lost lines and the declared one");
+    assert.ok(lines.includes("declared (1, apart from the failures):"));
+    assert.equal(lines.at(-1), "oracle: c fails: 6 undeclared");
+  });
+});

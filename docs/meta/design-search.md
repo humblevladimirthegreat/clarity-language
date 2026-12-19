@@ -7,6 +7,8 @@ The design search is a helper that measures what the grammar costs a learner and
 - `--holes [FAMILY…]` lists the [paradigm holes](#holes).
 - `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
 
+What a candidate breaks on the real engines is the [oracle](#oracle)'s to judge, `npm run engine-diff -- --forms FILE`.
+
 ## Cost
 <a id="cost"></a>
 
@@ -130,7 +132,7 @@ Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrit
 |------|---------|
 | `orthography` | a letter outside the alphabet |
 | `phonotactics` | three vowels in a row, two that are not a vowel stack, consonants side by side inside the vowels, more than one letter before the first vowel, an ending that closes no word |
-| `taken` | a spelling whose cell is *taken* |
+| `taken` | a spelling whose cell is *taken*, with what took it: the base parser accepting its probe, or the root or compound it is |
 | `collision` | a spelling another member keeps, or two members given one spelling |
 | `pin` | a pinned member respelled, or a pinned spelling given to another job |
 | `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
@@ -147,6 +149,32 @@ A **hole** is an *open* or *free* cell that a paradigm's rules already predict, 
 - its set spells no member with the job it predicts.
 
 Each line gives the cell, its state (an *open* cell with its row) and position, and the **reading**: its values' English in the paradigm's order (`out of, there`). Where every value is a part of a job, as in a paradigm read off the jobs, it also gives the predicted job, the stem's job and the suffix (`outOfThere`). The cell's cost terms follow. A predicted cell adds no exception, no rule and no inventory. To the speaker cost it adds its syllables times its **rate**, which is the rate a new member of its set would get: the largest rate of the keys every live member of the set has ([frequency](#frequency)). Whether a hole is worth having is the user's call. A job's own estimate, made from its English with a model, is the paid `npm run job-frequency -- --job ENGLISH --band BAND`, which no mode of `design-search` calls.
+
+## The oracle
+<a id="oracle"></a>
+
+The oracle judges one candidate on the real engines. Its command is `npm run engine-diff -- --forms FILE`, given a [candidate file](#candidate), and its code is `scripts/lib/design-search/oracle.ts`, which the search calls in its own process.
+
+1. **Before any build** it runs `checkCandidate` ([the program](#program)), which needs no engine run on the candidate. A new spelling whose cell is *taken* is refused with what took it, and one that a `closed` reservation row names is *blocked by* its decision. The search calls this step on every candidate.
+2. **Built** ([who builds a candidate](#building)), each sentence that `npm run engine-diff` records is respelled from the base inventory to the candidate's by the respeller (`src/forms/respell.ts`). The engines run on it under the candidate's tables, and its value is compared with its own record carried through the respelling, as the forms drill carries it. The base is recorded in the same run with every value kept whole, since a hashed value cannot be respelled. A text with a word the base word parser rejects, or one the move respells onto an act, stance or polar word, is counted as *skipped*, as the drill leaves it out.
+3. **The sweep** (`scripts/lib/design-search/sweep.ts`) puts each moved member into every accept witness of each family whose rows name its set, wherever a member of the set stands. It judges the witness with the member's old spelling there against its respelling, by their parse. It runs to a time budget (`--budget SECONDS`, 60 by default) and prints how many of its placements ran, so a cut-short sweep never reads as a full one.
+
+| Verdict | Means |
+|---------|-------|
+| *same* | the respelled sentence gives what the old one gave, carried through the respelling |
+| *changed* | it gives something else |
+| *lost* | it no longer parses |
+| *gained* | a sentence the base rejected now parses, and is none of the candidate's own accept witnesses (`rows.add`) |
+
+A candidate passes with no *changed*, *lost* or *gained* line it did not declare. It declares one with the `declare` key of its file, a list of `{ "verdict": "changed", "text": "…" }` that gives each sentence as the base spells it, and a declared line is reported apart from the failures. The oracle prints the count per verdict, the sweep's share and counts, five examples of each failure, then the declared lines, and exits 1 on a refusal or a failure.
+
+### Who builds a candidate
+<a id="building"></a>
+
+- **A searched move** (a cell swap, an exponent swap, an eviction) changes only spellings. `buildCandidate` (`scripts/lib/design-search/build.ts`) turns its trade into the moves of the forms drill and makes the engines' tables and the respeller's inventory in memory, with no worktree and no model, so the search builds and judges as many as it needs in one process. A move on a set that the drill does not report as row-driven (`src/forms/drill-baseline.json`), or on a member that the drill holds back from its trade, is refused as *not buildable*, with the set's name and why.
+- **A structural move** changes code. A `worker` agent builds it in a unit worktree from the proposal, and the oracle runs there.
+
+Either way the oracle judges the result, and the search never trusts a build it did not check.
 
 ## Spending
 <a id="spending"></a>
