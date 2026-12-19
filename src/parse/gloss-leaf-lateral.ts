@@ -1,5 +1,6 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { glossEndings, type GlossIndex } from "./gloss-inverse.js";
+import { spellFront, spellRole } from "./word-codes.js";
 import { leafCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
@@ -12,12 +13,13 @@ import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 export function lateralCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:bl|gl|[zdbvgwh])-)?([a-z]+)-th-(.+)$/);
   if (!leaf) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const front = spellFront((leaf[1] ?? "").replace(/-$/, ""), index.inventory);
+  const subject = spellRole("z", index.inventory);
   const anchors =
     leaf[3] === "landmark"
       ? glossEndings(index.inventory).map((ending) => `e${ending}`)
-      : leafCandidates(`z-${leaf[3]}`, index, false).flatMap((form) => (form.startsWith("z") ? [form.slice(1)] : []));
-  return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${pos}${root}th${anchor}`));
+      : leafCandidates(`z-${leaf[3]}`, index, false).flatMap((form) => (form.startsWith(subject) ? [form.slice(subject.length)] : []));
+  return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${front}${root}th${anchor}`));
 }
 
 /** The family's leaf entry: tried at order 140 among the leaf families (gloss-leaf.ts). */

@@ -4,14 +4,14 @@ import { nameRoot, PART_BY_LABEL, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT }
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { spellCode } from "./word-codes.js";
+import { spellCode, spellFront } from "./word-codes.js";
 
 /** A resume's forms: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   const resume = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?←(.*)$/);
   if (!resume) return { forms: [] };
   const forms: string[] = [];
-  const pos = (resume[1] ?? "").replace(/-$/, "");
+  const pos = spellFront((resume[1] ?? "").replace(/-$/, ""), index.inventory);
   let body = resume[2]!;
   const front = body.match(ROLE_FRONT);
   // Role pointer: `←episode-agent.same` → `w` + `u` + `z` + `e` + **-r**; `.new` is **-l**, `.part` is **-m**.

@@ -119,6 +119,15 @@ export function spellRole(pos: string, inventory: FormInventory): string {
   return found.member;
 }
 
+/**
+ * A word's front as `inventory` writes it, from its code: a role letter (`z`, `th`), a left-bound `gl` or hosted `bl`
+ * (its role letter, then `l`), or none (`""`), as a morph gloss leaf names it before its first hyphen.
+ */
+export function spellFront(front: string, inventory: FormInventory): string {
+  if (front === "") return "";
+  return front === "gl" || front === "bl" ? `${spellRole(front[0]!, inventory)}l` : spellRole(front, inventory);
+}
+
 /** A series and ending code (`ual`), its series and its ending spelled as `inventory` spells them. */
 function partsSpelled(code: string, inventory: FormInventory, table: readonly CodeSetRow[]): string {
   const split = /^([aeiou]*)(.*)$/.exec(code)!;

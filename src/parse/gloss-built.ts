@@ -6,7 +6,7 @@ import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, spellCode } from "./word-codes.js";
+import { codeInventory, spellCode, spellFront } from "./word-codes.js";
 
 /** Hook prefix label → the hook as it stands before the `x` seam in the given inventory (`against` → `uo`, `contrary-to` → `uom`). */
 const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> => {
@@ -133,6 +133,6 @@ export function builtStems(body: string, index: GlossIndex): string[] {
 export function builtCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])$/);
   if (!leaf) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
-  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(index.inventory).map((ending) => `${pos}${stem}${ending}`));
+  const front = spellFront((leaf[1] ?? "").replace(/-$/, ""), index.inventory);
+  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(index.inventory).map((ending) => `${front}${stem}${ending}`));
 }
