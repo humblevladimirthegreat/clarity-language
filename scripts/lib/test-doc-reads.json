@@ -1058,6 +1058,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/build-jobs.test.ts": {
+    "hash": "401216d0d2d3",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/build-output.test.ts": {
     "hash": "b41664d3572e",
     "reads": [

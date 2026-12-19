@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
-import { BUILD_JOBS, splitParts } from "./lib/build-jobs.ts";
+import { BUILD_JOBS, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
 import { planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
@@ -207,8 +207,7 @@ async function job(entry) {
   return results;
 }
 
-// BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
-const jobs = BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)).map(job);
-const results = (await Promise.all(jobs)).flat();
+// BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast). The test job runs alone, after the others (runBuildJobs).
+const results = await runBuildJobs(BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)), job);
 if (!("error" in plan)) saveResults(root, plan, outcomes);
 finish(results.filter((r) => r.code !== 0));
