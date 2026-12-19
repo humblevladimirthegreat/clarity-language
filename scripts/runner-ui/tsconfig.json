@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
     "types": [],
     "tsBuildInfoFile": "../../tmp/cache/tsc-runner-ui.tsbuildinfo"
   },
