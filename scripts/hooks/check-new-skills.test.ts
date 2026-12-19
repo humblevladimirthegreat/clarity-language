@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { latestListing, ruledSkills, skillNames, warning } from "./check-new-skills.mjs";
+import { checkSession, latestListing, ruledSkills, skillNames, warning } from "./check-new-skills.mjs";
 
 process.env["HOOK_FIRE_LOG"] = devNull;
 
@@ -44,23 +44,36 @@ describe("check-new-skills", () => {
     assert.match(warning(["new-one"]) ?? "", /new-one/);
   });
 
-  it("as a hook, warns once per session and only once a listing is in the transcript", () => {
+  /** A project whose settings rule on the skill `known`, and a transcript in a temp folder; `use` gets their paths. */
+  function withProject(use: (paths: { dir: string; project: string; transcript: string }) => void) {
     const dir = mkdtempSync(join(tmpdir(), "cns-"));
     try {
       const project = join(dir, "project");
       mkdirSync(join(project, ".claude"), { recursive: true });
       writeFileSync(join(project, ".claude", "settings.json"), JSON.stringify({ skillOverrides: { known: "on" } }));
-      const transcript = join(dir, "t.jsonl");
-      const env = { ...process.env, CLAUDE_PROJECT_DIR: project, CHECK_NEW_SKILLS_DIR: join(dir, "markers"), HOME: dir };
-      const run = () =>
-        execFileSync("node", [hook], { input: JSON.stringify({ session_id: "s1", transcript_path: transcript }), env, encoding: "utf8" });
-      writeFileSync(transcript, '{"type":"user"}\n');
-      assert.equal(run(), "");
-      writeFileSync(transcript, listing("- known: k\n- stranger: s") + "\n");
-      assert.match(JSON.parse(run()).systemMessage, /stranger/);
-      assert.equal(run(), "");
+      use({ dir, project, transcript: join(dir, "t.jsonl") });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  }
+
+  it("checks a session once, and only once a listing is in its transcript", () => {
+    withProject(({ dir, project, transcript }) => {
+      const check = () => checkSession({ session_id: "s1", transcript_path: transcript }, { markers: join(dir, "markers"), root: project, home: dir });
+      writeFileSync(transcript, '{"type":"user"}\n');
+      assert.equal(check(), null);
+      writeFileSync(transcript, listing("- known: k\n- stranger: s") + "\n");
+      assert.equal(check(), warning(["stranger"]));
+      assert.equal(check(), null);
+    });
+  });
+
+  it("as a hook, reads its input and the environment and prints the warning as a systemMessage", () => {
+    withProject(({ dir, project, transcript }) => {
+      writeFileSync(transcript, listing("- known: k\n- stranger: s") + "\n");
+      const env = { ...process.env, CLAUDE_PROJECT_DIR: project, CHECK_NEW_SKILLS_DIR: join(dir, "markers"), HOME: dir };
+      const out = execFileSync("node", [hook], { input: JSON.stringify({ session_id: "s1", transcript_path: transcript }), env, encoding: "utf8" });
+      assert.deepEqual(JSON.parse(out), { systemMessage: warning(["stranger"]) });
+    });
   });
 });
