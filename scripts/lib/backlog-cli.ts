@@ -158,7 +158,12 @@ export const cli = defineCli({
       summary: "Writes a story file; a story is `todo` until the runner takes it.",
       args: [{ name: "id", help: "the new story's id: lowercase letters, digits, `-` and `_`" }],
       flags: {
-        epic: { type: "string", value: "E", help: "the ready epic it is a part of (its file name; `.md` may be left off); with none, a lone story" },
+        epic: {
+          type: "string",
+          value: "E",
+          help: "the epic it is a part of, READY or REFINING (its file name; `.md` may be left off); with none, a lone story.\n" +
+            "A REFINING epic's story is written but not ready until the epic is READY",
+        },
         priority: {
           type: "string",
           value: "N",
@@ -209,7 +214,7 @@ export const cli = defineCli({
         2: [
           "a bad argument",
           "not a story id, or the story exists",
-          "no such epic, one not ready, or a kind or `--audit auto` its `## Kinds` does not allow",
+          "no such epic, one with no **Status:** keyword, or a kind or `--audit auto` its `## Kinds` does not allow",
           "no --effort",
           "no --areas, and no **Areas:** line on its epic",
           "--after names no story",

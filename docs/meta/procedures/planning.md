@@ -48,7 +48,7 @@ A warning an epic adds to runs every session makes (`npm test`, the build, a hoo
 <a id="what-a-plan-holds"></a>
 <!-- when: task=write-story, size-story -->
 
-A **story**, a part of a ready epic or a lone story, is built by **phase owners**, one session per phase, with no plan written ahead of the work. Phase 1's owner maps the story's open Definition of Done items into clusters and writes the map into the story's **handoff**, `docs/plans/active/<id>.md`; each owner works from the story and the handoff and rewrites it when it hands off, and the owner that finds the Definition of Done holding deletes it ([the handoff](conducting.md#consolidate)). The [queue runner](queues.md#the-phase-owner) starts each phase; the session the user talks to may own one itself ([in a session](conducting.md#in-session)).
+A **story**, a part of an epic or a lone story, is built by **phase owners**, one session per phase, with no plan written ahead of the work. Phase 1's owner maps the story's open Definition of Done items into clusters and writes the map into the story's **handoff**, `docs/plans/active/<id>.md`; each owner works from the story and the handoff and rewrites it when it hands off, and the owner that finds the Definition of Done holding deletes it ([the handoff](conducting.md#consolidate)). The [queue runner](queues.md#the-phase-owner) starts each phase; the session the user talks to may own one itself ([in a session](conducting.md#in-session)). A story may be written for a settled part of a `REFINING` epic while another of its decisions is open; no phase starts until the epic is `READY`, since until then the epic's block keeps the story from being [ready](#a-ready-story) ([`epic`](backlog.md#frontmatter-fields)).
 
 What the owners build from is the story's body, so it holds:
 
@@ -88,7 +88,7 @@ The agent writes the epic and its missing header lines; the user settles its dec
 <a id="a-ready-story"></a>
 <!-- when: task=check-ready -->
 
-A **story** is ready to run when every condition of [ready and next](backlog.md#ready-and-next) holds: among them a priority, which is the user's word that it is to be built, and a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)). A [lone story](#a-plan-for-a-lone-story) also needs a **Design authority:** line and no open decision the user must settle in its body.
+A **story** is ready to run when every condition of [ready and next](backlog.md#ready-and-next) holds: among them a priority, which is the user's word that it is to be built, a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)), and, for a story in an epic, an epic that is `READY`. A [lone story](#a-plan-for-a-lone-story) also needs a **Design authority:** line and no open decision the user must settle in its body.
 
 A standing epic's refill story takes its work from the epic's `## Refill` section ([standing epics](standing-epics.md)).
 

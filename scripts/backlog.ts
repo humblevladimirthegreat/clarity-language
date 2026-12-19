@@ -19,7 +19,7 @@ import {
 } from "./lib/backlog.ts";
 import { CLOUD_OWNED, type Command, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
-import { epicStatus } from "./lib/epic-status.ts";
+import { EPIC_REFINING, epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { upgradeDryRun } from "./lib/backlog-store-upgrade-dry-run.ts";
 import { decide } from "./lib/backlog-decide.ts";
@@ -132,7 +132,8 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     const found = findEpic(root, epicFile(args.epic));
     if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
     const text = readFileSync(found, "utf8");
-    if (epicStatus(text) !== "READY") throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
+    // A REFINING epic takes stories for its settled parts; its block keeps them from running (`backlog.md#frontmatter-fields`).
+    if (epicStatus(text) === null) throw new Error(`epic \`${args.epic}\` has no **Status:** keyword: a story is a part of a READY or REFINING epic`);
     checkKind(args, epicKinds(text));
   }
   if (!args.areas?.length && !(args.epic !== null && readEpicFile(root, args.epic).areas)) {
@@ -162,6 +163,9 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
   };
   const file = writeStoryFile(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
+  if (args.epic !== null && readEpicFile(root, args.epic).status === "REFINING") {
+    out.push(`epic ${epicFile(args.epic)} is REFINING: ${args.id} is not ready (\`${EPIC_REFINING}\`) until its open decisions are answered`);
+  }
   try {
     if (args.priority !== null) {
       const command = storyPriority(root, args.id, args.priority, git);

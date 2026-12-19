@@ -461,12 +461,31 @@ describe("backlog: new", () => {
     assert.deepEqual(storeFor(root).events().map((e) => e.command), [{ kind: "skip-retro-set", id: "k", on: true }, { kind: "skip-retro-set", id: "gk", on: true }]);
   });
 
-  it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {
+  it("writes a story into a REFINING epic, saying so, and the epic's block keeps the story from being ready until the epic is READY", () => {
+    checkout([]);
+    const out = cli("new", "b", "--effort", "high", "--epic", "r");
+    assert.equal(out.code, 0);
+    assert.match(out.lines[0]!, /wrote .*b\.md \(r\.md, no priority\)/);
+    assert.equal(out.lines[1], "epic r.md is REFINING: b is not ready (`epic refining`) until its open decisions are answered");
+    assert.equal(fileAt("b").epic, "r.md");
+    // With a priority and a Done list, the epic's keyword is the story's one block.
+    assert.ok(storeFor(root).apply({ kind: "priority-set", subject: { kind: "story", id: storyId("b") }, value: 1 }, "user").ok);
+    writeFileSync(storyFile(root, "b"), readFileSync(storyFile(root, "b"), "utf8") + "## Definition of Done\n\n- It is built.\n");
+    assert.ok(cli("show", "b").lines.includes("  blocked  epic refining"));
+    assert.deepEqual(cli("ready", "--epic", "r").lines, ["no story of r.md is ready"]);
+    assert.match(cli("next").lines[0]!, /^no story is ready/);
+    const epic = join(root, EPICS_DIR, "r.md");
+    writeFileSync(epic, readFileSync(epic, "utf8").replace("**Status:** REFINING", "**Status:** READY"));
+    assert.deepEqual(cli("ready", "--epic", "r").lines.map((l) => l.split(/\s+/)[0]), ["b"]);
+  });
+
+  it("refuses a taken or bad id, an epic with no Status keyword, and an unknown after", () => {
     checkout([story("a")]);
     assert.match(cli("new", "a", "--effort", "high").lines[0]!, /story `a` exists/);
     assert.match(cli("new", "Bad", "--effort", "high").lines[0]!, /not a story id/);
     assert.match(cli("new", "b", "--effort", "high", "--epic", "zz").lines[0]!, /no epic `zz\.md`/);
-    assert.match(cli("new", "b", "--effort", "high", "--epic", "r").lines[0]!, /epic `r\.md` is not ready/);
+    writeFileSync(join(root, EPICS_DIR, "x.md"), "# x\n\n**Areas:** `tooling`\n\n## Problem\n");
+    assert.match(cli("new", "b", "--effort", "high", "--epic", "x").lines[0]!, /epic `x\.md` has no \*\*Status:\*\* keyword/);
     assert.match(cli("new", "b", "--effort", "high", "--after", "x", "--epic", "e").lines[0]!, /names no story: x/);
     assert.match(cli("new", "b", "--effort", "high").lines[0]!, /story `b` needs `--areas` \(areas: language, engine, learner, workflow, tooling\)/);
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
