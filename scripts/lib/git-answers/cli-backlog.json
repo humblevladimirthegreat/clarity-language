@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a7807b4931a38804",
+  "sceneHash": "2975936bec4b9c8a",
   "scenes": {
     "doctor": {
       "tree": {
@@ -3009,6 +3009,420 @@
           "ok": true,
           "out": "37bcee328832bccb05009ba025bf91a5c401f2fb",
           "tree": "8874d1a540b8f74e"
+        }
+      ]
+    },
+    "cutNow": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "refs/heads/run/a:docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "# a\n\n**Status:** IN PROGRESS\n\n**Landable cut:** none (C2 is half made)\n\n## Work map",
+          "tree": "ab8caeccee5f8a2d"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "refs/heads/run/b:docs/plans/active/b.md"
+          ],
+          "ok": true,
+          "out": "# a\n\n**Status:** IN PROGRESS\n\n**Landable cut:** C1 (D1 holds through it)\n\n## Work map",
+          "tree": "ab8caeccee5f8a2d"
+        }
+      ]
+    },
+    "abortRequeue": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n",
+          "docs/plans/run-state/a/state.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "ba5808fab8469927c1274b488cc77e41ed7c00d3",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/tags/aborted/a/2026-12-19"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "aborted/a/2026-12-19",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "504f69821c0e7ec0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/a (was ba5808f).",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "docs/plans/run-state/a/state.json",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\tdocs/plans/run-state/a/state.json\u0000",
+          "tree": "49ae8a617a98253a"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted (wrong design), its handoff and its run state deleted",
+            "--",
+            "docs/plans/active/a.md",
+            "docs/plans/run-state/a/state.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "21441a7a7d6d5a1726b3b3bf845d497d5ea69e7b",
+          "tree": "131f950a3618f55b"
+        }
+      ]
+    },
+    "abortToIdea": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n",
+          "docs/backlog/epics/e.md": "# e.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/f.md": "# f.md\n\n**Status:** READY\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n",
+          "docs/plans/active/a.md": "# a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "60727353f9b6ab9c22fb7a2c398ec2eb8be947ae",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/tags/aborted/a/2026-12-19"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "aborted/a/2026-12-19",
+            "refs/heads/run/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5f04144a35eb92b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "<root>/.claude/worktrees/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-D",
+            "run/a"
+          ],
+          "ok": true,
+          "out": "Deleted branch run/a (was 6072735).",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
+          "tree": "f286a5bb3f8545bc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted (not now), its handoff deleted",
+            "--",
+            "docs/plans/active/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "685027b44d8ed7cdafbd814564ee6357b760c9c7",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/ideas/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "100644 f49c670823d58aad12294be172e3797d01452101 0\tdocs/backlog/stories/a.md\u0000",
+          "tree": "131f950a3618f55b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/ideas/a.md",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7387de872ae3f782"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "a: aborted and cut back to an idea (not now)",
+            "--",
+            "docs/backlog/ideas/a.md",
+            "docs/backlog/stories/a.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7387de872ae3f782"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "f64555f12719fdcf1b4664a6407f081d4d9b452c",
+          "tree": "7387de872ae3f782"
         }
       ]
     },
