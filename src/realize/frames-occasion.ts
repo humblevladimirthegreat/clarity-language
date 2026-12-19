@@ -45,7 +45,8 @@ function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
  * A restrictor's pieces: its occasions in their order, then the restrictor, read with occasions or bare
  * (restrictors.md#only-when-never-hal: `h-only-when`, `h-never`); a hooked one (hooked-joins.md#hooked-joins) with its
  * landmark as the `bl-` word right after it, unless its hook points back (a hook on `-r`, hooked-joins.md#hooked-joins-time:
- * "after `ul blarl` *since*, `hurxal` is *never since then*"), which takes no `bl-` word; an asked one (`values.ask`) by
+ * "after `ul blarl` *since*, `hurxal` is *never since then*"), which takes no `bl-` word: the reader hosts the landmark
+ * pronoun it points back to (interpreter.md), which the hook alone writes; an asked one (`values.ask`) by
  * its fill-ask gloss (restrictorLeaf). A clause landmark (hooked-joins.md#hooked-joins-clause: "`blarl` fills the
  * landmark's slot, and the sentence after it is the time that bounds the restrictor") is its stand-in word, the clause
  * after the body.
@@ -58,16 +59,17 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length || frame.details?.length) {
     throw noRule("a restrictor with its own parts");
   }
-  if ((hook === undefined || hook.endsWith("r")) !== !frame.hosted) throw noRule("a restrictor whose hook and landmark do not match");
+  const pointsBack = hook?.endsWith("r") === true && frame.hosted?.kind === "pronoun" && frame.hosted.bind === "landmark";
+  const landmark = pointsBack ? undefined : frame.hosted;
+  if ((hook === undefined || hook.endsWith("r")) !== !landmark) throw noRule("a restrictor whose hook and landmark do not match");
   const occasions = frame.occasions ?? [];
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values["series"] ?? "?"} on -${frame.values["ending"] ?? "?"}`);
   const pieces = occasions.map((detail) => occasionWord(detail, slots));
   for (const detail of occasions) slots.occasions.add(detail);
-  if (!frame.hosted) return [...pieces, leaf];
-  const hosted = frame.hosted;
-  return [...pieces, unit([leaf, hostedLandmark(hosted, slots.writers, slots.tables)])];
+  if (!landmark) return [...pieces, leaf];
+  return [...pieces, unit([leaf, hostedLandmark(landmark, slots.writers, slots.tables)])];
 }
 
 /**

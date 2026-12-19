@@ -67,11 +67,15 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 /**
  * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
  * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
- * "right before the feeling word"); any other detail no frame holds is unread, not dropped.
+ * "right before the feeling word"); a `w(…)` aside is an aside detail of the frame whose word it comes before, as it is of
+ * an `/h/` word (spans.md#asides-th: "the next `/ɡ/`, `/h/`, or `/th/` word"); any other detail no frame holds is unread,
+ * not dropped.
  */
 function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {
-    if (frame.family === "sake" && d.key === "slot:w" && d.kind === "degree") frame.details = [...(frame.details ?? []), d];
+    const sakeDegree = frame.family === "sake" && d.key === "slot:w" && d.kind === "degree";
+    const aside = d.key === "unit:writingSpan" && d.kind === "aside";
+    if (sakeDegree || aside) frame.details = [...(frame.details ?? []), d];
     else unread(here, "unplaced", d.key, d.words[0]);
   }
 }
@@ -180,6 +184,9 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       else if (takesParty(frame)) frame.party = hosted;
       else frame.hosted = hosted;
     }
+    // A restrictor whose hook points back (`hurxal`, hooked-joins.md#hooked-joins-time) hosts the landmark pronoun of the
+    // latest time landmark, which the resolve stage bound, as a hooked join on a noun hosts it (read-terms.ts `boundOf`).
+    else if (word.reading === "restrictor" && here.ctx.anaphors.get(word)?.kind === "landmark") frame.hosted = pronoun(word, here);
     if (frame.family === "holder" && !frame.party) {
       const party = holderParty(word, here);
       if (party) frame.party = party;
@@ -296,6 +303,21 @@ export function holderFrame(word: LexWord, here: Here): Frame {
 function occasionOf(word: LexWord, here: Here, clause: Clause): Frame | undefined {
   const scoped = here.ctx.scopes.get(clause)?.frames.find((f) => f.occasions?.includes(word));
   return scoped ? here.reading.frames.find((f) => f.occasions && f.words[0] === scoped.word) : undefined;
+}
+
+/**
+ * A verb list whose join shares an `/h/` word right before a restrictor in its shared units (`zazozon vowurol veruvol
+ * val herulal hal`): that word leads the restrictor's occasion list (scope.ts `restrictorOccasions`), so its shared
+ * detail is the list's first occasion too, as an occasion in the clause is both a claim detail and on the list
+ * (restrictors.md#only-when-never-hal).
+ */
+function sharedOccasions(verb: Term, here: Here, clause: Clause): Term {
+  if (verb.kind !== "list") return verb;
+  for (const detail of verb.sharedDetails ?? []) {
+    const word = detail.words[0];
+    if (word) occasionOf(word, here, clause)?.occasions!.unshift(detail);
+  }
+  return verb;
 }
 
 /**
@@ -588,7 +610,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const ability = hostlessAbilityVerb(unit.coord);
       if (ability) placeFrame(wordKey(ability), ability, here);
       else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
-      else recastOf((here.reading.claim.verb = vpTerm(unit.coord, here, clause)), here);
+      else recastOf((here.reading.claim.verb = sharedOccasions(vpTerm(unit.coord, here, clause), here, clause)), here);
       return;
     }
     case "predicate": {

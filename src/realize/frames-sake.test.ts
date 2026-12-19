@@ -28,7 +28,7 @@ describe("realizer: sake words", () => {
       "zonal gawethumem blalazun.",
       "zonal gawethumam blalazun.",
       "zonal gawethumem.",
-      // A /th/ feeling word's degree word right before it (feelings.md#how-strong).
+      // A /th/ feeling word's degree word right before it (feelings.md#feeling-strength).
       "wamezem thawethumem.",
       "wohalal thawethumoem.",
       "zazozon wamezem thawethumem vowurol.",

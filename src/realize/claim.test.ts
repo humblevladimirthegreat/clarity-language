@@ -48,6 +48,10 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
+  it("writes a span hook on -n with no second end as one name over the whole clause (hooks.md#rather)", () => {
+    // `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`; on -l the hook names nothing.
+    for (const text of ["zazozon gadamul aon guzemel.", "zazozon gadamul aol guzemel."]) assert.deepEqual(realized(text), [text], text);
+  });
 });
 
 /** The grammar's prefer rows with the `preferSlot` of each row in `slots` changed. */
@@ -82,12 +86,23 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
       ["yel zazozon vayebel dodozel dar.", "yel dodozel dar zazozon vayebel."],
       // Several blanks all come first, in role order (questions.md#fill-all).
       ["yel zar vezuyol bar.", "yel zar bar vezuyol."],
+      // A blank verb comes first too, before a blank role (questions.md#fill-ask: `yel var zazozon.`).
+      ["yel zazozon var.", "yel var zazozon."],
+      ["yel zazozon dalazun var.", "yel var zazozon dalazun."],
+      ["yel zar var.", "yel var zar."],
       // Outside a fill-ask, a join on -r is no blank and keeps its role's place.
       ["zazozon vayebel dodozel dar.", "zazozon dodozel dar vayebel."],
     ];
     for (const [text, written] of texts) assert.deepEqual(realized(text), [written], text);
     // The row's position is the one read: with another, the blank is written there.
     assert.deepEqual(withSlots({ "ask.fillAsk": "restrictors" }, () => realized("yel bar zazozon vezuyol.")), ["yel zazozon vezuyol bar."]);
+  });
+
+  it("writes an extra-noun hook before the roles when its landmark's new member covers a role's (clause.md#which-covers-which)", () => {
+    for (const text of ["al bler zodozel vezuvel.", "al blor zodozel vezuvel.", "al blur zodozel vezuvel.", "al blar zodozel vezuvel."]) assert.deepEqual(realized(text), [text], text);
+    // A hook whose member covers no role, or one a role's member covers, keeps its place after the verb.
+    assert.deepEqual(realized("zodozel vezuvel al bler."), ["zodozel vezuvel al bler."]);
+    assert.deepEqual(realized("zodozel al bler dar vayebel."), ["zodozel dar vayebel al bler."]);
   });
 
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {

@@ -35,7 +35,7 @@ import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, vpUnit
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
-import { clauseScopes, hingeSense, isBareEdge, turnEnded } from "./scope.js";
+import { clauseScopes, hingeSense, hostedJoin, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
@@ -980,6 +980,13 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       }
       if (node.kind === "shared" && node.join) {
         ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item, ctx.inventory), shared: node.item });
+      }
+      // A join word a hinge or a relation hosts (`herom blual gazurom`) is the list it is in a role, so the plain
+      // adjectives after it are its shared words, read by its series as a role phrase's are (`hostedJoin`, scope.ts).
+      if (node.kind === "hUnit" || node.kind === "gPackage") {
+        const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
+        const join = hostedJoin(hosted);
+        if (join) for (const adj of hosted?.adjs ?? []) ctx.shared.push({ join, role: classifySharedRole(join, adj, ctx.inventory), shared: adj });
       }
       if (node.kind === "utterance") {
         const { left } = node.utterance;

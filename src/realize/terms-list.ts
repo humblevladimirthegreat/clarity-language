@@ -15,6 +15,9 @@ import { besideHost } from "./rows.js";
 import { relationWord } from "./details-likeness.js";
 import { sayGloss } from "./frames-say.js";
 import type { Ending } from "./words.js";
+import { isTimeHinge, timeHingeGloss } from "./details-hinge.js";
+import { hingeGloss, isHinge } from "./frames-hinge.js";
+import type { HostedWriters } from "./frames.js";
 
 /**
  * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
@@ -46,6 +49,11 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       // A say word in that place (`bahelan balazun baol hwubar`) is written from the say frame the reader keeps on it,
       // as the say word that covers a clause is (frames-say.ts).
       if (detail.key === "wordFamily:say") return sharedSay(detail, tables);
+      // A hinge on the clause after a verb join (dependents.md#time-hinges: `vowurol vul halam blarl`, *not walk after
+      // that*; dependents.md#hinges: `vul hahom blarl`) is written as the claim's own hinge is, its condition the `bl-`
+      // word right after it: a hosted clause the turn's stand-in word (`style.clause`), its clause after the body.
+      if (isTimeHinge(detail)) return timeHingeGloss(detail, ["h"], (term) => landmarkOf(term, tables, style), (d) => plainWord(d, "w", d.values["root"], tables));
+      if (detail.frames?.some((frame) => frame.family === "hinge")) return sharedHinge(detail, tables, style);
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
       return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
@@ -84,6 +92,24 @@ function sharedSay(detail: MeaningDetail, tables: ClassifyTables): string {
     throw noRule("a shared say word with parts of its own");
   }
   return sayGloss(frames[0]!, tables);
+}
+
+/**
+ * A SHARED hinge word (dependents.md#hinges: `vul hahom blarl`): its one hinge frame, written by `hingeGloss`, its
+ * condition a `bl-` landmark the list's style writes (a hosted clause as the turn's stand-in word). A frame word that is
+ * no hinge, or with anything else on it, has no rule here.
+ */
+function sharedHinge(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
+  const frames = detail.frames ?? [];
+  if (frames.length !== 1 || frames[0]!.key !== detail.key || !isHinge(frames[0]!) || detail.hosted || detail.details?.length || detail.content) {
+    throw noRule(`a shared ${detail.key} that is not a lone hinge`);
+  }
+  const landmark = (term: MeaningTerm, letter: string): string => {
+    if (letter !== "bl") throw noRule(`a shared hinge's condition on /${letter}/`);
+    return landmarkOf(term, tables, style);
+  };
+  const writers: HostedWriters = { clause: landmark, cite: landmark, opaque: landmark };
+  return hingeGloss(frames[0]!, tables, writers);
 }
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

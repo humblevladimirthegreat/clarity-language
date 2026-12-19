@@ -59,6 +59,10 @@ describe("realizer: the pronoun term entry", () => {
       // A role pointer back to a cite, and a new one on -l after a literal span, as the pointer (spans-as-words.md#span-noun).
       "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.",
       "zazozon d<kimchi> vayebel. zalazun dwudel vayebel.",
+      // A new one after a name, as the pointer, since a name has no noun to copy (pronouns.md#a-new-one).
+      "zazozon vowurol. zwuzel veruvol.",
+      // An unbound role compound, as the built word (roles.md#role-compounds).
+      "zwuzoguyor vowurol.",
       // A new one of a part the pointer names of its event, as the pointer (role-parts.md#content-of-the-event).
       "zazozon vowurol. zahelan dwuhel vayebel.",
       // A role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was).

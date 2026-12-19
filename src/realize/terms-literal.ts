@@ -45,10 +45,11 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
   const words = payload.split(/\s+/).filter(Boolean);
   const named = label.startsWith("NAME.CITE") && words.every((word) => /^[a-z]+$/.test(word));
   const capital = (word: string): string => (tables ? nameLabel(word, tables) : `${word.charAt(0).toUpperCase()}${word.slice(1)}`);
-  // A plain cite of one name citation (spans-as-words.md: `glegon d[onuren]`, `CITE[Onuren]`) is that name, the gloss
-  // its words read as; any other plain cite is quoted.
-  const citedName = !named && label === "CITE" && tables && words.length === 1 && /^[a-z]+$/.test(words[0]!) && spellsAs(capital(words[0]!), words[0]!, tables);
-  const inner = named ? words.map(capital).join(" | ") : citedName ? capital(words[0]!) : `"${payload}"`;
+  // A plain cite of name citations (spans-as-words.md: `glegon d[onuren]`, `CITE[Onuren]`; `glegon d[onuren alazun]`,
+  // `CITE[Onuren | Alazun]`, as terms-quote.ts `fragmentGloss` writes them) is those names, the gloss its words read
+  // as; any other plain cite is quoted.
+  const citedNames = !named && label === "CITE" && tables !== undefined && words.length > 0 && words.every((word) => /^[a-z]+$/.test(word) && spellsAs(capital(word), word, tables));
+  const inner = named || citedNames ? words.map(capital).join(" | ") : `"${payload}"`;
   return `${pos}-${label}[${inner}]${close}`;
 }
 

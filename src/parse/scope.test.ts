@@ -120,6 +120,12 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(residue!), ["residue>occasion clause.md#which-covers-which"]);
   });
 
+  it("a restrictor in a verb list's shared units takes the /h/ word the join shares as its occasion (restrictors.md#only-when-never-hal)", () => {
+    const occasions = (scope: ClauseScope) => scope.frames.map((f) => `${f.key} ${f.word.raw}: ${(f.occasions ?? []).map((w) => w.raw).join(" ")}`);
+    const [shared] = scopeOf("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]");
+    assert.deepEqual(occasions(shared!), ["lexReading:restrictor hal: herulal"]);
+  });
+
   it("MAY right before a /th/ word cites the phasal rule", () => {
     const [scope] = scopeOf("z-Alazun | th-MAY | th-not-yet | v-departure");
     assert.deepEqual(scope!.order[0]!.anchors, ["clause.md#which-covers-which", "already-still-yet.md#stage-of-change"]);
@@ -180,6 +186,15 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("zuan gedozel gedozem."), []);
     assert.deepEqual(frames("zuan gogozel zwan gedozem."), []);
     assert.deepEqual(frames("zual gogozel vezuvel."), ["joinSeries:ua"]);
+  });
+
+  it("a join word on -l a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
+    const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => `${f.key} ${f.word.raw}`));
+    assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:th thahum", "joinSeries:ua blual"]);
+    assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:ua blual"]);
+    assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:ua blual"]);
+    // An `a`-series join binds nothing, here as in a role.
+    assert.deepEqual(frames("zazozon vowurol hewem blal."), []);
   });
 
   it("a named head brings in no new member; a plain `/b/` receiver and a hook's landmark do", () => {

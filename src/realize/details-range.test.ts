@@ -30,6 +30,13 @@ describe("rangeDetail", () => {
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "l" }), placed, context()), true);
     assert.deepEqual([placed.before, [...placed.attached]], [["taking-turns"], []]);
   });
+  it("names the whole verbless clause from its titled part for a span hook on -n with no second end", () => {
+    // `zazozon gadamul aon guzemel` (hooks.md#rather): `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`.
+    const placed = out();
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "n", titleLeft: "z" }), placed, context()), true);
+    assert.deepEqual([placed.before, placed.clauseName, [...placed.named]], [["taking-turns"], "z", []]);
+    assert.throws(() => rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "n" }), out(), context()), /no titled part/);
+  });
   it("makes the phrase a name for a same-role hook on -n", () => {
     const placed = out();
     assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "n", part: "d" }, HOSTED), placed, context()), true);

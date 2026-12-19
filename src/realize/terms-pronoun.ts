@@ -86,7 +86,8 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   // the sense it pins, with the pin marked (resume-sense.md#resume-sense: `zodozerm` → `z-←loyalty.pinned`).
   if (!term.antecedent && values["ending"] === "r" && values["root"]) {
     // A built word's by its front and its whole stem (hook-compounds.md#hook-prefixes: `zuoxuvuvur` →
-    // `z-←against-x-fight`), as the reader records them (`built`, `root`).
+    // `z-←against-x-fight`), as the reader records them (`built`, `root`); so is an unbound role compound's
+    // (roles.md#role-compounds: `zwuzoguyor` → `z-←episode-agent-construct`).
     const built = values["built"];
     if (built) {
       const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, "l", tables);
@@ -121,9 +122,11 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   if (values["ending"] === "l") {
     const copied = term.antecedent;
     // A role pointer on **-l** after a literal span (spans-as-words.md#span-noun: `dwudel`) is a new one of what the
-    // pointer names, glossed as the pointer and `.new`, since the span has no noun to copy; so is a new one of a part
-    // the pointer names of its event (role-parts.md#content-of-the-event: `dwuhel`), which is no noun either.
-    if ((copied.kind === "literal" || values["names"] === "part") && term.bind === "pointer") return `${pointerLeaf(values, pos)}.new`;
+    // pointer names, glossed as the pointer and `.new`, since the span has no noun to copy; so is one after a name
+    // (pronouns.md#a-new-one: `zwuzel`, *a new thing that name applies to*), which has no noun to copy either, and a new
+    // one of a part the pointer names of its event (role-parts.md#content-of-the-event: `dwuhel`), which is no noun either.
+    const nounless = copied.kind === "literal" || (copied.kind === "thing" && copied.named) || values["names"] === "part";
+    if (nounless && term.bind === "pointer") return `${pointerLeaf(values, pos)}.new`;
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
     return thingLeaf(copied, pos, ending, tables);
   }

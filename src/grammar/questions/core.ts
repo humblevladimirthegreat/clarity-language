@@ -99,7 +99,7 @@ export const grammar = {
         { text: "yel har zazozon vowurol.", teach: true },
       ],
       reject: [],
-      same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."], ["yel hewem blar zazozon vowurol.", "yel zazozon vowurol hewem blar."]],
+      same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."], ["yel hewem blar zazozon vowurol.", "yel zazozon vowurol hewem blar."], ["yel var zazozon.", "yel zazozon var."]],
       // A `zal` subject or an `xal` clause ends in `-l`, so it is no blank: the question still asks yes or no. The `u`
       // blank asks who or what else. A resume `-r` and a role pointer point back, so they are no blank either.
       differ: [

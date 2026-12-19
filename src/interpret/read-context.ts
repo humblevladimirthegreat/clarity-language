@@ -264,7 +264,10 @@ export type Ctx = {
   lists: Map<LexWord, Term>;
   /** Each *respectively* link and its `/w/` word, filled once every list is read. */
   pairings: { link: Link; marker: LexWord }[];
-  /** Each share term (pronouns.md#share), given its event once every reading is read (`shareEvents`). */
+  /**
+   * Each share term (pronouns.md#share), given its event once every reading is read, and each `y` turn pointer, given
+   * the reading its turn made (role-parts.md#content-of-the-event: `dwuyer`); `shareEvents` resolves both.
+   */
   shares: Term[];
   /** The resolve stage's landmark for each free point-back hook that found one in play (`ResolveInfo.pointBacks`). */
   pointBacks: Map<LexWord, LexWord>;

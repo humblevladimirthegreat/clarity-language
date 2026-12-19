@@ -10,6 +10,7 @@ import { claimGloss, movedGlosses } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
+import { bracketInside } from "./brackets.js";
 
 /**
  * Why the realizer wrote nothing: `noRule`, no rule for this key yet; `missingValue`, the view lacks what is needed to
@@ -149,17 +150,6 @@ function unitsOf(gloss: string): string[] {
   return [...out, gloss.slice(from).trim()].filter(Boolean);
 }
 
-/** A bracketed unit's inside (`[d-dog | g-big]` → `d-dog | g-big`), or undefined for a word. */
-function insideOf(unit: string): string | undefined {
-  if (!unit.startsWith("[")) return undefined;
-  let depth = 0;
-  for (let i = 0; i < unit.length; i++) {
-    if (unit[i] === "[") depth++;
-    else if (unit[i] === "]" && --depth === 0) return i === unit.length - 1 ? unit.slice(1, -1) : undefined;
-  }
-  return undefined;
-}
-
 /** A word with a part-of-speech letter (`z-dog`, `bl-speaker`, `?d-wh`); a hook's label (`at`) spells only in its unit. */
 const hasLetter = (word: string): boolean => /^\W*[a-z]{1,2}-/.test(word);
 
@@ -172,7 +162,7 @@ function unspelled(unit: string, tables: ClassifyTables): string[] {
   if (unit === PLACEHOLDER) return [];
   const gapped = unit.includes(PLACEHOLDER);
   if (!gapped && spellsAlone(unit, tables)) return [];
-  const inside = insideOf(unit);
+  const inside = bracketInside(unit);
   if (inside === undefined) return [unit];
   const own = unitsOf(inside).flatMap((part) => unspelled(part, tables)).filter(hasLetter);
   return own.length || gapped ? own : [unit];

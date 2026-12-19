@@ -52,6 +52,10 @@ describe("stance word places", () => {
     // `thur` under a fill-ask question is `th-why-else`, not `th-something-else` (joins.md#unspecified-member-r-phrase).
     assert.deepEqual(realized("yel thur zazozon vowurol."), ["yel zazozon vowurol thur."]);
   });
+
+  it("write a w(…) aside on a stance word right before it, as on an /h/ word (spans.md#asides-th)", () => {
+    assert.deepEqual(realized("zazozon vowurol w(zalazun vezuyol) thomam."), ["zazozon w(zalazun vezuyol) thomam vowurol."]);
+  });
 });
 
 describe("hosted content in a stance word", () => {

@@ -242,11 +242,22 @@ function detailStem(detail: MeaningDetail): NumberStem | undefined {
   }
 }
 
+/** A plain count's stem on **-l** (`g+N`, by `ra` or `+`), which makes a minus number right after it a fraction. */
+const isPlainCountStem = (stem: NumberStem | undefined, values: Record<string, string>): boolean =>
+  values["ending"] === "l" && !values["gloss"] && !values["built"] && (stem?.marker === "+" || stem?.marker === "ra") && plainDigits(stem) !== undefined;
+
 /** A plain `/ɡ/` count on **-l** (`g+N`), which makes a minus number right after it a fraction. */
 export function isPlainCount(detail: MeaningDetail): boolean {
-  if (detail.key !== "lexReading:number" || detail.values["ending"] !== "l" || detail.values["gloss"] || detail.values["built"]) return false;
-  const stem = detailStem(detail);
-  return stem?.marker === "+" && plainDigits(stem) !== undefined;
+  return detail.key === "lexReading:number" && isPlainCountStem(detailStem(detail), detail.values);
+}
+
+/**
+ * A range's far end that is a plain count (ranges.md#ranges: `gragel oel grazal`), which makes a minus number right
+ * after it a fraction, as a count does (measures-and-percent.md#fractions).
+ */
+export function isPlainCountEnd(term: MeaningTerm): boolean {
+  if (term.kind !== "number" || term.details?.length || term.frames?.length) return false;
+  return isPlainCountStem(term.stem, term.values ?? {});
 }
 
 /**

@@ -304,6 +304,22 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.equal(shape(readText("zodozel vowurol. zazozon vowurol thahum blodozer.", tables)[1]!.frames.find((f) => f.family === "hinge")?.hosted), "pronoun");
   });
 
+  it("a join word on -l hosted by a hinge or a relation is the list it is in a role, under its own binder frame (joins.md#everything-ua)", () => {
+    const [hinge] = readText("zazozon vowurol thahum blual.", tables);
+    const hosted = hinge!.frames.find((f) => f.family === "hinge")?.hosted;
+    assert.equal(hosted?.kind, "list");
+    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "l" }]);
+    const binder = hinge!.frames.find((f) => f.key === "joinSeries:ua");
+    assert.equal(binder?.words[0]?.raw, "blual");
+    assert.equal(binder?.hosted, hosted);
+    // The adjective after it is its shared kind, as after `zual` in a role (say-amounts.md: *every day*).
+    const [time] = readText("zazozon herom blual gazurom vowurol.", tables);
+    const list = time!.claim.details[0]?.hosted;
+    assert.equal(list?.kind, "list");
+    assert.deepEqual(list?.kind === "list" && list.sharedDetails?.map((d) => [d.words[0]?.raw, d.values["role"]]), [["gazurom", "kind"]]);
+    assert.equal(time!.frames.find((f) => f.key === "joinSeries:ua")?.hosted, list);
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), ["slot:newMember z"]);
@@ -565,6 +581,18 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     // A `/b/` on the right is the path's other end, from room 3 to room 5.
     const [path] = readText("zazozon ul blurahal g_3 oel blurahal g_5 vowurol.", tables);
     assert.deepEqual(path!.claim.details.map((d) => d.key), ["hookJob:extraNoun", "hookJob:extraNoun"]);
+  });
+
+  it("in-clause-hooks.md: a landmark list member's hook reads by its extra-noun job, as the plain landmark's does", () => {
+    const hookOf = (text: string) => {
+      const landmark = readText(text, tables)[0]!.claim.details.find((d) => d.key === "hookJob:extraNoun")?.hosted;
+      const member = landmark?.kind === "list" ? landmark.members[0] : landmark;
+      const hook = member?.kind === "thing" ? member.details.find((d) => d.words[0]?.raw === "al") : undefined;
+      return [hook?.key, hook?.kind, hook?.hosted?.kind === "thing" ? hook.hosted.head.raw : undefined];
+    };
+    // The same nested hook, in a `blul` list (*not at the house at the station*) and in the plain landmark.
+    assert.deepEqual(hookOf("zazozon el blohahal al blezahol blul."), hookOf("zazozon el blohahal al blezahol."));
+    assert.deepEqual(hookOf("zazozon el blohahal al blezahol blul."), ["hookJob:extraNoun", "place", "blezahol"]);
   });
 });
 

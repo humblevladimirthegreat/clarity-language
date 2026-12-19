@@ -217,6 +217,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   // R4b-14: a zone only with bare `hual` / `hal`.
   if (zone && (usually || listed)) return zoneNoRow(frames);
   tr.use(restrictor);
+  // A restrictor whose hook points back (`hurxal`) hosts its landmark pronoun (hooked-joins.md#hooked-joins-time).
+  if (restrictor.hosted?.kind === "pronoun") tr.resume(restrictor.hosted, ctx);
   const h = heads[0]!;
   // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
   if (usually) {
