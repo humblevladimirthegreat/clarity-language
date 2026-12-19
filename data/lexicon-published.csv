@@ -892,7 +892,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 📝,memo,ona,title,holds,,,policy,memo records a standing decision; policy is a standing rule,,regulation; guideline; law; legal,in-clause-hooks.md#intermediate-practice
 🪌,eraser,erewu,tool,takes-away,small,r,correction,an eraser rubs out a mistake; correction is setting a mistake right,,,word-endings.md#beginner-practice
 💼,briefcase,uboba,body,holds,medium,b,business,briefcase carries work affairs; business is commercial affairs,z:job,task; affair; enterprise; profession; company,
-📁,folder,ovona,title,holds,medium,v,,,v:hold,,
+📁,folder,ovona,title,holds,medium,v,,,v:contain,,
 🗂️,divider,udono,title,order,medium,d,,,,,
 📅,calendar,ogoro,counting,order,medium,g,week,a calendar page reads a week across each row; week is the seven-day unit,,date; schedule,sakes.md#beginner-practice
 🗒️,notepad,unena,title,holds,small,n,,,,,
