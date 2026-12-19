@@ -432,7 +432,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "link", classKey: "shared:ordinary", classAnchor: "list-structure.md#a-word-for-the-whole-list" },
       status: "allowed",
-      cite: [{ anchor: "joins.md#right-close", quote: "The join applies to every item right before it" }, { anchor: "universals-domains.md#kind-domains", quote: "The same word after other joins: `zuam gwedanam blayan` exceptions left open; `zal gwedanam blayan` = nobody we know; `zarx gwedanam blayan` = some people we know; `zual gwedanam blayan zul` = not everyone we know." }],
+      cite: [{ anchor: "joins.md#right-close", quote: "The join applies to every item right before it" }, { anchor: "joins.md#right-close", quote: "A `/ɡ/` word right after the join describes every item before the join" }, { anchor: "universals-domains.md#kind-domains", quote: "The same word after other joins: `zuam gwedanam blayan` exceptions left open; `zal gwedanam blayan` = nobody we know; `zarx gwedanam blayan` = some people we know; `zual gwedanam blayan zul` = not everyone we know." }],
       accept: [
         { text: "zodozel zogozel zal gamahum vowurol.", teach: true },
         { text: "zal gwedanam blayan", teach: true },
@@ -448,17 +448,14 @@ export const grammar = {
       taughtAt: "joins.md#right-close",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1, max: 1 }] },
-      reads: { class: "detail:adjective", classKey: "slot:adj", classNote: "A `/ɡ/` on a noun: a detail of that term" },
+      reads: { class: "detail:adjective", classKey: "slot:adj", classAnchor: "clause.md#adjectives-ɡ", classNote: "A `/ɡ/` on a noun: a detail of that term" },
       // The realizer writes a plain `/ɡ/` word by its read gloss, a hosted party as the `bl-` word after it (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },
       status: "allowed",
       cite: [
-        { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
+        { anchor: "joins.md#right-close", quote: "A `/ɡ/` word right after the join describes every item before the join" },
         { anchor: "joins.md#right-close", quote: "The join applies to every item right before it" },
       ],
-      noTeaching: {
-        "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective shared after a join needs a join word, taught at joins.md#right-close, so no example at clause.md#adjectives-ɡ can show it.",
-      },
       accept: [{ text: "zodozel zogozel zal gamahum vowurol.", teach: true }],
       reject: [],
     },
@@ -582,16 +579,13 @@ export const grammar = {
       summary: "/ɡ/ join after its adjectives",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
-      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: [
-        { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
+        { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after an adjective row" },
       ],
-      noTeaching: {
-        "joins.md#right-close": "A joined /ɡ/ list is taught at joins.md#negation-u, after joins.md#right-close, so that section can show no example of it; its teaching witness stands at unspecified-member-r-phrase.",
-      },
-      accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
+      accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "gamahum gul", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
       same: [["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem vowurol."]],
     },

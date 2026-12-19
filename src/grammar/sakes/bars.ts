@@ -233,7 +233,13 @@ export const grammar = {
       ],
     },
     {
-      id: "reserved.barKind", cite: [{ anchor: "bars.md#bars", quote: "A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*; of the sake words only a met one is a bar, #sake-bars)." }, { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars" }],
+      id: "reserved.barKind",
+      cite: [
+        { anchor: "bars.md#bars", quote: "A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*; of the sake words only a met one is a bar, #sake-bars)." },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars" },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value." },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level" },
+      ],
       shape: "predicate",
       complementOf: "barKind",
       predicate: "isBarStance",
@@ -277,6 +283,7 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "one item against one bar: no second name, no second bar" },
         { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is no second bar (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned)." },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "a holder word right before the WANT or PLAN bar covers only that pair, so the ranking stays yours" },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "It covers only that pair, so the want is Alazun's and the ranking is still your claim." },
         { anchor: "stance-bars.md#ranking-a-kind", quote: "the whole closed fence counts as the one ranked item" },
       ],
       accept: [{ text: "zazozon thagom zol bral vavurol.", teach: true }, { text: "zazozon theyomalazun thagom zol bral vavurol.", teach: true }, "zazozon thagom zol bral vavurol thagom.", { text: "zuam gwuzadamul thubom zol hral vabezum.", teach: true }, { text: "zanal theyomalazun thalom zuol garolem.", teach: true }],

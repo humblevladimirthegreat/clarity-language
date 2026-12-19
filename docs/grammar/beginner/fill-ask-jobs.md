@@ -172,9 +172,9 @@ With another subject, the aim is still the listener's: `yel thovam blar zazozon 
 <!-- cheat-sheet: talking -->
 | Ageben | English |
 |--------|---------|
-| **`thahum blar`** | *Why?* (*because of what?*) |
-| **`thovam blar`** | *What for?* (*what is your aim?*) |
-| **`thohem blar`** | *Under what condition?* / *In what case?* |
+| **`yel thahum blar`** | *Why?* (*because of what?*) |
+| **`yel thovam blar`** | *What for?* (*what is your aim?*) |
+| **`yel thohem blar`** | *Under what condition?* / *In what case?* |
 
 The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*
 

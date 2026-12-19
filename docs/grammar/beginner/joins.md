@@ -330,6 +330,8 @@ Whenever one role holds more than one word, the join is required. Two nouns in t
 >
 > "A challenging dog and a challenging cat walk."
 
+A `/ɡ/` word right after the join describes every item before the join: both the dog and the cat are challenging.
+
 Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
 > `zazozon dodozel dogozel dal vayebel.`

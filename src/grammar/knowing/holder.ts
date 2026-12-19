@@ -176,8 +176,8 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "the speaker is never a holder: your own view needs no seam (D-68); for exclusive *we*, make the group the subject (`zuwenx thalom`), and name others as holder (`theyomazozonx`)",
-      cite: [{ anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." }, { anchor: "holder.md#what-the-holder-covers", quote: "Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`)" }, { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder." }],
-      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }, "zawan vebal hal thevumayan."],
+      cite: [{ anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." }, { anchor: "holder.md#what-the-holder-covers", quote: "Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`)" }, { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder." }, { anchor: "want-and-decide.md#whose-intention", quote: "You are never a holder yourself: your own view needs no holder." }],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }, "zawan vebal hal thevumayan.", { text: "zayan theyomayan thalom vowurol.", teach: true }],
       reject: ["zalazun theyomuwen vudurul."],
     },
     {
