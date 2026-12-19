@@ -19,9 +19,9 @@ import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
 import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
-import type { GrammarFile, SlotTemplate } from "./types.js";
+import type { GrammarFile, WordShape } from "./types.js";
 
-type ShapeRow = { id: string; wordShape?: SlotTemplate; wordShapeMiss?: true };
+type ShapeRow = { id: string; wordShape?: WordShape; wordShapeMiss?: true };
 
 const tables = loadDefaultTables();
 
@@ -87,22 +87,22 @@ describe("word shapes against the grammar pages", () => {
   it("names the word, its page and the row when a shape matches a word that parses", () => {
     const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vowurol.` or `zalazun`." }]);
     // A shape of z, a root and the ending n matches `zalazun`, a word that parses.
-    const row = { id: "fixture.shape", wordShape: { scope: "word", positions: [
-      { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 },
-      { name: "ROOT", root: true, min: 1, max: 1 },
-      { name: "ending", spell: ["n"], min: 1, max: 1 },
-    ] } satisfies SlotTemplate };
+    const row = { id: "fixture.shape", wordShape: { parts: [
+      { name: "PoS", set: "form.roleLetter", jobs: ["subject"] },
+      { name: "ROOT", root: true },
+      { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] },
+    ] } satisfies WordShape };
     assert.deepEqual(shapeHits(fixture, [row, { id: "fixture.none" }]), ["`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.shape matches it"]);
   });
 
   it("lays a wordShapeMiss row's shape only over a word that misses the lexicon", () => {
     const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vanalul.`." }]);
     // The shape matches both words; `zalazun` is a lexicon word, `vanalul` misses the lexicon.
-    const wordShape = { scope: "word", positions: [
-      { name: "PoS", slot: { letters: ["z", "v"] }, min: 1, max: 1 },
-      { name: "ROOT", root: true, min: 1, max: 1 },
-      { name: "ending", spell: ["n", "l"], min: 1, max: 1 },
-    ] } satisfies SlotTemplate;
+    const wordShape = { parts: [
+      { name: "PoS", set: "form.roleLetter", jobs: ["subject", "verb"] },
+      { name: "ROOT", root: true },
+      { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "concrete"] },
+    ] } satisfies WordShape;
     assert.deepEqual(shapeHits(fixture, [{ id: "fixture.plain", wordShape }]), [
       "`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",
       "`vanalul` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",

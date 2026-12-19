@@ -1,20 +1,22 @@
 /**
  * The field checks of a number body and of a rejection row's `wordShape` (check.ts runs them per row). A
- * `wordShape` is the `word` template the failed-word pass lays over a word the word grammar or the lexicon rejects:
- * its scope is `word`, each position has exactly one part, no item has an `except`, each `spell` part names a
- * spelling, each `body` part passes {@link checkBody}, and its slots name `letters` (and only `letters`), since that
- * matcher reads no other shape. The witness check ({@link checkShapeWitnesses})
+ * `wordShape` is the word shape, in the shape terms (grammar-tables.md#shape-terms), that the failed-word pass lays
+ * over a word the word grammar or the lexicon rejects: each atom has exactly one kind, each set and job a part names
+ * exists, each `glyph` part names a spelling, each `body` part passes {@link checkBody}, each `shape` part names a
+ * shape that is given, each named function is a key of `WORD_SHAPE_FNS`, a repeat's bounds hold, and each field and
+ * `inherit` names a part of the shape. The witness check ({@link checkShapeWitnesses})
  * lays the row's own shape and every other row's shape over each of the row's rejects; {@link wordShapeCoverage} lists
  * the `noWord` rows whose failing reject words no row's shape covers.
  */
 import { peelWordChunk } from "../parse/peel.js";
-import { matchWordTemplate, wordShapeMatches } from "../parse/word-shape.js";
-import type { NumberBody, Reject, Slot, SlotTemplate, TemplateItem } from "./types.js";
+import { GLYPH_CLASSES, atomKind, matchWordShape, setForms, wordShapeMatches } from "../parse/word-shape.js";
+import { WORD_SHAPE_FNS } from "../parse/word-shape-fns.js";
+import type { NumberBody, Reject, ShapeAtom, ShapePart, ShapeValue, WordShape } from "./types.js";
 
 type Bound = { min?: number; max?: number };
 
 /** A bound gives a `min`, a `max` or both, and its `min` is no higher than its `max`. */
-function checkBound(bound: Bound | undefined, what: string, field: (message: string) => void): void {
+function checkBound(bound: Bound | undefined, what: string, field: Field): void {
   if (!bound) return;
   if (bound.min === undefined && bound.max === undefined) field(`${what} bounds nothing: give it a min, a max or both`);
   if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} min ${bound.min} is above its max ${bound.max}`);
@@ -45,49 +47,105 @@ export function checkBody(body: NumberBody, what: string, field: (message: strin
   }
 }
 
-/** A `wordShape` slot names `letters` only, and at least one. */
-function checkShapeSlot(slot: Slot, what: string, field: (message: string) => void): void {
-  for (const key of Object.keys(slot)) if (key !== "letters") field(`${what} names ${key}; a wordShape slot names letters only`);
-  if (slot.letters === undefined) field(`${what} names no letters: a slot reads only \`letters\``);
-  else if (slot.letters.length === 0) field(`${what} letters names no letter; omit the slot`);
-}
+type Field = (message: string) => void;
 
-/** The parts a position may have, exactly one of which it has (as the matcher reads it, `positionEnds` in word-shape.ts). */
-const POSITION_PARTS = ["spell", "root", "body", "slot", "rest"] as const;
+/** What a part check reads besides the part: the shapes a `shape` part may name, and the part names seen so far. */
+type ShapeScope = { shapes?: ReadonlySet<string>; names: Set<string> };
 
-/** Each position under a template item; an item with `except` is refused, since the matcher reads none. */
-function walkItem(item: TemplateItem, what: string, field: (message: string) => void): void {
-  if ("name" in item) {
-    const at = `${what} ${item.name}`;
-    const parts = POSITION_PARTS.filter((key) => item[key] !== undefined);
-    if (parts.length !== 1) field(`${at}: one of spell, root, body, slot, rest (has ${parts.join(", ") || "none"})`);
-    if (item.slot) checkShapeSlot(item.slot, `${at} slot`, field);
-    if (item.spell?.length === 0) field(`${at} spell names no spelling`);
-    if (item.body) checkBody(item.body, `${at} body`, field);
-  } else if ("choice" in item) for (const it of item.choice) walkItem(it, what, field);
-  else if ("group" in item) for (const it of item.group) walkItem(it, what, field);
-  else if ("optional" in item) walkItem(item.optional, what, field);
-  else if ("repeat" in item) walkItem(item.repeat, what, field);
-  else {
-    field(`${what}: a \`word\` template has no \`item\` with \`except\``);
-    walkItem(item.item, what, field);
+/** A set part's or a letter class's set and jobs: the set exists, and each job it names is one of its members'. */
+function checkSet(set: string, jobs: readonly string[] | undefined, notJobs: readonly string[] | undefined, at: string, field: Field): void {
+  let forms: Readonly<Record<string, string>>;
+  try {
+    forms = setForms(set);
+  } catch {
+    // fallback: an unknown set is the finding itself, reported as such.
+    return field(`${at} names the set ${set}, which is neither a form table nor a data set`);
+  }
+  if (jobs && notJobs) field(`${at} names both jobs and notJobs; give one`);
+  for (const [key, list] of [["jobs", jobs], ["notJobs", notJobs]] as const) {
+    if (list?.length === 0) field(`${at} ${key} names no job; omit it`);
+    for (const job of list ?? []) if (!(job in forms)) field(`${at} names the job ${job}, which ${set} has no member with`);
   }
 }
 
-/** A row's `wordShape`: its scope is `word`, and each of its positions passes ({@link walkItem}). */
-export function checkWordShape(shape: SlotTemplate, field: (message: string) => void): void {
-  if (shape.scope !== "word") field(`wordShape scope is ${shape.scope}; a wordShape's scope is word`);
-  for (const item of shape.positions) walkItem(item, "wordShape", field);
+/** One atom: exactly one kind, and what that kind names exists. */
+function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field): void {
+  let kind: ReturnType<typeof atomKind>;
+  try {
+    kind = atomKind(atom);
+  } catch (error) {
+    // fallback: an atom with no kind or several is the finding itself, reported as such.
+    return field(`${at}: ${(error as Error).message.replace(/^word shape part \S+: /, "")}`);
+  }
+  if ("set" in atom) checkSet(atom.set, atom.jobs, atom.notJobs, at, field);
+  else if ("letters" in atom) {
+    if (atom.letters in GLYPH_CLASSES) {
+      if (atom.jobs || atom.notJobs) field(`${at} names jobs of the glyph class ${atom.letters}, which has none`);
+    } else checkSet(atom.letters, atom.jobs, atom.notJobs, at, field);
+  } else if ("glyph" in atom) {
+    if (atom.glyph.length === 0 || atom.glyph.some((g) => g === "")) field(`${at} glyph names no spelling`);
+  } else if ("body" in atom) checkBody(atom.body, `${at} body`, field);
+  else if ("shape" in atom && !scope.shapes?.has(atom.shape)) field(`${at} names the shape ${atom.shape}, which no row with a wordShape is`);
+  if (kind === "rest" && (atom as { rest: unknown }).rest !== true) field(`${at} rest is not true`);
+}
+
+/** Each part under a part, its names gathered into `scope.names` for the fields. */
+function walkPart(part: ShapePart, what: string, scope: ShapeScope, field: Field): void {
+  const name = "name" in part ? part.name : undefined;
+  if (name !== undefined) scope.names.add(name);
+  const at = name === undefined ? what : `${what} ${name}`;
+  if ("seq" in part) for (const it of part.seq) walkPart(it, at, scope, field);
+  else if ("choice" in part) for (const it of part.choice) walkPart(it, at, scope, field);
+  else if ("optional" in part) walkPart(part.optional, at, scope, field);
+  else if ("repeat" in part) {
+    checkBound({ min: part.min ?? 1, ...(part.max !== undefined && { max: part.max }) }, `${at} repeat`, field);
+    walkPart(part.repeat, at, scope, field);
+    if (part.separator) walkPart(part.separator, `${at} separator`, scope, field);
+  } else if ("followedBy" in part) walkPart(part.followedBy, at, scope, field);
+  else if ("notFollowedBy" in part) walkPart(part.notFollowedBy, at, scope, field);
+  else if ("capture" in part) walkPart(part.capture, at, scope, field);
+  else if ("check" in part) {
+    if (!WORD_SHAPE_FNS[part.check]?.test) field(`${at} check ${part.check} is no key of WORD_SHAPE_FNS with a test`);
+  } else checkAtom(part, at, scope, field);
+}
+
+/** The part names a field value reads, and the named functions it calls. */
+function valueRefs(value: ShapeValue): { parts: string[]; fns: string[] } {
+  if ("concat" in value || "first" in value) {
+    const values = "concat" in value ? value.concat : [...value.first, ...(value.default ? [value.default] : [])];
+    const refs = values.map(valueRefs);
+    return { parts: refs.flatMap((r) => r.parts), fns: refs.flatMap((r) => r.fns) };
+  }
+  if ("fn" in value) return { parts: value.of ?? [], fns: [value.fn] };
+  if ("constant" in value) return { parts: [], fns: [] };
+  if ("carried" in value) return { parts: [value.carried], fns: [] };
+  const [ref] = Object.values(value) as string[];
+  return { parts: [ref!], fns: [] };
+}
+
+/** A row's `wordShape`: each part passes ({@link walkPart}), and each field, `inherit` and priority holds. */
+export function checkWordShape(shape: WordShape, field: Field, shapes?: ReadonlySet<string>): void {
+  const scope: ShapeScope = { ...(shapes && { shapes }), names: new Set() };
+  if (!Array.isArray(shape.parts) || shape.parts.length === 0) field("wordShape names no part");
+  for (const part of shape.parts ?? []) walkPart(part, "wordShape", scope, field);
+  for (const [key, value] of Object.entries(shape.fields ?? {})) {
+    const refs = valueRefs(value);
+    for (const ref of refs.parts) if (!scope.names.has(ref)) field(`wordShape field ${key} reads the part ${ref}, which the shape does not name`);
+    for (const fn of refs.fns) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape field ${key} names the function ${fn}, which is no key of WORD_SHAPE_FNS`);
+    if ("carried" in value && "from" in value) checkSet(value.from, undefined, undefined, `wordShape field ${key}`, field);
+  }
+  for (const ref of shape.inherit ?? []) if (!scope.names.has(ref)) field(`wordShape inherit names the part ${ref}, which the shape does not name`);
+  if (shape.priority !== undefined && !Number.isFinite(shape.priority)) field(`wordShape priority ${shape.priority} is no number`);
 }
 
 /** A row's shape fields: its `wordShape` passes {@link checkWordShape}, and `wordShapeMiss` comes only with a `wordShape`. */
-export function checkShapeFields(row: { wordShape?: SlotTemplate; wordShapeMiss?: true }, field: (message: string) => void): void {
-  if (row.wordShape) checkWordShape(row.wordShape, field);
+export function checkShapeFields(row: { wordShape?: WordShape; wordShapeMiss?: true }, field: Field, shapes?: ReadonlySet<string>): void {
+  if (row.wordShape) checkWordShape(row.wordShape, field, shapes);
   else if (row.wordShapeMiss) field("wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one");
 }
 
 /** A row as the witness check reads it: its id, its shape, its rejects, and whether it gives no word. */
-export type ShapedRow = { id: string; wordShape?: SlotTemplate; wordShapeMiss?: true; reject: readonly Reject[]; noWord?: true };
+export type ShapedRow = { id: string; wordShape?: WordShape; wordShapeMiss?: true; reject: readonly Reject[]; noWord?: true };
 
 /** The words of a reject, each peeled of its punctuation ({@link peelWordChunk}). */
 export function rejectWords(text: string): string[] {
@@ -110,16 +168,17 @@ export function checkShapeWitnesses(
 ): void {
   const shape = row.wordShape;
   if (!shape) return;
+  const shapes = shapeMap(shaped);
   const others = shaped.filter((other) => other !== row && !(missesLexicon && other.wordShapeMiss));
   const missOthers = missesLexicon ? shaped.filter((other) => other !== row && other.wordShapeMiss) : [];
   for (const reject of row.reject) {
     if (typeof reject !== "string") continue;
     const words = rejectWords(reject);
     // Only rows whose shape passes `wordShapeOk` reach here (check.ts), so the matcher reads each shape; a throw is a bug.
-    if (!words.some((word) => matchWordTemplate(shape, word))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
+    if (!words.some((word) => matchWordShape(shape, word, { shapes }))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
     for (const word of words) {
-      const ids = wordShapeMatches(word, others);
-      const missIds = wordShapeMatches(word, missOthers);
+      const ids = wordShapeMatches(word, others, { shapes });
+      const missIds = wordShapeMatches(word, missOthers, { shapes });
       if (missIds.length > 0 && missesLexicon?.(word)) ids.push(...missIds);
       for (const id of ids) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
     }
@@ -137,10 +196,12 @@ export type WordFailure = "grammar" | "miss";
  * every word fails in the word grammar); each shape is laid only when it passes {@link wordShapeOk}.
  */
 export function wordShapeCoverage(rows: readonly ShapedRow[], failure: (word: string) => WordFailure | undefined = () => "grammar"): string[] {
-  const shaped = rows.filter((row) => row.wordShape && wordShapeOk(row.wordShape));
+  const names = new Set(rows.flatMap((row) => (row.wordShape ? [row.id] : [])));
+  const shaped = rows.filter((row) => row.wordShape && wordShapeOk(row.wordShape, names));
+  const shapes = shapeMap(shaped);
   const grammarShapes = shaped.filter((row) => !row.wordShapeMiss);
   // Every shape here passed `wordShapeOk`, so the matcher reads it; a throw is a bug.
-  const covered = (word: string, how: WordFailure) => (how === "miss" ? shaped : grammarShapes).some((row) => matchWordTemplate(row.wordShape!, word));
+  const covered = (word: string, how: WordFailure) => (how === "miss" ? shaped : grammarShapes).some((row) => matchWordShape(row.wordShape!, word, { shapes }));
   const rejectCovered = (reject: string) => {
     const failing = rejectWords(reject).flatMap((word) => {
       const how = failure(word);
@@ -158,8 +219,13 @@ export function wordShapeCoverage(rows: readonly ShapedRow[], failure: (word: st
 }
 
 /** Whether a `wordShape` passes {@link checkWordShape}, so the matcher can lay it over a word. */
-export function wordShapeOk(shape: SlotTemplate): boolean {
+export function wordShapeOk(shape: WordShape, shapes?: ReadonlySet<string>): boolean {
   let ok = true;
-  checkWordShape(shape, () => (ok = false));
+  checkWordShape(shape, () => (ok = false), shapes);
   return ok;
+}
+
+/** The shapes a `shape` part may name: the given rows' shapes, by row id. */
+function shapeMap(rows: readonly ShapedRow[]): ReadonlyMap<string, WordShape> {
+  return new Map(rows.flatMap((row) => (row.wordShape ? [[row.id, row.wordShape] as const] : [])));
 }

@@ -82,7 +82,7 @@ describe("the three failures", () => {
       status: "open",
       note: "no reading yet",
       site: "hooks.md#fixture",
-      wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: ["h"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] },
+      wordShape: { parts: [{ name: "PoS", glyph: ["h"] }, { name: "rest", rest: true }] },
     };
     const card = async (rows: WordShapeRow[]) => {
       const line = (await withWordShapeRowsAsync(rows,() => fresh().turn("zahelan howr voguvol."))).lines.find((each) => each.kind === "confused");

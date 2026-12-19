@@ -219,7 +219,7 @@ describe("grammar block render", () => {
           status: "open",
           note: "no reading yet",
           noSpelling: true,
-          wordShape: { scope: "word", positions: [{ name: "NUM", body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "-", value: { min: 3 } } }, min: 1, max: 1 }, { name: "seam", spell: ["x"], min: 1, max: 1 }] },
+          wordShape: { parts: [{ name: "NUM", body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "-", value: { min: 3 } } } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }] },
           accept: [],
           reject: [],
         },
@@ -230,7 +230,7 @@ describe("grammar block render", () => {
           status: "open",
           note: "no reading yet",
           noSpelling: true,
-          wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: ["v"] }, min: 1, max: 1 }, { name: "ending", spell: ["l", "m"], min: 1, max: 1 }] },
+          wordShape: { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["verb"] }, { name: "ending", glyph: ["l", "m"] }] },
           wordShapeMiss: true,
           accept: [],
           reject: [],
@@ -385,7 +385,7 @@ describe("grammar count and failure render", () => {
 
 describe("grammar word rule render", () => {
   it("prints a word rule's row line, its shape after a lexicon-miss scope, and its witnesses", () => {
-    const wordShape = { scope: "word" as const, positions: [{ name: "PoS", slot: { letters: ["z" as const] }, min: 1, max: 1 }] };
+    const wordShape = { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["subject"] }] };
     assert.deepEqual(wordRuleLines({ id: "reserved.x.y", feature: "a feature", status: "closed", decision: "D-1", noWord: true, wordShape, wordShapeMiss: true, accept: ["a."], reject: ["b."] }), [
       "row reserved.x.y | word rule | closed | gives no word",
       "  feature: a feature",

@@ -8,7 +8,7 @@ import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
 import { grammar as knowingCore } from "./knowing/core.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, SlotTemplate, TranslationRow } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, TranslationRow, WordShape } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -248,51 +248,66 @@ describe("grammar row statuses", () => {
     assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings.map((f) => f.message), [UNCOVERED]);
   });
 
-  it("holds a wordShape to a word template of spellings, roots, bodies and letters", () => {
-    const shape: SlotTemplate = {
-      scope: "word",
-      positions: [
-        { name: "PoS", slot: { letters: ["z", "g"] }, min: 1, max: 1 },
+  it("holds a wordShape to the shape terms: sets and jobs that exist, bodies, bounds, fields and named functions", () => {
+    const shape: WordShape = {
+      parts: [
+        { name: "PoS", set: "form.roleLetter", jobs: ["subject", "adjective"] },
         { choice: [
-          { name: "NUM", body: { markers: ["ra"], digit: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } }, min: 1, max: 1 },
-          { name: "NUM", body: { markers: ["ro"], groupCount: { max: 0 }, exponent: {} }, min: 1, max: 1 },
+          { name: "NUM", body: { markers: ["ra"], digit: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } } },
+          { name: "NUM", body: { markers: ["ro"], groupCount: { max: 0 }, exponent: {} } },
         ] },
-        { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-        { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
-        { name: "ROOT", root: true, min: 1, max: 1 },
-        { name: "ending", spell: ["l"], min: 1, max: 1 },
+        { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+        { repeat: { seq: [{ name: "ROOT", root: true }, { name: "x", glyph: ["x"] }] }, min: 0 },
+        { name: "ROOT", root: true },
+        { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
       ],
+      fields: { pos: { code: "PoS" }, ending: { job: "ending" }, kind: { constant: "number" } },
+      priority: 1,
     };
-    const bad: SlotTemplate = {
-      scope: "clause",
-      positions: [
-        { name: "PoS", slot: { letters: ["z"], kind: "hook" }, min: 1, max: 1 },
-        { optional: { name: "NUM", body: { digit: { min: 2, max: 1 }, plain: true, value: { max: 3 }, exponent: { sign: "*" as "+", value: {}, digits: { min: 3, max: 2 } } }, min: 1, max: 1 } },
-        { name: "seam", spell: [], min: 1, max: 1 },
+    const bad: WordShape = {
+      parts: [
+        { name: "PoS", set: "form.roleLetter", jobs: ["subject", "none"] },
+        { optional: { name: "NUM", body: { digit: { min: 2, max: 1 }, plain: true, value: { max: 3 }, exponent: { sign: "*" as "+", value: {}, digits: { min: 3, max: 2 } } } } },
+        { name: "seam", glyph: [] },
+        { name: "hook", set: "form.none" },
+        { name: "digit", letters: "digit", jobs: ["zero"] },
+        { repeat: { name: "x", glyph: ["x"] }, min: 3, max: 2 },
+        { name: "other", shape: "fixture.none" },
+        { check: "noFn" },
       ],
+      fields: { pos: { code: "PoS" }, lost: { present: "none" }, computed: { fn: "noFn", of: ["PoS"] }, twin: { carried: "PoS", from: "form.none" } },
+      inherit: ["missing"],
     };
     // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
-    const run = (wordShape: SlotTemplate) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    const run = (wordShape: WordShape) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(run(shape), []);
     assert.deepEqual(run(bad), [
-      "field: wordShape scope is clause; a wordShape's scope is word",
-      "field: wordShape PoS slot names kind; a wordShape slot names letters only",
+      "field: wordShape PoS names the job none, which form.roleLetter has no member with",
       "field: wordShape NUM body digit min 2 is above its max 1",
       "field: wordShape NUM body exponent sign * is not + or -",
       "field: wordShape NUM body exponent value bounds nothing: give it a min, a max or both",
       "field: wordShape NUM body exponent digits min 3 is above its max 2",
       "field: wordShape NUM body exponent never holds with plain: true, since a plain body has no exponent",
       "field: wordShape NUM body value reads a plain body only, so it never holds with an exponent; use digit",
-      "field: wordShape seam spell names no spelling",
+      "field: wordShape seam glyph names no spelling",
+      "field: wordShape hook names the set form.none, which is neither a form table nor a data set",
+      "field: wordShape digit names jobs of the glyph class digit, which has none",
+      "field: wordShape repeat min 3 is above its max 2",
+      "field: wordShape other names the shape fixture.none, which no row with a wordShape is",
+      "field: wordShape check noFn is no key of WORD_SHAPE_FNS with a test",
+      "field: wordShape field lost reads the part none, which the shape does not name",
+      "field: wordShape field computed names the function noFn, which is no key of WORD_SHAPE_FNS",
+      "field: wordShape field twin names the set form.none, which is neither a form table nor a data set",
+      "field: wordShape inherit names the part missing, which the shape does not name",
     ]);
     // A reject with its own rejection id is no plain string, so no shape is laid over it.
     assert.deepEqual(check({ ...base, wordShape: shape, reject: [{ text: "zazozon vowurol?", rejection: "sentenceEndMark" }] }).findings, []);
-    assert.deepEqual(check({ ...base, wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: [] }, min: 1, max: 1 }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
-      "sentenceEndMark field: wordShape PoS slot letters names no letter; omit the slot",
+    assert.deepEqual(check({ ...base, wordShape: { parts: [{ name: "PoS", set: "form.roleLetter", jobs: [] }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
+      "sentenceEndMark field: wordShape PoS jobs names no job; omit it",
     ]);
     // wordShapeMiss says where a wordShape is laid, so it comes with one.
-    const miss = (fields: { wordShape?: SlotTemplate; wordShapeMiss: true }) =>
+    const miss = (fields: { wordShape?: WordShape; wordShapeMiss: true }) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, ...fields }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(miss({ wordShape: shape, wordShapeMiss: true }), []);
     assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one", `reject: ${UNCOVERED}`]);
@@ -300,24 +315,23 @@ describe("grammar row statuses", () => {
 
   it("refuses at load a wordShape the matcher cannot read", () => {
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
-    const run = (positions: SlotTemplate["positions"]) =>
-      checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { scope: "word", positions } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
-    const rest = { name: "rest", rest: true as const, min: 1, max: 1 };
-    const cases: [SlotTemplate["positions"][number], string][] = [
-      // A position with two parts.
-      [{ name: "PoS", spell: ["z"], slot: { letters: ["z"] }, min: 1, max: 1 }, "field: wordShape PoS: one of spell, root, body, slot, rest (has spell, slot)"],
-      // A position with no part.
-      [{ name: "PoS", min: 1, max: 1 }, "field: wordShape PoS: one of spell, root, body, slot, rest (has none)"],
-      // An item with except.
-      [{ item: { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, except: [{ letters: ["g"] }] }, "field: wordShape: a `word` template has no `item` with `except`"],
-      // A slot with no letters.
-      [{ name: "PoS", slot: {}, min: 1, max: 1 }, "field: wordShape PoS slot names no letters: a slot reads only `letters`"],
+    const run = (parts: WordShape["parts"]) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { parts } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    const rest = { name: "rest", rest: true as const };
+    const cases: [WordShape["parts"][number], string][] = [
+      // An atom of two kinds.
+      [{ name: "PoS", glyph: ["z"], set: "form.roleLetter" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest (has set, glyph)"],
+      // An atom of no kind.
+      [{ name: "PoS" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest (has none)"],
+      // Both jobs and notJobs.
+      [{ name: "PoS", set: "form.roleLetter", jobs: ["subject"], notJobs: ["verb"] }, "field: wordShape PoS names both jobs and notJobs; give one"],
     ];
-    assert.deepEqual(cases.map(([position]) => run([position, rest])), cases.map(([, finding]) => [finding]));
+    assert.deepEqual(cases.map(([part]) => run([part, rest])), cases.map(([, finding]) => [finding]));
+    assert.deepEqual(run([]), ["field: wordShape names no part"]);
   });
 
   it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
-    const zWord: SlotTemplate = { scope: "word", positions: [{ name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] };
+    const zWord: WordShape = { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["subject"] }, { name: "rest", rest: true }] };
     const own = { id: "own", wordShape: zWord, reject: ["zazozon zelezel."] };
     const missRow = { id: "miss", wordShape: zWord, wordShapeMiss: true as const, reject: [] };
     const run = (missesLexicon?: (word: string) => boolean): string[] => {
@@ -332,19 +346,18 @@ describe("grammar row statuses", () => {
 
   it("holds each plain reject of a shaped row to its own shape and to no other row's", () => {
     // The ones-band shape of numeric.reserved.onesBand: a `ra` body with no group and the exponent e0.
-    const onesBand: SlotTemplate = {
-      scope: "word",
-      positions: [
-        { name: "PoS", slot: { letters: ["z", "g"] }, min: 1, max: 1 },
-        { name: "NUM", body: { markers: ["ra"], groupCount: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } }, min: 1, max: 1 },
-        { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-        { name: "ROOT", root: true, min: 1, max: 1 },
-        { name: "ending", spell: ["l"], min: 1, max: 1 },
+    const onesBand: WordShape = {
+      parts: [
+        { name: "PoS", set: "form.roleLetter", jobs: ["subject", "adjective"] },
+        { name: "NUM", body: { markers: ["ra"], groupCount: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } } },
+        { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
+        { name: "ROOT", root: true },
+        { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
       ],
     };
-    const rankExponent: SlotTemplate = { ...onesBand, positions: onesBand.positions.map((p) => ("name" in p && p.name === "NUM" ? { ...p, body: { markers: ["ro", "ruo"], groupCount: { max: 0 }, exponent: {} } } : p)) };
+    const rankExponent: WordShape = { parts: onesBand.parts.map((p) => ("name" in p && p.name === "NUM" ? { name: "NUM", body: { markers: ["ro", "ruo"], groupCount: { max: 0 }, exponent: {} } } : p)) };
     const rule = { feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [] };
-    const run = (...rules: { id: string; reject: string[]; wordShape?: SlotTemplate }[]) =>
+    const run = (...rules: { id: string; reject: string[]; wordShape?: WordShape }[]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: rules.map((r, i) => ({ ...rule, ...r, feature: `f${i}` })) }], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`);
     assert.deepEqual(run({ id: "ones", reject: ["zalazun zrawamoxolamal vudurul."], wordShape: onesBand }, { id: "rank", reject: ["zrowamoxolamal"], wordShape: rankExponent }), []);
     assert.deepEqual(run({ id: "ones", reject: ["zalazun zragelxezuyel vudurul."], wordShape: onesBand }), [
@@ -919,9 +932,9 @@ describe("grammar row check: a crash is never a verdict", () => {
 
 describe("word shape witnesses: a matcher crash is never a finding", () => {
   it("throws on a shape the matcher cannot read instead of reporting it", () => {
-    const unreadable = { scope: "word", positions: [{ name: "x", slot: { set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] } as unknown as SlotTemplate;
+    const unreadable: WordShape = { parts: [{ name: "x", set: "parser.NO_SUCH_SET" }] };
     const row = { ...base, id: "shape.fixture", wordShape: unreadable, reject: ["zazozon"] };
-    assert.throws(() => checkShapeWitnesses(row, [row], () => {}), /a slot reads only `letters`/);
+    assert.throws(() => checkShapeWitnesses(row, [row], () => {}), /NO_SUCH_SET is neither a form table nor a data set/);
   });
 });
 
