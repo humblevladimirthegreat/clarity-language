@@ -131,3 +131,8 @@ test("warning baseline update: full replaces, per-page keeps the rest, output is
     '{\n  "a.md": {\n    "jargon": 1\n  },\n  "b.md": {\n    "jargon": 2,\n    "voice": 1\n  }\n}\n',
   );
 });
+
+test("a fragment tag is no sentence mark", () => {
+  assert.equal(sentenceCount("Use `-r`{data-form=a.b} here."), sentenceCount("Use `-r` here."));
+  assert.deepEqual(rules("In this section `-r`{data-form=a.b} moves."), rules("In this section `-r` moves."));
+});

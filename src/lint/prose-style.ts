@@ -6,6 +6,7 @@
  * may not rise above its entry in `prose-style-baseline.json` (the ratchet).
  */
 import { pageBand } from "./learning-order.js";
+import { stripFormTags } from "../forms/form-tag.js";
 
 /** Id of one wording rule; {@link RULE_FIX} says what each asks for. */
 export type ProseRule =
@@ -121,7 +122,7 @@ function blankNonProse(markdown: string): string {
 
 /** The words a learner reads: no code spans, link targets, heading ids or HTML tags. */
 function readingText(line: string): string {
-  return line
+  return stripFormTags(line)
     .replace(/`[^`\n]*`/g, " ")
     .replace(/\]\([^)\s]*\)/g, "]")
     .replace(/\{#[^}]*\}/g, " ")
@@ -153,7 +154,7 @@ function voiceText(line: string): string {
 
 /** Sentences in a run of prose: closing marks, with code, links and parentheses collapsed. */
 export function sentenceCount(text: string): number {
-  const flat = text
+  const flat = stripFormTags(text)
     .replace(/`[^`\n]*`/g, "x")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\([^()]*\)/g, "")

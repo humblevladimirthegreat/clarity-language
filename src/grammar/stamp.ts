@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { citesOf, witnessText } from "./expand.js";
 import { BLOCK_END, BLOCK_START, blockSite, headingLines, stripBlocks, SUMMARY_LINE, type Block } from "./render.js";
 import { stripBadges } from "./trait-badge.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import type { Accept } from "./types.js";
 
 /**
@@ -166,7 +167,7 @@ export function sectionLines(markdown: string, id: string): string[] | undefined
 export function proseHash(markdown: string, id: string): string {
   // fallback: a block under no heading is reported as unplaced by the render; its section is empty
   const lines = sectionLines(markdown, id) ?? [];
-  return hash(lines.map((l) => l.trim()).filter(Boolean).join("\n"));
+  return hash(lines.map((l) => stripFormTags(l).trim()).filter(Boolean).join("\n"));
 }
 
 /** The agent summary lines of the section that holds `id`. */

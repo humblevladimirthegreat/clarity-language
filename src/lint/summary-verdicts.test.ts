@@ -85,3 +85,9 @@ describe("summary-verdicts", () => {
     assert.deepEqual(verdictProblems(files, () => page), [], "the prose check reads no summary entry");
   });
 });
+
+describe("a fragment tag in a summary", () => {
+  it("is no part of a summary sentence", () => {
+    assert.deepEqual(summarySentences("Use `-r`{data-form=a.only} here. Next."), summarySentences("Use `-r` here. Next."));
+  });
+});

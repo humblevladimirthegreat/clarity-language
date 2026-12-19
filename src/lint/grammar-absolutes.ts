@@ -24,6 +24,7 @@ import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } fro
 import { headingSummaries } from "./agent-summaries.js";
 import { pageSections, type Section } from "./learning-order.js";
 import { lineIndex } from "../retie/tokens.js";
+import { stripFormTags } from "../forms/form-tag.js";
 
 /** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */
 export { acceptedWith } from "../grammar/check.js";
@@ -232,7 +233,7 @@ export function splitSentences(raw: string): { start: number; text: string }[] {
   for (let m = cut.exec(masked); ; m = cut.exec(masked)) {
     const to = m ? m.index + m[0].length : raw.length;
     const text = raw.slice(from, to).trim();
-    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text });
+    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text: stripFormTags(text) });
     if (!m) break;
     from = to;
   }
@@ -255,7 +256,7 @@ function sentences(markdown: string, spans: Span[]): { start: number; text: stri
 
 /** The words of `pattern` in a sentence outside its inline code and link targets, lowercased. */
 function wordsOf(sentence: string, pattern: RegExp): string[] {
-  const words = maskCode(sentence).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(pattern) ?? [];
+  const words = maskCode(stripFormTags(sentence)).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(pattern) ?? [];
   return [...new Set(words.map((w) => w.toLowerCase()))];
 }
 

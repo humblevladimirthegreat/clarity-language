@@ -175,3 +175,9 @@ describe("grammar-absolutes", () => {
     assert.deepEqual([first!.verdict, first!.rows], ["accepted", ["ends: `zalazun vudurul.` is accepted"]]);
   });
 });
+
+describe("a fragment tag", () => {
+  it("is no part of a sentence's text", () => {
+    assert.deepEqual(splitSentences("The `-m`{data-form=a.after} word. Next.").map((s) => s.text), ["The `-m` word.", "Next."]);
+  });
+});

@@ -106,3 +106,10 @@ describe("a section's stamp, from a row's change to its confirm", () => {
     assert.notEqual(proseHash(page, "ends"), proseHash(page, "other"));
   });
 });
+
+describe("a fragment tag", () => {
+  it("leaves a section's prose hash as the untagged page's", () => {
+    const plain = page.replace("A hook opens", "A `-r` hook opens");
+    assert.equal(proseHash(plain.replace("`-r`", "`-r`{data-form=a.b}"), "ends"), proseHash(plain, "ends"));
+  });
+});
