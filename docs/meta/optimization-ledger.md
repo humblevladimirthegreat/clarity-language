@@ -139,9 +139,9 @@ Notified is none until the first notice.
 ### worker-lookup-chains
 
 - **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065)
-- **Estimate:** about 80k to 220k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 3 retros, about 2.1M weighted tokens in total
+- **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 4 retros, about 2.4M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves)
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
-- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`
+- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** open
 
@@ -175,9 +175,9 @@ Notified is none until the first notice.
 ### worktree-agents-md-reloaded
 
 - **Cause:** phase owners run as subagents of the driver session, whose cwd is the main checkout, so their first Read or Edit under the run worktree adds that worktree's `AGENTS.md` as nested memory, about 7k to 13k tokens of the same text the system prompt already holds, carried to the phase's end; `tips-from_rulings-compounds-pronouns.md` measured it at about 180k weighted (high confidence on the cause, low on which fix works)
-- **Estimate:** about 180k to 250k weighted tokens per run the driver launches owners for, 2 retros, about 430k weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k)
+- **Estimate:** about 160k to 250k weighted tokens per run the driver launches owners for, 3 retros, about 590k weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k, grammar-follow-ups-2026-12-17 160k)
 - **Fix size:** small, a `claudeMdExcludes` pattern for `.claude/worktrees/*/AGENTS.md` in `.claude/settings.json`, once a `claude -p` owner started inside a worktree is shown to keep its own copy; or launching the driver's owners with the run worktree as their cwd (`scripts/lib/launch-requests.ts`), the runner's machinery; either is for the user
-- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`
+- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_grammar-follow-ups-2026-12-17.md`
 - **Notified:** none
 - **Status:** open
 
