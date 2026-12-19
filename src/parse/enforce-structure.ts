@@ -7,7 +7,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
-import { isGenitiveHookWord, nextUnit } from "./hook-jobs.js";
+import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
@@ -666,6 +666,12 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
           if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
           node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj));
+          // A hook + `/b/` before a list's join word rides on the last item as a hosted pair (buildNpCoord). The pair is
+          // no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
+          for (const adj of node.pkg.adjs) {
+            if (adj.word.family.kind !== "hook" || !adj.hosted) continue;
+            enforceUnitListHook({ word: adj.word, job: itemHookJob(adj.word), next: { letter: adj.hosted.bound.pos, bl: Boolean(adj.hosted.bound.bl) } }, tables);
+          }
           return;
         case "hUnit":
           enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);

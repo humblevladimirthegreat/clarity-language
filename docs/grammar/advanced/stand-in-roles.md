@@ -148,7 +148,7 @@ After this, `zalazun vehohel.` from you contradicts what you said. With someone 
 >
 > "Azozon declines to sit."
 
-In both of these, `zazozon` appears twice where English says only *to sit*. The sentence after one of these verbs has its own subject when the chosen content type requires one, as it does after `darl` / `derl`.
+In both of these, `zazozon` appears twice where English says only *to sit*. The sentence after one of these verbs has its own subject when the chosen content type requires one, as it does after `darl` / `derl`. An instruction, something to avoid, a proposed action and a premise do not require one; the other types of content, a statement and a question, do.
 
 That sentence starts right after the verb and opens with any word a sentence opens with, as after `darl`. Like any sentence, it can leave out its subject, and then it [says nothing about who does it](/no-subject#no-subject):
 

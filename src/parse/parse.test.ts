@@ -305,6 +305,13 @@ describe("parse — stand-in dependents", () => {
     }
   });
 
+  it("a speech-act verb after an earlier stand-in opens its sentence inside that stand-in's (stand-in-roles.md#speech-act-verbs)", () => {
+    const dependent = parseText("zazozon vayebel darl zalazun varn zahelan vehohel.").utterances[0]!.bodies[0]!.clause.dependent!;
+    assert.deepEqual([dependent.orodo.raw, dependent.clause.units.length], ["darl", 2]);
+    const nested = dependent.clause.dependent;
+    assert.deepEqual([nested?.orodo.raw, nested?.orodo.reading, nested?.clause.units.length], ["varn", "standIn", 2]);
+  });
+
   it("a speech-act verb with no sentence after it, or on a verb list, keeps the words after it", () => {
     for (const text of [
       "zazozon vaorn darth.",
