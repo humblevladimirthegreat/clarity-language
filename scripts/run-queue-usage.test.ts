@@ -79,7 +79,7 @@ describe("run-queue usage tracking", () => {
       if (count === 1) w.reportBody = "";
     };
     launchTracking(w.deps, { env: {}, resume: false });
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(parkOf(w.run("alpha").life), "alpha parked");
     const log = logLines(w);
     assert.deepEqual(

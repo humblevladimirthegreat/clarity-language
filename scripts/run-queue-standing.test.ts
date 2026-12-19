@@ -62,8 +62,8 @@ describe("run-queue standing epics", () => {
 
   it("an auditor that fails is logged, leaves the new stories with no priority, and the run goes on", async () => {
     const { w, exit } = (await replayAsync(SCENES, "auditFails")).result;
-    // The refill's merge brings opt-a to main with no priority, so the run ends on an open story none of whose is ready.
-    assert.equal(exit, 3);
+    // The refill's merge brings opt-a to main with no priority, and the stories limit, counted down, ends the run at once.
+    assert.equal(exit, 0);
     const id = w.refill;
     assert.deepEqual(
       w.agents.map((a) => a.role),
@@ -72,7 +72,6 @@ describe("run-queue standing epics", () => {
     assert.equal(storeFor(w.root).story(storyId("opt-a"))?.priority?.value ?? null, null);
     assert.deepEqual([w.story(id).status, w.story(id).refill], ["done", { at: "2026-12-05", written: 1, auto: 1 }]);
     assert.ok(w.lines.some((l) => l.startsWith(`run-queue: auditor for ${id} FAILED (exit 1`)), w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue:     opt-a                            blocked no priority"), w.lines.join("\n"));
   });
 
   it("a refill that adds no story starts no auditor and records written 0", async () => {

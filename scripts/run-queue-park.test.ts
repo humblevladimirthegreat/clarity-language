@@ -32,7 +32,7 @@ function parkedOn(body: string) {
 describe("run-queue parked stories", () => {
   it("a PARKED report whose open decisions fail the shape check stops the story with the check's reasons and parks nothing", async () => {
     const w = parkedOn("\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Recommendation (high):** (a).\n");
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1"]);
     assert.ok(!w.store.events().some((e) => e.command.kind === "parked"), "no parked command in the store");
     assert.equal(stopOf(w.run("alpha").life)!.reason, "the report of phase 1 parks on open decisions that fail the shape check: decision 1: it has no **Class:** line");
@@ -41,7 +41,7 @@ describe("run-queue parked stories", () => {
   it("a PARKED report with no Open decisions section, or one that is none, parks on its Blocked line", async () => {
     for (const body of ["- Blocked: the copy needs a choice\n", "- Blocked: the copy needs a choice\n\n## Open decisions\n\nNone.\n"]) {
       const w = parkedOn(body);
-      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
       assert.equal(stopOf(w.run("alpha").life), undefined, "a park records no stop");
       assert.deepEqual(parkIn(w, "alpha")!.decisions, [{ n: 1, text: "**the copy needs a choice** (from the phase report, which gave no options).", recommendation: null, confidence: null }]);
     }
@@ -91,11 +91,11 @@ describe("run-queue parked stories", () => {
     w.afterPhase = (count) => {
       if (count === 1) w.reportBody = "";
     };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     sendCommand(w.root, { kind: "stopped", id: "alpha", reason: "a step failed" }, "runner");
     assert.equal(stopOf(w.run("alpha").life)!.reason, "a step failed");
     assert.equal(parkIn(w, "alpha")!.by, "phase", "the stop leaves the park");
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.equal(stopOf(w.run("alpha").life), undefined, "--resume clears the stop");
     assert.equal(parkIn(w, "alpha")!.lifted, undefined, "and leaves the park");
     assert.deepEqual(w.phases, ["alpha:1"]);
@@ -121,7 +121,7 @@ describe("run-queue parked stories", () => {
     assert.equal(parkIn(w, "alpha")!.phase, "1", "the park stays");
   });
 
-  it("with haltOnPark on, a park starts no new story and the runner exits 3; the next launch runs as usual", async () => {
+  it("with haltOnPark on, a park starts no new story and the runner exits 3; the next launch runs as usual and idles", async () => {
     const w = world(["alpha", "beta"], { settings: { haltOnPark: true } });
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
@@ -137,8 +137,8 @@ describe("run-queue parked stories", () => {
     assert.equal(w.story("beta").status, "todo");
     assert.ok(lines.includes("run-queue: alpha parked and haltOnPark is on; no new story starts"), lines.join("\n"));
     assert.equal(w.limits!.haltOnPark, true, "the key stays set");
-    // A park writes no stop, so the next launch goes on with beta, then exits 3 with alpha still parked.
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    // A park writes no stop, so the next launch goes on with beta, then idles with alpha still parked.
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2"]);
     assert.equal(w.story("beta").status, "done");
   });

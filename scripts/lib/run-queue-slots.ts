@@ -400,16 +400,16 @@ export function stopHold(run: QueueRun, backlog: Backlog | null): string | null 
 }
 
 /**
- * Ends the run at a start that `hold` holds with no slot busy, `next` the story picked: a fired `stopAfter` is cleared
- * from the settings first, and logged. 0, the run's exit code.
+ * Ends the run at a start that `hold` holds with no slot busy, `next` the story picked, null while the runner idles
+ * with none: a fired `stopAfter` is cleared from the settings first, and logged. 0, the run's exit code.
  */
-export function stopsEnd(run: QueueRun, hold: string, next: string): number {
+export function stopsEnd(run: QueueRun, hold: string, next: string | null): number {
   const { stopAfter } = run.refreshLimits();
   if (stopAfter !== null && stopAfter === run.fired) {
     clearMark(run, "stopAfter", stopAfter);
     run.deps.log(`run-queue: stop after ${stopAfter} is done with; cleared it in the settings`);
   }
-  run.deps.log(`run-queue: ${hold}; ${next} is next`);
+  run.deps.log(`run-queue: ${hold}${next === null ? "" : `; ${next} is next`}`);
   return 0;
 }
 

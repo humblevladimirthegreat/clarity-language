@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { DRIVER_FIX } from "./lib/launch-requests.ts";
-import { limitsOf, world, type World } from "./lib/run-queue-world.ts";
+import { DRIVER_WAIT } from "./lib/runner-lock.ts";
+import { limitsOf, until, world, type World } from "./lib/run-queue-world.ts";
 import { QueueRun } from "./run-queue.ts";
 
 const NO_DRIVER = "no driver session has run `npm run launch-driver -- wait` here";
@@ -54,11 +55,29 @@ describe("run-queue: the driver session", () => {
     );
   });
 
-  it("stops the runner when an agent's launch is given up on the driver's side, at whatever step started it", async () => {
+  it("waits in the slot, with nothing recorded, for a driver before an agent's launch, and launches it once a heartbeat is fresh", async () => {
+    const w = sessionWorld(["alpha"]);
+    w.afterPhase = (n) => n === 2 && (w.driverQuiet = NO_DRIVER);
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0);
+    assert.deepEqual([w.agents, w.waitMarks, w.story("alpha").stop], [[], [`alpha ${DRIVER_WAIT}`], undefined]);
+    assert.ok(w.lines.includes(`run-queue: alpha waits in its slot ${DRIVER_WAIT}: ${NO_DRIVER}; the retro launches once its heartbeat is fresh`), w.lines.join("\n"));
+    w.driverQuiet = null;
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([w.agents.map((a) => a.role), w.merges, w.waitMarks], [["retro"], ["alpha"], [`alpha ${DRIVER_WAIT}`, "alpha -"]]);
+  });
+
+  it("records no stop for an agent's launch given up on the driver's side: the story waits for a driver, then launches the agent again from its start", async () => {
     const w = sessionWorld(["alpha"]);
     w.afterPhase = (n) => n === 2 && (w.driverGone = "launch y was claimed, but the driver session's heartbeat is 11 min old: its agent is taken to have ended with it");
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.deepEqual([w.agents.map((a) => a.role), w.merges], [["retro"], []]);
-    assert.equal(w.story("alpha").stop!.reason, `the retro was not launched: ${w.driverGone}; ${DRIVER_FIX}`);
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0);
+    assert.deepEqual([w.agents.map((a) => a.role), w.story("alpha").stop], [["retro"], undefined]);
+    assert.ok(w.lines.some((l) => l.startsWith(`run-queue: alpha waits in its slot ${DRIVER_WAIT}: the retro was given up on the driver session's side (launch y was claimed`)), w.lines.join("\n"));
+    w.driverGone = null;
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([w.agents.map((a) => a.role), w.merges], [["retro", "retro"], ["alpha"]]);
   });
 });

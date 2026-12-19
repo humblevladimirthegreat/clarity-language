@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
+import { PARALLEL_ZERO } from "./lib/backlog-queue.ts";
 import { refillFileFront } from "./lib/backlog-standing.ts";
 import { EPICS_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -397,7 +398,7 @@ describe("run-queue parallel slots", () => {
     await until(() => w.story("one").stop !== undefined);
     assert.ok(await pending(run), "the run waits for two's running phase");
     releaseTwo();
-    assert.equal(await run, 3, w.lines.join("\n"));
+    assert.equal(await run, 0, w.lines.join("\n"));
     assert.match(w.story("one").stop!.reason, /has no outcome/);
     assert.equal(w.story("two").stop, undefined, "two records no stop");
     assert.deepEqual(w.phases, ["one:1", "two:1", "two:2"], "two runs on past one's stop");
@@ -524,7 +525,7 @@ describe("run-queue parallel slots", () => {
   });
 
   it("holds a story of the same epic as one a session build claimed, and never takes up the claimed one", async () => {
-    const w = world(["alpha"]);
+    const w = world(["alpha"], { settings: { parallel: 2 } });
     w.usage = [10];
     putStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
     putStory(w.root, storyOf("alpha", { epic: "alpha-epic.md", status: "running", priority: 1 }), { phases: ["1"], phase: "1" });
@@ -614,5 +615,104 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(taken.sort(), ["alpha", "gamma", "x"], w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /delta +blocked same epic as gamma/.test(l)), w.lines.join("\n"));
+  });
+});
+
+/** Story `id`, lone at priority 9 and under way, claimed by a session build in the world's store: it counts against `parallel`. */
+function claim(w: World, id: string): Story {
+  const story = { ...loneOf(id, { priority: 9 }), status: "running" as const };
+  putStory(w.root, story, { phases: ["1"], phase: "1" });
+  seedSessionBuild(w.root, story.id);
+  return story;
+}
+
+/** Drops the session build's claim on `story` as its landing does: the claim goes, and the story is done. */
+function land(w: World, story: Story): void {
+  seedSessionBuild(w.root, story.id, null);
+  putStory(w.root, { ...story, status: "done" });
+}
+
+describe("run-queue parallel 0 and the room", () => {
+  it("lowered to 0, each story gives its slot up at its next phase; at 0 none starts, nor one carried on, the runner idling alive; a raise carries them on first within a poll", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    w.endIdle = false;
+    const releases = ["one", "two"].map((id) => w.gate(id, "1"));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.length === 2);
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 0 });
+    releases.forEach((release) => release());
+    await until(() => w.idleMarks.length > 0);
+    assert.deepEqual(w.idleMarks, [PARALLEL_ZERO]);
+    assert.equal(w.lines.filter((l) => / gives up its slot before phase 2: parallel is 0 and /.test(l)).length, 2, w.lines.join("\n"));
+    assert.deepEqual([w.story("one").status, w.story("two").status, w.story("three").status], ["running", "running", "todo"]);
+    for (let i = 0; i < 3; i++) {
+      const ticks = w.ticks.length;
+      w.tickNow();
+      await until(() => w.ticks.length > ticks);
+    }
+    assert.ok(await pending(run), "the runner stays alive with its slots empty");
+    assert.deepEqual(w.started, ["one:1", "two:1"], "no story starts, nor one carried on");
+    assert.equal(w.lines.filter((l) => l === `run-queue: idle: ${PARALLEL_ZERO}`).length, 1, "the reason is logged once");
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 1 });
+    w.endIdle = true;
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, ["one:1", "two:1", "one:2", "two:2", "three:1", "three:2"], "the stories carried on go first");
+  });
+
+  it("lowered to 0, a story whose phases are all done keeps its slot through its merge, and the runner then idles", async () => {
+    const w = parallelWorld(["one", "two"], { phases: 1 });
+    const releases = ["one", "two"].map((id) => w.gate(id, "1"));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.length === 2);
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 0 });
+    releases.forEach((release) => release());
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+    assert.ok(!w.lines.some((l) => l.includes("gives up its slot")), w.lines.join("\n"));
+    assert.deepEqual(w.idleMarks, [PARALLEL_ZERO, "-"]);
+  });
+
+  it("counts a session build's claim against parallel: a claim that leaves no room ends no slot, and no story starts until it is released", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.length === 2);
+    const c = claim(w, "c");
+    releaseTwo();
+    await until(() => w.merges.includes("two"));
+    await until(() => w.lines.some((l) => l.endsWith("no story starts beside one: the stories in slots and the session builds (c) fill parallel 2")));
+    assert.ok(!w.lines.some((l) => l.includes("gives up its slot")), "the claim ends no slot");
+    assert.deepEqual(w.started, ["one:1", "two:1", "two:2"]);
+    land(w, c);
+    w.tickNow();
+    await until(() => w.started.includes("three:1"));
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+  });
+
+  it("a lowered parallel owes the slots it is below the stories in slots and the claims; a claim released meanwhile lowers what is owed, and a later one adds nothing", async () => {
+    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
+    const releases = ["one", "two", "three"].map((id) => w.gate(id, "1"));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.length === 3);
+    const c = claim(w, "c");
+    // Three in slots and one claim over parallel 2: two slots owed.
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 2 });
+    releases[0]!();
+    await until(() => w.lines.some((l) => l.includes("one gives up its slot before phase 2: parallel is 2 and 3 stories are under way beside 1 session build;")));
+    // The claim released, two in slots fill parallel 2: the next poll owes none; a claim made then adds nothing.
+    land(w, c);
+    const ticks = w.ticks.length;
+    w.tickNow();
+    await until(() => w.ticks.length > ticks);
+    claim(w, "d");
+    releases[1]!();
+    releases[2]!();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.equal(w.lines.filter((l) => l.includes("gives up its slot")).length, 1, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
   });
 });

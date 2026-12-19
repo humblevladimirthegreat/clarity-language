@@ -581,9 +581,12 @@ export function pause(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-/** Settles after `ms`; its timer never keeps the process alive. */
-export function tick(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms).unref());
+/** Settles after `ms`; its timer keeps the process alive only when `alive` (an idle runner's poll, with no child to wait on). */
+export function tick(ms: number, alive = false): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    if (!alive) timer.unref();
+  });
 }
 
 /** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */

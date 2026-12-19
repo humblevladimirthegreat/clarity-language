@@ -145,7 +145,7 @@ describe("a failure stop", () => {
     assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
     w.deps.usage = usage;
     // A plain launch leaves the stopped story as it is.
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before phase 1); settle it, then npm run backlog -- resume alpha")), w.lines.join("\n"));
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
@@ -159,9 +159,9 @@ describe("story stops", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.outcomesBy = { alpha: ["no outcome", "no outcome"] };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.match(w.story("alpha").stop!.reason, /has no outcome/);
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3, w.lines.join("\n"));
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest"], "the second stop is not taken straight back up");
     assert.match(w.story("alpha").stop!.reason, /has no outcome/);
     assert.ok(w.lines.includes("run-queue: alpha is stopped (running): the report of phase 1 has no outcome on its first line"), w.lines.join("\n"));
@@ -178,7 +178,7 @@ describe("story stops", () => {
     const v = world(["alpha", "beta", "gamma"]);
     v.usage = [10];
     v.outcomesBy = { alpha: ["no outcome"], gamma: ["no outcome"] };
-    assert.equal(await new QueueRun(v.deps, { resume: false }).run(), 3, v.lines.join("\n"));
+    assert.equal(await new QueueRun(v.deps, { resume: false }).run(), 0, v.lines.join("\n"));
     assert.deepEqual(v.merges, ["beta"]);
     assert.ok(v.lines.includes("run-queue: gamma waits for npm run backlog -- resume gamma; the other stories go on"), v.lines.join("\n"));
     assert.ok(!v.lines.some((l) => l.includes("the runner stops")), v.lines.join("\n"));

@@ -20,7 +20,7 @@ describe("resume: a stop after a phase's report", () => {
     const w = world(["alpha"], { phases: 3 });
     w.usage = [10];
     w.outcomes = ["none"];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.match(w.story("alpha").stop!.reason, /^the report of phase 1 has no outcome/);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest", "alpha:2", "alpha:3"]);

@@ -39,7 +39,7 @@ describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", ()
       if (phase === "1") setPause(w.root, "alpha", true, "user");
       return undefined;
     };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.phases, ["alpha:1"]);
     assert.equal(w.story("alpha").stop, undefined);
     assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha is paused, by user") && l.includes("it holds at phase 2")), w.lines.join("\n"));
@@ -168,7 +168,7 @@ describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", ()
     writeCut(w.root, "alpha", { reason: "scope grew", rest: "drop", by: "user", at: AT });
     w.onPhase = () => "- Split: `alpha-rest`\n";
     w.outcomesBy = { alpha: ["DONE"] };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual([w.owners[0]!.cut, w.owners[0]!.cutRest], ["scope grew", "drop"]);
     assert.match(w.story("alpha").stop?.reason ?? "", /but the user's cut drops the rest in place of a new story/);
   });

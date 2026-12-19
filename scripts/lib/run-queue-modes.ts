@@ -61,8 +61,16 @@ export interface RunMode {
   pick(tr: QueueRun, backlog: Backlog): string | null;
   /** Whether a `fill` now would start a story in a free slot, read without logging: the wake of `QueueRun.raised`. */
   mayStart(tr: QueueRun, backlog: Backlog): boolean;
-  /** The run's exit when `pick` gives no story and no slot is busy. */
-  none(tr: QueueRun, backlog: Backlog): number;
+  /**
+   * The run's exit when `pick` gives no story and no slot is busy, or null when the run idles (`QueueRun.noneReady`):
+   * `block` is why no room is left under `parallel` (`roomBlock`), null when a pick ran.
+   */
+  none(tr: QueueRun, backlog: Backlog, block: string | null): number | null;
+  /**
+   * Whether the run idles when nothing may start, and counts room under `parallel` (`roomOf`): the local runner's
+   * queue does; a cloud run is its one story and ends after it.
+   */
+  readonly idles: boolean;
   /** The run's exit once a slot ended, as `ok` or by `error`; null when the loop handles the end and goes on. */
   exit(ok: boolean, error: unknown): number | null;
   /** Whether story `spec` is ready to plan. */
@@ -89,14 +97,15 @@ export interface RunMode {
 export class LocalMode implements RunMode {
   readonly rebasesOnResume = true;
   readonly storyStops = true;
+  readonly idles = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
     return tr.pickNext(backlog);
   }
   mayStart(tr: QueueRun, backlog: Backlog): boolean {
     return tr.mayStart(backlog);
   }
-  none(tr: QueueRun, backlog: Backlog): number {
-    return tr.noneReady(backlog);
+  none(tr: QueueRun, backlog: Backlog, block: string | null): null {
+    return tr.noneReady(backlog, block);
   }
   exit(): null {
     return null;
@@ -131,6 +140,7 @@ export class LocalMode implements RunMode {
 export class CloudMode implements RunMode {
   readonly rebasesOnResume = false;
   readonly storyStops = false;
+  readonly idles = false;
   /** The story's id once `pick` took it up: each log line is copied into its log file on the branch. */
   private taken: string | null = null;
   /** True once the push at the end or a stop's push failed after its retries: the run then exits 1. */
