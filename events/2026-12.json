@@ -84726,5 +84726,276 @@
       "id": "hygiene-dead-code-engine",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-18T23:50:39.536Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-18T23:50:39.525Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "taken-up"
+    },
+    "seq": 4621,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:42.017Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4622,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-18T23:50:42.065Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "run-started"
+    },
+    "seq": 4623,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:47.175Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "phase-started"
+    },
+    "seq": 4624,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.144Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.67
+      },
+      "finished": "1",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.67
+      }
+    },
+    "seq": 4625,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.323Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "finishing"
+    },
+    "seq": 4626,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.375Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:49.358Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "step-begun",
+      "main": "b1864ab15baad154adbbadca1402f088988278bb",
+      "step": "retro",
+      "tip": "4fae23f92a777faafa3c0cfc81c221c99b2cea77"
+    },
+    "seq": 4627,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.409Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 4628,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.452Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:49.438Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "step-begun",
+      "main": "b1864ab15baad154adbbadca1402f088988278bb",
+      "step": "rebase",
+      "tip": "4fae23f92a777faafa3c0cfc81c221c99b2cea77"
+    },
+    "seq": 4629,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.624Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:49.615Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "step-begun",
+      "main": "b1864ab15baad154adbbadca1402f088988278bb",
+      "step": "merge",
+      "tip": "7207b16096e96887db391d752d618d28739a8e66"
+    },
+    "seq": 4630,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:49.830Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:49.819Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "step-begun",
+      "main": "215d580dca1a4123b4576534469f7794f73c4f13",
+      "step": "fold",
+      "tip": "7207b16096e96887db391d752d618d28739a8e66"
+    },
+    "seq": 4631,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:50.447Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:00:50.434Z",
+      "id": "hygiene-dead-code-tooling",
+      "kind": "step-begun",
+      "main": "215d580dca1a4123b4576534469f7794f73c4f13",
+      "step": "cleanup",
+      "tip": "7207b16096e96887db391d752d618d28739a8e66"
+    },
+    "seq": 4632,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:00:50.941Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 9,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1,
+            "moved": 0,
+            "removed": 17
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1,
+        "lines_modified": 1,
+        "lines_removed": 17
+      },
+      "id": "hygiene-dead-code-tooling",
+      "kind": "done"
+    },
+    "seq": 4633,
+    "subject": {
+      "id": "hygiene-dead-code-tooling",
+      "kind": "story"
+    }
   }
 ]
