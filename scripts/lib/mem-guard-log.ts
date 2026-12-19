@@ -35,6 +35,18 @@ export function recentGuardStops(records: readonly GuardRecord[], now: Date): { 
   return guardStops(records, now.getTime() - RECENT_MS);
 }
 
+/**
+ * The stops among `records` from `from` to `to` (ms), one line each, oldest first: when, the checkout (relative to
+ * `mainRoot` when under it), the command, and the reason with its words:
+ * `2026-12-19T18:15:37Z  .claude/worktrees/x  npm run verify  floor: the machine has 2.4 GB of memory left, …`.
+ */
+export function stopLines(records: readonly GuardRecord[], from: number, to: number, mainRoot: string): string[] {
+  const where = (checkout: string) => (checkout === mainRoot ? "main checkout" : checkout.startsWith(`${mainRoot}/`) ? checkout.slice(mainRoot.length + 1) : checkout);
+  return records
+    .filter((r) => r.event === "stopped" && Date.parse(r.at) >= from && Date.parse(r.at) <= to)
+    .map((r) => `${r.at.replace(/\.\d+Z$/, "Z")}  ${where(r.checkout)}  ${r.command}  ${r.reason}: ${r.why}`);
+}
+
 /** The words for `stops` stops: `3 stops (floor 2, memory 1)`. */
 export function stopsText({ stops, reasons }: { stops: number; reasons: string }): string {
   return `${stops} ${stops === 1 ? "stop" : "stops"} (${reasons})`;

@@ -134,6 +134,25 @@ describe("machineLoadSummary", () => {
     assert.equal(machineLoadSummary([], [], { since: "2026-12-02", guard: [early, stop] }).lines.at(-1), "Memory guard: 1 stop (floor 1); no job logged at its end.");
     assert.match(machineLoadSummary([], []).lines.at(-1)!, /^OOM kills: /, "no guard line without its records");
   });
+
+  it("lists a heavy run the memory guard stopped, which left no line of its own, in time order among the runs", () => {
+    const limits = { maxProcs: 250, maxMb: 19000, floorMb: 2500 };
+    const stop = { at: "2026-12-01T10:03:00.000Z", event: "stopped" as const, checkout: "/repo", command: "npm run verify", reason: "floor" as const, why: "words", stopped: 40, commands: [], procs: 40, heldMb: 14000, availableMb: 2400, limits };
+    const runs = [run(0, 1, 60_000), run(5, 1, 60_000)];
+    const guard = [
+      stop,
+      { ...stop, at: "2026-12-01T10:00:30.000Z" }, // inside the first run, which wrote its line
+      { ...stop, at: "2026-12-01T10:04:00.000Z", command: "npm run verify --changed" }, // a scoped check is no heavy run
+      { ...stop, at: "2026-12-01T10:04:30.000Z", event: "ended" as const },
+    ];
+    assert.deepEqual(machineLoadSummary([], runs, { guard }).listing.slice(1), [
+      "2026-12-01T10:00:00.000Z  1/2  0 ms  1m 00s  exit 0  /repo  scripts/build.mjs --allow-generate",
+      "2026-12-01T10:03:00.000Z  -  -  -  stopped by the memory guard (floor)  /repo  npm run verify",
+      "2026-12-01T10:05:00.000Z  1/2  0 ms  1m 00s  exit 0  /repo  scripts/build.mjs --allow-generate",
+    ]);
+    assert.deepEqual(machineLoadSummary([], [], { guard: [stop] }).listing, ["Heavy runs: asked, slots held/slots, waited, ran, exit, checkout, command", "2026-12-01T10:03:00.000Z  -  -  -  stopped by the memory guard (floor)  /repo  npm run verify"]);
+    assert.deepEqual(machineLoadSummary([], [], { since: "2026-12-02", guard: [stop] }).listing, ["Heavy runs since 2026-12-02T00:00:00.000Z: none."]);
+  });
 });
 
 describe("duration", () => {

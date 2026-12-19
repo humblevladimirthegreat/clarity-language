@@ -159,7 +159,7 @@ export type RunnerLoad = {
 };
 
 /** What the runner card shows of one number of stories under way (`StoriesRow`): its time, overload, heavy slots' busy share and waits. */
-export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare" | "memorySamples" | "slotBusy" | "waitP90Ms" | "waitRuns">;
+export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare" | "memorySamples" | "guardStops" | "slotBusy" | "waitP90Ms" | "waitRuns">;
 
 /**
  * The advice the runner card shows: the verdict, its line, a row per number of stories under way, the line of the
@@ -179,10 +179,11 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
   const runsFile = heavyRunLogPath(main, env, run);
-  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main));
+  const records = runsFile === null ? [] : cachedRead(guardLogBeside(runsFile, env), readGuardRecords);
+  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main), records);
   const { since, verdict, line, idleLine, heavyLine, failures } = advice;
-  const guard = runsFile === null ? null : recentGuardStops(cachedRead(guardLogBeside(runsFile, env), readGuardRecords), now);
-  const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }));
+  const guard = runsFile === null ? null : recentGuardStops(records, now);
+  const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }));
   return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures }, guard };
 }
 

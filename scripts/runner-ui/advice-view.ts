@@ -10,7 +10,7 @@ import { DASH, span } from "./done-view.ts";
 export const ADVICE_HEADS: readonly (readonly [string, string])[] = [
   ["stories", "Stories under way at once"],
   ["time", "How long the runner ran with that many stories under way, in the window"],
-  ["overloaded", "Share of that time whose load sample tripped a signal (memory, swap-in, load, OOM), with the samples that tripped a memory signal"],
+  ["overloaded", "Share of that time whose load sample tripped a signal (memory, swap-in, load, OOM), with the samples that tripped a memory signal and the jobs the memory guard stopped"],
   ["heavy busy", "Share of that time the heavy-build slots were held"],
   ["heavy wait p90", "90th percentile of the heavy runs' waits for a slot, with how many runs asked"],
 ];
@@ -33,7 +33,7 @@ function percent(share: number): string {
 export function adviceLines(rows: readonly AdviceRowView[], parallel: number): AdviceLine[] {
   const lines = rows.map((row): AdviceLine & { stories: number } => {
     const measured = row.seconds > 0;
-    const memory = row.memorySamples ? ` · ${row.memorySamples} memory` : "";
+    const memory = `${row.memorySamples ? ` · ${row.memorySamples} memory` : ""}${row.guardStops ? ` · ${row.guardStops} guard ${row.guardStops === 1 ? "stop" : "stops"}` : ""}`;
     return {
       stories: row.stories,
       current: row.stories === parallel,

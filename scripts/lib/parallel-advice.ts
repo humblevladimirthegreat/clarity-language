@@ -1,9 +1,10 @@
 /**
- * Whether to raise, hold or lower the runner's `parallel`, from the last day of load samples and heavy runs, or from
- * the mark the runner card's "measure from now" sets: the card's `parallel`, `by stories` and `heavy` rows
- * (docs/meta/procedures/queues.md#overload). Pure: the caller reads both logs and the mark.
+ * Whether to raise, hold or lower the runner's `parallel`, from the last day of load samples, heavy runs and the memory
+ * guard's stops, or from the mark the runner card's "measure from now" sets: the card's `parallel`, `by stories` and
+ * `heavy` rows (docs/meta/procedures/queues.md#overload). Pure: the caller reads the logs and the mark.
  */
 import { duration, gb, percent, percentile, weight, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
+import type { GuardRecord } from "./mem-guard.mjs";
 
 /** How far back the advice reads. */
 export const ADVICE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -63,6 +64,8 @@ export type StoriesRow = {
   loadSamples: number;
   /** OOM kills summed over the samples. */
   oomKills: number;
+  /** The memory guard's stops at this number of stories: each counts at the first sample at or after it, else the last before it. */
+  guardStops: number;
   /** Available memory in kB, each line's lowest since the last (`lowestAvailable`): 10th percentile and lowest; null with no sample that has it. */
   availableP10Kb: number | null;
   availableMinKb: number | null;
@@ -119,31 +122,33 @@ export type ParallelAdvice = {
    * counts when any (`heavyText`).
    */
   heavyLine: string;
-  /** Whether a heavy run gave up or timed out, or an OOM kill happened, in the window. */
+  /** Whether a heavy run gave up or timed out, an OOM kill happened, or the memory guard stopped a job, in the window. */
   failures: boolean;
 };
 
 /**
- * The advice for `parallel` from the samples and heavy runs of the `ADVICE_WINDOW_MS` before `now`, or from `since`
- * on when a mark is set (`readAdviceMark`). The heavy runs count only those at the latest run's `HEAVY_SLOTS`. Lower on any
- * memory signal (`memoryShort`) or OOM kill at the current `parallel`, or a heavy run that gave up for want of memory; raise when the
+ * The advice for `parallel` from the samples, heavy runs and memory guard records (`guard`, whose stops it counts) of the
+ * `ADVICE_WINDOW_MS` before `now`, or from `since` on when a mark is set (`readAdviceMark`). The heavy runs count only
+ * those at the latest run's `HEAVY_SLOTS`. Lower on any memory signal (`memoryShort`), OOM kill or memory guard stop at
+ * the current `parallel`, or a heavy run that gave up for want of memory; raise when the
  * current `parallel` has at least `ADVICE_MIN_SECONDS` of samples, under `ADVICE_MAX_OVERLOAD_SHARE` of them
  * overloaded, a 10th-percentile available memory of at least `ADVICE_MIN_AVAILABLE_KB` (read from the samples taken
  * while a heavy run held a slot once they cover `ADVICE_MIN_HELD_SECONDS`), heavy slots that one more story would keep
  * busy under `ADVICE_MAX_SLOT_BUSY` of the time, and a heavy wait p90 under `ADVICE_MAX_WAIT_P90_MS`; otherwise hold.
  */
-export function parallelAdvice(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], parallel: number, now: Date, since: Date | null = null): ParallelAdvice {
+export function parallelAdvice(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], parallel: number, now: Date, since: Date | null = null, guard: readonly GuardRecord[] = []): ParallelAdvice {
   const from = since === null ? now.getTime() - ADVICE_WINDOW_MS : since.getTime();
   const window = since === null ? "in 24h" : "since the mark";
   const kept = samples.filter((s) => Date.parse(s.t) >= from);
   const keptRuns = runs.filter((r) => Date.parse(r.asked) >= from);
   const heavy = heavyStats(keptRuns);
-  const all = storiesRows(kept, latestSlotRuns(keptRuns), heavy.slots ?? 1);
+  const stops = guard.filter((r) => r.event === "stopped" && Date.parse(r.at) >= from && Date.parse(r.at) <= now.getTime());
+  const all = storiesRows(kept, latestSlotRuns(keptRuns), heavy.slots ?? 1, stops);
   const rows = all.filter((r) => r.stories > 0);
   const idle = all.find((r) => r.stories === 0) ?? null;
   const current = all.find((r) => r.stories === parallel) ?? null;
   const verdict = verdictOf(current, heavy, parallel, window);
-  const oom = all.reduce((sum, r) => sum + r.oomKills, 0);
+  const oom = all.reduce((sum, r) => sum + r.oomKills + r.guardStops, 0);
   return {
     parallel,
     since: since === null ? null : since.toISOString(),
@@ -165,9 +170,8 @@ export function parallelAdvice(samples: readonly LoadSample[], runs: readonly He
 function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: number, window: string): { verdict: Verdict; reason: string } {
   if (parallel === 0) return { verdict: "hold", reason: "parallel 0 starts no story, so there is nothing to lower" };
   const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}`;
-  if (current && (current.memorySamples > 0 || current.oomKills > 0)) {
-    const parts = [current.memorySamples ? `${current.memorySamples} memory ${plural(current.memorySamples, "signal")}` : "", current.oomKills ? `${current.oomKills} OOM ${plural(current.oomKills, "kill")}` : ""];
-    return { verdict: "lower", reason: `${parts.filter(Boolean).join(", ")} ${at} ${window}` };
+  if (current && (current.memorySamples > 0 || current.oomKills > 0 || current.guardStops > 0)) {
+    return { verdict: "lower", reason: `${signalParts(current).join(", ")} ${at} ${window}` };
   }
   if (heavy.gaveUp > 0) return { verdict: "lower", reason: `${heavy.gaveUp} heavy ${plural(heavy.gaveUp, "run")} gave up for want of memory ${window}` };
   if (current === null || current.seconds < ADVICE_MIN_SECONDS) {
@@ -198,10 +202,18 @@ function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: numb
  */
 function idleText(idle: StoriesRow | null, window: string): string {
   if (idle === null || idle.seconds === 0) return `no story under way: no time measured ${window}`;
-  const signals = [idle.memorySamples ? `${idle.memorySamples} memory ${plural(idle.memorySamples, "signal")}` : "", idle.oomKills ? `${idle.oomKills} OOM ${plural(idle.oomKills, "kill")}` : ""];
   const memory = `available memory p10 ${idle.availableP10Kb === null ? "not measured" : gb(idle.availableP10Kb)}`;
-  const parts = [`${duration(idle.seconds * 1000)} ${window}`, `${percent(idle.overShare)} overloaded${overloadDetail(idle)}`, ...signals.filter(Boolean), memory];
+  const parts = [`${duration(idle.seconds * 1000)} ${window}`, `${percent(idle.overShare)} overloaded${overloadDetail(idle)}`, ...signalParts(idle), memory];
   return `no story under way: ${parts.join(", ")}`;
+}
+
+/** A row's memory signals, OOM kills and memory guard stops, those it has: `2 memory signals`, `1 OOM kill`, `1 guard stop`. */
+function signalParts(row: StoriesRow): string[] {
+  return [
+    row.memorySamples ? `${row.memorySamples} memory ${plural(row.memorySamples, "signal")}` : "",
+    row.oomKills ? `${row.oomKills} OOM ${plural(row.oomKills, "kill")}` : "",
+    row.guardStops ? `${row.guardStops} guard ${plural(row.guardStops, "stop")}` : "",
+  ].filter(Boolean);
 }
 
 /** The overload split by whether a heavy run held a slot, ` (load; 15% during heavy runs, 2% otherwise)`, when samples of both kinds exist. */
@@ -233,9 +245,10 @@ function latestSlotRuns(all: readonly HeavyRunRecord[]): HeavyRunRecord[] {
 
 /**
  * One row per number of stories under way, fewest first; each sample weighs its `intervalS`. A heavy run counts at the
- * number of stories of the first sample at or after it asked; `slots` is the `HEAVY_SLOTS` the slot share is out of.
+ * number of stories of the first sample at or after it asked; a memory guard stop (`stops`) at that of the first sample
+ * at or after it, else the last before it; `slots` is the `HEAVY_SLOTS` the slot share is out of.
  */
-function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], slots: number): StoriesRow[] {
+function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], slots: number, stops: readonly GuardRecord[]): StoriesRow[] {
   const groups = new Map<number, LoadSample[]>();
   for (const s of samples) groups.set(storyCount(s), [...(groups.get(storyCount(s)) ?? []), s]);
   const sorted = [...samples].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
@@ -243,6 +256,11 @@ function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunReco
   for (const r of runs) {
     const at = sorted.find((s) => Date.parse(s.t) >= Date.parse(r.asked));
     if (at !== undefined) waits.set(storyCount(at), [...(waits.get(storyCount(at)) ?? []), r.waitedMs]);
+  }
+  const stopsAt = new Map<number, number>();
+  for (const r of stops) {
+    const at = sorted.find((s) => Date.parse(s.t) >= Date.parse(r.at)) ?? sorted.at(-1);
+    if (at !== undefined) stopsAt.set(storyCount(at), (stopsAt.get(storyCount(at)) ?? 0) + 1);
   }
   return [...groups.keys()].sort((a, b) => a - b).map((stories) => {
     const group = groups.get(stories)!;
@@ -260,6 +278,7 @@ function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunReco
       memorySamples: group.filter(memoryShort).length,
       loadSamples: group.filter((s) => (s.overload ?? []).includes("load")).length,
       oomKills: group.reduce((sum, s) => sum + (s.oomKill ?? 0), 0),
+      guardStops: stopsAt.get(stories) ?? 0,
       availableP10Kb: available.length ? percentile(available, 0.1) : null,
       availableMinKb: available[0] ?? null,
       heldSeconds,

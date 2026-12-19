@@ -80,8 +80,11 @@ export type SessionLandingDeps = {
   cost(root: Checkout, id: string): void;
   /** The runner's `skipRetro` setting, which the retro gate reads. */
   skipRetro(): boolean;
-  /** Writes story `id`'s retro pack in its run worktree `cwd` (`retroPack`): its path relative to `cwd`, or null when it failed. */
-  retroPack(id: string, cwd: RunCheckout): Promise<string | null>;
+  /**
+   * Writes story `id`'s retro pack in its run worktree `cwd` (`retroPack`), its memory guard stops from `since` (the
+   * claim) on: its path relative to `cwd`, or null when it failed.
+   */
+  retroPack(id: string, cwd: RunCheckout, since: string | null): Promise<string | null>;
   /** Backs the backlog's store of `root` up (`backlog backup`): the line to log about a backup that went wrong, else null. */
   backup(root: Checkout): string | null;
 };
@@ -541,7 +544,7 @@ async function claimRetro(root: Checkout, id: string, deps: WatchDeps, cwd: RunC
   if (verdict.kind === "skip") return say(`retro skipped by the retro gate (${verdict.log})`);
   say(`the retro gate runs the retro (${verdict.why})`);
   if (sizes.ranFar) say(`ran far from its size: the retro resizes the stories like it from \`npm run backlog -- resize-candidates ${id}\``);
-  const pack = await build.retroPack(id, cwd);
+  const pack = await build.retroPack(id, cwd, record.sessionBuild?.claimed ?? null);
   if (pack === null) return say("no retro pack was written; the retro measures on its own");
   say(`retro pack written to ${pack} in the run worktree; the merge's fold brings it to ${join(root, pack)}`);
 }

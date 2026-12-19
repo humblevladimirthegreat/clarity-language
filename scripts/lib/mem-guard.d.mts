@@ -47,7 +47,17 @@ export function scan(job: GuardedJob, proc: ProcReader): Map<number, string>;
 export function jobMb(job: GuardedJob, proc: ProcReader): number;
 /** What stopped a job: too many processes, too much memory, or the machine under its floor. */
 export type GuardReason = "processes" | "memory" | "floor";
-export function verdict(now: { procs: number; heldMb: number; availableMb: number }, limits: GuardLimits): { reason: GuardReason; text: string } | null;
+/** Another guarded job's reading (peerReadings): its mark and the memory (MB) it holds. */
+export interface PeerReading {
+  mark: string;
+  heldMb: number;
+}
+export function verdict(now: { procs: number; heldMb: number; availableMb: number; mark?: string; peers?: readonly PeerReading[] }, limits: GuardLimits): { reason: GuardReason; text: string } | null;
+export const READING_STALE_MS: number;
+export function readingsDir(log: string): string;
+export function writeReading(dir: string, mark: string, reading: { pid: number; heldMb: number; at: number }): void;
+export function dropReading(dir: string, mark: string): void;
+export function peerReadings(dir: string, mark: string, now: number, alive: (pid: number) => boolean): PeerReading[];
 export function commonCommands(job: GuardedJob, proc: ProcReader, most?: number): string[];
 export function stopJob(job: GuardedJob, proc: ProcReader, sys: StopSys): Stopped;
 export function report(name: string, root: number, reason: string, stopped: Stopped): string;

@@ -949,7 +949,7 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.captured, [`${cwd} npm run -s token-report -- --story alpha --retro`, `${cwd} npm run -s optimization-ledger -- --triage alpha`]);
     assert.equal(
       readFileSync(join(cwd, "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8"),
-      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n",
+      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Memory guard\n\n- the memory guard stopped no job from 2026-12-05T00:00:00.000Z on\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n",
     );
     const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);

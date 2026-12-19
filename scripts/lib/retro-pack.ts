@@ -6,6 +6,8 @@ import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { overTagLines, ownChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { loadBacklog } from "./backlog.ts";
+import { mainCheckoutRoot, memGuardLogPath } from "./heavy-lock.mjs";
+import { readGuardRecords, stopLines } from "./mem-guard-log.ts";
 import { storyOf } from "./run-queue-life.ts";
 
 /**
@@ -28,6 +30,22 @@ function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
   return `\n## Areas\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;
 }
 
+/**
+ * The retro pack's `## Memory guard` section: each stop of the memory guard, in any checkout of the clone, from `since`
+ * (the story's take-up or claim, ISO) to `now` (`stopLines`), so the retro can weigh a check the guard stopped; a line
+ * saying there was none, or that the run's start is not known.
+ */
+export function guardPackSection(cwd: string, since: string | null, now: Date): string {
+  let lines: string[];
+  if (since === null) lines = ["the run's start is not recorded, so its memory guard stops were not looked up"];
+  else {
+    const main = mainCheckoutRoot(cwd) ?? cwd;
+    lines = stopLines(readGuardRecords(memGuardLogPath(cwd)), Date.parse(since), now.getTime(), main);
+    if (!lines.length) lines = [`the memory guard stopped no job from ${since} on`];
+  }
+  return `\n## Memory guard\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;
+}
+
 /** The commands whose output, one after the other, makes the retro pack. */
 const PACK_COMMANDS = (id: string): string[][] => [
   ["npm", "run", "-s", "token-report", "--", "--story", id, "--retro"],
@@ -36,11 +54,12 @@ const PACK_COMMANDS = (id: string): string[][] => [
 
 /**
  * The retro pack (`queues.md#the-retro-pack`): runs `token-report --story <id> --retro` and `optimization-ledger
- * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, to
+ * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, then the memory guard's stops
+ * from `since` on (the run's take-up or a session build's claim, ISO) and the areas, to
  * `tmp/state/full-runs/<id>-retro-pack.md` there. Returns that path, relative to `cwd`, for the retro's prompt; on a
  * command that fails, logs it and returns null, and the retro measures on its own from the session list.
  */
-export async function retroPack(tr: QueueRun, id: string, cwd: string): Promise<string | null> {
+export async function retroPack(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<string | null> {
   const outputs: string[] = [];
   for (const [command, ...args] of PACK_COMMANDS(id)) {
     const r = await tr.deps.capture(cwd, command!, args);
@@ -52,7 +71,7 @@ export async function retroPack(tr: QueueRun, id: string, cwd: string): Promise<
     tr.deps.log(`run-queue: retro pack for ${id} failed (${[command, ...args].join(" ")}: ${why}); the retro measures on its own`);
     return null;
   }
-  outputs.push(areaPackSection(tr, id, cwd));
+  outputs.push(guardPackSection(cwd, since, tr.deps.now()), areaPackSection(tr, id, cwd));
   const rel = tmpRel("state", "full-runs", `${id}-retro-pack.md`);
   mkdirSync(dirname(join(cwd, rel)), { recursive: true });
   writeFileSync(join(cwd, rel), outputs.join(""));

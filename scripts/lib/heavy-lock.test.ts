@@ -419,7 +419,7 @@ describe("heavy lock on a fake flock", () => {
       const done = holdHeavyLock(dir, { env: slotEnv(1), sys: { ...f.sys, meminfo: () => meminfo(available) } });
       await settle();
       assert.deepEqual(f.spawned(), [], "no try while memory is short");
-      assert.deepEqual(errors, ["waiting for memory before a heavy run: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)"]);
+      assert.deepEqual(errors, ["waiting for memory before a heavy run: 4.0 GB available, under the 16.0 GB a heavy run needs (HEAVY_MIN_FREE_MB)"]);
       available = 20;
       await advance(t, POLL_MS);
       const [run] = f.spawned();
@@ -487,11 +487,11 @@ describe("heavy lock on a fake flock", () => {
       }
     });
 
-    it("memoryCheck: the floor is 40% of the total or HEAVY_MIN_FREE_MB; 0 or no /proc/meminfo means no check", () => {
+    it("memoryCheck: the floor is 50% of the total or HEAVY_MIN_FREE_MB; 0 or no /proc/meminfo means no check", () => {
       const check = (env: NodeJS.ProcessEnv, text: string | null) => memoryCheck(env, { meminfo: () => text });
       assert.deepEqual(
         [check({}, meminfo(5)), check({ HEAVY_MIN_FREE_MB: "1000" }, meminfo(5)), check({ HEAVY_MIN_FREE_MB: "0" }, meminfo(5)), check({}, null)],
-        [{ availableMb: 5120, floorMb: 13107 }, { availableMb: 5120, floorMb: 1000 }, null, null],
+        [{ availableMb: 5120, floorMb: 16384 }, { availableMb: 5120, floorMb: 1000 }, null, null],
       );
       assert.throws(() => check({}, "MemTotal: 1 kB\n"), /no MemAvailable line/);
     });
@@ -740,8 +740,8 @@ describe("memory wait before a scoped check's tests", () => {
     const w = waitOn(t, (ms) => (ms < REPORT_MS + 2 * POLL_MS ? 4 : 20));
     assert.equal(await w.done, true);
     assert.deepEqual(w.errors, [
-      `waiting for memory before ${STEP}: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
-      `still waiting after 5 min for memory before ${STEP}: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
+      `waiting for memory before ${STEP}: 4.0 GB available, under the 16.0 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
+      `still waiting after 5 min for memory before ${STEP}: 4.0 GB available, under the 16.0 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
       `memory freed after 5 min: starting ${STEP}`,
     ]);
     assert.ok(w.sleeps.every((ms) => ms === POLL_MS));

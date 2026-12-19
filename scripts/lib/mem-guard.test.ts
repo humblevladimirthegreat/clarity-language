@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { commonCommands, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, report, scan, stopJob, verdict, type ProcReader } from "./mem-guard.mjs";
+import { commonCommands, dropReading, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, peerReadings, READING_STALE_MS, readingsDir, report, scan, stopJob, verdict, writeReading, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
 
@@ -133,6 +133,40 @@ describe("the memory guard's verdict", () => {
 
   it("leaves a small job alone on a machine under its floor: the runaway is someone else's", () => {
     assert.equal(verdict({ procs: 7, heldMb: 1023, availableMb: 100 }, limits), null);
+  });
+
+  it("under the floor, stops only the larger of two guarded jobs, and the smaller once the larger's reading is gone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mem-guard-readings-"));
+    try {
+      const readings = readingsDir(join(dir, "mem-guard.jsonl"));
+      const now = 1_000_000;
+      writeReading(readings, "small", { pid: 11, heldMb: 2000, at: now });
+      writeReading(readings, "large", { pid: 12, heldMb: 5000, at: now });
+      const alive = () => true;
+      const judge = (mark: string, heldMb: number) => verdict({ procs: 40, heldMb, availableMb: 2000, mark, peers: peerReadings(readings, mark, now, alive) }, limits);
+      assert.equal(judge("small", 2000), null);
+      assert.deepEqual(judge("large", 5000), { reason: "floor", text: "the machine has 2.0 GB of memory left, under the floor of 2.4 GB (MEM_GUARD_FLOOR_MB), and it holds 4.9 GB, the most of the 2 guarded jobs" });
+      dropReading(readings, "large");
+      assert.equal(judge("small", 2000)?.reason, "floor");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("weighs no reading that is stale or whose guard is gone, and breaks a tie by mark", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mem-guard-readings-"));
+    try {
+      const now = 1_000_000;
+      writeReading(dir, "stale", { pid: 21, heldMb: 9000, at: now - READING_STALE_MS - 1 });
+      writeReading(dir, "gone", { pid: 22, heldMb: 9000, at: now });
+      writeReading(dir, "b", { pid: 23, heldMb: 3000, at: now });
+      assert.deepEqual(peerReadings(dir, "a", now, (pid) => pid !== 22), [{ mark: "b", heldMb: 3000 }]);
+      const peers = [{ mark: "b", heldMb: 3000 }];
+      assert.equal(verdict({ procs: 9, heldMb: 3000, availableMb: 100, mark: "a", peers }, limits)?.reason, "floor");
+      assert.equal(verdict({ procs: 9, heldMb: 3000, availableMb: 100, mark: "c", peers }, limits), null);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

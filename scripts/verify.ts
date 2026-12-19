@@ -428,7 +428,10 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
   noteGuardedJob({ testFiles: scope.tests.length, lintJobs: lints.length, pages: scope.pages.length, corpus: scope.corpus, wave, since: since !== undefined });
-  // The lints run side by side, so they wait for the same free-memory floor as the tests.
+  // The lints run side by side, so they wait for the same free-memory floor as the tests. The tests start only once
+  // every lint has ended, so the two never overlap: measured with the guard's end record (MEM_GUARD_PEAKS=1), a scoped
+  // check of 24 lint jobs and 6 test files held at most 7.0 GB, and the 26 logged on 2026-12-19 (up to 115 test
+  // files) at most 7.0 GB, under the free memory a heavy run starts with (heavy-lock.mjs), so they need no further wait.
   if (lints.length && !(await waitForMemory("a scoped check's lints"))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the lints (HEAVY_MEMORY_WAIT_MS)\n`);
     process.exit(LOW_MEMORY);

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { HeavyRunRecord, LoadSample } from "./machine-load-report.ts";
+import type { GuardRecord } from "./mem-guard.mjs";
 import { parallelAdvice } from "./parallel-advice.ts";
 
 const GB = 1024 * 1024;
@@ -74,6 +75,17 @@ describe("parallelAdvice", () => {
     assert.deepEqual([advice.heavyLine, advice.failures], ["2 slots, busy 0% at 2 stories · 4 runs · wait p90 1m 30s · 1 waited over 1 min · 1 timed out", true]);
     assert.deepEqual([parallelAdvice([], [], 1, NOW).rows, parallelAdvice([], [], 1, NOW).heavyLine], [[], "no heavy runs in 24h"]);
     assert.equal(parallelAdvice(samples(6, 1), [run(0)], 3, NOW).heavyLine, "2 slots, busy not measured at 3 stories · 1 run · wait p90 0 ms · 0 waited over 1 min");
+  });
+
+  it("counts a memory guard stop as overload at the number of stories under way when it came, and lowers on one at the current parallel", () => {
+    const stop = (minutesAgo: number): GuardRecord => ({ at: new Date(NOW.getTime() - minutesAgo * 60_000).toISOString(), event: "stopped", checkout: "/repo", command: "npm run verify", reason: "floor", why: "words", stopped: 40, commands: [], procs: 40, heldMb: 9000, availableMb: 2000, limits: { maxProcs: 250, maxMb: 19000, floorMb: 2500 } });
+    const ended: GuardRecord = { ...stop(5), event: "ended" };
+    const s = [...samples(6, 1, { endMin: 120 }), ...samples(12, 2)];
+    const advice = parallelAdvice(s, [], 2, NOW, null, [stop(5), stop(150), ended, stop(25 * 60)]);
+    assert.deepEqual(advice.rows.map((r) => [r.stories, r.guardStops]), [[1, 1], [2, 1]]);
+    assert.deepEqual([advice.line, advice.failures], ["lower: 1 guard stop at 2 stories in 24h", true]);
+    assert.equal(parallelAdvice(s, [], 1, NOW, null, [stop(150)]).line, "lower: 1 guard stop at 1 story in 24h");
+    assert.equal(parallelAdvice(samples(6, 0), [], 1, NOW, null, [stop(5)]).idleLine, "no story under way: 1h 00m in 24h, 0% overloaded, 1 guard stop, available memory p10 20.0 GB");
   });
 
   it("gives no lowering advice at parallel 0, even on a memory signal or a heavy run that gave up", () => {
