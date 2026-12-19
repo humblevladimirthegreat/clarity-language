@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { bashReadFile, firstFire, nudgeDue, TEXT } from "./nudge-read-before-edit.mjs";
+import { bashReadFile, bashRewriteFile, firstFire, nudgeDue, REWRITE_TEXT, rewriteNudgeDue, TEXT } from "./nudge-read-before-edit.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -55,6 +55,31 @@ describe("nudge-read-before-edit", () => {
       assert.equal(nudgeDue({ ...input, agent_id: "a4" }, dir), true);
       assert.equal(firstFire(dir, "a2"), true);
       assert.equal(firstFire(dir, "a2"), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // The P1 owner's call 27 in grammar-follow-ups-2026-12-17, before its handoff Write was refused as stale.
+  const handoffRewrite =
+    "cd /workspaces/clarity-language/.claude/worktrees/grammar-follow-ups-2026-12-17 && sed -i 's/^- C1 (D1 to D10 by id: D1, D2, D3, D4, D5, D6, D7, D8, D9, D10; D15, D16)/- C1 (D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D15, D16)/; s/^- D25 (Part 8, `check.test.ts`): C8 and C9, C10 (step 4), open./- D25 (Part 8, `check.test.ts`): C7, C8, C9 and C10, open./' docs/plans/active/grammar-follow-ups-2026-12-17.md && npm run -s handoff-check -- docs/plans/active/grammar-follow-ups-2026-12-17.md docs/backlog/stories/grammar-follow-ups-2026-12-17.md";
+
+  it("finds the file a sed -i or perl -i rewrites under scripts/, src/ or docs/", () => {
+    assert.equal(bashRewriteFile(handoffRewrite), "docs/plans/active/grammar-follow-ups-2026-12-17.md");
+    assert.equal(bashRewriteFile("perl -pi -e 's/a/b/' src/a.ts"), "src/a.ts");
+    for (const command of ["sed -n 5p docs/a.md", "sed -i 's/a/b/' tmp/x.md", "perl -e 'print 1' scripts/a.ts"]) {
+      assert.equal(bashRewriteFile(command), null, command);
+    }
+  });
+
+  it("nudges a subagent's first in-place rewrite once, beside the read nudge", () => {
+    const dir = mkdtempSync(join(tmpdir(), "read-nudge-"));
+    try {
+      const input = { agent_id: "a5", agent_type: "phase-owner", tool_input: { command: handoffRewrite } };
+      assert.deepEqual(JSON.parse(run(input, dir)), { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: REWRITE_TEXT } });
+      assert.equal(rewriteNudgeDue(input, dir), false, "once an agent");
+      assert.equal(rewriteNudgeDue({ tool_input: input.tool_input }, dir), false, "never the main session");
+      assert.equal(nudgeDue({ ...input, tool_input: { command: "cat scripts/brief.ts" } }, dir), true, "its own key");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

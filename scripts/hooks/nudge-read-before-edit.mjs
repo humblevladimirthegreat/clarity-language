@@ -6,8 +6,12 @@
  * *has not been read yet*, and made them again after a Read (OPT-028 in docs/meta/optimization-ledger.md).
  * Wired in .claude/settings.json; the worker rule is in .claude/agents/worker.md.
  *
- * Fires at most once per agent, keyed by the hook input's `agent_id` in one small file per agent
- * under tmp/cache/read-nudge/. Never denies: the main session (no `agent_id`) and any other command
+ * On a subagent's first `sed -i` or `perl -i` of a file there, it adds another line: a phase owner
+ * rewrote its handoff with `sed -i`, and its whole-file Write 60 calls later was refused as changed
+ * since it was read.
+ *
+ * Each nudge fires at most once per agent, keyed by the hook input's `agent_id` in one small file per
+ * agent under tmp/cache/read-nudge/ (the rewrite nudge's under its `rewrite/`). Never denies: the main session (no `agent_id`) and any other command
  * let the call through silently. A crash blocks the call (`failClosed`).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +25,9 @@ import { failClosed } from "./fail-closed.mjs";
 export const TEXT =
   "Edit and Write refuse a file read only through Bash: read the ranges you will change with Read.";
 
+export const REWRITE_TEXT =
+  "Edit and Write now refuse this file as changed since you read it: Read a line of it before your next Edit or Write, or change it with Edit.";
+
 /** A file path under `scripts/`, `src/` or `docs/`, relative or inside an absolute worktree path. */
 const WATCHED = /(?:^|\/)(?:scripts|src|docs)\/[^\s*?]+\.[A-Za-z0-9]+$/;
 
@@ -33,6 +40,21 @@ export function bashReadFile(command) {
     if (tool === "sed" && !args.includes("-n")) continue;
     const files = args.filter((arg) => WATCHED.test(arg));
     if (files.length === 1) return files[0];
+  }
+  return null;
+}
+
+/** The first watched file a command's `sed -i` or `perl -i` segment rewrites in place, or null. */
+export function bashRewriteFile(command) {
+  // A sed or perl script is quoted and may hold `;` or spaces: close each quoted string up into one word.
+  const unquoted = command.replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, (quoted) => quoted.slice(1, -1).replace(/[\s;&|]+/g, ""));
+  for (const segment of unquoted.split(/&&|\|\||[;|\n]/)) {
+    const words = segment.trim().split(/\s+/).map((w) => w.replace(/^['"]|['"]$/g, ""));
+    const [tool, ...args] = words;
+    if (tool !== "sed" && tool !== "perl") continue;
+    if (!args.some((arg) => /^-[A-Za-z]*i/.test(arg) || arg.startsWith("--in-place"))) continue;
+    const file = args.find((arg) => WATCHED.test(arg));
+    if (file) return file;
   }
   return null;
 }
@@ -57,12 +79,21 @@ export function nudgeDue(input, dir) {
   return typeof agentId === "string" && !!agentId && typeof command === "string" && bashReadFile(command) !== null && firstFire(dir, agentId);
 }
 
+/** Whether `input` gets the rewrite nudge: a subagent's first in-place rewrite, by its marker in `dir`'s `rewrite/`. */
+export function rewriteNudgeDue(input, dir) {
+  const agentId = input?.agent_id;
+  const command = input?.tool_input?.command;
+  return typeof agentId === "string" && !!agentId && typeof command === "string" && bashRewriteFile(command) !== null && firstFire(join(dir, "rewrite"), agentId);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    if (nudgeDue(input, process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge"))) {
+    const dir = process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge");
+    const text = nudgeDue(input, dir) ? TEXT : rewriteNudgeDue(input, dir) ? REWRITE_TEXT : null;
+    if (text) {
       logFire("nudge-read-before-edit", "nudge", input);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: TEXT } }));
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text } }));
     }
   });
   process.exit(0);
