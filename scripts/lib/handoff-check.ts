@@ -22,9 +22,6 @@ import { defineCli } from "../../src/define-cli.mjs";
 /** The handoff's sections, each a `##` heading, in the order the handoff writes them. */
 export const HANDOFF_SECTIONS = ["Work map", "Done items that hold", "Closed files", "Clusters left", "Open files", "Facts", "Decisions settled"] as const;
 
-/** The section a parked handoff adds, after the others; the check does not require it. */
-export const USER_DECISIONS_SECTION = "Decisions for the user";
-
 /** The lines of each `##` section of `text`, by heading, outside fenced code; the text before the first is left out. */
 export function h2Sections(text: string): Map<string, string[]> {
   const out = new Map<string, string[]>();

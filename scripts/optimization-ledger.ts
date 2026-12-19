@@ -26,7 +26,6 @@ export const LEDGER_PATH = join(REPO_ROOT, "docs", "meta", "optimization-ledger.
 export const OPPORTUNITY_STATUSES = ["open", "queued", "dismissed", "done"] as const;
 export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number];
 export const ENTRY_STATUSES = ["trial", "kept", "deferred", "reverted", "regressed", "superseded", "dormant"] as const;
-export type EntryStatusKind = (typeof ENTRY_STATUSES)[number];
 export const TIERS = ["unattended", "user-applied"] as const;
 export type Tier = (typeof TIERS)[number];
 
