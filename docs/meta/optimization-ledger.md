@@ -4047,3 +4047,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /engine-diff -- --(diff|wait)/`
 - **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and held up its phase by 5 critical-path minutes or more
 - **Runs:**
+
+### OPT-116 Phase owner reads the own-phase print once, whole
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `d4254828b`, `tips-from_forms-word-drill.md` #1
+- **Cause:** in `forms-word-drill` every phase owner chained `conducting own-phase` with `cat` or `git log`, then took two to five turns to read the saved print (refused Reads by `guard-long-read`, `sed`/`awk` slices, a rerun with `head -150`), about 90k weighted where about 10k would do
+- **Change:** `.claude/agents/phase-owner.md` (the *At the start* line: run the procedure in a call of its own, then Read the saved print once with `limit` at its line count, slicing nothing)
+- **Expected:** about 20k weighted tokens per phase owner, about 80k per run
+- **Watch:** phase owners' first turns: whether `conducting own-phase` runs alone, and whether its saved print is read in one Read with a `limit`, with no refused Read, slice or rerun of the procedure
+- **Harm:** owners that read the whole print where they would have sliced less, or that skip the print and miss a step it names
+- **Probe:** `hook guard-long-read` or `phase-owner: bash /tool-results\//`
+- **Status:** trial
+- **Runs:**
