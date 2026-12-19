@@ -1,6 +1,6 @@
 # forms-role-letter-readers: handoff
 
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done, parked on decision 1.
+**Status:** IN PROGRESS, 2026-12-19, phase 1 done; decision 1 answered (b), the story cut (`backlog cut`), so its next phase is the cut's final phase.
 **Landable cut:** C1: D1's parse, resolver and respeller sites hold through it, with D5, D6 and D7 (`engine-diff --diff` 0 differences, the full verify passing, after C1's commit).
 
 ## Work map
@@ -19,7 +19,7 @@ The word parser reads every role letter as its code (`Pos`, `RolePart`, `SayPart
 - C2 (D1, D2, D5, D7): landable.
 - C3 (D3, D4, D5, D6, D7): landable.
 
-Forecast: 3 phases, as the story's `size` says: phase 1 the map and C1 (done), phase 2 C2 (~85k for the glosser files named below, more as its realize groups name builders), phase 3 C3 and the close. No resize. Under decision 1's (b) this story lands at C1 and C2 and C3 go to other stories.
+Forecast: 3 phases, as the story's `size` says: phase 1 the map and C1 (done), phase 2 C2 (~85k for the glosser files named below, more as its realize groups name builders), phase 3 C3 and the close. No resize. Decision 1 was answered (b): this story lands at C1, and C2 and C3 go to the cut's rest story.
 
 ## Done items that hold
 
@@ -45,6 +45,8 @@ Forecast: 3 phases, as the story's `size` says: phase 1 the map and C1 (done), p
 
 ## Clusters left
 
+The next phase is the cut's final phase (`conducting.md#cap-cut`): it starts neither cluster below, lands the branch at C1, and writes C2 and C3, with these files and the **Facts**, into the rest story, whose `after` names `forms-words-spelled-once` (decision 1 (b)). That story, the general change, was written in phase 1's rest; under it C2's per-builder recipe is replaced by one spelling step, so the rest story's D2 site list shrinks to what the one step leaves.
+
 1. **C2, the glossers: letters inside words** (D1, D2, D5, D7). Waits on decision 1. After C1, the drill's differences are all `realize`: `parser.JOIN_BY_POS` 1351 of 8034, `parser.STACKED_JOIN_R_POS` 876 of 7973, `parser.WORD_PLURAL_CONSTRUCTIONS` 1691 of 8144, nearly all `gap noSpell`. The glosser's index (`src/parse/gloss-inverse.ts`) builds each candidate word with a part, a seam or an inner role letter written as its code and glosses it under the traded parser, so the gloss the realizer asks for has no form. Groups on `parser.JOIN_BY_POS` before C1's span fixes (count, first text): `slot:newMember` 73 (`zobewom guwathamam.`), `lexReading:sake` 68 (`thudathumum.`), `lexReading:restrictor` 51 (`noRule`, `zazozon hual vozuyel helam henam bl_#22,7.`), `claim` 42 (`zanaxalazun vezuyol.`), `anaphor:pointer` 33 (`zwuzer`), `wordFamily:say` 27 (`hwuvul`), `xFamily:holder` 27 (`theyomazozon`), `shared:scale` 25, `edge:force` 23, `shared:equative` 11, `joinSeries:ua` / `uo` 17, `slot:dependent` 8 (`noParse`), the `th` overlays (`may`, `evidential`, `notional`, `mirative`) about 20, `slot:tag` 6, `hookJob:zone` 5, and groups of 1 to 3. Files:
    - `src/parse/gloss-inverse.ts`: `indexSayForms` 289-302, `indexHookedJoinForms` 260-287, `indexRootForms` 315-334, the `POS` list at 30, and line 77 (`parseWords(surface, tables.wordParser)`: pass `tables.inventory` as the third argument, so a span's front is found as the inventory spells it).
    - `src/parse/gloss-leaf-resume.ts` (`PART_BY_LABEL`), `src/parse/gloss-leaf-holder.ts:23-28` (`form.startsWith("th")`, `form.startsWith("z")`, `holder.slice(1)`: readers by letter of spelled forms), `src/parse/gloss-leaf-lateral.ts:21`, `src/parse/gloss-leaf-ability.ts`, `src/parse/gloss-built.ts`, `src/realize/frames-stance.ts:125` (`word.slice(2)`), `src/realize/words.ts`; the rest from the groups' first texts (`npm run forms -- --drill parser.JOIN_BY_POS --all`, then group `tmp/logs/forms-drill.log` by its `got:` lines).
@@ -66,14 +68,7 @@ none.
 
 ## Decisions settled
 
+- **Decision 1, letters inside words** (the user's, 2026-12-19, Scope): (b). The story lands at C1; `forms-words-spelled-once` (epic `forms-from-rows.md`, after this story, size 2, no priority) builds the general change from the root-cause idea `surface-words-spelled-once.md`, which it replaces (deleted); the rest story takes C2 and C3 after it. Phase 1's rest ran `npm run backlog -- cut forms-role-letter-readers`.
+
 - **The scanner reads role letters from an inventory parameter that defaults to the default inventory** (autonomous, code shape): `segmentUtterance` and `writingSpanEnd` have callers with no tables, which segment default text; the parse path passes the tables' inventory.
 - **The respeller trades the `part` slot by the `pos` map, and a span's front by it too** (autonomous, following the grammar): a part consonant is a role letter (`RolePart`, `SayPart` are `form.roleLetter` members, word-blocks.ts), and a span's role letter is the word's own (spans.md#pos).
-
-## Decisions for the user
-
-1. **Letters inside words: case by case, or one place that spells a built word.** The approach check (`conducting.md#approach-check`) at preflight. C2's work is the recipe `forms-code-table`, `forms-word-drill` and `forms-role-letters` each made once per part: a builder that writes a word from codes calls `spellCode` / `spellFront` for each part a trade can move. Done so far: endings, hooks, pronouns, act words, the front role letter (about 30 builders over 17 files). Left: the role-part letters of say words, pointers and role compounds, the seam `th` of sake, lateral and holder words, the `th` overlays, in `src/parse/gloss-inverse.ts` and about ten `gloss-leaf-*` and `src/realize/` files, about 1351 drill texts of `parser.JOIN_BY_POS` in some 30 gap groups. The general change is the root-cause idea `surface-words-spelled-once.md`: the glosser's index builds and glosses every candidate in codes under the default tables, and one step respells each form under the tables' inventory (the respeller's word step, `src/forms/respell.ts`, with a respeller inventory derived from the `FormInventory` by the code table's parts, which no browser-safe function builds today: `mapInventory`, `src/forms/map.ts`, needs a corpus-measured map). Case by case is about one phase (C2) and leaves the next traded part to the same recipe; the general change is a story of about two phases, after which no builder spells a part. C1 is landed on the branch and is a landable cut under either answer.
-   - (a) carry on case by case: C2 spells each letter at its builder, as the stories before it did.
-   - (b) stop for the general change: cut this story at C1 (`npm run backlog -- cut forms-role-letter-readers`), write the general change as a story from `surface-words-spelled-once.md`, and let a new story take C2 and C3 after it.
-
-   **Class:** blocking, Scope.
-   **Recommendation (medium):** (b). C2 is the fourth round of one recipe, and the epic's goal (`forms-from-rows.md#goals`: a spelling move is a data edit) is met only when a new part needs no builder edit; C1 is landable and needed under either answer. (a) stays defensible: it is smaller now, and the general change still needs a browser-safe inventory map that does not exist yet.
