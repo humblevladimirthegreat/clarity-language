@@ -1,13 +1,152 @@
 {
   "created": "2026-12-19T23:07:40.911Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 9,
+      "files_changed": 39,
+      "lines": {
+        "backlog": {
+          "added": 1248,
+          "moved": 0,
+          "removed": 445
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 1248,
+      "lines_modified": 1,
+      "lines_removed": 445
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 9.77
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-19",
+      "auto": 1,
+      "written": 12
+    },
+    "sessions": [
+      "abfc5773f93b7f1d1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 9.77
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 9.77
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 0.55
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.55
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 1.41
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.41
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-19T23:26:58.694Z"
   },
   "priority": {
     "at": "2026-12-19T23:07:40.911Z",
     "by": "ui",
     "value": 8
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-19T23:29:06.968Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "phase 1 map: C1 (stale check by 5 researcher leaves over 23 ideas of about 18k tokens, then up to 12 Markdown stories and S.md) and C2 (git rm of the ideas taken) fit one phase; docs-only, no baseline",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
