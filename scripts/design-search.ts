@@ -2,14 +2,16 @@
  * The design search (docs/meta/design-search.md): measures what the grammar costs a learner and a speaker, for the
  * whole language, a family, or a candidate against the tree. The ranked terms are compared in order and never summed.
  * It also writes the form space as Clingo facts (`--facts`), lists the paradigm holes (`--holes`), and checks a
- * candidate against the hard constraints (`--check`).
+ * candidate against the hard constraints (`--check`), and holds the cost order to the choices already made (`--backtest`).
  */
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { BACKTEST_FILE, DECISIONS_PAGE, readBacktest, rejectedHeadings, scoreBacktest, tagProblems, type BacktestEntry, type BacktestPair, type BacktestTag } from "./lib/design-search/backtest.js";
 import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
 import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dimensions.js";
 import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
@@ -23,7 +25,7 @@ const FACTS_FILE = tmpRel("out", "design-search", "facts.lp");
 const cli = defineCli({
   summary:
     "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after;\n" +
-    "the form space as Clingo facts, the paradigm holes, and a candidate checked against the hard constraints.",
+    "the form space as Clingo facts, the paradigm holes, a candidate checked against the hard constraints, and the backtest against past decisions.",
   flags: {
     cost: { type: "boolean", help: "print the cost terms" },
     family: { type: "string", multiple: true, help: "print only this family's line (a folder of src/grammar/)" },
@@ -32,8 +34,9 @@ const cli = defineCli({
     facts: { type: "string", gathers: true, value: "FAMILY", help: `write the form space of these families (default every family) as Clingo facts to ${FACTS_FILE}` },
     holes: { type: "string", gathers: true, value: "FAMILY", help: "list each open or free cell a paradigm of these families (default every family) predicts" },
     check: { type: "string", path: true, value: "FILE", help: "check a candidate JSON file against the hard constraints, printing each it breaks" },
+    backtest: { type: "boolean", help: `score the chosen and rejected design of each measurable entry of ${BACKTEST_FILE} and print the agreement` },
   },
-  exits: { 0: "the report is printed, or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint", 2: "a bad flag, or no mode given" },
+  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, or an entry of the decisions page has no backtest tag", 2: "a bad flag, or no mode given" },
 });
 
 const ranked = (t: Terms): string => RANKED_TERMS.map((k) => `${k} ${t[k]}`).join(", ");
@@ -103,6 +106,34 @@ export function checkLines(name: string, refusals: readonly Refusal[]): string[]
   return [`candidate ${name}: ${refusals.length} refused`, ...refusals.map((r) => `  ${refusalLine(r)}`)];
 }
 
+/**
+ * The `--backtest` report: the agreement over the `measurable` entries and what was left out, then each pair, a miss
+ * with both lists of terms. A miss is reported and changes nothing (docs/meta/design-search.md#backtest).
+ */
+export function backtestLines(entries: readonly BacktestEntry[], pairs: readonly BacktestPair[]): string[] {
+  const count = (tag: BacktestTag) => entries.filter((e) => e.tag === tag).length;
+  const lines = [`backtest: ${pairs.filter((p) => p.agrees).length} of ${pairs.length} measurable entries agree; left out: ${count("aims")} aims, ${count("not encodable")} not encodable`];
+  for (const p of pairs) {
+    const v = p.verdict;
+    const how = v.verdict === "same" ? "the same cost" : `${v.verdict}, ${v.term} ${v.by! > 0 ? "+" : ""}${v.by}`;
+    lines.push(`  ${p.agrees ? "agrees" : "miss"}: ${p.entry} (rejected against chosen: ${how})`);
+    if (!p.agrees) lines.push(`    chosen: ${ranked(p.chosen)}; reported: ${reported(p.chosen)}`, `    rejected: ${ranked(p.rejected)}; reported: ${reported(p.rejected)}`);
+  }
+  return lines;
+}
+
+/** The `--backtest` mode: refuses a page entry with no tag, then scores and prints the pairs. */
+function backtestReport(): void {
+  const entries = readBacktest();
+  const problems = tagProblems(entries, rejectedHeadings(readFileSync(join(REPO_ROOT, DECISIONS_PAGE), "utf8")));
+  if (problems.length) {
+    console.log(problems.join("\n"));
+    process.exitCode = 1;
+    return;
+  }
+  console.log(backtestLines(entries, scoreBacktest(treeDesign(), entries)).join("\n"));
+}
+
 /** The families a mode names, each a family of the rows; every family when it names none. */
 function chosen(dims: readonly FamilyDimensions[], names: readonly string[]): FamilyDimensions[] {
   const missing = names.filter((f) => !dims.some((d) => d.family === f));
@@ -136,9 +167,10 @@ function costReport(flags: { family: string[]; candidate: string | undefined; js
 
 async function run(argv: string[]): Promise<void> {
   const { flags } = cli.read(argv);
-  const modes = (["cost", "facts", "holes", "check"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
-  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes or --check");
+  const modes = (["cost", "facts", "holes", "check", "backtest"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes, --check or --backtest");
   if (flags.cost) return costReport(flags);
+  if (flags.backtest) return backtestReport();
   const design = treeDesign();
   const table = treeRates();
   if (flags.check) {

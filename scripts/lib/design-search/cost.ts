@@ -79,10 +79,15 @@ export function treeDesign(): Design {
 
 /** Reads and checks a candidate file. */
 export function readCandidate(path: string): Candidate {
-  const value = JSON.parse(readFileSync(path, "utf8")) as Candidate;
-  if (typeof value.name !== "string" || !value.name) throw new Error(`${path}: a candidate needs a "name"`);
+  return checkedCandidate(JSON.parse(readFileSync(path, "utf8")), path);
+}
+
+/** Checks a candidate read from JSON, `where` naming it in an error: a file, or the entry of a file that holds it. */
+export function checkedCandidate(json: unknown, where: string): Candidate {
+  const value = json as Candidate;
+  if (!value || typeof value !== "object" || typeof value.name !== "string" || !value.name) throw new Error(`${where}: a candidate needs a "name"`);
   for (const d of value.declare ?? []) {
-    if (!["changed", "lost", "gained"].includes(d.verdict) || typeof d.text !== "string") throw new Error(`${path}: a declared change needs a "verdict" of changed, lost or gained and a "text"`);
+    if (!["changed", "lost", "gained"].includes(d.verdict) || typeof d.text !== "string") throw new Error(`${where}: a declared change needs a "verdict" of changed, lost or gained and a "text"`);
   }
   return value;
 }
