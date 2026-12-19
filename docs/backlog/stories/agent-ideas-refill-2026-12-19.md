@@ -1,0 +1,15 @@
+---
+{
+  "epic": null,
+  "after": [],
+  "related": [],
+  "effort": "high",
+  "size": null,
+  "defer_until": null,
+  "kind": "refill",
+  "standing": "agent-ideas.md"
+}
+---
+A refill of standing epic `agent-ideas.md`: its work is the epic's `## Refill` section, with `{story}` read as this story's id.
+
+**Design authority:** the grammar rows and the page that teaches each (`docs/grammar/`, `src/grammar/`); a story of this epic settles no reading the user has not ruled
