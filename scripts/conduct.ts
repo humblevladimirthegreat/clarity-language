@@ -39,7 +39,8 @@ import { z } from "zod";
 
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
+import { lineTransport, parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
+import { lineCells } from "./lib/calculated-points.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { git, type GitRun } from "./lib/git-run.js";
 import { handoffIssues } from "./lib/handoff-check.js";
@@ -48,7 +49,7 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { contextTokens, DEFAULT_CONTEXT_THRESHOLD, resolveModel } from "./lib/run-queue-settings.js";
-import { EFFORTS, OWNER_MODEL, reportOutcome } from "./lib/run-queue-state.js";
+import { EFFORTS, OWNER_MODEL, reportOutcome, type SessionUsd } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -447,12 +448,16 @@ export function sessionField(file: string, session: string, key: string): string
 }
 
 /**
- * The `cost_usd` of each session line in the JSONL file whose `proposal` is `proposal`, by session; a line with no
- * cost yet (its process still running, or dead before its result) is left out. Empty when the file is missing.
+ * The `cost_usd` of each session line in the JSONL file whose `proposal` is `proposal`, by session, with the same
+ * dollars by cell (its `models` under its transport, `lineCells`); a line with no cost yet (its process still running,
+ * or dead before its result) is left out. Empty when the file is missing.
  */
-export function sessionCosts(file: string, proposal: string): Map<string, number> {
-  const costs = new Map<string, number>();
-  for (const o of readRunLines(file)) if (o.proposal === proposal && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
+export function sessionCosts(file: string, proposal: string): Map<string, SessionUsd> {
+  const costs = new Map<string, SessionUsd>();
+  for (const o of readRunLines(file)) {
+    if (o.proposal !== proposal || typeof o.cost_usd !== "number") continue;
+    costs.set(o.session, { usd: o.cost_usd, cells: lineCells(o.cost_usd, o.models, lineTransport(o), o.owner_model ?? OWNER_MODEL) });
+  }
   return costs;
 }
 

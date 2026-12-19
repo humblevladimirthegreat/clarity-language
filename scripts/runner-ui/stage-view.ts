@@ -4,7 +4,7 @@
  * module directly.
  */
 
-import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
+import { calculatedPoints, type Cells, formatPoints } from "../lib/calculated-points.ts";
 import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
 import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 import type { CloudState } from "./cloud-view.ts";
@@ -43,8 +43,8 @@ export type CardSlot = {
 /** What a story card reads of a story's park: its decisions, each answered or not. */
 export type CardPark = { decisions: readonly { answer?: unknown }[] };
 
-/** What steps have cost as the API gives it: their dollars, and how many steps were recorded with no cost. */
-export type Spent = { usd: number; unpriced: number };
+/** What steps have cost as the API gives it: their dollars, the same by cell, and how many steps were recorded with no cost. */
+export type Spent = { usd: number; unpriced: number; cells?: Cells | undefined };
 
 /** What a backlog status cell and an epic summary read of a backlog story (the API's `BacklogStoryView`). */
 export type SummaryStory = { id: string; status: string; size: number | null; spent: Spent };
@@ -56,7 +56,7 @@ export type SummaryStory = { id: string; status: string; size: number | null; sp
  * since the total then falls short.
  */
 export function spend(spent: Spent): string {
-  const points = formatPoints(calculatedPoints(spent.usd));
+  const points = formatPoints(calculatedPoints(spent.usd, spent.cells));
   return spent.unpriced > 0 ? `${points} (+${spent.unpriced} unpriced)` : points;
 }
 

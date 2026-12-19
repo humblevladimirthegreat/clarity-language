@@ -44,9 +44,9 @@ describe("run usage tracking", () => {
 
   it("reports the run's figures and logs a story line with no points, and keeps tracking at -9.9 Unaccounted Points", () => {
     startTracking(root, { used: 40, resets_at: RESETS }, T0);
-    addUsd(root, 300); // 12 points
-    const { lines } = storyReport(root, { story: "s1", runId: "r1", reading: { used: 42.1, resets_at: RESETS }, busy: 1, now: T1 });
-    assert.deepEqual(lines, ["usage after s1: 12.00 pts calculated since 2026-12-01T10:00:00.000Z ($300.00); reading 40 (resets 2026-12-05T00:00:00.000Z) then, 42.1 (resets 2026-12-05T00:00:00.000Z) now; Unaccounted Points -9.90"]);
+    addUsd(root, 300); // 14.1 points: no cells, so the fallback cell's rate
+    const { lines } = storyReport(root, { story: "s1", runId: "r1", reading: { used: 44.2, resets_at: RESETS }, busy: 1, now: T1 });
+    assert.deepEqual(lines, ["usage after s1: 14.10 pts calculated since 2026-12-01T10:00:00.000Z ($300.00); reading 40 (resets 2026-12-05T00:00:00.000Z) then, 44.2 (resets 2026-12-05T00:00:00.000Z) now; Unaccounted Points -9.90"]);
     assert.deepEqual(logLines(root), [
       {
         at: T1.toISOString(),
@@ -55,7 +55,7 @@ describe("run usage tracking", () => {
         run_id: "r1",
         usd: 300,
         start: { used: 40, resets_at: RESETS, at: T0.toISOString() },
-        now: { used: 42.1, resets_at: RESETS },
+        now: { used: 44.2, resets_at: RESETS },
         busy: 1,
       },
     ]);
@@ -65,7 +65,7 @@ describe("run usage tracking", () => {
   it("at -10.1 Unaccounted Points writes the reset line and restarts from the current reading", () => {
     startTracking(root, { used: 40, resets_at: RESETS }, T0);
     addUsd(root, 300);
-    const reading = { used: 41.9, resets_at: RESETS };
+    const reading = { used: 44.0, resets_at: RESETS };
     const { lines } = storyReport(root, { story: "s1", runId: "r1", reading, busy: 1, now: T1 });
     assert.match(lines[1]!, /Unaccounted Points -10\.10 is below -10: the window was reset/);
     const log = logLines(root);
@@ -79,16 +79,16 @@ describe("run usage tracking", () => {
     assert.deepEqual(loadTracking(root), { started: T1.toISOString(), start: reading, usd: 0 });
   });
 
-  it("a changed rate changes the logged points but not the file", () => {
+  it("converts each cell at its rate and keeps only dollars in the file", () => {
     startTracking(root, { used: 40, resets_at: RESETS }, T0);
-    addUsd(root, 100);
+    addUsd(root, 60, { "fable/process": 60 });
+    addUsd(root, 40, { "opus/session": 40 });
     const reading = { used: 50, resets_at: RESETS };
-    storyReport(root, { story: "s1", runId: "r1", reading, busy: 1, now: T1 });
-    const first = logLines(root)[0];
-    rmSync(usageLogPath(root));
-    const b = storyReport(root, { story: "s1", runId: "r1", reading, busy: 1, now: T1, rate: 0.05 });
-    assert.match(b.lines[0]!, /5\.00 pts calculated .*Unaccounted Points 5\.00/);
-    assert.deepEqual(logLines(root), [first]);
+    const { lines } = storyReport(root, { story: "s1", runId: "r1", reading, busy: 1, now: T1 });
+    assert.match(lines[0]!, /7\.40 pts calculated .*Unaccounted Points 2\.60/);
+    const line = logLines(root)[0]!;
+    assert.deepEqual([line["usd"], line["cells"]], [100, { "fable/process": 60, "opus/session": 40 }]);
+    assert.ok(!JSON.stringify(line).includes("pts"));
   });
 
   it("logs the busy slots", () => {

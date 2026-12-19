@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
+import type { SessionUsd } from "./run-queue-state.ts";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
 import { CANCEL_WAIT_MS, cancelStoryLaunches, DRIVER_EXIT, launchesDir, launchNote, POLL_MS, realClock, requestId, requestLaunch, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
 import type { Transport } from "./run-queue-settings.ts";
@@ -435,8 +436,8 @@ function runsPath(cwd: string): string {
   return join(cwd, "tmp", "state", "full-runs.jsonl");
 }
 
-/** The dollar cost (`total_cost_usd`) each finished session of story `id` has recorded in checkout `cwd`, by session. */
-export function readCosts(cwd: string, id: string): Map<string, number> {
+/** The dollar cost (`total_cost_usd`) each finished session of story `id` has recorded in checkout `cwd`, by session, and by cell. */
+export function readCosts(cwd: string, id: string): Map<string, SessionUsd> {
   return sessionCosts(runsPath(cwd), `${id}.md`);
 }
 

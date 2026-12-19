@@ -4,7 +4,7 @@
 // lines (role `session-build`, or an older line's `interactive`, `run-story-cost.ts`) are counted apart too, in
 // `sessionBuilds`: a session's cost there may
 // hold conversation that is not the build, so they are in no other figure, dollars per point least of all.
-import { calculatedPoints } from "./calculated-points.ts";
+import { calculatedPoints, lineCells } from "./calculated-points.ts";
 import { lineRole, lineStory, lineTransport, phaseLabel, TRANSPORTS, type RunLine, type Transport } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
@@ -364,7 +364,7 @@ export function runStats(selected: RunLine[], readings: Reading[]): RunStats {
       step: key.slice(key.indexOf("\u0000") + 1),
       phase: phaseLabel(phase.phase),
       budget: lineForecast(phase)!,
-      actual: usd === null ? null : calculatedPoints(usd),
+      actual: usd === null ? null : calculatedPoints(usd, lineCells(usd, phase.models, lineTransport(phase), phase.owner_model ?? "opus")),
       usd,
     });
   }

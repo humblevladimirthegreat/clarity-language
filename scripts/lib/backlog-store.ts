@@ -131,6 +131,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   11: mergeFigures,
   12: lastMark,
   13: cutMarksInRecords,
+  14: stepCellsField,
 };
 
 /**
@@ -161,6 +162,13 @@ function mergeFigures(): void {}
  * knows only version 12 from refusing a record that holds it.
  */
 function lastMark(): void {}
+
+/**
+ * The step from version 14: a `spent` entry may hold `cells`, its dollars by model and transport. Every version-14
+ * record is already valid, so the step changes nothing; the raise keeps code that knows only version 14 from refusing
+ * a record that holds them.
+ */
+function stepCellsField(): void {}
 
 /**
  * The step from version 13: a story's record may hold `cut`, its cut mark, and `paused`, its pause. Each cut mark the

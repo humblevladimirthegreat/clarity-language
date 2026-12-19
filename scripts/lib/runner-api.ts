@@ -42,7 +42,7 @@ export const parkSchema = z.object({
 export type Park = z.infer<typeof parkSchema>;
 
 /** A dollar spend, and how many steps were recorded with no cost. */
-export const spentSchema = z.object({ usd: z.number(), unpriced: z.number() });
+export const spentSchema = z.object({ usd: z.number(), unpriced: z.number(), cells: z.record(z.string(), z.number()).optional() });
 
 // ---- GET /api/status ----
 
@@ -380,6 +380,8 @@ export const doneStepSchema = z.object({
   step: z.string(),
   tag: z.string().nullable(),
   usd: z.number().nullable(),
+  /** The step's dollars by cell: its entry's (`stepCells`), else its run line's (`lineCells`); null with no dollars. */
+  cells: z.record(z.string(), z.number()).nullable(),
   points: z.number().nullable(),
   model: z.string().nullable(),
   wallMs: z.number().nullable(),
@@ -408,7 +410,7 @@ export const doneRowSchema = z.object({
   doneAt: z.string(),
   merged: z.boolean(),
   phases: z.object({ ran: z.number().nullable(), first: z.number().nullable() }),
-  spent: z.object({ usd: z.number(), unpriced: z.number() }).nullable(),
+  spent: spentSchema.nullable(),
   changes: changeStatsSchema.nullable(),
   takenUp: z.string().nullable(),
   waits: z.object({ heavy: z.number().nullable(), test: z.number().nullable(), merge: z.number().nullable() }),

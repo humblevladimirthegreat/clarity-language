@@ -485,7 +485,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     now: worldNow,
     log: (line) => w.lines.push(line),
     usage: (_cwd, label): Reading | null => w.usageAt?.(label) ?? { used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 },
-    costs: (_cwd, id) => new Map(w.costs.get(id) ?? []),
+    costs: (_cwd, id) => new Map([...(w.costs.get(id) ?? [])].map(([session, usd]) => [session, { usd, cells: {} }])),
     worktree,
     makeWorktree: (id) => {
       const dir = join(root, "wt", id);

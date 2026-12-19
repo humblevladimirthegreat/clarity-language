@@ -16,7 +16,8 @@ import { focusBlock, pickSettings, underWayOf, whenEachEnds } from "./backlog-qu
 import { git, type GitRun } from "./git-run.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
 import { fileDecisions } from "./backlog-decisions.ts";
-import { costTotal } from "./run-queue-state.ts";
+import { costTotal, type CostTotal } from "./run-queue-state.ts";
+import { addCells } from "./calculated-points.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { CutMark } from "./backlog-record.ts";
 import { decisionLines, parkHead, parkViewOf, runnerIdleIds, storeReads, type StoreReads } from "./runner-status.ts";
@@ -151,7 +152,7 @@ export type BacklogStoryView = {
   ready: boolean;
   blocks: Block[];
   /** The dollars its steps cost (their `total_cost_usd`), and how many steps were recorded with no cost. */
-  spent: { usd: number; unpriced: number };
+  spent: CostTotal;
   /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
   cloudSafe: boolean;
   /** Whether it is marked to reload the runner after it merges (`"reload": true`). */
@@ -201,7 +202,7 @@ export type BacklogItemView = {
    * An epic's spend over every story of the epic, `done` ones included: its steps' dollars, and how many steps were
    * recorded with no cost plus how many done stories recorded none at all. Null for a lone story.
    */
-  spent: { usd: number; unpriced: number } | null;
+  spent: CostTotal | null;
   stories: BacklogStoryView[];
 };
 
@@ -282,17 +283,18 @@ export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH, run: Git
  * Each epic's spend by file name, over every story of the epic in `backlog`, done ones included: a story's steps as
  * `costTotal` sums them, and a done story with no step recorded counts as one unpriced.
  */
-function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, { usd: number; unpriced: number }> {
-  const spend = new Map<string, { usd: number; unpriced: number }>();
+function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, CostTotal> {
+  const spend = new Map<string, CostTotal>();
   for (const s of backlog.stories) {
     if (s.epic === null) continue;
     const name = epicFile(s.epic);
-    const sum = spend.get(name) ?? { usd: 0, unpriced: 0 };
+    const sum = spend.get(name) ?? { usd: 0, unpriced: 0, cells: {} };
     const steps = reads.stateOf(s.id).spent ?? [];
     if (!steps.length && s.status === "done") sum.unpriced++;
     const t = costTotal(steps);
     sum.usd += t.usd;
     sum.unpriced += t.unpriced;
+    sum.cells = addCells(sum.cells, t.cells);
     spend.set(name, sum);
   }
   return spend;
@@ -311,7 +313,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, idle: r
       refill: refillView(backlog, item),
       noPriority: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
-      spent: item.kind === "epic" ? (spend.get(item.name) ?? { usd: 0, unpriced: 0 }) : null,
+      spent: item.kind === "epic" ? (spend.get(item.name) ?? { usd: 0, unpriced: 0, cells: {} }) : null,
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );

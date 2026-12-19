@@ -61,7 +61,7 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
 
 The 7-day usage window is account-wide. Before each phase the runner reads it with `npm run usage-window -- --label "before <id> phase N"`, which saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in the window.
 
-**The check.** The phase starts only while the `before` reading is below the queue runner's ceiling, the story's first phase included ([the window](queues.md#the-window)); at or past it, the story stops. It forecasts nothing: no phase price, no story `size`, no other slot's work. A run in one session has no window limit: it takes the readings so `npm run run-stats` keeps its dollars per point, the figure that checks the conversion rate.
+**The check.** The phase starts only while the `before` reading is below the queue runner's ceiling, the story's first phase included ([the window](queues.md#the-window)); at or past it, the story stops. It forecasts nothing: no phase price, no story `size`, no other slot's work. A run in one session has no window limit: it takes the readings so `npm run run-stats` keeps its dollars per point.
 
 When the run stops on the window, the runner tells the user the reading, the ceiling, the clusters the handoff has left, and the prompt that resumes the run: *Continue the run of story `id`*. It also does the [stopping early](#stopping-early) move.
 

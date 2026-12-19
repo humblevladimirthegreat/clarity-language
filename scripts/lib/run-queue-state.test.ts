@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, reportSplit, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, reportSplit, costTotal, stepCells, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -68,8 +68,25 @@ describe("run-queue-state", () => {
     assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2, usd: 2 }] }), "b cost $2.00: planning $2.00");
   });
 
-  it("costs a step at what each session added during it, a resumed one included", () => {
-    assert.equal(stepCost(new Map([["planner", 1.5]]), new Map([["planner", 2.25], ["conductor", 3.004]])), 3.75);
+  it("costs a step at what each session added during it, a resumed one included, and by cell", () => {
+    const before = new Map([["planner", { usd: 1.5, cells: { "opus/process": 1.5 } }]]);
+    const after = new Map([
+      ["planner", { usd: 2.25, cells: { "opus/process": 2.25 } }],
+      ["conductor", { usd: 3.004, cells: { "fable/session": 2.504, "opus/session": 0.5 } }],
+    ]);
+    assert.deepEqual(stepCost(before, after), { usd: 3.75, cells: { "opus/process": 0.75, "fable/session": 2.5, "opus/session": 0.5 } });
+  });
+
+  it("puts an entry with no cells in its model's cell, under session for a session build and process otherwise", () => {
+    assert.deepEqual(stepCells({ usd: 2, cells: { "fable/session": 2 } }), { "fable/session": 2 });
+    assert.deepEqual(stepCells({ usd: 2, model: "fable" }), { "fable/process": 2 });
+    assert.deepEqual(stepCells({ usd: 2, sessionBuild: true }), { "opus/session": 2 });
+    assert.deepEqual(stepCells({}), {});
+    assert.deepEqual(costTotal([{ step: "planning", usd: 1 }, { step: "retro", usd: 2, cells: { "opus/session": 2 } }, { step: "retro" }]), {
+      usd: 3,
+      unpriced: 1,
+      cells: { "opus/process": 1, "opus/session": 2 },
+    });
   });
 
   it("keeps a usage reading on a step as its used share and its reset time as an ISO string", () => {

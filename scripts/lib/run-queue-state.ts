@@ -10,6 +10,7 @@ import { relative } from "node:path";
 import type { SpentStep, StoredStep } from "./backlog-schemas.ts";
 import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
+import { addCell, addCells, type Cells, cellOf, FALLBACK_TRANSPORT, roundCells } from "./calculated-points.ts";
 
 
 /**
@@ -44,6 +45,8 @@ export type StepCost = {
   after?: StepReading | undefined;
   /** The step's dollar cost (`stepCost`); missing on a step recorded before the runner kept costs. */
   usd?: number | undefined;
+  /** The step's dollars by cell (`stepCost`); missing on a step recorded before the runner kept cells, which `stepCells` then infers. */
+  cells?: Cells | undefined;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
   shared?: true | undefined;
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
@@ -100,25 +103,51 @@ export function dollars(n: number): string {
   return `$${n.toFixed(2)}`;
 }
 
+/** One session's recorded dollars, and the same dollars by cell (`lineCells`). */
+export type SessionUsd = { usd: number; cells: Cells };
+
 /**
  * A step's dollar cost from the story's session costs at its begin (`before`) and its end (`after`), by session: what
- * each session added, so a session resumed in this step counts only its new cost. Rounded to the cent.
+ * each session added, so a session resumed in this step counts only its new cost, and the same by cell. Rounded to the cent.
  */
-export function stepCost(before: Map<string, number>, after: Map<string, number>): number {
+export function stepCost(before: Map<string, SessionUsd>, after: Map<string, SessionUsd>): SessionUsd {
   let sum = 0;
-  for (const [session, usd] of after) sum += Math.max(0, usd - (before.get(session) ?? 0));
-  return Math.round(sum * 100) / 100;
+  let cells: Cells = {};
+  for (const [session, now] of after) {
+    const then = before.get(session);
+    sum += Math.max(0, now.usd - (then?.usd ?? 0));
+    for (const [cell, usd] of Object.entries(now.cells)) addCell(cells, cell, Math.max(0, usd - (then?.cells[cell] ?? 0)));
+  }
+  cells = roundCells(cells);
+  return { usd: Math.round(sum * 100) / 100, cells };
 }
 
-/** The dollars a list of steps cost in all, and how many of them were recorded before the runner kept costs. */
-export function costTotal(steps: StepCost[]): { usd: number; unpriced: number } {
+/**
+ * A priced step's dollars by cell: its `cells`, else all its dollars in the cell of its `model` (else `opus`) under
+ * `session` for a session build's entry and `process` for any other, since every entry before cells were kept ran so.
+ */
+export function stepCells(step: Pick<StepCost, "usd" | "cells" | "model"> & { sessionBuild?: true | undefined }): Cells {
+  if (step.cells) return step.cells;
+  if (!step.usd) return {};
+  return { [cellOf(step.model ?? OWNER_MODEL, step.sessionBuild ? "session" : FALLBACK_TRANSPORT)]: step.usd };
+}
+
+/** What a list of steps cost in all: dollars, the same by cell, and how many steps were recorded before the runner kept costs. */
+export type CostTotal = { usd: number; unpriced: number; cells: Cells };
+
+/** The dollars a list of steps cost in all, by cell too, and how many of them were recorded before the runner kept costs. */
+export function costTotal(steps: StepCost[]): CostTotal {
   let usd = 0;
   let unpriced = 0;
+  let cells: Cells = {};
   for (const s of steps) {
     if (s.usd === undefined) unpriced++;
-    else usd += s.usd;
+    else {
+      usd += s.usd;
+      cells = addCells(cells, stepCells(s));
+    }
   }
-  return { usd, unpriced };
+  return { usd, unpriced, cells };
 }
 
 /** `$N` plus, when some steps have no cost recorded, how many, since the total then falls short. */

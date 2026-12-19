@@ -7,7 +7,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { calculatedPoints, formatPoints, POINTS_PER_USD } from "./calculated-points.ts";
+import { addCells, calculatedPoints, type Cells, formatPoints, roundCells } from "./calculated-points.ts";
 import { writeAtomic } from "./write-atomic.ts";
 import type { StepReading } from "./run-queue-state.ts";
 
@@ -16,9 +16,13 @@ export const RESET_BELOW = -10;
 
 const stepReadingSchema = z.object({ used: z.number(), resets_at: z.string().nullable() });
 
-const trackingSchema = z.object({ started: z.string(), start: stepReadingSchema, usd: z.number() });
+const trackingSchema = z.object({ started: z.string(), start: stepReadingSchema, usd: z.number(), cells: z.record(z.string(), z.number()).optional() });
 
-/** What the tracking file holds: when tracking started, the reading then, and the USD the run's sessions have cost since. */
+/**
+ * What the tracking file holds: when tracking started, the reading then, and the USD the run's sessions have cost
+ * since, and the same by cell (missing in a file written before cells were kept, whose dollars then convert at the
+ * fallback cell).
+ */
 export type Tracking = z.infer<typeof trackingSchema>;
 
 /** The tracking file: tmp/state/queues/run-usage.json. */
@@ -57,19 +61,22 @@ export function loadTracking(root: string): Tracking | null {
   return parsed.data;
 }
 
-/** Adds `usd` to the tracked total; does nothing when no tracking has started. */
-export function addUsd(root: string, usd: number): void {
+/** Adds `usd`, split as `cells`, to the tracked total; does nothing when no tracking has started. */
+export function addUsd(root: string, usd: number, cells: Cells = {}): void {
   const tracking = loadTracking(root);
   if (!tracking || !Number.isFinite(usd) || usd === 0) return;
-  writeTracking(root, { ...tracking, usd: tracking.usd + usd });
+  const merged = roundCells(addCells(tracking.cells, cells));
+  writeTracking(root, { ...tracking, usd: tracking.usd + usd, ...(Object.keys(merged).length ? { cells: merged } : {}) });
 }
 
-/**
- * The points spent outside the tracked sessions: the reading's movement since tracking started less the tracked USD
- * in calculated points at `rate`.
- */
-export function unaccountedPoints(tracking: Tracking, reading: StepReading, rate = POINTS_PER_USD): number {
-  return reading.used - tracking.start.used - calculatedPoints(tracking.usd, rate);
+/** The calculated points of the tracked USD, by cell. */
+export function trackedPoints(tracking: Tracking): number {
+  return calculatedPoints(tracking.usd, tracking.cells);
+}
+
+/** The points spent outside the tracked sessions: the reading's movement since tracking started less the tracked USD in calculated points. */
+export function unaccountedPoints(tracking: Tracking, reading: StepReading): number {
+  return reading.used - tracking.start.used - trackedPoints(tracking);
 }
 
 function appendLine(root: string, line: object): void {
@@ -84,7 +91,7 @@ function readingText(r: StepReading): string {
 }
 
 /** What `storyReport` needs: the story that ended, the run, the reading taken after it, the slots busy then, the time. */
-export type StoryReportInput = { story: string; runId: string; reading: StepReading; busy: number; now: Date; rate?: number };
+export type StoryReportInput = { story: string; runId: string; reading: StepReading; busy: number; now: Date };
 
 /**
  * The report after story `story` ended: appends a `story` line to the usage log (the USD total since tracking started,
@@ -95,7 +102,6 @@ export type StoryReportInput = { story: string; runId: string; reading: StepRead
  */
 export function storyReport(root: string, input: StoryReportInput): { lines: string[] } {
   const { story, runId, reading, busy, now } = input;
-  const rate = input.rate ?? POINTS_PER_USD;
   const tracking = loadTracking(root);
   if (!tracking) {
     startTracking(root, reading, now);
@@ -103,11 +109,11 @@ export function storyReport(root: string, input: StoryReportInput): { lines: str
   }
   const at = now.toISOString();
   const start = { ...tracking.start, at: tracking.started };
-  const base = { story, run_id: runId, usd: tracking.usd, start, now: reading, busy };
+  const base = { story, run_id: runId, usd: tracking.usd, ...(tracking.cells ? { cells: tracking.cells } : {}), start, now: reading, busy };
   appendLine(root, { at, kind: "story", ...base });
-  const unaccounted = unaccountedPoints(tracking, reading, rate);
+  const unaccounted = unaccountedPoints(tracking, reading);
   const lines = [
-    `usage after ${story}: ${formatPoints(calculatedPoints(tracking.usd, rate))} calculated since ${tracking.started} ($${tracking.usd.toFixed(2)}); ` +
+    `usage after ${story}: ${formatPoints(trackedPoints(tracking))} calculated since ${tracking.started} ($${tracking.usd.toFixed(2)}); ` +
       `reading ${readingText(tracking.start)} then, ${readingText(reading)} now; Unaccounted Points ${unaccounted.toFixed(2)}` +
       (busy > 1 ? ` (${busy} slots busy)` : ""),
   ];

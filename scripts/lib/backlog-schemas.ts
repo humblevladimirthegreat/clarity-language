@@ -88,6 +88,8 @@ export const stepCostSchema = z.strictObject({
   before: stepReadingSchema.optional(),
   after: stepReadingSchema.optional(),
   usd: z.number().optional(),
+  /** The step's dollars by cell, `<family>/<transport>` (`calculated-points.ts`); missing on an entry written before cells were kept. */
+  cells: z.record(z.string(), z.number()).optional(),
   shared: z.literal(true).optional(),
   exit: z.number().optional(),
   /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `one phase, no incident` (an older entry's `small story, no incident`) or `skipRetro`. */

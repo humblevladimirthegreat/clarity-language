@@ -89,6 +89,7 @@ import {
   stepCost,
   stepReading,
   type NewStepCost,
+  type SessionUsd,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
@@ -136,8 +137,8 @@ export type Deps = {
   now(): Date;
   log(line: string): void;
   usage(cwd: string, label: string): Reading | null;
-  /** The dollar cost each finished session of story `id` has recorded in checkout `cwd`, by session (`readCosts`). */
-  costs(cwd: string, id: string): Map<string, number>;
+  /** The dollar cost each finished session of story `id` has recorded in checkout `cwd`, by session and by cell (`readCosts`). */
+  costs(cwd: string, id: string): Map<string, SessionUsd>;
   /** Story `id`'s run worktree (in the cloud, the clone). */
   worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
@@ -245,7 +246,7 @@ export class QueueRun {
   /** The ceiling while the settings set none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: SpentStep; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: SpentStep; since: Date; before: Reading | null; costs: Map<string, SessionUsd>; shared: boolean }>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
   readonly slot = new AsyncLocalStorage<string>();
   /** The one lock every write in the main checkout takes (`onMain`), so no two slots write there at once. */
@@ -933,11 +934,11 @@ export class QueueRun {
     const measured = !!o.before && !!after && after.resetsAt === o.before.resetsAt;
     const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
     const readings = { ...(o.before ? { before: stepReading(o.before) } : {}), ...(after ? { after: stepReading(after) } : {}) };
-    const entry = { step: o.step, ...readings, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
+    const entry = { step: o.step, ...readings, usd: cost.usd, ...(Object.keys(cost.cells).length ? { cells: cost.cells } : {}), ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
     const took = duration(this.deps.now().getTime() - o.since.getTime());
     const window = measured ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
-    this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);
-    addUsd(this.deps.root, cost);
+    this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost.usd)} in ${took}; ${window}`);
+    addUsd(this.deps.root, cost.usd, cost.cells);
     if (write) this.apply({ kind: "spend-recorded", id, spent: entry });
     return { after, entry };
   }

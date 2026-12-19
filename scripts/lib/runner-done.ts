@@ -14,10 +14,11 @@ import { firstEstimate, phasesRan } from "./backlog-sizes.ts";
 import type { MergeChanges } from "./backlog-schemas.ts";
 import { type StoreEvent, storeFor } from "./backlog-store-for.ts";
 import type { Checkout } from "./checkouts.ts";
-import { lineRole, lineStory, readRunLines, type RunLine } from "./full-runs-line.ts";
+import { lineRole, lineStory, lineTransport, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
 import type { Done } from "./run-queue-life.ts";
-import { OWNER_MODEL } from "./run-queue-state.ts";
+import { costTotal, OWNER_MODEL, stepCells } from "./run-queue-state.ts";
+import { lineCells } from "./calculated-points.ts";
 import type { ChangeStats, DoneRow, DoneStep } from "./runner-api.ts";
 import { stepPoints } from "./step-readings.ts";
 
@@ -104,6 +105,13 @@ function lineStep(line: RunLine): string {
   return typeof line.step === "string" && line.step ? line.step : lineRole(line);
 }
 
+/** A step's dollars by cell: its entry's when it has dollars (`stepCells`), else its run line's (`lineCells`); null with neither. */
+function lineOrEntryCells(entry: Spent | null, line: RunLine | null): Record<string, number> | null {
+  if (typeof entry?.usd === "number") return stepCells(entry);
+  if (line && typeof line.cost_usd === "number") return lineCells(line.cost_usd, line.models, lineTransport(line), line.owner_model ?? OWNER_MODEL);
+  return null;
+}
+
 /** Step `step` from its `spent` entry, its run line, or both. */
 function stepOf(step: string, entry: Spent | null, line: RunLine | null): DoneStep {
   const agents = (line?.agents ?? []).flatMap((a) => (typeof a.peak_context === "number" ? [{ type: a.type, peak: a.peak_context }] : []));
@@ -111,6 +119,7 @@ function stepOf(step: string, entry: Spent | null, line: RunLine | null): DoneSt
     step,
     tag: line?.tag ?? null,
     usd: entry?.usd ?? line?.cost_usd ?? null,
+    cells: lineOrEntryCells(entry, line),
     points: entry ? stepPoints(entry) : null,
     model: entry?.model ?? line?.owner_model ?? null,
     wallMs: line?.wall_ms ?? null,
@@ -184,7 +193,7 @@ export function doneRow(facts: DoneFacts): DoneRow {
     doneAt: facts.done.at,
     merged: facts.done.merged,
     phases: { ran: phasesRan({ costs: life.costs, phases: life.phases }), first: file ? firstEstimate(file.size, facts.sizes) : null },
-    spent: spent.length === 0 ? null : { usd: spent.reduce((sum, s) => sum + (s.usd ?? 0), 0), unpriced: spent.filter((s) => s.usd === undefined).length },
+    spent: spent.length === 0 ? null : costTotal(spent),
     changes: life.changes ? mergeStats(life.changes) : null,
     takenUp: life.takenUp ?? null,
     waits: { heavy: sumOf(lines, "heavy_wait_ms"), test: sumOf(lines, "test_wait_ms"), merge: life.mergeWaitMs ?? null },

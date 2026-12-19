@@ -5,7 +5,7 @@
  */
 import type { ChangeStats, DoneRow, DoneStep } from "../lib/runner-api.ts";
 import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
-import { spend } from "./stage-view.ts";
+import { spend, type Spent } from "./stage-view.ts";
 import { elapsed } from "./times.ts";
 
 /** What a figure no source keeps reads. */
@@ -140,7 +140,7 @@ function localTime(iso: string): string {
 }
 
 /** A spend's dollars, for a title: `$12.34`, with the unpriced steps. */
-function dollarsTitle(spent: { usd: number; unpriced: number }): string {
+function dollarsTitle(spent: Spent): string {
   return `$${spent.usd.toFixed(2)}${spent.unpriced > 0 ? ` (${spent.unpriced} step${spent.unpriced === 1 ? "" : "s"} unpriced)` : ""}`;
 }
 
@@ -176,7 +176,7 @@ function stepName(step: DoneStep): string {
 export function stepLine(step: DoneStep): StepLine {
   const parts: Cell[] = [];
   if (step.skipped !== null) parts.push(cell(`skipped: ${step.skipped}`, null, "muted"));
-  else if (step.usd !== null) parts.push(cell(formatPoints(calculatedPoints(step.usd)), `$${step.usd.toFixed(2)}`));
+  else if (step.usd !== null) parts.push(cell(formatPoints(calculatedPoints(step.usd, step.cells ?? undefined)), `$${step.usd.toFixed(2)}`));
   if (step.points !== null) parts.push(cell(`${step.points.toFixed(1)} window`, "7-day window points"));
   if (step.model !== null) parts.push(cell(step.model));
   if (step.wallMs !== null) parts.push(cell(span(step.wallMs), "duration"));

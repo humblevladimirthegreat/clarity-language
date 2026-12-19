@@ -278,7 +278,7 @@ describe("run-queue status", () => {
       decisions: [],
       ready: true,
       blocks: [],
-      spent: { usd: 3.25, unpriced: 1 },
+      spent: { usd: 3.25, unpriced: 1, cells: { "opus/process": 3.25 } },
       cloudSafe: false,
       reload: false,
       global: false,
@@ -292,7 +292,7 @@ describe("run-queue status", () => {
       cloudBlock: null,
       capSplitFrom: null,
     });
-    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, [{ kind: "waiting", text: "after a (todo)", on: "a" }], null, false, { usd: 0, unpriced: 0 }, null, false]);
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, [{ kind: "waiting", text: "after a (todo)", on: "a" }], null, false, { usd: 0, unpriced: 0, cells: {} }, null, false]);
     assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, [{ kind: "status", text: "status planned" }]]);
     // A story held back only by its priority or its epic's is cloud-ready.
     put(story("g", { priority: null }));
@@ -441,14 +441,14 @@ describe("run-queue status", () => {
     put(story("d", { status: "done" }), { spent: [{ step: "planning", points: 1, usd: 1 }, { step: phaseStep(phaseName("1")), points: 0.5, usd: 0.5 }] });
     const [z, e] = backlogView(load(), noLedger()).items;
     assert.deepEqual(e!.stories.map((s) => s.id), ["a", "b"]);
-    assert.deepEqual(e!.spent, { usd: 4.75, unpriced: 1 });
+    assert.deepEqual(e!.spent, { usd: 4.75, unpriced: 1, cells: { "opus/process": 4.75 } });
     assert.equal(z!.spent, null);
     put(story("d", { status: "done" }));
-    assert.deepEqual(backlogView(load(), noLedger()).items[1]!.spent, { usd: 3.25, unpriced: 2 }, "a done story with no cost recorded is skipped and counted as unpriced");
+    assert.deepEqual(backlogView(load(), noLedger()).items[1]!.spent, { usd: 3.25, unpriced: 2, cells: { "opus/process": 3.25 } }, "a done story with no cost recorded is skipped and counted as unpriced");
     // An epic with no stories has no spend.
     putEpic("s.md", 3, "**Standing:** stories 5\n");
     const s = backlogView(load(), noLedger()).items.find((i) => i.name === "s.md");
-    assert.deepEqual([s!.stories, s!.spent], [[], { usd: 0, unpriced: 0 }]);
+    assert.deepEqual([s!.stories, s!.spent], [[], { usd: 0, unpriced: 0, cells: {} }]);
   });
 
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
