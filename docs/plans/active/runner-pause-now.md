@@ -1,6 +1,6 @@
 # Handoff: runner-pause-now
 
-**Status:** IN PROGRESS (2026-12-19), phase 3 done (C4).
+**Status:** IN PROGRESS (2026-12-19), phase 4 parked (C7: no record of a cancel under `session` with a leaf running).
 **Landable cut:** C4: D1, D2, D3, D5, D6 and D7 hold through it.
 
 ## Work map
@@ -8,7 +8,7 @@
 - D1 (`backlog pause <id> --now`, its refusals, the UI's **Pause now**): D1a the mark and the command, C1, done; D1b the button, C5, done.
 - D2 (`run-queue --parallel N --now`, **Pause all now**, the stories owed ended at once): D2a the run key and its setter, C2, done; D2b the runner's ending and the CLI wiring, C4, done; D2c the button, C5, done.
 - D3 (a pause now ends the owner, fix, gate, retro, applier and auditor within 15 s under both transports, and lets the take-up, rebase, run merger and merge run on): the end primitive, C3, done; each step's watch and hold, C4, done.
-- D4 (no leaf runs on after a pause now): the process sweep and its faked test, C3, done; the by-hand check under `session`, C7, open.
+- D4 (no leaf runs on after a pause now): the process sweep and its faked test, C3, done; the by-hand check under `session`, C7, open (phase 4 found no record to read it from; **Decisions for the user** 1).
 - D5 (an ended phase keeps its work and goes on as `queues.md#an-ended-phase` on an unpause or a raise): C4, done.
 - D6 (a gate, retro, applier or auditor ended runs again from the start): the owed-gate field, C1, done; the reruns, C4, done.
 - D7 (`paused in P2 (now)`, `idle in P2 (now)` in `--status` and the UI): C5, done.
@@ -22,7 +22,7 @@
 - C6 (D8): landable.
 - C7 (D4's by-hand check): landable.
 
-**Forecast:** 4 phases. Phase 4: C6 (~25k), C7 and the landing.
+**Forecast:** 4 phases. Phase 4: C7's search, then parked on its finding before C6; its rest: C6 (~25k), C7's record and the landing.
 
 ## Done items that hold
 
@@ -82,7 +82,7 @@
 ## Clusters left
 
 1. **C6, the docs** (D8): `docs/meta/procedures/queues.md:41-64` (idling: the wait in a slot before an end step's agent still reads no mark), `:76-132` (the runner UI and its card buttons, `:82`; the stage), `:163-196` (standing and run keys: `parallelNow`, `--parallel N --now`), `:419-451` (an ended phase, cutting a story: `pause --now`; the card buttons again at `:435`; the sentence "A cut now that comes during the gate, a rebase or an end step acts at the next boundary" changes, since a cut now and an abort now end the gate too). Run `npm run -s outline -- docs/meta/procedures/queues.md` first; the line ranges are from phase 1's map.
-2. **C7, the by-hand check under `session`** (D4): a `researcher` looks for a past cancel under the session transport (`done --error cancelled` in the launch log) whose agent had a leaf running, and reads from the driver's subagent transcripts whether the leaf wrote anything after the cancel; the result goes under **Facts**. When no such record exists, the phase parks with the decision whether the user runs the check by hand in a driver session.
+2. **C7, the by-hand check under `session`** (D4): phase 4's search found no record (**Facts**, *C7's search*), so it waits on **Decisions for the user** 1. On (a), write the user's result under **Facts** as D4's by-hand check; when the leaf ran on, first raise how to stop it as a decision of its own, before C6 teaches anything. On (b), append D4's session check to `docs/backlog/follow-ups.md` with the finding, and D4 holds on the faked sweep test.
 3. **The landing**: `npm run backlog -- migrate` (the dry run the store's version 17 needs, `backlog.md#story-state-files`), then `land-story`.
 
 ## Open files
@@ -104,6 +104,7 @@ None.
 - `npm run -s typecheck` does not type the test files; the full `verify`'s `tsc` job does.
 - Approach check: preflight: kept, the map builds one end and one watch that every step uses, not a case per step.
 - Approach check: root-cause idea `optional-record-field-version-raise.md` (phase 1 added C1's version 17 to its cases): kept, no cluster left raises the store version again.
+- **C7's search** (phase 4, a `researcher` over `tmp/logs/queue/*.log` and the transcripts under `~/.claude/projects/-workspaces-clarity-language/`): no record. The one cancel under `session` on record, `forms-role-letters-phase-owner-p1-3c9ce684` (an abort from the UI, 2026-12-19 13:02 UTC; driver session `40d66c9f-604e-4d85-9e1a-06b77feab839`, owner agent `a980f9028c2ebf3e2`), stopped an owner that had made no Agent call: the driver's TaskStop at 13:02:08.550Z, the owner's last entry `[Request interrupted by user]` at 13:02:08.555Z, then `done --error cancelled` at 13:02:10.400Z. The eleven `proposal-worker` agents stopped on 2026-12-03 had no leaf either, each transcript ending within 13 ms of its stop; every other TaskStop stopped a background shell. So TaskStop ends the agent it names at once, and no record shows whether it ends a foreground leaf that agent waits on. A leaf's transcript sits in the driver session's `subagents/` folder, its `meta.json` naming its owner as `parentAgentId`. No agent in a run can stage the check: an owner under `session` has no TaskStop, and its Agent calls block until the leaf ends.
 
 ## Decisions settled
 
@@ -121,3 +122,12 @@ None.
 12. **A step that finished despite the mark keeps its result** (Autonomous, code shape): a gate that passed, or an audit, retro or optimize that exited 0, before the end landed is not run again; the hold comes at the next boundary.
 13. **Where the holds sit** (Autonomous, following the design, "gives up its slot there"): after the rebase between phases, and after the end steps before the merge's rebase, besides the top of each pass and each end step, so a pause now during a step that runs on holds at that step's end.
 14. **Which step began latest** (Autonomous, code shape): the runner counts the starts it tells the lock (`deps.step`, `deps.phaseStart`, a take-up) in its own process, rather than reading the lock file back; a reloaded runner orders only the starts it has seen, and a story with none goes last.
+
+## Decisions for the user
+
+1. **How D4's check under `session` is made.** D4 asks for a by-hand check that no leaf of an ended phase runs on under `session`, where the transport cannot be faked. No past cancel under `session` had a leaf running (**Facts**, *C7's search*), so no record can show whether the driver's TaskStop on a phase owner also stops a leaf the owner is waiting on, and no agent in a run can stage the test. The sweep (C3) already ends every process whose cwd lies in the run or unit worktrees under both transports; what stays unchecked is a leaf's own agent loop, whose Read, Edit and Write calls run inside the driver's process.
+   - (a) The user stages the check in a Claude Code session of their own: start a background agent told to start one foreground leaf that, in a new Bash call every 5 seconds for 3 minutes, appends the time to a scratch file; once the file has a few lines, stop the outer agent with TaskStop, note the time, and look at the file a minute later. A line stamped more than 10 seconds after the stop means the leaf ran on. Answer with the result; the next phase records it as D4's check, and when the leaf ran on raises how to stop it before C6.
+   - (b) Land without the check: the next phase moves D4's session check to a follow-up with this finding, and D4 holds on the sweep and its faked test alone.
+
+   **Class:** blocking, Scope ((b) drops the check D4 names, and (a) needs the user's hands).
+   **Recommendation (medium):** (a). The story runs at `xhigh` because a kill that leaves a leaf running would pass every check unseen, and this check is the one place that would show it; it costs a few minutes, while (b) leaves that risk unmeasured on runner machinery on the always-review list.
