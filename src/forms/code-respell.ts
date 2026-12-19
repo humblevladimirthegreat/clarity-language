@@ -68,6 +68,13 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
       else put(slot(row.part === "roleLetter" ? "pos" : row.part), code, written, row.set);
     }
   }
+  // A closed word set no code table row reads (the linkers, `xahom`) is read as written, so the builders' word in codes
+  // is traded whole.
+  const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
+  for (const set of Object.keys(defaultFormInventory().sets)) {
+    if (!set.startsWith("closed.") || rowSets.has(set)) continue;
+    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) put(words, code, written, set);
+  }
   return { name: `${inventory.name} by the code table`, words, senses, slots };
 }
 
