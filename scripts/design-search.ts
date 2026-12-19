@@ -1,22 +1,39 @@
 /**
  * The design search (docs/meta/design-search.md): measures what the grammar costs a learner and a speaker, for the
  * whole language, a family, or a candidate against the tree. The ranked terms are compared in order and never summed.
+ * It also writes the form space as Clingo facts (`--facts`), lists the paradigm holes (`--holes`), and checks a
+ * candidate against the hard constraints (`--check`).
  */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
+import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dimensions.js";
+import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
 import { treeRates } from "./lib/design-search/frequency.js";
+import { findHoles, type Hole } from "./lib/design-search/holes.js";
+import { readPins, resolvePins } from "./lib/design-search/pins.js";
+import { checkCandidate, program, refusalLine, type Refusal } from "./lib/design-search/program.js";
+
+const FACTS_FILE = tmpRel("out", "design-search", "facts.lp");
 
 const cli = defineCli({
-  summary: "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after.",
+  summary:
+    "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after;\n" +
+    "the form space as Clingo facts, the paradigm holes, and a candidate checked against the hard constraints.",
   flags: {
     cost: { type: "boolean", help: "print the cost terms" },
     family: { type: "string", multiple: true, help: "print only this family's line (a folder of src/grammar/)" },
     candidate: { type: "string", path: true, help: "a candidate JSON file: print each term before and after it, and the verdict" },
     json: { type: "boolean", help: "print the report as JSON" },
+    facts: { type: "string", gathers: true, value: "FAMILY", help: `write the form space of these families (default every family) as Clingo facts to ${FACTS_FILE}` },
+    holes: { type: "string", gathers: true, value: "FAMILY", help: "list each open or free cell a paradigm of these families (default every family) predicts" },
+    check: { type: "string", path: true, value: "FILE", help: "check a candidate JSON file against the hard constraints, printing each it breaks" },
   },
-  exits: { 0: "the report is printed", 2: "a bad flag, or no mode given" },
+  exits: { 0: "the report is printed, or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint", 2: "a bad flag, or no mode given" },
 });
 
 const ranked = (t: Terms): string => RANKED_TERMS.map((k) => `${k} ${t[k]}`).join(", ");
@@ -47,9 +64,53 @@ export function candidateLines(name: string, before: Terms, after: Terms): strin
   ];
 }
 
-function run(argv: string[]): void {
-  const { flags } = cli.read(argv);
-  if (!flags.cost) cli.refuse("give a mode: --cost");
+/** The `--facts` summary: where it wrote, each family's cells by state, each set with no cells, and each family not searchable. */
+export function factsLines(spaces: ReadonlyMap<string, readonly SetSpace[]>, dims: readonly FamilyDimensions[], file: string): string[] {
+  const all = [...spaces.values()].flat();
+  const cells = all.reduce((n, s) => n + s.cells.length, 0);
+  const lines = [`wrote ${cells} cells of ${spaces.size} families to ${file}`];
+  for (const [family, sets] of spaces) {
+    const counts = CELL_STATES.map((st) => `${sets.reduce((n, s) => n + s.cells.filter((c) => c.state === st).length, 0)} ${st}`);
+    lines.push(`${family}: ${counts.join(", ")}`, ...sets.filter((s) => s.why).map((s) => `  ${s.set}: no cells (${s.why})`));
+  }
+  const unsearchable = dims.filter((d) => spaces.has(d.family) && d.notSearchable);
+  if (unsearchable.length) lines.push("not searchable:", ...unsearchable.map((d) => `  ${d.family}: ${d.notSearchable}`));
+  return lines;
+}
+
+/** One hole's line: the cell, its predicted reading and job, what it adds to each ranked term, and the rate it is weighed by. */
+export function holeLine(h: Hole): string {
+  const terms = RANKED_TERMS.map((t) => `${t} +${h.terms[t]}`).join(", ");
+  return `  ${h.spelling} (${h.state}${h.row ? ` ${h.row}` : ""}, ${h.position}): "${h.reading}"${h.job ? ` (${h.job})` : ""}; ${terms}; rate ${h.rate}, its set's`;
+}
+
+/** The `--holes` report: the holes under their family and paradigm. */
+export function holesLines(holes: readonly Hole[]): string[] {
+  const lines = [`${holes.length} holes`];
+  let at = "";
+  for (const h of holes) {
+    const head = `${h.family} ${h.paradigm}:`;
+    if (head !== at) lines.push(head);
+    at = head;
+    lines.push(holeLine(h));
+  }
+  return lines;
+}
+
+/** The `--check` report: each hard constraint the candidate breaks, or that it breaks none. */
+export function checkLines(name: string, refusals: readonly Refusal[]): string[] {
+  if (!refusals.length) return [`candidate ${name}: breaks no hard constraint`];
+  return [`candidate ${name}: ${refusals.length} refused`, ...refusals.map((r) => `  ${refusalLine(r)}`)];
+}
+
+/** The families a mode names, each a family of the rows; every family when it names none. */
+function chosen(dims: readonly FamilyDimensions[], names: readonly string[]): FamilyDimensions[] {
+  const missing = names.filter((f) => !dims.some((d) => d.family === f));
+  if (missing.length) cli.refuse(`no family ${missing.join(", ")}`);
+  return names.length ? dims.filter((d) => names.includes(d.family)) : [...dims];
+}
+
+function costReport(flags: { family: string[]; candidate: string | undefined; json: boolean }): void {
   const base = treeDesign();
   const table = treeRates();
   const note = frequencyNote(table, base.sets.keys());
@@ -73,4 +134,30 @@ function run(argv: string[]): void {
   console.log(lines.join("\n"));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) run(process.argv.slice(2));
+async function run(argv: string[]): Promise<void> {
+  const { flags } = cli.read(argv);
+  const modes = (["cost", "facts", "holes", "check"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes or --check");
+  if (flags.cost) return costReport(flags);
+  const design = treeDesign();
+  const table = treeRates();
+  if (flags.check) {
+    const candidate = readCandidate(flags.check);
+    const refusals = await checkCandidate(design, candidate, resolvePins(design, readPins()), { table });
+    console.log(checkLines(candidate.name, refusals).join("\n"));
+    if (refusals.length) process.exitCode = 1;
+    return;
+  }
+  const dims = chosen(familyDimensions(design), flags.facts ?? flags.holes ?? []);
+  const spaces = new Map(dims.map((d) => [d.family, familySpace(design, d.family, { table })]));
+  if (flags.holes) {
+    console.log(holesLines(findHoles(dims, spaces, table)).join("\n"));
+    return;
+  }
+  const out = tmpPath("out", "design-search", "facts.lp");
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${program(design, [...spaces.values()].flat(), resolvePins(design, readPins()))}\n`);
+  console.log(factsLines(spaces, dims, FACTS_FILE).join("\n"));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await run(process.argv.slice(2));

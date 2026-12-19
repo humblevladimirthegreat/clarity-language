@@ -1165,3 +1165,15 @@ export type FormMember = { job: string; form: string } | { job: string; same: st
  * the set of that name (the parser export reads it); one named `form.*` is a part other tables name, which no row names.
  */
 export type FormTable = { name: `parser.${string}` | `form.${string}`; members: readonly FormMember[] };
+
+/**
+ * A family's literal dimension table (`src/grammar/<family>/dimensions.ts`, or `<family>-dimensions.ts` beside a family
+ * of one file; docs/meta/design-search.md#dimensions):
+ * a paradigm over the members of some sets of the family's rows, and for each dimension the exponents of a spelling it
+ * reads (`letter`, `vowels`, `ending`) and the English of each value they spell, where the sets' jobs do not show it.
+ */
+export type DimensionTable = {
+  paradigm: string;
+  sets: readonly string[];
+  dimensions: readonly { name: string; exponents: readonly ("letter" | "vowels" | "ending")[]; values: Readonly<Record<string, string>> }[];
+};

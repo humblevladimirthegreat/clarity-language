@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { candidateLines, costLines } from "./design-search.js";
+import { candidateLines, checkLines, costLines, factsLines, holesLines } from "./design-search.js";
 import { RANKED_TERMS, type Cost, type Terms } from "./lib/design-search/cost.js";
+import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
+import type { Hole } from "./lib/design-search/holes.js";
 
 const terms: Terms = { exceptions: 3, rules: 5, inventory: 7, speaker: 9, listener: 2, singability: 1 };
 const parts = { listed: 3, traitDiffs: 0, unpredicted: 0, rows: 5, wordRules: 0, predicates: 0, closedWords: 1, pairings: 6 };
@@ -21,5 +23,39 @@ describe("design-search --cost lines", () => {
     assert.deepEqual(lines.slice(1, 1 + RANKED_TERMS.length), ["  exceptions: 3 -> 4 (+1)", "  rules: 5 -> 5", "  inventory: 7 -> 7", "  speaker: 9 -> 1 (-8)"]);
     assert.equal(lines.at(-1), "  verdict: trade (speaker -8); worsens listener");
     assert.ok(!/total|weight|score/i.test(lines.join("\n")));
+  });
+});
+
+describe("design-search --facts, --holes and --check lines", () => {
+  it("prints each family's cells by state, each set with no cells, and each family not searchable", () => {
+    const cell = (spelling: string, state: Cell["state"]): Cell => ({ family: "hooks", set: "closed.fixture", position: "word", spelling, state, probe: `${spelling} zalazun.`, letter: "", vowels: spelling[0]!, ending: spelling.slice(1) });
+    const spaces = new Map<string, SetSpace[]>([
+      ["hooks", [{ family: "hooks", set: "closed.fixture", cells: [cell("al", "live"), cell("un", "free")] }, { family: "hooks", set: "parser.TIME_HOOKS", cells: [], why: "no accept witness of its rows spells a member" }]],
+      ["compounds", []],
+    ]);
+    const lines = factsLines(spaces, [{ family: "hooks", paradigms: [] }, { family: "compounds", paradigms: [], notSearchable: "its rows name no inventory set" }], "tmp/out/facts.lp");
+    assert.deepEqual(lines, [
+      "wrote 2 cells of 2 families to tmp/out/facts.lp",
+      "hooks: 1 live, 0 closed, 0 open, 0 taken, 1 free",
+      "  parser.TIME_HOOKS: no cells (no accept witness of its rows spells a member)",
+      "compounds: 0 live, 0 closed, 0 open, 0 taken, 0 free",
+      "not searchable:",
+      "  compounds: its rows name no inventory set",
+    ]);
+  });
+
+  it("prints each hole under its paradigm with its reading, job, terms and rate", () => {
+    const hole: Hole = { family: "hooks", paradigm: "closed.fixture by ending", set: "closed.fixture", spelling: "un", position: "word", state: "free", reading: "from, named", job: "fromNamed", terms: { exceptions: 0, rules: 0, inventory: 0, speaker: 6 }, rate: 6 };
+    assert.deepEqual(holesLines([hole, { ...hole, spelling: "on", state: "open", row: "fixture.on", reading: "on, named", job: "onNamed" }]), [
+      "2 holes",
+      "hooks closed.fixture by ending:",
+      '  un (free, word): "from, named" (fromNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
+      '  on (open fixture.on, word): "on, named" (onNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
+    ]);
+  });
+
+  it("prints each hard constraint a candidate breaks, a closed cell as blocked by its decision", () => {
+    assert.deepEqual(checkLines("probe", []), ["candidate probe: breaks no hard constraint"]);
+    assert.deepEqual(checkLines("probe", [{ kind: "blocked", set: "closed.fixture", job: "in", detail: "D-1" }]), ["candidate probe: 1 refused", "  closed.fixture.in: blocked by D-1"]);
   });
 });

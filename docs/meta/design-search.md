@@ -1,6 +1,11 @@
 # Design search
 
-The design search is a helper that measures what the grammar costs a learner and a speaker, and later proposes better slots for its forms. It changes no form and no reading: what it finds reaches the language only as an idea the user decides on. Its command is `npm run design-search`, and its code is `scripts/design-search.ts` with its library in `scripts/lib/design-search/`.
+The design search is a helper that measures what the grammar costs a learner and a speaker, and later proposes better slots for its forms. It changes no form and no reading: what it finds reaches the language only as an idea the user decides on. Its command is `npm run design-search`, and its code is `scripts/design-search.ts` with its library in `scripts/lib/design-search/`. It takes one mode at a time:
+
+- `--cost` prints the [cost](#cost) terms, for the whole language, a family (`--family`) or a candidate (`--candidate FILE`).
+- `--facts [FAMILY…]` writes the [form space](#form-space) of the families named, or of every family, as the Clingo [program](#program) to `tmp/out/design-search/facts.lp`. It prints each family's cells by state, each set with no cells and why, and each family that is *not searchable*.
+- `--holes [FAMILY…]` lists the [paradigm holes](#holes).
+- `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
 
 ## Cost
 <a id="cost"></a>
@@ -64,6 +69,84 @@ Frequency is a model's estimate, held in `data/job-frequency.csv`, one row per k
 - **A member's rate** is the largest rate among the keys of the rows whose slot names its set, with the member as its root or with no root (a set row counts as its member rows). Keys are coarser than jobs, so the largest is the use a speaker says most. The keys are read from the tree, so a candidate's respelled member keeps its job's rate. A member that no keyed row names takes the median of every row.
 - **A key with no row** takes the median of its band's rows, the band of the section its class row cites, and the report lists it as *estimated by band*. A band with no row takes the median of every row, and a file with no row counts each form once. A missing row fails nothing.
 - **Robust.** A move is robust only when it stays an improvement at every key's median, again with every rate at its `low`, and again at its `high` (`robustness`, `candidateRobustness` in `cost.ts`). A move that is not robust is listed apart and never built.
+
+## The form space
+<a id="form-space"></a>
+
+The search reads a generated model of the closed forms, never the parser's code. The model comes from three things only: the inventories ([inventories](grammar-tables.md#inventories)), the reservation rows (status `open` or `closed`), and the base parser's verdict on each spelling. `scripts/lib/design-search/form-space.ts` builds it family by family (`familySpace`).
+
+- **A cell** is one spelling of one set in one position. A family's sets are the sets its rows name anywhere: a slot, a partner, a count, a template position or an exception.
+- **The exponents.** A spelling splits into its **letter** (the consonants before its first vowel), its **ending** (the consonants after its last) and its **vowels** (what lies between, an inside consonant included, as in an overlay's `uge`). A set whose members are not spelled with letters (the written number markers) has no cells.
+- **The space** of a set crosses each letter, vowels and ending its members spell. Where every member's vowels are of the vowel series, the vowels range over the whole series.
+- **The position** is where the set's members sit in the **frame**: the first accept witness of an allowed row naming the set that spells a member and parses as it stands. A member may fill a whole word (`word`), the rest of a word after its letter (`afterLetter:th`, an overlay's sense form), the part between a word's letter and its ending (`middle:z`, a join word's series), or a word's end (`ending`). A set with no frame has no cells, and `--facts` says so.
+
+### Cell states
+<a id="cell-states"></a>
+
+A cell takes the first of these states that holds:
+
+| State | Holds when |
+|-------|------------|
+| *live* | a member of the set spells it; the cell carries the member's job, its keys, band and rate ([frequency](#frequency)) |
+| *closed* | a `closed` reservation row of the family has a reject witness that is the probe or the spelling; the cell carries the row and its decision |
+| *open* | an `open` reservation row of the family does, and the cell carries the row |
+| *taken* | the spelling is a published root or a dictionary compound, alone or before an ending, or the base parser accepts the **probe**: the frame with the cell's spelling where its member stood |
+| *free* | none of these: the parser rejects the probe and no row names it |
+
+The parser is asked once per cell, one family at a time, and each cell keeps its probe, so a test can hold any cell to the parser's own verdict.
+
+### Dimensions
+<a id="dimensions"></a>
+
+A paradigm's dimensions say which exponent marks which value ([not searchable](#not-searchable)). `scripts/lib/design-search/dimensions.ts` reads them two ways:
+
+- **From the jobs** (`inferFromJobs`). For each exponent, the members that share the other two form a group, and the member whose job the others extend by camelCase words is the group's base. A value of the exponent counts when two groups or more give it the same suffix, and most of its groups agree: in `parser.HOOK_EXTRA_NOUN` the ending `n` is *named* (`inNamed`, `atNamed`), and `l` is plain. Each group's base job is its value on the other dimension. A member whose two values do not give its job **departs** from the paradigm (`overlay.phasal.notYetSure`).
+- **From a literal table** beside the family's rows, where the jobs show nothing: `src/grammar/<family>/dimensions.ts`, or `src/grammar/<family>-dimensions.ts` for a family of one file, of type `DimensionTable` (`src/grammar/types.ts`), listed in `DIMENSION_TABLES`. Each dimension names the exponents it reads and the English of each value. `checkTable` holds a table to its family: each set it names is a set of the family's rows, and each value is spelled by a member that stands in an accept witness of the family's rows. A member of the table's sets that a dimension gives no value departs.
+
+A family with no paradigm either way is *not searchable*, and `familyDimensions` names why: its rows name no inventory set, or no job suffix and no table marks a value in its sets.
+
+### Pins
+<a id="pins"></a>
+
+What never moves is data, in `data/design-search-pins.json`, so adding or lifting a pin is a one-line change; `scripts/lib/design-search/pins.ts` reads it (`readPins`) and resolves it against a design (`resolvePins`). Each pin has a `why`, which a refusal prints.
+
+| Pin | Holds |
+|-----|-------|
+| `phonotactics` | the phonotactics rules of the program ([phonotactics](../grammar/intermediate/phonotactics.md)) |
+| `orthography` | every letter is a letter of the alphabet (`form.letter`): lowercase, `th` one letter, no `t` |
+| `roleLetters` | the ten part-of-speech letters keep their meaning: every member spelled by `form.roleLetter` keeps its spelling, and no other job takes a role letter |
+| `nameRoot` | the root the language's name is tied to (the published row of its `sense`) and the name, which no job takes |
+| `claritish` | each form of the `forms` column of `data/claritish-keywords.csv`: no job takes one, and every member that sits in one at a place of the [form space](#form-space) keeps its spelling |
+| `closed` | a *closed* cell: a move that needs one is *blocked by* its decision, and stops there; reopening it is the user's |
+
+### The program
+<a id="program"></a>
+
+`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the form tables, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
+
+Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrity constraint, `:- refused(_,_,_,_).`, leaves a breaking candidate no world:
+
+| Kind | Refuses |
+|------|---------|
+| `orthography` | a letter outside the alphabet |
+| `phonotactics` | three vowels in a row, two that are not a vowel stack, consonants side by side inside the vowels, more than one letter before the first vowel, an ending that closes no word |
+| `taken` | a spelling whose cell is *taken* |
+| `collision` | a spelling another member keeps, or two members given one spelling |
+| `pin` | a pinned member respelled, or a pinned spelling given to another job |
+| `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
+
+`checkCandidate` runs the program over the spaces of the families that name a traded set, each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
+
+### Holes
+<a id="holes"></a>
+
+A **hole** is an *open* or *free* cell that a paradigm's rules already predict, a feature a learner could guess. `scripts/lib/design-search/holes.ts` finds them (`findHoles`), and `--holes` lists them under their family and paradigm. A cell is a hole when:
+
+- each of its [dimensions](#dimensions) gives its exponents a value;
+- along each dimension it has a live **neighbour**, a live cell of the paradigm that shares every other dimension's value;
+- its set spells no member with the job it predicts.
+
+Each line gives the cell, its state (an *open* cell with its row) and position, and the **reading**: its values' English in the paradigm's order (`out of, there`). Where every value is a part of a job, as in a paradigm read off the jobs, it also gives the predicted job, the stem's job and the suffix (`outOfThere`). The cell's cost terms follow. A predicted cell adds no exception, no rule and no inventory. To the speaker cost it adds its syllables times its **rate**, which is the rate a new member of its set would get: the largest rate of the keys every live member of the set has ([frequency](#frequency)). Whether a hole is worth having is the user's call. A job's own estimate, made from its English with a model, is the paid `npm run job-frequency -- --job ENGLISH --band BAND`, which no mode of `design-search` calls.
 
 ## Spending
 <a id="spending"></a>
