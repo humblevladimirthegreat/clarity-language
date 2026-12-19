@@ -1,62 +1,102 @@
 # forms-words-spelled-once: handoff
 
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done (C1).
-**Landable cut:** C1: D1 holds through it.
+**Status:** IN PROGRESS, 2026-12-19, phase 2 done (C2, C3, C5; C4 partly).
+**Landable cut:** C5: D1, D2, D3, D4, D6, D7, D8 and D9 hold through it.
 
 ## Work map
 
 - D1 (inventory from a `FormInventory`, its test): C1, holds.
-- D2 (glosser's index and realizer builders in codes, one respell step; sites listed here): C2 (glosser), C3 (realizer), open.
-- D3 (no `spellCode` / `spellFront` for a part of a built word in `src/parse/`, `src/realize/`): C2, C3, open.
-- D4 (letter readers read the coded form: `gloss-leaf-holder.ts` in C2, `frames-stance.ts` in C3): C2, C3, open.
+- D2 (glosser's index and realizer builders in codes, one respell step; sites listed here): C2, C3, holds.
+- D3 (no `spellCode` / `spellFront` for a part of a built word in `src/parse/`, `src/realize/`): C2, C3, holds.
+- D4 (letter readers read the coded form): C2, C3, holds.
 - D5 (`forms -- --drill --compare` no set worse than `drill-baseline.json`): C4, open.
-- D6 (`src/parse/word.test.ts` passes unchanged): C4, open.
-- D7 (`engine-diff -- --diff` zero): C4, open.
-- D8 (`verify -- --changed` passes): C4, open.
-- D9 (`grammar-tables.md#forms-drill`, `realizer.md` say where a built word is spelled): C5, open.
+- D6 (`src/parse/word.test.ts` passes unchanged): C4, holds.
+- D7 (`engine-diff -- --diff` zero): C4, holds.
+- D8 (`verify -- --changed` passes): C4, holds.
+- D9 (`grammar-tables.md#forms-drill`, `realizer.md` say where a built word is spelled): C5, holds.
 
-- C1 (D1): landable (new functions and their test; nothing calls them yet).
-- C2 (D2, D3, D4): not landable (the realizer reads the index's forms by spelled surface until C3 builds its surfaces in codes, so traded-table realizer tests fail between them); take C2 and C3 in one phase.
+- C1 (D1): landable.
+- C2 (D2, D3, D4): landable (committed with C3).
 - C3 (D2, D3, D4): landable.
 - C4 (D5, D6, D7, D8): landable (checks; fixes go into the file of the cluster that needs them).
 - C5 (D9): landable.
 
 ## Done items that hold
 
-- D1: phase 1, `src/forms/code-respell.test.ts` (one traded set per code table part, plus `spellBuilt` and `codeTables`).
+- D1: phase 1, `src/forms/code-respell.test.ts`.
+- D2, D3, D4: phase 2, `src/realize/role-letters.test.ts`, `src/realize/meaning.test.ts` (the realizer may no longer import `spellCode`, `spellFront`, `codeMember`, `codeSets`), `src/parse/gloss-index-lazy.test.ts`.
+- D6: phase 2, `npm test -- src/parse/word.test.ts`, the file unchanged.
+- D7: phase 2, `npm run engine-diff -- --diff`: 0 differences.
+- D8: phase 2, `npm run verify -- --changed` and the full `verify` pass.
+- D9: phase 2, commit *C5: grammar-tables.md#forms-drill and realizer.md say where a built word is spelled*.
 
 ## Closed files
 
-- `src/forms/code-respell.ts`
 - `src/forms/code-respell.test.ts`
+- `src/forms/drill.test.ts`
+- `src/parse/gloss-inverse.ts`
+- `src/parse/gloss-leaf.ts`
+- `src/parse/gloss-assemble.ts`
+- `src/parse/gloss-built.ts`
+- `src/parse/gloss-numbers.ts`
+- `src/parse/gloss-leaf-ability.ts`
+- `src/parse/gloss-leaf-built.ts`
+- `src/parse/gloss-leaf-digitless.ts`
+- `src/parse/gloss-leaf-entry.ts`
+- `src/parse/gloss-leaf-fraction.ts`
+- `src/parse/gloss-leaf-greeting-special.ts`
+- `src/parse/gloss-leaf-greeting.ts`
+- `src/parse/gloss-leaf-holder.ts`
+- `src/parse/gloss-leaf-indexed.ts`
+- `src/parse/gloss-leaf-lateral.ts`
+- `src/parse/gloss-leaf-name.ts`
+- `src/parse/gloss-leaf-number-label.ts`
+- `src/parse/gloss-leaf-numbers.ts`
+- `src/parse/gloss-leaf-resume.ts`
+- `src/parse/gloss-leaf-sake.ts`
+- `src/parse/gloss-leaf-scale.ts`
+- `src/parse/gloss-leaf-tag.ts`
+- `src/realize/acts.ts`
+- `src/realize/body-stand-in.ts`
+- `src/realize/frames-ability.ts`
+- `src/realize/frames-sake.ts`
+- `src/realize/frames-say.ts`
+- `src/realize/frames-stance.ts`
+- `src/realize/lists.ts`
+- `src/realize/terms-blank.ts`
+- `src/realize/terms-literal.ts`
+- `src/realize/terms-special.ts`
+- `src/realize/terms-stand-in.ts`
+- `src/realize/terms.ts`
+- `src/realize/words.ts`
+- `src/realize/meaning.test.ts`
+- `src/realize/role-letters.test.ts`
+- `src/realize/terms-special.test.ts`
+- `docs/meta/grammar-tables.md`
+- `docs/meta/realizer.md`
 
 ## Clusters left
 
-1. **C2** (D2, D3, D4). The glosser, ~70k: `src/parse/gloss-inverse.ts` (index built and glossed under `codeTables(tables)`, forms held as codes), `src/parse/gloss-leaf.ts` (`leafCandidates` respells each candidate once with `spellBuilt`; the families that call it inside, `gloss-leaf-holder.ts:27` and `gloss-leaf-lateral.ts:21`, call a code-form variant), the leaf families `src/parse/gloss-leaf-ability.ts`, `gloss-leaf-digitless.ts`, `gloss-leaf-fraction.ts`, `gloss-leaf-greeting-special.ts`, `gloss-leaf-greeting.ts`, `gloss-leaf-holder.ts`, `gloss-leaf-lateral.ts`, `gloss-leaf-name.ts`, `gloss-leaf-number-label.ts`, `gloss-leaf-resume.ts`, `gloss-leaf-sake.ts`, `gloss-leaf-scale.ts`, `gloss-leaf-tag.ts`, `src/parse/gloss-numbers.ts`, `src/parse/gloss-built.ts`, `src/parse/gloss-assemble.ts`, and their tests. The sites, by `grep -nE 'spellCode\(|spellFront\(|spellRole\(' src/parse/gloss*.ts`: `gloss-inverse.ts` 440-442 (`indexPronounForms`), 451-455 (`writtenSense`), 474-476 (`indexOverlayForms`), 491 (`indexSeriesForms`), 516-522 (`indexHookedJoinForms`), 538 (`indexSayForms`), 553-555 (`listedCompoundForm`), 566-569 (`indexRootForms`), 605, 653, 665 (`glossCollisions`, `builtFrontClashes`), and every leaf family's line the grep names.
-2. **C3** (D2, D3, D4). The realizer builders, ~70k by call-site ranges: `src/realize/acts.ts` (32, 54, 69), `body-stand-in.ts` (24, 119, 126), `frames-ability.ts` (21), `frames-sake.ts` (93-95), `frames-say.ts` (33), `frames-stance.ts` (170, 185, and its `word.slice(2)` reader), `lists.ts` (119), `terms-blank.ts` (41-42), `terms-special.ts` (22), `terms-stand-in.ts` (18, 30), `terms.ts` (380, 507, 520-529), `words.ts` (53-57, 96, 102-107, 123-128), and the traded-table tests `src/realize/role-letters.test.ts`, `src/realize/meaning.test.ts`, `src/realize/act-and-denial.test.ts`.
-3. **C4** (D5, D6, D7, D8). `npm run forms -- --drill --compare`, `npm test -- src/parse/word.test.ts`, `npm run engine-diff -- --diff`, `npm run verify -- --changed`.
-4. **C5** (D9). `docs/meta/grammar-tables.md#forms-drill` (lines 217-230), `docs/meta/realizer.md`.
+1. **C4** (D5). Bring every set that the story made worse back to its count at the fork commit, then `npm run forms -- --drill --save` (its own commit) and `--drill --compare`. Files: `src/forms/code-respell.ts` (`respellerInventory`, `spellBuilt`), `src/forms/respell.ts` (`spellHolder`, `respellWordAlone`), and whatever realizer site a case names. Measure a set with `npm run -s forms -- --drill SET --all` and compare its `tmp/logs/forms-drill.log` text list with the same run on a detached worktree of `4db2036ce` (the fork; symlink `node_modules`).
 
 ## Open files
 
-none.
+- `src/forms/code-respell.ts`: `respellerInventory` (the `sense` branch and the closed-word loop after the code table loop).
+- `src/forms/respell.ts`: `spellHolder` (lines 228-240), `respellWordAlone` / `spellAlone` (after `respellWord`).
 
 ## Facts
 
-- `src/forms/code-respell.ts` (browser-safe) exports:
-  - `respellerInventory(inventory: FormInventory, overlays: Iterable<OverlayRow> = []): Inventory`: by each `CODE_TABLE` row without `same`, each member whose written form differs from its code: `word` to `words`; `hook` to `words` and `slots.hook`; `sense` to `senses` keyed `pos + code` for each role letter an overlay row of `overlays` puts it after (`gl` / `bl` as `g` / `b`); `rootEnding` to `senses` on every role letter; `seriesEnding` to `senses` on each `after` letter; `series`, `ending` to their slots, `roleLetter` to `slots.pos`. A `sense` / `rootEnding` member's written form is `spellCode(set, code, inventory)` (ending spelled). Two sets moving one code apart throw.
-  - `codeTables(tables: ClassifyTables): ClassifyTables`: `tables` when `tables.inventory === defaultFormInventory()`, else the same published and compound rows under the default inventory, each overlay row's `senseForm` read back to its code; cached per tables object.
-  - `spellBuilt(word: string, tables: ClassifyTables): string`: the word built in codes as `tables.inventory` spells it, by `respellWord(word, DEFAULT_INVENTORY, respellerInventory(tables.inventory, codeTables(tables).overlays.values()))`; identity when that inventory moves nothing; cached per tables; a word the default parser rejects comes back as it is.
-- `GlossIndex` holds `inventory`, not the tables: `leafCandidates(text, index, named)` needs the tables (or a spell function) on the index to call `spellBuilt`; add the field in C2.
-- The index's surface lookups `fillAskGloss`, `restrictorGloss`, `sakeGloss`, `seamGloss` (`gloss-inverse.ts:94-123`) gloss a surface with `glossOne` under the tables they are given; in C2 they keep spelled surfaces, and C3 turns them to code surfaces under `codeTables(tables)` with their callers. The realizer's readers of the index's forms by surface: `words.ts:102-107` (`formsOf`), `body-stand-in.ts:24`, `terms-stand-in.ts:18`, `acts.ts:32`.
-- Number markers and digit syllables have no code table row (`code-table.ts:76-82`), so `respellerInventory` does not trade them; `parser.SPAN_ENDPOINT_KIND` is row-driven at 0 differing texts in `drill-baseline.json`. A number family (`gloss-numbers.ts`, `gloss-leaf-number-label.ts`, `gloss-leaf-digitless.ts`, `gloss-leaf-fraction.ts`, `gloss-leaf-scale.ts`) that builds its marker in codes needs a `marker` slot from `form.numberMarker` in `respellerInventory` (a closed file, reopened as an incident), or keeps spelling it by the inventory with a comment naming why.
-- `respellWord`'s sense rule (`respell.ts:91-97`) keeps the role letter as written; a role-letter trade and a sense trade at once would leave the letter unspelled. The drill trades one set at a time.
-- Readers, not builders, keep their `spellCode` / `spellFront` (outside D3): `src/parse/morph-gloss.ts:551` (a hooked join's hook label), `src/parse/resolve.ts:230-234` (`wholeStem` cuts a spelled word), `src/parse/slot-match.ts:60` (a slot compares a spelled part). `src/english-helper/analyze.ts` has its own `spellRole` and is outside `src/parse/` and `src/realize/`.
-- Glosses do not depend on the inventory: labels are read by job (`hookedJoinHookLabel`, `src/parse/morph-gloss-labels.ts:113`), so an index glossed under the code tables gives the glosses the traded tables give.
-- Overlay rows under traded tables keep `pos` as the role letter's code and spell `senseForm` as the inventory does (`movedOverlayRows`, `src/forms/drill.ts:292`).
-- Approach check: preflight, the work list is cases of one recipe (a part spelled at each builder): kept, this story is the general change itself.
+- Drill at the fork commit vs phase 2's end (differing texts): `parser.RESPECTIVELY_ENDINGS` 452 → 561, `parser.ENDINGS` 592 → 594, `closed.linker` and `parser.LINKER_ENGLISH` 0 → 2 (`intermediate/resume-sense.md:109`, `intermediate/sentence-linkers.md:330`); better: `parser.JOIN_BY_POS` 1351 → 143, `parser.STACKED_JOIN_R_POS` 876 → 0, `parser.WORD_PLURAL_CONSTRUCTIONS` 1691 → 0; every other set equal. `drill-baseline.json` is stale against the fork: at the fork `parser.WORD_ENDING_CONSTRUCTIONS` is 716 (baseline 0), `parser.ENDINGS` 592 and `parser.RESPECTIVELY_ENDINGS` 452 (baseline 0), a parse rejection `hookResumeNoun` on `advanced/as-of.md:223` from `main`, not this story; D5 is judged against the fork's counts, and the follow-up names the rest.
+- The `RESPECTIVELY_ENDINGS` rise is mostly holder compounds (28 of 44 new texts in `intermediate/holder.md`, `thabemalazun`): `spellAlone` falls back to `spellHolder`, which takes the host from `to.senses`, whose `sense` members `respellerInventory` writes with the ending spelled (`spellCode`); a holder's host keeps its ending as its code (`seamHosts`, classify.ts), so under an ending trade `thabem` becomes `thabel`. Likely fix: a map of host sense forms as the inventory spells the member, its ending not respelled (an optional `hosts` on `Inventory`, read by `spellHolder` before `senses`). The other new texts: `say-reasons.md` 4, `want-and-decide.md` 4, `say-questions.md` 2, `stance-bars.md` 2, one each in `say-tense.md`, `notional.md`, `mirative.md`, `bars.md` (`zazozon thabemalazun zol guzemel`, gap noSpell shared:scale).
+- `respellerInventory` also trades each `closed.*` set no code table row reads (only `closed.linker`) by the whole-word rule. Pinning every hook word as itself in `words` did not change the ending sets' counts, so it was dropped.
+- `GlossIndex` has `tables` (the tables candidates are spelled for) and `inventory` (theirs, for a number word's marker, digits and number words, which no code table row trades). Its `forms` are codes, glossed under `codeTables(tables)`; `leafCandidates` spells each family's candidate with `spellBuilt(form, index.tables)`; `codeCandidates(text, index, named)` gives them in codes (the holder and lateral families use it). `fillAskGloss`, `restrictorGloss`, `sakeGloss`, `seamGloss` take a surface in codes; `writtenGloss(surface, tables)` glosses a word as written (a cite payload word, `nameLabel` in terms-literal.ts). `indexLineForms` reads its lines in codes. `listedCompoundForm` and `spelledOverlayCode` are deleted.
+- Kept spelled with a comment naming why: a span's front (`gloss-assemble.ts`), a number word's marker, digits and number words (the number families), a pronoun's resume stem (`indexPronounForms`).
+- `spellBuilt` uses `respellWordAlone` (respell.ts): `spellParts`, else `spellHolder`, else `spellAnchor`; `respelledWords` calls the same `spellAlone`.
+- Approach check: preflight, the work list is cases of one recipe: kept, this story is the general change itself.
 
 ## Decisions settled
 
-- Overlay roles for the sense rule come from the code tables' overlay rows, passed to `respellerInventory`, not from every role letter: a sense keyed on every letter would respell a content word whose root and ending spell an overlay's sense form. Autonomous, code shape.
-- A hook member goes to both the whole-word rule and the `hook` slot, so a hook prefix (`gemx…`) is respelled as the builders spelled it through `spellCode(codeSets("hook"), …)`. Autonomous, code shape.
+- Overlay roles for the sense rule come from the code tables' overlay rows, passed to `respellerInventory`. Autonomous, code shape.
+- A hook member goes to both the whole-word rule and the `hook` slot. Autonomous, code shape.
+- The index holds codes and spells at `leafCandidates`, not at index build, so the families that build round other leaves' forms (holder, lateral) read codes. Autonomous, code shape.
+- D5 is measured against the fork commit's drill, since `drill-baseline.json` predates changes on `main` that moved three ending sets. Autonomous, measurement.
