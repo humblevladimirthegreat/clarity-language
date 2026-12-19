@@ -1,11 +1,12 @@
 ---
 {
   "epic": "forms-from-rows.md",
-  "from": "forms-word-grammar",
   "after": [
     "forms-code-table"
   ],
   "related": [],
+  "from": "forms-word-grammar",
+  "capSplit": true,
   "effort": "high",
   "size": 4,
   "defer_until": null,
