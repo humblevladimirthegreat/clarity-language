@@ -186,9 +186,9 @@ export function textWords(text: string): TextWord[] {
   return words;
 }
 
-/** The slots that open a word (its role letter, a `gl-` / `bl-` `l`) and those that close it (ending, resume sense, plural). */
+/** The slots that open a word (its role letter, a `gl-` / `bl-` `l`) and those that close it (ending, plural). */
 const PREFIX_SLOTS: ReadonlySet<PartSlot> = new Set<PartSlot>(["pos", "bound"]);
-const TAIL_SLOTS: ReadonlySet<PartSlot> = new Set<PartSlot>(["ending", "resumeSense", "plural"]);
+const TAIL_SLOTS: ReadonlySet<PartSlot> = new Set<PartSlot>(["ending", "plural"]);
 
 /** A word's prefix, stem and tail letters: the role letter (and `l`), what lies between, and the ending with what follows it. */
 function splitWord(parts: readonly WordPart[]): { prefix: string; stem: string; tail: string; ending: string | undefined } {

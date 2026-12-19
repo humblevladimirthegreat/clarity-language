@@ -154,7 +154,6 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   rule("DigitZeroOrOne", "form.digit", ["zero", "one"], { byJob: DIGIT_BY_JOB }),
   rule("SpeechMarker", MARKER, undefined, "job"),
   rule("LabelMarker", MARKER, ["label"]),
-  rule("StackedMarker", MARKER, ["errorBound", "labelRank"]),
   rule("ExponentSign", NUMBER, ["exponentUp", "exponentDown"]),
   rule("ExponentEnd", NUMBER, ["exponentEnd"]),
   rule("DecimalPoint", NUMBER, ["decimalPoint"]),

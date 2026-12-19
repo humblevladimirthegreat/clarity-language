@@ -115,20 +115,31 @@ export function spellingRoot(inventory: FormInventory, set: string, job: string)
  * kept), so every set that names the same spelling moves with it; every form table member that names a moved one (or
  * cuts it through `drop` / `dropStart`) takes the new spelling, since each table is resolved again against the moved
  * sets.
- * Throws on a key that is no member of the set.
+ * `also` moves other sets' members in the same pass, by set, before any table is resolved again: a role letter that
+ * moves takes the closed words that start with it along (`closedWordMoves`, drill-sets.ts), and a table that cuts the
+ * letter off such a word (`parser.LINKER_ENGLISH`) resolves only once both have moved.
+ * Throws on a key that is no member of its set.
  */
-export function movedFormInventory(inventory: FormInventory, set: string, moves: ReadonlyMap<string, string>, name: string): FormInventory {
-  const forms = membersByJob(inventory, set);
-  const known = new Set(Object.values(forms));
-  for (const from of moves.keys()) if (!known.has(from)) throw new Error(`inventory ${inventory.name}: ${from} is no member of ${set}`);
+export function movedFormInventory(
+  inventory: FormInventory,
+  set: string,
+  moves: ReadonlyMap<string, string>,
+  name: string,
+  also: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(),
+): FormInventory {
   // Each moved member's spelling root, with its new spelling, by the root's set.
   const movedJobs = new Map<string, Map<string, string>>();
-  for (const [job, form] of Object.entries(forms)) {
-    const to = moves.get(form);
-    if (to === undefined) continue;
-    const root = spellingRoot(inventory, set, job);
-    if (!movedJobs.has(root.set)) movedJobs.set(root.set, new Map());
-    movedJobs.get(root.set)!.set(root.job, root.start + to + root.end);
+  for (const [movedSet, setMoves] of [[set, moves] as const, ...also]) {
+    const forms = membersByJob(inventory, movedSet);
+    const known = new Set(Object.values(forms));
+    for (const from of setMoves.keys()) if (!known.has(from)) throw new Error(`inventory ${inventory.name}: ${from} is no member of ${movedSet}`);
+    for (const [job, form] of Object.entries(forms)) {
+      const to = setMoves.get(form);
+      if (to === undefined) continue;
+      const root = spellingRoot(inventory, movedSet, job);
+      if (!movedJobs.has(root.set)) movedJobs.set(root.set, new Map());
+      movedJobs.get(root.set)!.set(root.job, root.start + to + root.end);
+    }
   }
   const sets: Record<string, SetForms> = { ...inventory.sets };
   for (const [rootSet, jobs] of movedJobs) sets[rootSet] = { ...membersByJob(inventory, rootSet), ...Object.fromEntries(jobs) };

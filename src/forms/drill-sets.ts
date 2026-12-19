@@ -3,6 +3,8 @@
  * the parse of the corpus words; the members a row holds back from a trade; and the traded inventory, in which each
  * member takes the next member's spelling.
  */
+import { invariant } from "../assert.js";
+import { citesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
@@ -69,7 +71,7 @@ export type MadeOf = {
 /** The slots in the order a tie between them is settled, the order of the word's parts. */
 const SLOT_ORDER: readonly PartSlot[] = [
   "pos", "bound", "root", "seam", "series", "hook", "stance", "reach", "part", "pointer", "horizon", "locus", "answer",
-  "tag", "marker", "leftEnding", "ending", "resumeSense", "plural", "endingMark",
+  "tag", "marker", "leftEnding", "ending", "plural", "endingMark",
 ];
 
 /**
@@ -156,8 +158,9 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
 }
 
 /**
- * A member held back from its set's trade, since a row gives its spelling a second job, or a form table cuts it off
- * the start of closed words the trade leaves as written; `row` names the row, or the form tables.
+ * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
+ * member and more (a composed ending), a form table cuts it off the start of closed words the trade leaves as
+ * written, or it is written with no letter (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -169,11 +172,12 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id; and each member a form table cuts off the start of its members
- * ({@link cutStartMembers}).
+ * before), named with the row's file and id; each composed ending ({@link composedMembers}); each member a form
+ * table cuts off the start of its members ({@link cutStartMembers}); and each member written with no letter
+ * ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = cutStartMembers();
+  const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files), ...writtenMembers(files)];
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -184,6 +188,34 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
         if (to === undefined || to === row.reads?.to) continue;
         out.push({ set, member, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
       }
+    }
+  }
+  return out;
+}
+
+/**
+ * The composed endings, held back: in a set that spells its members itself and whose members row slots name as
+ * `endings`, each member spelled as another member and more (`parser.WORD_ENDING_CONSTRUCTIONS`: `ln` is **-l** then
+ * `n`, `rl` **-r** then `l`). A composed ending carries the jobs of its parts, so it differs from the one-letter members
+ * in more than one job, and a cycle through it would spell a one-letter ending as a composed one (**-l** as `ln`), a
+ * trade no inventory makes. The one-letter members trade among themselves; each composed one is named with the row
+ * that reads it (`reads.classKey` `ending:<member>`), else the first whose slot gives it alone, else the set.
+ */
+export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
+  const inventory = defaultFormInventory();
+  const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
+  const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => slot.endings ?? [])));
+  const out: HeldBack[] = [];
+  for (const set of Object.keys(inventory.sets)) {
+    const members = Object.values(membersByJob(inventory, set));
+    if (!spellsOwn(set) || !members.some((m) => endings.has(m))) continue;
+    for (const member of members) {
+      const part = members.find((other) => other !== member && member.startsWith(other));
+      if (part === undefined) continue;
+      const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && slot.endings[0] === member));
+      const own = alone.find(({ row }) => row.reads?.classKey === `ending:${member}`) ?? alone[0];
+      const row = own ? `${own.file}#${own.row.id}` : set;
+      out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });
     }
   }
   return out;
@@ -215,6 +247,33 @@ export function cutStartMembers(inventory: FormInventory = defaultFormInventory(
       if (!tables || root.start !== "" || root.end !== "") continue;
       const names = [...tables].join(", ");
       out.push({ set, member, row: names, why: `dropStart: ${names} cuts ${rootRef(root)} off the start of closed words the trade leaves as written` });
+    }
+  }
+  return out;
+}
+
+/** The section and the start of the cite by which a row says a written number names the same word as the spoken one. */
+const SAME_WORD_SECTION = "number-markers.md#writing-preferred-shorthand";
+const SAME_WORD_QUOTE = "Both writings name the same word, so the choice changes only how the page looks";
+
+/**
+ * The members written with no letter of the inventory, held back: the written number markers of
+ * `parser.SPAN_ENDPOINT_KIND` (`+`, `#-`, `_`), symbols of the shorthand as a digit is. A written number names the same
+ * word as its spoken one and changes only how the page looks, so an inventory, which spells what is said, holds no
+ * written marker, and a cycle through one would spell a spoken marker as a symbol. The spoken members trade among
+ * themselves. Named with the row that cites the shorthand's sameness.
+ */
+export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] {
+  const letters = Object.values(membersByJob(inventory, "form.letter"));
+  const lettered = (member: string) => letters.some((letter) => member.includes(letter));
+  const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
+  const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD_SECTION && cite.quote?.startsWith(SAME_WORD_QUOTE)));
+  const out: HeldBack[] = [];
+  for (const set of Object.keys(inventory.sets)) {
+    for (const member of Object.values(membersByJob(inventory, set))) {
+      if (lettered(member)) continue;
+      invariant(own, `forms drill: no row cites ${SAME_WORD_SECTION} for the written member ${member} of ${set}`);
+      out.push({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
     }
   }
   return out;
@@ -297,7 +356,39 @@ export function tradedInventory(
   overlays: readonly OverlayRow[],
 ): Inventory | undefined {
   const cycle = cycleOf(tradedMembers(madeOf, held));
-  return movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
+  const moved = movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
+  const closed = [...closedWordMoves(madeOf.set, cycle).values()].flatMap((moves) => [...moves]);
+  return moved && closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved;
+}
+
+/** The role letters, the set every role-letter set names its members from. */
+const ROLE_LETTERS = "form.roleLetter";
+
+/**
+ * The closed words a trade of role letters moves, by set: a word's first letter is its role letter, closed words
+ * included (clause.md#role-letters: the linkers on `x`, the act, stance and polar words on `y`), so each closed word
+ * that starts with a traded letter takes that letter's new spelling, the rest kept. The trade stays a bijection on
+ * first letters, so no spelling is new, and a table that cuts the letter off such a word (`parser.LINKER_ENGLISH`)
+ * still finds it there. Empty for a trade of anything but role letters.
+ */
+export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>();
+  if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
+  const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
+  if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start && !root.end)) return out;
+  // Longest first, so a word on `th` is not read as one on `h`.
+  const letters = Object.values(membersByJob(inventory, ROLE_LETTERS)).sort((a, b) => b.length - a.length);
+  for (const [closed, words] of Object.entries(inventory.sets)) {
+    if (!closed.startsWith("closed.")) continue;
+    for (const word of Object.values(words)) {
+      const letter = letters.find((l) => word.startsWith(l));
+      const to = letter === undefined ? undefined : cycle.get(letter);
+      if (to === undefined) continue;
+      if (!out.has(closed)) out.set(closed, new Map());
+      out.get(closed)!.set(word, to + word.slice(letter!.length));
+    }
+  }
+  return out;
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */

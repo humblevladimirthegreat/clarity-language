@@ -16,7 +16,7 @@ import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { actWordJob } from "../parse/word-codes.js";
+import { actWordJob, codeSets } from "../parse/word-codes.js";
 import { wordParserFor } from "../parse/word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -24,6 +24,7 @@ import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { formsSource, type FormsText } from "./corpus.js";
 import {
+  closedWordMoves,
   cycleOf,
   heldBackMembers,
   measureSets,
@@ -36,7 +37,7 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -133,14 +134,19 @@ function wordTrade(text: string, to: Inventory): Map<string, string> {
 
 /**
  * A default value as the traded inventory would give it: each run of letters that is a word the trade respells (the
- * text's own words, and the realized spelling's) written as the trade spells it. A quoted span the text does not hold
+ * text's own words, and the realized spelling's) written as the trade spells it, and each such word that holds more
+ * than letters (a number word, `bl_#22,7`, whose label a reading names) whole. A quoted span the text does not hold
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
  * it stays as it is.
  */
 function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
-  const respell = (part: string) => part.replace(/[a-z]+(?:'[a-z]+)*/g, (run) => words.get(run) ?? run);
+  const letters = "[a-z]+(?:'[a-z]+)*";
+  const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
+  const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
+  const runs = new RegExp([...escaped, letters].join("|"), "g");
+  const respell = (part: string) => part.replace(runs, (run) => words.get(run) ?? run);
   return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
 }
 
@@ -184,9 +190,29 @@ export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ct
   if (!host) return ctx.tables;
   const madeOf = ctx.madeOf.get(set);
   const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
-  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`), host, to);
+  const also = new Map([...closedWordMoves(host, cycle, ctx.tables.inventory), ...hookWordMoves(host, cycle, ctx.tables.inventory)]);
+  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`, also), host, to);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/**
+ * The hook words a trade of hooks moves, by set: a hook is one word whichever set lists it (`ur` is both
+ * `closed.discourseHook.dropLast` and `closed.pointBackHook.fromThere`, discourse-hooks.md#discourse), and the sets that spell
+ * hooks themselves (`codeSets("hook")`) spell the same word apart, so each member of another such set spelled as a
+ * traded hook takes its new spelling too. The trade stays a bijection on hook spellings, so no two hooks are spelled
+ * alike. Empty for a trade of anything but hooks: a set some member of which takes its spelling from no hook set.
+ */
+function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>();
+  const hookSets: readonly string[] = codeSets("hook");
+  if (cycle.size === 0 || !Object.keys(membersByJob(inventory, host)).every((job) => hookSets.includes(spellingRoot(inventory, host, job).set))) return out;
+  for (const set of hookSets) {
+    if (set === host) continue;
+    const moves = new Map(Object.values(membersByJob(inventory, set)).flatMap((form) => (cycle.has(form) ? [[form, cycle.get(form)!] as const] : [])));
+    if (moves.size > 0) out.set(set, moves);
+  }
+  return out;
 }
 
 /**

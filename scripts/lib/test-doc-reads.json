@@ -4275,7 +4275,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "720727f66198",
+    "hash": "18c929a08c8a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4305,7 +4305,7 @@
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "7aad5701ce51",
+    "hash": "6bcb336092e4",
     "reads": [
       "tsconfig.json"
     ],

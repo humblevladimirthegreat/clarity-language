@@ -513,7 +513,9 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
     const root = term.stem.length === 1 && part?.length === 1 ? rootOf(part[0]!, tables) : undefined;
     const spell = (p: string): string => {
       const spelled = spelledOverlayCode(p, root!, ending!, tables);
-      return `${p}${spelled.root}${spelled.ending}`;
+      // The ending is its code, written as the inventory spells it, unless an overlay spelling gave it (as in `leaf`).
+      const written = spelled.root === root && spelled.ending === ending ? spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending!, tables.inventory) : spelled.ending;
+      return `${p}${spelled.root}${written}`;
     };
     const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(spell(p), tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
     if (written.length === 1) return written[0]!;
