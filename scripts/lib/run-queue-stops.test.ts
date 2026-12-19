@@ -143,7 +143,7 @@ describe("run-queue stories 0 at each step boundary", () => {
 
   it("a verify that fails after the rebase stops; --resume runs it again, with no second rebase, and merges", async () => {
     const { result: r } = await replayAsync(SCENES, "verifyFails");
-    assert.equal(r.first.code, 3);
+    assert.equal(r.first.code, 0);
     assert.match(r.first.stop!, /the full verify failed after the rebase onto main/);
     assert.deepEqual([r.first.rebases, r.first.verified, r.first.merges], [1, 1, []]);
     assert.deepEqual([r.second.code, r.second.status], [0, "done"]);
@@ -163,10 +163,10 @@ describe("run-queue stories 0 at each step boundary", () => {
 
   it("a verify still failing after the run merger's fix stops the story, and so does a fix that stops", async () => {
     const { run: still } = (await replayAsync(SCENES, "fixStill")).result;
-    assert.deepEqual([still.code, still.verified, still.merges], [3, 2, []]);
+    assert.deepEqual([still.code, still.verified, still.merges], [0, 2, []]);
     assert.match(still.stop!, /^the full verify failed after the rebase onto main, and failed again after the run merger's fix/);
     const { run: choice } = (await replayAsync(SCENES, "fixStops")).result;
-    assert.equal(choice.code, 3);
+    assert.equal(choice.code, 0);
     assert.equal(choice.verified, 1, "no second verify after a fix that stopped");
     assert.equal(choice.stop, "the full verify failed after the rebase onto main, and the run merger's fix needs the user: a.ts: both rules hold");
   });

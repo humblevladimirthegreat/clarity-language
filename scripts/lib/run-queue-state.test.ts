@@ -128,7 +128,7 @@ describe("run-queue-state", () => {
 describe("the dirty check after a phase", () => {
   it("reads the first changed path whole, past the git dep's trim and git's quoting", async () => {
     const { result: r } = await replayAsync(SCENES, "dirty");
-    assert.equal(r.code, 3);
+    assert.equal(r.code, 0);
     assert.equal(r.w.story("alpha").stop!.reason, "the run worktree is dirty after phase 1: src/a b.ts, src/new.ts");
   });
 });

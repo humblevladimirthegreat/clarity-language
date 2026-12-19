@@ -3287,7 +3287,16 @@
     "tracked": true
   },
   "scripts/run-queue-driver.test.ts": {
-    "hash": "d48bc9d91682",
+    "hash": "1203b4a6ea86",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/run-queue-idle.test.ts": {
+    "hash": "d224dbc61b1d",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3296,7 +3305,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "f7d189de16ca",
+    "hash": "1632d7c9b1a8",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

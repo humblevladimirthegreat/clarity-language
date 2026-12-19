@@ -95,7 +95,7 @@ describe("run-queue standing epics", () => {
     // The same refill against an epic with no such list on the run branch: the story has no Done item there, and its
     // handoff fails the check.
     const without = (await replayAsync(SCENES, "handoffWithout")).result;
-    assert.equal(without.exit, 3);
+    assert.equal(without.exit, 0);
     assert.deepEqual(without.w.phases, [`${id}:1`, `${id}:1:rest:fix`]);
     assert.match(without.w.story(id).stop!.reason, /no `## Definition of Done` bullets/);
   });

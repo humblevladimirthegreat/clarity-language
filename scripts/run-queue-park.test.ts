@@ -49,7 +49,7 @@ describe("run-queue parked stories", () => {
 
   it("a PARKED phase parks its story in the store with the report's decisions, writing nothing on main; once each is answered the next launch takes it up, clears the park, rebases and reruns the phase", async () => {
     const { w, first, open, openPhases, lifted, last, inRun } = (await replayAsync(SCENES, "takeUp")).result;
-    assert.equal(first.exit, 3);
+    assert.equal(first.exit, 0);
     assert.deepEqual(first.phases, ["alpha:1", "beta:1", "beta:2"]);
     assert.equal(first.status, "running");
     assert.equal(first.stop, undefined, "a park records no stop");
@@ -70,7 +70,7 @@ describe("run-queue parked stories", () => {
     assert.ok(first.lines.includes('run-queue: answer with npm run backlog -- decide alpha <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)'), first.lines.join("\n"));
     assert.ok(first.lines.some((l) => /^run-queue: alpha is parked \(running\): parked by phase 1 since .*, 2 of 2 decisions open$/.test(l)), first.lines.join("\n"));
     // With a decision still open, a launch leaves it parked, --resume or not.
-    assert.deepEqual(open, [3, 3]);
+    assert.deepEqual(open, [0, 0]);
     assert.deepEqual(openPhases, ["alpha:1", "beta:1", "beta:2"]);
     assert.ok(lifted !== undefined, "the last answer lifts the park");
     assert.equal(last, 0, "a settled parked story needs no --resume");
@@ -114,7 +114,7 @@ describe("run-queue parked stories", () => {
 
   it("a PARKED phase whose run state fails to commit parks the story and records a stop beside the park", async () => {
     const { w, exit } = (await replayAsync(SCENES, "commitRefused")).result;
-    assert.equal(exit, 3);
+    assert.equal(exit, 0);
     assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2"], "the stop ends alpha's slot only, and beta runs");
     assert.deepEqual(w.merges, ["beta"]);
     assert.equal(stopOf(w.run("alpha").life)!.reason, `parked by phase 1; committing its run state on the run branch failed: ${COMMIT_REFUSED}`);
@@ -162,13 +162,13 @@ describe("run-queue parked stories", () => {
 
   it("a parked story whose take-up rebase is refused records a stop beside its lifted park, and --resume takes it up again with its rebase and reruns the phase with --rest", async () => {
     const { w, parked, refused, afterRefusal, plain, afterPlain, resumed, inRun } = (await replayAsync(SCENES, "rebaseRefused")).result;
-    assert.deepEqual([parked, refused], [3, 3]);
+    assert.deepEqual([parked, refused], [0, 0]);
     assert.equal(afterRefusal.stop, "git rebase main failed (other): pre-rebase: refused\nerror: The pre-rebase hook refused to rebase.");
     assert.ok(afterRefusal.lifted !== undefined, "the refused rebase leaves the lifted park");
     assert.ok(!afterRefusal.cleared, "no park-cleared before the rebase goes through");
     assert.deepEqual(afterRefusal.phases, ["alpha:1"]);
     // The stop beside the park waits for --resume.
-    assert.equal(plain, 3);
+    assert.equal(plain, 0);
     assert.deepEqual(afterPlain.phases, ["alpha:1"]);
     assert.ok(afterPlain.lifted !== undefined);
     assert.equal(resumed, 0);

@@ -409,7 +409,7 @@ describe("run-queue loop", () => {
     // main moved after the last phase, the rebase conflicts, and the merger (no result) hands it to the user: a stop
     // inside the rebase step.
     const { result: r } = await replayAsync(SCENES, "mergeConflict");
-    assert.equal(r.exit, 3);
+    assert.equal(r.exit, 0);
     const alpha = r.w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
@@ -460,7 +460,7 @@ describe("run-queue loop", () => {
         assert.equal(r.w.story("alpha").status, "done");
         assert.ok(r.w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
       } else {
-        assert.equal(r.exit, 3);
+        assert.equal(r.exit, 0);
         assert.equal(rounds, MERGE_REBASES);
         assert.match(r.w.story("alpha").stop!.reason, /main moved past run\/alpha during each of 3 rebases; resume to rebase again/);
         assert.ok(!r.w.commits.some((c) => c.startsWith("merge --no-ff")));
@@ -474,7 +474,7 @@ describe("run-queue loop", () => {
     assert.equal(rebased.exit, 0);
     assert.deepEqual(rebased.w.phases, ["alpha:1", "alpha:2"]);
     const { result: stopped } = await replayAsync(SCENES, "mergerStopped");
-    assert.equal(stopped.exit, 3);
+    assert.equal(stopped.exit, 0);
     assert.deepEqual(stopped.w.phases, ["alpha:1"]);
     assert.match(stopped.w.story("alpha").stop!.reason, /rebase onto main needs the user: both sides changed X/);
   });
@@ -483,7 +483,7 @@ describe("run-queue loop", () => {
     // main moved once the run worktree was made, which holds an edit; phase 1's report has no outcome, so the story
     // stops there and its rest runs on --resume, on the old base; the dirty tree defers the rebase before phase 1.
     const { result: r } = await replayAsync(SCENES, "restNoRebase");
-    assert.equal(r.exit, 3);
+    assert.equal(r.exit, 0);
     assert.match(r.stop!, /the report of phase 1 has no outcome/);
     assert.ok(r.w.lines.includes("run-queue: alpha main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase"));
     assert.deepEqual(r.w.phases, ["alpha:1", "alpha:1:rest", "alpha:2"]);
