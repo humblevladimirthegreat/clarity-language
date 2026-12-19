@@ -176,14 +176,14 @@ const ROOT_ENDINGS = ["l", "m", "n"] as const;
 
 /**
  * The root forms of one tables object's bare index, each root glossed with {@link indexRootForms} the first time a
- * lookup may need it. A key may need a root when it starts with one of the root's labels ({@link rowLabels}), which
- * its rows give with no parse. A root a closed form or table names ({@link closedNamedRoots}) can gloss as that form
+ * lookup may need it. A key may need a root when it starts with a label ({@link rowLabels}) of the root or of a root a
+ * parse may read in its place ({@link readAsRoots}), which their rows give with no parse. A root a closed form or table names ({@link closedNamedRoots}) can gloss as that form
  * instead, so its forms are glossed at once and found by their keys. The entries belong to this tables object alone.
  */
 class RootFills {
   /** Each root's place in buildGlossIndex's walk: a key's forms are listed in that order. */
   private readonly rank = new Map<string, number>();
-  /** A label → the roots whose rows give it. */
+  /** A label → the roots whose forms may gloss under it. */
   private readonly byLabel = new Map<string, Set<string>>();
   /** A key → the closed-named roots whose entries hold it. */
   private readonly namedByKey = new Map<string, Set<string>>();
@@ -191,13 +191,15 @@ class RootFills {
 
   constructor(private readonly tables: ClassifyTables) {
     const named = closedNamedRoots(tables);
-    for (const root of indexedRoots(tables)) {
+    const all = indexedRoots(tables);
+    const labels = new Map([...all].map((root) => [root, rowLabels(root, tables)]));
+    for (const root of all) {
       this.rank.set(root, this.rank.size);
       if (named.has(root)) {
         const { forms, roots } = this.entries(root);
         for (const key of [...forms.keys(), ...roots.keys()]) add(this.namedByKey, key, root);
       } else {
-        for (const label of rowLabels(root, tables)) add(this.byLabel, label, root);
+        for (const other of readAsRoots(root, all)) for (const label of labels.get(other)!) add(this.byLabel, label, root);
       }
     }
   }
@@ -234,10 +236,23 @@ class RootFills {
 }
 
 /**
+ * A root and the roots a parse of its forms may read in its place, whose labels its forms may then take: each root
+ * that begins it (`owuro`, *walk*, of the listed compound `owurolaem`, whose hook a trade of hooks can respell into a
+ * tail the shorter root takes), and a listed compound one ending longer, whose last letter is that ending.
+ */
+function readAsRoots(root: string, roots: ReadonlySet<string>): string[] {
+  const read = [root];
+  for (let end = 3; end < root.length; end++) if (roots.has(root.slice(0, end))) read.push(root.slice(0, end));
+  for (const ending of ROOT_ENDINGS) if (roots.has(root + ending)) read.push(root + ending);
+  return read;
+}
+
+/**
  * The roots a closed form or table names, whose forms can gloss as that form rather than by the root's rows: a closed
  * root (`CLOSED`: the house cast, the greeting's wave), a sake root, the hostless ability root, a root that begins a
- * closed form or an overlay's sense form (`abe` of `abel`, `INTUITION.strong`; a pronoun's root, a linker's), and a
- * compound that begins with one (an overlay's sense form and then a root, glossed as the two).
+ * closed form or an overlay's sense form (`abe` of `abel`, `INTUITION.strong`; a pronoun's root, a linker's), a
+ * compound that begins with one (an overlay's sense form and then a root, glossed as the two), and a listed hook
+ * compound, which ends in a hook (`owurolaem`): a trade of hooks respells it as another compound's.
  */
 function closedNamedRoots(tables: ClassifyTables): Set<string> {
   const forms = [
@@ -254,7 +269,8 @@ function closedNamedRoots(tables: ClassifyTables): Set<string> {
   };
   return new Set(
     [...indexedRoots(tables)].filter(
-      (root) => closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || begins.has(root) || startsWithForm(root),
+      (root) =>
+        closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || begins.has(root) || startsWithForm(root) || /[lmn]$/.test(root),
     ),
   );
 }
