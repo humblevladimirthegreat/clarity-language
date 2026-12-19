@@ -116,7 +116,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "88842828f31b",
+    "hash": "1a841aaa3b51",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -714,7 +714,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "973c3f2e9891",
+    "hash": "a23bfc8e8721",
     "reads": [
       "tsconfig.json"
     ],
