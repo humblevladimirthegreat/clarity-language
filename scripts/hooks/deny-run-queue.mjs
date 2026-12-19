@@ -6,7 +6,8 @@
  * in docs/meta/procedures/queues.md (starting, stopping, resuming).
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
- * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
+ * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), whatever flags and flag values stand before it
+ * (`npm --prefix . run run-queue`, `npm run -w x run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
  * runner. Passes: `--status` (it only reads the backlog, its store and the lock), `--help` or `-h` anywhere after
  * the script (it prints the help and exits before any lock; the same for `run-story` and `runner-ui`), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
@@ -67,6 +68,34 @@ export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 /** True when the word is the path of the named script (`run-queue`, `run-story` or `runner-ui`). */
 const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(unquote(word));
 
+/**
+ * The index of the word that runs script `name` on a package manager's line (`words[at]` is the manager), or -1: the
+ * bare name in the script's place, after the run word (`npm run x`, `npm run-script x`) or, with none, in the
+ * shorthand's (`yarn x`, `bun x`). Which of a manager's flags take a value is not known, so the search leans to
+ * denying: a word after a flag (`--prefix .`, `-w x`, but not `--loglevel=silent`) may be that flag's value and is
+ * passed over, unless it is the name or the run word, which count where they stand. After `--` no word is a flag or
+ * a value (`npm run -- x` runs `x`). Any other word ends the search: another command (`npm test`) or another script
+ * (`npm run build`), whose arguments the words after it are.
+ */
+function managerScriptIndex(words, at, name) {
+  let ran = false;
+  let options = true;
+  for (let j = at + 1; j < words.length; j++) {
+    const word = unquote(words[j]);
+    if (options && word === "--") {
+      options = false;
+      continue;
+    }
+    if (options && word.startsWith("-")) continue;
+    if (word === name) return j;
+    const runWord = !ran && RUN_SUBCOMMANDS.has(word);
+    if (runWord) ran = true;
+    const value = options && /^-[^=]*$/.test(unquote(words[j - 1]));
+    if (!runWord && !value) return -1;
+  }
+  return -1;
+}
+
 /** The index of the word that runs the named script (`run-queue`, `run-story` or `runner-ui`) in one command segment, or -1. */
 export function scriptWordIndex(words, name) {
   const isScript = (word) => isScriptPath(word, name);
@@ -77,12 +106,8 @@ export function scriptWordIndex(words, name) {
   if (i >= words.length) return -1;
   const head = words[i];
   if (PACKAGE_MANAGERS.has(head)) {
-    let j = i + 1;
-    while (j < words.length && words[j].startsWith("-")) j++;
-    // `yarn run-queue` and `bun run-queue`-style shorthand run the script without `run`.
-    if (RUN_SUBCOMMANDS.has(words[j])) j++;
-    while (j < words.length && words[j].startsWith("-")) j++;
-    if (unquote(words[j] ?? "") === name) return j;
+    const at = managerScriptIndex(words, i, name);
+    if (at >= 0) return at;
   }
   if (SCRIPT_RUNNERS.has(head) || isScript(head)) {
     if (isScript(head)) return i;

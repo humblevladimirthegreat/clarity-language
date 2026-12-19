@@ -57,6 +57,40 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("finds a package manager's run of a guarded script whatever flags and flag values stand before the script", () => {
+    for (const [command, reason] of [
+      ["npm --prefix . run run-queue", REASON],
+      ["npm -w x run run-queue", REASON],
+      ["npm run -w x run-queue -- --resume", REASON],
+      ["npm run --workspace x -s run-queue", REASON],
+      ["npm --prefix . run-script run-queue -- --stop", REASON],
+      ["npm run -- run-queue", REASON],
+      ["npm -- run run-queue", REASON],
+      ["npm --loglevel=silent run run-queue", REASON],
+      ["pnpm --filter x run run-queue", REASON],
+      ["pnpm -C . run-queue", REASON],
+      ["yarn --cwd . run-queue", REASON],
+      ["bun --cwd . run run-queue", REASON],
+      ["timeout 600 npm --prefix . run run-queue", REASON],
+      ["npm --prefix . run run-story -- foo --cloud", STORY_REASON],
+      ["npm run -w x run-story -- foo --watch", STORY_REASON],
+      ["npm --prefix . run runner-ui", UI_REASON],
+      ["npm run --prefix . runner-ui", UI_REASON],
+      ["yarn --cwd . runner-ui", UI_REASON],
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), reason, command);
+    }
+    for (const command of [
+      "npm --prefix . run run-queue -- --status",
+      "npm -w x run run-story -- --status",
+      "npm --prefix . test -- scripts/run-queue.test.ts",
+      "npm run -w x build -- run-queue",
+      "npm --prefix=. run run-queue-report",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
   it("lets --help and -h through for run-queue, run-story and runner-ui, each of which prints and exits before any lock", () => {
     for (const command of [
       "npm run -s run-queue -- --help",
@@ -152,6 +186,9 @@ describe("deny-run-queue", () => {
         "pnpm run runner-ui -- --read-only",
         "npm run --workspaces runner-ui -- --read-only",
         "npm --loglevel=silent run runner-ui -- --read-only",
+        "npm --prefix . run runner-ui -- --read-only",
+        "npm run --prefix . runner-ui -- --read-only",
+        "npm -w x run runner-ui -- --read-only",
         "npm run -s runner-ui -s -- --read-only",
         "nohup node --import tsx scripts/runner-ui.ts --read-only",
         "timeout 7200 npm run runner-ui -- --read-only",

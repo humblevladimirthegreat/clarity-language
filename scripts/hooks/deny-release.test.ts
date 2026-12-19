@@ -22,6 +22,10 @@ describe("deny-release", () => {
       "cd /workspaces/clarity-language && npm run release",
       "npx tsx scripts/release.ts",
       "tsx scripts/release.ts --at HEAD~1",
+      // Whatever flags and flag values stand between the manager and the script.
+      "npm --prefix . run release",
+      "npm run -w x release -- --at v2026.12.01",
+      "yarn --cwd . release",
     ]) {
       assert.ok(releases(command), command);
     }
@@ -64,6 +68,7 @@ describe("deny-release", () => {
       "npm run release -- --dry-run",
       "npm run release -- --help",
       "npm run -s release -- -h",
+      "npm --prefix . run release -- --dry-run",
       "npm test -- scripts/release.test.ts",
       "git push origin main",
       "git push -u origin feature/release-notes",
