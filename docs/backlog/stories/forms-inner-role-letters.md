@@ -1,11 +1,12 @@
 ---
 {
   "epic": "forms-from-rows.md",
-  "from": "forms-role-letter-readers",
   "after": [
     "forms-words-spelled-once"
   ],
   "related": [],
+  "from": "forms-role-letter-readers",
+  "capSplit": true,
   "effort": "high",
   "size": 2,
   "defer_until": null,
