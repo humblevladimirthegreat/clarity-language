@@ -85874,5 +85874,316 @@
       "id": "follow-ups-refill-2026-12-17",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T00:24:42.356Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 4678,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:24:58.890Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stories": 1
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4679,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:02.914Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-code-table",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 4680,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:57.002Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "phase-started"
+    },
+    "seq": 4681,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.604Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2
+      },
+      "finished": "1",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2
+      }
+    },
+    "seq": 4682,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.741Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "finishing"
+    },
+    "seq": 4683,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.778Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:27:58.771Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "retro",
+      "tip": "8baf949f13f6f9f8b0908d5b1b72e34550c940f4"
+    },
+    "seq": 4684,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.812Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "skipRetro on the story",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 4685,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:27:58.836Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "rebase",
+      "tip": "8baf949f13f6f9f8b0908d5b1b72e34550c940f4"
+    },
+    "seq": 4686,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:27:58.975Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:27:58.961Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "rebase",
+      "tip": "124e32c0780a6ecaa0b7995f2068f3eb7004030f"
+    },
+    "seq": 4687,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:02.443Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4688,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:02.540Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:28:02.526Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "324c3a94e9cb148e642e2b4b890839f544a59aac",
+      "step": "merge",
+      "tip": "b3848a328c2f68104e619a089cd2529d40db3254"
+    },
+    "seq": 4689,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:02.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:28:02.835Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "db6ec4fee6679ac785fd4d13f9e586106f5c8b3f",
+      "step": "fold",
+      "tip": "b3848a328c2f68104e619a089cd2529d40db3254"
+    },
+    "seq": 4690,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:03.606Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:28:03.579Z",
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "step-begun",
+      "main": "db6ec4fee6679ac785fd4d13f9e586106f5c8b3f",
+      "step": "cleanup",
+      "tip": "b3848a328c2f68104e619a089cd2529d40db3254"
+    },
+    "seq": 4691,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:28:04.359Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 411,
+            "moved": 357,
+            "removed": 362
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 12,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 520,
+            "moved": 507,
+            "removed": 536
+          }
+        },
+        "lines_added": 943,
+        "lines_modified": 14,
+        "lines_removed": 899
+      },
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "done"
+    },
+    "seq": 4692,
+    "subject": {
+      "id": "hygiene-split-resolve-read-test",
+      "kind": "story"
+    }
   }
 ]

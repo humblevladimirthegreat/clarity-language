@@ -2,7 +2,7 @@
   "ceiling": 80,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "forms-code-table",
   "haltOnPark": false,
   "parallel": 1,
   "phaseCap": 8,
@@ -11,6 +11,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 3,
+  "stories": 1,
   "transport": "session"
 }
