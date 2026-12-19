@@ -11,7 +11,8 @@ Each new optional field on a story's record or a `spent` entry raises the store 
 - `790c03c85` (version 11): `sizeHistory`, `sizes` on a record;
 - `1e684a8c4` (version 12): `mergeFigures`, `changes` and `mergeWaitMs`, with 30 files of recordings;
 - `a5d7da1d0` (version 13): `lastMark`, `last` on a record;
-- `ff0d2b269` (version 15, `runner-idle-and-pause` C7): `interruptedMark`, `interrupted` on a `spent` entry, with 25 modules recorded again.
+- `eb16581aa` (version 15): `stepCellsField`, `cells` on a `spent` entry;
+- `ba640ecb5` (version 16, `runner-idle-and-pause` C7): `interruptedMark`, `interrupted` on a `spent` entry, with 25 modules recorded again, and recorded again after the rebase that met `eb16581aa`'s raise to the same version.
 
 Each raise also makes a live runner reload at the merge.
 
