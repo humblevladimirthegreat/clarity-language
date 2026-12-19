@@ -9,6 +9,7 @@ import { assertNever } from "../assert.js";
 import type { ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
 import { atomKind, atomSpellings, classLetters, matchWordShape, ruleOf, shapeRules } from "./word-shape.js";
 import { WORD_SHAPE_FNS } from "./word-shape-fns.js";
+import { seeded, rowSeed } from "./seeded.js";
 
 /** A string drawn from a row, with the ids of the rows its walk passed through: the row's own, then each row a `shape` part took. */
 export type ShapeDraw = { text: string; rows: readonly string[] };
@@ -24,25 +25,6 @@ const MAX_DEPTH = 24;
 
 /** A content root's vowels; the other letters of `form.letter` stand between them, and the matcher drops a misfit. */
 const ROOT_VOWELS = ["a", "e", "o", "u"];
-
-/** A seeded generator in [0, 1) (mulberry32): the same seed, the same walks. */
-function seeded(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 0x100000000;
-  };
-}
-
-/** A row's own seed, from the run's seed and the row's id, so a row added or moved changes no other row's strings. */
-function rowSeed(seed: number, id: string): number {
-  let hash = seed >>> 0;
-  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
-  return hash;
-}
 
 type Walk = { random: () => number; byRule: ReadonlyMap<string, readonly ShapeRow[]>; rows: string[]; depth: number };
 

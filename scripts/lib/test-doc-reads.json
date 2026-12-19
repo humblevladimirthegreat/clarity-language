@@ -6772,6 +6772,15 @@
     ],
     "tracked": true
   },
+  "src/parse/word-diff.test.ts": {
+    "hash": "f6b20b4a8b6e",
+    "reads": [
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/word-grammar.test.ts": {
     "hash": "381e15f27a43",
     "reads": [
