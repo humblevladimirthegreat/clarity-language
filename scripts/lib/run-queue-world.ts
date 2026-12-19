@@ -43,6 +43,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     phaseCap: 6,
     contextThreshold: 300,
     prioritize: null,
+    focusEpic: null,
     ...extra,
   };
 }

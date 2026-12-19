@@ -2,7 +2,7 @@
 import { relative } from "node:path";
 import { declaredAreas } from "./backlog-areas.ts";
 import { loadFiles } from "./backlog-files.ts";
-import { whenEachEnds, type NextCase, forceNextWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText } from "./backlog-queue.ts";
+import { whenEachEnds, type NextCase, forceNextWaits, focusUnderWay, focusWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
@@ -16,6 +16,7 @@ import type { Parallel } from "./run-queue-settings.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { runnerIdleIds, storeReads } from "./runner-status.ts";
+import { elsewhere } from "./run-story-claim.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -32,7 +33,8 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
  * the runner's own pick (`pickStory`) for that moment: a free slot's pick first (`now:`), then `when <id> ends:` for
  * each story in a slot, with the area it falls back to and the `prioritize` line when they apply, then a line for each
  * stopped story, which holds no slot. With no story in a slot and none stopped, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
- * `after` on a story still under way. A `forceNext` that no case takes adds a last line that says why (`forceNextLine`).
+ * `after` on a story still under way. A `forceNext` that no case takes adds a line that says why (`forceNextLine`), and a
+ * `focusEpic` no case takes a story of a last line that says why (`focusLine`).
  */
 export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const now = underWayAt(backlog);
@@ -40,7 +42,15 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const cases = whenEachEnds(backlog, now, ctx);
   const only = cases[0];
   const lines = !now.inSlot.length && !now.stopped.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
-  return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
+  return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases), ...focusLine(backlog, ctx, cases)];
+}
+
+/** The line `next` ends with when the runner's `focusEpic` setting names an epic no case takes a story of: why (`focusWaits`). */
+function focusLine(backlog: Backlog, ctx: Omit<PickContext, "busy">, cases: readonly NextCase[]): string[] {
+  const focus = ctx.focusEpic ?? null;
+  const taken = (s: Story): boolean => s.epic !== null && epicFile(s.epic) === focus;
+  if (focus === null || cases.some((c) => c.kind !== "stopped" && c.pick.kind === "story" && taken(c.pick.story))) return [];
+  return [`focus ${focus}: ${focusWaits(backlog, focus, focusUnderWay(elsewhere(backlog), ctx.stateOf))}`];
 }
 
 /**

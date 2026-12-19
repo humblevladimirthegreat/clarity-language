@@ -1,5 +1,5 @@
 // The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
-// the Fable override, halt on park, the phase cap, the context threshold, the order of new stories), which carry over
+// the Fable override, halt on park, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
 // and after a story, the story to take next, and the transport its agents are launched by). The backlog's store holds them, one row per key; this module is their
 // shape, defaults, refusals and the pure changes the store's settings commands make (`runner-settings-commands.ts`).
@@ -95,6 +95,11 @@ export type QueueSettings = {
    * each tie in priority order. Null, as when the settings leave it out, is plain priority order.
    */
   prioritize: Prioritize | null;
+  /**
+   * The focus epic (an epic's file name, `my-epic.md`): a free slot takes a ready story of it before any other
+   * new story (`pickStory`). Null, as when the settings leave it out, is no focus.
+   */
+  focusEpic: string | null;
 };
 
 /** The values of the standing key `prioritize` besides null, in the runner UI's order. */
@@ -119,7 +124,7 @@ export const MAX_CONTEXT_THRESHOLD = 1000;
 export function contextTokens(thousands: number): number {
   return thousands * 1000;
 }
-export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null };
+export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
 export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
@@ -146,6 +151,7 @@ export function standingOf(keys: StandingKeys): QueueSettings {
     phaseCap: keys.phaseCap ?? DEFAULT_PHASE_CAP,
     contextThreshold: keys.contextThreshold ?? DEFAULT_CONTEXT_THRESHOLD,
     prioritize: keys.prioritize,
+    focusEpic: keys.focusEpic,
   };
 }
 
@@ -161,6 +167,9 @@ export const NO_RUN_KEYS: RunLimits = { ceiling: null, stories: null, reload: fa
 /** A story id, a file name in the backlog's folders: `stopAfter` and `forceNext` hold one. */
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
+/** An epic's file name, `.md` included (`epicFile`): `focusEpic` holds one. */
+export const EPIC_FILE = /^[a-z0-9][a-z0-9._-]*\.md$/i;
+
 /** Whether `text` is an ISO timestamp with its zone that names a real moment, such as `2026-12-08T18:00:00.000Z`. */
 function isIsoTimestamp(text: string): boolean {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(text) && !Number.isNaN(Date.parse(text));
@@ -168,8 +177,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize } = settings;
-  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize };
+  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic } = settings;
+  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic };
 }
 
 /**
@@ -217,6 +226,7 @@ export const settingsSchema = z.object({
   phaseCap: orNull(z.number().int().min(1)),
   contextThreshold: orNull(z.number().int().min(MIN_CONTEXT_THRESHOLD).max(MAX_CONTEXT_THRESHOLD)),
   prioritize: orNull(z.enum(PRIORITIZE_ORDERS)),
+  focusEpic: orNull(z.string().regex(EPIC_FILE)),
   ceiling: orNull(z.number().refine(validCeiling)),
   stories: orNull(z.number().int().min(0)),
   reload: flag,
@@ -245,6 +255,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
   contextThreshold: () => `contextThreshold must be null or a whole number of thousands of tokens, from ${MIN_CONTEXT_THRESHOLD} to ${MAX_CONTEXT_THRESHOLD}`,
   prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.slice(0, -1).map((o) => `"${o}"`).join(", ")} or "${PRIORITIZE_ORDERS.at(-1)}"`,
+  focusEpic: () => "focusEpic must be null or an epic's file name, such as my-epic.md",
   ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
   stories: () => "stories must be null or a whole number, at least 0",
   reload: () => "reload must be true or false",
@@ -320,6 +331,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     phaseCap: existing?.phaseCap ?? null,
     contextThreshold: existing?.contextThreshold ?? null,
     prioritize: existing?.prioritize ?? null,
+    focusEpic: existing?.focusEpic ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   const transport = flags.transport ?? ((reloaded || resumed) && existing ? existing.transport : DEFAULT_TRANSPORT);
@@ -385,11 +397,11 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 
 /**
  * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)`,
- * and `, fableOverride on`, `, haltOnPark on` and `, prioritize largest` end the line when those keys are set.
+ * and `, fableOverride on`, `, haltOnPark on`, `, prioritize largest` and `, focus <epic>` end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
-  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}`;
+  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}`;
 }

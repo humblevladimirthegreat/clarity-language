@@ -462,6 +462,19 @@ export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
   return null;
 }
 
+/**
+ * The settings' `focusEpic` for a pick, read again: one that names no epic file `backlog` holds (an epic is deleted
+ * once its last story lands) is cleared and logged, and null comes back (docs/meta/procedures/queues.md#standing-keys).
+ */
+export function focusEpicOf(run: QueueRun, backlog: Backlog): string | null {
+  const { focusEpic } = run.refreshLimits();
+  if (focusEpic === null) return null;
+  if (backlog.epics.get(epicFile(focusEpic))?.found === true) return focusEpic;
+  clearMark(run, "focusEpic", focusEpic);
+  run.deps.log(`run-queue: focus ${focusEpic} names no epic file; cleared it`);
+  return null;
+}
+
 /** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
 export function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
   const passedOver = result.passedOver.flatMap((i) => {
