@@ -1790,6 +1790,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/parallel-advice.test.ts": {
+    "hash": "8ac71075c072",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/peel-band.test.ts": {
     "hash": "0ce5232df6a0",
     "reads": [

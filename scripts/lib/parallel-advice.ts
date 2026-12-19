@@ -106,8 +106,13 @@ export type ParallelAdvice = {
   verdict: Verdict;
   /** `raise: …`, `hold: …` or `lower: …`, with the reason. */
   line: string;
-  /** One row per number of stories seen in the window, fewest first. */
+  /** One row per number of stories seen in the window, 1 or more, fewest first. */
   rows: StoriesRow[];
+  /**
+   * The samples taken with no story under way, on their own line (`idleText`): `no story under way: 2h 00m in 24h, 0%
+   * overloaded, available memory p10 20.0 GB`.
+   */
+  idleLine: string;
   heavy: HeavyStats;
   /**
    * `1 slot, busy 41% at 2 stories · 120 runs · wait p90 1m 29s · 12 waited over 1 min`, with gave-up and timed-out
@@ -133,16 +138,19 @@ export function parallelAdvice(samples: readonly LoadSample[], runs: readonly He
   const kept = samples.filter((s) => Date.parse(s.t) >= from);
   const keptRuns = runs.filter((r) => Date.parse(r.asked) >= from);
   const heavy = heavyStats(keptRuns);
-  const rows = storiesRows(kept, latestSlotRuns(keptRuns), heavy.slots ?? 1);
-  const current = rows.find((r) => r.stories === parallel) ?? null;
+  const all = storiesRows(kept, latestSlotRuns(keptRuns), heavy.slots ?? 1);
+  const rows = all.filter((r) => r.stories > 0);
+  const idle = all.find((r) => r.stories === 0) ?? null;
+  const current = all.find((r) => r.stories === parallel) ?? null;
   const verdict = verdictOf(current, heavy, parallel, window);
-  const oom = rows.reduce((sum, r) => sum + r.oomKills, 0);
+  const oom = all.reduce((sum, r) => sum + r.oomKills, 0);
   return {
     parallel,
     since: since === null ? null : since.toISOString(),
     verdict: verdict.verdict,
     line: `${verdict.verdict}: ${verdict.reason}`,
     rows,
+    idleLine: idleText(idle, window),
     heavy,
     heavyLine: heavyText(heavy, window, current, parallel),
     failures: heavy.gaveUp > 0 || heavy.timedOut > 0 || oom > 0,
@@ -151,9 +159,11 @@ export function parallelAdvice(samples: readonly LoadSample[], runs: readonly He
 
 /**
  * The verdict and its reason from the current `parallel`'s row (null with no samples there) and the heavy runs;
- * `window` ends a reason that counts (`in 24h`, `since the mark`).
+ * `window` ends a reason that counts (`in 24h`, `since the mark`). At `parallel` 0 it holds, with no lowering advice:
+ * no story starts, so nothing the advice reads would come down.
  */
 function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: number, window: string): { verdict: Verdict; reason: string } {
+  if (parallel === 0) return { verdict: "hold", reason: "parallel 0 starts no story, so there is nothing to lower" };
   const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}`;
   if (current && (current.memorySamples > 0 || current.oomKills > 0)) {
     const parts = [current.memorySamples ? `${current.memorySamples} memory ${plural(current.memorySamples, "signal")}` : "", current.oomKills ? `${current.oomKills} OOM ${plural(current.oomKills, "kill")}` : ""];
@@ -180,6 +190,18 @@ function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: numb
   ].filter(Boolean);
   if (queue.length) return { verdict: "hold", reason: `${summary}, but ${queue.join(", ")}${moreSlotsText(current, heavy.slots ?? 1)}` };
   return { verdict: "raise", reason: `${summary}, ${memory} ${gb(floorKb)}, heavy slots busy ${percent(current.slotBusy)}` };
+}
+
+/**
+ * The samples taken with no story under way as one line, from their row (null with none): their time, overloaded
+ * share, memory signals and OOM kills when any, and available memory p10; `window` as in `verdictOf`.
+ */
+function idleText(idle: StoriesRow | null, window: string): string {
+  if (idle === null || idle.seconds === 0) return `no story under way: no time measured ${window}`;
+  const signals = [idle.memorySamples ? `${idle.memorySamples} memory ${plural(idle.memorySamples, "signal")}` : "", idle.oomKills ? `${idle.oomKills} OOM ${plural(idle.oomKills, "kill")}` : ""];
+  const memory = `available memory p10 ${idle.availableP10Kb === null ? "not measured" : gb(idle.availableP10Kb)}`;
+  const parts = [`${duration(idle.seconds * 1000)} ${window}`, `${percent(idle.overShare)} overloaded${overloadDetail(idle)}`, ...signals.filter(Boolean), memory];
+  return `no story under way: ${parts.join(", ")}`;
 }
 
 /** The overload split by whether a heavy run held a slot, ` (load; 15% during heavy runs, 2% otherwise)`, when samples of both kinds exist. */
