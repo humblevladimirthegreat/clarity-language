@@ -3,7 +3,7 @@
  * inventory and spelling its located parts (parts.ts) under the second.
  */
 import { writtenHookForm } from "../find/rewrite.js";
-import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.js";
+import { lowerNative, spanFrontAt, toneRunLength, writingSpanEnd } from "../parse/span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
@@ -45,10 +45,12 @@ function requireDefault(from: Inventory): void {
 
 /**
  * The slot whose map trades a slot's values: a feeling word's horizon is a word ending turned mid-word, which the word
- * grammar spells from the endings (`Horizon`, word-blocks.ts; how-you-feel.md#feeling-word), so the ending map trades it.
+ * grammar spells from the endings (`Horizon`, word-blocks.ts; how-you-feel.md#feeling-word), so the ending map trades it;
+ * and a part consonant is a role letter (`RolePart`, `SayPart`, word-blocks.ts; roles.md#role-compounds), so the role
+ * letter map trades it.
  */
 function slotSpelledAs(slot: TradeSlot): TradeSlot {
-  return slot === "horizon" ? "ending" : slot;
+  return slot === "horizon" ? "ending" : slot === "part" ? "pos" : slot;
 }
 
 /**
@@ -134,22 +136,27 @@ export type TextWord = { word: string; start: number; inSpan?: true };
 
 /**
  * The words inside a cite or aside span: its text's words, each less the editorial close marks after it (`#`, `|`,
- * span-nesting.md#close-forms-complete-editorial-close-all) and an aside the close mark ends unclosed (`th(hugowul |`).
+ * span-nesting.md#close-forms-complete-editorial-close-all) and an aside the close mark ends unclosed (`th(hugowul |`),
+ * whose front goes to `fronts`, as each nested span's does.
  */
-function spanWords(text: string): TextWord[] {
-  return textWords(text).flatMap(({ word, start }) => {
-    const open = /^(?:th|[bg]l|[zdbvgwhxy])?[@~]*\(/.exec(word)?.[0].length ?? 0;
-    const bare = word.slice(open).replace(/[#|]+$/, "");
-    return bare ? [{ word: bare, start: start + open, inSpan: true as const }] : [];
+function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
+  return textWords(text, fronts).flatMap(({ word, start }) => {
+    const front = spanFrontAt(word, 0);
+    const open = (front === undefined ? 0 : front.length) + (/^[@~]*\(/.exec(word.slice(front?.length ?? 0))?.[0].length ?? 0);
+    const unclosed = open > 0 && word[open - 1] === "(";
+    if (unclosed && front !== undefined) fronts?.push({ word: front, start, inSpan: true });
+    const bare = word.slice(unclosed ? open : 0).replace(/[#|]+$/, "");
+    return bare ? [{ word: bare, start: start + (unclosed ? open : 0), inSpan: true as const }] : [];
   });
 }
 
 /**
  * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: an opaque span
  * (`<…>`) is one word, a cite or aside span's words (`d[ zalazun … ]`, spans.md#writing, spans.md#asides-th) are
- * words of the text, and island braces, tone marks and a trailing end mark are not part of any word.
+ * words of the text, and island braces, tone marks and a trailing end mark are not part of any word. A cite or aside
+ * span's front (its role letter, or `gl` / `bl`: the `d` of `d[…]`, spans.md#pos) is no word: each goes to `fronts`.
  */
-export function textWords(text: string): TextWord[] {
+export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
   const lowered = lowerNative(text);
   const words: TextWord[] = [];
   let i = 0;
@@ -172,7 +179,13 @@ export function textWords(text: string): TextWord[] {
       // A cite or aside span (`d[…]`, `th(…)`) holds Ageben words, the parser's own; an opaque payload (`<…>`) is one word.
       const open = i + lowered.slice(i, spanEnd).search(/[[(<]/);
       if (lowered[open] === "<") words.push({ word: lowered.slice(i, spanEnd), start: i });
-      else for (const inner of spanWords(lowered.slice(open + 1, spanEnd - 1))) words.push({ ...inner, start: open + 1 + inner.start });
+      else {
+        const front = spanFrontAt(lowered, i);
+        if (front !== undefined) fronts?.push({ word: front, start: i });
+        const inner: TextWord[] = [];
+        for (const word of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...word, start: open + 1 + word.start });
+        for (const word of inner) fronts?.push({ ...word, start: open + 1 + word.start, inSpan: true });
+      }
       i = spanEnd;
       continue;
     }
@@ -289,14 +302,29 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
 }
 
 /**
- * The text as `to` spells it, parsed under `from` (the default inventory): each word respelled (`respelledWords`),
- * everything between words kept as written. A word that does not parse (a fragment, a letter named in prose) is kept
+ * A cite or aside span's front as `to` spells it: its role letter by the role letter map, and a `gl` / `bl` front's
+ * hosted `l` kept, as a `gl-` / `bl-` word's is (`bound`, parts.ts).
+ */
+function spellSpanFront(front: string, to: Inventory): string {
+  const pos = to.slots.pos;
+  const whole = pos?.get(front);
+  if (whole !== undefined) return whole;
+  const letter = front.length > 1 ? pos?.get(front.slice(0, -1)) : undefined;
+  return letter === undefined ? front : letter + front.slice(-1);
+}
+
+/**
+ * The text as `to` spells it, parsed under `from` (the default inventory): each word respelled (`respelledWords`), and
+ * each cite or aside span's front (`spellSpanFront`), everything between words kept as written. A word that does not parse (a fragment, a letter named in prose) is kept
  * as written.
  */
 export function respellText(text: string, from: Inventory, to: Inventory): string {
+  const fronts: TextWord[] = [];
+  textWords(text, fronts);
+  const spelled = [...respelledWords(text, from, to), ...fronts.map((front) => ({ ...front, next: spellSpanFront(front.word, to) }))].sort((a, b) => a.start - b.start);
   let out = "";
   let at = 0;
-  for (const { word, start, next } of respelledWords(text, from, to)) {
+  for (const { word, start, next } of spelled) {
     if (next === word) continue;
     out += text.slice(at, start) + next;
     at = start + word.length;

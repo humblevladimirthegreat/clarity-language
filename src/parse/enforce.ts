@@ -104,8 +104,8 @@ export class ConstructionError extends SentenceParseError {
  * rejected here, before the cite's inside could be kept as unread wording; an opaque payload (`<…>`) keeps its spelling.
  * Runs on the text, before its words are read.
  */
-export function enforceSpanClosers(text: string): void {
-  for (const segment of segmentUtterance(text)) {
+export function enforceSpanClosers(text: string, inventory: FormInventory): void {
+  for (const segment of segmentUtterance(text, inventory)) {
     if (segment.kind !== "word") continue;
     if (REVERSED_CLOSE_MARKS.test(segment.text.replace(/<[^>]*>/g, "<>"))) throw new ConstructionError("closeMarkOrder", `"${segment.text}"`);
     if (/^[\])>]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
@@ -169,8 +169,8 @@ function tokenSides(tokens: IToken[], i: number): Sides {
  * An island's braces take no role letter (scope-islands.md#scope-islands): a letter written against one (`z{ … }`,
  * `{ … }z`) is no word of its own. Runs on the text, before its words are read.
  */
-export function enforceIslandEdges(text: string): void {
-  for (const segment of segmentUtterance(text)) {
+export function enforceIslandEdges(text: string, inventory: FormInventory): void {
+  for (const segment of segmentUtterance(text, inventory)) {
     if (segment.kind === "islandEdge" && segment.letter) {
       throw new ConstructionError("islandEdgeLetter", segment.open ? `${segment.letter}{` : `}${segment.letter}`);
     }

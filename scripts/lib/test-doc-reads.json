@@ -4367,7 +4367,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "bf5ed8df7bef",
+    "hash": "aebc6dc84a83",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4421,7 +4421,7 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "c201d6d30ada",
+    "hash": "7d3167307e2f",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -6684,6 +6684,15 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/role-letter-readers.test.ts": {
+    "hash": "afe225a9242b",
+    "reads": [
+      "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true

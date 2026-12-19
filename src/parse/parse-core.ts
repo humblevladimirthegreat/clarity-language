@@ -56,8 +56,8 @@ export function shapeSentenceFailure(error: unknown, images: readonly string[]):
 }
 
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
-  enforceSpanClosers(text);
-  enforceIslandEdges(text);
+  enforceSpanClosers(text, tables.inventory);
+  enforceIslandEdges(text, tables.inventory);
   const toned = enforceTones(tokenizeUtterance(text, tables));
   const tokens = toned.tokens;
   enforceTokens(tokens, tables);

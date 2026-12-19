@@ -2,8 +2,19 @@
  * Character-level scans over surface text that the tokenizer, word parser and doc tools share: lowercasing native
  * text, finding where a written span or tone mark ends, and splitting text into word chunks.
  */
+import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
 
-const POS = new Set(["z", "d", "b", "v", "g", "w", "h", "x", "y"]);
+/**
+ * The fronts a written span opens with in an inventory, longest first: each role letter (`form.roleLetter`), and the
+ * left-bound `gl-` and hosted `bl-` (the adjective's and the extra noun's letter, then the hosted mark), since a span is
+ * a `bl-` word's body or a `gl-` adjective (spans.md#pos).
+ */
+const spanFronts = perInventory((inventory): readonly string[] => {
+  const letter = (job: string): string => formOfJob(inventory, "form.roleLetter", job);
+  const hosted = formOfJob(inventory, "form.wordMark", "hosted");
+  const fronts = [...Object.values(membersByJob(inventory, "form.roleLetter")), letter("adjective") + hosted, letter("extraNoun") + hosted];
+  return fronts.sort((a, b) => b.length - a.length);
+});
 const OPEN_CLOSE: Record<string, string> = {
   "[": "]",
   "(": ")",
@@ -137,16 +148,21 @@ function skipMarks(text: string, i: number): number {
   return i;
 }
 
+/** The span front at `i` as `inventory` spells it (`spanFronts`): the longest the text opens with there, or undefined. */
+export function spanFrontAt(text: string, i: number, inventory: FormInventory = defaultFormInventory()): string | undefined {
+  return spanFronts(inventory).find((front) => text.startsWith(front, i));
+}
+
 /**
- * If `start` begins a writing-span atom (`d[…]`, `th(…)`, `z@<Sam>`, `@<Sam>`),
+ * If `start` begins a writing-span atom (`d[…]`, `th(…)`, `z@<Sam>`, `@<Sam>`), its front a role letter as `inventory` spells it,
  * return the index after the closing bracket.
  */
-export function writingSpanEnd(text: string, start: number): number | undefined {
+export function writingSpanEnd(text: string, start: number, inventory: FormInventory = defaultFormInventory()): number | undefined {
   let i = start;
   if (i >= text.length) return undefined;
 
-  // `bl` and `gl` open a span as a role letter does: a span is a `bl-` word's body (spans.md#pos) or a `gl-` adjective.
-  const posLen = text.startsWith("th", i) || /^[bg]l/.test(text.slice(i, i + 2)) ? 2 : POS.has(text[i]!) ? 1 : 0;
+  // The longest front the text opens with, as the inventory spells it (`spanFronts`).
+  const posLen = spanFrontAt(text, i, inventory)?.length ?? 0;
   if (posLen > 0 && i + posLen < text.length) {
     i += posLen;
     i = skipMarks(text, i);
@@ -171,8 +187,8 @@ function peelPunct(chunk: string): string {
   return chunk;
 }
 
-/** Word tokens: writing spans stay whole; island edges skipped; trailing `.?!` peeled. */
-export function scanWordTokens(text: string): string[] {
+/** Word tokens: writing spans stay whole (found as `inventory` spells them); island edges skipped; trailing `.?!` peeled. */
+export function scanWordTokens(text: string, inventory: FormInventory = defaultFormInventory()): string[] {
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];
   const tokens: string[] = [];
@@ -189,7 +205,7 @@ export function scanWordTokens(text: string): string[] {
       i += tone;
       continue;
     }
-    const spanEnd = writingSpanEnd(trimmed, i);
+    const spanEnd = writingSpanEnd(trimmed, i, inventory);
     if (spanEnd !== undefined) {
       tokens.push(trimmed.slice(i, spanEnd));
       i = spanEnd;
@@ -209,10 +225,10 @@ export function scanWordTokens(text: string): string[] {
 }
 
 /**
- * Whitespace-separated chunks of an utterance, with each written span kept whole (a span may hold spaces)
+ * Whitespace-separated chunks of an utterance, with each written span kept whole (a span may hold spaces; found as `inventory` spells them)
  * and any leading tone mark or trailing sentence mark left on its chunk.
  */
-export function scanChunks(text: string): { text: string; start: number }[] {
+export function scanChunks(text: string, inventory: FormInventory = defaultFormInventory()): { text: string; start: number }[] {
   text = lowerNative(text);
   const chunks: { text: string; start: number }[] = [];
   let i = 0;
@@ -223,7 +239,7 @@ export function scanChunks(text: string): { text: string; start: number }[] {
     }
     const start = i;
     let j = i + toneRunLength(text, i);
-    const spanEnd = writingSpanEnd(text, j);
+    const spanEnd = writingSpanEnd(text, j, inventory);
     if (spanEnd !== undefined) j = spanEnd;
     while (j < text.length && !/\s/.test(text[j]!)) j += 1;
     chunks.push({ text: text.slice(start, j), start });

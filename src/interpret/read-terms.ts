@@ -211,7 +211,7 @@ function fragmentParts(text: string, cite: LexWord, here: Here, tables: Classify
     // fallback: user input that is reported: words that are no Ageben are kept as written, as the morph gloss quotes them.
   } catch (error) {
     if (!isParseRejection(error)) throw error;
-    return scanChunks(text).map((chunk) => ({ spelling: chunk.text }));
+    return scanChunks(text, tables.inventory).map((chunk) => ({ spelling: chunk.text }));
   }
   const words = tokens.flatMap((token) => (isLexWordPayload(token.payload as TokenPayload) ? [token.payload as LexWord] : []));
   if (words.length !== tokens.length) return undefined;
