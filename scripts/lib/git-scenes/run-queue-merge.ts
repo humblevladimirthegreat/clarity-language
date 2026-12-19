@@ -250,7 +250,9 @@ export const SCENES = defineScenes("run-queue-merge", {
   },
   /**
    * Alpha's merge in two passes, each waiting on a lock that names `process.ppid`, a live pid, until 20 ms after the
-   * merge logs its wait: the first pass's fold fails, and the second goes on from the fold.
+   * merge logs its wait: the first pass's fold fails, and the second goes on from the fold. `held` is how long each pass
+   * held the lock after it saw the log, by `Date.now()`, which bounds the merge's wait: a 20 ms timer can end sooner by
+   * that clock under load.
    */
   lockTwice: {
     ...crashSetup,
@@ -267,17 +269,20 @@ export const SCENES = defineScenes("run-queue-merge", {
           return false;
         };
         const heldLines = (): number => w.lines.filter((l) => l.includes("merge lock held")).length;
-        const pass = async (): Promise<Error | null> => {
+        const pass = async (): Promise<{ run: Error | null; held: number }> => {
           const file = lockNaming(w, process.ppid);
           const before = heldLines();
           const run = errorOf(merging(w, "alpha", true));
           while (heldLines() === before) await sleep(1);
+          const seen = Date.now();
           await sleep(20);
+          const held = Date.now() - seen;
           rmSync(file);
-          return run;
+          return { run: await run, held };
         };
-        const first = await pass();
-        return { w, first, second: await pass() };
+        const one = await pass();
+        const two = await pass();
+        return { w, first: one.run, second: two.run, held: [one.held, two.held] };
       } finally {
         mergeLockPoll.ms = poll;
       }

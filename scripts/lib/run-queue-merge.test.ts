@@ -117,12 +117,14 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("sums its waits for the merge lock over two passes, each recorded as it takes the lock", async () => {
-    const { result: { w, first, second } } = await replayAsync(SCENES, "lockTwice");
+    const { result: { w, first, second, held } } = await replayAsync(SCENES, "lockTwice");
     assert.equal(first?.message, "npm run fold-run-state wt/alpha failed, so the run worktree and its run state are kept; resume to fold again");
     assert.equal(second, null);
     const waits = w.store.events().flatMap((e) => (e.command.kind === "merge-waited" ? [e.command.ms] : []));
     assert.equal(waits.length, 2);
-    assert.ok(waits.every((ms) => ms >= 20), `waits ${waits.join(", ")}`);
+    // Both are Date.now() differences, and the merge's wait starts before the log the scene waits for, so each wait is
+    // at least what the scene held the lock for, however loaded the machine.
+    waits.forEach((ms, i) => assert.ok(ms >= held[i]!, `waits ${waits.join(", ")}, held ${held.join(", ")}`));
     assert.equal(doneLife(w).mergeWaitMs, waits[0]! + waits[1]!);
   });
 
