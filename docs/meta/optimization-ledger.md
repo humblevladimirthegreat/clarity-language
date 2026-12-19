@@ -4287,7 +4287,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `size-before-reading` hook fired for: whether they ran `outline --cluster` and chose leaves soon after, and how many code reads of a leaf's files they made after the fire
 - **Harm:** an owner that keeps every cluster and is pushed into an early `outline --cluster` or an extra handoff it did not need, or a fire that lands after the map is done and only adds context
 - **Probe:** `hook size-before-reading` or `phase-owner: bash /outline -- --cluster/`
-- **Status:** trial
+- **Status:** reverted 5522d25a8 2026-12-19: three exercised runs in a row with no effect
 - **Runs:**
   - verify-changed-owner-gaps 2026-12-18: not exercised, size-before-reading did not fire; the probe matched a `tail` of the baseline output in the same command as an `outline -- --cluster` (call 13)
   - grammar-follow-ups-2026-12-17 2026-12-18: no effect, P1 ran `outline --cluster` before handing 8 clusters to leaves, with no fire; P2's one fire came at its start, and it kept C12 itself (growth 172k, ratio 1.9)
