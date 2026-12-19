@@ -16,7 +16,7 @@
 ---
 The root-cause change of `word-code-per-set.md`, which `forms-word-grammar` wrote in its phase 3: every set whose words the engines read by their job's code is one row of one table. The shape that puts the code on a word, the slot reader and the spelling the realizer writes all come from that row, so a set the drill opens next is a row and not a hunt.
 
-**Why.** `forms-word-grammar` ran past its forecast because each set it opened needed the same pieces written again: a code function and a spelling function in `src/parse/word-codes.ts`, a shape in `classifiedShapeIn` (`src/parse/classify.ts`), an entry in `SET_PARTS` (`src/parse/slot-match.ts`), and a spelling call at each realizer and gloss-leaf site that writes the word. Only a drill trade found a site that was missed, at minutes a set. The act words, the overlay words, the pronouns, the hooks, the bare restrictors, the join series and the word endings each went through this once. The story split from `forms-word-grammar` at the phase cap opens the role letters and the number markers next, as rows of this table.
+**Why.** `forms-word-grammar` ran past its forecast because each set it opened needed the same pieces written again: a code function and a spelling function in `src/parse/word-codes.ts`, a shape in `classifiedShapeIn` (`src/parse/classify.ts`), an entry in `SET_PARTS` (`src/parse/slot-match.ts`), and a spelling call at each realizer and gloss-leaf site that writes the word. Only a drill trade found a site that was missed, at minutes a set. The act words, the overlay words, the pronouns, the hooks, the bare restrictors, the join series and the word endings each went through this once. `forms-word-drill`, split from `forms-word-grammar` at the cut, opens the role letters and the number markers next, as rows of this table.
 
 **The table.** One row per set read by code, holding:
 - the set;
@@ -26,7 +26,7 @@ The root-cause change of `word-code-per-set.md`, which `forms-word-grammar` wrot
 
 The table lives in `src/parse/` and uses no Node API: the site bundles its readers. A shape the table cannot state stays code, and its doc comment names what the table lacks. The pronoun's plural `-x` and a hooked join's hook may be such shapes, or the table may take a column for them; the owner chooses.
 
-**Order.** It runs after `forms-word-grammar`, whose C7 code it rewrites, and before the story split from it, which then adds its sets as rows.
+**Order.** It runs after `forms-word-grammar`, whose C7 code it rewrites, and before `forms-word-drill`, which then adds its sets as rows.
 
 ## Definition of Done
 
