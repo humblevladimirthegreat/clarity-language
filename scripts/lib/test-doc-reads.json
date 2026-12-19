@@ -404,7 +404,7 @@
     "tracked": true
   },
   "scripts/hooks/diagnose-background.test.ts": {
-    "hash": "e018a354ece3",
+    "hash": "6c2d1f53a115",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -570,7 +570,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "6b02fc7c5bd9",
+    "hash": "6fadabdd32c2",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -861,7 +861,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "83c5184dcdb4",
+    "hash": "7e82508d1231",
     "reads": [
       "package.json",
       "scripts/lib/backlog-clusters-fixture.txt",
@@ -1782,7 +1782,7 @@
     "tracked": true
   },
   "scripts/lib/page-readers.test.ts": {
-    "hash": "1bfba741c2db",
+    "hash": "9f3905f91b8a",
     "reads": [
       "tsconfig.json"
     ],
@@ -2003,7 +2003,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "c03af61f68a9",
+    "hash": "52fcb4593921",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2543,7 +2543,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-parse.test.ts": {
-    "hash": "bba87e2af48d",
+    "hash": "24a4568ebe50",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3347,10 +3347,11 @@
     "tracked": true
   },
   "scripts/runner-ui-done.test.ts": {
-    "hash": "869c8382d1b2",
+    "hash": "b08c6fb338c8",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "scripts/runner-ui/advice-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/cards.ts",
@@ -3360,6 +3361,7 @@
       "scripts/runner-ui/index.html",
       "scripts/runner-ui/live-log-panel.ts",
       "scripts/runner-ui/live-log-view.ts",
+      "scripts/runner-ui/live-stats-view.ts",
       "scripts/runner-ui/parks.ts",
       "scripts/runner-ui/server.ts",
       "scripts/runner-ui/settings-form.ts",
@@ -3381,7 +3383,7 @@
     "tracked": true
   },
   "scripts/runner-ui-park.test.ts": {
-    "hash": "0e6379bad930",
+    "hash": "a8fd4df46539",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3426,7 +3428,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "62162342fc4f",
+    "hash": "fba1a41c9cc5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3445,7 +3447,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "594580c7736a",
+    "hash": "7baf3afa06ec",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3455,7 +3457,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "cb60a882d062",
+    "hash": "24d468c9cd22",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6424,13 +6426,14 @@
     "tracked": true
   },
   "src/parse/lookahead-cache.test.ts": {
-    "hash": "ce6c0884e85a",
+    "hash": "16c291c9dbf0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "scripts/lib/lookahead-preload.ts",
       "tsconfig.json"
     ],
     "tracked": true
