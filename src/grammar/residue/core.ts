@@ -281,7 +281,6 @@ export const grammar = {
       { anchor: "residue-and-former.md#intermediate-english-to-ageben", quote: "h-always | v-", why: "an exercise answer's gloss" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "Ahelan always used to sing.", why: "an exercise answer" },
-      { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "(no claim about now)", why: "an exercise answer" },
       { anchor: "residue-and-former.md#intermediate-fix-it", quote: "Azozon always used to walk.", why: "an exercise prompt; the rule its form breaks is #former-climate's `uom` reject" },
       { anchor: "residue-and-former.md#intermediate-fix-it", quote: "h-always | v-walk | h-FORMER", why: "an exercise answer's gloss" },
       {

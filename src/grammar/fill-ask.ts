@@ -292,10 +292,8 @@ export const grammar = {
     noise: [
       { anchor: "fill-ask-jobs.md#what-kind", quote: "`hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property.", why: "a compare-with gloss of what `hewem blar` asks, set against `gar`; the form is taught and backed at fill-ask-jobs.md#how" },
       { anchor: "fill-ask-jobs.md#where", quote: "A place never goes on `/h/`: `har` is *when?*", why: "says why *where* is not asked with `har`: an `/h/` word reads as an occasion whatever its root, so no spelling is ruled out" },
-      { anchor: "fill-ask-jobs.md#whose", quote: "(`yel zodozel om blar vowurol.`).", why: "an example split off its sentence at the `?` of *where?*; it states no rule of its own" },
       { anchor: "fill-ask-jobs.md#whose", quote: "`om` says the `bl-` noun uses the thing, so the question asks who uses it.", why: "glosses what `om` means and so what the question asks; no form rule" },
       { anchor: "fill-ask-jobs.md#how", quote: "*how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank.", why: "an overview of the shape; its two forms, `hewem blar` and `aol blar`, are the next sentences' and backed there" },
-      { anchor: "fill-ask-jobs.md#how", quote: "(`yel hewem blar zazozon vowurol.`).", why: "an example split off its sentence at the `?` of *like what?*; it states no rule of its own" },
       { anchor: "fill-ask-jobs.md#why", quote: "*What for?* asks about an aim.", why: "glosses what *what for?* asks; the form `thovam blar` is in the sentence before" },
       { anchor: "fill-ask-jobs.md#why", quote: "People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`).", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
     ],

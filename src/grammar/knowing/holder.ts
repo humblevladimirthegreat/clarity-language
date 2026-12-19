@@ -484,7 +484,6 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", quote: "You can't know the listener's memory, only claim the view is shared", why: "a reading claim about MEMORY" },
       { anchor: "holder.md#what-the-holder-covers", quote: "The first sake word has no holder, so it is yours.", why: "a reading claim about an example" },
       { anchor: "holder.md#intermediate-ageben-to-english", quote: "Ahelan told, and Azozon takes no view on it", why: "an exercise answer" },
-      { anchor: "holder.md#intermediate-ageben-to-english", quote: "is Azozon's, not yours", why: "an exercise answer" },
       { anchor: "holder.md#intermediate-pick-one", quote: "the plan stays yours", why: "an exercise answer" },
     ],
     pending: [
