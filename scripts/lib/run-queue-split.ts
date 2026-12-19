@@ -64,23 +64,39 @@ export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: S
 /**
  * Before story `id`'s merge, after its last rebase onto `main`: each story split from it at the phase cap (`capSplit`,
  * `from` naming `id`) joins the `after` of every story not done whose `after` names `id`, in `id`'s epic or not, in one
- * commit on the run branch, so a story that waited on the whole of `id` still waits on the whole of it. Commits nothing
- * when there is no split or each dependent names it already, so a resumed merge can run it again. A story file that
- * does not read, or a commit git refuses, stops the story.
+ * commit on the run branch, so a story that waited on the whole of `id` still waits on the whole of it. A dependent the
+ * split already waits on, through its own `after` or a path of `after` links, the links added here counted, is skipped
+ * and logged, since the link would close a cycle. Commits nothing when there is no split or each dependent names it
+ * already or is skipped, so a resumed merge can run it again. A story file that does not read, or a commit git
+ * refuses, stops the story.
  */
 export async function addSplitDependents(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
-  const { stories, problems } = openStoryFiles(cwd, tr.deps.now());
+  const files = loadFiles(cwd, tr.deps.now());
+  const { problems } = files;
+  const stories = files.stories.filter((s) => !s.done);
   const splits = stories.filter((s) => s.capSplit === true && s.from === id).map((s) => s.id);
   if (!splits.length) return;
   if (problems.length) return tr.stop(id, `${splits.join(", ")}, split from ${id} at the phase cap, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
+  // Every story's `after`, done ones included, as the cycle check reads them (`validateFiles`), with each link added below.
+  const after = new Map(files.stories.map((s) => [s.id, [...s.after]]));
   const changes: BranchChange[] = [];
   const dependents: string[] = [];
   for (const story of stories) {
     if (splits.includes(story.id) || !story.after.includes(id)) continue;
-    const missing = splits.filter((split) => !story.after.includes(split));
-    if (!missing.length) continue;
-    changes.push({ kind: "write", path: `${STORIES_DIR}/${story.id}.md`, content: storyFileText({ ...story, after: [...story.after, ...missing] }) });
+    const added: string[] = [];
+    for (const split of splits) {
+      if (story.after.includes(split)) continue;
+      const path = afterPath(after, split, story.id);
+      if (path !== null) {
+        tr.deps.log(`run-queue: ${id}: ${split}, split from it at the phase cap, not added to the after of ${story.id}, which it waits on (${path.join(" -> ")}): the link would close a cycle`);
+        continue;
+      }
+      after.get(story.id)!.push(split);
+      added.push(split);
+    }
+    if (!added.length) continue;
+    changes.push({ kind: "write", path: `${STORIES_DIR}/${story.id}.md`, content: storyFileText({ ...story, after: [...story.after, ...added] }) });
     dependents.push(story.id);
   }
   if (!changes.length) return;
@@ -88,6 +104,22 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, changes, message);
   if (failed !== null) return tr.stop(id, `committing the after of ${dependents.join(", ")} on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
   tr.deps.log(`run-queue: ${message}`);
+}
+
+/** The `after` path from story `from` to story `to` (`from` waits on `to`, directly or through others), from first to last; null when there is none. */
+export function afterPath(after: ReadonlyMap<string, readonly string[]>, from: string, to: string): string[] | null {
+  const seen = new Set<string>();
+  const walk = (at: string): string[] | null => {
+    if (at === to) return [at];
+    if (seen.has(at)) return null;
+    seen.add(at);
+    for (const next of after.get(at) ?? []) {
+      const rest = walk(next);
+      if (rest !== null) return [at, ...rest];
+    }
+    return null;
+  };
+  return from === to ? null : walk(from);
 }
 
 /**

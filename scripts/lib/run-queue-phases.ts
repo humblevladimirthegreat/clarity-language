@@ -624,7 +624,8 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
     tr.spend(id);
   }
   // After the last rebase, so the worktree holds every story main has: a story split at the phase cap joins the
-  // `after` of each dependent of this one. Backlog files reach no build, so the verify above still holds.
+  // `after` of each dependent of this one that it does not already wait on. Backlog files reach no build, but the
+  // backlog data test reads them, so a link that closed a cycle would land on main unchecked: it is skipped there.
   await addSplitDependents(tr, id);
   // Before the wait for main's dirty files, so a stop there goes on at the merge, with no verify run again.
   beginEnd(tr, id, "merge");
