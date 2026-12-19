@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "61d66a0f6d4e48a6",
+  "sceneHash": "c0a9c79fef80bc00",
   "scenes": {
     "statuses": {
       "tree": {
@@ -241,6 +241,32 @@
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
           "tree": "418bd740f0113e92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "df3fe05ecc29efba"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "df3fe05ecc29efba"
         },
         {
           "runner": "git",
