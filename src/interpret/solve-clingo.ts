@@ -1,8 +1,12 @@
 // The solver's Clingo calls (docs/meta/solver.md): one run, consequences, worlds, the model's atoms, and the program
-// size limit. The only importer of `clingo-wasm`.
-import clingo from "clingo-wasm";
-
+// size limit. The only importer of `clingo-wasm`, which it loads on the first run: the agent bundle leaves it out
+// (src/agent/ageben.ts), so the parser there runs with nothing installed.
 import type { SolveOptions } from "./solve.js";
+
+let loading: Promise<typeof import("clingo-wasm")> | undefined;
+
+/** `clingo-wasm`, imported once. */
+const clingo = async (): Promise<(typeof import("clingo-wasm"))["default"]> => (await (loading ??= import("clingo-wasm"))).default;
 
 // ── Clingo ──────────────────────────────────────────────────────────────────
 
@@ -44,7 +48,7 @@ export async function call(program: string, models: number, args: string[]): Pro
 
 async function solve(program: string, models: number, args: string[]): Promise<Raw> {
   try {
-    const result = (await clingo.run(program, models, args)) as {
+    const result = (await (await clingo()).run(program, models, args)) as {
       Result: string;
       Error?: string;
       Call?: ({ Witnesses?: { Value: string[] }[] } | null)[];

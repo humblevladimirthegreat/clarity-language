@@ -134,6 +134,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "docs/meta/solver.md",
     "docs/meta/realizer.md",
     "docs/meta/ageben-spec.md",
+    "docs/meta/agent-permissions.md",
     "docs/meta/mind-map.md",
     "docs/meta/grammar-tables.md",
     "docs/meta/wizard-game.md",

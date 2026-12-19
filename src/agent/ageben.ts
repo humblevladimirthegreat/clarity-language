@@ -1,10 +1,12 @@
 /**
  * Entry for the published parser bundle (`/tools/ageben.mjs`, built by
  * [agent-bundle.ts](../../scripts/lib/agent-bundle.ts)): the browser parser with the lexicon and
- * the translation prompt's doc examples inlined, so an agent can run it with no repo and no network.
+ * the translation prompt's doc examples inlined, so an agent can run it with no repo and no network;
+ * and the permissions check ([agent-permissions.md](../../docs/meta/agent-permissions.md)), whose solver loads on its first call.
  * Importable from Node, Deno, Bun, or a browser; run directly with Node it is a small CLI.
  */
 import { defineCli } from "../define-cli.mjs";
+import type { Turn } from "../interpret/log.js";
 import { createClassifyTables, inspectText, morphGlossLine, type InspectResult } from "../parse/browser.js";
 import { reportInput } from "../parse/cli-report.js";
 import { promptForPassage } from "../parse/llm-passage.js";
@@ -13,6 +15,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { unknownWordsWith, type UnknownWord } from "../parse/unknown-words.js";
+import { checkPermission as checkWith, type CheckOptions, type PermissionResult, type ToolCall } from "./permissions/check.js";
 // Resolved by the bundle build: the three lexicon CSVs and the prompt context as JSON-safe data.
 import { compoundsCsv, contextData, overlaysCsv, publishedCsv } from "ageben:data";
 
@@ -79,6 +82,17 @@ export function inspect(input: string): InspectResult {
 export function translationPrompt(inputs: string | readonly string[], options: { loose?: boolean; examples?: number } = {}): string {
   const list = typeof inputs === "string" ? inputs.split("\n").map((line) => line.trim()).filter(Boolean) : inputs;
   return promptForPassage(list, tables, promptContext, options);
+}
+
+export type { ActionClass, Basis, CheckOptions, DecidingRecord, PermissionResult, Silence, ToolCall, Unread } from "./permissions/check.js";
+export type { Turn } from "../interpret/log.js";
+
+/**
+ * Check one tool call against a log of Ageben turns, a policy and a conversation, with the built-in lexicon: allow,
+ * deny or ask, with the records that decided it (docs/meta/agent-permissions.md).
+ */
+export function checkPermission(turns: readonly Turn[], call: ToolCall, options: Omit<CheckOptions, "tables"> = {}): Promise<PermissionResult> {
+  return checkWith(turns, call, { ...options, tables });
 }
 
 function firstLine(error: unknown): string {
