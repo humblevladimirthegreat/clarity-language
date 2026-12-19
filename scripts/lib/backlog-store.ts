@@ -6,7 +6,7 @@
  * to the caller's rules, which parse what is read and decide what a command changes. Every command is one
  * transaction and one event, so the records and the event log never disagree.
  */
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
@@ -88,15 +88,18 @@ export type StoreUpgrade = {
   afterCommit(run: () => void): void;
   /** The runner's old settings file of the clone, which step 7 imports; null when the caller names none. */
   settingsFile: string | null;
+  /** The clone's old folder of cut marks, one `<id>.json` a story, which step 13 reads into the records; null when the caller names none. */
+  cutFolder: string | null;
 };
 /** The upgrade steps by the version each starts from: step `n` takes a store from version `n` to `n + 1`. */
 export type UpgradeSteps = Readonly<Record<number, (store: StoreUpgrade) => void>>;
 /**
  * What a caller may set on an upgrade: the steps and the version (in tests), the runner's old settings file a step
- * imports (by default the one in the main checkout that holds the store's git folder, `oldSettingsFile`), and whether
+ * imports (by default the one in the main checkout that holds the store's git folder, `oldSettingsFile`), the old cut
+ * marks' folder a step reads (by default the one beside it, `oldCutFolder`), and whether
  * the upgrade is of a copy, which runs no `afterCommit` work, so the clone's own files stay.
  */
-export type UpgradeOptions = { steps?: UpgradeSteps; version?: number; settingsFile?: string | null; copy?: boolean };
+export type UpgradeOptions = { steps?: UpgradeSteps; version?: number; settingsFile?: string | null; cutFolder?: string | null; copy?: boolean };
 /** What an upgrade did: the version it found, the version it left, and the lines its steps logged. */
 export type UpgradeResult = { from: number; to: number; lines: string[] };
 
@@ -127,6 +130,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   10: sizeHistory,
   11: mergeFigures,
   12: lastMark,
+  13: cutMarksInRecords,
 };
 
 /**
@@ -157,6 +161,37 @@ function mergeFigures(): void {}
  * knows only version 12 from refusing a record that holds it.
  */
 function lastMark(): void {}
+
+/**
+ * The step from version 13: a story's record may hold `cut`, its cut mark, and `paused`, its pause. Each cut mark the
+ * clone kept as a file (`store.cutFolder`, one `<id>.json` a story) goes into its story's record, and the files are
+ * removed once the upgrade has committed; a mark for a story with no record, or one that does not read as JSON, is
+ * left out, and the step logs it.
+ */
+function cutMarksInRecords(store: StoreUpgrade): void {
+  const folder = store.cutFolder;
+  if (folder === null || !existsSync(folder)) return store.log("no cut marks to move into the records");
+  const stories = store.records().stories;
+  const files = readdirSync(folder).filter((name) => name.endsWith(".json")).sort();
+  for (const name of files) {
+    const id = name.slice(0, -".json".length);
+    const record = stories[id];
+    let mark: unknown;
+    try {
+      mark = JSON.parse(readFileSync(join(folder, name), "utf8"));
+    } catch (e) { // fallback: a hand-edited mark that does not read is left out, with why
+      store.log(`the cut mark ${name} does not read, so it is left out: ${(e as Error).message}`);
+      continue;
+    }
+    if (!isObject(record)) {
+      store.log(`the cut mark ${name} names no stored story, so it is left out`);
+      continue;
+    }
+    store.put({ kind: "story", id }, { ...record, cut: mark });
+    store.log(`moved the cut mark of ${id} into its record`);
+  }
+  store.afterCommit(() => rmSync(folder, { recursive: true, force: true }));
+}
 
 /**
  * The step from version 4: no table or record changes. The raise is for the checkout step of the same version
@@ -533,6 +568,11 @@ export function oldSettingsFile(file: string): string {
   return join(dirname(dirname(dirname(resolve(file)))), "tmp", "state", "queues", "runner.settings.json");
 }
 
+/** Where the clone's cut marks were before version 14, for the store file `file`: `cut/` beside the old settings file. */
+export function oldCutFolder(file: string): string {
+  return join(dirname(oldSettingsFile(file)), "cut");
+}
+
 // --- The store over one connection ---
 
 class SqliteStore<S, E, C> implements Store<S, E, C> {
@@ -826,7 +866,12 @@ export function upgradeStore(file: string, opts: UpgradeOptions = {}): UpgradeRe
       const from = userVersion(db);
       if (from > to) throw new StoreVersionError(from, to);
       if (from === to) return { from, to, lines };
-      const handle = upgradeHandle(db, { settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, lines, after });
+      const handle = upgradeHandle(db, {
+        settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile,
+        cutFolder: opts.cutFolder === undefined ? oldCutFolder(file) : opts.cutFolder,
+        lines,
+        after,
+      });
       for (let version = from; version < to; version++) {
         const step = steps[version];
         if (!step) throw new StoreUpgradeStepError(version);
@@ -865,7 +910,12 @@ export function openUpgradedCopy<S, E, C>(
     } finally {
       db.close();
     }
-    const result = upgradeStore(copy, { ...opts, settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, copy: true });
+    const result = upgradeStore(copy, {
+      ...opts,
+      settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile,
+      cutFolder: opts.cutFolder === undefined ? oldCutFolder(file) : opts.cutFolder,
+      copy: true,
+    });
     opts.upgraded?.(result);
     const store = openStore(copy, rules, opts);
     return {
@@ -887,9 +937,10 @@ export function openUpgradedCopy<S, E, C>(
   }
 }
 
-function upgradeHandle(db: DatabaseSync, opts: { settingsFile: string | null; lines: string[]; after: (() => void)[] }): StoreUpgrade {
+function upgradeHandle(db: DatabaseSync, opts: { settingsFile: string | null; cutFolder: string | null; lines: string[]; after: (() => void)[] }): StoreUpgrade {
   return {
     settingsFile: opts.settingsFile,
+    cutFolder: opts.cutFolder,
     log: (line) => opts.lines.push(line),
     afterCommit: (run) => opts.after.push(run),
     records() {

@@ -1235,20 +1235,20 @@ describe("backlog: cut", () => {
       [["r", "no", "--clear"], "--clear takes no reason", 2],
     ];
     for (const [argv, line, code] of cases) assert.deepEqual(agentCli("cut", ...argv), refused([`backlog: ${line}`], code), argv.join(" "));
-    assert.equal(existsSync(join(root, "tmp", "state", "queues", "cut")), false);
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind.startsWith("cut-")).length, 0);
   });
 
   it("writes the cut mark of a story under way, replaces it on a second cut, and takes it off with --clear", () => {
     checkout([story("r", { status: "running" })]);
-    const at = "tmp/state/queues/cut/r.json";
-    assert.deepEqual(agentCli("cut", "r", "scope grew"), { lines: ["story r is cut, by agent: scope grew", `  wrote ${at}: its next phase runs as its final one, and a new story takes the rest`], errors: [], code: 0 });
-    const mark = JSON.parse(readFileSync(join(root, at), "utf8"));
+    const cutOf = () => storeFor(root).story(storyId("r"))?.cut;
+    assert.deepEqual(agentCli("cut", "r", "scope grew"), { lines: ["story r is cut, by agent: scope grew", "  recorded in the store: its next phase runs as its final one, and a new story takes the rest"], errors: [], code: 0 });
+    const mark = cutOf()!;
     assert.deepEqual([mark.reason, mark.rest, mark.by, mark.phase], ["scope grew", "story", "agent", undefined]);
-    writeFileSync(join(root, at), JSON.stringify({ ...mark, phase: "2" }));
+    storeFor(root).apply({ kind: "cut-set", id: "r", mark: { ...mark, phase: "2" } }, "runner");
     assert.equal(agentCli("cut", "r", "again", "--rest", "story").lines[0], "story r is cut, by agent: again (replacing its cut at phase 2)");
-    assert.equal(JSON.parse(readFileSync(join(root, at), "utf8")).phase, undefined);
-    assert.deepEqual(agentCli("cut", "r", "--clear").lines, [`story r's cut is taken off, by agent: it runs on from its next phase (removed ${at})`]);
-    assert.equal(existsSync(join(root, at)), false);
+    assert.equal(cutOf()?.phase, undefined);
+    assert.deepEqual(agentCli("cut", "r", "--clear").lines, ["story r's cut is taken off, by agent: it runs on from its next phase"]);
+    assert.equal(cutOf(), undefined);
   });
 });
 

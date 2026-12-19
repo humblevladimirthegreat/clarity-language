@@ -169,6 +169,17 @@ describe("each command", () => {
     assert.equal(Object.hasOwn(at.stories[storyId("s")]!, "last"), false);
   });
 
+  it("sets a cut and a pause beside the life, which the runner's life commands leave as they are, and takes each off with no key left", () => {
+    const mark = { reason: "scope grew", rest: "drop", by: "user", at: AT, phase: "2" } as const;
+    let at = apply(of({ s: rec(running) }), { kind: "cut-set", id: "s", mark }, "user");
+    at = apply(at, { kind: "pause-set", id: "s", on: true }, "ui");
+    assert.deepEqual(at, of({ s: rec(running, { cut: mark, paused: { by: "ui", at: AT } }) }));
+    at = apply(at, { kind: "phase-started", id: "s" }, "runner");
+    assert.deepEqual([at.stories[storyId("s")]!.cut, at.stories[storyId("s")]!.paused], [mark, { by: "ui", at: AT }]);
+    at = apply(apply(at, { kind: "cut-cleared", id: "s" }, "runner"), { kind: "pause-set", id: "s", on: false }, "user");
+    assert.deepEqual([Object.hasOwn(at.stories[storyId("s")]!, "cut"), Object.hasOwn(at.stories[storyId("s")]!, "paused")], [false, false]);
+  });
+
   it("sets a story's and an epic's priority, to a number or to none, recording each writer", () => {
     let at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
@@ -457,6 +468,9 @@ const samples: Sample = (() => {
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
     "last-set": { from: story(todo), command: { kind: "last-set", id: "s", on: true } },
+    "cut-set": { from: story(running), command: { kind: "cut-set", id: "s", mark: { reason: "scope grew", rest: "idea", by: "user", at: AT, now: true } } },
+    "cut-cleared": { from: story(running, { cut: { reason: "r", rest: "story", by: "user", at: AT } }), command: { kind: "cut-cleared", id: "s" } },
+    "pause-set": { from: story(running), command: { kind: "pause-set", id: "s", on: true } },
     resize: { from: story(todo), command: { kind: "resize", id: "s", from: 2, to: 4, reason: "the map", after: null, phase: null } },
     removed: { from: story(todo), command: { kind: "removed", subject: { kind: "story", id: "s" } } },
     "cloud-launched": { from: story(todo), command: { kind: "cloud-launched", id: "s" } },

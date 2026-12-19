@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -739,5 +739,49 @@ describe("the upgrade from version 9 to 10", () => {
     const { file, dump } = oldStore({ stories: 2 });
     assert.deepEqual(upgradeStore(file, { version: 10 }).lines, ["no retired settings to remove"]);
     assert.deepEqual(dumpOf(file), { ...dump, version: 10 });
+  });
+});
+
+describe("the upgrade from version 13 to 14", () => {
+  afterEach(cleanup);
+
+  const record = (more: Record<string, unknown> = {}): Record<string, unknown> => ({ life: { status: "running" }, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {}, ...more });
+  const mark = { reason: "scope grew", rest: "story", by: "user", at: "2026-12-18T10:00:00.000Z", phase: "2" };
+  /** A version 13 store with stories `a` and `b`, and its old cut folder holding `files` (name to text). */
+  const oldStore = (files: Record<string, string>): { file: string; cutFolder: string; dump: StoreDump } => {
+    const dir = tempDir();
+    const dump: StoreDump = { ...sampleDump(), version: 13, stories: { a: record(), b: record() } };
+    const file = join(dir, "store.db");
+    createStore(file, laxRules, dump, { version: 13 }).close();
+    const cutFolder = join(dir, "cut");
+    mkdirSync(cutFolder);
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(cutFolder, name), text);
+    return { file, cutFolder, dump };
+  };
+  const dumpOf = (file: string): StoreDump => {
+    const store = openStore(file, laxRules, { version: 14 });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  };
+
+  it("moves each cut mark into its story's record, leaves out one with no story or that does not read, and removes the folder", () => {
+    const { file, cutFolder, dump } = oldStore({ "a.json": JSON.stringify(mark), "gone.json": JSON.stringify(mark), "b.json": "{not json" });
+    const { lines } = upgradeStore(file, { version: 14, cutFolder });
+    assert.deepEqual(lines.map((l) => l.replace(/: .*/, "")), ["moved the cut mark of a into its record", "the cut mark b.json does not read, so it is left out", "the cut mark gone.json names no stored story, so it is left out"]);
+    assert.deepEqual(dumpOf(file), { ...dump, version: 14, stories: { a: record({ cut: mark }), b: record() } });
+    assert.equal(existsSync(cutFolder), false);
+  });
+
+  it("changes nothing, and says so, with no folder; a copy's upgrade keeps the folder", () => {
+    const { file, cutFolder } = oldStore({ "a.json": JSON.stringify(mark) });
+    upgradeStore(file, { version: 14, cutFolder, copy: true });
+    assert.ok(existsSync(cutFolder), "a copy's upgrade removes nothing outside it");
+    const bare = oldStore({});
+    rmSync(bare.cutFolder, { recursive: true });
+    assert.deepEqual(upgradeStore(bare.file, { version: 14, cutFolder: bare.cutFolder }).lines, ["no cut marks to move into the records"]);
+    assert.deepEqual(dumpOf(bare.file), { ...bare.dump, version: 14 });
   });
 });

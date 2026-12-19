@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "3dc49f3ec1a2",
+    "hash": "72cd4fb190de",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "1fe0f6ffd2c0",
+    "hash": "3a7f8b847c33",
     "reads": [
       "tsconfig.json"
     ],
@@ -970,7 +970,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "f32fc2eed78a",
+    "hash": "ed876e5524d4",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -998,7 +998,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "b8c0790db9c9",
+    "hash": "37111723cd19",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2116,7 +2116,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "249c2d3a5881",
+    "hash": "1684acc020e6",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2400,7 +2400,7 @@
     "tracked": true
   },
   "scripts/lib/story-stage.test.ts": {
-    "hash": "8c3e79fcba54",
+    "hash": "f00f5ce18c19",
     "reads": [
       "tsconfig.json"
     ],

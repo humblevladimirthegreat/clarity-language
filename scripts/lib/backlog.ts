@@ -24,6 +24,7 @@ import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
+import type { CutMark, Pause } from "./backlog-record.ts";
 import { hasOpenDecision } from "./backlog-decisions.ts";
 import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
 import type { Area } from "./story-areas.ts";
@@ -73,6 +74,10 @@ export type StoryFront = StoryLinks & {
    * start. Never in its file; left out otherwise.
    */
   last?: boolean;
+  /** Its record's cut (`backlog cut`, queues.md#cutting-a-story); left out with none. Never in its file. */
+  cut?: CutMark;
+  /** Its record's pause (`backlog pause`): it is held at its next step boundary, its slot freed; left out with none. Never in its file. */
+  paused?: Pause;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
   /** A refill story's standing epic, the epic's file name; left out on every other story. */

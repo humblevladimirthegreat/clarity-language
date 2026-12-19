@@ -1,57 +1,43 @@
 /**
- * A cut of a story under way (`npm run backlog -- cut`, queues.md#cutting-a-story): a mark the runner reads before
- * each phase. Its next fresh phase runs as the story's final phase (`conduct --final --cut`), whose owner lands the
- * branch at a landable cut and moves the rest into a new story, as at the phase cap (conducting.md#cap-cut). The mark
- * is a file in the main checkout's `tmp/state/queues/cut/`, not a field of the store, so a runner on older code passes
- * it over unread. The runner writes the phase it cut at into the mark; a later phase, which the cut phase handed off to
- * without reaching a landable cut, stops the story. The mark goes once the cut phase reports `DONE`.
+ * A cut and a pause of a story under way (`npm run backlog -- cut`, `pause`, queues.md#cutting-a-story): marks on the
+ * story's record in the store (`cut`, `paused`, `backlog-record.ts`), outside its `life`, which the runner reads before
+ * each phase. A cut's next fresh phase runs as the story's final phase (`conduct --final --cut`), whose owner lands the
+ * branch at a landable cut and moves the rest into a new story, as at the phase cap (conducting.md#cap-cut). The runner
+ * writes the phase it cut at into the mark; a later phase, which the cut phase handed off to without reaching a
+ * landable cut, stops the story. The mark goes once the cut phase reports `DONE`. A pause holds the story at its next
+ * step boundary, its slot freed, until it is taken off.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { z } from "zod";
+import { CUT_RESTS, type CutMark, type CutRest, type Pause, type Who } from "./backlog-record.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import type { Checkout } from "./checkouts.ts";
+import { storyId } from "./plan-paths.ts";
+import { sendCommand } from "./run-queue-store.ts";
 
-import { tmpRel } from "../../src/tmp-paths.ts";
-import { whoSchema } from "./backlog-record.ts";
+export { CUT_RESTS, type CutMark, type CutRest };
 
-/** What is done with the work a cut leaves: `story`, a new story that takes it, split as at the phase cap. */
-export const CUT_RESTS = ["story"] as const;
-export type CutRest = (typeof CUT_RESTS)[number];
-
-const cutMarkSchema = z.strictObject({
-  reason: z.string().trim().min(1),
-  rest: z.enum(CUT_RESTS),
-  by: whoSchema,
-  at: z.iso.datetime(),
-  /** The phase the runner cut the story at, once it launched it. */
-  phase: z.string().min(1).optional(),
-});
-export type CutMark = z.infer<typeof cutMarkSchema>;
-
-/** The file of story `id`'s cut mark in the checkout at `root`. */
-export function cutFile(root: string, id: string): string {
-  return join(root, tmpRel("state", "queues", "cut", `${id}.json`));
+/** Story `id`'s cut mark in the store of the checkout at `root`, or null when it has none. */
+export function readCut(root: Checkout, id: string): CutMark | null {
+  return storeFor(root).story(storyId(id))?.cut ?? null;
 }
 
-/** Story `id`'s cut mark, or null when it has none. Throws, naming the file, on one that does not read. */
-export function readCut(root: string, id: string): CutMark | null {
-  const file = cutFile(root, id);
-  if (!existsSync(file)) return null;
-  const parsed = cutMarkSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-  if (!parsed.success) throw new Error(`the cut mark ${file} does not read: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-  return parsed.data;
+/** Writes story `id`'s cut mark, replacing one there, as `by` (the runner, when it records the phase it cut at). */
+export function writeCut(root: Checkout, id: string, mark: CutMark, by: Who = "runner"): void {
+  sendCommand(root, { kind: "cut-set", id, mark }, by);
 }
 
-/** Writes story `id`'s cut mark, replacing one there. */
-export function writeCut(root: string, id: string, mark: CutMark): void {
-  const file = cutFile(root, id);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(cutMarkSchema.parse(mark))}\n`);
-}
-
-/** Removes story `id`'s cut mark; true when there was one. */
-export function clearCut(root: string, id: string): boolean {
-  const file = cutFile(root, id);
-  if (!existsSync(file)) return false;
-  rmSync(file);
+/** Removes story `id`'s cut mark as `by`; true when there was one. */
+export function clearCut(root: Checkout, id: string, by: Who = "runner"): boolean {
+  if (readCut(root, id) === null) return false;
+  sendCommand(root, { kind: "cut-cleared", id }, by);
   return true;
+}
+
+/** Story `id`'s pause in the store of the checkout at `root`, or null when it has none. */
+export function readPause(root: Checkout, id: string): Pause | null {
+  return storeFor(root).story(storyId(id))?.paused ?? null;
+}
+
+/** Pauses story `id` (`on`) or takes its pause off, as `by`. */
+export function setPause(root: Checkout, id: string, on: boolean, by: Who): void {
+  sendCommand(root, { kind: "pause-set", id, on }, by);
 }

@@ -306,6 +306,8 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
     const story: Story = { ...front, status: record?.life.status ?? "todo", priority: record?.priority?.value ?? null, created: record?.created ?? null };
     if (record?.skipRetro) story.skipRetro = true;
     if (record?.last) story.last = true;
+    if (record?.cut) story.cut = record.cut;
+    if (record?.paused) story.paused = record.paused;
     return story;
   });
   const epics = new Map<EpicFile, EpicInfo>();

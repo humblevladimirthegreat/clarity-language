@@ -18,6 +18,7 @@ import { parallelEpic } from "./run-queue-slots.ts";
 import { fileDecisions } from "./backlog-decisions.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
+import type { CutMark } from "./backlog-record.ts";
 import { decisionLines, parkHead, parkViewOf, runnerIdleIds, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
@@ -163,6 +164,10 @@ export type BacklogStoryView = {
   skipRetro: boolean;
   /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
   last: boolean;
+  /** Its record's cut (`backlog cut`), null with none. */
+  cut: CutMark | null;
+  /** Whether its record pauses it (`backlog pause`): held at its next step boundary, its slot freed. */
+  paused: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
   /**
@@ -253,6 +258,8 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     areas: declaredAreas(backlog, story) ?? [],
     skipRetro: story.skipRetro === true,
     last: story.last === true,
+    cut: story.cut ?? null,
+    paused: story.paused !== undefined,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
     cloudBlock: story.cloud === true && cloud === null ? holdWhy(backlog, story.id) : null,
@@ -359,13 +366,20 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
 /** What the story lines read of the runner's status: whether it runs, and the ids of its idle stories. */
 export type RunnerState = { running: boolean; idle: readonly string[] };
 
+/** A cut as a story line ends it: `, cut (<reason>; rest <rest>[, now][, at phase <p>])`; empty with none. */
+function cutText(cut: CutMark | null): string {
+  if (cut === null) return "";
+  return `, cut (${cut.reason}; rest ${cut.rest}${cut.now ? ", now" : ""}${cut.phase ? `, at phase ${cut.phase}` : ""})`;
+}
+
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
  * `step`) and any stop's reason, without the block of its status, which the stage already says and which would read
  * `running` for a story no runner runs; any other by its status, phase and any stop. A story `runner` lists as idle
  * reads as idle (`goes on at <step>`, plus ` on the next launch` while no runner runs), as a lifted park does. A park on the story follows the stop as
  * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`, a `todo` one marked
- * last with ` (last)`, and one with areas with ` (areas <a>, <b>)`.
+ * last with ` (last)`, and one with areas with ` (areas <a>, <b>)`. A story under way that is cut says so after its
+ * park (`cutText`); a paused one's stage says it (`storyStage`).
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runner: RunnerState): string {
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
@@ -374,8 +388,8 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runne
   const readyOf = (blocks: BacklogStoryView["blocks"]): string => (s.ready ? "; ready" : blocks.length ? `; blocked ${blocks.map((b) => b.text).join("; ")}` : "");
   if (underWay(s.status)) {
     // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
-    const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled || runner.idle.includes(s.id), running: runner.running, cloud: false });
-    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${readyOf(s.blocks.filter((b) => b.kind !== "status"))}${noRetro}${areas}`;
+    const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled || runner.idle.includes(s.id), running: runner.running, cloud: false, paused: s.paused });
+    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${cutText(s.cut)}${readyOf(s.blocks.filter((b) => b.kind !== "status"))}${noRetro}${areas}`;
   }
   const last = s.last && s.status === "todo" ? " (last)" : "";
   const ready = `${readyOf(s.blocks)}${noRetro}${last}${areas}`;
