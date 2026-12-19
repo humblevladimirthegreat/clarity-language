@@ -529,6 +529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, the 10 matches are ordinary shell variables in the owners' commit and merge commands; no owner Bash call ran to its timeout
   - forms-word-drill 2026-12-19: not exercised, the probe matched 25 calls by `${…}` paths, but no Bash call ran to its timeout in any of the 4 owners (the owners run as subagents, so there is no exit gap)
   - forms-role-letters 2026-12-19: not exercised, no Bash call of the owner ran to its timeout, and the owner's report (call 110) was followed at once by its hand-back
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -962,6 +963,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: helped, C5 edited `data/closed-words.csv` and ran its test file (calls 21 and 53); P1's full verify failed on no test that reads it
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1051,6 +1053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, C3's 3 and C7's 4 `verify-last.log` calls looked for stale stamps and read-by blocks their own row edits caused; no `no verdict` sentence
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1143,6 +1146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1230,6 +1234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1568,6 +1573,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1638,6 +1644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1707,6 +1714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1844,6 +1852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1909,6 +1918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, the keys C3 and C7 searched `verify-last.log` for came from their own edits; no unbaselined note was involved
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2038,6 +2048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: helped, 10 `diagnose-background` fires across 8 leaves, each followed by a wait on the same task (C3 `engine-diff -- --wait`, the rest a wait loop) and no rerun; 0 `deny-stdin-read` fires
   - forms-word-drill 2026-12-19: no effect, diagnose-background fired once (P1 first launch, the baseline verify at call 5 moved to the background); no heredoc call ran to its timeout in any phase
   - forms-role-letters 2026-12-19: not exercised, the owner's 17 heredoc calls all returned, none ran to a timeout, and neither `deny-stdin-read` nor `diagnose-background` fired for it
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2144,6 +2155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2252,6 +2264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: helped, P2's scoped verify after call 106 failed a `lint meta docs` key on `grammar-tables.md`; the owner checked the fix with `lint:meta-docs` (calls 107, 109), not another verify
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2312,6 +2325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, no follow-ups refill; P1 and P2 read `follow-ups.md` only to append items
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2402,6 +2416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2526,6 +2541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: no effect, P1's fire after calls 11-13 (39k) was followed by a 55k one-lookup chain at calls 62-64; P2's fire after calls 12-14 (28k) by none
   - forms-word-drill 2026-12-19: no effect, lookup-chain fired once per owner early (4 fires), and one-lookup chains still came after each: P1 first launch 78k (calls 19-21, 40-42), P1 second launch 36k, P2 114k (calls 17-19, 45-47, 81-83), P3 41k (calls 26-29)
   - forms-role-letters 2026-12-19: no effect, `lookup-chain` fired once for the owner after calls 15-17 (38k); after it came the chain at calls 23-25 (31k, call 24 rerunning part of call 23's `outline --cluster`) and calls 61-63 (40k, dependent lookups chasing one test failure)
+  - focus-epic 2026-12-19: not exercised, no phase owner; the one `lookup-chain` fire was in the session build near call 14 (101k), and its later one-lookup chains cost 223k (calls 46 to 49, 112 to 114, 122 to 125); judged under sketch 2
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2581,6 +2597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2657,6 +2674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: helped, the `until grep` loops of C1, C3, C4, C7, C8, C9 and C10 ended at the verify line; C4's first loop (call 27) exited 124 while its verify still ran, and the next (call 28) ended at the line
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2710,6 +2728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2786,6 +2805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: promote, P1's one-lookup chain at calls 62-64 cost 55k weighted after its `lookup-chain` fire, over the 50k trigger; not applied: a second fire per owner is outside the unattended envelope (an advisory nudge fires at most once per agent), so it stays deferred for the user
   - forms-word-drill 2026-12-19: promote, P2's one-lookup chains after its lookup-chain fire (03:57) cost 114k weighted, and P1's first launch 78k, both over the 50k trigger; not applied: a second fire per owner is outside the unattended envelope (an advisory nudge fires at most once per agent), so it stays deferred for the user
   - forms-role-letters 2026-12-19: no effect, after the owner's one fire its flagged chains came to 71k, but calls 61-63 depended on each other, so the independent part (calls 23-25, 31k) is under the 50k trigger
+  - focus-epic 2026-12-19: not exercised, trigger names a phase owner and this was a session build; its one-lookup chains after the call-14 fire cost 223k, the shape the trigger names
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2837,6 +2857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2888,6 +2909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2938,6 +2960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2988,6 +3011,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3133,6 +3157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3180,6 +3205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3227,6 +3253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3274,6 +3301,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3319,6 +3347,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3364,6 +3393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, P1 started 8 leaves at a leaf cap of 8; no nudge, and no memory shortfall
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3409,6 +3439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3453,6 +3484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3497,6 +3529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3541,6 +3574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3584,6 +3618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3681,6 +3716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3716,6 +3752,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, the hook's 2 fires were the long-file nudge on the story (P1 call 5) and on the handoff (P2), not a refusal of a saved tool output
   - forms-word-drill 2026-12-19: harm, guard-long-read refused 2 Reads of saved `conducting own-phase` prints that the owners needed whole: P1 reread with `limit: 198` (1 extra turn), P3 reran the procedure with `head -150` (2 extra turns, about 20k); already regressed after its revert conflicted, so it stays, for the user
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3727,7 +3764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** session builds past 150k context: whether their lookups come in parallel calls or chained commands, and whether multi-step code questions go to an `Explore` subagent
 - **Harm:** a session build starts `Explore` subagents for questions one or two lookups would answer, or their answers miss what it needed and it looks again by hand
 - **Probe:** `bash /procedure -- session-builds/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
@@ -3750,6 +3787,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: no effect, the session printed `session-builds build` at call 22 and then made about 50 exploration calls at 150k or more (about 1.35M weighted), three flagged one-lookup chains (223k) and no `Explore` subagent
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3784,6 +3822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3814,6 +3853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, all 8 leaves started in one wave at a cap of 8
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -3843,6 +3883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -3872,6 +3913,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -3912,6 +3954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -3939,7 +3982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** parked preflight handoffs: whether `Clusters left` gives line ranges, and whether the resumed owner reads only those ranges rather than whole files or wide spans the preflight already read
 - **Harm:** a resumed owner that misses an edit outside the ranges named, so a later cluster or the gate finds it, or a parking preflight that spends more context gathering ranges than the resumed owner saves
 - **Probe:** `phase-owner: report /^PARKED/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - rulings-close-tables-refactor 2026-12-16: not exercised, probe matched nothing
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
@@ -3950,6 +3993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -3971,6 +4015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4006,6 +4051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: helped, none of the 8 leaves wrapped `verify` or `engine-diff` in a shell `timeout`; C3 and C5 ran one `engine-diff -- --diff` each, after their last edit
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-107 Provisional table numbers in a wave, numbered once at the merge
 
@@ -4024,6 +4070,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4042,6 +4089,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, the phase ran no leaves; the match is the owner's report of the `drill.test.ts` fixture it fixed itself
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4059,6 +4107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: no effect, P1 ran `outline --cluster` before handing 8 clusters to leaves, with no fire; P2's one fire came at its start, and it kept C12 itself (growth 172k, ratio 1.9)
   - forms-word-drill 2026-12-19: not exercised, size-before-reading never fired; the owners ran `outline --cluster` without it (P1 second launch call 23, P2, P3)
   - forms-role-letters 2026-12-19: not exercised, `size-before-reading` did not fire for the owner; it ran `outline --cluster` at calls 23-24 after reading `code-table.ts` and `word-codes.ts` whole (calls 9, 12) and `gloss-inverse.ts` lines 1-136 (call 21)
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-110 The store warning names record-git --all --check after a raise
 
@@ -4076,6 +4125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4093,6 +4143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4110,6 +4161,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4142,6 +4194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-word-drill 2026-12-19: helped, the rewrite nudge fired twice (P1 second launch on `src/parse/gloss-inverse.ts`, P3 on `src/forms/drill.ts`); no Edit or Write was refused after it (0 edit-fail) and no whole-file Read followed
   - forms-role-letters 2026-12-19: not exercised, the owner's one `sed -i` (call 54) rewrote its own scratch script in `tmp/scratch/`, not a watched file, and no Edit was refused
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -4157,6 +4210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-word-drill 2026-12-19: not exercised, probe matched nothing
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-116 Phase owner reads the own-phase print once, whole
 
@@ -4171,6 +4225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-role-letters 2026-12-19: helped, the owner ran `conducting own-phase` alone (call 2) and read its saved print in one Read with `limit: 180` (call 4, 9k), with one `wc -l` before it and no refused Read, slice or rerun
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-117 A resume after the user's decisions loads apply-user-decision
 
@@ -4185,6 +4240,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
+  - focus-epic 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
