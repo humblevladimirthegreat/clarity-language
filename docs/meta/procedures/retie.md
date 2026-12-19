@@ -50,7 +50,7 @@ These keep their spellings on purpose and go stale after every retie. Never copy
 | [cool-features.md](../cool-features.md) | a record of posts as they were made |
 | [syntax-test-results.md](../syntax-test-results.md) | a dated log of test runs, spelled as they ran |
 
-A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe writing](../grammar-docs.md#retie-safe-writing)). Proposals and plans are retied.
+A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe writing](../grammar-docs.md#retie-safe-writing)). Proposals and plans are retied. The story that asks for a respelling names the old spellings as old: put `<!-- retie: skip -->` on it before `--write`, or `--write` rewrites them.
 
 ## Docs: what to read after `--write` {#docs}
 <!-- when: task=retie -->

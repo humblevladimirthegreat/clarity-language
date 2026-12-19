@@ -176,6 +176,9 @@ Hook compounds are not a seam: only a five-letter root fuses with a hook (D-50),
 A retie changes the spelling of the same sense everywhere. Never bulk-replace old roots across Markdown, and code never spells a root as a string literal; use [`src/closed-roots.ts`](../../../src/closed-roots.ts).
 
 1. `npm run convert-word -- --lexicon --only LITERAL`, or `--all`.
+
+   A listed compound whose hook changes while its root stays (the *walk* + hook verbs of [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv), such as `owurolao` → `owurolae`) gets no map from `convert-word`. Write one under `tmp/state/` with a `compounds` list of `{ "oldStem", "newStem" }`, each stem the compound without its last letter, as [`src/retie/map.ts`](../../../src/retie/map.ts) reads it, and pass it to steps 2 and 3 as `npm run retie-docs -- --map PATH`.
+
 2. `npm run retie-docs` (dry run). When it prints `language name 👓 old → new`, also run `npm run rename-language` (dry run), then `-- --write`, in the same change.
 3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
 4. `npm run build` and `npm test`, and read the review list and warnings.
