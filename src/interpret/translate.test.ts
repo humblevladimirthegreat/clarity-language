@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog, readQuestion } from "./log.js";
-import { inRange } from "./translate-helpers.js";
+import { inRange } from "./value.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 

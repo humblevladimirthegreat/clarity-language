@@ -198,3 +198,63 @@ export function sameNumberWord(a: LexWord, b: LexWord): boolean {
 export function samePayload(a: Term, b: Term): boolean {
   return a.kind === "literal" && b.kind === "literal" && a.payload === b.payload;
 }
+
+// ── Ranges ──────────────────────────────────────────────────────────────────
+
+/** ±∞, a ray's open end (open-ranges.md#rays): a digitless `e` on an amount marker. */
+export function infinity(word: LexWord): 1 | -1 | undefined {
+  const stem = wordStem(word);
+  return stem ? stemInfinity(stem) : undefined;
+}
+
+export function stemInfinity(stem: NumberStem): 1 | -1 | undefined {
+  if (stem.groups.length || stem.digitlessExp !== "e") return undefined;
+  if (stem.marker === "+" || stem.marker === "ra") return 1;
+  if (stem.marker === "-" || stem.marker === "ru") return -1;
+  return undefined;
+}
+
+/** A stated range on a counted noun (ranges.md#number-ranges, open-ranges.md#rays): its ends in the order said, and its hook. */
+export type Range = { first: End; second: End; hook: string };
+
+export type End = { value?: NumberValue | undefined; infinite?: 1 | -1 | undefined };
+
+/**
+ * The range a number detail carries in its nested `range` detail (R1-7, ranges.md#number-ranges): the detail's number
+ * word is the end said first, and the range hook hosts the end said second. Undefined for a detail with no range.
+ */
+export function numberRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range } | undefined {
+  const first = detailNumber(detail);
+  const span = detail.details?.find((d) => d.kind === "range");
+  const second = span?.hosted?.kind === "number" ? span.hosted.word : undefined;
+  if (!first || !span || !second || span.words.length !== 1) return undefined;
+  const end = (w: LexWord): End => ({ value: wordValue(w), infinite: infinity(w) });
+  return { ends: [first, second], range: { first: end(first), second: end(second), hook: span.words[0]!.raw } };
+}
+
+/** Where a value sits against one end: negative below, zero at, positive above; undefined when they do not order. */
+export function against(value: NumberValue, end: End): number | undefined {
+  if (end.infinite) return -end.infinite;
+  return end.value ? compareValues(value, end.value) : undefined;
+}
+
+/**
+ * Whether a value lies in a range (ranges.md#ranges): `oel` / `aol` keep both ends, `uel` leaves out the end said second,
+ * `uol` both ends, `ual` keeps only what lies outside. A fuzzy or question ending reads as its hook. Undefined when an end
+ * has no value or the kinds do not order. A question's fit to a `within` fact is decided here too.
+ */
+export function inRange(value: NumberValue, range: Range): boolean | undefined {
+  const hook = range.hook.replace(/[lmr]$/, "");
+  if (!["oe", "ao", "ue", "uo", "ua"].includes(hook)) return undefined;
+  const { first, second } = range;
+  // An end with no value (`growal`, open-ranges.md) does not order.
+  const ends = first.infinite ? first.infinite : second.infinite ? -second.infinite : first.value && second.value ? compareValues(first.value, second.value) : undefined;
+  const a = against(value, first);
+  const b = against(value, second);
+  if (ends === undefined || a === undefined || b === undefined) return undefined;
+  const firstIn = hook !== "uo";
+  const secondIn = hook === "oe" || hook === "ao" || hook === "ua";
+  const [lo, loIn, hi, hiIn] = ends <= 0 ? [a, firstIn, b, secondIn] : [b, secondIn, a, firstIn];
+  const between = (lo > 0 || (lo === 0 && loIn)) && (hi < 0 || (hi === 0 && hiIn));
+  return hook === "ua" ? !between : between;
+}

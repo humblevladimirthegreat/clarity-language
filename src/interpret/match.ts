@@ -16,7 +16,7 @@
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
-import { detailNumber, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
+import { detailNumber, inRange, numberRange, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -31,17 +31,20 @@ export { throughAntecedent };
  * - `widen`: a compound in the target matches on its head, the last root (compounds.md#two-roots-one-word): a query
  *   about a bell finds a doorbell. Dictionary compounds take their head from the lexicon's compound rows
  *   ({@link MatchOptions.lexicon}); a compound whose right part is a tail suffix or a hook has no root head.
- * - `infer`: membership in a stated list, and a universal to an instance.
- *   - Membership: a query term matches one member of a target `a` (*and*) list (joins.md, set-joins.md). Only where the
+ * - `infer`: membership in a stated list, a universal to an instance, and a stated value to a range it lies in.
+ *   - Membership:a query term matches one member of a target `a` (*and*) list (joins.md, set-joins.md). Only where the
  *     claim says who goes with what: the target claim has that one list, or its lists are paired by *respectively*
  *     (list-structure.md#respectively), and then every paired list gives the member at the same place. Two unpaired
  *     lists do not say who goes with what (list-structure.md#respectively), so they infer nothing.
  *   - Universal to instance, closed `zual` + kind only: *every K* with no exceptions holds of each K in the situation
  *     (universals-domains.md#universals-domains-generics). Open `zuam` leaves exceptions open, and `zual` without a
  *     kind or with leftovers is not *every K*, so neither infers.
- *   Neither holds with a collective verb (`-x`): the members act together, not one by one
+ *   Neither of these two holds with a collective verb (`-x`): the members act together, not one by one
  *   (universals-domains.md#universals-domains-generics), nor with a list frame (a `u` join denies its items).
- * The conditions for each step live in `steps.ts`, shared with any engine that chains them; this file only applies them.
+ *   - A value to a range: a range or a ray in the query (*more than 5 meters*, *at most 5*, *3 to 5*) fits a stated exact
+ *     value of the same unit and kind that lies in it ({@link meetsRange}).
+ * The conditions for membership and instances live in `steps.ts`, and a range's ends and hooks in `value.ts`, shared with
+ * any engine that reads them; this file only applies them.
  */
 export type Switch = "widen" | "infer";
 
@@ -170,6 +173,7 @@ const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key =
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
+  if (switchOn(state, "infer") && tryIn(state, () => meetsRange(query, target, state, at))) return true;
   if (query.key !== target.key || !sameDetailWords(query, target)) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
@@ -194,6 +198,34 @@ function numberBlank(query: Detail, target: Detail, state: State, at: string): b
   if (query.key !== target.key || !t || !sameNumberKind(q, t) || t.family.kind !== "number") return false;
   if (!detailsSubset(query.details ?? [], target.details ?? [], state, at)) return false;
   state.blanks.push({ at: `${at}/number`, blank: query.hosted!, term: { kind: "number", word: t, stem: t.family.stem } });
+  return true;
+}
+
+/**
+ * `infer`: a number compared against a value fits a stated value that meets it. The query's number detail carries a
+ * range: a ray (open-ranges.md#rays: `grawal uel grazal` *more than 5*, `gruwal oel grazal` *at most 5*) or a range of
+ * numbers (ranges.md#number-ranges: `gragel oel grazal` *3 to 5*), each end and hook read as {@link inRange} reads them.
+ * It fits a target number detail of the same key with no range of its own whose value lies in it.
+ * - **The same unit:** the detail sits on the unit or the counted noun (measures-and-percent.md#measure-phrases), which
+ *   the enclosing term match has already matched by its root, so *7 hours* never meets *more than 5 meters*.
+ * - **The same kind of number:** the value orders against each end (`compareValues`): a rank or a percent never against
+ *   a plain amount. ±∞ is an amount (open-ranges.md#rays), so a ray takes only an amount.
+ * - **A stated value:** only an exact `-l` number states one. An *about* number (`grazam`, measures-and-percent.md#measure-phrases)
+ *   blurs where it falls, and a vague amount (`thubom zol gral`, vague-amounts.md#vague-amounts) or a digitless `gral`
+ *   states none, so neither fits.
+ * The query's other details still need a match on the target.
+ */
+function meetsRange(query: Detail, target: Detail, state: State, at: string): boolean {
+  const stated = numberRange(query);
+  const word = detailNumber(target);
+  if (!stated || !word || query.key !== target.key || word.ending !== "l" || numberRange(target)) return false;
+  const value = wordValue(word);
+  const { first, second } = stated.range;
+  if (!value || ((first.infinite || second.infinite) && value.kind !== "scalar")) return false;
+  if (inRange(value, stated.range) !== true) return false;
+  const rest = (query.details ?? []).filter((d) => d.kind !== "range");
+  if (!detailsSubset(rest, target.details ?? [], state, at)) return false;
+  state.switches.push("infer");
   return true;
 }
 
