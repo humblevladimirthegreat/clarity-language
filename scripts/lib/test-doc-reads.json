@@ -1641,7 +1641,7 @@
     "tracked": true
   },
   "scripts/lib/machine-load-report.test.ts": {
-    "hash": "72f0d2f10dbe",
+    "hash": "32e0ac1e2f3c",
     "reads": [
       "tsconfig.json"
     ],
@@ -1668,6 +1668,13 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/main-commit.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/mem-guard-log.test.ts": {
+    "hash": "f8cc711d1848",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -2356,7 +2363,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "3ff2ceee9858",
+    "hash": "de06839d0a9b",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2520,6 +2527,14 @@
   "scripts/lib/test-times-reporter.test.ts": {
     "hash": "a0aeb006474c",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/token-report-around.test.ts": {
+    "hash": "5b329d8daebd",
+    "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
