@@ -590,6 +590,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/engine-diff.ts`
 - `scripts/english-helper-eval.ts`
 - `scripts/english-helper-recall.ts`
+- `scripts/forms.ts`
 - `scripts/free-english-diff-guard.ts`
 - `scripts/free-english-review.ts`
 - `scripts/hooks/procedure-at-edit.mjs`
