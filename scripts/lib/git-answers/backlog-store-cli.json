@@ -317,8 +317,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n<root>/.snapshot-blobs/8\n",
           "ok": true,
-          "out": "27a6070438b18d4e96b20743591c84bb63dad31f\n46e56f1d2058290afbdcde6c345253252e25a284\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd\na825f04ca7b3a3071c404e604a97299fb45bde1c\n66d57f08485a960151a5cfd285a24af92020564b\ndde499c1d8d51fe51f3815a74f691701361db6a3\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\nc291f01d6dc425ca24a8f6e3b26eef762e78890b\n",
-          "tree": "26c79f272e2ffad2"
+          "out": "24159491171830392de5ce443d2aa8f4d7e3051c\n46e56f1d2058290afbdcde6c345253252e25a284\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd\na825f04ca7b3a3071c404e604a97299fb45bde1c\n66d57f08485a960151a5cfd285a24af92020564b\ndde499c1d8d51fe51f3815a74f691701361db6a3\ncb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\nc291f01d6dc425ca24a8f6e3b26eef762e78890b\n",
+          "tree": "d55f36c4c36cd7f0"
         },
         {
           "runner": "gitInput",
@@ -363,9 +363,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree ccac2f4e9f175599086e3cc68b5f81da9a6442b6\tstories\u0000040000 tree b7cd03e6fe335e0b8e8b292a58e5d10c8f086342\tepics\u0000040000 tree 1e2cb849e1fe6a9233594c4fa33d77eb09df5f94\tevents\u0000100644 blob 27a6070438b18d4e96b20743591c84bb63dad31f\tversion.json\u0000",
+          "input": "040000 tree ccac2f4e9f175599086e3cc68b5f81da9a6442b6\tstories\u0000040000 tree b7cd03e6fe335e0b8e8b292a58e5d10c8f086342\tepics\u0000040000 tree 1e2cb849e1fe6a9233594c4fa33d77eb09df5f94\tevents\u0000100644 blob 24159491171830392de5ce443d2aa8f4d7e3051c\tversion.json\u0000",
           "ok": true,
-          "out": "ba6d7154fab40283670c8501f28371e3e6984a91\n",
+          "out": "f42159ae4b05ef69c301028a07fdf168462c8fb4\n",
           "tree": "53bca594708b55d8"
         },
         {
@@ -373,12 +373,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "ba6d7154fab40283670c8501f28371e3e6984a91",
+            "f42159ae4b05ef69c301028a07fdf168462c8fb4",
             "-m",
             "backlog snapshot: stories 5, epics 2, events 2"
           ],
           "ok": true,
-          "out": "3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3",
+          "out": "89f9d6e8e46c25eebd379fff33fee587954fb31e",
           "tree": "53bca594708b55d8"
         },
         {
@@ -387,7 +387,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3",
+            "89f9d6e8e46c25eebd379fff33fee587954fb31e",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -412,7 +412,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3"
+            "89f9d6e8e46c25eebd379fff33fee587954fb31e"
           ],
           "ok": true,
           "out": "",
@@ -451,7 +451,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3",
+          "out": "refs/backlog/state 89f9d6e8e46c25eebd379fff33fee587954fb31e",
           "tree": "53bca594708b55d8"
         },
         {
@@ -474,7 +474,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3",
+          "out": "refs/backlog/state 89f9d6e8e46c25eebd379fff33fee587954fb31e",
           "tree": "53bca594708b55d8"
         },
         {
@@ -485,10 +485,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "3aa1d21d00a7bb239fb54bdf3da64d0adb0aade3"
+            "89f9d6e8e46c25eebd379fff33fee587954fb31e"
           ],
           "ok": true,
-          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob c291f01d6dc425ca24a8f6e3b26eef762e78890b\tevents/2026-12.json\u0000100644 blob 46e56f1d2058290afbdcde6c345253252e25a284\tstories/a.json\u0000100644 blob 52e142ddcfa8aa0f586d69b5009bc95851edfbfd\tstories/b.json\u0000100644 blob a825f04ca7b3a3071c404e604a97299fb45bde1c\tstories/c.json\u0000100644 blob 66d57f08485a960151a5cfd285a24af92020564b\tstories/d.json\u0000100644 blob dde499c1d8d51fe51f3815a74f691701361db6a3\tstories/u.json\u0000100644 blob 27a6070438b18d4e96b20743591c84bb63dad31f\tversion.json\u0000",
+          "out": "100644 blob cb71385c1c50dd5b737d6acc158abf1898316623\tepics/e.md.json\u0000100644 blob e873b4f5a290a3114475947aea78a3a5779b023e\tepics/f.md.json\u0000100644 blob c291f01d6dc425ca24a8f6e3b26eef762e78890b\tevents/2026-12.json\u0000100644 blob 46e56f1d2058290afbdcde6c345253252e25a284\tstories/a.json\u0000100644 blob 52e142ddcfa8aa0f586d69b5009bc95851edfbfd\tstories/b.json\u0000100644 blob a825f04ca7b3a3071c404e604a97299fb45bde1c\tstories/c.json\u0000100644 blob 66d57f08485a960151a5cfd285a24af92020564b\tstories/d.json\u0000100644 blob dde499c1d8d51fe51f3815a74f691701361db6a3\tstories/u.json\u0000100644 blob 24159491171830392de5ce443d2aa8f4d7e3051c\tversion.json\u0000",
           "tree": "53bca594708b55d8"
         },
         {
@@ -498,9 +498,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\nc291f01d6dc425ca24a8f6e3b26eef762e78890b\n46e56f1d2058290afbdcde6c345253252e25a284\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd\na825f04ca7b3a3071c404e604a97299fb45bde1c\n66d57f08485a960151a5cfd285a24af92020564b\ndde499c1d8d51fe51f3815a74f691701361db6a3\n27a6070438b18d4e96b20743591c84bb63dad31f\n",
+          "input": "cb71385c1c50dd5b737d6acc158abf1898316623\ne873b4f5a290a3114475947aea78a3a5779b023e\nc291f01d6dc425ca24a8f6e3b26eef762e78890b\n46e56f1d2058290afbdcde6c345253252e25a284\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd\na825f04ca7b3a3071c404e604a97299fb45bde1c\n66d57f08485a960151a5cfd285a24af92020564b\ndde499c1d8d51fe51f3815a74f691701361db6a3\n24159491171830392de5ce443d2aa8f4d7e3051c\n",
           "ok": true,
-          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\nc291f01d6dc425ca24a8f6e3b26eef762e78890b blob 517\n[\n  {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"u\",\n        \"kind\": \"story\"\n      },\n      \"value\": 3\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"u\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"b\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"b\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n46e56f1d2058290afbdcde6c345253252e25a284 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd blob 211\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\na825f04ca7b3a3071c404e604a97299fb45bde1c blob 330\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"finished\": [\n      \"1\"\n    ],\n    \"phase\": \"2\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"status\": \"running\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n66d57f08485a960151a5cfd285a24af92020564b blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"done\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\ndde499c1d8d51fe51f3815a74f691701361db6a3 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n27a6070438b18d4e96b20743591c84bb63dad31f blob 20\n{\n  \"version\": 14\n}\n\n",
+          "out": "cb71385c1c50dd5b737d6acc158abf1898316623 blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  }\n}\n\ne873b4f5a290a3114475947aea78a3a5779b023e blob 136\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  }\n}\n\nc291f01d6dc425ca24a8f6e3b26eef762e78890b blob 517\n[\n  {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"u\",\n        \"kind\": \"story\"\n      },\n      \"value\": 3\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"u\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"b\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"b\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n46e56f1d2058290afbdcde6c345253252e25a284 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n52e142ddcfa8aa0f586d69b5009bc95851edfbfd blob 211\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\na825f04ca7b3a3071c404e604a97299fb45bde1c blob 330\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"finished\": [\n      \"1\"\n    ],\n    \"phase\": \"2\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"status\": \"running\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n66d57f08485a960151a5cfd285a24af92020564b blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"done\"\n  },\n  \"priority\": {\n    \"at\": \"2026-01-02T03:04:05.000Z\",\n    \"by\": \"user\",\n    \"value\": 1\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\ndde499c1d8d51fe51f3815a74f691701361db6a3 blob 212\n{\n  \"created\": \"2026-01-02T03:04:05.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-07T10:00:00.000Z\",\n    \"by\": \"user\",\n    \"value\": 3\n  },\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n24159491171830392de5ce443d2aa8f4d7e3051c blob 20\n{\n  \"version\": 15\n}\n\n",
           "tree": "53bca594708b55d8"
         },
         {
