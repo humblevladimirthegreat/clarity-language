@@ -1,10 +1,7 @@
 ---
 {
   "epic": "follow-ups.md",
-  "after": [
-    "run-background-waits",
-    "recall-check-back-on"
-  ],
+  "after": [],
   "related": [],
   "effort": "medium",
   "size": 1,
