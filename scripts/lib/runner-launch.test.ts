@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { spawn } from "node:child_process";
+import { type spawn, type SpawnOptions, spawn as realSpawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -94,7 +94,7 @@ describe("launchRunner", () => {
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     const env = stub.calls[0]!.options["env"] as NodeJS.ProcessEnv;
     assert.deepEqual(stub.calls.map((c) => ({ ...c, options: { ...c.options, env: undefined } })), [
-      { command: join(root, "node_modules", ".bin", "tsx"), args: ["scripts/run-queue.ts", "--transport", "process"], options: { cwd: root, detached: true, stdio: "ignore", env: undefined } },
+      { command: process.execPath, args: ["--import", "tsx", "scripts/run-queue.ts", "--transport", "process"], options: { cwd: root, detached: true, stdio: "ignore", env: undefined } },
     ]);
     assert.equal("RUN_QUEUE_CHILD" in env, false);
     assert.equal("RUN_QUEUE_RELOADED" in env, false);
@@ -106,7 +106,7 @@ describe("launchRunner", () => {
     const stub = stubSpawn();
     seedSettings(root, limitsOf({ stories: 2, skipRetro: true }));
     assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
-    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro", "--transport", "process"]);
+    assert.deepEqual(stub.calls[0]!.args, ["--import", "tsx", "scripts/run-queue.ts", "--skip-retro", "--transport", "process"]);
   });
 
   it("passes the stored transport on a start, so a start keeps the one the settings set", () => {
@@ -114,7 +114,7 @@ describe("launchRunner", () => {
       const stub = stubSpawn();
       seedSettings(root, limitsOf({ stories: 2, transport }));
       assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
-      assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--transport", transport]);
+      assert.deepEqual(stub.calls[0]!.args, ["--import", "tsx", "scripts/run-queue.ts", "--transport", transport]);
     }
   });
 
@@ -139,7 +139,7 @@ describe("launchRunner", () => {
     seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
-    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
+    assert.deepEqual(stub.calls[0]!.args, ["--import", "tsx", "scripts/run-queue.ts", "--resume"]);
   });
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
@@ -176,7 +176,7 @@ describe("launchRunner", () => {
     seedDump(root, { stories: withParks(true), epics: seeded.epics });
     seedSettings(root, limitsOf({ stories: 2 }));
     assert.equal(launchRunner(root, { resume: true, spawn: stub.spawn }).ok, true);
-    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
+    assert.deepEqual(stub.calls[0]!.args, ["--import", "tsx", "scripts/run-queue.ts", "--resume"]);
   });
 
   it("refuses a resume, naming the record, when a record in the store does not parse", () => {
@@ -204,9 +204,10 @@ describe("launchRunner", () => {
   });
 
   it("bug O: survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
-    // No node_modules/.bin/tsx under the temp root, so the real spawn fails with ENOENT after it returns.
+    // The real spawn, into a working directory that is not there, so it fails with ENOENT after it returns.
+    const missing = ((command: string, args: string[], options: SpawnOptions) => realSpawn(command, args, { ...options, cwd: join(root, "missing") })) as typeof spawn;
     seedSettings(root, limitsOf({ stories: 2 }));
-    const out = launchRunner(root, { resume: false });
+    const out = launchRunner(root, { resume: false, spawn: missing });
     assert.deepEqual(out, { ok: false, message: "the runner did not start; its log is tmp/logs/queue/runner.log" });
     const log = runnerLogPath(root);
     for (let i = 0; i < 100 && !(existsSync(log) && readFileSync(log, "utf8").includes("ENOENT")); i++) await new Promise((r) => setTimeout(r, 20));

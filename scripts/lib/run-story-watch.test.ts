@@ -260,7 +260,7 @@ describe("the watcher's default restart", () => {
       }) as unknown as typeof spawn;
       assert.equal(restartWatcher(root, "w", "3:4", fake), 4242);
       assert.equal(spawned.length, 1);
-      assert.deepEqual(spawned[0]!.args, ["scripts/run-story.ts", "--watch", "w"]);
+      assert.deepEqual(spawned[0]!.args, ["--import", "tsx", "scripts/run-story.ts", "--watch", "w"]);
       assert.equal(spawned[0]!.options.detached, true);
       assert.equal(spawned[0]!.options.env?.[STORE_RESTART_ENV], "3:4");
       assert.equal(watcherPid(root, "w"), 4242);

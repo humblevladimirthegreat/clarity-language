@@ -44,8 +44,9 @@ export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
 /** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
 export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
 
-const DEFAULT_BUILD = "node_modules/.bin/tsx scripts/verify.ts --baseline";
-const DEFAULT_SAVE = "node_modules/.bin/tsx scripts/engine-diff.ts --save";
+// One `node` with the tsx loader (scripts/lib/tsx-child.ts), with no launcher process above it.
+const DEFAULT_BUILD = "node --import tsx scripts/verify.ts --baseline";
+const DEFAULT_SAVE = "node --import tsx scripts/engine-diff.ts --save";
 const BASELINE_REL = "tmp/state/verify-baseline.json";
 const ENGINE_RECORD_REL = "tmp/state/engine-diff.json";
 const ENGINE_RUN_REL = "tmp/state/engine-diff-run.json";
