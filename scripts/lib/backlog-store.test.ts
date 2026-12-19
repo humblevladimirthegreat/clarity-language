@@ -785,3 +785,27 @@ describe("the upgrade from version 13 to 14", () => {
     assert.deepEqual(dumpOf(bare.file), { ...bare.dump, version: 14 });
   });
 });
+
+describe("the upgrade from version 15 to 16", () => {
+  afterEach(cleanup);
+
+  it("keeps every record as it was, and the new version takes a spent entry marked interrupted", () => {
+    const spent = [{ id: "runner-1", step: "phase-2", points: 1.5, usd: 4 }];
+    const record = (entries: unknown[]): Record<string, unknown> => ({ life: { status: "running", spent: entries }, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {} });
+    const dump: StoreDump = { ...sampleDump(), version: 15, stories: { a: record(spent) } };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 15 }).close();
+    assert.deepEqual(upgradeStore(file, { version: 16 }), { from: 15, to: 16, lines: [] });
+    const marked: StoreDump = { ...dump, version: 16, stories: { a: record([{ ...spent[0], interrupted: true }]) } };
+    const next = join(tempDir(), "next.db");
+    createStore(next, laxRules, marked, { version: 16 }).close();
+    for (const [f, want] of [[file, { ...dump, version: 16 }], [next, marked]] as const) {
+      const store = openStore(f, laxRules, { version: 16 });
+      try {
+        assert.deepEqual(store.dump(), want);
+      } finally {
+        store.close();
+      }
+    }
+  });
+});

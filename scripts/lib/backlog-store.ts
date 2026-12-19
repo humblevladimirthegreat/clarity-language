@@ -132,6 +132,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   12: lastMark,
   13: cutMarksInRecords,
   14: stepCellsField,
+  15: interruptedMark,
 };
 
 /**
@@ -169,6 +170,13 @@ function lastMark(): void {}
  * a record that holds them.
  */
 function stepCellsField(): void {}
+
+/**
+ * The step from version 15: a `spent` entry may hold `interrupted`, the mark of a phase that ended partway because its
+ * driver was lost. Every version-15 record is already valid, so the step changes nothing; the raise keeps code that
+ * knows only version 15 from refusing a record that holds it.
+ */
+function interruptedMark(): void {}
 
 /**
  * The step from version 13: a story's record may hold `cut`, its cut mark, and `paused`, its pause. Each cut mark the
