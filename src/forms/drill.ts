@@ -16,6 +16,7 @@ import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { actWordJob } from "../parse/word-codes.js";
 import { wordParserFor } from "../parse/word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -35,7 +36,7 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -274,7 +275,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const tables = tradedTables(set, cycleOf(traded), ctx);
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
-    if (respelled === item.text || hasUnreadWord(item.text)) continue;
+    if (respelled === item.text || hasUnreadWord(item.text) || madeActHomograph(item.text, inventory, tables.inventory)) continue;
     result.texts += 1;
     const diff = await firstDifference(item, respelled, inventory, tables, ctx);
     if (!diff) continue;
@@ -294,6 +295,16 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
  */
 function hasUnreadWord(text: string): boolean {
   return textWords(text).some(({ word, inSpan }) => !inSpan && !tryParseWord(word));
+}
+
+/**
+ * Whether the trade respells a word of the text onto an act, stance or polar word it was not: those sets spell their
+ * words whole (`actWordJob`), so a trade of a part they are made of leaves them as written, and a word it respells onto
+ * one (`yan`, a turn-series call on **-n**, as `yal` when **-n** is written **-l**) is a homograph the trade made, which
+ * no reading tells apart; the drill leaves the text out.
+ */
+function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
+  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(next, inventory) !== undefined && actWordJob(word, defaultFormInventory()) === undefined);
 }
 
 /** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */
