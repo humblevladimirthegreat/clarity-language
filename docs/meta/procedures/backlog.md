@@ -204,7 +204,7 @@ When a standing epic's **Source:** file has [urgent items](#follow-ups) and no u
 3. A standing epic ranks by its stories, as any epic; with none ready, it is passed over. `next` never writes a story: a [refill](standing-epics.md#refill) is a lone story someone wrote, and it ranks by its own priority.
 4. When the item has nothing to return, `next` passes it over for the next item by priority and logs it with each story's block, or, for a standing epic, that nothing is ready; `--explain` prints that walk. A block that waits on the user, such as an epic refining, then shows in the log and in the runner's `--status` instead of holding the queue.
 
-With no ready story anywhere, `next` names none, and the runner exits with the blocks it found ([stops](queues.md#stops)).
+With no ready story anywhere, `next` names none, and the runner [idles](queues.md#idling), logging the blocks it found. Every view of the next story counts the session builds' claims against `parallel` as the runner does ([slots](queues.md#slots)): with no room left, or at `parallel` `0`, each says why nothing starts (`now: none, parallel 0 starts no story`).
 
 A **standing epic** writes its own stories: how to write one, its refill, its auditor and its kinds are on [standing-epics.md](standing-epics.md).
 

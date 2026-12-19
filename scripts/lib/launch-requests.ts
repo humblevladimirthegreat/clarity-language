@@ -24,7 +24,7 @@ export const POLL_MS = 2_000;
 /**
  * `conduct`'s exit when its launch request was given up on the driver session's side (`LaunchOutcome`): no fault of
  * the story's, so the runner records no stop, waits in the story's slot for a driver and launches the phase again as
- * its rest (queues.md#the-driver-session).
+ * its rest (queues.md#an-ended-phase).
  */
 export const DRIVER_EXIT = 3;
 /** A request id: the story, the role, a phase or tag, and a random part; what file names and prompts carry. */
@@ -315,8 +315,8 @@ export const realClock: LaunchClock = { now: () => Date.now(), sleep: (ms) => ne
 
 /**
  * How a launch request ended: its response, or why the runner gave it up. Every way to give one up is the driver
- * session's (none there, a request it never took, a heartbeat gone quiet), never the story's: the runner stops itself
- * on one, not the story (queues.md#stops).
+ * session's (none there, a request it never took, a heartbeat gone quiet), never the story's: the runner records no
+ * stop on one, and the story waits in its slot for a driver, then runs the step again (queues.md#the-driver-session).
  */
 export type LaunchOutcome = { ok: true; response: LaunchResponse } | { ok: false; reason: string };
 

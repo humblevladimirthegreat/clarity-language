@@ -276,7 +276,7 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
-  /** With `rest`, the phase ended partway, with no report, when its driver was lost (`--ended`, queues.md#the-driver-session). */
+  /** With `rest`, the phase ended partway, with no report, when its driver was lost (`--ended`, queues.md#an-ended-phase). */
   ended?: boolean | undefined;
   /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
   final: boolean;
@@ -324,7 +324,7 @@ async function waitHere(tr: QueueRun, id: string, at: string, reason: string, li
 /**
  * Story `id`'s phase `phase`, or its fix, ended partway when the driver session's side gave its launch up (`what`):
  * the story waits in its slot, the phase as it is, and a later pass launches it as its rest under `--ended`
- * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (queues.md#the-driver-session).
+ * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (queues.md#an-ended-phase).
  */
 async function endedWait(tr: QueueRun, id: string, phase: PhaseName, what: string): Promise<void> {
   await waitHere(tr, id, `phase ${phase} (rest)`, DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);

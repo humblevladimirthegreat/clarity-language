@@ -12,8 +12,8 @@
 // effect there. A run needs a limit in the store or on the command line.
 //
 // Before each story the runner carries on a story already under way (a stopped one only on a resume), then a story parked mid-run whose decisions are settled, else asks
-// `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story: make the run worktree, run each phase through `conduct` (a phase owner)
+// `next`, logging each item passed over with its blocks; with none to start and no slot busy it idles, polling, and
+// logs why once each time the reason changes, its blocks included (queues.md#idling). For each story: make the run worktree, run each phase through `conduct` (a phase owner)
 // once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
