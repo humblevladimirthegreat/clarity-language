@@ -77,6 +77,7 @@ HANDOFF
 - Checks: verify: PASS …
 - Inefficient: none
 - Same fix again: none
+- Approach check: none
 - Resized: none
 ```
 
@@ -85,6 +86,7 @@ HANDOFF
 - **`- Checks:`** the phase's final verify line.
 - **`- Inefficient:`** anything wasteful in the phase, or `none`.
 - **`- Same fix again:`** each root-cause idea the phase wrote by [the same-fix-again rule](conducting.md#same-fix-again), or `none`. The runner reads a report with no such line as `none`.
+- **`- Approach check:`** what [the approach check](conducting.md#approach-check) found, in the words its section gives, or `none`. The retro reads it.
 - **`- Resized:`** phase 1 only: the old and the new size and the cost the map found ([preflight](conducting.md#phases)), or `none`. When it resized, it also names each open story of the epic that the owner judges does the same kind of work, from their titles and Definitions of Done only, as a hint for the [retro](queues.md#retro-and-optimize), which resizes them; the owner does not.
 - **`- Split:`** only on a `DONE` from the final phase that cut the story at a landable end ([the cut at the phase cap](conducting.md#cap-cut)): the id of the new story that takes the rest. The runner takes it only on a `DONE` from the phase the `phaseCap` allows last, naming a story file on the run branch whose `from` names the story; any other `- Split:` stops the story with the reason ([the loop](queues.md#the-loop), step 5).
 
