@@ -1,5 +1,12 @@
 {
   "created": "2026-12-19T18:31:52.227Z",
+  "cut": {
+    "at": "2026-12-19T21:52:38.462Z",
+    "by": "agent",
+    "phase": "2",
+    "reason": "user decision 1 (b): land at C1; C2 and C3 go to the rest story, whose after names forms-words-spelled-once (the general change, written in phase 1's rest)",
+    "rest": "story"
+  },
   "life": {
     "costs": [
       {
@@ -7,12 +14,34 @@
         "phase": "1",
         "units": 0,
         "usd": 7.76
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.63
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.17
       }
     ],
-    "finished": [],
-    "phase": "1",
+    "end": {
+      "at": "2026-12-19T22:03:20.478Z",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "retro",
+      "tip": "c21978f0d5b18e2bb64319abec649a245bdce69b"
+    },
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "2",
     "phases": [
-      "1"
+      "1",
+      "2"
     ],
     "rest": true,
     "sessions": [
@@ -52,9 +81,59 @@
         "id": "runner-2",
         "step": "rebase before phase 1, the user's decisions",
         "usd": 0.27
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 1.63
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.63
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 1.17
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.17
       }
     ],
-    "status": "running",
+    "status": "finishing",
     "takenUp": "2026-12-19T19:44:36.679Z"
   },
   "priority": {
@@ -74,5 +153,11 @@
     }
   ],
   "skipRetro": false,
-  "staged": {}
+  "staged": {
+    "forms-inner-role-letters": {
+      "at": "2026-12-19T22:03:20.323Z",
+      "by": "runner",
+      "value": 2.501
+    }
+  }
 }

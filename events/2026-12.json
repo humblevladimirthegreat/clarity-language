@@ -99093,5 +99093,535 @@
       "id": "mem-guard-floor-and-admission",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T21:52:38.479Z",
+    "by": "agent",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "cut-set",
+      "mark": {
+        "at": "2026-12-19T21:52:38.462Z",
+        "by": "agent",
+        "reason": "user decision 1 (b): land at C1; C2 and C3 go to the rest story, whose after names forms-words-spelled-once (the general change, written in phase 1's rest)",
+        "rest": "story"
+      }
+    },
+    "seq": 5328,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:53:57.889Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "phase-started"
+    },
+    "seq": 5329,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:57:01.107Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.63
+      },
+      "finished": "1",
+      "id": "forms-role-letter-readers",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 1.63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.63
+      }
+    },
+    "seq": 5330,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:57:07.282Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 5331,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:57:11.596Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "cut-set",
+      "mark": {
+        "at": "2026-12-19T21:52:38.462Z",
+        "by": "agent",
+        "phase": "2",
+        "reason": "user decision 1 (b): land at C1; C2 and C3 go to the rest story, whose after names forms-words-spelled-once (the general change, written in phase 1's rest)",
+        "rest": "story"
+      }
+    },
+    "seq": 5332,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:58:29.346Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "phase-started"
+    },
+    "seq": 5333,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:58:33.795Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 2.29
+      },
+      "finished": "4",
+      "id": "runner-pause-now",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 2.29
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 2.29
+      }
+    },
+    "seq": 5334,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:58:33.911Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "finishing"
+    },
+    "seq": 5335,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T21:58:33.945Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T21:58:33.936Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "retro",
+      "tip": "74cfd057bf07d0381340e9147d99c6f49c95cdc8"
+    },
+    "seq": 5336,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:03:16.692Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "phase-started"
+    },
+    "seq": 5337,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:03:20.323Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "priority-staged",
+      "story": "forms-inner-role-letters",
+      "value": 2.501
+    },
+    "seq": 5338,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:03:20.337Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.17
+      },
+      "finished": "2",
+      "id": "forms-role-letter-readers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 1.17
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.17
+      }
+    },
+    "seq": 5339,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:03:20.449Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-role-letter-readers",
+      "kind": "finishing"
+    },
+    "seq": 5340,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:03:20.486Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:03:20.478Z",
+      "id": "forms-role-letter-readers",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "retro",
+      "tip": "c21978f0d5b18e2bb64319abec649a245bdce69b"
+    },
+    "seq": 5341,
+    "subject": {
+      "id": "forms-role-letter-readers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:05:45.029Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 2.01
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.01
+      }
+    },
+    "seq": 5342,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:05:45.058Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:05:45.050Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "rebase",
+      "tip": "bc38b49159bf89feebbcd2cd40f04e1331ca60eb"
+    },
+    "seq": 5343,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:05:45.128Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:05:45.121Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "rebase",
+      "tip": "9558504a1a3ec8936a13c299e78d29aaf6669a07"
+    },
+    "seq": 5344,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:07:02.065Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "session-added",
+      "session": "a3b1bf49b1c6a5207"
+    },
+    "seq": 5345,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:07:02.093Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:07:02.084Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "verify",
+      "tip": "64767dc8b642e969df176c32164521e67f3ebda0"
+    },
+    "seq": 5346,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:09:47.324Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-pause-now",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 0.28
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.28
+      }
+    },
+    "seq": 5347,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:09:47.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:09:47.401Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "a3c83ac562754c89d1cbcbd8e907f1f2f183f8db",
+      "step": "merge",
+      "tip": "64767dc8b642e969df176c32164521e67f3ebda0"
+    },
+    "seq": 5348,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:09:47.966Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:09:47.952Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "c7a8e553a81f00b085c160c47e44352b49269c5c",
+      "step": "fold",
+      "tip": "64767dc8b642e969df176c32164521e67f3ebda0"
+    },
+    "seq": 5349,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:09:48.469Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T22:09:48.453Z",
+      "id": "runner-pause-now",
+      "kind": "step-begun",
+      "main": "c7a8e553a81f00b085c160c47e44352b49269c5c",
+      "step": "cleanup",
+      "tip": "64767dc8b642e969df176c32164521e67f3ebda0"
+    },
+    "seq": 5350,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T22:09:49.394Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 32,
+        "files_changed": 75,
+        "lines": {
+          "backlog": {
+            "added": 104,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 791,
+            "moved": 0,
+            "removed": 243
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 24,
+            "moved": 0,
+            "removed": 16
+          },
+          "other": {
+            "added": 7275,
+            "moved": 50,
+            "removed": 7248
+          },
+          "test": {
+            "added": 334,
+            "moved": 0,
+            "removed": 24
+          }
+        },
+        "lines_added": 8528,
+        "lines_modified": 7491,
+        "lines_removed": 7532
+      },
+      "id": "runner-pause-now",
+      "kind": "done"
+    },
+    "seq": 5351,
+    "subject": {
+      "id": "runner-pause-now",
+      "kind": "story"
+    }
   }
 ]
