@@ -16,6 +16,7 @@
 | `zazozon vowurol thudathum blugorum grugel.` | a sake word | `z-Azozon \| v-walk \| [th-sake-unmet-modifiable \| [bl-hour \| g-minus-three]]` |
 | `zazozon hwuvam blugorum grugel vowurol.` | a say word | `z-Azozon \| [h-episode-event-ALLOW-said \| [bl-hour \| g-minus-three]] \| v-walk` |
 | `zazozon thahum blugorum grugel vowurol.` | *because* | `z-Azozon \| [th-because \| [bl-hour \| g-minus-three]] \| v-walk` |
+| `zazozon th+70 blugorum grugel vowurol.` | a numeric-prefix `/th/` word (keyed `slot:th`, outside `offsetHost`'s speaker-attitude slot) | `z-Azozon \| [th-70-percent-likely \| [bl-hour \| g-minus-three]] \| v-walk` |
 
 A learner who writes one of these gets no error and no dated claim.
 

@@ -13,6 +13,8 @@ The realizer writes a new-member frame (`slot:newMember`) with the hook whose la
 - `listSharedDetails`, the SHARED details of a list in a role (`3f91d3d55`, `realizer-gaps-stances-joins` U5: the hooked source on an everything join);
 - `nounDetails`, the details on each role's noun and on the nouns they host (`rulings-realizer-unread-forms` C3, the commit *a join on -r with no items in a statement, tone-marked, as a noun's hook landmark or in a clause join*: `zodozel om blar vowurol.`).
 
+A follow-up of 2026-12-17 (`prose-in-step-judge-beginner`, phase 5) found one more: a new member on a noun's hook landmark, `zodozel om blodozel vowurol.`, gives `slot:newMember: frame slot:newMember`, since `hostedNewMember` looks only at clause details.
+
 Each fix adds one more place to search, and `hostedNewMember` and `unspecifiedMemberOf` search different subsets of them. The next place a hook can carry a landmark (a hook on a list part's noun, a detail of a predicate noun, a relation's hosted phrase) will fail as `gap:noRule` until another lookup is added.
 
 ## Sketch
