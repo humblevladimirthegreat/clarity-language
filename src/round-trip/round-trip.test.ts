@@ -5,8 +5,9 @@
  * the files to the new counts (`npm run round-trip -- --lower`).
  */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
+import { warmRealizer } from "../forms/lean-test-tables.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
@@ -14,6 +15,8 @@ import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn, TurnRejected } from "./corpus.js";
 import { formatKeys } from "./ratchet-files.js";
 import { checkRatchet, differenceIndex, firstDifference, gapsInTurn, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+
+before(warmRealizer);
 
 const tables = loadDefaultTables();
 
