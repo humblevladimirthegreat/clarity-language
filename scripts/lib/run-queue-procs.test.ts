@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { replay, replayAsync } from "./git-replay.ts";
 import { SCENES, T0 } from "./git-scenes/run-queue-procs.ts";
 import { mockGit } from "./git-mock.ts";
 import { launchesDir, launchNote, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
-import { agentLogPath, childEnv, endStoryPhase, killStory, resultPath, runAgent, subagentSpans, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
+import { agentLogPath, childEnv, endStoryPhase, killStory, listProcs, type ProcEntry, type ProcTable, resultPath, runAgent, subagentSpans, sweepProcs, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
 
 describe("run-queue procs: git's readers", () => {
   it("reads status entries, changed files and a remote tip: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
@@ -204,7 +204,50 @@ function steppedClock(): LaunchClock {
   return { now: () => now, sleep: (ms) => new Promise((resolve) => setTimeout(() => resolve(void (now += ms)), 5)) };
 }
 
+/** A faked process table holding `procs`: each kill is recorded in `killed`, and one of a pid in `gone` fails as a process already gone. */
+function procTable(procs: ProcEntry[], gone: readonly number[] = []): ProcTable & { killed: string[] } {
+  const killed: string[] = [];
+  return {
+    killed,
+    list: () => procs,
+    kill: (pid, signal) => {
+      if (gone.includes(pid)) throw Object.assign(new Error("kill ESRCH"), { code: "ESRCH" });
+      killed.push(`${pid} ${signal}`);
+    },
+  };
+}
+
 describe("run-queue procs: ending one story's phase", () => {
+  it("sweepProcs signals each process whose cwd lies in a checkout, but this one, a spared one and one already gone", () => {
+    const table = procTable(
+      [
+        { pid: 11, cwd: "/m/tmp/worktrees/run-a" },
+        { pid: 12, cwd: "/m/tmp/worktrees/run-a/scripts" },
+        { pid: 13, cwd: "/m/tmp/worktrees/run-ab" },
+        { pid: 14, cwd: "/m/tmp/worktrees/run-a.C1" },
+        { pid: 15, cwd: "/m" },
+        { pid: process.pid, cwd: "/m/tmp/worktrees/run-a" },
+        { pid: 16, cwd: "/m/tmp/worktrees/run-a" },
+        { pid: 17, cwd: "/m/tmp/worktrees/run-a" },
+      ],
+      [17],
+    );
+    assert.deepEqual(sweepProcs(["/m/tmp/worktrees/run-a", "/m/tmp/worktrees/run-a.C1"], table, new Set([16])), [11, 12, 14]);
+    assert.deepEqual(table.killed, ["11 SIGTERM", "12 SIGTERM", "14 SIGTERM"]);
+  });
+
+  it("listProcs reads each numbered process's cwd, skipping one whose cwd does not read, and an empty list with no /proc", () => {
+    const proc = mkdtempSync(join(tmpdir(), "rqp-proc-"));
+    try {
+      for (const name of ["12", "13", "self"]) mkdirSync(join(proc, name));
+      symlinkSync("/some/cwd", join(proc, "12", "cwd"));
+      assert.deepEqual(listProcs(proc), [{ pid: 12, cwd: "/some/cwd" }]);
+      assert.deepEqual(listProcs(join(proc, "none")), []);
+    } finally {
+      rmSync(proc, { recursive: true, force: true });
+    }
+  });
+
   it("killStory ends only its story's process groups", async () => {
     const [a, b, none] = [await sleeper("rqp-a"), await sleeper("rqp-b"), await sleeper("rqp-none")];
     try {
@@ -219,14 +262,19 @@ describe("run-queue procs: ending one story's phase", () => {
 
   it("under the process transport, ends the story's groups and waits for them to close", async () => {
     const child = await sleeper("rqp-c");
-    assert.deepEqual(await endStoryPhase("/nowhere", "rqp-c", { transport: "process", clock: steppedClock() }), { ended: true, line: "story rqp-c's processes ended: 1 process group sent SIGTERM" });
+    // The story's own group leader is spared by the sweep, which signals the leaf's command left in a unit worktree.
+    const table = procTable([{ pid: child.pid!, cwd: "/w/run" }, { pid: 99_001, cwd: "/w/unit/x" }, { pid: 99_002, cwd: "/elsewhere" }]);
+    const out = await endStoryPhase("/nowhere", "rqp-c", { transport: "process", clock: steppedClock(), checkouts: ["/w/run", "/w/unit"], procs: table });
+    assert.deepEqual(out, { ended: true, line: "story rqp-c's processes ended: 1 process group sent SIGTERM; 1 other process in its checkouts sent SIGTERM" });
     assert.equal(child.signalCode, "SIGTERM");
+    assert.deepEqual(table.killed, ["99001 SIGTERM"]);
+    assert.deepEqual(await endStoryPhase("/nowhere", "rqp-c", { transport: "process", clock: steppedClock(), procs: procTable([]) }), { ended: true, line: "no process group of story rqp-c was running" });
   });
 
   it("under the process transport, gives up on a group still running after the wait", async () => {
     const child = await sleeper("rqp-d", true);
     try {
-      const out = await endStoryPhase("/nowhere", "rqp-d", { transport: "process", clock: steppedClock(), waitMs: 3 * 60_000, pollMs: 60_000 });
+      const out = await endStoryPhase("/nowhere", "rqp-d", { transport: "process", clock: steppedClock(), waitMs: 3 * 60_000, pollMs: 60_000, procs: procTable([]) });
       assert.deepEqual(out, { ended: false, line: "story rqp-d's processes did not end: 1 of 1 still running 3 min after SIGTERM" });
     } finally {
       killStory("rqp-d", "SIGKILL");
@@ -234,7 +282,7 @@ describe("run-queue procs: ending one story's phase", () => {
     }
   });
 
-  it("under the session transport, answers a request no driver took and ends its launch-log line", async () => {
+  it("under the session transport, answers a request no driver took, ends its launch-log line, and sweeps the story's checkouts", async () => {
     const root = mkdtempSync(join(tmpdir(), "rqp-end-"));
     try {
       const dir = launchesDir(root);
@@ -243,8 +291,11 @@ describe("run-queue procs: ending one story's phase", () => {
       writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "run-merger", story: "rqp-e", proposal: "rqp-e.md", session: "rqp-e-run-merger-x1", start: new Date(T0).toISOString(), head_start: null, transport: "session" })}\n`);
       // A request file may hold its prompt itself (one from before prompt files), which spares the prompt file here.
       writeFileSync(join(dir, "rqp-e-run-merger-x1.request.json"), JSON.stringify({ ...sessionRequest("rqp-e-run-merger-x1", "rqp-e"), runs }));
-      const out = await endStoryPhase(root, "rqp-e", { transport: "session", clock: steppedClock() });
-      assert.deepEqual(out, { ended: true, line: "story rqp-e's launches ended: answered rqp-e-run-merger-x1, which no driver had taken" });
+      // A gate's npm and a leaf's command, both outside any group the runner tracks, run in the story's checkouts.
+      const table = procTable([{ pid: 99_003, cwd: join(root, "tmp", "worktrees", "rqp-e") }, { pid: 99_004, cwd: "/u/rqp-e.C2/scripts" }]);
+      const out = await endStoryPhase(root, "rqp-e", { transport: "session", clock: steppedClock(), checkouts: [join(root, "tmp", "worktrees", "rqp-e"), "/u/rqp-e.C2"], procs: table });
+      assert.deepEqual(out, { ended: true, line: "story rqp-e's launches ended: answered rqp-e-run-merger-x1, which no driver had taken; 2 other processes in its checkouts sent SIGTERM" });
+      assert.deepEqual(table.killed, ["99003 SIGTERM", "99004 SIGTERM"]);
       const line = JSON.parse(readFileSync(runs, "utf8"));
       assert.deepEqual([line.session, line.end, line.exit], ["rqp-e-run-merger-x1", new Date(T0).toISOString(), 1]);
     } finally {

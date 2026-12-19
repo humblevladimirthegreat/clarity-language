@@ -6,9 +6,9 @@
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import { z } from "zod";
 
@@ -117,36 +117,111 @@ export function killStory(id: string, signal: NodeJS.Signals = "SIGTERM"): numbe
 /** How long `endStoryPhase` waits for a story's processes to close, or the driver to answer its cancels: 10 minutes. */
 export const END_WAIT_MS = CANCEL_WAIT_MS;
 
+/** A process on the machine as the sweep reads it: its pid and its working directory. */
+export type ProcEntry = { pid: number; cwd: string };
+
+/** What the sweep of `endStoryPhase` reaches: the machine's processes (`listProcs`) and the signal it sends; a test fakes both. */
+export type ProcTable = { list: () => ProcEntry[]; kill: (pid: number, signal: NodeJS.Signals) => void };
+
 /**
- * Ends story `id`'s phase under way at once, leaving the other slots' stories running, for a cut `--now` or an abort.
- * Under the session transport it cancels the story's launch requests in the main checkout `root`'s launches folder
- * (`cancelStoryLaunches`: the driver stops each agent and answers `done --error cancelled`; one no driver took the
- * runner answers itself, ending its launch-log line with exit 1), and leaves its `conduct` to read its answer and exit.
- * Under the process transport it ends the story's process groups (`killStory`) and waits for them to close. Either
- * way it gives up after `waitMs` (`END_WAIT_MS`); `ended` says whether the phase ended, and `line` what happened, for
- * the runner's log. `clock` stands in for the real clock and pause in a test, `launches` for the launches folder.
+ * Every process whose working directory this user may read, from `proc` (`/proc`, Linux): its pid and cwd. A process
+ * that has gone, or another user's, is left out; with no `/proc` (macOS) the list is empty, so the sweep ends nothing.
+ */
+export function listProcs(proc = "/proc"): ProcEntry[] {
+  let names: string[];
+  try {
+    names = readdirSync(proc);
+  } catch (e) {
+    // fallback: optional data: a system with no /proc, where only the story's own process groups are ended
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    return [];
+  }
+  const out: ProcEntry[] = [];
+  for (const name of names) {
+    if (!/^\d+$/.test(name)) continue;
+    try {
+      out.push({ pid: Number(name), cwd: readlinkSync(join(proc, name, "cwd")) });
+    } catch (e) {
+      // fallback: a process already gone, or another user's, whose cwd is not ours to read
+      if (!["ENOENT", "EACCES", "EPERM", "ESRCH"].includes((e as NodeJS.ErrnoException).code ?? "")) throw e;
+    }
+  }
+  return out;
+}
+
+/** The machine's real process table: `listProcs` and `process.kill`. */
+export const REAL_PROCS: ProcTable = { list: () => listProcs(), kill: (pid, signal) => void process.kill(pid, signal) };
+
+/**
+ * Sends SIGTERM to each process of `table` whose working directory lies in one of `dirs` (a story's run worktree and
+ * its unit worktrees), but this process and the pids in `spare`: what a leaf's or an owner's command left running
+ * outside the process groups the runner tracks, or under the session transport in the driver's tree. Returns the pids
+ * it signalled; one gone meanwhile is left out.
+ */
+export function sweepProcs(dirs: readonly string[], table: ProcTable, spare: ReadonlySet<number> = new Set()): number[] {
+  const roots = dirs.map((d) => resolve(d));
+  const inside = (cwd: string): boolean => roots.some((r) => cwd === r || cwd.startsWith(`${r}/`));
+  const signalled: number[] = [];
+  for (const { pid, cwd } of table.list()) {
+    if (pid === process.pid || spare.has(pid) || !inside(cwd)) continue;
+    try {
+      table.kill(pid, "SIGTERM");
+      signalled.push(pid);
+    } catch (e) {
+      // fallback: a process already gone
+      if ((e as NodeJS.ErrnoException).code !== "ESRCH") throw e;
+    }
+  }
+  return signalled;
+}
+
+/** The pids of story `id`'s running children, each its process group's leader (`track`). */
+function storyPids(id: string): Set<number> {
+  return new Set([...active].flatMap(([child, story]) => (story === id && child.pid ? [child.pid] : [])));
+}
+
+/** The words a sweep that signalled `pids` adds to `endStoryPhase`'s line: none when it signalled none. */
+function sweptWords(pids: readonly number[]): string {
+  return pids.length ? `; ${pids.length} other process${pids.length === 1 ? "" : "es"} in its checkouts sent SIGTERM` : "";
+}
+
+/**
+ * Ends story `id`'s step under way at once, leaving the other slots' stories running: for a cut `--now` or an abort,
+ * and for a pause now or a slot a lowering with `now` owes, whichever step it is (a phase owner or its fix, the gate,
+ * the retro, the optimization applier, the auditor). Under the session transport it cancels the story's launch
+ * requests in the main checkout `root`'s launches folder (`cancelStoryLaunches`: the driver stops each agent and
+ * answers `done --error cancelled`; one no driver took the runner answers itself, ending its launch-log line with exit
+ * 1), and leaves its `conduct` to read its answer and exit. Under the process transport it ends the story's process
+ * groups (`killStory`) and waits for them to close. Under both it then sends SIGTERM to each other process whose
+ * working directory lies in one of `checkouts` (`sweepProcs`; the run worktree by default, the runner passing each
+ * unit worktree of the story too), so no leaf's command and no gate's `npm` runs on. Either way it gives up after
+ * `waitMs` (`END_WAIT_MS`); `ended` says whether the step ended, and `line` what happened, for the runner's log.
+ * `clock` stands in for the real clock and pause in a test, `launches` for the launches folder, `procs` for the
+ * machine's process table.
  */
 export async function endStoryPhase(
   root: string,
   id: string,
-  opts: { transport: Transport; clock?: LaunchClock; waitMs?: number; pollMs?: number; launches?: string },
+  opts: { transport: Transport; clock?: LaunchClock; waitMs?: number; pollMs?: number; launches?: string; checkouts?: readonly string[]; procs?: ProcTable },
 ): Promise<{ ended: boolean; line: string }> {
   const clock = opts.clock ?? realClock;
   const waitMs = opts.waitMs ?? END_WAIT_MS;
+  const sweep = (): number[] => sweepProcs(opts.checkouts ?? [worktreePath(id, root)], opts.procs ?? REAL_PROCS, storyPids(id));
   if (opts.transport === "session") {
     const outcome = await cancelStoryLaunches(opts.launches ?? launchesDir(root), id, { clock, waitMs, ...(opts.pollMs ? { pollMs: opts.pollMs } : {}) });
     const end = new Date(clock.now()).toISOString();
     for (const request of outcome.answered) recordEnd(request.runs, request.line, { end, exit: 1 });
-    return { ended: outcome.ended, line: outcome.line };
+    return { ended: outcome.ended, line: `${outcome.line}${sweptWords(sweep())}` };
   }
   const signalled = killStory(id);
-  if (signalled === 0) return { ended: true, line: `no process of story ${id} was running` };
+  const swept = sweep();
+  if (signalled === 0) return { ended: true, line: `no process group of story ${id} was running${sweptWords(swept)}` };
   const until = clock.now() + waitMs;
   const running = (): number => [...active.values()].filter((story) => story === id).length;
   while (running() > 0 && clock.now() < until) await clock.sleep(opts.pollMs ?? POLL_MS);
   const left = running();
-  if (left > 0) return { ended: false, line: `story ${id}'s processes did not end: ${left} of ${signalled} still running ${Math.round(waitMs / 60_000)} min after SIGTERM` };
-  return { ended: true, line: `story ${id}'s processes ended: ${signalled} process group${signalled === 1 ? "" : "s"} sent SIGTERM` };
+  if (left > 0) return { ended: false, line: `story ${id}'s processes did not end: ${left} of ${signalled} still running ${Math.round(waitMs / 60_000)} min after SIGTERM${sweptWords(swept)}` };
+  return { ended: true, line: `story ${id}'s processes ended: ${signalled} process group${signalled === 1 ? "" : "s"} sent SIGTERM${sweptWords(swept)}` };
 }
 
 export type AgentLaunch = {
