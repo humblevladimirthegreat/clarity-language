@@ -104,9 +104,9 @@ describe("each command", () => {
     const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
     const owed = apply(of({ s: rec({ ...running, rest: true }) }), { kind: "phase-ended", id: "s", spent, next: null, gateOwed: true });
     assert.deepEqual(lifeOf(owed, "s"), { ...running, rest: true, gateOwed: true, spent: [{ ...spent, id: "runner-1" }] });
-    const ended = lifeOf(apply(owed, { kind: "phase-ended", id: "s", spent, finished: phaseName("1"), next: phaseName("2") }), "s");
-    const skipped = lifeOf(apply(owed, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s");
-    assert.deepEqual([Object.hasOwn(ended, "gateOwed"), Object.hasOwn(skipped, "gateOwed"), skipped.phase], [false, false, "2"]);
+    const next = { ...running, finished: ["1"], phase: "2", rest: false, spent: [{ ...spent, id: "runner-1" }] };
+    assert.deepEqual(lifeOf(apply(owed, { kind: "phase-ended", id: "s", spent, finished: phaseName("1"), next: phaseName("2") }), "s"), { ...next, spent: [...next.spent, { ...spent, id: "runner-2" }] });
+    assert.deepEqual(lifeOf(apply(owed, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s"), next);
   });
 
   it("records a step's spend in any status, and a session once, and names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
