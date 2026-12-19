@@ -91,7 +91,7 @@ function fakeSys(steps: Record<string, Step>) {
   return { sys, env, calls, ran, cwds, signals, started };
 }
 
-const writeBaseline: Step = (cwd) => {
+const writeBaseline = (cwd: string): number => {
   mkdirSync(join(cwd, "tmp/state"), { recursive: true });
   writeFileSync(join(cwd, "tmp/state/verify-baseline.json"), JSON.stringify({ saved: "s", fast: false, keys: [] }));
   return 0;
