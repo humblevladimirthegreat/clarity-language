@@ -67,7 +67,7 @@ import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from ".
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
-import { annotateStep } from "./lib/run-queue-lines.ts";
+import { annotateStep, stepMissingPrices } from "./lib/run-queue-lines.ts";
 import {
   agentLogPath,
   killActive,
@@ -127,6 +127,7 @@ import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT, type StopScope } from "./lib/run-queue-modes.ts";
 import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
+import { notePending } from "./lib/missing-prices.ts";
 
 // ── Dependencies ──
 
@@ -927,7 +928,10 @@ export class QueueRun {
       if (takenUp === undefined) throw new Error("its run id is missing (its record has no takenUp)");
       const runId = `${o.id}@${takenUp}`;
       annotateStep({ ...o, after, runId, otherCwds: [...this.open.values()].map((e) => e.cwd), mainRoot: this.deps.root, now: this.deps.now() });
-      // fallback: the annotation is optional report data; its failure is logged
+      for (const m of notePending(this.deps.root, stepMissingPrices(o.cwd, o.id, o.step, o.since))) {
+        this.deps.log(`run-queue: ${o.id} ${o.step}: \`${m.model}\` has no ${m.table}; the next take-up writes an urgent follow-up for it`);
+      }
+      // fallback: the annotation and the missing prices are report data; their failure is logged
     } catch (e) {
       this.deps.log(`run-queue: ${o.id} ${o.step}: its lines were not annotated: ${e instanceof Error ? e.message : String(e)}`);
     }

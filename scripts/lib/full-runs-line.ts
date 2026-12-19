@@ -67,6 +67,8 @@ export const runLineSchema = z.looseObject({
   cache_read_tokens: z.number().optional(),
   cache_write_tokens: z.number().optional(),
   models: z.record(z.string(), z.number()).optional(),
+  /** The models an in-session line's pricing had no price for (`treeCost`), so the line has no `cost_usd`. */
+  unpriced_models: z.array(z.string()).optional(),
   /** Null when git could not read HEAD at the launch. */
   head_start: z.string().nullable().optional(),
   head_end: z.string().optional(),

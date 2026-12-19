@@ -228,7 +228,7 @@ A story that has started is removed or turned down only through `npm run backlog
 
 **Fix it instead** of adding an item when it needs no decision, is a few lines that a check already run proves, and lies in a file the run branch already changes (`git diff --name-only main...HEAD`; for a leaf, one its prompt lets it edit), so it adds no file for another run's rebase to meet. The owner commits it alone as `<id> follow-up: …`. A fix outside the branch's diff, however small, is an item.
 
-**Who adds:** the user, a [phase owner](queues.md#the-phase-owner) at the end of its phase for what it or its subagents noticed outside the story, and the retro for a small fix, not about cost, that the run named and nobody made. Each appends at the end of `## Items` and commits the file with its own work. Git merges the file by keeping both sides' lines (`.gitattributes`), so two runs that append never conflict.
+**Who adds:** the user, a [phase owner](queues.md#the-phase-owner) at the end of its phase for what it or its subagents noticed outside the story, the retro for a small fix, not about cost, that the run named and nobody made, and the runner for a [missing model price](queues.md#sessions-and-costs), tagged urgent. Each appends at the end of `## Items` and commits the file with its own work. Git merges the file by keeping both sides' lines (`.gitattributes`), so two runs that append never conflict.
 
 ### The follow-ups refill
 <a id="follow-ups-refill"></a>

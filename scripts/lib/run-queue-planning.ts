@@ -7,7 +7,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import type { QueueRun } from "../run-queue.ts";
-import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
+import { epicStanding, FOLLOW_UPS_EPIC, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
+import { clearPending, loadPending, withMissingPrices } from "./missing-prices.ts";
 import { loadBacklog, withoutPriority } from "./backlog.ts";
 import { epicFile, findEpic, phaseName, planFile, runBranch } from "./plan-paths.ts";
 import { syncWorktree } from "./run-queue-phases.ts";
@@ -45,6 +46,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
   await syncWorktree(tr, id, cwd);
   if (spec.kind === REFILL_KIND) await pruneRefill(tr, id, cwd);
+  await writeMissingPrices(tr, id, cwd);
   tr.apply({ kind: "planned", id, phases: [phaseName(1)], small: false });
   tr.deps.log(`run-queue: ${id} taken up; run worktree ${relative(tr.deps.root, cwd)}; phase 1 maps the story`);
   // A cloud run pushes the take-up before the first phase.
@@ -86,6 +88,33 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<
   const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", `${id}: refill source pruned of ${pruned.removed} quoted item(s)`, "--", pruned.source) : add;
   if (!commit.ok) return tr.stop(id, `committing the pruned refill source in the run worktree failed: ${commit.out.trim()}`, "story");
   tr.deps.log(`run-queue: ${id} refill: removed ${pruned.removed} follow-up item(s) a story already quotes`);
+}
+
+/**
+ * A take-up's urgent follow-ups for the missing prices the runner noted (`missing-prices.ts`): each one the follow-ups
+ * **Source:** file in the run worktree has no item for yet, appended and committed alone on the run branch, so it
+ * reaches `main` with the run's merge; then the pending file is emptied. With no such file in the worktree, the prices
+ * stay pending for a later take-up, and it logs why.
+ */
+async function writeMissingPrices(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
+  const pending = loadPending(tr.deps.root);
+  if (!pending.length) return;
+  const epic = findEpic(cwd, FOLLOW_UPS_EPIC);
+  const source = epic === null ? undefined : epicStanding(readFileSync(epic, "utf8"))?.source;
+  if (source === undefined || !existsSync(join(cwd, source))) {
+    tr.deps.log(`run-queue: ${id}: ${pending.length} missing price(s) stay pending: the run worktree has no follow-ups **Source:** file`);
+    return;
+  }
+  const { text, written } = withMissingPrices(readFileSync(join(cwd, source), "utf8"), pending, tr.deps.now().toISOString().slice(0, 10));
+  if (written.length) {
+    writeFileSync(join(cwd, source), text);
+    const models = [...new Set(written.map((m) => m.model))].join(", ");
+    const add = tr.deps.git(cwd, "add", "--", source);
+    const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", `${id} follow-up: urgent, no price for ${models}`, "--", source) : add;
+    if (!commit.ok) return tr.stop(id, `committing the missing-price follow-ups in the run worktree failed: ${commit.out.trim()}`, "story");
+    tr.deps.log(`run-queue: ${id}: wrote ${written.length} urgent follow-up(s) for missing prices (${models}) on its run branch`);
+  }
+  clearPending(tr.deps.root);
 }
 
 /**

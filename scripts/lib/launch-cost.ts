@@ -23,7 +23,7 @@ const usd = (n: number) => Math.round(n * 1e6) / 1e6;
 
 /**
  * The launch-log fields of a launch whose transcripts are `tree`, the agent's own first: `cost_usd` (left out when a
- * call's model has no price), `turns` (the agent's own API calls), the token counts summed over every transcript,
+ * call's model has no price, those models then listed in `unpriced_models`), `turns` (the agent's own API calls), the token counts summed over every transcript,
  * `models` (dollars by model), and `agents`, the subagents under the agent by type (`agentsByType`, with each type's
  * peak context). `cost_usd` is the
  * sum of `priceTranscript` over the tree: the same pricing `token-report` gives each transcript.
@@ -31,7 +31,7 @@ const usd = (n: number) => Math.round(n * 1e6) / 1e6;
 export function treeCost(tree: readonly Transcript[]): Record<string, unknown> {
   const sums = { input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0 };
   const models: Record<string, number> = {};
-  let priced = true;
+  const unpriced = new Set<string>();
   for (const t of tree) {
     for (const c of calls(t)) {
       if (!isPriced(c.usage)) continue;
@@ -44,7 +44,7 @@ export function treeCost(tree: readonly Transcript[]): Record<string, unknown> {
       const billed = billedTokens(u);
       if (!billed) continue;
       const price = INPUT_USD_PER_TOKEN[modelFamily(c.model)];
-      if (price === undefined) priced = false;
+      if (price === undefined) unpriced.add(c.model);
       else models[c.model] = (models[c.model] ?? 0) + billed * price;
     }
   }
@@ -59,7 +59,8 @@ export function treeCost(tree: readonly Transcript[]): Record<string, unknown> {
     return { type: t.type, desc: t.desc, parent: t.parent, usd: p.usd, output, model: p.model || null, ...(peak === undefined ? {} : { peak }) };
   });
   return {
-    ...(priced && total !== null ? { cost_usd: usd(total) } : {}),
+    ...(unpriced.size === 0 && total !== null ? { cost_usd: usd(total) } : {}),
+    ...(unpriced.size ? { unpriced_models: [...unpriced].sort() } : {}),
     turns: tree.length ? calls(tree[0]!).length : 0,
     ...sums,
     models: Object.fromEntries(Object.entries(models).map(([m, d]) => [m, usd(d)])),

@@ -8,6 +8,7 @@ import { parseRunLine, readRunLines, type RunLine, type UsageReading } from "./f
 import { concurrent, stepUsage } from "./run-line-join.ts";
 import { readingWindows, type Reading } from "./run-queue-procs.ts";
 import { history, type Reading as HistoryReading } from "./usage-window-deltas.ts";
+import { lineMissingPrices, type MissingPrice } from "./missing-prices.ts";
 
 /** The checkout `cwd`'s session records. */
 const runsFile = (cwd: string): string => join(cwd, "tmp", "state", "full-runs.jsonl");
@@ -39,6 +40,18 @@ export type AnnotateStep = {
   /** Now, for a line with no `end` yet; default the clock's. */
   now?: Date;
 };
+
+/**
+ * What the price tables lack for the models of story `id`'s lines in `cwd`'s session records that started at or after
+ * `since`, each seen at `<id> <step>` (`missing-prices.ts`); empty with no records.
+ */
+export function stepMissingPrices(cwd: string, id: string, step: string, since: Date): MissingPrice[] {
+  const file = runsFile(cwd);
+  if (!existsSync(file)) return [];
+  const names = new Set([`${id}.md`, `opt-${id}.md`]);
+  const mine = readRunLines(file).filter((l) => names.has(l.proposal) && typeof l.start === "string" && Date.parse(l.start) >= since.getTime());
+  return mine.flatMap((l) => lineMissingPrices(l, `${id} ${step}`));
+}
 
 /**
  * Merges the step's fields into each of the story's lines in `cwd`'s session records that started at or after
