@@ -227,14 +227,14 @@ describe("forms drill", () => {
   });
 
   it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
-    // Traded role letters, under which the glosser still writes a role pointer's part as its code (`zwuzer`, realized
-    // as no word), four times over.
-    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon vowurol. zwuzer vehohel.", page: "p.md", line })));
-    const capped = await drillSet("parser.JOIN_BY_POS", ctx);
+    // Traded endings, under which the respelled as-of hook before a hooked phrase is rejected (`hookResumeNoun`), four
+    // times over.
+    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon henam bl_#22,7 vehohel al blohahal.", page: "p.md", line })));
+    const capped = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
     assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
-    const all = await drillSet("parser.JOIN_BY_POS", ctx, true);
+    const all = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx, true);
     assert.deepEqual([all.differ, all.first.length, all.rest?.map((d) => d.source)], [4, 3, ["p.md:4"]]);
-    assert.equal(resultLines(all).filter((line) => line.startsWith("  realize ")).length, 4);
+    assert.equal(resultLines(all).filter((line) => line.startsWith("  parse ")).length, 4);
   });
 
   it("logs each first difference with the line where the two values part", () => {
