@@ -20,7 +20,7 @@ import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefus
 import { storyFactRows, storyCardView, stageAge, idleWhyRow } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
 import { type StopControl, stopControls, withReason } from "./stop-controls.ts";
-import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed } from "./story-marks.ts";
+import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed, focusPressed } from "./story-marks.ts";
 
 /**
  * A card for one story in the cloud, drawn as a slot's card (`storyCardOf`) under a `cloud` badge: its stage from its
@@ -367,6 +367,18 @@ export function forceNextButton(id: string, status: string | null, elsewhere: bo
     ? `The runner starts ${id} next, once nothing but a priority blocks it; press to clear the mark`
     : `Start ${id} next: the runner's next start takes it ahead of priority order, with or without a priority, once nothing else blocks it; replaces any other story marked next`;
   return postButton({ text: "Next", title, path: "force-next", body: stopAfterBody(id, pressed) }, { cls: "force-next", pressed, poll: pollStatus });
+}
+
+/**
+ * Epic `epic`'s **Focus** button, on its head in the backlog: pressed while the settings' `focusEpic` names it, so a
+ * slot that frees takes a ready story of it before any other new story (`queues.md#standing-keys`). A press posts
+ * `focus-epic`, which sets the focus (moving it off any other epic) or, on the pressed button, clears it.
+ */
+export function focusEpicButton(epic: string, parallel: boolean): HTMLButtonElement {
+  const pressed = focusPressed(epic, lastStatus?.settings ?? null);
+  const slots = parallel ? "every free slot takes one of its ready stories" : "a slot that frees takes one of its ready stories while none of it is under way";
+  const title = pressed ? `The runner focuses on ${epic}: ${slots}; press to clear the focus` : `Focus on ${epic}: ${slots}, before any other new story; replaces any other focus epic`;
+  return postButton({ text: "Focus", title, path: "focus-epic", body: { epic, on: !pressed } }, { cls: "focus-epic", pressed, poll: pollStatus });
 }
 
 /**

@@ -73,6 +73,14 @@ export function stopAfterBody(id: string, pressed: boolean): { name: string; on:
 }
 
 /**
+ * Whether epic `epic`'s **Focus** button shows as pressed: while the settings' `focusEpic` names it (null settings,
+ * a missing or refused file, press nothing).
+ */
+export function focusPressed(epic: string, settings: Record<string, unknown> | null): boolean {
+  return settings?.["focusEpic"] === epic;
+}
+
+/**
  * Whether story `id`'s **Next** button shows as pressed: while the settings' `forceNext` names it (null settings,
  * a missing or refused file, press nothing). A press posts `stopAfterBody`'s shape to `/api/control/force-next`.
  */
