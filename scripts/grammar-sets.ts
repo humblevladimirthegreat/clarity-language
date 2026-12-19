@@ -54,7 +54,7 @@ export const DATA_FORMS_OUTPUT = "src/grammar/data-forms.generated.ts";
  * table resolves its members as it loads.
  */
 export async function parserInventories(): Promise<Record<string, unknown>> {
-  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolveMod, scope, readTerms, tokens, overlayGrade, series, formInventory] =
+  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, formInventory] =
     await Promise.all([
       import("../src/closed-roots.js"),
       import("../src/parse/boundaries.js"),
@@ -67,7 +67,7 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
       import("../src/parse/morph-gloss-tables.js"),
       import("../src/parse/enforce.js"),
       import("../src/parse/enforce-structure.js"),
-      import("../src/parse/resolve.js"),
+      import("../src/parse/resolve-pointers.js"),
       import("../src/parse/scope.js"),
       import("../src/interpret/read-terms.js"),
       import("../src/parse/tokens.js"),
@@ -111,7 +111,7 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
     RANK_SERIES: series.rankSeries(inv),
     READ_TIME_HINGES: readTerms.READ_TIME_HINGES,
     REPORTED_CHANNELS: enforceStructure.reportedChannels(inv),
-    RESOLVE_TIME_HINGES: resolveMod.RESOLVE_TIME_HINGES,
+    RESOLVE_TIME_HINGES: resolvePointers.RESOLVE_TIME_HINGES,
     RESPECTIVELY_ENDINGS: series.respectivelyEndings(inv),
     RESTRICTOR_CONSTRUCTIONS: constructions.RESTRICTOR_CONSTRUCTIONS,
     SAKE_FEATURE_CONSTRUCTIONS: constructions.SAKE_FEATURE_CONSTRUCTIONS,
