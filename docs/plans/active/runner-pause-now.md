@@ -1,18 +1,18 @@
 # Handoff: runner-pause-now
 
-**Status:** IN PROGRESS (2026-12-19), phase 4 parked (C7: no record of a cancel under `session` with a leaf running).
-**Landable cut:** C4: D1, D2, D3, D5, D6 and D7 hold through it.
+**Status:** IN PROGRESS (2026-12-19), phase 4's rest: C6 and C7 done, the landing under way.
+**Landable cut:** C7: every Done item holds through it.
 
 ## Work map
 
 - D1 (`backlog pause <id> --now`, its refusals, the UI's **Pause now**): D1a the mark and the command, C1, done; D1b the button, C5, done.
 - D2 (`run-queue --parallel N --now`, **Pause all now**, the stories owed ended at once): D2a the run key and its setter, C2, done; D2b the runner's ending and the CLI wiring, C4, done; D2c the button, C5, done.
 - D3 (a pause now ends the owner, fix, gate, retro, applier and auditor within 15 s under both transports, and lets the take-up, rebase, run merger and merge run on): the end primitive, C3, done; each step's watch and hold, C4, done.
-- D4 (no leaf runs on after a pause now): the process sweep and its faked test, C3, done; the by-hand check under `session`, C7, open (phase 4 found no record to read it from; **Decisions for the user** 1).
+- D4 (no leaf runs on after a pause now): the process sweep and its faked test, C3, done; the by-hand check under `session`, C7, done (the user's check, **Facts**, *D4's by-hand check*).
 - D5 (an ended phase keeps its work and goes on as `queues.md#an-ended-phase` on an unpause or a raise): C4, done.
 - D6 (a gate, retro, applier or auditor ended runs again from the start): the owed-gate field, C1, done; the reruns, C4, done.
 - D7 (`paused in P2 (now)`, `idle in P2 (now)` in `--status` and the UI): C5, done.
-- D8 (`queues.md` teaches it): C6. Open.
+- D8 (`queues.md` teaches it): C6, done.
 
 - C1 (D1a, D6's field): not landable (`pause --now` sets a mark the runner acts on only with C4).
 - C2 (D2a): not landable (`parallelNow` is set, and the runner acts on it only with C4).
@@ -32,6 +32,8 @@
 - D5: phase 3, `scripts/run-queue-stop-now.test.ts` (the owner and fix rows: the rest goes out with `ended`) and `scripts/run-queue-parallel.test.ts` (the raise carries the owed story on as its rest under `--ended`).
 - D6: phase 3, `scripts/run-queue-stop-now.test.ts` (the gate, auditor, retro and optimize rows: each runs again).
 - D7: phase 2, `scripts/lib/story-stage.test.ts`, `scripts/lib/runner-status.test.ts` (the `endedNow` scene) and `scripts/runner-ui.test.ts`.
+- D4: phase 3, `scripts/lib/run-queue-procs.test.ts` and `scripts/run-queue-stop-now.test.ts` (the sweep, a faked process table); phase 4, the by-hand check under `session` (**Facts**, *D4's by-hand check*).
+- D8: phase 4, `docs/meta/procedures/queues.md` (`#idling`, `#the-runner-ui`, `#the-stage`, `#standing-keys`, `#run-keys`, `#slots`, `#the-driver-session`, `#an-ended-phase`, `#cutting-a-story`).
 
 ## Closed files
 
@@ -81,9 +83,7 @@
 
 ## Clusters left
 
-1. **C6, the docs** (D8): `docs/meta/procedures/queues.md:41-64` (idling: the wait in a slot before an end step's agent still reads no mark), `:76-132` (the runner UI and its card buttons, `:82`; the stage), `:163-196` (standing and run keys: `parallelNow`, `--parallel N --now`), `:419-451` (an ended phase, cutting a story: `pause --now`; the card buttons again at `:435`; the sentence "A cut now that comes during the gate, a rebase or an end step acts at the next boundary" changes, since a cut now and an abort now end the gate too). Run `npm run -s outline -- docs/meta/procedures/queues.md` first; the line ranges are from phase 1's map.
-2. **C7, the by-hand check under `session`** (D4): phase 4's search found no record (**Facts**, *C7's search*), so it waits on **Decisions for the user** 1. On (a), write the user's result under **Facts** as D4's by-hand check; when the leaf ran on, first raise how to stop it as a decision of its own, before C6 teaches anything. On (b), append D4's session check to `docs/backlog/follow-ups.md` with the finding, and D4 holds on the faked sweep test.
-3. **The landing**: `npm run backlog -- migrate` (the dry run the store's version 17 needs, `backlog.md#story-state-files`), then `land-story`.
+1. **The landing**: `npm run backlog -- migrate` (the dry run the store's version 17 needs, `backlog.md#story-state-files`), then `land-story`.
 
 ## Open files
 
@@ -105,6 +105,7 @@ None.
 - Approach check: preflight: kept, the map builds one end and one watch that every step uses, not a case per step.
 - Approach check: root-cause idea `optional-record-field-version-raise.md` (phase 1 added C1's version 17 to its cases): kept, no cluster left raises the store version again.
 - **C7's search** (phase 4, a `researcher` over `tmp/logs/queue/*.log` and the transcripts under `~/.claude/projects/-workspaces-clarity-language/`): no record. The one cancel under `session` on record, `forms-role-letters-phase-owner-p1-3c9ce684` (an abort from the UI, 2026-12-19 13:02 UTC; driver session `40d66c9f-604e-4d85-9e1a-06b77feab839`, owner agent `a980f9028c2ebf3e2`), stopped an owner that had made no Agent call: the driver's TaskStop at 13:02:08.550Z, the owner's last entry `[Request interrupted by user]` at 13:02:08.555Z, then `done --error cancelled` at 13:02:10.400Z. The eleven `proposal-worker` agents stopped on 2026-12-03 had no leaf either, each transcript ending within 13 ms of its stop; every other TaskStop stopped a background shell. So TaskStop ends the agent it names at once, and no record shows whether it ends a foreground leaf that agent waits on. A leaf's transcript sits in the driver session's `subagents/` folder, its `meta.json` naming its owner as `parentAgentId`. No agent in a run can stage the check: an owner under `session` has no TaskStop, and its Agent calls block until the leaf ends.
+- **D4's by-hand check** (the user's, 2026-12-19, **Decisions for the user** 1, answered (a)): in the user's own session, an outer background agent started one foreground `worker` leaf that appended the time to a scratch file every 5 s, each tick a new Bash call. Ticks came at 21:28:29, :39, :46 and :53 UTC; TaskStop on the outer agent came at about 21:28:56; no tick came after it, checked at 21:30:18, where the next was due at about 21:29:01. So the driver's TaskStop on a phase owner also stops the foreground leaf it waits on: no leaf runs on under `session`, and no other way to stop one is needed. `queues.md#the-driver-session` and `#cutting-a-story` say so.
 
 ## Decisions settled
 
