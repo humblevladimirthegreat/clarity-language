@@ -37,7 +37,7 @@
 // other checkout's build waiting. The run under a slot writes `<n>.holder.json` beside the slot file (its
 // checkout, command and start), so a run waiting for a slot names who holds each one and for how long, at
 // once and again every WAIT_REPORT_MS.
-// A free slot is taken only while the machine has HEAVY_MIN_FREE_MB of memory available (default 40% of its total;
+// A free slot is taken only while the machine has HEAVY_MIN_FREE_MB of memory available (default 50% of its total;
 // `0` turns the check off); under it the run waits as for a busy slot, saying so, and after HEAVY_MEMORY_WAIT_MS
 // (10 minutes) gives up with LOW_MEMORY (69), logged, without running. The memory available at the start goes in the
 // holder file, which outlives a machine that froze, and in the run's log line.
@@ -127,11 +127,15 @@ const TICKET = /^wait-(\d+)-(\d+)\.json$/;
 const WAIT_REPORT_MS = 5 * 60_000;
 /**
  * The share of the machine's memory that must be available before a heavy run takes a free slot, when HEAVY_MIN_FREE_MB
- * is unset: 40%, 12.4 GB of 31 GB, about what a full verify held at its peak (12.0 GB cold on 2026-12-19, with the
- * build's tests run after its other jobs; every full run's peak is in `mem-guard.jsonl`, memGuardLogPath). A
- * full `npm test` started at 4.8 GB available froze the machine on 2026-12-13, its five shards building the parser at once.
+ * is unset: 50%, 15.6 GB of 31 GB, a full verify's measured peak with the memory guard's floor above it, so a run that
+ * starts at the rule cannot take the machine under the floor alone. The peak is from the guard's end records
+ * (`mem-guard.jsonl`, memGuardLogPath): the 23 full verifies logged on 2026-12-19 once the build ran its tests after its
+ * other jobs held at most 12.8 GB (13142 MB, one run; the next 11.6 GB), median 8.5 GB; the floor is 2.5 GB on 31 GB
+ * (MEM_GUARD_FLOOR_MB, scripts/lib/mem-guard.mjs). Each of the 36 heavy runs of those hours started with 19.2 GB or more
+ * available, so the rule made none wait. A full `npm test` started at 4.8 GB available froze the machine on 2026-12-13,
+ * its five shards building the parser at once.
  */
-const DEFAULT_MIN_FREE_SHARE = 0.4;
+const DEFAULT_MIN_FREE_SHARE = 0.5;
 /** How long a run with a free slot waits for memory to free before it gives up, when HEAVY_MEMORY_WAIT_MS is unset. */
 const DEFAULT_MEMORY_WAIT_MS = 10 * 60_000;
 /** The exit code of a heavy run that gave up waiting for memory (EX_UNAVAILABLE): it never started. */
