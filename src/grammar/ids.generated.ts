@@ -106,6 +106,7 @@ export type RejectionId =
   | "percentExponent"
   | "percentGroups"
   | "percentMarker"
+  | "percentNotLast"
   | "pluralInterjection"
   | "pluralKindAfterUniversal"
   | "pluralKindReference"
@@ -217,20 +218,20 @@ export const REJECTION_IDS = [
   "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel",
   "linkerAlone", "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot",
   "numberPlural", "numberResumeUnbound", "odaSlot", "offsetHost", "percentExponent", "percentGroups", "percentMarker",
-  "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial",
-  "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural",
-  "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun",
-  "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "recastPlaceOnH", "replyLetterMismatch",
-  "respectivePartner", "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge",
-  "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot",
-  "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun",
-  "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost",
-  "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb",
-  "stanceJoinNamed", "stanceLikelihoodRange", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
-  "standInNamedSeries", "standInRole", "standInSeries", "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind",
-  "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot",
-  "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic", "topicOnlyQuestion",
-  "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordBare", "turnWordModifier", "unpickedContent",
-  "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost",
-  "wReplyHostless", "ySpanType", "zoneKind",
+  "percentNotLast", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos",
+  "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
+  "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb",
+  "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "recastPlaceOnH",
+  "replyLetterMismatch", "respectivePartner", "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot",
+  "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone",
+  "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding",
+  "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
+  "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume",
+  "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceLikelihoodRange", "stanceNumber", "standInClause",
+  "standInHost", "standInHostUndo", "standInNamedSeries", "standInRole", "standInSeries", "standInVerbRecipient",
+  "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural",
+  "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic",
+  "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordBare", "turnWordModifier",
+  "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn",
+  "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
 ] as const satisfies readonly RejectionId[];

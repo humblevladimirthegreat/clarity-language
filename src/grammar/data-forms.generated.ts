@@ -32,7 +32,11 @@ export const DATA_FORMS = {
     therefore: "xahom",
   },
   "closed.pointBackHook": {
+    forThat: "or",
+    fromThere: "ur",
+    inThere: "ar",
     onIt: "aer",
+    there: "er",
     throughThere: "uer",
     withIt: "aor",
   },
