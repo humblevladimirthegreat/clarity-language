@@ -112,9 +112,22 @@ export function shortHash(text: string): string {
 /** The key a sentence is filed under. */
 export const sentenceKey = (text: string): string => shortHash(text);
 
-/** `text`, or `#` and its hash when it is long. */
+/** Whether values are kept whole: `engine-diff --forms` carries a value through a respelling, which a hash cannot take. */
+let keepWhole = 0;
+
+/** Runs `body` with every value kept whole (`compact` hashes nothing), and restores hashing once it settles. */
+export async function withWholeValues<T>(body: () => Promise<T>): Promise<T> {
+  keepWhole += 1;
+  try {
+    return await body();
+  } finally {
+    keepWhole -= 1;
+  }
+}
+
+/** `text`, or `#` and its hash when it is long (`withWholeValues` keeps it whole). */
 export function compact(text: string): string {
-  return text.length > LONG ? `#${shortHash(text)}` : text;
+  return keepWhole === 0 && text.length > LONG ? `#${shortHash(text)}` : text;
 }
 
 /** A parse outcome: `accept <gloss>` (the gloss compacted) or `reject <rejection id>` (`error` when the throw names none). */

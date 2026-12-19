@@ -98,6 +98,11 @@ import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBa
 import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
+import { NotBuildableError, unbuildableLine } from "./lib/design-search/build.js";
+import { readCandidate, treeDesign } from "./lib/design-search/cost.js";
+import { checkBeforeBuild, failures, judgeCandidate, oracleLines } from "./lib/design-search/oracle.js";
+import { formsCorpus } from "../src/forms/corpus.js";
+import { drillContext } from "../src/forms/drill.js";
 import { engineStartCommit, snapshotBaseline, SNAPSHOT_NEEDS_ENV } from "./lib/verify-snapshot.js";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
@@ -214,8 +219,23 @@ export async function runEngines(kinds: readonly RecordKind[], examples = docExa
   }
 }
 
-async function runWith(kinds: readonly RecordKind[], examples: string[], shards: Shards | undefined, realizeTexts: (tables: ClassifyTables) => RealizeText[]): Promise<Run> {
-  const tables = loadDefaultTables();
+/**
+ * The record of a run in this process under `tables` (`engine-diff --forms`, scripts/lib/design-search/oracle.ts): the
+ * same values as a save, for the sentences given; `subs` gives the `sub` sentences instead of the substitutions of
+ * `examples`, so a candidate's run records the base's own substitutions respelled.
+ */
+export function recordUnder(tables: ClassifyTables, kinds: readonly RecordKind[], examples: string[], realizeTexts: (tables: ClassifyTables) => RealizeText[], subs?: readonly string[]): Promise<Run> {
+  return runWith(kinds, examples, undefined, realizeTexts, tables, subs);
+}
+
+async function runWith(
+  kinds: readonly RecordKind[],
+  examples: string[],
+  shards: Shards | undefined,
+  realizeTexts: (tables: ClassifyTables) => RealizeText[],
+  tables: ClassifyTables = loadDefaultTables(),
+  given?: readonly string[],
+): Promise<Run> {
   const texts = new Map<string, string>();
   const records: EngineRecords = {};
   const seconds: Run["seconds"] = {};
@@ -242,6 +262,10 @@ async function runWith(kinds: readonly RecordKind[], examples: string[], shards:
     }
   });
   await timed("sub", async () => {
+    if (given) {
+      for (const sentence of given) put("sub", sentence, parseOne(sentence, tables).value);
+      return;
+    }
     const groups = substituteGroups(tables);
     const closed = new Set(loadClosedWords().map((r) => r.form));
     const seen = new Set(examples);
@@ -420,7 +444,7 @@ const cli = defineCli({
   summary:
     "The engines' safety net: records what the parser, the reader and the solver give for a fixed set of sentences\n" +
     "(the doc examples and their same-letter substitutions, the stage pages' spans, the round-trip corpora), and\n" +
-    "compares a later run with the record. Kinds: parse, sub, read, solve, realize. Give --save, --diff, or --wait.",
+    "compares a later run with the record. Kinds: parse, sub, read, solve, realize. Give --save, --diff, --forms or --wait.",
   flags: {
     save: {
       type: "boolean",
@@ -470,6 +494,22 @@ const cli = defineCli({
         "back in serial order, so the record and the diff do not change. Default 6, and 2 during a wave or inside a\n" +
         "unit worktree; 1 runs in one process",
     },
+    forms: {
+      type: "string",
+      value: "FILE",
+      help:
+        "judge the candidate in FILE (docs/meta/design-search.md#oracle): check it before any build, build it in this\n" +
+        "process, respell each recorded sentence to its inventory, record the base and the candidate under their own\n" +
+        "tables, and print a count per verdict (same, changed, lost, gained) with five examples of each failure, the\n" +
+        "declared changes apart, then sweep its moved forms through the rows' witnesses; exit 1 unless it passes.\n" +
+        "Runs in one process (no --jobs); --only limits the kinds",
+    },
+    budget: {
+      type: "string",
+      value: "SECONDS",
+      check: checkWith(parseBudget, "a positive number of seconds"),
+      help: "with --forms: the sweep's time budget (default 60); the sweep prints how much of it ran",
+    },
     wait: {
       type: "boolean",
       help:
@@ -479,7 +519,7 @@ const cli = defineCli({
   },
   exits: {
     0: "the record saved or reused, the diff found no difference, or --wait ended",
-    1: "--diff found a difference",
+    1: ["--diff found a difference", "--forms: the candidate breaks a check before the build, is not buildable, or fails"],
     2: ["a bad argument (a --base git cannot resolve included)", "--diff's base compute failed"],
   },
 });
@@ -529,6 +569,40 @@ async function settleBase(named: { ref: string; sha: string } | undefined, kinds
   }
 }
 
+/** A sweep budget: a positive number of seconds; throws on any other. */
+function parseBudget(value: string): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`not a positive number of seconds: ${value}`);
+  return n;
+}
+
+/**
+ * `--forms FILE`: the oracle over the recorded sentences (scripts/lib/design-search/oracle.ts): the check before any
+ * build, then the candidate built and judged in this process, the sweep for `budget` seconds. Resolves to the exit code.
+ */
+async function runForms(path: string, kinds: RecordKind[], budget: number): Promise<number> {
+  const candidate = readCandidate(path);
+  const design = treeDesign();
+  const refused = await checkBeforeBuild(candidate, design);
+  if (refused.length > 0) {
+    console.log(`oracle: ${candidate.name}: refused before any build:`);
+    for (const line of refused) console.log(`  ${line}`);
+    return 1;
+  }
+  const ctx = drillContext(formsCorpus());
+  const input = { kinds, examples: docExamples(), realize: roundTripTexts(ctx.tables).map((t) => t.ageben) };
+  try {
+    const report = await judgeCandidate(candidate, ctx, input, recordUnder, { design, budget });
+    for (const line of oracleLines(report)) console.log(line);
+    return failures(report).length > 0 ? 1 : 0;
+  } catch (error) {
+    if (!(error instanceof NotBuildableError)) throw error;
+    console.log(`oracle: ${candidate.name}: refused before any build:`);
+    for (const set of error.sets) console.log(`  ${unbuildableLine(set)}`);
+    return 1;
+  }
+}
+
 async function main(): Promise<void> {
   const { flags, given } = cli.parse(process.argv.slice(2));
   // A base compute's child (`computeBase`): the save alone, in a snapshot of the base commit, under the checkout lock and a slot.
@@ -539,7 +613,14 @@ async function main(): Promise<void> {
     await waitHarnessRun(ROOT, "engine-diff", RUN_FILE);
     return;
   }
-  if (!save && !diff) cli.refuse("give --save, --diff or --wait");
+  if (flags.budget !== undefined && flags.forms === undefined) cli.refuse("--budget goes with --forms");
+  if (flags.forms !== undefined) {
+    if (save || diff || reuse || flags.base !== undefined || flags.jobs !== undefined) cli.refuse("--forms takes no --save, --diff, --reuse, --base or --jobs");
+    guardJob("npm run engine-diff -- --forms");
+    await holdHeavyLock(ROOT);
+    process.exit(await runForms(flags.forms, parseOnly(flags.only), parseBudget(flags.budget ?? "60")));
+  }
+  if (!save && !diff) cli.refuse("give --save, --diff, --forms or --wait");
   if (reuse && (!save || diff)) cli.refuse("--reuse goes with --save, and not with --diff");
   if (flags.base !== undefined && !diff) cli.refuse("--base goes with --diff");
   const named = flags.base === undefined ? undefined : { ref: flags.base, sha: resolveBase(flags.base) };

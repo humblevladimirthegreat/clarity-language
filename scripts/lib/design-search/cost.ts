@@ -52,11 +52,18 @@ export type Parts = {
 
 export type Cost = { name: string; searchable: boolean; terms: Terms; parts: Parts };
 
-/** A candidate as `--candidate` reads it: members respelled by set and job, rows removed by id and added to a file. */
+/** A reading change a candidate declares (docs/meta/design-search.md#oracle): a sentence, as the base spells it, and the verdict it is to get. */
+export type Declared = { verdict: "changed" | "lost" | "gained"; text: string };
+
+/**
+ * A candidate as `--candidate` and `engine-diff --forms` read it: members respelled by set and job, rows removed by id
+ * and added to a file, and the reading changes it declares.
+ */
 export type Candidate = {
   name: string;
   trade?: Record<string, Record<string, string>>;
   rows?: { remove?: string[]; add?: { file: string; row: ConstructionRow }[] };
+  declare?: Declared[];
 };
 
 /** The letter sheets whose forms are already taught as letter and vowel meanings. */
@@ -74,6 +81,9 @@ export function treeDesign(): Design {
 export function readCandidate(path: string): Candidate {
   const value = JSON.parse(readFileSync(path, "utf8")) as Candidate;
   if (typeof value.name !== "string" || !value.name) throw new Error(`${path}: a candidate needs a "name"`);
+  for (const d of value.declare ?? []) {
+    if (!["changed", "lost", "gained"].includes(d.verdict) || typeof d.text !== "string") throw new Error(`${path}: a declared change needs a "verdict" of changed, lost or gained and a "text"`);
+  }
   return value;
 }
 

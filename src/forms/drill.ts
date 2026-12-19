@@ -124,7 +124,7 @@ async function stageValue(stage: DrillStage, text: string, tables: ClassifyTable
 }
 
 /** Each word of `text` that the trade respells, to its respelling in the text (a resume as its antecedent is spelled). */
-function wordTrade(text: string, to: Inventory): Map<string, string> {
+export function wordTrade(text: string, to: Inventory): Map<string, string> {
   const out = new Map<string, string>();
   for (const { word, next } of respelledWords(text, DEFAULT_INVENTORY, to)) {
     if (next !== word) out.set(word, next);
@@ -139,7 +139,7 @@ function wordTrade(text: string, to: Inventory): Map<string, string> {
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
  * it stays as it is.
  */
-function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
+export function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
   const letters = "[a-z]+(?:'[a-z]+)*";
@@ -186,12 +186,31 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
  * runs under the default tables.
  */
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
-  const host = hostSet(set, cycle, ctx.tables.inventory);
-  if (!host) return ctx.tables;
   const madeOf = ctx.madeOf.get(set);
   const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
-  const also = new Map([...closedWordMoves(host, cycle, ctx.tables.inventory), ...hookWordMoves(host, cycle, ctx.tables.inventory)]);
-  const inventory = recomposedPlaced(movedFormInventory(ctx.tables.inventory, host, cycle, `${set} traded`, also), host, to);
+  return movedTables(new Map([[set, cycle]]), to, ctx, `${set} traded`);
+}
+
+/**
+ * The tables the engines run a text under when some sets' members move, each form of a set's map to its value (a
+ * trade's cycle, or a design-search candidate's moves, docs/meta/design-search.md): the spelling inventory with
+ * each set's members moved, in turn, with the closed and hook words a move takes along, then each set the rows place
+ * after role letters spelled as `to` writes its words, the overlay rows with the moved senses, and the word parser that
+ * spells words as the inventory does. A set the inventory does not host (`hostSet`) moves nothing; the default tables
+ * when none moves.
+ */
+export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, string>>, to: Inventory | undefined, ctx: DrillContext, name: string): ClassifyTables {
+  let inventory = ctx.tables.inventory;
+  const hosts = new Set<string>();
+  for (const [set, cycle] of moves) {
+    const host = hostSet(set, cycle, ctx.tables.inventory);
+    if (!host) continue;
+    hosts.add(host);
+    const also = new Map([...closedWordMoves(host, cycle, ctx.tables.inventory), ...hookWordMoves(host, cycle, ctx.tables.inventory)]);
+    inventory = movedFormInventory(inventory, host, cycle, name, also);
+  }
+  if (hosts.size === 0) return ctx.tables;
+  inventory = recomposedPlaced(inventory, hosts, to);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
 }
@@ -221,11 +240,11 @@ function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, invento
  * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
  * and no traded word on `/h/` is spelled as one of them.
  */
-function recomposedPlaced(inventory: FormInventory, host: string, to: Inventory | undefined): FormInventory {
+function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {
   if (!to) return inventory;
   let out = inventory;
   for (const placed of Object.keys(inventory.sets)) {
-    const letters = placed === host ? undefined : placedAfter(placed);
+    const letters = hosts.has(placed) ? undefined : placedAfter(placed);
     if (!letters) continue;
     const moves = new Map<string, string>();
     for (const form of Object.values(membersByJob(inventory, placed))) {
@@ -319,7 +338,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
  * written **-l**, but the respeller leaves it as written, which the traded parser reads as **-m**), and the drill leaves
  * the text out.
  */
-function hasUnreadWord(text: string): boolean {
+export function hasUnreadWord(text: string): boolean {
   return textWords(text).some(({ word, inSpan }) => !inSpan && !tryParseWord(word));
 }
 
@@ -329,7 +348,7 @@ function hasUnreadWord(text: string): boolean {
  * one (`yan`, a turn-series call on **-n**, as `yal` when **-n** is written **-l**) is a homograph the trade made, which
  * no reading tells apart; the drill leaves the text out.
  */
-function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
+export function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
   return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(next, inventory) !== undefined && actWordJob(word, defaultFormInventory()) === undefined);
 }
 

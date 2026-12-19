@@ -4,10 +4,11 @@
  * candidate member that breaks it, and one integrity constraint refuses any program with a refusal, so a solver over
  * the space never proposes one; the check runs the program without it and reads the refusals.
  */
+import { invariant } from "../../../src/assert.js";
 import { FORM_TABLES, formsOf } from "../../../src/forms/tables.js";
 import { call, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
 import type { Candidate, Design } from "./cost.js";
-import { familySets, familySpace, lettersOf, splitForm, type SetSpace, type SpaceOptions } from "./form-space.js";
+import { familySets, familySpace, lettersOf, splitForm, type Cell, type SetSpace, type SpaceOptions } from "./form-space.js";
 import type { Pinned, RulePin } from "./pins.js";
 
 /** The kinds of refusal, each a hard constraint: a pin's rule block, or a collision. */
@@ -37,7 +38,7 @@ const RULE_BLOCKS: Record<RulePin, string> = {
 /** The rules every program holds: collisions, the pins' members and spellings, and the one hard constraint. */
 const BASE_RULES = [
   `moved(S,J) :- cand(S,J,_).`,
-  `refused(taken,S,J,F) :- cand(S,J,F), cell(_,S,_,F,_,_,_,"taken").`,
+  `refused(taken,S,J,W) :- cand(S,J,F), cell(_,S,_,F,_,_,_,"taken"), taken_by(S,F,W).`,
   `refused(collision,S,J,F) :- cand(S,J,F), member(S,J2,F), J2 != J, not moved(S,J2).`,
   `refused(collision,S,J,F) :- cand(S,J,F), cand(S,J2,F), J2 != J.`,
   `refused(pin,S,J,W) :- cand(S,J,F), pinned_job(S,J,W), member(S,J,F0), F != F0.`,
@@ -62,7 +63,13 @@ function letterFacts(): string[] {
   return [...formsOf(letters).map((l) => fact("alphabet", l)), ...vowels.map((v) => fact("vowel", v)), ...stacks.map((s) => fact("stack", s[0]!, s[1]!)), ...closes.map((c) => fact("close", c))];
 }
 
-/** The cells of some spaces as facts: `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, with each live cell's job and each closed cell's decision. */
+/** What took a taken cell, as its refusal says it: the base parser's accepting its probe, or the root or compound it is. */
+export function takenWhy(cell: Pick<Cell, "takenBy" | "probe">): string {
+  invariant(cell.takenBy, () => `design search: a taken cell with no takenBy (probe ${cell.probe})`);
+  return cell.takenBy === "parser" ? `the parser accepts ${cell.probe}` : cell.takenBy;
+}
+
+/** The cells of some spaces as facts: `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, with each live cell's job, each closed cell's decision, and what took each taken cell (`takenWhy`). */
 export function cellFacts(spaces: readonly SetSpace[]): string[] {
   const out: string[] = [];
   for (const s of spaces) {
@@ -70,6 +77,7 @@ export function cellFacts(spaces: readonly SetSpace[]): string[] {
       out.push(fact("cell", c.family, c.set, c.position, c.spelling, c.letter, c.vowels, c.ending, c.state));
       if (c.job !== undefined) out.push(fact("job", c.set, c.spelling, c.job));
       if (c.decision) out.push(fact("decision", c.set, c.spelling, c.decision));
+      if (c.state === "taken") out.push(fact("taken_by", c.set, c.spelling, takenWhy(c)));
     }
   }
   return out;
