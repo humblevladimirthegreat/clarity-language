@@ -154,23 +154,8 @@ export const grammar = {
       },
       {
         anchor: "stance-bars.md#who-sets-the-bar",
-        quote: "It covers only that pair, so the want is Alazun's and the ranking is still your claim.",
-        why: "The parser runs it (`barCount`), but that row is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
-      },
-      {
-        anchor: "stance-bars.md#who-sets-the-bar",
         quote: "With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation.",
         why: "Whose expectation a bar with no `/b/` ranks against is a reading that no row field states.",
-      },
-      {
-        anchor: "stance-bars.md#limits-and-hopes",
-        quote: "Only these stances set a value.",
-        why: "The parser runs it (`barKind`), but `reserved.barKind` is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
-      },
-      {
-        anchor: "stance-bars.md#limits-and-hopes",
-        quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level",
-        why: "The parser runs it (`barKind`), but `reserved.barKind` is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
       },
     ],
   },

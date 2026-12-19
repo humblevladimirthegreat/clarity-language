@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, splitSentences, verdictProblems } from "./grammar-absolutes.ts";
 
 const PAGE = [
   "---",
@@ -71,6 +71,12 @@ describe("grammar-absolutes", () => {
     const page = ["# Fixture {#fixture}", "", "### Links {#links}", "See [the rule](restrictors.md#always-hual) here.", "See [always the rule](restrictors.md#rule) here."].join("\n");
     const words = grammarAbsolutes("fixture.md", page, []).map((f) => [f.sentence, f.words]);
     assert.deepEqual(words, [["See [always the rule](restrictors.md#rule) here.", ["always"]]]);
+  });
+
+  it("never ends a sentence inside italics, though it does after bold", () => {
+    const texts = (raw: string) => splitSentences(raw).map((s) => s.text);
+    assert.deepEqual(texts("`yrumowul` *A trace remains!* (micro-residue). Rank: x."), ["`yrumowul` *A trace remains!* (micro-residue).", "Rank: x."]);
+    assert.deepEqual(texts("**Rule.** Next one."), ["**Rule.**", "Next one."]);
   });
 
   it("tells a backed sentence from one only a row with nothing to run quotes, and an unquoted one", () => {

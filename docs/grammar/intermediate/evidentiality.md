@@ -610,7 +610,7 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 ### Carrying a channel forward {#carry-forward}
 <!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #carry-forward | rows 123243a2d74e | prose cc5fb0bcfd59 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #carry-forward | rows 794d6adc82cb | prose cc5fb0bcfd59 | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -633,7 +633,7 @@ form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
 form thabem = INTUITION | job intuition | set overlay.evidential
 form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
 form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
-row resolve.carry.channel | reach | allowed
+row resolve.carry.channel | binding | allowed
   slot: th {overlay.evidential} ; th holder on evidential +x
   depends on: priorSentence
   reads: link | key carry:channel

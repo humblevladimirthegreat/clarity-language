@@ -73,13 +73,13 @@ row word.plural.y | word | allowed
 row word.plural.x | word | allowed
   slot: x
   reads: label | key word:plural
-  also cites: topic.md#topic-groups, collectives.md#where-x-sits, topic.md#topic-groups
+  also cites: topic.md#topic-groups, topic.md#topic-groups
   accept: xazozonx zazozon vowurol.
   teach: xodozelx zazozon dalen vayebel.
 row word.plural.th | word | allowed
   slot: th
   reads: label | key word:plural
-  also cites: holder.md#naming-a-holder, collectives.md#where-x-sits
+  also cites: holder.md#naming-a-holder
   accept: zalazun theyomazozonx vudurul.
   teach: zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul.
 row reserved.pluralStance | word | closed | rejects pluralOnPos

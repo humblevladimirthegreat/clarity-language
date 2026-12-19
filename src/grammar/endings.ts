@@ -313,7 +313,6 @@ export const grammar = {
       id: "sentence.npPackage.Citation",
       shape: "placement",
       summary: "word with no role letter, with what describes it",
-      taughtAt: "word-endings.md#greeting",
       placement: {
         scope: "sentence",
         positions: [
@@ -324,14 +323,11 @@ export const grammar = {
       reads: { class: "label", classKey: "ending:n", classNote: "Named reference; the term's `named`" },
       status: "allowed",
       cite: [
-        { anchor: "proper-names.md#name-instance--ln", quote: "With `-n`, Alazun sees the named one:" },
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "word-endings.md#word-endings", quote: "Outside a sentence (a list, a heading, a dictionary line) you write root + ending, with no first letter for the word’s role in a sentence." },
         { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
+        { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
       ],
-      noTeaching: {
-        "proper-names.md#name-instance--ln": "Every sentence of the section gives its name a role letter; a name standing alone with none is a cited word, not a sentence a learner says here.",
-      },
       accept: [{ text: "azozon.", teach: true }, { text: "azozon", teach: true }, "alon golowon."],
       reject: [],
     },

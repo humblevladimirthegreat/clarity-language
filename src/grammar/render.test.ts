@@ -112,7 +112,7 @@ describe("grammar block render", () => {
   });
 
   it("writes a row's bind as its kind and its state", () => {
-    const row: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const row: ConstructionRow = { id: "tagBoundRebind", shape: "binding", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
     const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines.slice(3, -2);
     assert.deepEqual([lines({ kind: "tag", state: "rebind" }), lines({ kind: "number" })], [["  bind: tag rebind"], ["  bind: number"]]);
   });
@@ -264,11 +264,11 @@ describe("grammar block render", () => {
       "row open.fixture | word | open | rejects blNoHost",
       "  shape: [word] NUM:body(markers ru, groups ..0, exponent sign - value 3..) seam:x",
       "  note: no reading yet",
-      "  no spelling: the rule rejects a shape, so the row has no witness",
+      "  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness",
       "row miss.fixture | word | open | rejects blNoHost",
       "  shape: [word, lexicon miss] PoS:v ending:l|m",
       "  note: no reading yet",
-      "  no spelling: the rule rejects a shape, so the row has no witness",
+      "  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness",
     ]);
   });
 

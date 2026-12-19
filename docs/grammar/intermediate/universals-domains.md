@@ -349,7 +349,7 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 ### Bound tags {#bound-tags}
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x` on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bound-tags | rows ae99fea3468e | prose 3577fe1e35b6 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #bound-tags | rows ae3985e1c358 | prose 3577fe1e35b6 | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/joins/universals.ts)
 row tagConstantBound | partner | closed | rejects tagConstantBound
   slot: -n
@@ -373,7 +373,7 @@ row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   accept: zogozel zwal vezuvel vul.
   teach: zogozel zwal vezuvel vul.
   reject: zual gogozel zul zwal vezuvel.
-row tagBoundExpired | reach | closed | rejects tagBoundExpired
+row tagBoundExpired | binding | closed | rejects tagBoundExpired
   depends on: fence
   bind: tag expired
   decision: D-72
@@ -382,7 +382,7 @@ row tagBoundExpired | reach | closed | rejects tagBoundExpired
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.
-row tagBoundRebind | reach | closed | rejects tagBoundRebind
+row tagBoundRebind | binding | closed | rejects tagBoundRebind
   depends on: fence
   bind: tag rebind
   decision: D-72

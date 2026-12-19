@@ -312,9 +312,7 @@ export const grammar = {
       { anchor: "want-and-decide.md#whose-intention", quote: "In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder.", why: "a reading of a question over an intention word, named by the `force × intention` pair exception (which runs nothing); no form is ruled out" },
       { anchor: "want-and-decide.md#whose-intention", quote: "says only that you chose how things go, the way a coach decides who plays, with nothing asked of Azozon.", why: "a reading; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "want-and-decide.md#whose-intention", quote: "You are never a holder yourself: your own view needs no holder.", why: "the holder family's rule: the `holderSeamSpeaker` row (knowing/holder.ts) rejects it (`zuwen thebamuwen thalom vowurol.`); a further cite on that row backs it" },
-    ],
+    pending: [],
   },
   summaries: {
     judged: ["intention.md", "try.md", "want-and-decide.md"],

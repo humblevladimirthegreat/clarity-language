@@ -3,7 +3,7 @@
  * sentence before it (fill-ask-jobs.md#short-replies, questions.md#fill-ask) is written as the parts it said, which the
  * reader carries back in again when it reads the reply after the sentence before.
  */
-import { carriedParts, claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
+import { carriedParts, claimTerms, type MeaningDetail, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { preferOf } from "./rows.js";
 
 /** Whether a reply leaves out the parts it carries from the sentence before: its row's `implied` is `carried`. */
@@ -19,7 +19,9 @@ function carriedImplied(): boolean {
  * lone `vul` (fill-ask-jobs.md#short-replies, `yel zahelan vowurol. vul.`), which the reader reads as the verb before
  * with its denial, or the landmark of a place claim before with its denial, is written `vul.`. A reply that answers an asked `/w/` restrictor on an adjective
  * (fill-ask-jobs.md#short-replies: `yel war guzemel zazozon. wal.`) is written as its restrictor word alone, the
- * adjective it restricts carried from the sentence before: the restrictor moves to the reading's frames.
+ * adjective it restricts carried from the sentence before: the restrictor moves to the reading's frames. A reply of
+ * `om` + `bl-` alone (fill-ask-jobs.md#short-replies: `zodozel om blalazun veruvol. om blazozon.`) is written as that
+ * pair alone, the noun on its left carried: the genitive moves to the claim's details (`genitiveReplaced`).
  */
 export function saidPart(view: MeaningReading): MeaningReading {
   const before = view.replyTo;
@@ -41,7 +43,9 @@ export function saidPart(view: MeaningReading): MeaningReading {
     const frame = answeredRestrictor(term, before);
     return frame ? [[term, frame] as const] : [];
   }));
-  const kept = view.frames.map((frame, index) => [frame, index] as const).filter(([frame]) => own(frame));
+  // The noun a lone `om` + `bl-` reply hangs on is the one before, so the new member that noun brings is carried too.
+  const genitive = genitiveReplaced(view, before);
+  const kept = view.frames.map((frame, index) => [frame, index] as const).filter(([frame]) => own(frame) && (!genitive || frame.hosted !== genitive.term));
   const at = new Map(kept.map(([, index], to) => [index, to]));
   const both = (a: number, b: number): boolean => at.has(a) && at.has(b);
   const stanceLists = view.stanceLists?.filter(own);
@@ -59,9 +63,9 @@ export function saidPart(view: MeaningReading): MeaningReading {
     ...(stanceLists?.length ? { stanceLists } : {}),
     claim: {
       ...(verb ? { verb } : deniedPredicate ? { verb: said(deniedPredicate) } : {}),
-      roles: Object.fromEntries(Object.entries(claim.roles).filter(([, term]) => own(term)).map(([role, term]) => [role, said(term)])),
+      roles: Object.fromEntries(Object.entries(claim.roles).filter(([, term]) => own(term) && term !== genitive?.term).map(([role, term]) => [role, said(term)])),
       predicate: predicate.filter((term) => term !== deniedPredicate).map(said),
-      details: claim.details.filter((detail) => own(detail) && detail !== deniedPlace),
+      details: [...claim.details.filter((detail) => own(detail) && detail !== deniedPlace), ...(genitive ? [genitive.detail] : [])],
       ...(claim.clauses ? { clauses: claim.clauses } : {}),
     },
     links: view.links,
@@ -76,6 +80,31 @@ function joinOnly(term: MeaningTerm, carried: ReadonlySet<object>): MeaningTerm 
   if (term.kind !== "list" || !term.members.length || !term.members.every((member) => carried.has(member))) return term;
   const last = term.parts.at(-1);
   return { ...term, members: [], parts: last ? [{ ...last, members: [] }] : [] };
+}
+
+/** An `om` + `bl-` pair on a noun (social-ties.md#genitive), as the reader keys it. */
+const GENITIVE = "hookJob:genitive";
+
+/** A term with the `bl-` word of its genitive left out, as text to compare. */
+function apartFromGenitive(term: Extract<MeaningTerm, { kind: "thing" }>): string {
+  return JSON.stringify({ ...term, details: term.details.map((detail) => (detail.key === GENITIVE ? { ...detail, hosted: undefined } : detail)) });
+}
+
+/**
+ * The role a reply of `om` + `bl-` alone fills (fill-ask-jobs.md#short-replies), the reader having put the pair in
+ * place of the one `om` + `bl-` the sentence before holds: a role whose noun is the one before but for that pair's
+ * `bl-` word, with the reply's genitive. Undefined when the sentence before holds no such pair, or two or more, since
+ * then the pair alone is no reply (`genitiveHost`).
+ */
+function genitiveReplaced(view: MeaningReading, before: MeaningReading): { term: MeaningTerm; detail: MeaningDetail } | undefined {
+  if (JSON.stringify(before.claim).split(`"key":"${GENITIVE}"`).length !== 2) return undefined;
+  for (const [role, term] of Object.entries(view.claim.roles)) {
+    const was = before.claim.roles[role as keyof typeof before.claim.roles];
+    if (term === was || term.kind !== "thing" || was?.kind !== "thing") continue;
+    const detail = term.details.find((d) => d.key === GENITIVE);
+    if (detail && was.details.some((d) => d.key === GENITIVE) && apartFromGenitive(term) === apartFromGenitive(was)) return { term, detail };
+  }
+  return undefined;
 }
 
 /** A restrictor on an adjective (restrictors.md#on-the-following-adjective-w), as the reader keys it. */

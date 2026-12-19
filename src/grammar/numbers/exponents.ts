@@ -190,9 +190,7 @@ export const grammar = {
     judged: ["digitless-exponents.md"],
     noise: [
       { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", why: "a pointer: these English words are comparatives, taught on their own pages; no Ageben form is ruled out" },
-      { anchor: "digitless-exponents.md#how-many", quote: "(phone, room).", why: "a gloss of `grer`, split from the sentence before at its `?*`" },
       { anchor: "digitless-exponents.md#how-many", quote: "Cue: `-r` names this member; marker vowel = count, place, or code.", why: "a memory aid; it states no rule" },
-      { anchor: "digitless-exponents.md#how-big", quote: "(`yel hrar zodozel veruvol.`).", why: "the example of the sentence before, split from it at its `?*`" },
       { anchor: "digitless-exponents.md#exponents", quote: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", why: "advice on style: the exponent a writer usually picks; every exponent is accepted" },
       { anchor: "digitless-exponents.md#exponents", quote: "Cues: `a` ≈ add, `u` ≈ undo.", why: "a memory aid; it states no rule" },
       { anchor: "digitless-exponents.md#group-separator", quote: "Cue: `e` of `the` = the vowel of order.", why: "a memory aid; it states no rule" },

@@ -78,6 +78,11 @@ it("bodyMatches reads groups, decimal, percent and percentPoints as had, on a nu
     [{ percentGroups: { min: 2 } }, "gragethemomomoyol", false],
     [{ percentGroups: { max: 0 } }, "gragethemomomol", true],
     [{ percentGroups: { max: 0 } }, "grageyol", false],
+    // `percentNotLast`: a group before the last has `yo` or `yu`, as +3%,000 and +3%*,000 do; +3,000% and +3% do not.
+    [{ percentNotLast: true }, "grageyothemomomol", true],
+    [{ percentNotLast: true }, "grageyuthemomomol", true],
+    [{ percentNotLast: true }, "gragethemomomoyol", false],
+    [{ percentNotLast: true }, "grageyol", false],
     // A slot that names none of the four takes a body with any of them.
     [{ markers: ["ra"] }, "grabayebal", true],
     // A date is a label: `re` picks it out with every label, `roe` it alone.

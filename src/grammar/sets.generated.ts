@@ -62,9 +62,9 @@ export type ClosedLinkerJob =
   | "therefore";
 
 /** The members of the `closed.pointBackHook` set. */
-export type ClosedPointBackHookMember = "aer" | "aor" | "uer";
+export type ClosedPointBackHookMember = "aer" | "aor" | "ar" | "er" | "or" | "uer" | "ur";
 /** The job ids the `closed.pointBackHook` set's rows carry. */
-export type ClosedPointBackHookJob = "onIt" | "throughThere" | "withIt";
+export type ClosedPointBackHookJob = "forThat" | "fromThere" | "inThere" | "onIt" | "there" | "throughThere" | "withIt";
 
 /** The members of the `closed.polar` set. */
 export type ClosedPolarMember =
@@ -1280,8 +1280,10 @@ export type JobId =
   | "except"
   | "exceptOpen"
   | "excludes"
+  | "forThat"
   | "forWhatItsWorth"
   | "former"
+  | "fromThere"
   | "generic"
   | "goFurther"
   | "goFurtherOpen"
@@ -1293,6 +1295,7 @@ export type JobId =
   | "iffEnough"
   | "iffNeeded"
   | "inExchangeFor"
+  | "inThere"
   | "include"
   | "includes"
   | "instance"
@@ -1396,6 +1399,7 @@ export type JobId =
   | "stillForNow"
   | "stillLasting"
   | "stimulus"
+  | "there"
   | "therefore"
   | "thinkNot"
   | "thinkSo"
@@ -1434,8 +1438,8 @@ export const GRAMMAR_SETS = {
     ],
   },
   "closed.pointBackHook": {
-    members: ["aer", "aor", "uer"],
-    jobs: ["onIt", "throughThere", "withIt"],
+    members: ["aer", "aor", "ar", "er", "or", "uer", "ur"],
+    jobs: ["forThat", "fromThere", "inThere", "onIt", "there", "throughThere", "withIt"],
   },
   "closed.polar": {
     members: [

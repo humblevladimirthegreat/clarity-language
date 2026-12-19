@@ -24,8 +24,8 @@ Sections named by data:
 - #concrete-l: 4 grammar row cites (src/grammar/)
 - #abstract-m: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #named-n: 2 grammar row cites (src/grammar/)
-- #named-n-beginner: 5 grammar row cites (src/grammar/)
-- #greeting: 11 construction homes, 2 interpreter classes, 2 frame keys, 21 grammar row cites (src/grammar/)
+- #named-n-beginner: 6 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 21 grammar row cites (src/grammar/)
 - #citation-forms: 8 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
@@ -138,8 +138,8 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #greeting | rows 2a54179d885b | prose 973c1d815dbd | confirmed by agent 2026-12-17, prose unchanged
-rows: 11 (src/grammar/endings.ts)
+stamp: #greeting | rows da73abdf083b | prose 973c1d815dbd | confirmed by agent 2026-12-19, prose unchanged
+rows: 12 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
@@ -175,6 +175,12 @@ row sentence.unit.zCoord | placement | allowed
   template: [clause] subject:z+
   prefer: slot before
   accept: zazozon vowurol.
+row sentence.npPackage.Citation | placement | allowed
+  template: [sentence] citation:* describer:g*
+  reads: label | key ending:n
+  also cites: word-endings.md#word-endings, word-endings.md#citation-forms, word-endings.md#named-n-beginner
+  accept: azozon.
+  teach: azozon. ; azozon
 row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting
   prefer: realizer isGreeting

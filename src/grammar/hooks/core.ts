@@ -77,7 +77,7 @@ export const grammar = {
       prefer: { preferSlot: "afterHost", realize: "termHook" },
       status: "allowed",
       cite: [{ anchor: "hooks.md#including-am-al", quote: "You've named something, A, and you want to add what English adds with *including B*." }],
-      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun.", "zodozel om blazozor zal vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: [],
     },
     // An in-clause hook (job `clause`) pairs two phrases in the same role: the word before it and the word after it,
@@ -201,7 +201,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 },
+          { choice: [{ name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 }, { name: "hook", slot: { kind: "hook", job: ["extraNoun"], endings: ["n"] }, min: 1, max: 1 }] },
           { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
         ],
       },

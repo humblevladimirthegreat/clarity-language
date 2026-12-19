@@ -327,7 +327,7 @@ export const grammar = {
       // channel carries the same way, beside its `carry:holder`: the second slot is that host (a holder carries no
       // overlay; MAY as a host carries no channel).
       id: "resolve.carry.channel",
-      shape: "reach",
+      shape: "binding",
       summary: "a channel carried to a later bare statement",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["th"], holderKind: ["evidential"], seam: "x" }],

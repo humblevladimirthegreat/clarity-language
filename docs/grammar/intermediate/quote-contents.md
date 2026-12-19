@@ -24,7 +24,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #quote-acts: 3 boundary cells, 5 grammar row cites (src/grammar/)
-- #topic-quotes: 1 rejection, 1 boundary cell, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #topic-quotes: 1 rejection, 1 boundary cell, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- quote-contents.md
 -->
 
@@ -74,7 +74,7 @@ stamp: #topic-quotes | rows 487ad47abd3b | prose ce43656628dc | first stamp by a
 rows: 1 (src/grammar/spans/words.ts)
 row asideTopic | predicate | allowed | rejects asideTopic
   predicate: enforceAsideTopics (kept as code)
-  also cites: topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents, quote-contents.md#topic-quotes
+  also cites: topic.md#topic, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents, quote-contents.md#topic-quotes
   accept: xodozel zazozon vowurol th(zalen gamezem).
   teach: zalazun d[xodozel zalen gamezem] vezuyol.
   reject: zazozon vowurol th(xodozel zalen gamezem).

@@ -389,7 +389,7 @@ export const grammar = {
       // +N / -N, and +0 / -0 (the same shape with digit 0: NumberBody has no digit value).
       id: "numeric.body.parts",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: [], plain: true } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [

@@ -51,7 +51,7 @@ The same spellings work in all three places. You tell them apart by what comes r
 <a id="including"></a>
 <!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence. A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #including-am-al | rows 3895142e5d68 | prose 100d122271a3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #including-am-al | rows bd5f557367c4 | prose 100d122271a3 | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook

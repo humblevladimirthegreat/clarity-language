@@ -196,7 +196,7 @@ describe("word-kind traits", () => {
 });
 
 describe("shared tables", () => {
-  const link: ConstructionRow = { id: "resolve.content.bound", shape: "reach", anaphor: { kind: "content", side: "bound" }, reads: { class: "link", classNote: "n" }, status: "allowed", cite, accept: [], reject: [] };
+  const link: ConstructionRow = { id: "resolve.content.bound", shape: "binding", anaphor: { kind: "content", side: "bound" }, reads: { class: "link", classNote: "n" }, status: "allowed", cite, accept: [], reject: [] };
 
   it("writes an anaphor row's dependsOn, class and key from its kind, and a rejected unbound row's rejection and bind", () => {
     const [bound, open, rejected, word] = expandRows([

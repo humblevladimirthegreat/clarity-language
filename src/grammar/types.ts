@@ -51,7 +51,7 @@ export type RejectionStatus = {
   note?: string;
   /** The `design-decisions.md` anchor that rules the form out (status `closed`): `design-decisions.md#<id>`, `#<id>` or `<id>`. */
   decision?: string;
-  /** The rule has no spelling to write down (it rejects a shape, not a form), so the row has no witness. */
+  /** The row has no spelling to write down (it rejects a shape, or reserves a reading, not a form), so it has no witness. */
   noSpelling?: true;
   /**
    * The rule rejects by giving no word: the parser raises no rejection id (the word grammar has no alternative for the
@@ -90,7 +90,7 @@ export type RejectionStatus = {
 // ---- word and construction rows (parser) ----
 
 /** How a parser rule is shaped. */
-export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
+export type Shape = "word" | "partner" | "placement" | "binding" | "predicate";
 
 /**
  * The positions a rule may run at (a closed list; each is a site of the parse tree, the same for the parser and the
@@ -315,6 +315,8 @@ export type NumberBody = {
   percentPoints?: true;
   /** How many digit groups have `yo` or `yu`, `min` to `max` (`g+2%,300%` has 2, `g+2,300%` has 1). */
   percentGroups?: { min?: number; max?: number };
+  /** Some digit group other than the last has `yo` or `yu` (`g+2%,300`, not `g+2,300%`). */
+  percentNotLast?: true;
   /** The body has two or more digit groups. */
   groups?: true;
   /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrar`). */

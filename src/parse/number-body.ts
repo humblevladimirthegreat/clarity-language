@@ -8,7 +8,7 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { markerJob, spokenMarker } from "./number-marker.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
-export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "percentGroups", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "percentGroups", "percentNotLast", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
 export function bodyStem(word: LexWord): NumberStem | undefined {
@@ -170,6 +170,8 @@ export function bodyMatches(body: NumberBody, word: LexWord, inventory: FormInve
   if (body.percentPoints && !stem.groups.some((group) => group.percent === "yu")) return false;
   // A bound on how many digit groups have `yo` or `yu` (`g+2%,300%` has two).
   if (body.percentGroups && !within(stem.groups.filter((group) => group.percent).length, body.percentGroups)) return false;
+  // A group before the last has `yo` or `yu` (`g+2%,300`).
+  if (body.percentNotLast && !stem.groups.slice(0, -1).some((group) => group.percent)) return false;
   const plain = plainDigits(stem);
   if (body.plain !== undefined && body.plain !== (plain !== undefined)) return false;
   if (body.value) {

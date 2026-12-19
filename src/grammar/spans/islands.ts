@@ -164,17 +164,12 @@ export const grammar = {
       id: "tone.scope.island",
       shape: "word",
       summary: "mark attached to a scope island",
-      taughtAt: "scope-islands.md#scope-islands",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
-        { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
         { anchor: "scope-islands.md#scope-islands", quote: "A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
       ],
-      noTeaching: {
-        "tone-marks.md#showing-your-tone": "tone-marks.md#showing-your-tone states what every tone mark leaves alone, before scope islands are taught; a mark on an island is taught at scope-islands.md#scope-islands, which shows its witness.",
-      },
       accept: ["zazozon !{ hogugem zodozel gerulol } vayebel.", { text: "!{ hogugem zodozel gerulol }", teach: true }],
       reject: [],
     },
@@ -301,13 +296,9 @@ export const grammar = {
       status: "allowed",
       message: "islands do not nest: an island of clauses holds no other island",
       cite: [
-        { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
         { anchor: "scope-islands.md#clause-groups", quote: "It is still the clause's one island, so none of the clauses inside holds braces of its own." },
         { anchor: "scope-islands.md#clause-groups", quote: "Still the clause's one island: no clause inside holds braces of its own." },
       ],
-      noTeaching: {
-        "scope-islands.md#scope-islands": "At scope-islands.md#scope-islands the sentence states the general one-island rule, which islandPerClause witnesses there; an island of clauses is taught only at #clause-groups, where this row's witness stands.",
-      },
       accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", teach: true }],
       reject: ["zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }."],
     },

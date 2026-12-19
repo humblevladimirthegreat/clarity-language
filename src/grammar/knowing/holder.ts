@@ -138,7 +138,7 @@ export const grammar = {
       // (`CARRY_ANCHOR`, read.ts; the `carriedFrame` discourse slot, src/parse/discourse-slots.ts). On MAY the holder
       // carries and the MAY does not (the pending cite below).
       id: "resolve.carry.holder",
-      shape: "reach",
+      shape: "binding",
       summary: "a holder carried to a later bare statement",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
@@ -176,8 +176,8 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "the speaker is never a holder: your own view needs no seam (D-68); for exclusive *we*, make the group the subject (`zuwenx thalom`), and name others as holder (`theyomazozonx`)",
-      cite: [{ anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." }, { anchor: "holder.md#what-the-holder-covers", quote: "Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`)" }, { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder." }],
-      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }, "zawan vebal hal thevumayan."],
+      cite: [{ anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." }, { anchor: "holder.md#what-the-holder-covers", quote: "Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`)" }, { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder." }, { anchor: "want-and-decide.md#whose-intention", quote: "You are never a holder yourself: your own view needs no holder." }],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }, "zawan vebal hal thevumayan.", { text: "zayan theyomayan thalom vowurol.", teach: true }],
       reject: ["zalazun theyomuwen vudurul."],
     },
     {
@@ -484,7 +484,6 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", quote: "You can't know the listener's memory, only claim the view is shared", why: "a reading claim about MEMORY" },
       { anchor: "holder.md#what-the-holder-covers", quote: "The first sake word has no holder, so it is yours.", why: "a reading claim about an example" },
       { anchor: "holder.md#intermediate-ageben-to-english", quote: "Ahelan told, and Azozon takes no view on it", why: "an exercise answer" },
-      { anchor: "holder.md#intermediate-ageben-to-english", quote: "is Azozon's, not yours", why: "an exercise answer" },
       { anchor: "holder.md#intermediate-pick-one", quote: "the plan stays yours", why: "an exercise answer" },
     ],
     pending: [

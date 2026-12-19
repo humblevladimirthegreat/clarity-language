@@ -26,7 +26,7 @@ const zalazun = { raw: "zalazun", pos: "z", ending: "n", family: { kind: "conten
 const bound = (pronoun: never, kind: AnaphorKind, more: Partial<AnaphorBind> = {}): AnaphorBind => ({ pronoun, kind, ...more });
 
 const row = (id: string, rejection: string, bind: BindCondition, slots?: Slot[]): ConstructionRow =>
-  ({ id, shape: "reach", rejection, bind, ...(slots ? { slots } : {}), status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
+  ({ id, shape: "binding", rejection, bind, ...(slots ? { slots } : {}), status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
 
 describe("enforce-bind-rows", () => {
   it("raises a row's rejection on a binding of its kind and state whose pronoun a slot picks out", () => {

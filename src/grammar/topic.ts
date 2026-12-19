@@ -13,7 +13,7 @@ export const grammar = {
       // other speaker's `zalen` is that person too; `xeyen` stays the generic one. The holder form (`theyomalen`) binds too, but no slot names
       // a holder's right root, so the slot covers `/z/ /d/ /b/` only.
       id: "resolve.topic.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "topic pronoun: the one the talk is about now",
       anaphor: { kind: "topic", side: "bound" },
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
@@ -204,7 +204,6 @@ export const grammar = {
       { anchor: "topic.md#intermediate-fix-it", quote: "A dropped subject is never the topic: write **`zalen`** when the topic is the one who sees.", why: "a practice answer" },
     ],
     pending: [
-      { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside.", why: "the rule is `linkerMidSentence` (dependents/linkers.ts), another family's row, which rejects both shapes (`zazozon vowurol xen xalazun zalen veruvol.`); a further cite on that row backs it" },
       { anchor: "topic.md#topic-resets", quote: "A topic change sets only the topic.", why: "a summary of the table under it; each row's rule is its own section's (pronouns.md#role-pointers, pronouns.md#resume-r)" },
     ],
   },

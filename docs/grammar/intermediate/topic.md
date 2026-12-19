@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #topic: 1 rejection, 1 interpreter class, 7 discourse slot cells, 25 grammar row cites (src/grammar/)
+- #topic: 1 rejection, 7 discourse slot cells, 25 grammar row cites (src/grammar/)
 - #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
 - #topic-resets: 3 grammar row cites (src/grammar/)
 - #topic-return: 9 grammar row cites (src/grammar/)
@@ -47,18 +47,6 @@ row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   accept: xazozon.
   teach: xazozon.
   reject: yel xazozon.
--->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic | rows 4c60bc2d7e00 | prose 0f604d5e257a | confirmed by agent 2026-12-17, prose changed
-rows: 1 (src/grammar/spans/words.ts)
-row sentence.bodyClause.topicMarker | placement | allowed
-  template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
-  at: sentenceStart
-  reads: link | key body:topicMarker
-  prefer: slot linker
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention
-  accept: glegol x[odoze] zalen gamezem.
-  teach: glegol x[odoze] zalen gamezem.
 -->
 
 A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
@@ -135,10 +123,10 @@ A topic word marks the change of topic by itself, and no other word is needed fo
 ### The topic pronoun {#topic-pronoun}
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; `-n` = designated, the topic as one unit; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om blalen vowurol.`, always `blalen` after `om`, whatever role the owned thing has. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence; a quote keeps its own topic, so in a cite with no `/x/` word inside it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes). One line: key = the topic, selector = the current one, window = the topic stretch, fallback = none. `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic-pronoun | rows 2b7f724b772d | prose 04299a72c288 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #topic-pronoun | rows 7da129b87647 | prose 04299a72c288 | confirmed by agent 2026-12-19, prose unchanged
 rows: 3 (src/grammar/topic.ts)
 form ale
-row resolve.topic.bound | reach | allowed
+row resolve.topic.bound | binding | allowed
   slot: z|d|b root ale -n
   depends on: antecedent
   reads: link | key anaphor:topic

@@ -23,7 +23,7 @@ Sections named by data:
 - #how-things-work: 2 pair-table rules, 17 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 3 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)
-- #advanced-pick-one: 3 grammar row cites (src/grammar/)
+- #advanced-pick-one: 2 grammar row cites (src/grammar/)
 - #advanced-what-changes: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- usually-vs-must.md
 -->

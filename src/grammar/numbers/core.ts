@@ -138,7 +138,7 @@ export const grammar = {
       reject: ["zogozelx gratheluvomol vuzuvem.", "zalazun vayebel d-1e9,-265e3,4.", "zalazun vayebel druwanayabatheruwageyadovozathehul."],
       differ: [["zazozon d_15,30 vayebel.", "zazozon d_1530 vayebel."]],
       // A written comma and its spoken `the` (as number.exponent's written/spoken pair).
-      same: [["zuzohel g#2,3 vuzuvem.", "zuzohel grodothegel vuzuvem."]],
+      same: [["zuzohel g#2,3 vuzuvem.", "zuzohel grodothegel vuzuvem."], ["zogozelx g+5,860 vuzuvem.", "zogozelx g+5860 vuzuvem."]],
     },
     {
       id: "number.calendar",

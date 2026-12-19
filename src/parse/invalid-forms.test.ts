@@ -347,6 +347,7 @@ const ROWS: Row[] = [
   { invalid: "zrawageyabayoxezuyol vayebel.", rejection: "percentExponent", valid: "zrageyoxezuyol vayebel." },
   { invalid: "zogozelx g+2%,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300% vehohel." },
   { invalid: "zogozelx g+2%*,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300%* vehohel." },
+  { invalid: "zogozelx g+2%,300 vehohel.", rejection: "percentNotLast", valid: "zogozelx g+2,300% vehohel." },
   { invalid: "zam zezedel zogozel.", rejection: "leftFence", valid: "zezedel zogozel zam" },
   { invalid: "{ } zazozon vowurol.", rejection: "emptyIsland", valid: "{ zazozon zalazun zam } vowurol." },
   { invalid: "{ zazozon } vowurol.", rejection: "islandBinder", valid: "{ zazozon zalazun zam } vowurol." },

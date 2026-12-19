@@ -138,7 +138,6 @@ export const grammar = {
       { anchor: "usually-vs-must.md#advanced-ageben-to-english", quote: "z-Azozon | h-always.open | v-sit", why: "a gloss; no form is ruled out" },
       { anchor: "usually-vs-must.md#advanced-ageben-to-english", quote: "*Every cat sleeps when it is sleepy; that is how it works.*", why: "a practice answer in English; no form is ruled out" },
       { anchor: "usually-vs-must.md#advanced-pick-one", quote: "*Azozon always sits.*", why: "a practice prompt in English; no form is ruled out" },
-      { anchor: "usually-vs-must.md#advanced-pick-one", quote: "(no exceptions) `zazozon hual vehohel.` or `zazozon huam vehohel.`", why: "a practice prompt; no form is ruled out" },
       { anchor: "usually-vs-must.md#advanced-pick-one", quote: "z-Azozon | h-always | v-sit", why: "a gloss; no form is ruled out" },
       { anchor: "usually-vs-must.md#advanced-what-changes", quote: "z-Alazun | h-always.open | v-walk", why: "a gloss; no form is ruled out" },
       { anchor: "usually-vs-must.md#advanced-what-changes", quote: "z-Alazun | h-always | v-walk", why: "a gloss; no form is ruled out" },

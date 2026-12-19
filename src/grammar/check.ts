@@ -90,7 +90,8 @@ export type CheckResult = { rows: number; findings: Finding[] };
 
 /** What the check reads: the parser tables, and a grammar page's Markdown by file name (undefined: no such page). */
 /** `teachingPage`: whether the teaching-witness gate holds a cited page (a grammar page, not an editor note); none when left out, as in a fixture that tests another rule. */
-export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined; teachingPage?: (page: string) => boolean };
+/** `families`: every family row of the grammar, for the checks that read other files' families (`checkTraitCites`); the checked files' own when left out. */
+export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined; teachingPage?: (page: string) => boolean; families?: readonly FamilyRow[] };
 
 /** Check every row of the given grammar files. */
 export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps): CheckResult {
@@ -106,7 +107,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const findings: Finding[] = [];
   const accepted = acceptedWith(deps.tables);
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
-  const families = files.flatMap((file) => file.families ?? []);
+  const families = deps.families ?? files.flatMap((file) => file.families ?? []);
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
   const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
   const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
@@ -603,7 +604,7 @@ function checkBind(row: ConstructionRow, inList: InList, field: (message: string
     const only = BIND_STATE_KIND[bind.state];
     if (only !== undefined && only !== bind.kind) field(`bind state ${bind.state} is a ${only} binding's, not a ${bind.kind} binding's`);
   }
-  if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
+  if (row.shape !== "binding" && row.shape !== "predicate") field(`bind goes on a binding or predicate row, not shape ${row.shape}`);
   if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
   if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
 }

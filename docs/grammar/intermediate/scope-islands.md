@@ -16,8 +16,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #scope-islands: 5 construction homes, 9 rejections, 1 interpreter class, 3 boundary cells, 47 grammar row cites (src/grammar/)
-- #clause-groups: 2 construction homes, 2 rejections, 15 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 8 rejections, 1 interpreter class, 3 boundary cells, 46 grammar row cites (src/grammar/)
+- #clause-groups: 2 construction homes, 3 rejections, 15 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
 -->
@@ -27,7 +27,7 @@ Inbound links: npm run page-refs -- scope-islands.md
 ### Scope islands {#scope-islands}
 <!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause). Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks). No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`). Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces. Quoting, asides, mentions and opaque text use spans, not islands. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #scope-islands | rows 3882a90ea8b7 | prose ea00f602341f | confirmed by agent 2026-12-18, prose changed
+stamp: #scope-islands | rows d7a98642ad93 | prose ea00f602341f | confirmed by agent 2026-12-19, prose unchanged
 rows: 13 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
@@ -50,6 +50,11 @@ row sentence.islandUnit.unit | placement | allowed
   also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
   accept: zodozel gerulol { gamezem gul } gal vowurol.
   teach: zodozel gerulol { gamezem gul } gal vowurol. ; zazozon { hogugem balazun } vezuyol.
+row tone.scope.island | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: scope-islands.md#scope-islands
+  accept: zazozon !{ hogugem zodozel gerulol } vayebel.
+  teach: !{ hogugem zodozel gerulol }
 row emptyIsland | placement | allowed | rejects emptyIsland
   count: 1 or more of * in island
   also cites: scope-islands.md#scope-islands
@@ -80,12 +85,6 @@ row islandPerClause | predicate | allowed | rejects islandPerClause
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel.
   reject: { hogugem zazozon } { hogugem dodozel } vayebel.
-row islandClauseNested | predicate | allowed | rejects islandClauseNested
-  predicate: islandGroupHasNoIsland (kept as code)
-  also cites: scope-islands.md#clause-groups, scope-islands.md#clause-groups
-  accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
-  teach: zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
-  reject: zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }.
 row islandEdgeLetter | predicate | allowed | rejects islandEdgeLetter
   predicate: enforceIslandEdges (kept as code)
   accept: zazozon { hogugem dodozel } vayebel.
@@ -197,8 +196,8 @@ To say an island aloud, leave a break before the island (the next beat comes hal
 ### A group of clauses in braces {#clause-groups}
 <!-- Agent summary: an island may also hold a group of clauses, its clause join the binder, which joins only the clauses inside; the outer join takes the island as one item, so a group can sit on the right (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.` = Azozon sits, and then Alazun walks or Ahelan runs; without braces the group is on the left, (Azozon sits and then Alazun walks) or Ahelan runs). One sentence, where the other route ends the sentence and starts the next with the join; that route is closed to an `e` join, the island is not (`zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.`). The braces hold whole clauses: the island is one item of the outer join, nothing of a clause outside them. Still the clause's one island: no clause inside holds braces of its own. A stand-in's dependent runs to the end of the sentence, so a stand-in never sits in a clause island. Aloud: a break before the first clause and after the last. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-groups | rows 734c8827dc23 | prose d35e1a0231cf | confirmed by agent 2026-12-18, prose unchanged
-rows: 4 (src/grammar/spans/islands.ts)
+stamp: #clause-groups | rows efb9ac878019 | prose d35e1a0231cf | confirmed by agent 2026-12-19, prose unchanged
+rows: 5 (src/grammar/spans/islands.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.islandUnit.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
@@ -221,6 +220,12 @@ row islandClauseStandIn | predicate | allowed | rejects islandClauseStandIn
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
   teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   reject: zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }.
+row islandClauseNested | predicate | allowed | rejects islandClauseNested
+  predicate: islandGroupHasNoIsland (kept as code)
+  also cites: scope-islands.md#clause-groups
+  accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
+  teach: zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
+  reject: zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }.
 -->
 
 An island may also hold a group of clauses, with the clause join as its binder. A [clause join](/joins#clause-joins) groups on the left, so without braces, a group can't come after another clause in the same sentence. Inside braces, it can:

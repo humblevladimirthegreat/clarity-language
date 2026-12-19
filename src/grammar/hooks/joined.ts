@@ -582,7 +582,7 @@ export const grammar = {
       // the last goodbye; on /h/ a time one, which a free hook's `blarl` is under a time reading (`noteHookLandmarks`,
       // resolve.ts). No field holds *in play*.
       id: "hookedJoinUnbound",
-      shape: "reach",
+      shape: "binding",
       rejection: "hookedJoinUnbound",
       dependsOn: "antecedent",
       slots: [{ seam: "rx" }],
@@ -606,7 +606,7 @@ export const grammar = {
     },
     {
       id: "resolve.landmark.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "a hooked join's point-back binds the landmark already in play",
       anaphor: { kind: "landmark", side: "bound" },
       slots: [{ seam: "rx" }],

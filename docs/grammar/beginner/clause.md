@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 14 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 7 grammar row cites (src/grammar/)
-- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #stance-th: 6 grammar row cites (src/grammar/)
@@ -90,8 +90,9 @@ row sentence.sentence.edgeBody | placement | allowed
   template: [sentence] turnWords:y+ body:…+
   at: sentenceStart
   reads: structure | key body:sentence
-  also cites: speech-moves.md#turn-y
+  also cites: speech-moves.md#speech-act-statement-question-command
   accept: yol vowurol.
+  teach: yol vowurol.
 -->
 
 To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way. With only a subject and a verb, the order is Subject – Verb. A period ends the statement, so these two words are already a whole sentence.
@@ -158,18 +159,6 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 9fcf658f658c | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
-rows: 1 (src/grammar/joins/lists.ts)
-row sentence.sharedAfterJoin.gPackage | placement | allowed
-  template: [list] shared:g
-  at: afterListJoin
-  reads: detail:adjective | key slot:adj
-  prefer: realizer plainWord
-  also cites: joins.md#right-close
-  accept: zodozel zogozel zal gamahum vowurol.
-  teach: zodozel zogozel zal gamahum vowurol.
--->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #adjectives-ɡ | rows 4b427a2ad071 | prose 1fe4379029d8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
@@ -284,7 +273,7 @@ row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:h
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: thevemem thomam zazozon vowurol.
   teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed

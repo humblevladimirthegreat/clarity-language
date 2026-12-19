@@ -136,7 +136,7 @@ export const grammar = {
     // `resolve.tag.each`). No set lists the fences (`isQuantifierFence`) and no word kind names a tag pronoun.
     {
       id: "resolve.tag.each",
-      shape: "reach",
+      shape: "binding",
       summary: "a tag right after a `zual` / `zuam` / `zul` fence binds: each member in turn, to the end of its sentence and the sentences its stand-ins point to",
       reader: "A tag letter right after a bracket closed by `everything` or `not` (`[[z-everything | g-cat] | z-tag.A]`) is a variable over the members, each one in turn, not a name for the group: *every cat, each one A*; `[[z-no | g-cat] | z-tag.A]` = *no cat A*. It lasts to the end of its sentence, plus any sentence a `bl-that-clause` / `d-that-clause` in that stretch points to; a tag set later in that stretch is inside it (`[[z-everything | g-dog] | z-tag.A] | [d-cat | d-tag.O]` = each dog may see a different cat). After that, the letter means what it meant before, or nothing.",
       taughtAt: "universals-domains.md#bound-tags",
@@ -208,7 +208,7 @@ export const grammar = {
     // reach is the scope `talk`; `bind` reads resolve's `expired` state, set only on a binding left with no antecedent.
     {
       id: "tagBoundExpired",
-      shape: "reach",
+      shape: "binding",
       rejection: "tagBoundExpired",
       dependsOn: "fence",
       bind: { kind: "tag", state: "expired" },
@@ -255,7 +255,7 @@ export const grammar = {
     // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's `rebind` state); scope `talk`, not live.
     {
       id: "tagBoundRebind",
-      shape: "reach",
+      shape: "binding",
       rejection: "tagBoundRebind",
       dependsOn: "fence",
       bind: { kind: "tag", state: "rebind" },

@@ -167,7 +167,7 @@ export const grammar = {
       // (`carry:notional`) `to` the reading that set it, never a copied frame (`CARRY_ANCHOR`, read.ts; the
       // `carriedFrame` discourse slot, src/parse/discourse-slots.ts).
       id: "resolve.carry.notional",
-      shape: "reach",
+      shape: "binding",
       summary: "NOTIONAL carried to a later bare statement",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.notional" }],
@@ -188,7 +188,7 @@ export const grammar = {
       // `supposition` link (`link:supposition`) `to` that reading (`suppositionLink`, src/interpret/log.ts; the
       // `supposition` discourse slot, src/parse/discourse-slots.ts).
       id: "resolve.supposition",
-      shape: "reach",
+      shape: "binding",
       summary: "a NOTIONAL question asks inside an earlier supposition",
       dependsOn: "priorSentence",
       slots: [{ letters: ["th"], set: "overlay.notional" }],
@@ -281,7 +281,6 @@ export const grammar = {
       { anchor: "residue-and-former.md#intermediate-english-to-ageben", quote: "h-always | v-", why: "an exercise answer's gloss" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "Ahelan always used to sing.", why: "an exercise answer" },
-      { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "(no claim about now)", why: "an exercise answer" },
       { anchor: "residue-and-former.md#intermediate-fix-it", quote: "Azozon always used to walk.", why: "an exercise prompt; the rule its form breaks is #former-climate's `uom` reject" },
       { anchor: "residue-and-former.md#intermediate-fix-it", quote: "h-always | v-walk | h-FORMER", why: "an exercise answer's gloss" },
       {

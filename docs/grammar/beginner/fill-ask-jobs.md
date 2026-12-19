@@ -17,8 +17,8 @@ Sections named by data:
 - #what-kind: 1 construction home, 7 grammar row cites (src/grammar/)
 - #when: 4 grammar row cites (src/grammar/)
 - #where: 6 grammar row cites (src/grammar/)
-- #whose: 5 grammar row cites (src/grammar/)
-- #how: 5 grammar row cites (src/grammar/)
+- #whose: 4 grammar row cites (src/grammar/)
+- #how: 4 grammar row cites (src/grammar/)
 - #why: 6 grammar row cites (src/grammar/)
 - #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 48 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -172,9 +172,9 @@ With another subject, the aim is still the listener's: `yel thovam blar zazozon 
 <!-- cheat-sheet: talking -->
 | Ageben | English |
 |--------|---------|
-| **`thahum blar`** | *Why?* (*because of what?*) |
-| **`thovam blar`** | *What for?* (*what is your aim?*) |
-| **`thohem blar`** | *Under what condition?* / *In what case?* |
+| **`yel thahum blar`** | *Why?* (*because of what?*) |
+| **`yel thovam blar`** | *What for?* (*what is your aim?*) |
+| **`yel thohem blar`** | *Under what condition?* / *In what case?* |
 
 The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*
 

@@ -403,7 +403,7 @@ export const grammar = {
     },
     {
       id: "resolve.asOf.bound",
-      shape: "reach",
+      shape: "binding",
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
       anaphor: { kind: "asOf", side: "bound" },
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],

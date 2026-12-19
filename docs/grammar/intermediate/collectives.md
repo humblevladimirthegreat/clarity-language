@@ -29,12 +29,12 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 15 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 13 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 6 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 8 grammar row cites (src/grammar/)
-- #where-x-sits: 10 grammar row cites (src/grammar/)
+- #where-x-sits: 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
@@ -268,7 +268,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one, collectives.md#adjectives-g
+  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->

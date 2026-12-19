@@ -37,7 +37,7 @@ Page shape read by code:
 - movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 54 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 53 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 5 grammar row cites (src/grammar/)
 - #speech-manner: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -137,16 +137,7 @@ row reserved.toneTilde | word | closed
 row reserved.newToneMark | word | open
   note: A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation.
   advice: Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation.
-  no spelling: the rule rejects a shape, so the row has no witness
--->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #showing-your-tone | rows 80987ff8ad41 | prose a6cf8d35fd78 | confirmed by agent 2026-12-18, prose unchanged
-rows: 1 (src/grammar/spans/islands.ts)
-row tone.scope.island | word | allowed
-  reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
-  accept: zazozon !{ hogugem zodozel gerulol } vayebel.
-  teach: !{ hogugem zodozel gerulol }
+  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: stronger*

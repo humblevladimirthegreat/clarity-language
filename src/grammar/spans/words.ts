@@ -91,7 +91,6 @@ export const grammar = {
       id: "sentence.bodyClause.topicMarker",
       shape: "placement",
       summary: "mention marker before a topic span",
-      taughtAt: "spans-as-words.md#mention",
       at: ["sentenceStart"],
       placement: {
         scope: "sentence",
@@ -108,13 +107,10 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." },
         { anchor: "spans-as-words.md#mention", quote: "A marker before a topic span works the same way:" },
         { anchor: "spans-as-words.md#mention", quote: "Before a topic span it works the same: `glegol x[odoze] zalen gamezem.`" },
+        { anchor: "quote-contents.md#topic-quotes", quote: "A word as spelling takes the mention marker first: `glegol x[odoze] zalen gamezem.` is *Now, about the word “odoze”: it is small.*" },
       ],
-      noTeaching: {
-        "topic.md#topic": "The row is the mention marker before a topic span, taught at spans-as-words.md#mention, which shows its witness; topic.md#topic only states where the /x/ word goes, before that marker is taught.",
-      },
       accept: [{ text: "glegol x[odoze] zalen gamezem.", teach: true }, "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
       reject: [],
       // The marker is written with the topic span, in the place of the sentence's one `/x/` word (src/realize/link-topic-marker.ts).
@@ -164,7 +160,7 @@ export const grammar = {
       predicate: "enforceAsideTopics",
       status: "allowed",
       message: "an aside starts with your topic and takes no topic word of its own: set a topic at the start of your own sentence",
-      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic." }, { anchor: "quote-contents.md#topic-quotes", quote: "Aside: starts with your topic, no topic words inside." }],
+      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." }, { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic." }, { anchor: "quote-contents.md#topic-quotes", quote: "Aside: starts with your topic, no topic words inside." }],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",
         "topic.md#topic-dependents": "topic.md#topic and #topic-dependents state that no topic word goes in an aside with no aside among their examples; quote-contents.md#topic-quotes teaches the rule with the row's witness.",

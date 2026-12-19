@@ -247,7 +247,7 @@ row overlay.orel.g | word | allowed
 row reserved.identityEnding | word | closed
   decision: D-33
   advice: Write `gorel` (or `gorem` for basically the same).
-  no spelling: the rule rejects a shape, so the row has no witness
+  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness
 -->
 
 When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.

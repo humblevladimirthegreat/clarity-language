@@ -1,13 +1,15 @@
 /**
  * The generated witnesses of the rows' preferences (`Preference`, src/grammar/types.ts):
  * for each construction row with a `prefer`, read as the grammar check reads it (`expandRows` with `MEMBER_JOBS`), the
- * preferred form is the first text the round trip (`tripEntry`) writes back as itself, taking each accept witness in
+ * preferred forms are every text the round trip (`tripEntry`) writes back as itself, taking each accept witness in
  * turn and then each text a `same` pair pairs it with: a preferred form that holds none of the row's slot words (an
  * implied act word, a copied noun) stands in a `same` pair with a witness, since the slot check holds every accept
- * witness to a slot word. For each field the row
- * states, one case that the preferred form trips to itself, and one for each other accept witness that reads the same as
- * it (`sameReadings`) that it trips to the preferred form. A row with no witness in the preferred form has no cases and a
- * `problem` naming the row. The fields are the keys `prefer` holds, whatever they are, so a new field counts at once.
+ * witness to a slot word. A row has one preferred form per meaning its `prefer` decides, not one per row, since a
+ * `realize` function (such as `actOrder`) picks the form by the meaning. For each field the row states, one case that
+ * each preferred form trips to itself, and one for each other accept witness that it trips to the preferred form it
+ * reads the same as (`sameReadings`), the first one when several do. A row with no witness in the preferred form has no
+ * cases and a `problem` naming the row. The fields are the keys `prefer` holds, whatever they are, so a new field counts
+ * at once.
  */
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { sameReadings } from "../interpret/equal.js";
@@ -21,8 +23,8 @@ import { project } from "../realize/meaning.js";
 /** One witness case: `text` trips to `expect` (the row's preferred form); `self` when `text` is that form. */
 export type PreferCase = { file: string; row: string; field: string; kind: "self" | "toPreferred"; text: string; expect: string };
 
-/** A row with a `prefer`: its fields, its preferred form (when one witness trips to itself), its cases, or why it has none. */
-export type PreferRow = { file: string; row: string; fields: string[]; preferred?: string; cases: PreferCase[]; problem?: string };
+/** A row with a `prefer`: its fields, its preferred forms (each witness that trips to itself), its cases, or why it has none. */
+export type PreferRow = { file: string; row: string; fields: string[]; preferred: string[]; cases: PreferCase[]; problem?: string };
 
 /** What the round trip writes for a text: its realized spelling, or what stopped it (a gap, a skip, a parse error). */
 export type Written = { realized: string } | { failed: string };
@@ -76,23 +78,27 @@ export function preferWitnesses(files: readonly GrammarFile[], tables: ClassifyT
       // Each accept witness in turn, then the texts its `same` pairs pair it with.
       const partners = (text: string): string[] => (row.same ?? []).flatMap(([a, b]) => (plain(a) === text ? [plain(b)] : plain(b) === text ? [plain(a)] : []));
       const candidates = [...new Set(accept.map(plain).flatMap((text) => [text, ...partners(text)]))];
-      const preferred = candidates.find((text) => {
+      const preferred = candidates.filter((text) => {
         const out = written(text);
         return "realized" in out && out.realized === text;
       });
-      if (preferred === undefined) {
+      if (!preferred.length) {
         const wrote = candidates.map((text) => {
           const out = written(text);
           return `\`${text}\` → ${"failed" in out ? out.failed : `\`${out.realized}\``}`;
         });
-        out.push({ ...base, fields, cases: [], problem: `${row.id}: no accept witness trips to itself${wrote.length ? ` (${wrote.join("; ")})` : " (it has no accept witness)"}` });
+        out.push({ ...base, fields, preferred: [], cases: [], problem: `${row.id}: no accept witness trips to itself${wrote.length ? ` (${wrote.join("; ")})` : " (it has no accept witness)"}` });
         continue;
       }
-      const others = accept.filter((text) => plain(text) !== plain(preferred) && sameReadings(text, preferred, tables).verdict === "same");
-      const cases = fields.flatMap((field): PreferCase[] => [
-        { ...base, field, kind: "self", text: preferred, expect: preferred },
-        ...others.map((text): PreferCase => ({ ...base, field, kind: "toPreferred", text, expect: preferred })),
-      ]);
+      // Each other accept witness goes to the first preferred form it reads the same as; one that reads like none has no case.
+      const others = accept.filter((text) => !preferred.includes(plain(text)));
+      const target = new Map(others.map((text) => [text, preferred.find((form) => sameReadings(text, form, tables).verdict === "same")]));
+      const cases = fields.flatMap((field): PreferCase[] =>
+        preferred.flatMap((form): PreferCase[] => [
+          { ...base, field, kind: "self", text: form, expect: form },
+          ...others.filter((text) => target.get(text) === form).map((text): PreferCase => ({ ...base, field, kind: "toPreferred", text, expect: form })),
+        ]),
+      );
       out.push({ ...base, fields, preferred, cases });
     }
   }
@@ -112,7 +118,7 @@ export function preferLines(rows: readonly PreferRow[], run: (c: PreferCase) => 
       return `${head} FAIL ${r.problem}`;
     }
     const bad = r.cases.map((c) => ({ c, ...run(c) })).filter((x) => !x.ok);
-    if (!bad.length) return `${head} ok (${r.cases.length} case(s), preferred \`${r.preferred}\`)`;
+    if (!bad.length) return `${head} ok (${r.cases.length} case(s), preferred ${r.preferred.map((form) => `\`${form}\``).join(", ")})`;
     failed++;
     return `${head} FAIL ${bad.map(({ c, wrote }) => `${c.field} ${c.kind}: \`${c.text}\` wrote \`${wrote}\`, not \`${c.expect}\``).join("; ")}`;
   });

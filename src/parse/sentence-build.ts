@@ -11,8 +11,7 @@ import {
 import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, type ClassifyTables } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
 import { actWord, isScaleStem, rankSeries } from "./series.js";
-import { isGenitiveHookWord, isLandmark, itemHookJob } from "./hook-jobs.js";
-import { enforceUnitListHook } from "./enforce-rows.js";
+import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
 import type {
   BodyClause,
   Clause,
@@ -322,7 +321,10 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
 }
 
 function splitUnits(resolved: Unit[], tables: ClassifyTables): Clause {
-  for (let i = 0; i < resolved.length - 1; i++) {
+  // The first stand-in splits: a speech-act verb after an earlier stand-in is in that stand-in's sentence.
+  const orodoIdx = resolved.findIndex((unit, i) => standInIn(unit) || namedStandInIn(unit, resolved[i + 1]));
+  const verbEnd = orodoIdx < 0 ? resolved.length - 1 : orodoIdx;
+  for (let i = 0; i < verbEnd; i++) {
     const host = verbalDependentIn(resolved[i]!);
     const next = resolved[i + 1];
     if (!host || !(host.word.reading === "standIn" || startsContent(host.word, next))) continue;
@@ -332,7 +334,6 @@ function splitUnits(resolved: Unit[], tables: ClassifyTables): Clause {
     return splitAtStandIn(resolved, i, dependentWord, tables);
   }
 
-  const orodoIdx = resolved.findIndex((unit, i) => standInIn(unit) || namedStandInIn(unit, resolved[i + 1]));
   if (orodoIdx < 0) return { units: resolved };
   const host = resolved[orodoIdx]!;
   // The stance join between a host and its `barl` stays in the main sentence.
@@ -584,8 +585,6 @@ function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
     if (itemHook && itemHookBound) {
       const word = lexWordFromToken(itemHook);
       const bound = lexWordFromToken(itemHookBound);
-      // The pair is no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
-      enforceUnitListHook({ word, job: itemHookJob(word), next: { letter: bound.pos, bl: Boolean(bound.bl) } }, tables);
       packages.at(-1)!.adjs.push({ word, modifiers: [], hosted: { bound } });
     }
     const items: NpItem[] = [
