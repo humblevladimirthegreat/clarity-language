@@ -209,9 +209,11 @@ export type BacklogItemView = {
 /**
  * One line of `next` as the runner UI shows it (`whenEachEnds`): `ends`, the story in a slot whose end starts `id`, null
  * for a pick now; `id` null when the case starts nothing, or its story is stopped. `back` marks a story parked mid-run
- * whose park is lifted: the runner takes it up again at its next pick, ahead of any new story (`pickStory`).
+ * whose park is lifted: the runner takes it up again at its next pick, ahead of any new story (`pickStory`). `why` is
+ * the reason a case starts nothing for want of room (`roomBlock`: `parallel 0 starts no story`, or session builds that
+ * hold `parallel`), left out for any other case.
  */
-export type NextView = { ends: string | null; id: string | null; back?: true };
+export type NextView = { ends: string | null; id: string | null; back?: true; why?: string };
 
 /**
  * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
@@ -323,8 +325,9 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, idle: r
 /**
  * What the runner starts when each story in a slot ends, as `next` names it (`whenEachEnds` in backlog-queue.ts, the
  * runner's own pick under its `parallel` and `prioritize` settings), over the stories under way with no runner
- * lock, since the backlog view reads none. A pick now that starts nothing is left out; a story in a slot keeps its line
- * with `id` null. Every story past `todo` counts as in a slot but each of `idle`, the running runner's stories under way
+ * lock, since the backlog view reads none. A pick now that starts nothing is left out, but for one with no room, which
+ * keeps its line with its `why`; a story in a slot keeps its line with `id` null, and its `why` when there is no room.
+ * Every story past `todo` counts as in a slot but each of `idle`, the running runner's stories under way
  * with no slot (`runnerIdleIds`), which the pick of a slot that frees carries on ahead of any new story. One whose park
  * is lifted holds none either: the take-up clears a lifted park, so it is next to be continued, a pick now marked
  * `back`, and its own case is dropped; a case that carries it on is marked `back` too.
@@ -336,8 +339,10 @@ function nextViews(backlog: Backlog, reads: StoreReads, idle: readonly string[],
     if (c.kind === "ends" && reads.lifted(c.ends.id)) return [{ ends: null, id: c.ends.id, back: true }];
     const id = c.kind !== "stopped" && c.pick.kind === "story" ? c.pick.story.id : null;
     const back = id !== null && reads.lifted(id) ? { back: true as const } : {};
-    if (c.kind === "now") return id === null ? [] : [{ ends: null, id, ...back }];
-    return [{ ends: c.ends.id, id, ...back }];
+    // A none pick with no ranking is `roomBlock`'s: no room under `parallel`.
+    const why = c.kind !== "stopped" && c.pick.kind === "none" && c.pick.result === null ? { why: c.pick.reason } : {};
+    if (c.kind === "now") return id === null && !("why" in why) ? [] : [{ ends: null, id, ...back, ...why }];
+    return [{ ends: c.ends.id, id, ...back, ...why }];
   });
 }
 

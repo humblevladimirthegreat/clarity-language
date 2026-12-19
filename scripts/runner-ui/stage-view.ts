@@ -38,6 +38,8 @@ export type CardSlot = {
   cut?: CutView | null | undefined;
   /** Its handoff's **Landable cut:** line, null or absent with none. */
   landable?: string | null | undefined;
+  /** Why it waits in its slot before an agent launch, in the words after *waiting* (`for the driver session`); null or absent when it does not. */
+  wait?: string | null | undefined;
 };
 
 /** What a story card reads of a story's park: its decisions, each answered or not. */
@@ -94,7 +96,7 @@ export function cutText(cut: CutView): string {
 
 /**
  * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then the rows of its
- * own, its park, stop and hold, its cut (`cutText`, orange) and its handoff's **Landable cut:** line, what a cut would land. The page draws its epic and Done items before them as on every card
+ * own, its park, stop and hold, what it waits for in its slot (`waiting`, orange: `for the driver session`), its cut (`cutText`, orange) and its handoff's **Landable cut:** line, what a cut would land. The page draws its epic and Done items before them as on every card
  * (`storyFactRows`), with the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
  * and its word the phase, so no row repeats either.
  */
@@ -103,21 +105,48 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
   if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "parked" }]);
   if (slot.stop) rows.push(stopRow(stopText(slot.stop)));
   if (slot.held) rows.push(heldRow([slot.held.by], slot.held.paths.join(", ")));
+  if (slot.wait) rows.push(["waiting", { text: slot.wait, tone: "warn" }]);
   if (slot.cut) rows.push(["cut", { text: cutText(slot.cut), tone: "warn", title: `cut by ${slot.cut.by} at ${slot.cut.at}` }]);
   if (slot.landable) rows.push(["landable cut", { text: slot.landable }]);
   return { stage: slotStage(slot, idle, running), rows };
 }
 
 /**
- * An idle story card's `why` row: why it holds no slot. While the runner runs with every slot it allows busy, the
- * story gave up its slot at a phase boundary (a lowered `parallel`, or a reload) and goes on before any new story once
- * one frees; with a slot free, the runner takes it up at its next pick; with no runner, at the next launch.
+ * An idle story card's `why` row: why it holds no slot. While the runner runs with no room left, the story gave up
+ * its slot at a phase boundary (a lowered `parallel`, or a reload) and goes on before any new story once there is room:
+ * at `parallel` 0 once it is raised, else once a slot frees, or once a session build's claim ends when `claims` (the
+ * stories session builds claimed) fill the rest. With room, the runner takes it up at its next pick; with no runner,
+ * at the next launch.
  */
-export function idleWhyRow(running: boolean, parallel: number, inSlots: number): CardRow {
+export function idleWhyRow(running: boolean, parallel: number, inSlots: number, claims = 0): CardRow {
   if (!running) return ["why", { text: "no runner runs: it goes on at the next launch, before any new story" }];
-  if (inSlots < parallel) return ["why", { text: "a slot is free: the runner takes it up at its next pick" }];
+  const title = "A story gives up its slot at a phase boundary when parallel is lowered below the stories under way, or at a reload";
+  if (parallel === 0) return ["why", { text: "parallel is 0: it gave up its slot and goes on before any new story once parallel is raised", title }];
+  if (inSlots + claims < parallel) return ["why", { text: "a slot is free: the runner takes it up at its next pick" }];
+  if (claims > 0) {
+    const slots = `${inSlots} ${inSlots === 1 ? "story in a slot" : "stories in slots"}`;
+    const builds = `${claims} ${claims === 1 ? "session build" : "session builds"}`;
+    return ["why", { text: `parallel is ${parallel}, and ${slots} and ${builds} fill it: it gave up its slot and goes on before any new story once there is room`, title }];
+  }
   const held = `${inSlots} ${inSlots === 1 ? "story holds" : "stories hold"}`;
-  return ["why", { text: `parallel is ${parallel} and ${held} its slots: it gave up its slot and goes on before any new story once one frees`, title: "A story gives up its slot at a phase boundary when parallel is lowered below the stories under way, or at a reload" }];
+  return ["why", { text: `parallel is ${parallel} and ${held} its slots: it gave up its slot and goes on before any new story once one frees`, title }];
+}
+
+/** A `next` case as the backlog's `next` holds it: the story in a slot whose end it is (null for now), what starts, and why nothing does for want of room. */
+export type NextWhy = { ends: string | null; id: string | null; why?: string | undefined };
+
+/** A slot card's `next when this ends` row for its `next` case: the story it starts, or `none`, muted, with the reason when there is no room. */
+export function nextEndsRow(next: NextWhy): CardRow {
+  if (next.id !== null) return ["next when this ends", { text: next.id }];
+  return ["next when this ends", { text: next.why ? `none: ${next.why}` : "none", tone: "muted" }];
+}
+
+/**
+ * Why the runner starts no story now for want of room, from the backlog's `next` cases (the now case's `why`:
+ * `parallel 0 starts no story`), which the page shows as a `next` card with no story; null when it starts one or nothing holds it so.
+ */
+export function nextNoneWhy(cases: readonly NextWhy[]): string | null {
+  return cases.find((c) => c.ends === null && c.id === null && c.why !== undefined)?.why ?? null;
 }
 
 /**

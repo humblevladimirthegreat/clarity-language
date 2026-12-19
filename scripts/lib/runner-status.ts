@@ -78,6 +78,11 @@ export type RunnerSlot = {
   /** The user paused it (`backlog pause`): the stage says it holds, or holds once its step ends (`storyStage`). */
   paused: boolean;
   since: string | null;
+  /**
+   * Why it waits in its slot before an agent launch, in the words after *waiting* (the lock's `wait` line:
+   * `for the driver session`), null when it does not, or holds no slot.
+   */
+  wait: string | null;
 };
 
 /**
@@ -126,6 +131,8 @@ export type RunnerStatus = {
   stopAfterFired: string | null;
   /** Why a free slot starts no story while the runner runs (the lock's `hold` line, `logHold`), null otherwise. */
   slotHold: string | null;
+  /** Why the runner idles with no story in its slots while it runs (the lock's `idle` line: `parallel 0 starts no story`), null otherwise. */
+  idleReason: string | null;
   backupBehind: BackupLag | null;
   /** The command the launcher runs at the runner's next reload (scripts/lib/reload-command.ts); null with none. */
   reloadCommand: ReloadCommand | null;
@@ -145,8 +152,11 @@ export type RunnerLoad = { at: string; line: string; overloaded: string[]; units
 /** What the runner card shows of one number of stories under way (`StoriesRow`): its time, overload, heavy slots' busy share and waits. */
 export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare" | "memorySamples" | "slotBusy" | "waitP90Ms" | "waitRuns">;
 
-/** The advice the runner card shows: the verdict, its line, a row per number of stories under way, the heavy runs' line, and whether any failed. */
-export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "heavyLine" | "failures"> & { rows: AdviceRowView[] };
+/**
+ * The advice the runner card shows: the verdict, its line, a row per number of stories under way, the line of the
+ * samples with no story under way, the heavy runs' line, and whether any failed.
+ */
+export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "idleLine" | "heavyLine" | "failures"> & { rows: AdviceRowView[] };
 
 /**
  * The last load sample of the main checkout's load log (`root` itself outside git) with the advice for `parallel`
@@ -161,9 +171,9 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
   const runsFile = heavyRunLogPath(main, env, run);
   const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main));
-  const { since, verdict, line, heavyLine, failures } = advice;
+  const { since, verdict, line, idleLine, heavyLine, failures } = advice;
   const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, slotBusy, waitP90Ms, waitRuns }));
-  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, heavyLine, failures } };
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures } };
 }
 
 /** Each log's last read, kept while its size and modification time stand, so a poll of the status parses an unchanged log once. */
@@ -323,7 +333,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const phaseCap = phaseCapOf(read);
   const progressOf = (id: string): DoneProgress | null => handoffProgress(runCheckout(worktreePath(id, root)), id);
   // Every card's story, in a slot or not, reads the same facts from its file and the store; `parts` sets what differs.
-  const slotOf = (spec: Story | undefined, id: string, parts: Pick<RunnerSlot, "step" | "stop" | "held" | "park" | "since">): RunnerSlot => {
+  const slotOf = (spec: Story | undefined, id: string, parts: Pick<RunnerSlot, "step" | "stop" | "held" | "park" | "since" | "wait">): RunnerSlot => {
     const state = stateOf(id);
     return {
       id,
@@ -347,7 +357,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     const spec = specOf(id);
     const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
-    return slotOf(spec, id, { step: lock?.steps?.[id] ?? null, stop: stopOf(state), held, park: parkFor(id, spec?.epic ?? null), since: sinceOf(id, lock?.stepAt?.[id]) });
+    return slotOf(spec, id, { step: lock?.steps?.[id] ?? null, stop: stopOf(state), held, park: parkFor(id, spec?.epic ?? null), since: sinceOf(id, lock?.stepAt?.[id]), wait: lock?.waits?.[id] ?? null });
   });
   const inSlot = new Set(lock?.stories ?? []);
   const stops: RunnerStatus["stops"] = [];
@@ -367,7 +377,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   // slot's does. Its stop and hold are its record's or its claim's, which its card reads instead.
   const storyOf = (id: string): RunnerSlot | null => {
     const spec = specOf(id);
-    return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id) }) : null;
+    return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id), wait: null }) : null;
   };
   const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
   const sessionBuilds = claimViews(root, opts.git ? { git: opts.git, ...opts.claims } : opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
@@ -376,7 +386,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const idle: RunnerSlot[] = idleStories(backlog, reads, taken).map((spec) => {
     // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
     const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, stateOf(spec.id).spent ?? [], skipRetro) : null;
-    return slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id) });
+    return slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id), wait: null });
   });
   return {
     running,
@@ -400,6 +410,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
     slotHold: running ? (lock?.hold ?? null) : null,
+    idleReason: running ? (lock?.idle ?? null) : null,
     backupBehind: reportedLag(opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: opts.gitInput ?? gitInput } : undefined), opts.claims?.now ?? new Date()),
     reloadCommand: readReloadCommand(root),
   };
@@ -473,17 +484,19 @@ function cap(env: NodeJS.ProcessEnv): number {
 
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<stage>)` for each slot's story
- * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, parked (<by>)` on a parked one and `, held for <by>: <paths>`
- * on a held one), `, idle with no slot: <id>
+ * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, parked (<by>)` on a parked one, `, held for <by>: <paths>`
+ * on a held one and `, waiting for the driver session` on one that waits in its slot), `, idle with no slot: <id>
  * (<stage>)` for the idle stories (`goes on at retro`), `, parked: <id> (<by>)` for the parked stories and epics
  * (`RunnerStatus.parked`), the stories merged in this run, and, when `parallel` is above 1, the workers
- * line. No line shows the file's status beside the stage. When the lock is not usable, `runner lock: unusable: <why>`
- * follows on its own line. One line per `stopNotes` follows the lock line (`stop at <time>`,
+ * line. No line shows the file's status beside the stage. While the runner idles, `idle: <reason>` follows on its own
+ * line (`idle: parallel 0 starts no story`); the blocks of the stories it cannot start are in the backlog's lines
+ * (`statusLines`). When the lock is not usable, `runner lock: unusable: <why>`
+ * follows on its own line. One line per `stopNotes` follows (`stop at <time>`,
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the backup's line when `origin` lacks events of the backlog's store past the limits (`backlog backup: origin lacks 52 events, the oldest from <time>`), then
- * the machine load (`load at HH:MM: …`, ending with the signals when overloaded) and the advice on `parallel`
- * (`parallel: raise: …`), then, when stories are in the cloud,
+ * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), the advice on `parallel`
+ * (`parallel: raise: …`) and the samples with no story under way (`no story under way: …`), then, when stories are in the cloud,
  * one line for each (`cloudLines`), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
  */
@@ -491,14 +504,15 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const stops = status.settings
     ? stopNotes(status.settings, { running: status.running, underWay: status.stories.map((s) => s.id), fired: status.stopAfterFired, now, stamp: (iso) => logStamp(new Date(iso)) }).map((l) => `\n${l}`).join("")
     : "";
+  const idle = status.idleReason ? `\nidle: ${status.idleReason}` : "";
   const lockError = status.lockError ? `\nrunner lock: unusable: ${status.lockError}` : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const backup = backupBehindText(status.backupBehind);
-  const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}` : "";
+  const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
-  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
+  return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
 }
 
 /** `lag` when it is past the backup's limits at `now`, else null. */
@@ -547,7 +561,7 @@ function lockLine(status: RunnerStatus): string {
   const workers = status.parallel > 1 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${idleText(status)}${parkedText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${slotWord(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  const at = status.stories.map((s) => `, at ${s.id} (${slotWord(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}${s.wait ? `, waiting ${s.wait}` : ""}`).join("");
   return `running, pid ${status.pid}${since}${at}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 

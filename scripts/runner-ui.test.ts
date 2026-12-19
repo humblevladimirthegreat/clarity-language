@@ -27,7 +27,7 @@ import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type 
 import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, cutText, epicSummary, idleWhyRow, itemReadiness, kindChip, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { type CardSlot, cutText, epicSummary, idleWhyRow, itemReadiness, kindChip, nextEndsRow, nextNoneWhy, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
 import { adviceLines } from "./runner-ui/advice-view.ts";
 import { namesCluster, stopControls, withReason } from "./runner-ui/stop-controls.ts";
 import { landableOf, withStopMarks } from "./lib/runner-ui-stops.ts";
@@ -1195,6 +1195,20 @@ describe("runner-ui page", () => {
     assert.deepEqual(idleWhyRow(true, 2, 2)[1].text, "parallel is 2 and 2 stories hold its slots: it gave up its slot and goes on before any new story once one frees");
     assert.match(idleWhyRow(true, 2, 1)[1].text, /^a slot is free/);
     assert.match(idleWhyRow(false, 2, 0)[1].text, /next launch/);
+    assert.deepEqual(idleWhyRow(true, 0, 0)[1].text, "parallel is 0: it gave up its slot and goes on before any new story once parallel is raised");
+    assert.deepEqual(idleWhyRow(true, 2, 1, 1)[1].text, "parallel is 2, and 1 story in a slot and 1 session build fill it: it gave up its slot and goes on before any new story once there is room");
+  });
+
+  it("shows on a slot's card what it waits for, on its next row why nothing starts for want of room, and a next card's reason when the pick now starts nothing", () => {
+    const slot: CardSlot = { epic: null, status: "running", step: null, phase: "P2", size: 3, cap: 6, rest: false, stop: null, held: null, wait: "for the driver session" };
+    assert.deepEqual(storyCardView(slot, false, true).rows, [["waiting", { text: "for the driver session", tone: "warn" }]]);
+    const why = "parallel 0 starts no story";
+    assert.deepEqual([nextEndsRow({ ends: "s", id: "t" }), nextEndsRow({ ends: "s", id: null, why }), nextEndsRow({ ends: "s", id: null })], [
+      ["next when this ends", { text: "t" }],
+      ["next when this ends", { text: "none: parallel 0 starts no story", tone: "muted" }],
+      ["next when this ends", { text: "none", tone: "muted" }],
+    ]);
+    assert.deepEqual([nextNoneWhy([{ ends: null, id: null, why }]), nextNoneWhy([{ ends: "s", id: null, why }]), nextNoneWhy([{ ends: null, id: "t" }])], [why, null, null]);
   });
 
   it("lays the advice on parallel out as a line per number of stories, the heavy slots' busy share on each, the current one marked", () => {

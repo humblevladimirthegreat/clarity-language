@@ -20,7 +20,7 @@ import { machineLoadLog, type LoadSample } from "../machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "../plan-paths.ts";
 import { worktreePath } from "../run-queue-procs.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "../run-queue-settings.ts";
-import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "../runner-lock.ts";
+import { DRIVER_WAIT, lockPath, optimizeLogPath, runnerLogPath, writeLock } from "../runner-lock.ts";
 import { runnerStatus, type RunnerStatus } from "../runner-status.ts";
 import { writeWatcherPid } from "../run-story-record.ts";
 
@@ -286,6 +286,14 @@ const CASES = {
     const running = w.status().stopAfterFired;
     writeLock(w.root, { pid: 0, started: null, merged: [], stories: [], stopAfter: "s-run" });
     return [none, running, w.status().stopAfterFired];
+  },
+  idleWait: (w: StatusWorld) => {
+    writeLockOf(w, { waits: { "s-run": DRIVER_WAIT } });
+    const waiting = w.status();
+    writeLockOf(w, { stories: [], idle: "parallel 0 starts no story" });
+    const idle = w.status();
+    writeLock(w.root, { pid: 0, started: null, merged: [], stories: [], idle: "parallel 0 starts no story" });
+    return { waiting, idle, stopped: w.status().idleReason };
   },
   reload: (w: StatusWorld) => {
     w.put({ ...story("s-run", "running", "e.md"), reload: true, skipRetro: true }, RUN);

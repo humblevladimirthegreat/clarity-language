@@ -332,8 +332,21 @@ describe("run-queue status", () => {
     put(story("a", { status: "running" }), PLAN);
     put(lone("c", { status: "running", priority: 3 }), PLAN);
     put(lone("y", { priority: 1 }));
-    assert.deepEqual(backlogView(load(), noLedger(), undefined, []).next, [{ ends: "a", id: null }, { ends: "c", id: null }], "with no idle list, each story under way holds a slot");
+    const full = "the other stories still fill every slot";
+    assert.deepEqual(backlogView(load(), noLedger(), undefined, []).next, [{ ends: "a", id: null, why: full }, { ends: "c", id: null, why: full }], "with no idle list, each story under way holds a slot");
     assert.deepEqual(backlogView(load(), noLedger(), undefined, ["c"]).next, [{ ends: "a", id: "c" }], "c gave up its slot: a's end carries it on before y starts");
+  });
+
+  it("says why nothing starts at parallel 0, on the pick now with nothing under way and on each end", () => {
+    checkout();
+    // A `put` seeds the store again, its settings included, so the settings follow each.
+    const zero = (): void => seedSettings(root, { ...NO_STANDING, ...NO_RUN_KEYS, parallel: 0 });
+    zero();
+    const why = "parallel 0 starts no story";
+    assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: null, id: null, why }]);
+    put(story("a", { status: "running" }), PLAN);
+    zero();
+    assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: "a", id: null, why }]);
   });
 
   it("carries the open decisions of a story's own file when it has no park of its own, numbered as the file numbers them, and none under a park", () => {

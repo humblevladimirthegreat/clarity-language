@@ -43,8 +43,8 @@ describe("runner-status", () => {
         lockError: null,
       });
       assert.deepEqual(stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null, wait: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null, wait: null },
       ]);
       // The whole text: no load, stale-code, backup, lock, stop or session line follows the lock line.
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
@@ -148,11 +148,12 @@ describe("runner-status", () => {
       assert.equal(runnerLine({ ...s, running: false }), "not running; parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
     });
 
-    it("shows the load log's last sample on its own line after the lock line, and the advice on parallel after it", () => {
+    it("shows the load log's last sample on its own line after the lock line, the advice on parallel after it, and the samples with no story under way last", () => {
       const s = cases().load.result;
-      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], heavyLine: "no heavy runs in 24h", failures: false };
+      const idleLine = "no story under way: no time measured in 24h";
+      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], idleLine, heavyLine: "no heavy runs in 24h", failures: false };
       assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice });
-      assert.match(runnerLine(s), /^running, pid [^\n]+\nload at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m$/);
+      assert.match(runnerLine(s), new RegExp(`^running, pid [^\\n]+\\nload at \\d\\d:\\d\\d: memory 12\\.5 GB available of 32 GB, no swap, load 3\\.4 on 12 cores\\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m\\n${idleLine}$`));
     });
 
     it("names the signal an overloaded sample tripped, and the units running and their memory from a sample that scanned the checkouts", () => {
@@ -167,7 +168,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.staleCode, { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"], line });
       const lines = runnerLine(s).split("\n");
       assert.equal(lines[1], line);
-      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+$/);
+      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+\nno story under way: [^\n]+$/);
     });
 
     it("gives the events origin lacks past the backup's limits, on their own line before the load line, and none under them", () => {
@@ -175,7 +176,7 @@ describe("runner-status", () => {
       assert.deepEqual(asked, [statuses().root]);
       const lines = runnerLine(s).split("\n");
       assert.equal(lines[1], `backlog backup: origin lacks 52 events, the oldest from ${logStamp(new Date("2026-12-06T09:00:00.000Z"))}`);
-      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+$/);
+      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+\nno story under way: [^\n]+$/);
       assert.doesNotMatch(runnerLine({ ...s, backupBehind: null }), /backlog backup/);
       assert.deepEqual([under, old], [null, { events: 1, oldest: "2026-12-06T09:00:00.000Z" }]);
     });
@@ -188,6 +189,15 @@ describe("runner-status", () => {
 
     it("carries the lock's fired mark while the runner runs, and null for a lock without one or no runner", () => {
       assert.deepEqual(cases().fired.result, [null, "s-run", null]);
+    });
+
+    it("names a story that waits in its slot on its slot, and why the runner idles on its own line after the lock line, only while it runs", () => {
+      const { waiting, idle, stopped } = cases().idleWait.result;
+      assert.deepEqual([waiting.stories[0]!.wait, waiting.idleReason], ["for the driver session", null]);
+      assert.match(runnerLine(waiting), /^running, [^\n]+, at s-run \(P2 of ~3 \(rest\)\), waiting for the driver session, 0 stories merged in this run$/);
+      assert.deepEqual([idle.stories, idle.idleReason], [[], "parallel 0 starts no story"]);
+      assert.deepEqual(runnerLine(idle).split("\n").slice(1), ["idle: parallel 0 starts no story"]);
+      assert.equal(stopped, null);
     });
 
     describe("stop lines", () => {
