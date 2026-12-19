@@ -613,13 +613,10 @@ export const grammar = {
       reads: { class: "link", classNote: "A hooked join's landmark pointing back" },
       status: "allowed",
       cite: [
-        { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m`, a looser relation, or its `-r` point back" },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*." },
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school)" },
       ],
-      noTeaching: {
-        "hooked-joins.md#hooked-joins": "#hooked-joins only names the -r piece in its table; the point-back is taught at hooked-joins.md#hooked-joins-point-back, where its teaching witness stands.",
-      },
       accept: [
         { text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true },
         { text: "zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.", teach: true },

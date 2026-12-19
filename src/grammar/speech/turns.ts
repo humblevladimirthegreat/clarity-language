@@ -49,13 +49,12 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
-        { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:" },
       ],
       noTeaching: {
         "clause.md#who-acts-and-the-action": "clause.md cites only that a period ends a statement; a statement there carries no turn word, and a body after a turn word is taught at speech-moves.md#speech-act-statement-question-command.",
-        "speech-moves.md#turn-y": "speech-moves.md#turn-y states that /y/ words open a turn before any /y/ word is taught; the turn words and the act words this row orders are taught later on the page (#vocative, #speech-act-statement-question-command).",
       },
-      accept: ["yol vowurol.", "yel zodozel vowurol."],
+      accept: [{ text: "yol vowurol.", teach: true }, "yel zodozel vowurol."],
       reject: [],
     },
     // A turn word after a body word. Raised only after the parse fails, at the token where it stopped
