@@ -88190,5 +88190,691 @@
       "id": "tooling-follow-ups-2026-12-17",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T01:37:36.412Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:37:36.406Z",
+      "id": "agent-permissions-core",
+      "kind": "taken-up"
+    },
+    "seq": 4795,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:37:36.972Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4796,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:37:36.993Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "run-started"
+    },
+    "seq": 4797,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:42:11.196Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 4,
+      "id": "forms-word-drill",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "Phase 1's map: the role letters (parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_PLURAL_CONSTRUCTIONS) are read and written by letter across the engines, not in the drill alone: once the drill's crash was fixed, JOIN_BY_POS differs on 6991 of 8052 texts, 4893 first at realize (the realizer writes each word's role letter as its code, about 105 ${pos} template sites over about 40 files in src/realize, src/parse gloss leaves and src/interpret) and 1312 at parse (accept -> reject, not yet surveyed). Forecast: map 1, role letters about 4 (the realizer and gloss sites 2, the parse-side readers 1-2), ending constructions 1, number markers 1, the drill test, docs and baseline 1.",
+      "to": 8
+    },
+    "seq": 4798,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:38.759Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "phase-started"
+    },
+    "seq": 4799,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:40.413Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.08
+      },
+      "id": "forms-word-drill",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.08
+      }
+    },
+    "seq": 4800,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:40.456Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-19T01:43:40.418Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back.",
+            "text": "**The phase cap: split the role letters off, or raise the cap.** The map forecasts 8 phases against the default `phaseCap` of 6. The role letters are read and written by letter across the engines, not in the drill alone, so C4 alone needs about 4 phases.\n   - (a) Split: a new story takes C4 (D1a and D2a, the role letters through the engines) and runs after this one. This story keeps C2 (ending constructions), C3 (number markers) and C5 (drill test, docs, baseline), and it lands with every set row-driven except the three role-letter sets, saving the baseline with those three still differing.\n   - (b) Raise `phaseCap` to 8 or more and keep the story whole.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-word-drill",
+        "kind": "story"
+      }
+    },
+    "seq": 4801,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:42.007Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:43:41.997Z",
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "taken-up"
+    },
+    "seq": 4802,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:42.628Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4803,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:43:42.645Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "run-started"
+    },
+    "seq": 4804,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:44:34.749Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "highlight-layer",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4805,
+    "subject": {
+      "id": "highlight-layer",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:44:35.706Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "highlight-pages",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4806,
+    "subject": {
+      "id": "highlight-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:44:36.673Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "highlight-inspect",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 4807,
+    "subject": {
+      "id": "highlight-inspect",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:44:37.602Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "syntax-highlighting.md",
+        "kind": "epic"
+      },
+      "value": 14
+    },
+    "seq": 4808,
+    "subject": {
+      "id": "syntax-highlighting.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-19T01:47:54.081Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-19T01:47:54.020Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-word-drill",
+        "kind": "story"
+      },
+      "text": "(a). Each story then ends where a branch merges, at about 4 phases each. The stories of `design-search.md` that wait on this one can also be told whether they need the role letters, which a single 9-phase branch would hold back."
+    },
+    "seq": 4809,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:54:23.194Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-19T03:30:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4810,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T01:54:46.787Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "phase-started"
+    },
+    "seq": 4811,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:56:01.788Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.86
+      },
+      "finished": "1",
+      "id": "story-stop-controls",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.86
+      }
+    },
+    "seq": 4812,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:56:06.007Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4813,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:57:24.820Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-tool-permissions.md",
+        "kind": "epic"
+      },
+      "value": 13.5
+    },
+    "seq": 4814,
+    "subject": {
+      "id": "agent-tool-permissions.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-19T01:57:36.008Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-tool-permissions.md",
+        "kind": "epic"
+      },
+      "value": 12
+    },
+    "seq": 4815,
+    "subject": {
+      "id": "agent-tool-permissions.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-19T02:03:19.191Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "phase-started"
+    },
+    "seq": 4816,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:03:27.712Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.38
+      },
+      "finished": "1",
+      "id": "agent-permissions-core",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.38
+      }
+    },
+    "seq": 4817,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:03:28.577Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "finishing"
+    },
+    "seq": 4818,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:03:28.695Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:03:28.681Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "df87507d454d7ae42370f7787cbd29285e7a9c26",
+      "step": "retro",
+      "tip": "760461be7c43f9cc98817dc82a96277078f9645e"
+    },
+    "seq": 4819,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:04:45.545Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4820,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:44.463Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.88
+      }
+    },
+    "seq": 4821,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:44.611Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:08:44.575Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "df87507d454d7ae42370f7787cbd29285e7a9c26",
+      "step": "rebase",
+      "tip": "186be288318b918fa522c1436b4954769019ac85"
+    },
+    "seq": 4822,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:45.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:08:45.207Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "df87507d454d7ae42370f7787cbd29285e7a9c26",
+      "step": "rebase",
+      "tip": "7e32a5ff9a83d784a18f3c4f035640b5cc0c85cf"
+    },
+    "seq": 4823,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:51.735Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-core",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4824,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:51.883Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:08:51.852Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "df87507d454d7ae42370f7787cbd29285e7a9c26",
+      "step": "merge",
+      "tip": "4e29a8369c229b5accf6280257f6787dd900f382"
+    },
+    "seq": 4825,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:52.641Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:08:52.516Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "9e2e97942e0a3a2b286720faa4446b4f94b33e32",
+      "step": "fold",
+      "tip": "4e29a8369c229b5accf6280257f6787dd900f382"
+    },
+    "seq": 4826,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:54.357Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T02:08:54.305Z",
+      "id": "agent-permissions-core",
+      "kind": "step-begun",
+      "main": "9e2e97942e0a3a2b286720faa4446b4f94b33e32",
+      "step": "cleanup",
+      "tip": "4e29a8369c229b5accf6280257f6787dd900f382"
+    },
+    "seq": 4827,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T02:08:55.421Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 79,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 213,
+            "moved": 0,
+            "removed": 5
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 74,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 12,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 103,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 481,
+        "lines_modified": 6,
+        "lines_removed": 7
+      },
+      "id": "agent-permissions-core",
+      "kind": "done"
+    },
+    "seq": 4828,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
   }
 ]
