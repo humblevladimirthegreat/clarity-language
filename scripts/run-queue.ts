@@ -98,7 +98,7 @@ import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT 
 import type { Command } from "./lib/backlog-commands.ts";
 import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
-import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
 import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
@@ -118,6 +118,8 @@ import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
+import { finishMarks } from "./lib/run-queue-stop-now.ts";
+import { readAbort } from "./lib/story-abort.ts";
 import { awaitDriver, DRIVER_FIX, DRIVER_WAIT_MS, launchesDir } from "./lib/launch-requests.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
@@ -158,6 +160,13 @@ export type Deps = {
   tick(ms: number): Promise<void>;
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
+  /**
+   * Ends story `id`'s phase under way at once (`endStoryPhase` of run-queue-procs.ts), by `transport`, for a cut `--now`
+   * or an abort: the other slots' stories run on. `ended` says whether it ended, `line` what happened.
+   */
+  endPhase(id: string, transport: Transport): Promise<{ ended: boolean; line: string }>;
+  /** Settles after `STOP_POLL_MS` (run-queue-stop-now.ts) without keeping the process alive: the wait between reads of a running phase's marks. */
+  stopPoll(): Promise<void>;
   /** The runner's settings as the store holds them, read at each check; null while it holds none. */
   settings(): RunnerSettings | null;
   /** Sends a settings command as this run's runner: its count of merges, its clearing of a mark. */
@@ -642,9 +651,11 @@ export class QueueRun {
       let resumed = false;
       const { life } = this.get(id);
       const { status } = life;
-      const stop = stopOf(life);
+      // A story with an abort mark is taken up only to carry the abort out, which lifts its stop and its park itself.
+      const aborting = readAbort(this.deps.root, id) !== null;
+      const stop = aborting ? undefined : stopOf(life);
       // A park whose decisions are all answered: the story is taken up, and the park cleared before its phase goes on.
-      const lifted = parkOf(life)?.lifted !== undefined;
+      const lifted = !aborting && parkOf(life)?.lifted !== undefined;
       // A story parked mid-run: the run branch takes main in before the phase reruns, and the park is cleared once it has
       // (`carryDecision`), so a refused rebase leaves a stop beside the lifted park.
       const unblocked = lifted && status !== "todo";
@@ -739,6 +750,7 @@ export class QueueRun {
       forceNext: forceNextOf(this, backlog),
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
+      aborted: (s) => readAbort(this.deps.root, s.id) !== null,
     });
   }
 
@@ -787,6 +799,9 @@ export class QueueRun {
     const stopped = backlog.stories.filter((s) => s.status !== "done" && cloud(s) === null).map((s) => this.get(s.id)).filter((r) => stopOf(r.life) !== undefined && !openPark(r.life));
     for (const r of stopped) this.deps.log(`run-queue: ${r.id} is stopped (${r.life.status}): ${stopOf(r.life)!.reason}`);
     if (stopped.length) this.deps.log("run-queue: a stopped story goes on once it is settled and npm run backlog -- resume <id> clears its stop; launch again then, or launch with --resume");
+    const paused = backlog.stories.filter((s) => s.status !== "done" && s.paused !== undefined && cloud(s) === null);
+    for (const s of paused) this.deps.log(`run-queue: ${s.id} is paused (${s.status}), by ${s.paused!.by} at ${s.paused!.at}`);
+    if (paused.length) this.deps.log("run-queue: a paused story goes on once npm run backlog -- unpause <id> takes its pause off; launch again then");
     const inCloudNow = elsewhereIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
     const cloudHeld = cloudHeldBy(backlog);
     const beside = (s: Story): string | null => {
@@ -796,7 +811,7 @@ export class QueueRun {
     const parallel = this.settings.parallel;
     const exclude = (s: Story): string | null => cloud(s) ?? parallelBlock(s, parallel) ?? beside(s);
     // A story in the cloud lands by itself: when every open story is there or waits only on one, nothing waits on the user.
-    const cloudOnly = !parked.length && !stopped.length && backlog.stories.every((s) => s.status === "done" || cloud(s) !== null || (beside(s) !== null && readiness(backlog, s).ready));
+    const cloudOnly = !parked.length && !stopped.length && !paused.length && backlog.stories.every((s) => s.status === "done" || cloud(s) !== null || (beside(s) !== null && readiness(backlog, s).ready));
     if (cloudOnly) this.deps.log("run-queue: open stories, but each is in the cloud or waits on one; launch again once it lands:");
     else this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
     for (const line of explainNext(next(backlog, { exclude })).split("\n")) this.deps.log(`run-queue:   ${line}`);
@@ -1112,6 +1127,8 @@ export class QueueRun {
           await runPhases(this, id);
           break;
         case "finishing":
+          // An abort, or a pause before the end steps begin (queues.md#cutting-a-story); a merge once begun runs on.
+          await finishMarks(this, id);
           await this.mode.finishEnd(this, id);
           break;
         case "done":

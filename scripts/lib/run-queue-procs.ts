@@ -394,12 +394,12 @@ export type PhaseRun = { ok: boolean; exit: number; session: string | null; repo
 /**
  * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
  * threshold, `--rest`, `--fable-override` (which turns its subagents' `opus` into `fable`), `--transport session` under
- * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason, and `--fix-handoff` for the one fix of a
+ * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, and `--fix-handoff` for the one fix of a
  * failed handoff, or `--fix-gate` for the one fix of a failed gate.
  */
 export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...fixes];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
   return ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
 }
 

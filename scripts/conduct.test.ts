@@ -67,6 +67,17 @@ describe("conduct arguments", () => {
     const prompt = buildPrompt(cut, "00000000-0000-4000-8000-000000000000", new Date("2026-12-18T10:00:00Z"));
     assert.match(prompt, /The user cut this story \(`npm run backlog -- cut`\): scope grew\. This is its final phase, whatever the `phaseCap`: start no new cluster/);
     assert.doesNotMatch(prompt, /This is the last phase the runner's `phaseCap` allows/);
+    assert.match(prompt, /the rest moving into a new story, as at the phase cap\./);
+  });
+
+  it("--cut-rest sends the rest to an idea or drops it, only with --cut, and its prompt says no split", () => {
+    const UUID = "00000000-0000-4000-8000-000000000000";
+    const idea = parseArgs(["x", "3", "--final", "--cut", "scope grew", "--cut-rest", "idea"]);
+    assert.equal(idea.cutRest, "idea");
+    assert.match(buildPrompt(idea, UUID), /the rest cut back to an idea in `docs\/backlog\/ideas\/agent-created\/` .* names no `- Split:`/);
+    assert.match(buildPrompt(parseArgs(["x", "3", "--final", "--cut", "scope grew", "--cut-rest", "drop"]), UUID), /the rest dropped, with no new story and no idea/);
+    assert.throws(() => parseArgs(["x", "3", "--final", "--cut-rest", "idea"]), (e) => e instanceof CliRefusal && /goes with --cut/.test(e.message));
+    assert.throws(() => parseArgs(["x", "3", "--final", "--cut", "r", "--cut-rest", "story"]), CliRefusal);
   });
 
   it("rejects a bad phase, context or story id", () => {

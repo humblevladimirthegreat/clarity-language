@@ -43,8 +43,8 @@ describe("runner-status", () => {
         lockError: null,
       });
       assert.deepEqual(stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, areas: [], skipRetro: false, paused: false, since: null },
       ]);
       // The whole text: no load, stale-code, backup, lock, stop or session line follows the lock line.
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));

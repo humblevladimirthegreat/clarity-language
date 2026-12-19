@@ -75,6 +75,8 @@ export type RunnerSlot = {
   /** Its areas, its own or its epic's (`declaredAreas`); empty with none. */
   areas: string[];
   skipRetro: boolean;
+  /** The user paused it (`backlog pause`): the stage says it holds, or holds once its step ends (`storyStage`). */
+  paused: boolean;
   since: string | null;
 };
 
@@ -336,6 +338,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
       global: spec?.global === true,
       areas: spec ? (declaredAreas(backlog, spec) ?? []) : [],
       skipRetro: spec?.skipRetro === true,
+      paused: spec?.paused !== undefined,
       ...parts,
     };
   };

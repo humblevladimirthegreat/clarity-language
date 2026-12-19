@@ -1,8 +1,11 @@
 /**
- * The runner's side of the cut at the phase cap (docs/meta/procedures/conducting.md#cap-cut): a final phase's `DONE`
- * with a `- Split:` field taken or refused, the split's story marked `capSplit` and its priority staged, the split
- * added to the `after` of each story that waits on its parent before the merge, and the merge's note.
- * `scripts/lib/run-queue-phases.ts` calls them, with its `QueueRun` passed as `tr`.
+ * The runner's side of the cut at the phase cap (docs/meta/procedures/conducting.md#cap-cut), and of a user's cut
+ * (queues.md#cutting-a-story): a final phase's `DONE` with a `- Split:` field taken or refused, the split's story
+ * marked `capSplit` and its priority staged, the split added to the `after` of each story that waits on its parent
+ * before the merge, and the merge's note. Their log lines and commits say *cut by the user* for a split of a user's cut,
+ * read from the parent's cut mark, which stays on its record until its merge is done (`merge`), and *at the phase cap*
+ * otherwise. `scripts/lib/run-queue-phases.ts` and `scripts/lib/run-queue-stop-now.ts` call them, with the `QueueRun`
+ * passed as `tr`.
  */
 import type { QueueRun } from "../run-queue.ts";
 import { loadFiles, type StoryFile, storyFileText } from "./backlog-files.ts";
@@ -11,9 +14,31 @@ import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { type PhaseName, runBranch, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import type { Outcome } from "./run-queue-state.ts";
+import { type CutMark, readCut } from "./story-cut.ts";
 
-/** A phase report's `- Split:` field as the runner checks it: the phase, its outcome, whether it was the final phase (`PhaseLaunch.final`), and the story it names. */
-export type SplitClaim = { phase: PhaseName; outcome: Outcome; final: boolean; split: string };
+/**
+ * A phase report's `- Split:` field as the runner checks it: the phase, its outcome, whether it was the final phase
+ * (`PhaseLaunch.final`), the story it names, and the user's cut that made the phase final (null at the phase cap).
+ */
+export type SplitClaim = { phase: PhaseName; outcome: Outcome; final: boolean; split: string; cut: CutMark | null };
+
+/** Why a split was made, as its log lines and commits say it: a user's cut, or the phase cap. */
+const CAUSE = { user: "cut by the user", cap: "at the phase cap" } as const;
+
+/** `split from <from>` with its cause: `split from x at the phase cap`, or `split from x, cut by the user`. */
+const splitFrom = (from: string, cause: string): string => (cause === CAUSE.user ? `split from ${from}, ${cause}` : `split from ${from} ${cause}`);
+
+/**
+ * The cause of story `id`'s splits at its merge: the user's when its record still holds a cut mark, else the phase cap.
+ * A mark that does not read counts as none, since these steps only word the log and a commit.
+ */
+function splitCause(tr: QueueRun, id: string): string {
+  try {
+    return readCut(tr.deps.root, id) === null ? CAUSE.cap : CAUSE.user;
+  } catch { // fallback: optional data: an unreadable mark only changes the wording, and the next boundary stops on it
+    return CAUSE.cap;
+  }
+}
 
 /**
  * The priority the runner stages for a split's story: its parent's plus 0.001, so it ranks right after its parent's
@@ -37,10 +62,12 @@ function openStoryFiles(root: Checkout, now: Date): { stories: StoryFile[]; prob
  * when `id` has none. Returns why a split is refused, which stops the story; null when it is taken.
  */
 export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: SplitClaim): string | null {
-  const { phase, outcome, final, split } = claim;
+  const { phase, outcome, final, split, cut } = claim;
+  const cause = cut === null ? CAUSE.cap : CAUSE.user;
   const field = split === "" ? "a `- Split:` field that names no story" : `a \`- Split: ${split}\` field`;
   if (outcome !== "DONE") return `phase ${phase} reports ${outcome} with ${field}: a split comes only with DONE (conducting.md#cap-cut)`;
   if (!final) return `phase ${phase} is not the last the phaseCap allows, but its report has ${field}: only the phase cap cuts a story (conducting.md#cap-cut)`;
+  if (cut !== null && cut.rest !== "story") return `phase ${phase}'s report has ${field}, but the user's cut ${cut.rest === "idea" ? "cuts the rest back to an idea" : "drops the rest"} in place of a new story (\`backlog cut --rest ${cut.rest}\`)`;
   if (split === "") return `phase ${phase}'s report has ${field}`;
   if (split === id) return `phase ${phase}'s report has ${field}, which names the story itself`;
   const rel = `${STORIES_DIR}/${split}.md`;
@@ -52,12 +79,12 @@ export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: S
   }
   if (file.from !== id) return `phase ${phase}'s report has ${field}, but that story's \`from\` is ${file.from ? `\`${file.from}\`` : "unset"}, not \`${id}\``;
   const marked: BranchChange = { kind: "write", path: rel, content: storyFileText({ ...file, capSplit: true }) };
-  const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [marked], `${split}: split from ${id} at the phase cap, marked capSplit by the runner`);
+  const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [marked], `${split}: ${splitFrom(id, cause)}, marked capSplit by the runner`);
   if (failed !== null) return `committing the capSplit mark on ${rel} on ${runBranch(id)} failed: ${failed}`;
   const value = splitPriority(tr.get(id).spec.priority);
   if (value !== null) tr.apply({ kind: "priority-staged", id, story: split, value });
   const priority = value === null ? `with no priority, since ${id} has none` : `at priority ${value} once ${id} is done`;
-  tr.deps.log(`run-queue: ${id} phase ${phase} DONE, split at the phase cap: ${split} takes the rest, ${priority}`);
+  tr.deps.log(`run-queue: ${id} phase ${phase} DONE, ${cut === null ? "split at the phase cap" : cause}: ${split} takes the rest, ${priority}`);
   return null;
 }
 
@@ -77,7 +104,8 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
   const stories = files.stories.filter((s) => !s.done);
   const splits = stories.filter((s) => s.capSplit === true && s.from === id).map((s) => s.id);
   if (!splits.length) return;
-  if (problems.length) return tr.stop(id, `${splits.join(", ")}, split from ${id} at the phase cap, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
+  const cause = splitCause(tr, id);
+  if (problems.length) return tr.stop(id, `${splits.join(", ")}, ${splitFrom(id, cause)}, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
   // Every story's `after`, done ones included, as the cycle check reads them (`validateFiles`), with each link added below.
   const after = new Map(files.stories.map((s) => [s.id, [...s.after]]));
   const changes: BranchChange[] = [];
@@ -89,7 +117,7 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
       if (story.after.includes(split)) continue;
       const path = afterPath(after, split, story.id);
       if (path !== null) {
-        tr.deps.log(`run-queue: ${id}: ${split}, split from it at the phase cap, not added to the after of ${story.id}, which it waits on (${path.join(" -> ")}): the link would close a cycle`);
+        tr.deps.log(`run-queue: ${id}: ${split}, ${splitFrom("it", cause)}, not added to the after of ${story.id}, which it waits on (${path.join(" -> ")}): the link would close a cycle`);
         continue;
       }
       after.get(story.id)!.push(split);
@@ -100,7 +128,7 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
     dependents.push(story.id);
   }
   if (!changes.length) return;
-  const message = `${id}: ${splits.join(", ")}, split from it at the phase cap, added to the after of ${dependents.join(", ")}`;
+  const message = `${id}: ${splits.join(", ")}, ${splitFrom("it", cause)}, added to the after of ${dependents.join(", ")}`;
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, changes, message);
   if (failed !== null) return tr.stop(id, `committing the after of ${dependents.join(", ")} on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
   tr.deps.log(`run-queue: ${message}`);
@@ -131,9 +159,11 @@ export function logSplitNotes(tr: QueueRun, id: string): void {
   const splits = stories.filter((s) => s.capSplit === true && s.from === id);
   if (!splits.length) return;
   const staged = storeFor(tr.deps.root).story(storyId(id))?.staged ?? {};
+  const cause = splitCause(tr, id);
+  const was = cause === CAUSE.user ? "was cut by the user" : "was split at the phase cap";
   for (const split of splits) {
     const value = staged[split.id]?.value;
     const priority = value === undefined ? "with no priority, so it waits on one" : `at priority ${value}, the runner's, once ${id} is done`;
-    tr.deps.log(`run-queue: note: ${id} was split at the phase cap: ${split.id} takes the rest, ${priority}`);
+    tr.deps.log(`run-queue: note: ${id} ${was}: ${split.id} takes the rest, ${priority}`);
   }
 }

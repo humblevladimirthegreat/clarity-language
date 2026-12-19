@@ -253,14 +253,9 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "ec0a7d56e470",
+    "hash": "14fb5e83a24a",
     "reads": [
       "package.json",
-      "scripts/hooks/context-threshold.mjs",
-      "scripts/hooks/count-calls.mjs",
-      "scripts/hooks/fail-closed.mjs",
-      "scripts/hooks/fire-log.mjs",
-      "scripts/hooks/launch-of.mjs",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/conduct.json",
       "tsconfig.json"
@@ -2339,7 +2334,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "ad6090f223e3",
+    "hash": "adc7f406fa02",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3259,6 +3254,15 @@
     ],
     "tracked": true
   },
+  "scripts/run-queue-cut.test.ts": {
+    "hash": "07c48c048986",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/run-queue-doctor.test.ts": {
     "hash": "af5f3f707dcf",
     "reads": [
@@ -3303,6 +3307,15 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-queue-standing.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/run-queue-stop-now.test.ts": {
+    "hash": "5f9954561b5f",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
