@@ -119,12 +119,15 @@ export type Ranked = { heads: { text: string; claim: Claim; unasked?: true; body
 export type Join = NonNullable<ReturnType<typeof joinOf>>;
 /** A claim's denial lists: the first, a second (R4c-4), the join the first denies as a whole, and whether it does (row 4). */
 export type Denials = { denial: ListTerm | undefined; second: ListTerm | undefined; inner: Join | undefined; whole: boolean };
-/** A universal's sign, whether it is open, and its list term (none without a universal). */
-export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined };
+/**
+ * A universal's sign, whether it is open, and its list term (none without a universal); a closed `zual` with leftovers
+ * or no kind adds whether its kind is any kind (row 88) and its leftovers' constants.
+ */
+export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined; anyKind?: boolean; leftovers?: readonly string[] };
 /** Row 14's zone, as `zoneOf` reads it. */
 export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
-export type HeadShape = { open: boolean; list: Term | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
+export type HeadShape = { open: boolean; list: Term | undefined; anyKind?: boolean | undefined; leftovers?: readonly string[] | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
 type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
 
@@ -153,7 +156,8 @@ export class Translator {
   /** O-2: the readings a withdrawing hook took back, whose `on(Id)` facts finish() drops. */
   readonly withdrawn = new Set<ReadingId>();
   readonly denied = new Set<string>();
-  readonly templates: { ctx: Ctx; list: Term; claim: Claim; sign: 1 | -1 }[] = [];
+  /** Universal templates, each with the leftovers its own list leaves out (*everything but X*). */
+  readonly templates: { ctx: Ctx; list: Term; claim: Claim; sign: 1 | -1; leftovers?: readonly string[] | undefined }[] = [];
   readonly facts = new Set<string>();
   readonly values = new Map<string, NumberValue>();
   readonly ranges = new Map<string, Range>();
@@ -886,7 +890,7 @@ export class Translator {
     const body: Literal[] = [];
     const every: Every | true | Why = frames.universal ? universalBody(this, reading, claim, frames, frames.universal, ctx, denied, body) : { sign: 1, open: false, list: undefined };
     if (every === true || "reason" in every) return every;
-    const { sign, open, list } = every;
+    const { sign, open, list, anyKind, leftovers } = every;
 
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
@@ -922,7 +926,7 @@ export class Translator {
       return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
     }
     if (frames.restrictor) return restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
-    this.headRules(reading, frames, ctx, heads, body, { open, list, denial, second, zone, mayOver });
+    this.headRules(reading, frames, ctx, heads, body, { open, list, anyKind, leftovers, denial, second, zone, mayOver });
     memberRules(this, reading, claim, frames, ctx, ranked, denial);
     return true;
   }
@@ -948,7 +952,7 @@ export class Translator {
       const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
       if (stage) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
       if (zone) headAgainst(this, reading, ctx, h, zone, body);
-      if (list) this.templates.push({ ctx, list, claim: h.claim, sign: ban ? -1 : h.sign });
+      if (list) this.templates.push({ ctx, list, claim: h.claim, sign: ban ? -1 : h.sign, leftovers: shape.leftovers });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);
       // R3-5: every MAY reading gives `may(T)`, which a hinge on a MAY condition reads; the holder's own MAY (R3-6) is
       // already a term inside the view.
@@ -1369,10 +1373,10 @@ export class Translator {
     ].join("\n");
   }
 
-  /** Universal templates with each individual, for fits. */
+  /** Universal templates with each individual but the excepted and the list's own leftovers, for fits. */
   templateClaims(): void {
     for (const t of this.templates) {
-      const except = excepted(this, t.ctx.reading.id, t.list);
+      const except = [...excepted(this, t.ctx.reading.id, t.list), ...(t.leftovers ?? [])];
       for (const [text, term] of this.individuals) {
         if (except.includes(text)) continue;
         const subst: Subst = new Map(t.ctx.subst);

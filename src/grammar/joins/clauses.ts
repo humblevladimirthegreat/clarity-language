@@ -80,9 +80,20 @@ export const grammar = {
           table: {
             row: 8,
             title: "Closed every kind; *no K* with the head denied",
-            keys: "`joinSeries:ua` + `shared:kind`; `joinSeries:u:kind` (frame:binder), step `universalInstance`",
+            keys: "`joinSeries:ua` + `shared:kind`; `joinSeries:u:kind` (frame:binder), step `universalInstance`; with leftovers, `universalRange`",
             anchors: "`universals-domains.md#universals-domains-generics`, `usually-vs-must.md#general-claims`",
-            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22",
+            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22. *Every K but X* (`zazozon zual gogozel vezuvel.`) adds `X != x` per leftover, each a name or a literal; under a say word that covers it, the whole is `T[every(K, but(x, ..))]`",
+          },
+        },
+        {
+          fn: "Translator.body",
+          rules: [{ head: "holds(T[X])", body: ["holds(isa(X, K))", "on(Id)"], kind: "holds" }],
+          table: {
+            row: 88,
+            title: "*Everything*, *everything but X*: any kind",
+            keys: "`joinSeries:ua` with no `shared:kind`, step `universalRange`",
+            anchors: "`joins.md#everything-ua`, `universals-domains.md#universals-domains-generics`, `rank-joins.md#invert-u-stacks`",
+            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).` with `K` a local variable: the things the log puts in some kind, the one predicate every kind shares. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role",
           },
         },
         {
@@ -115,7 +126,17 @@ export const grammar = {
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel after the fence or restrictor → how you know each case" },
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel naming a holder → how you know the holder's view; the fence and the claim are the holder's wherever it sits" },
       ],
-      accept: [{ text: "zual", teach: true }, { text: "zazozon zual", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, "zual gwozeduyol veduyol xam zazozon gwozeduyol.", { text: "zuam gogozel guzemel.", teach: true }],
+      accept: [
+        { text: "zual", teach: true },
+        { text: "zazozon zual", teach: true },
+        { text: "zual godozel dogozel vayebel.", teach: true },
+        "zual gwozeduyol veduyol xam zazozon gwozeduyol.",
+        { text: "zuam gogozel guzemel.", teach: true },
+        // Rows 8 and 88: *every K but X*, *everything*, and *everything but X* under a say word.
+        "zazozon zual gogozel vezuvel.",
+        "zual vezuvel.",
+        "zazozon d<src/a.ts> dual varuyol hwuval.",
+      ],
       reject: [],
       differ: [
         ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],

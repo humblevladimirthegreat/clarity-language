@@ -128,3 +128,16 @@ export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
   return { kind: "thing", head: word, root: word.family.roots[0]!, named: false, details: shared.filter((d) => d !== kinds[0]) };
 }
+
+/**
+ * Closed `zual` with items before it or with no kind (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
+ * the instance its one-word kind stands for (none with no kind, *everything*) and the leftovers, the items left out
+ * (*everything but X*, *every K but X*); undefined for any other list, or a kind with a further detail.
+ */
+export function universalRange(target: Term): { instance: Term | undefined; leftovers: readonly Term[] } | undefined {
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
+  if (!target.sharedDetails?.length) return { instance: undefined, leftovers: target.members };
+  const instance = universalInstance({ ...target, members: [] });
+  return instance?.kind === "thing" && !instance.details.length ? { instance, leftovers: target.members } : undefined;
+}

@@ -1,7 +1,7 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, claimMemberLists, collective, universalInstance } from "./steps.js";
+import { type ListTerm, claimMemberLists, collective, throughAntecedent, universalInstance, universalRange } from "./steps.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
-import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over } from "./translate-helpers.js";
+import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
@@ -76,31 +76,41 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const list = f.hosted;
   const none = f.key === "joinSeries:u:kind";
   const closed = list && universalInstance(list, none ? "u" : "ua");
+  // Rows 8 and 88: closed `zual` with leftovers or with no kind (*every K but X*, *everything*, *everything but X*).
+  const range = !closed && !none && list ? universalRange(list) : undefined;
+  if (range && !rangeRow(claim, frames, ctx, list!, range.leftovers)) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
-  const instance = closed ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
-  if (!list || !instance || instance.kind !== "thing" || instance.details.length) return { construction: f.construction, key: f.key, reason: "noRow" };
-  const open = !closed;
+  const instance = closed ?? range?.instance ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
+  const anyKind = !!range && !range.instance;
+  if (!list || (!instance && !anyKind) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  const open = !closed && !range;
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
   const sign = none ? -1 : 1;
   if (denied.denial && (none || denied.whole)) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-  const k = thingKind(tr, instance);
-  tr.kinds.set(name(instance.root), instance);
+  // Row 88: with no kind, the kind is any kind the log puts a thing in, the local variable `K`.
+  const k = instance ? thingKind(tr, instance) : "K";
+  if (instance) tr.kinds.set(name(instance.root), instance);
+  // Each leftover is written as its own constant, before `X` takes the list's place.
+  const leftovers = (range?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
-  tr.bound.add(instance.head);
+  if (instance) tr.bound.add(instance.head);
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const isa = ctx.wrap?.kind === "say" ? `isa(X,${k})` : tr.w(ctx, `isa(X,${k})`);
   body.push({ atom: `holds(${isa})`, premise: isa });
-  for (const m of excepted(tr, reading.id, list)) body.push({ atom: `X!=${m}` });
-  ctx.every = { list, kind: k };
+  for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
+  // A hinge runs per member of a kind with no leftovers only (rangeRow keeps it off the others).
+  if (!range) ctx.every = { list, kind: k };
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
   if (say && frames.say && over(reading, frames.say, f)) {
     // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
-    // answer, reaches each one (permission-consent.md#say-reach).
+    // answer, reaches each one (permission-consent.md#say-reach). Each set has its own: no kind is `all`, and the
+    // leftovers are inside it, `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const whole = new Map(ctx.subst).set(list, { text: `every(${k})` });
+    const set = [instance ? k : "all", ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
+    const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
     tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);
   }
   if (lone) {
@@ -110,7 +120,25 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     tr.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) });
     return true;
   }
-  return { sign, open, list };
+  return range ? { sign, open, list, anyKind, leftovers } : { sign, open, list };
+}
+
+/**
+ * Rows 8 and 88 over a closed `zual` with leftovers or no kind: its list in a `/z/`, `/d/` or `/b/` role of a claim
+ * with a verb, each leftover one the log names (a name, through a resume pronoun too, or a literal), and the claim
+ * plain or under a say word. A hinge, MAY, a restrictor, a zone, *because* and any other wrap have no row on it yet.
+ */
+function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, leftovers: readonly Term[]): boolean {
+  if (!claim.verb || claim.verb === list || !(["z", "d", "b"] as const).some((r) => claim.roles[r] === list)) return false;
+  if (frames.hinge || frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
+  if (ctx.wrap && ctx.wrap.kind !== "say") return false;
+  return leftovers.every(named);
+}
+
+/** A leftover the log names: a name (not one of a name, `-ln`, nor the kind itself) or a literal. */
+function named(m: Term): boolean {
+  const x = throughAntecedent(m);
+  return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== "ln" && x.values?.["reading"] !== "kind");
 }
 
 /** Whole-list denial (row 4): the items cannot all hold. */
