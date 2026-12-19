@@ -1,5 +1,5 @@
 /**
- * The round trip (docs/meta/realizer.md#round-trip): every doc example read, realized and read again
+ * The round trip (docs/meta/round-trip.md): every doc example read, realized and read again
  * (src/round-trip/round-trip.ts), printed as counts by verdict and by the key each trip is filed under: the key of its
  * first gap or difference, the one triage starts from. Its other modes keep and check the ratchet, list the trips
  * behind a key, tally their reasons, count every gap, judge the rows' preference witnesses, and run on the variant
@@ -45,7 +45,7 @@ const positive = (value: string) => /^[1-9]\d*$/.test(value) || "a positive whol
 
 const cli = defineCli({
   summary:
-    "The round trip (docs/meta/realizer.md#round-trip): every doc example read, realized and read again, printed as counts\n" +
+    "The round trip (docs/meta/round-trip.md): every doc example read, realized and read again, printed as counts\n" +
     "by verdict and by the key each trip is filed under: the key of its first gap or difference, the one triage starts from.\n" +
     "With no flag (or --diff), after the counts, every trip of each verdict with 10 trips or fewer (`different`,\n" +
     "`unsettled`, rare gaps), with its file:line and key, so they need no --texts run; the whole output is also saved to\n" +
@@ -153,7 +153,7 @@ const cli = defineCli({
       help:
         "with any of the above: run with no cache, neither seeding the parser from the lookahead cache\n" +
         "(tmp/cache/lookahead.json) nor serving or keeping trips in the trip cache (tmp/cache/round-trip-trips.json, under\n" +
-        "--variants round-trip-variants-trips.json; docs/meta/realizer.md#trip-cache). --detail, --all-gaps and --prefer\n" +
+        "--variants round-trip-variants-trips.json; docs/meta/round-trip.md#trip-cache). --detail, --all-gaps and --prefer\n" +
         "never use the trip cache",
     },
   },
@@ -294,7 +294,7 @@ console.log(out.join("\n"));
 console.log(`Output saved to ${writeLog(named("round-trip-last.log"), out)}`);
 
 /**
- * The mode's trip cache (docs/meta/realizer.md#trip-cache), read under the fingerprint of what a trip reads and saved
+ * The mode's trip cache (docs/meta/round-trip.md#trip-cache), read under the fingerprint of what a trip reads and saved
  * at exit with the entries this run used; none, said on stderr, when the fingerprint cannot be made.
  */
 function openTripCache(): TripCache | undefined {

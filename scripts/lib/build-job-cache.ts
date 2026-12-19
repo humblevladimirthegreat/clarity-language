@@ -1,5 +1,5 @@
 /**
- * The build job cache (docs/meta/testing.md#build-job-cache): `npm run build` skips a job of scripts/lib/build-jobs.ts
+ * The build job cache (docs/meta/test-caches.md#build-job-cache): `npm run build` skips a job of scripts/lib/build-jobs.ts
  * whose inputs are unchanged since it last passed, and prints `↷ <label> (cached)` where its `✓` line would be.
  *
  * A job's key hashes the import closure of its entry and of each file its record saw esbuild bundle, the files its

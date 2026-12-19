@@ -12,7 +12,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 
 /**
  * The who-knows-what audit (A1): conversations in `fixtures/view-cases.txt`, each party's answers checked against the
- * epic's design and decisions (interpreter.md#knowledge-views), then the spell-back of chosen matches.
+ * epic's design and decisions (interpreter-hosts.md#knowledge-views), then the spell-back of chosen matches.
  */
 
 const tables = loadDefaultTables();

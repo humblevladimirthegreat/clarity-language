@@ -4,7 +4,7 @@
 // then run tests, doc lints, eslint and the VitePress build in parallel: the jobs of scripts/lib/build-jobs.ts.
 // Every job's output is buffered and saved to tmp/logs/build-last.log, in the order jobs finish,
 // each followed by its `✓` / `✗ label (12.3s)` line (`npm run verify` reads that log).
-// The build job cache (scripts/lib/build-job-cache.ts, docs/meta/testing.md#build-job-cache) skips a job whose inputs
+// The build job cache (scripts/lib/build-job-cache.ts, docs/meta/test-caches.md#build-job-cache) skips a job whose inputs
 // are unchanged since it last passed: its key hashes the import closure of the job's entry, the files its record
 // (scripts/lib/build-job-reads.json, from `npm run build-job-reads -- --write`) saw it read, and what every job shares.
 // A skipped job prints `↷ label (cached)` where its `✓` line would be, in stdout and the log. A job with no key runs:
@@ -53,7 +53,7 @@ const cli = defineCli({
     "shares (package-lock.json, package.json, tsconfig.json, this script, the cache module, Node's version). Record a\n" +
     "job's reads with npm run build-job-reads -- --write LABEL; a job with no current record always runs, as do the\n" +
     "jobs the table in scripts/lib/build-jobs.ts says always run, and why. The log's `build cache:` lines name each job\n" +
-    "that ran with no key, and why. docs/meta/testing.md#build-job-cache has the rules.",
+    "that ran with no key, and why. docs/meta/test-caches.md#build-job-cache has the rules.",
   exits: {
     0: "build ok: every job passed",
     1: ["a job failed", "asked for in a unit worktree"],

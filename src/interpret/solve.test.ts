@@ -89,7 +89,7 @@ describe("solve: the worked example (Sketch, what the solver may conclude)", () 
   });
 });
 
-describe("solve: a question's witness carries no claim (solver.md#jobs, R4c-1)", () => {
+describe("solve: a question's witness carries no claim (solver-jobs.md, R4c-1)", () => {
   // Only a first-mention noun's kind, count and details stay on; a lone-adjective claim on it is the question's own.
   const unrelated = logOf([{ speaker: "a", at: 0, text: "zazozon vowurol." }], tables);
   it("yel zodozel gamahum. after an unrelated claim: cannot say", async () => {

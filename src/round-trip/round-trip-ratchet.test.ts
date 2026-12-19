@@ -1,5 +1,5 @@
 /**
- * The round trip's ratchet over every doc example (docs/meta/realizer.md#round-trip, `ratchet-files.ts`): every trip in
+ * The round trip's ratchet over every doc example (docs/meta/round-trip.md, `ratchet-files.ts`): every trip in
  * the ok list still round-trips, and a key with no failures does not gain one. Its rules on small inputs are in
  * `round-trip.test.ts`; this file is the one whole-corpus run, kept apart so that file stays within the test cost budget.
  */

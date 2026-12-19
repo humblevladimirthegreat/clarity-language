@@ -1,6 +1,6 @@
 /**
  * Records what each job of the build reads, for the build job cache (scripts/lib/build-job-cache.ts,
- * docs/meta/testing.md#build-job-cache).
+ * docs/meta/test-caches.md#build-job-cache).
  *
  * Each job runs as the build runs it, under scripts/lib/doc-reads-preload.cjs, which logs the files of the checkout it
  * reads, in its own process and in the Node processes it starts, and with DOC_READS_EVENTS what a read log cannot show:

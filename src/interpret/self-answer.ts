@@ -1,5 +1,5 @@
 /**
- * The self-answer check of `npm run sweep` (docs/meta/solver.md#jobs): a statement followed by its own yes/no question
+ * The self-answer check of `npm run sweep` (docs/meta/solver-jobs.md): a statement followed by its own yes/no question
  * should answer *yes*, and its denial followed by the same question *no*. The examples come from the translation
  * accounting walk (`accounting-walk.ts`), which keeps those the translator takes whole.
  */

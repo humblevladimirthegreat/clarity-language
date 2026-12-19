@@ -1,5 +1,5 @@
 /**
- * The frame registry (docs/meta/realizer.md#round-trip): each whole-clause frame family the meaning view reports, by
+ * The frame registry (docs/meta/round-trip.md): each whole-clause frame family the meaning view reports, by
  * the realizer that writes its frames. A new family is a `frames-<family>.ts` file that exports its `frameEntry`
  * (entries.ts); `npm run realizer-tables -- --write` lists it for {@link frameRealizers}.
  */

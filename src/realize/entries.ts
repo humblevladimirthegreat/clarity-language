@@ -1,5 +1,5 @@
 /**
- * Realizer entries (docs/meta/realizer.md#round-trip): a family file declares what it realizes as an exported constant
+ * Realizer entries (docs/meta/round-trip.md): a family file declares what it realizes as an exported constant
  * built by one of the helpers here, which tags the value with the table it feeds. `npm run realizer-tables -- --write`
  * finds each `export const NAME = <table>Entry(` line and lists it in `tables.generated.ts`; each consumer builds its
  * table from that list with {@link tableOf}.

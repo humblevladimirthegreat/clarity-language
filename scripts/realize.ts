@@ -1,5 +1,5 @@
 /**
- * Probes for realizer work (docs/meta/realizer.md#probes): one text's round trip, or one gloss spelled.
+ * Probes for realizer work (docs/meta/round-trip.md#probes): one text's round trip, or one gloss spelled.
  */
 import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
@@ -15,7 +15,7 @@ import { tripTexts } from "./lib/sweep.ts";
 import { shortLines, writeLog } from "./lib/trip-triage.ts";
 
 const cli = defineCli({
-  summary: "Probes for realizer work (docs/meta/realizer.md#probes): one text's round trip, or one gloss spelled.",
+  summary: "Probes for realizer work (docs/meta/round-trip.md#probes): one text's round trip, or one gloss spelled.",
   commands: {
     view: {
       summary:

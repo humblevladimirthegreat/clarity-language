@@ -118,7 +118,7 @@ export type Verdict =
 /** One answer to a fill question: the blank's role and the answer, a log term or a held leaf. */
 export type FillAnswer = { at: string; term?: Term; leaf?: { leaf: string; english: string } };
 
-/** What an application supplies to the interpreter: how it refers terms, what it holds and does, and how it rules on questions (interpreter.md#the-host). */
+/** What an application supplies to the interpreter: how it refers terms, what it holds and does, and how it rules on questions (interpreter-hosts.md#the-host). */
 export type Host<E = string> = {
   /**
    * The host's referent for a term, when it can tell (a person or object in its world). Terms that both resolve match

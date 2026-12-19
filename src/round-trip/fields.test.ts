@@ -1,4 +1,4 @@
-/** Reader fields (docs/meta/realizer.md#reader-fields) on three hand-picked texts. A report's logic, not a ratchet. */
+/** Reader fields (docs/meta/round-trip.md#reader-fields) on three hand-picked texts. A report's logic, not a ratchet. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 

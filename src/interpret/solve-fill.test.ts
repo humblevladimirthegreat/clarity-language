@@ -1,4 +1,4 @@
-/** The fill job (docs/meta/solver.md#jobs, R4c-9 to R4c-13, D10): fill() over the solve-fill fixture, read as solve.test.ts reads one. */
+/** The fill job (docs/meta/solver-jobs.md, R4c-9 to R4c-13, D10): fill() over the solve-fill fixture, read as solve.test.ts reads one. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

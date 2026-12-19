@@ -1,5 +1,5 @@
 /**
- * The doc-example corpus the meaning-view test and the round trip share (docs/meta/realizer.md#round-trip): every doc
+ * The doc-example corpus the meaning-view test and the round trip share (docs/meta/round-trip.md): every doc
  * example read as a one-turn log and projected, once per process.
  */
 import { invariant } from "../assert.js";

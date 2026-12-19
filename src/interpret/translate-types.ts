@@ -148,7 +148,7 @@ export type Translation = {
   /**
    * Each reading's witness lines, with how many times each is written as one: the facts its first-mention nouns bring
    * (kind, count, details) and a first-mention holder's kind. A question keeps only these on, and a line the reading
-   * writes more times than that is its claim too, an existence claim (solver.md#jobs).
+   * writes more times than that is its claim too, an existence claim (solver-jobs.md).
    */
   witnesses: Map<ReadingId, Map<string, number>>;
   /** Each holder term and its English possessive (*Azozon's*), for a reply that names whose view clashes. */
