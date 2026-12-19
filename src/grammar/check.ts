@@ -28,7 +28,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
-import { pageSections, type PageSections } from "../lint/learning-order.js";
+import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
@@ -902,6 +902,18 @@ export function normalizeQuote(text: string): string {
   return text.replace(/[\s*_]+/g, "");
 }
 
+/** Each page's normalized section texts, built when first asked for: keyed by the page's sections object, then the section. */
+const sectionTexts = new WeakMap<object, Map<Section, string>>();
+
+/** A section's text as the cite check compares it ({@link normalizeQuote}), normalized once per section. */
+export function sectionQuoteText(sections: { markdown: string }, section: Section): string {
+  let bySection = sectionTexts.get(sections);
+  if (!bySection) sectionTexts.set(sections, (bySection = new Map()));
+  let text = bySection.get(section);
+  if (text === undefined) bySection.set(section, (text = normalizeQuote(sections.markdown.slice(section.offset, section.end))));
+  return text;
+}
+
 /**
  * What is wrong with a cite: its anchor names no section, or the section no longer holds its quote. A section runs
  * from its heading, so its agent summary is part of it: a quote may lie in a summary sentence, which it then backs
@@ -915,8 +927,7 @@ function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & {
   const section = sections.anchors.get(id);
   if (!section) return `${cite.anchor}: no such anchor on ${page}`;
   if (cite.quote === undefined) return undefined;
-  const text = normalizeQuote(sections.markdown.slice(section.offset, section.end));
-  if (!text.includes(normalizeQuote(cite.quote))) return `${cite.anchor}: the section no longer holds "${cite.quote}"`;
+  if (!sectionQuoteText(sections, section).includes(normalizeQuote(cite.quote))) return `${cite.anchor}: the section no longer holds "${cite.quote}"`;
   return undefined;
 }
 

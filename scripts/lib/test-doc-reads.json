@@ -4783,7 +4783,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "964d51c7ba3d",
+    "hash": "ec9d0f67dd58",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5866,7 +5866,7 @@
     "tracked": true
   },
   "src/lint/grammar-absolutes.test.ts": {
-    "hash": "2dbcec8360b7",
+    "hash": "355fe64d7138",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

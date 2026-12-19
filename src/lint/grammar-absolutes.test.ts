@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
 
 const PAGE = [
   "---",
@@ -143,6 +143,19 @@ describe("grammar-absolutes", () => {
       ["Use `ga`, e.g. `ga vel`, instead.", ["instead"], "unquoted"],
       ["By default `zalazun` leads.", ["default"], "unquoted"],
     ]);
+  });
+
+  it("gives a page's cites and entries in list order, as a filter by page does", () => {
+    const cites = rowCites([
+      { file: "f.ts", constructions: [row({ id: "a", cite: { anchor: "one.md#x", quote: "q" } }), row({ id: "b", cite: { anchor: "two.md#y", quote: "q" } }), row({ id: "c", cite: { anchor: "one.md#z", quote: "q" } })] },
+    ]);
+    const verdicts = (["two.md#y", "one.md#x", "two.md#z"] as const).map((anchor, i) => ({ anchor, quote: `q${i}`, why: "w", file: "f.ts", kind: "noise" as const }));
+    for (const page of ["one.md", "two.md", "three.md"]) {
+      const got = onPage(page, cites, { verdicts });
+      assert.deepEqual(got.cites, cites.filter((c) => c.anchor.startsWith(`${page}#`)));
+      assert.deepEqual(got.entries, verdicts.filter((v) => v.anchor.startsWith(`${page}#`)));
+    }
+    assert.deepEqual(onPage("one.md", cites, {}).cites.map((c) => c.row), ["a", "c"]);
   });
 
   it("does not count a form that parses only as an unlisted compound as accepted", () => {

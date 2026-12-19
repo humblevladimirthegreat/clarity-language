@@ -18,11 +18,12 @@
 // The agent summaries get the same verdicts from their own entries (`summaries` of a grammar file;
 // summary-verdicts.ts), and `formTriggers` reads the prose sentences that pair a backticked form with a word of order
 // or requirement (the form-trigger report, never a gate).
-import { citesIn, normalizeQuote, splitAnchor } from "../grammar/check.js";
+import { citesIn, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/check.js";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
 import { headingSummaries } from "./agent-summaries.js";
-import { pageSections } from "./learning-order.js";
+import { pageSections, type Section } from "./learning-order.js";
+import { lineIndex } from "../retie/tokens.js";
 
 /** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */
 export { acceptedWith } from "../grammar/check.js";
@@ -135,10 +136,18 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     return sections.get(page);
   };
   for (const f of files) for (const page of f[key]?.judged ?? []) if (!sectionsOf(page)) out.push({ file: f.file, entry: `judged ${page}`, message: `no page ${page}` });
-  const held = (s: NonNullable<ReturnType<typeof sectionsOf>>, section: { offset: number; end: number }): string =>
+  // The page's agent summaries, read once per page.
+  const summaries = new Map<object, ReturnType<typeof headingSummaries>>();
+  const summariesOf = (s: NonNullable<ReturnType<typeof sectionsOf>>) => {
+    let found = summaries.get(s);
+    if (!found) summaries.set(s, (found = headingSummaries(s.markdown)));
+    return found;
+  };
+  /** The section's text, or the summary right under its heading, normalized as the cite check normalizes it. */
+  const held = (s: NonNullable<ReturnType<typeof sectionsOf>>, section: Section): string =>
     key === "prose"
-      ? s.markdown.slice(section.offset, section.end)
-      : (headingSummaries(s.markdown).find((h) => h.heading.offset === section.offset)?.text ?? "");
+      ? sectionQuoteText(s, section)
+      : normalizeQuote(summariesOf(s).find((h) => h.heading.offset === section.offset)?.text ?? "");
   const holder = key === "prose" ? "section" : "summary";
   for (const v of proseVerdicts(files, key)) {
     const problem = (message: string) => out.push({ file: v.file, entry: `${v.kind} ${v.anchor}`, message });
@@ -152,7 +161,7 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     if (!s) problem(`${v.anchor}: no page ${page}`);
     else if (!section) problem(`${v.anchor}: no such anchor on ${page}`);
     else if (!normalizeQuote(v.quote)) problem(`${v.anchor}: the quote is empty`);
-    else if (!normalizeQuote(held(s, section)).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the ${holder} no longer holds "${v.quote}"`);
+    else if (!held(s, section).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the ${holder} no longer holds "${v.quote}"`);
     if (!v.why.trim()) problem(`${v.anchor}: says no why`);
   }
   return out;
@@ -254,24 +263,41 @@ const triggers = (sentence: string): string[] => (/`[^`\n]+`/.test(sentence) ? w
 
 /** Whether a quote and a sentence quote each other, compared as the cite check compares them. */
 export function quotes(quote: string | undefined, norm: string): boolean {
-  if (quote === undefined) return false;
-  const q = normalizeQuote(quote);
-  return q.length > 0 && (norm.includes(q) || q.includes(norm));
+  return quote !== undefined && quotesNormalized(normalizeQuote(quote), norm);
+}
+
+/** {@link quotes} on a quote already normalized (`q`, from {@link normalizedQuotes}). */
+export function quotesNormalized(q: string | undefined, norm: string): boolean {
+  return q !== undefined && q.length > 0 && (norm.includes(q) || q.includes(norm));
+}
+
+/** A page's cites and entries, each paired with its normalized quote (`q`, undefined for a cite with no quote). */
+export type NormalizedQuotes = {
+  cites: readonly { cite: RowCite; q: string | undefined }[];
+  entries: readonly { entry: VerdictEntry; q: string }[];
+};
+
+/** The cites and entries on a page with their quotes normalized, built once per page for {@link judgeSentence}. */
+export function normalizedQuotes(onPage: readonly RowCite[], entries: readonly VerdictEntry[]): NormalizedQuotes {
+  return {
+    cites: onPage.map((cite) => ({ cite, q: cite.quote === undefined ? undefined : normalizeQuote(cite.quote) })),
+    entries: entries.map((entry) => ({ entry, q: normalizeQuote(entry.quote) })),
+  };
 }
 
 const rowName = (c: RowCite) => `${c.row} (${c.backing.join("+") || "cite only"})`;
 
 /**
- * The verdict of one sentence (`text`) on a page: backed by a row's cite on the page (`onPage`) that quotes it while the
- * engine rejects each of the row's reject witnesses, else noise or pending by an entry on the page (`entries`) that
- * quotes it, else why it has none.
+ * The verdict of one sentence (`text`) on a page: backed by a row's cite on the page that quotes it while the engine
+ * rejects each of the row's reject witnesses, else noise or pending by an entry on the page that quotes it, else why it
+ * has none. `page` holds the page's cites and entries with their quotes normalized ({@link normalizedQuotes}).
  */
-export function judgeSentence(text: string, onPage: readonly RowCite[], entries: readonly VerdictEntry[], accepted?: (text: string) => boolean): Judged {
+export function judgeSentence(text: string, page: NormalizedQuotes, accepted?: (text: string) => boolean): Judged {
   const norm = normalizeQuote(text);
-  const quoting = onPage.filter((c) => quotes(c.quote, norm));
+  const quoting = page.cites.filter((c) => quotesNormalized(c.q, norm)).map((c) => c.cite);
   const backing = quoting.filter((c) => c.backing.length > 0);
   const holding = backing.filter((c) => !accepted || !c.rejects.some(accepted));
-  const entry = entries.filter((v) => quotes(v.quote, norm));
+  const entry = page.entries.filter((v) => quotesNormalized(v.q, norm)).map((v) => v.entry);
   if (holding.length) return { verdict: "backed", rows: [...new Set(holding.map(rowName))] };
   if (entry.length) {
     const kind = entry.some((v) => v.kind === "pending") ? "pending" : "noise";
@@ -284,11 +310,30 @@ export function judgeSentence(text: string, onPage: readonly RowCite[], entries:
   return { verdict: quoting.length ? "quotedOnly" : "unquoted", rows: [...new Set(quoting.map(rowName))] };
 }
 
+/** Each list's items grouped by the page their anchor names, in list order; built when a list is first asked for. */
+const citesByPage = new WeakMap<readonly RowCite[], Map<string, RowCite[]>>();
+const entriesByPage = new WeakMap<readonly VerdictEntry[], Map<string, VerdictEntry[]>>();
+
+function byPage<T extends { anchor: string }>(index: WeakMap<readonly T[], Map<string, T[]>>, items: readonly T[], page: string): T[] {
+  let groups = index.get(items);
+  if (!groups) {
+    groups = new Map();
+    for (const item of items) {
+      const key = splitAnchor(item.anchor).page;
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
+    }
+    index.set(items, groups);
+  }
+  return groups.get(page)?.slice() ?? [];
+}
+
 /** The cites and the entries of `options` that name `page`. */
 export function onPage(page: string, cites: readonly RowCite[], options: AbsoluteOptions): { cites: RowCite[]; entries: VerdictEntry[] } {
   return {
-    cites: cites.filter((c) => splitAnchor(c.anchor).page === page),
-    entries: (options.verdicts ?? []).filter((v) => splitAnchor(v.anchor).page === page),
+    cites: byPage(citesByPage, cites, page),
+    entries: options.verdicts ? byPage(entriesByPage, options.verdicts, page) : [],
   };
 }
 
@@ -310,11 +355,12 @@ export function formTriggers(page: string, markdown: string, cites: readonly Row
 function proseFindings(page: string, markdown: string, cites: readonly RowCite[], options: AbsoluteOptions, pick: (sentence: string) => string[]): AbsoluteFinding[] {
   const { sections, anchors } = pageSections(page, markdown);
   const { cites: onPageCites, entries } = onPage(page, cites, options);
+  const normalized = normalizedQuotes(onPageCites, entries);
   const citedSections = [...new Set(onPageCites.map((c) => anchors.get(splitAnchor(c.anchor).id)))].filter((s) => s !== undefined);
   // A sentence belongs to the innermost section that holds it.
   const owner = (offset: number) => sections.filter((s) => s.offset <= offset && offset < s.end).sort((a, b) => b.offset - a.offset)[0];
   const cited = (offset: number) => citedSections.some((s) => s.offset <= offset && offset < s.end);
-  const lineAt = (offset: number) => markdown.slice(0, offset).split("\n").length;
+  const lineAt = lineIndex(markdown);
   const out: AbsoluteFinding[] = [];
   for (const s of sentences(markdown, proseSpans(markdown))) {
     const section = owner(s.start);
@@ -322,7 +368,7 @@ function proseFindings(page: string, markdown: string, cites: readonly RowCite[]
     const words = pick(s.text);
     if (words.length === 0) continue;
     const base = { page, section: section?.slug ?? "", line: lineAt(s.start), words, sentence: s.text, cited: cited(s.start) };
-    out.push({ ...base, ...judgeSentence(s.text, onPageCites, entries, options.accepted) });
+    out.push({ ...base, ...judgeSentence(s.text, normalized, options.accepted) });
   }
   return out;
 }
