@@ -6,6 +6,7 @@ The design search is a helper that measures what the grammar costs a learner and
 - `--facts [FAMILY…]` writes the [form space](#form-space) of the families named, or of every family, as the Clingo [program](#program) to `tmp/out/design-search/facts.lp`. It prints each family's cells by state, each set with no cells and why, and each family that is *not searchable*.
 - `--holes [FAMILY…]` lists the [paradigm holes](#holes).
 - `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
+- `--backtest` holds the cost order to the choices already made, the [backtest](#backtest).
 
 What a candidate breaks on the real engines is the [oracle](#oracle)'s to judge, `npm run engine-diff -- --forms FILE`.
 
@@ -175,6 +176,23 @@ A candidate passes with no *changed*, *lost* or *gained* line it did not declare
 - **A structural move** changes code. A `worker` agent builds it in a unit worktree from the proposal, and the oracle runs there.
 
 Either way the oracle judges the result, and the search never trusts a build it did not check.
+
+## Backtest
+<a id="backtest"></a>
+
+Each entry under *Rejected alternatives* of [design decisions](design-decisions.md), one `###` heading, is a past choice between the design the tree holds and one turned down. `npm run design-search -- --backtest` holds the [cost](#cost) order to those choices. Its data is `data/design-search-backtest.json`, read by `scripts/lib/design-search/backtest.ts`: one entry per heading, with its tag and why. A test fails a heading with no tag, and a tag that names no heading.
+
+| Tag | When | Scored |
+|-----|------|--------|
+| `measurable` | it was turned down for a cost a term counts (an exception, an extra rule, a closed word, a longer form) or for a collision, and a [candidate](#candidate) can state it | yes |
+| `aims` | it was turned down for compassion, rationality or empowerment ([purpose](../grammar/purpose.md)) | no |
+| `not encodable` | no candidate can state it, or no term counts what it was turned down for (a reading, word order, a pitch or a hand shape) | no |
+
+- **The pair.** A `measurable` entry holds two candidates: `chosen`, the tree as it stands (a candidate with no change), and `rejected`, the alternative. A candidate respells the members a set has and adds or removes rows, so an alternative that would add or remove a member is `not encodable`. An alternative that adds an exception to a rule is written as an added row that holds the exception, so it also counts that row under rules.
+- **Agreement.** The backtest agrees on an entry when the chosen design costs no more by the order: the rejected design, compared with the chosen one ([improvement and trade](#verdict)), is *worse*, a *trade* or the *same*. The report's first line gives how many of the `measurable` entries agree and how many entries each other tag left out; each pair follows on a line of its own.
+- **A miss** is printed with both lists of terms. It means one of two things, and the report does not pick: the cost lacks a term, or the decision deserves a second look. A miss changes neither the cost nor the decision nor the tag: it is a finding for the user. A collision, for one, is a hard constraint of the [program](#program) and no term, so an alternative turned down for one can cost less.
+
+The tags are judgments, each a line of the agent decisions ledger. A new heading under *Rejected alternatives* takes its tag in the same change.
 
 ## Spending
 <a id="spending"></a>

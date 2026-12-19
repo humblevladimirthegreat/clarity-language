@@ -1,0 +1,362 @@
+{
+  "page": "docs/meta/design-decisions.md",
+  "section": "Rejected alternatives",
+  "entries": [
+    {
+      "entry": "Comparison bars",
+      "tag": "aims",
+      "why": "The named bars hid how you know the standard; a stance says it with its warrant (rationality)."
+    },
+    {
+      "entry": "Contrary to a stance (`uom`)",
+      "tag": "not encodable",
+      "why": "It restricts which stances have content an event can contradict, a reading no term counts."
+    },
+    {
+      "entry": "Whose plan or decision",
+      "tag": "aims",
+      "why": "An owner on `/b/` names whose plan without how you know, and one word for PLAN and DECISION would guard one failure of two (rationality)."
+    },
+    {
+      "entry": "Stand-in dependents",
+      "tag": "not encodable",
+      "why": "Turned down for leaving *whether P or Q* with different subjects no route, which no term counts."
+    },
+    {
+      "entry": "Channel frames",
+      "tag": "aims",
+      "why": "A frame is one speaker's evidence, and each clause shows its warrant to a reader who starts there (rationality)."
+    },
+    {
+      "entry": "Deduction",
+      "tag": "not encodable",
+      "why": "A negative channel needs members of `overlay.evidential` that a candidate cannot add (a trade only respells), and its reason is a second meaning of the endings."
+    },
+    {
+      "entry": "Holders",
+      "tag": "not encodable",
+      "why": "An unwritable attribution, an illegal cluster (a hard constraint, not a term) and scope by text order: none is a term."
+    },
+    {
+      "entry": "General claims",
+      "tag": "not encodable",
+      "why": "The universality moods would be closed members a candidate cannot add; the rest are readings."
+    },
+    {
+      "entry": "Kind indefinites",
+      "tag": "not encodable",
+      "why": "The retired words would need members and rows a candidate cannot state, and the reasons are a shape wanted elsewhere and a root tail made grammar."
+    },
+    {
+      "entry": "Hooked parts and the result",
+      "tag": "not encodable",
+      "why": "The parts would be new members colliding with the recipient and label reach; a candidate cannot add members."
+    },
+    {
+      "entry": "Role reach at the front",
+      "tag": "not encodable",
+      "why": "The alternative, a reach after `th` on a role word, is a word shape no inventory set spells."
+    },
+    {
+      "entry": "Stacked reach readings",
+      "tag": "aims",
+      "why": "`ae` as *over* targets the commonest labeling bias, character blamed for the circumstances (compassion)."
+    },
+    {
+      "entry": "Hook prefixes",
+      "tag": "not encodable",
+      "why": "Required reach at the front is a word shape no inventory set spells."
+    },
+    {
+      "entry": "Hooked joins",
+      "tag": "not encodable",
+      "why": "Join order and which hook readings fuse are word shapes and readings no inventory set spells."
+    },
+    {
+      "entry": "Numeric prefixes",
+      "tag": "not encodable",
+      "why": "Where *approximate* sits in a compound is a word shape no inventory set spells."
+    },
+    {
+      "entry": "Pointers in a seam",
+      "tag": "not encodable",
+      "why": "A mid-word syllable close and a `thw` cluster are hard constraints, not terms."
+    },
+    {
+      "entry": "Pointer and number letters",
+      "tag": "not encodable",
+      "why": "Pointers and number words are word shapes, not inventory sets, so no trade swaps their letters."
+    },
+    {
+      "entry": "Names and their instances",
+      "tag": "measurable",
+      "why": "`-l` for one of a name is a collision with the concrete ending, a cost the check sees; the candidate respells `nameInstance` to `l`.",
+      "chosen": {
+        "name": "Names and their instances: as chosen"
+      },
+      "rejected": {
+        "name": "Names and their instances: one of a name on -l",
+        "trade": {
+          "parser.WORD_ENDING_CONSTRUCTIONS": {
+            "nameInstance": "l"
+          }
+        }
+      }
+    },
+    {
+      "entry": "First person",
+      "tag": "aims",
+      "why": "A name for *I* models a habit that sounds childish or grandiose and leaves *I* and *you* unmatched."
+    },
+    {
+      "entry": "Multipart names",
+      "tag": "measurable",
+      "why": "`/ɡ/` + -n never hosting a `/b/` is an exception for one ending to hosting by position; the candidate adds a row that holds it.",
+      "chosen": {
+        "name": "Multipart names: as chosen"
+      },
+      "rejected": {
+        "name": "Multipart names: /g/ + -n hosts no /b/",
+        "rows": {
+          "add": [
+            {
+              "file": "src/grammar/endings.ts",
+              "row": {
+                "id": "backtest.namePartNoHost",
+                "status": "allowed",
+                "slot": {
+                  "letters": [
+                    "g"
+                  ]
+                },
+                "partner": {
+                  "side": "after",
+                  "need": "optional",
+                  "adjacent": true,
+                  "slot": {
+                    "letters": [
+                      "b"
+                    ]
+                  },
+                  "unlessEnding": [
+                    "n"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entry": "Spans",
+      "tag": "not encodable",
+      "why": "The spoken open, close and resume were inventory (TYPE and EDGE vowels, three close words), but a candidate cannot add members."
+    },
+    {
+      "entry": "Stacked vowels",
+      "tag": "not encodable",
+      "why": "The order was scored by pitch-close pairs, which no term counts (the listener cost counts letters one apart)."
+    },
+    {
+      "entry": "Closed-root endings",
+      "tag": "not encodable",
+      "why": "Each would give a live spelling a second reading; the members it needs a candidate cannot add."
+    },
+    {
+      "entry": "Hooks and relations",
+      "tag": "not encodable",
+      "why": "The number-only family read one spelling two ways by its ends, an ambiguity no term counts, and its rows are gone."
+    },
+    {
+      "entry": "Sake inventory",
+      "tag": "aims",
+      "why": "Which sakes the language tells apart is a psychological distinction (understanding apart from competence, surprise as no sake)."
+    },
+    {
+      "entry": "Feeling words",
+      "tag": "aims",
+      "why": "The tail is spent on which way a feeling pulls and how long it lasts, which suggests what to do (compassion)."
+    },
+    {
+      "entry": "Experiencer adjectives",
+      "tag": "aims",
+      "why": "An adjective for someone else's feeling or motive would bypass the holder warrant (rationality)."
+    },
+    {
+      "entry": "Young and sexed animals",
+      "tag": "not encodable",
+      "why": "Lexicon rows and live compounds are outside the design the cost counts."
+    },
+    {
+      "entry": "Denying a list",
+      "tag": "not encodable",
+      "why": "Turned down for a duplicate reading and a missing one (*not both*), which no term counts."
+    },
+    {
+      "entry": "A say word over a list",
+      "tag": "measurable",
+      "why": "The ban over the joint act gave the list rule one exception, for one answer; the candidate adds a row that holds it.",
+      "chosen": {
+        "name": "A say word over a list: as chosen"
+      },
+      "rejected": {
+        "name": "A say word over a list: a joint ban",
+        "rows": {
+          "add": [
+            {
+              "file": "src/grammar/knowing/say.ts",
+              "row": {
+                "id": "backtest.sayListJoint",
+                "status": "allowed",
+                "slot": {
+                  "letters": [
+                    "h"
+                  ]
+                },
+                "partner": {
+                  "side": "after",
+                  "need": "optional",
+                  "adjacent": true,
+                  "slot": {
+                    "letters": [
+                      "z"
+                    ]
+                  },
+                  "unlessEnding": [
+                    "l"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entry": "A speaker attitude and the holder",
+      "tag": "not encodable",
+      "why": "An attitude read two ways by what came earlier, and a lost reading: neither is a term."
+    },
+    {
+      "entry": "A sake word as yours",
+      "tag": "aims",
+      "why": "Tying a sake word to what is yours points evaluation at your own things and guards against a hidden evaluator (compassion)."
+    },
+    {
+      "entry": "Fault on the *because* hinge",
+      "tag": "measurable",
+      "why": "Alternative (b), `thahul` as a listed exception to the ending grades, is an exception; the candidate adds a row that holds it. Alternative (a) was turned down for the fault test (aims).",
+      "chosen": {
+        "name": "Fault on the *because* hinge: as chosen"
+      },
+      "rejected": {
+        "name": "Fault on the because hinge: thahul a listed exception",
+        "rows": {
+          "add": [
+            {
+              "file": "src/grammar/causation/because.ts",
+              "row": {
+                "id": "backtest.faultGradeException",
+                "status": "allowed",
+                "slot": {
+                  "letters": [
+                    "th"
+                  ]
+                },
+                "partner": {
+                  "side": "after",
+                  "need": "optional",
+                  "adjacent": true,
+                  "slot": {
+                    "letters": [
+                      "b"
+                    ]
+                  },
+                  "unlessEnding": [
+                    "l"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entry": "*Make* with a person",
+      "tag": "aims",
+      "why": "Naming who makes someone act is honest about agency and claims no fault (rationality)."
+    },
+    {
+      "entry": "An adjective resumed as a noun",
+      "tag": "measurable",
+      "why": "Reading `zerulor` as the one with the quality breaks the recast rule for adjectives alone and needs a rule for which bearer; the candidate adds a row that holds the exception.",
+      "chosen": {
+        "name": "An adjective resumed as a noun: as chosen"
+      },
+      "rejected": {
+        "name": "An adjective resumed as a noun: the bearer",
+        "rows": {
+          "add": [
+            {
+              "file": "src/grammar/pronouns/resume.ts",
+              "row": {
+                "id": "backtest.adjectiveRecastBearer",
+                "status": "allowed",
+                "slot": {
+                  "letters": [
+                    "z"
+                  ]
+                },
+                "partner": {
+                  "side": "after",
+                  "need": "optional",
+                  "adjacent": true,
+                  "slot": {
+                    "letters": [
+                      "g"
+                    ]
+                  },
+                  "unlessEnding": [
+                    "r"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entry": "Left fences",
+      "tag": "not encodable",
+      "why": "Where a join sits in a list is word order, which no inventory set spells."
+    },
+    {
+      "entry": "Digit syllables",
+      "tag": "not encodable",
+      "why": "Scored by the confusion test's hard and soft pairs, which no term counts; digits are no inventory set."
+    },
+    {
+      "entry": "Letter names",
+      "tag": "not encodable",
+      "why": "Scored by the confusion test applied to spelling aloud, which no term counts."
+    },
+    {
+      "entry": "Finger code",
+      "tag": "not encodable",
+      "why": "Hand shapes and keys are outside the written forms."
+    },
+    {
+      "entry": "Vowel pitch and the voice",
+      "tag": "not encodable",
+      "why": "Which voice dial carries which cue is outside the written forms."
+    },
+    {
+      "entry": "Letter codes",
+      "tag": "not encodable",
+      "why": "The separators and handles are no inventory set, and the reasons are mishearing and collision odds."
+    }
+  ]
+}

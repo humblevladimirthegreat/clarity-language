@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { candidateLines, checkLines, costLines, factsLines, holesLines } from "./design-search.js";
+import { backtestLines, candidateLines, checkLines, costLines, factsLines, holesLines } from "./design-search.js";
 import { RANKED_TERMS, type Cost, type Terms } from "./lib/design-search/cost.js";
 import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
 import type { Hole } from "./lib/design-search/holes.js";
@@ -51,6 +51,25 @@ describe("design-search --facts, --holes and --check lines", () => {
       "hooks closed.fixture by ending:",
       '  un (free, word): "from, named" (fromNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
       '  on (open fixture.on, word): "on, named" (onNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
+    ]);
+  });
+
+  it("prints the backtest's agreement, each pair, and a miss with both lists of terms", () => {
+    const entries = [
+      { entry: "Kept", tag: "measurable", why: "w" },
+      { entry: "Missed", tag: "measurable", why: "w" },
+      { entry: "Felt", tag: "aims", why: "w" },
+    ] as const;
+    const pairs = [
+      { entry: "Kept", chosen: terms, rejected: { ...terms, exceptions: 4 }, verdict: { verdict: "worse", term: "exceptions", by: 1 }, agrees: true },
+      { entry: "Missed", chosen: terms, rejected: { ...terms, inventory: 6 }, verdict: { verdict: "improvement", term: "inventory", by: -1 }, agrees: false },
+    ] as const;
+    assert.deepEqual(backtestLines(entries, pairs), [
+      "backtest: 1 of 2 measurable entries agree; left out: 1 aims, 0 not encodable",
+      "  agrees: Kept (rejected against chosen: worse, exceptions +1)",
+      "  miss: Missed (rejected against chosen: improvement, inventory -1)",
+      "    chosen: exceptions 3, rules 5, inventory 7, speaker 9; reported: listener 2, singability 1",
+      "    rejected: exceptions 3, rules 5, inventory 6, speaker 9; reported: listener 2, singability 1",
     ]);
   });
 
