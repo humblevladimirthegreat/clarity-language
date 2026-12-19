@@ -90012,5 +90012,484 @@
       "id": "procedure-follow-ups-2026-12-17",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T03:29:25.859Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T03:29:25.849Z",
+      "id": "agent-permissions-sets",
+      "kind": "taken-up"
+    },
+    "seq": 4880,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:27.842Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-sets",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4881,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:29:27.875Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-sets",
+      "kind": "run-started"
+    },
+    "seq": 4882,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:55:52.344Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "phase-started"
+    },
+    "seq": 4883,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:56:19.784Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.11
+      },
+      "finished": "1",
+      "id": "forms-word-drill",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.11
+      }
+    },
+    "seq": 4884,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T03:56:22.903Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 4885,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:26:52.946Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "phase-started"
+    },
+    "seq": 4886,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:30:07.886Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.23
+      },
+      "finished": "2",
+      "id": "forms-word-drill",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.23
+      }
+    },
+    "seq": 4887,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:13.772Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "phase-started"
+    },
+    "seq": 4888,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:15.330Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 2.4
+      },
+      "finished": "3",
+      "id": "forms-word-drill",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 2.4
+      }
+    },
+    "seq": 4889,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:15.482Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-word-drill",
+      "kind": "finishing"
+    },
+    "seq": 4890,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:15.530Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:53:15.518Z",
+      "id": "forms-word-drill",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "retro",
+      "tip": "f754857224ca5f3400d8557e77f73e713a3cb276"
+    },
+    "seq": 4891,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:20.633Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-sets",
+      "kind": "phase-started"
+    },
+    "seq": 4892,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:22.204Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 18.21
+      },
+      "finished": "1",
+      "id": "agent-permissions-sets",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 18.21
+      }
+    },
+    "seq": 4893,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:22.331Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-sets",
+      "kind": "finishing"
+    },
+    "seq": 4894,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:53:22.366Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:53:22.357Z",
+      "id": "agent-permissions-sets",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "retro",
+      "tip": "c4f733975771f5f8ddb0b61a7a9f9e47e3630407"
+    },
+    "seq": 4895,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:43.547Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-permissions-sets",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.06
+      }
+    },
+    "seq": 4896,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:43.580Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:59:43.569Z",
+      "id": "agent-permissions-sets",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "rebase",
+      "tip": "ae285f48f77354addbe0284d12b222b80b879c8d"
+    },
+    "seq": 4897,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:43.692Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:59:43.679Z",
+      "id": "agent-permissions-sets",
+      "kind": "step-begun",
+      "main": "aca9c5e5228970686daea3c80ddf37971826cc12",
+      "step": "merge",
+      "tip": "8334d43abcdd36f59704617eacd7403206918e6d"
+    },
+    "seq": 4898,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:44.039Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:59:44.031Z",
+      "id": "agent-permissions-sets",
+      "kind": "step-begun",
+      "main": "335aa7cee94840fe00e8373b0d5a58bda7dc23de",
+      "step": "fold",
+      "tip": "8334d43abcdd36f59704617eacd7403206918e6d"
+    },
+    "seq": 4899,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:44.539Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T04:59:44.531Z",
+      "id": "agent-permissions-sets",
+      "kind": "step-begun",
+      "main": "335aa7cee94840fe00e8373b0d5a58bda7dc23de",
+      "step": "cleanup",
+      "tip": "8334d43abcdd36f59704617eacd7403206918e6d"
+    },
+    "seq": 4900,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T04:59:45.087Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 26,
+        "lines": {
+          "backlog": {
+            "added": 107,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 254,
+            "moved": 2,
+            "removed": 45
+          },
+          "data": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 5,
+            "moved": 0,
+            "removed": 3
+          },
+          "meta": {
+            "added": 39,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 15,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 441,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 862,
+        "lines_modified": 61,
+        "lines_removed": 62
+      },
+      "id": "agent-permissions-sets",
+      "kind": "done"
+    },
+    "seq": 4901,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
   }
 ]
