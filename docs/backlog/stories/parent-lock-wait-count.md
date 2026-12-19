@@ -10,7 +10,7 @@
     "tooling"
   ],
   "kind": "tooling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Counts a unit worktree's waits on its parent checkout's lock in a log of their own and shows them on the *Phases* line of `token-report --story`.
@@ -44,3 +44,5 @@ Counts a unit worktree's waits on its parent checkout's lock in a log of their o
 - `npm test -- scripts/engine-diff.test.ts scripts/lib/token-report-story.test.ts`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name only `tooling`, but step 4 changes the output format of `token-report --story` (its *Phases* line, and a new log it reads) in `scripts/lib/token-report-story.ts`, which `workflow` owns (`scripts/lib/token-report*` in `scripts/lib/story-areas.ts`), a major change by `backlog.md#areas`; `workflow` is left out.
