@@ -1,4 +1,4 @@
-**Status:** IN PROGRESS, 2026-12-19, phase 1 done (the classification); parked on decision 1 below.
+**Status:** IN PROGRESS, 2026-12-19, phase 1 done (the classification); parked on decision 5 of `forms-from-rows.md#open-decisions` (the number body), below.
 **Landable cut:** C1: D1 holds through it.
 
 The story's handoff: what later phases need from phase 1, in the sections of the handoff (`conducting.md#consolidate`). The classification below is the phase 1 report the story asks for (D1); it carries the measurements later phases set their tests by.
@@ -39,7 +39,7 @@ none: phase 1 changed no file but this handoff.
 
 In order. Sizes are `outline --cluster` on the files each reads, times its factor.
 
-1. **C2 (D2, D5): the shape rows and the functions that stay.** Files: `src/grammar/types.ts` (a `WordShapeRow` type beside `SlotTemplate`, lines 270-330, and the `GrammarFile` field that holds the rows, near line 1103), a new grammar file of the shape rows (decision settled below: one file, `src/grammar/word-shapes.ts`), the function table with a reason per key (a new `src/parse/word-fns.ts`, modelled on `src/interpret/predicate-fns.ts` and its test), its test, `src/grammar/index.ts` (register the file). Reads `src/parse/word.peggy` whole (~11.6k tokens). ~56k, plus the rows written (about 100 rows under decision 1 (b), about 55 under (a)).
+1. **C2 (D2, D5): the shape rows and the functions that stay.** Files: `src/grammar/types.ts` (a `WordShapeRow` type beside `SlotTemplate`, lines 270-330, and the `GrammarFile` field that holds the rows, near line 1103), a new grammar file of the shape rows (decision settled below: one file, `src/grammar/word-shapes.ts`), the function table with a reason per key (a new `src/parse/word-fns.ts`, modelled on `src/interpret/predicate-fns.ts` and its test), its test, `src/grammar/index.ts` (register the file). Reads `src/parse/word.peggy` whole (~11.6k tokens). ~56k, plus the rows written (about 100 rows under decision 5 (b), about 55 under (a)).
 2. **C3 (D3): the templates in the same terms, one matcher.** The 51 `wordShape` templates (line ranges in `tmp/scratch/template-ranges.txt`; files: `src/grammar/speech/tone.ts`, `src/grammar/numeric-prefixes.ts` (20), `src/grammar/numbers/exponents.ts`, `src/grammar/spans/core.ts`, `src/grammar/intention/ability.ts`, `src/grammar/knowing/say.ts`, `src/grammar/knowing/holder.ts`, `src/grammar/hooks/joined.ts` (9), `src/grammar/clause/core.ts`, `src/grammar/numbers/roles.ts`, `src/grammar/numbers/markers.ts` (9), `src/grammar/roles/core.ts`, `src/grammar/roles/parts.ts`), rewritten by one script: each `spell` list becomes the set (and jobs) it spells. Then `src/parse/word-shape.ts` reads shape-row parts as well as template positions, `src/grammar/check-word-shape.ts`, `src/parse/word-shape.test.ts`. ~35k for the template slices, ~25k for the matcher files.
 3. **C4 (D4): the overlap check.** `src/grammar/check.ts` (lines 60-140, where the word-shape checks are wired), a new check beside `src/grammar/check-word-shape.ts`, its test. ~17k.
 4. **C5 (D7): the differential test.** The hand-written grammar copied to `src/parse/word-hand.peggy` with its compiled parser (a second `peggy` line in `package.json` beside `generate:word`), and a test that runs both parsers over the corpus in **Facts** (*The differential test*), its start rule and every probe rule, comparing the analysis, and on a rejection the peggy message. `src/parse/word.ts` (the probe lists, `parseOrError`), `src/parse/ambiguity.ts` (the probes' reader). ~20k.
@@ -47,7 +47,7 @@ In order. Sizes are `outline --cluster` on the files each reads, times its facto
 6. **C7 (D10): the page.** `docs/meta/grammar-tables.md`: *The word grammar* (lines 159-167) and *Functions that stay* (lines 51-57). ~36k.
 7. **C8 (D8, D11, D12): the close.** Delete `src/parse/word-hand.peggy`, its parser and its `package.json` line in the story's last commit, after the differential test passes on the final generator; `npm run engine-diff -- --diff`; the full verify.
 
-**Forecast.** Under decision 1 (a): phase 2 C2 and C3 (~150k), phase 3 C4 and C5, phase 4 C6, phase 5 C6's iterations and C7, phase 6 the close (the fixed close phase, since the story adds grammar rows): **6 phases**, the size this phase set. Under (b) the number body's ~45 more rows, its glyph sets and its folds grow C2 and C6 by about half: **8 phases**, the `phaseCap`. The epic's last comparable story, `forms-word-grammar`, ran 8 phases on an estimate of 3, through its drill rather than its generator.
+**Forecast.** Under decision 5 (a): phase 2 C2 and C3 (~150k), phase 3 C4 and C5, phase 4 C6, phase 5 C6's iterations and C7, phase 6 the close (the fixed close phase, since the story adds grammar rows): **6 phases**, the size this phase set. Under (b) the number body's ~45 more rows, its glyph sets and its folds grow C2 and C6 by about half: **8 phases**, the `phaseCap`. The epic's last comparable story, `forms-word-grammar`, ran 8 phases on an estimate of 3, through its drill rather than its generator.
 
 ## Open files
 
@@ -158,7 +158,7 @@ The vocabulary the S and P rows need (and the templates share, D3):
 
 `bodyPosOk` and `blBodyOk` could become row fields instead (each body row listing the prefixes it takes, a join row the endings it takes under `bl-`); the generator would then write the same predicate at the same place. C2 decides; either way the generated grammar must test at the same point, for the messages.
 
-**Counts.** Of the 80: frame 14, shape rows S 37, shape rows with a priority P 20, named functions F 9; 13 function keys, 11 that rows name and the 2 of the whole rules. *Most rules fall to shape rows*: 57 of the 66 that are not frame. Under decision 1 (a) the 22 number-body rules stay hand-written in the template as the `body` part, leaving 35 word-shape rules to generate.
+**Counts.** Of the 80: frame 14, shape rows S 37, shape rows with a priority P 20, named functions F 9; 13 function keys, 11 that rows name and the 2 of the whole rules. *Most rules fall to shape rows*: 57 of the 66 that are not frame. Under decision 5 (a) the 22 number-body rules stay hand-written in the template as the `body` part, leaving 35 word-shape rules to generate.
 
 ### The order probe
 
@@ -203,7 +203,7 @@ The vocabulary the S and P rows need (and the templates share, D3):
 
 ## Decisions for the user
 
-1. **The number body: shape rows, or the `body` part kept hand-written.** The 22 number-body rules (written and spoken stems, code bodies, mantissas, exponents, percents, digitless tails) can all be stated as rows: 12 of them need a priority, and they name 3 of the functions (`foldDigitlessTail`, `foldBareExponent`, `codeFieldsOk`). The reservation templates already treat a number body as one part, `body: NumberBody`, read through `probe_numberStem`.
+1. **The number body: shape rows, or the `body` part kept hand-written** (written to the epic as decision 5 of `forms-from-rows.md#open-decisions`; the user answers it there with `npm run backlog -- decide`). The 22 number-body rules (written and spoken stems, code bodies, mantissas, exponents, percents, digitless tails) can all be stated as rows: 12 of them need a priority, and they name 3 of the functions (`foldDigitlessTail`, `foldBareExponent`, `codeFieldsOk`). The reservation templates already treat a number body as one part, `body: NumberBody`, read through `probe_numberStem`.
    - (a) The number body stays hand-written in the template as two part kinds, the written and the spoken stem, which the word-shape rows (`freeNumber`, `numberCitation`, `NumericPrefix`) name as the templates name `body`; its 22 rules are listed with the functions that stay, with the reason that a number body is the templates' own `body` part, a sub-language of digits, glyphs and folds that no word-shape move reaches.
    - (b) The number body is generated too: about 45 more rows, form tables for its glyphs (written markers, writing marks, percents, exponent glyphs), the spoken-written twin of each marker as a member value, and its folds as named functions.
 
