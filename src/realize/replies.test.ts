@@ -68,6 +68,10 @@ describe("realizer: short replies", () => {
       // A lone /w/ reply with the adjective it grades or restricts.
       ["zodozer welazem gelazem. wamezem.", "wamezem gelazem."],
       ["zazozon guzemel. wal.", "wal guzemel."],
+      // A lone `om` + `bl-` reply as the pair alone, in place of the one before: a correction, a blank's answer, a chain.
+      ["zodozel om blalazun veruvol. om blazozon."],
+      ["yel zodozel om blar vowurol. om blazozon."],
+      ["zodozel veruvol. zodozel om blazozon. om blalazun."],
     ];
     for (const [text, realized = lastSentence(text)] of cases) assert.deepEqual(trip(text), { verdict: "ok", realized }, text);
   });
