@@ -86677,5 +86677,875 @@
       "id": "forms-word-grammar",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-19T00:45:00.198Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:45:00.185Z",
+      "id": "story-stop-controls",
+      "kind": "taken-up"
+    },
+    "seq": 4719,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:45:01.245Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4720,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:45:01.270Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "run-started"
+    },
+    "seq": 4721,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:46:20.405Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4722,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:46:23.519Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:46:23.503Z",
+      "id": "forms-code-table",
+      "kind": "taken-up"
+    },
+    "seq": 4723,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:46:24.087Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-code-table",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4724,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:46:24.106Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-code-table",
+      "kind": "run-started"
+    },
+    "seq": 4725,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:47:10.699Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-trim-engine-pages",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4726,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:49:06.085Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-19T04:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4727,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:51:56.943Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "story-stop-controls",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "phase 1 map: C1 store marks ~40k, C3 one-slot stop ~50k, C2 commands ~97k (one context), C4 runner ~71k, C5 runner UI ~78k, C6 docs ~25k (a second context) at the 300k threshold, plus this map phase; the runner-wide hub files (backlog.ts, run-queue-phases.ts, the UI) drive the cost",
+      "to": 3
+    },
+    "seq": 4728,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:52:06.011Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 4729,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-19T00:52:23.713Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:52:23.704Z",
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "taken-up"
+    },
+    "seq": 4730,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:52:24.511Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4731,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:52:24.537Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "run-started"
+    },
+    "seq": 4732,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:36.010Z",
+    "by": "runner",
+    "command": {
+      "id": "story-stop-controls",
+      "kind": "phase-started"
+    },
+    "seq": 4733,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:40.299Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.24
+      },
+      "id": "story-stop-controls",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.24
+      }
+    },
+    "seq": 4734,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:40.580Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-19T00:54:40.326Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for.",
+            "text": "**How `cut --now` and an abort end a phase under the driver session.** The story ends the phase by killing the slot's process group, which exists only under the `-p` transport. Under `transport` `session`, the default, the phase owner is a subagent of the driver session, and the runner has no way to end it.\n   - (a) A cancel on the launch request: the runner marks the phase's request cancelled, `launch-driver wait` returns it, and the driver stops that agent (the TaskStop tool) and runs `launch-driver done <request> --error cancelled`; the runner waits for that `done` (stopping itself after 10 minutes without one), then cuts. Under `-p`, the slot's process groups are killed. The driver's loop in `queues.md#the-driver-session` gains this step.\n   - (b) A hook stop: a PreToolUse hook denies every tool call of the story's agents (owner and leaves, found by their launch request) once the story is cut now, telling them to end their turn; the runner waits for the phase to end, then cuts. No change to the driver; under `-p` the process groups are killed as well.\n   - (c) `--now` and an abort under way work only under `-p`; under the session transport they are refused, naming plain `cut` (at the phase's end) or stopping the agent in the driver session by hand.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle.",
+            "text": "**What lands on `cut --now`, and who writes the rest.** The story says the runner resets the branch to the landable cluster's last commit and merges *with no owner session*, and *otherwise one short owner session writes the split story*. Read literally, the runner then writes the new story itself; but a split story is written by an owner (`conducting.md#cap-cut`, step 1), and *otherwise* names no case.\n   - (a) The runner writes the rest itself: after the reset, a new story (or an idea, or nothing, by `--rest`) whose Definition of Done is the story's bullets that the handoff's **Done items that hold** does not list, with the handoff's **Clusters left** and **Facts** copied in as its design text; this story's Definition of Done is trimmed to the items that hold, the handoff goes, then the gate and the merge. The short owner session runs only when the **Landable cut:** line names a cluster no commit is named for; with `Landable cut: none`, `--now` is refused, naming plain `cut` and `abort`.\n   - (b) After the reset, one short owner session always writes the rest (steps 1 and 2 of the cap cut, no new cluster), and the runner then gates and merges; the runner writes no story text.\n   - (c) As (a), but with `Landable cut: none` the cut now stops the phase and runs the short owner session from the branch as it is, which lands nothing and writes the whole rest as a new story.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "story-stop-controls",
+        "kind": "story"
+      }
+    },
+    "seq": 4735,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:45.421Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T00:54:45.377Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "taken-up"
+    },
+    "seq": 4736,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:49.102Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 4737,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:54:49.163Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "run-started"
+    },
+    "seq": 4738,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:55:21.448Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-19T00:55:21.165Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "story-stop-controls",
+        "kind": "story"
+      },
+      "text": "(a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for."
+    },
+    "seq": 4739,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T00:55:43.867Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-19T00:55:43.631Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "story-stop-controls",
+        "kind": "story"
+      },
+      "text": "(a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle."
+    },
+    "seq": 4740,
+    "subject": {
+      "id": "story-stop-controls",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:01:51.412Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-word-drill",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 4741,
+    "subject": {
+      "id": "forms-word-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:05:40.743Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-permissions-core",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4742,
+    "subject": {
+      "id": "agent-permissions-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:05:43.180Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-permissions-sets",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4743,
+    "subject": {
+      "id": "agent-permissions-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:05:45.445Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-permissions-readback",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 4744,
+    "subject": {
+      "id": "agent-permissions-readback",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:08:27.622Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "search-core",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 4745,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:08:28.783Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "search-inspect",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 4746,
+    "subject": {
+      "id": "search-inspect",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:08:30.098Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "search-examples",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 4747,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:08:34.021Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "search-numbers",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 4748,
+    "subject": {
+      "id": "search-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:51.317Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "phase-started"
+    },
+    "seq": 4749,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:53.309Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.21
+      },
+      "finished": "1",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.21
+      }
+    },
+    "seq": 4750,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:53.486Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "finishing"
+    },
+    "seq": 4751,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:53.519Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:15:53.510Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "e6128d75419c21b98e01fb4a02c064417bba0336",
+      "step": "retro",
+      "tip": "a1470f26b6ba5c7c60138b4c18ed62bf41297659"
+    },
+    "seq": 4752,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:57.933Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-code-table",
+      "kind": "phase-started"
+    },
+    "seq": 4753,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:59.527Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.45
+      },
+      "finished": "1",
+      "id": "forms-code-table",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.45
+      }
+    },
+    "seq": 4754,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:59.668Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-code-table",
+      "kind": "finishing"
+    },
+    "seq": 4755,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:15:59.701Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:15:59.693Z",
+      "id": "forms-code-table",
+      "kind": "step-begun",
+      "main": "e6128d75419c21b98e01fb4a02c064417bba0336",
+      "step": "retro",
+      "tip": "e39b981a64799e07af10a34f2a2358f35f7320e0"
+    },
+    "seq": 4756,
+    "subject": {
+      "id": "forms-code-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:21.342Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.8
+      }
+    },
+    "seq": 4757,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:21.396Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:19:21.375Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "e6128d75419c21b98e01fb4a02c064417bba0336",
+      "step": "rebase",
+      "tip": "6d7d0b9da20b692d7eda8f546ac17761b4d03029"
+    },
+    "seq": 4758,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:21.562Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:19:21.541Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "e6128d75419c21b98e01fb4a02c064417bba0336",
+      "step": "rebase",
+      "tip": "4a7949eec45d76d1dfa100469be6425a466efa3c"
+    },
+    "seq": 4759,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:28.528Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 4760,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:28.622Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:19:28.602Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "e6128d75419c21b98e01fb4a02c064417bba0336",
+      "step": "merge",
+      "tip": "acb6d14cfd7ffe5bb8e839ddc36aa1cd7c4b85ef"
+    },
+    "seq": 4761,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:29.157Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:19:29.134Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "46e87dbe28265f68e9a2d50a8a350e13f9aecc96",
+      "step": "fold",
+      "tip": "acb6d14cfd7ffe5bb8e839ddc36aa1cd7c4b85ef"
+    },
+    "seq": 4762,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:30.330Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-19T01:19:30.310Z",
+      "id": "hygiene-trim-engine-pages",
+      "kind": "step-begun",
+      "main": "46e87dbe28265f68e9a2d50a8a350e13f9aecc96",
+      "step": "cleanup",
+      "tip": "acb6d14cfd7ffe5bb8e839ddc36aa1cd7c4b85ef"
+    },
+    "seq": 4763,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-19T01:19:31.084Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 61,
+        "lines": {
+          "backlog": {
+            "added": 84,
+            "moved": 0,
+            "removed": 7
+          },
+          "code": {
+            "added": 45,
+            "moved": 0,
+            "removed": 45
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 226,
+            "moved": 141,
+            "removed": 206
+          },
+          "other": {
+            "added": 13,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 8,
+            "moved": 0,
+            "removed": 8
+          }
+        },
+        "lines_added": 376,
+        "lines_modified": 103,
+        "lines_removed": 271
+      },
+      "id": "hygiene-trim-engine-pages",
+      "kind": "done"
+    },
+    "seq": 4764,
+    "subject": {
+      "id": "hygiene-trim-engine-pages",
+      "kind": "story"
+    }
   }
 ]

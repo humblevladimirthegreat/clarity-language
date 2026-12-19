@@ -1,13 +1,86 @@
 {
   "created": "2026-12-19T00:34:36.152Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.24
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-19T00:54:40.326Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-19T00:55:21.165Z",
+            "text": "(a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for.",
+          "text": "**How `cut --now` and an abort end a phase under the driver session.** The story ends the phase by killing the slot's process group, which exists only under the `-p` transport. Under `transport` `session`, the default, the phase owner is a subagent of the driver session, and the runner has no way to end it.\n   - (a) A cancel on the launch request: the runner marks the phase's request cancelled, `launch-driver wait` returns it, and the driver stops that agent (the TaskStop tool) and runs `launch-driver done <request> --error cancelled`; the runner waits for that `done` (stopping itself after 10 minutes without one), then cuts. Under `-p`, the slot's process groups are killed. The driver's loop in `queues.md#the-driver-session` gains this step.\n   - (b) A hook stop: a PreToolUse hook denies every tool call of the story's agents (owner and leaves, found by their launch request) once the story is cut now, telling them to end their turn; the runner waits for the phase to end, then cuts. No change to the driver; under `-p` the process groups are killed as well.\n   - (c) `--now` and an abort under way work only under `-p`; under the session transport they are refused, naming plain `cut` (at the phase's end) or stopping the agent in the driver session by hand.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It ends the phase at once under both transports with one owner of every agent, the driver; (b) leans on agents giving up under denials, and (c) leaves the default transport without the control the story asks for."
+        },
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-19T00:55:43.631Z",
+            "text": "(a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle."
+          },
+          "confidence": "medium",
+          "n": 2,
+          "recommendation": "(a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle.",
+          "text": "**What lands on `cut --now`, and who writes the rest.** The story says the runner resets the branch to the landable cluster's last commit and merges *with no owner session*, and *otherwise one short owner session writes the split story*. Read literally, the runner then writes the new story itself; but a split story is written by an owner (`conducting.md#cap-cut`, step 1), and *otherwise* names no case.\n   - (a) The runner writes the rest itself: after the reset, a new story (or an idea, or nothing, by `--rest`) whose Definition of Done is the story's bullets that the handoff's **Done items that hold** does not list, with the handoff's **Clusters left** and **Facts** copied in as its design text; this story's Definition of Done is trimmed to the items that hold, the handoff goes, then the gate and the merge. The short owner session runs only when the **Landable cut:** line names a cluster no commit is named for; with `Landable cut: none`, `--now` is refused, naming plain `cut` and `abort`.\n   - (b) After the reset, one short owner session always writes the rest (steps 1 and 2 of the cap cut, no new cluster), and the runner then gates and merges; the runner writes no story text.\n   - (c) As (a), but with `Landable cut: none` the cut now stops the phase and runs the short owner session from the branch as it is, which lands nothing and writes the whole rest as a new story.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It matches the story's *with no owner session* and keeps the cut immediate; the new story keeps the handoff's map, so the next owner loses nothing, and the owner session stays for the case the runner cannot settle."
+        }
+      ],
+      "lifted": "2026-12-19T00:55:43.631Z",
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.24
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-19T00:45:00.185Z"
   },
   "priority": {
     "at": "2026-12-19T00:34:36.152Z",
     "by": "ui",
     "value": 9.5
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-19T00:51:56.943Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "phase 1 map: C1 store marks ~40k, C3 one-slot stop ~50k, C2 commands ~97k (one context), C4 runner ~71k, C5 runner UI ~78k, C6 docs ~25k (a second context) at the 300k threshold, plus this map phase; the runner-wide hub files (backlog.ts, run-queue-phases.ts, the UI) drive the cost",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

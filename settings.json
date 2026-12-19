@@ -4,13 +4,13 @@
   "fableOverride": false,
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 1,
+  "parallel": 3,
   "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": null,
+  "stopAt": "2026-12-19T04:00:00.000Z",
   "stories": null,
   "transport": "session"
 }
