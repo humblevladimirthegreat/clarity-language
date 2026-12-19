@@ -105,8 +105,11 @@ export const cutMarkSchema = z.strictObject({
 });
 export type CutMark = z.infer<typeof cutMarkSchema>;
 
-/** A pause of a story under way (`backlog pause`): who paused it and when (an ISO time). */
-export const pauseSchema = z.strictObject({ by: whoSchema, at: z.string() });
+/**
+ * A pause of a story under way (`backlog pause`): who paused it and when (an ISO time), and `now` when the step under
+ * way ends at once (`--now`) rather than at its next boundary.
+ */
+export const pauseSchema = z.strictObject({ by: whoSchema, at: z.string(), now: z.literal(true).optional() });
 export type Pause = z.infer<typeof pauseSchema>;
 
 /**

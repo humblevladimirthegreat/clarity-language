@@ -50,7 +50,7 @@ export type BacklogArgs =
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "remove"; id: string; reason: string; mergedInto: string | null }
   | { command: "cut"; id: string; reason: string | null; rest: CutRest; clear: boolean; now: boolean }
-  | { command: "pause"; id: string; on: boolean }
+  | { command: "pause"; id: string; on: boolean; now?: boolean }
   | { command: "abort"; id: string; reason: string; then: AbortThen; force: boolean; retro: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string; urgent: boolean }
@@ -355,9 +355,18 @@ export const cli = defineCli({
         "Pauses a story under way (`queues.md#cutting-a-story`): the runner holds it at its next step boundary, with no\n" +
         "stop recorded and its slot freed, and does not take it up until `unpause`. Set in the store.",
       args: [{ name: "id", help: "the story's id" }],
+      flags: {
+        now: {
+          type: "boolean",
+          help:
+            "end the step under way at once, keeping its work, its leaves' worktrees included: a phase goes on as its rest\n" +
+            "once the pause is off, and a gate or an end step runs again from its start; a take-up, a rebase, the run merger\n" +
+            "and the merge run on to their end first. Raises a plain pause to one with --now",
+        },
+      },
       exits: {
         0: "the pause recorded",
-        2: ["a bad argument", "no such story, one paused already, or one in the cloud or claimed by a session build (the line says what to do)", "a story that has not started, is merging, or is done", STORE_REFUSED],
+        2: ["a bad argument", "no such story, one paused already, or one in the cloud or claimed by a session build (the line says what to do)", "a story that has not started, is merging (with --now, once its end steps reach the merge), or is done", STORE_REFUSED],
       },
     },
     unpause: {
@@ -755,8 +764,9 @@ export function backlogArgs(line: Line): BacklogArgs {
       return { command: "cut", id: line.args.id, reason, rest: line.flags.rest as CutRest, clear: line.flags.clear, now: line.flags.now };
     }
     case "pause":
+      return { command: "pause", id: line.args.id, on: true, now: line.flags.now };
     case "unpause":
-      return { command: "pause", id: line.args.id, on: line.command === "pause" };
+      return { command: "pause", id: line.args.id, on: false, now: false };
     case "abort": {
       const f = line.flags;
       const thens = (["requeue", "remove", "turn-down", "to-idea"] as const).filter((t) => f[t]);

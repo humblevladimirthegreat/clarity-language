@@ -371,10 +371,12 @@ function cutStory(root: Checkout, backlog: Backlog, args: CutCommand, by: Who, g
 /**
  * Pauses story `id` (`on`) or takes its pause off, as `by` (`queues.md#cutting-a-story`): the runner holds a paused
  * story at its next step boundary, with no stop recorded and its slot freed, and takes it up again once the pause is
- * off. Refuses a story that has not started, is merging or is done, one paused already, one in the cloud or claimed by
- * a session build (`ownedRefusal`), and an unpause of a story with no pause.
+ * off. With `now` the step under way ends at once and the story holds there, its work kept, so a phase goes on as its
+ * rest once the pause is off; a plain pause there is raised to one with `now`. Refuses a story that has not started,
+ * is merging (with `now`, once its end steps have reached the merge) or is done, one paused already, one in the cloud
+ * or claimed by a session build (`ownedRefusal`), and an unpause of a story with no pause.
  */
-function pauseStory(root: Checkout, backlog: Backlog, id: string, on: boolean, by: Who): string[] {
+function pauseStory(root: Checkout, backlog: Backlog, id: string, on: boolean, by: Who, now = false): string[] {
   const s = storyNamed(backlog, id);
   const pause = readPause(root, s.id);
   if (!on) {
@@ -383,14 +385,24 @@ function pauseStory(root: Checkout, backlog: Backlog, id: string, on: boolean, b
     return [`story ${s.id}'s pause is taken off, by ${by}: the runner takes it up again at its next pick`];
   }
   if (s.status === "todo") throw new Error(`story \`${s.id}\` has not started, so it has nothing to pause: \`priority ${s.id} none\` or \`last ${s.id} on\` holds a story back`);
-  if (s.status === "finishing") throw new Error(`story \`${s.id}\` is merging: a merge once begun runs on`);
+  if (s.status === "finishing" && !(now && beforeMerge(root, s.id))) throw new Error(`story \`${s.id}\` is merging: a merge once begun runs on`);
   if (s.status === "done") throw new Error(`story \`${s.id}\` is done`);
   refuseOwned(root, s.id, "pause");
-  if (pause !== null) throw new Error(`story \`${s.id}\` is paused already, by ${pause.by} at ${pause.at}`);
-  setPause(root, s.id, true, by);
-  const out = [`story ${s.id} is paused, by ${by}: it holds at its next step boundary, with no stop recorded and its slot freed; \`npm run backlog -- unpause ${s.id}\` takes it up again`];
-  if (heldByRunner(root, s.id)) out.push("  the live runner holds it once the step under way ends; a runner launched before `backlog pause` existed needs a reload (`npm run run-queue -- --reload`)");
+  if (pause !== null && (pause.now || !now)) throw new Error(`story \`${s.id}\` is paused already${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}`);
+  setPause(root, s.id, true, by, now);
+  const unpause = `\`npm run backlog -- unpause ${s.id}\` takes it up again`;
+  const out = now
+    ? [`story ${s.id} is paused now, by ${by}: the step under way ends at once, its work kept, with no stop recorded and its slot freed; ${unpause}, a phase going on as its rest`]
+    : [`story ${s.id} is paused, by ${by}: it holds at its next step boundary, with no stop recorded and its slot freed; ${unpause}`];
+  if (heldByRunner(root, s.id)) out.push(now ? "  the live runner ends its step within 15 seconds; a runner launched before `backlog pause --now` existed needs a reload (`npm run run-queue -- --reload`), and holds it only once the step ends" : "  the live runner holds it once the step under way ends; a runner launched before `backlog pause` existed needs a reload (`npm run run-queue -- --reload`)");
   return out;
+}
+
+/** Whether finishing story `id`'s end steps have not reached the merge: its journal names no step, or the audit, the retro or the optimize. */
+function beforeMerge(root: Checkout, id: string): boolean {
+  const life = storeFor(root).story(storyId(id))?.life;
+  const step = life?.status === "finishing" ? life.end?.step : undefined;
+  return step === undefined || step === "audit" || step === "retro" || step === "optimize";
 }
 
 type AbortCommand = Extract<BacklogArgs, { command: "abort" }>;
@@ -817,7 +829,7 @@ export function stopControl(root: Checkout, args: StopControlArgs, by: Who, git:
     case "cut":
       return cutStory(root, backlog, args, by, git, now);
     case "pause":
-      return pauseStory(root, backlog, args.id, args.on, by);
+      return pauseStory(root, backlog, args.id, args.on, by, args.now === true);
     case "abort":
       return abortStory(root, backlog, args, by, git, now);
     default:
@@ -1009,7 +1021,7 @@ function dispatch(args: BacklogArgs, root: Checkout, env: NodeJS.ProcessEnv, git
     case "cut":
       return { lines: cutStory(root, backlog, args, by, git, now), code: 0 };
     case "pause":
-      return { lines: pauseStory(root, backlog, args.id, args.on, by), code: 0 };
+      return { lines: pauseStory(root, backlog, args.id, args.on, by, args.now === true), code: 0 };
     case "abort":
       return { lines: abortStory(root, backlog, args, by, git, now), code: 0 };
     case "done":

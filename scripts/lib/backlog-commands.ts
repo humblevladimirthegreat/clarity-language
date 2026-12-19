@@ -67,6 +67,7 @@ import {
   toPlanned,
   toRunning,
   toTodo,
+  withGateOwed,
 } from "./run-queue-life.ts";
 import { parseSetting } from "./run-queue-settings.ts";
 import { applySettings, isSettingsKind, rowsOfSettings, SETTINGS_COMMANDS, settingsOfRows } from "./runner-settings-commands.ts";
@@ -101,9 +102,10 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("phase-started"), id, session: z.string().optional() }),
   /**
    * A running story's phase ended: the step's whole usage entry, the phase's cost when the window measured it, the
-   * phase's name when it ended finished, and the phase to run next.
+   * phase's name when it ended finished, the phase to run next, and `gateOwed` when its owner handed off but a pause
+   * now ended its gate (the life's `gateOwed`, which any other `phase-ended` and a `phase-skipped` take off).
    */
-  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next }),
+  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next, gateOwed: z.literal(true).optional() }),
   /** A phase the plan no longer lists counted as finished, and the phase to run next. */
   z.strictObject({ kind: z.literal("phase-skipped"), id, finished: phaseNameSchema, next }),
   /** A running story's phases done, its merge to start. */
@@ -167,8 +169,11 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("cut-set"), id, mark: cutMarkSchema }),
   /** Story `id`'s cut taken off; one with none stays so. */
   z.strictObject({ kind: z.literal("cut-cleared"), id }),
-  /** Story `id` paused (`on`, `backlog pause`), its record's `paused` set with who and when, or the pause taken off; off leaves no key. */
-  z.strictObject({ kind: z.literal("pause-set"), id, on: z.boolean() }),
+  /**
+   * Story `id` paused (`on`, `backlog pause`), its record's `paused` set with who and when, and `now` with `--now`,
+   * replacing a pause there; or the pause taken off, which leaves no key.
+   */
+  z.strictObject({ kind: z.literal("pause-set"), id, on: z.boolean(), now: z.literal(true).optional() }),
   /** Story `id`'s abort recorded for the runner to carry out (`backlog abort`): its record's `abort` set to `mark`, replacing one there. */
   z.strictObject({ kind: z.literal("abort-set"), id, mark: abortMarkSchema }),
   /**
@@ -468,14 +473,14 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       });
     case "phase-ended":
       return life(c.id, (r) => {
-        let run = addSpent(narrow(r, "running"), c.spent, ctx.by);
+        let run = withGateOwed(addSpent(narrow(r, "running"), c.spent, ctx.by), c.gateOwed === true);
         if (c.cost) run = addCost(run, c.cost);
         if (c.finished !== undefined) run = addFinished(run, c.finished);
         return c.next === null ? run : toPhase(run, c.next);
       });
     case "phase-skipped":
       return life(c.id, (r) => {
-        const run = addFinished(narrow(r, "running"), c.finished);
+        const run = addFinished(withGateOwed(narrow(r, "running"), false), c.finished);
         return c.next === null ? run : toPhase(run, c.next);
       });
     case "finishing":
@@ -556,7 +561,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     }
     case "pause-set": {
       const { paused: _paused, ...record } = storyOf(records, c.id, ctx.at);
-      return withStory(records, c.id, c.on ? { ...record, paused: { by: ctx.by, at: ctx.at } } : record);
+      return withStory(records, c.id, c.on ? { ...record, paused: { by: ctx.by, at: ctx.at, ...(c.now ? { now: true as const } : {}) } } : record);
     }
     case "abort-set":
       return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), abort: c.mark });

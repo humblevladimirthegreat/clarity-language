@@ -1344,6 +1344,26 @@ describe("backlog: pause", () => {
     assert.deepEqual(agentCli("unpause", "r").lines, ["story r's pause is taken off, by agent: the runner takes it up again at its next pick"]);
     assert.equal(storeFor(root).story(storyId("r"))?.paused, undefined);
   });
+
+  it("pauses now a story a live runner holds, raising a plain pause and refusing a second pause now, and pauses now a story at its end steps before the merge", () => {
+    checkout([story("r", { status: "running" }), story("f", { status: "finishing" }), story("c", { status: "running" }), story("s", { status: "running" })]);
+    liveRunner("r");
+    seedCloud(root, "c");
+    seedSessionBuild(root, "s");
+    agentCli("pause", "r");
+    assert.deepEqual(agentCli("pause", "r", "--now").lines, [
+      "story r is paused now, by agent: the step under way ends at once, its work kept, with no stop recorded and its slot freed; `npm run backlog -- unpause r` takes it up again, a phase going on as its rest",
+      "  the live runner ends its step within 15 seconds; a runner launched before `backlog pause --now` existed needs a reload (`npm run run-queue -- --reload`), and holds it only once the step ends",
+    ]);
+    const paused = storeFor(root).story(storyId("r"))!.paused!;
+    assert.equal(paused.now, true);
+    assert.deepEqual(agentCli("pause", "r", "--now"), refused([`backlog: story \`r\` is paused already now, by agent at ${paused.at}`], 2));
+    assert.deepEqual(agentCli("pause", "r"), refused([`backlog: story \`r\` is paused already now, by agent at ${paused.at}`], 2));
+    assert.deepEqual(agentCli("pause", "c", "--now"), refused([`backlog: ${cloudRefusal("c", "pause")}`], 2));
+    assert.deepEqual(agentCli("pause", "s", "--now"), refused([`backlog: ${sessionRefusal("s", "pause")}`], 2));
+    assert.equal(agentCli("pause", "f", "--now").code, 0);
+    assert.equal(storeFor(root).story(storyId("f"))!.paused!.now, true);
+  });
 });
 
 describe("backlog: abort", () => {

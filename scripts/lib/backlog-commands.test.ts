@@ -100,6 +100,15 @@ describe("each command", () => {
     assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
   });
 
+  it("owes a phase's gate on a phase-ended that says so, and takes it off at the next phase-ended or phase-skipped", () => {
+    const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
+    const owed = apply(of({ s: rec({ ...running, rest: true }) }), { kind: "phase-ended", id: "s", spent, next: null, gateOwed: true });
+    assert.deepEqual(lifeOf(owed, "s"), { ...running, rest: true, gateOwed: true, spent: [{ ...spent, id: "runner-1" }] });
+    const ended = lifeOf(apply(owed, { kind: "phase-ended", id: "s", spent, finished: phaseName("1"), next: phaseName("2") }), "s");
+    const skipped = lifeOf(apply(owed, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s");
+    assert.deepEqual([Object.hasOwn(ended, "gateOwed"), Object.hasOwn(skipped, "gateOwed"), skipped.phase], [false, false, "2"]);
+  });
+
   it("records a step's spend in any status, and a session once, and names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
     const retro = { step: "retro" as const, points: 0, usd: 0, skipped: "skipRetro", exit: 0 };
     let at = apply(of({ s: rec(done) }), { kind: "spend-recorded", id: "s", spent: retro });
@@ -176,6 +185,8 @@ describe("each command", () => {
     assert.deepEqual(at, of({ s: rec(running, { cut: mark, paused: { by: "ui", at: AT } }) }));
     at = apply(at, { kind: "phase-started", id: "s" }, "runner");
     assert.deepEqual([at.stories[storyId("s")]!.cut, at.stories[storyId("s")]!.paused], [mark, { by: "ui", at: AT }]);
+    at = apply(at, { kind: "pause-set", id: "s", on: true, now: true }, "user");
+    assert.deepEqual(at.stories[storyId("s")]!.paused, { by: "user", at: AT, now: true });
     at = apply(apply(at, { kind: "cut-cleared", id: "s" }, "runner"), { kind: "pause-set", id: "s", on: false }, "user");
     assert.deepEqual([Object.hasOwn(at.stories[storyId("s")]!, "cut"), Object.hasOwn(at.stories[storyId("s")]!, "paused")], [false, false]);
   });
