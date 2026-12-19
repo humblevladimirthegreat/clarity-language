@@ -4,7 +4,7 @@
     "status": "todo"
   },
   "priority": {
-    "at": "2026-12-19T14:12:07.282Z",
+    "at": "2026-12-19T14:21:01.235Z",
     "by": "agent",
     "value": 2
   },
@@ -26,6 +26,24 @@
       "phase": null,
       "reason": "split at the user's word after phase 1: the templates (C3) moved to forms-shape-terms and the number body to forms-number-shapes; left: C2 word-shape rows and functions with C4 overlap check, C5 differential test, C6 generator over two phases with C7, and the close",
       "to": 5
+    },
+    {
+      "after": null,
+      "at": "2026-12-19T14:14:48.820Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "map forecast at phase 1, after the split at the user's word: C2 word-shape rows and functions with C3 overlap check, C4 differential test and C5 generator over two phases with C6, and the close; on main, where the run branch's resize did not show",
+      "to": 5
+    },
+    {
+      "after": null,
+      "at": "2026-12-19T14:20:57.294Z",
+      "by": "agent",
+      "from": 5,
+      "phase": null,
+      "reason": "split again at the user's word: the rows (C2), the overlap check (C3) and the rows check against today's grammar, then the close; the harness and the generator moved to forms-word-diff, forms-word-gen-compounds and forms-word-gen-words",
+      "to": 3
     }
   ],
   "skipRetro": false,

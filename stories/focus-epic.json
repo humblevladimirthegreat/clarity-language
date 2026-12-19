@@ -1,0 +1,34 @@
+{
+  "created": "2026-12-19T14:32:52.824Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "c5ff2f16-cfff-4002-adc4-37fdc634d2fb"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-19T14:34:13.908Z"
+  },
+  "priority": {
+    "at": "2026-12-19T14:32:52.824Z",
+    "by": "ui",
+    "value": 0
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-19T14:34:13.908Z",
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 70
+    },
+    "sessions": [
+      "c5ff2f16-cfff-4002-adc4-37fdc634d2fb"
+    ],
+    "worktree": ".claude/worktrees/focus-epic"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

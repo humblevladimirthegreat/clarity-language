@@ -1,8 +1,8 @@
 {
-  "ceiling": 80,
+  "ceiling": 90,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": "forms-role-letters",
+  "forceNext": null,
   "haltOnPark": false,
   "parallel": 2,
   "phaseCap": 8,
@@ -11,6 +11,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": null,
+  "stories": 2,
   "transport": "session"
 }

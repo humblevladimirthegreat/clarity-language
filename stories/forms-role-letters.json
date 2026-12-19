@@ -1,6 +1,12 @@
 {
   "created": "2026-12-19T12:55:48.191Z",
   "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
     "spent": [
       {
         "after": {
@@ -18,7 +24,7 @@
         "usd": 1.78
       }
     ],
-    "status": "todo"
+    "status": "running"
   },
   "priority": {
     "at": "2026-12-19T12:55:48.191Z",
