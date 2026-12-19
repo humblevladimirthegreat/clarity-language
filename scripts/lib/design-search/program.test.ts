@@ -28,7 +28,9 @@ describe("the hard constraints", () => {
     assert.deepEqual(await refused({ in: "at" }), ["closed.fixture.in: orthography (t)", "closed.fixture.in: phonotactics (ending)"]);
     assert.deepEqual(await refused({ in: "aal" }), ["closed.fixture.in: phonotactics (vowels not a stack)"]);
     assert.deepEqual(await refused({ in: "aok" }), ["closed.fixture.in: orthography (k)", "closed.fixture.in: phonotactics (ending)"]);
-    assert.deepEqual(await refused({ in: "ol" }), ["closed.fixture.in: taken (ol)"]);
+    assert.deepEqual(await refused({ in: "ol" }), ["closed.fixture.in: taken (the parser accepts ol zalazun.)"]);
+    const rooted = { ...options, stems: new Map([["ol", "root ol (fixture)"]]) };
+    assert.deepEqual((await checkCandidate(design, trade({ in: "ol" }), pins, rooted)).map(refusalLine), ["closed.fixture.in: taken (root ol (fixture))"]);
     assert.deepEqual(await refused({ in: "el" }), ["closed.fixture.in: collision (el)"]);
     assert.deepEqual(await refused({ kept: "uel" }), ["closed.fixture.kept: pin (fixture pin)"]);
     assert.deepEqual(await refused({ in: "oel" }), ["closed.fixture.in: pin (fixture form)"]);
