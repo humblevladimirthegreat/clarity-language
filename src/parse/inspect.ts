@@ -26,6 +26,7 @@ import { scanChunks } from "./span-scan.js";
 import { parseWord, WordParseError } from "./word.js";
 import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
+import { shownExpected } from "./expected-list.js";
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -205,14 +206,6 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
   return ENDING_SENSE[ending];
 }
 
-function formatExpectation(item: { type: string; text?: string; description?: string }): string {
-  if (item.type === "literal" && item.text) return `"${item.text}"`;
-  if (item.type === "other" && item.description) return item.description;
-  if (item.type === "end") return "end of word";
-  if (item.type === "any") return "any character";
-  return item.type;
-}
-
 /**
  * The row a failed parse's word shape matches (after-the-tables.md#words): a word or sentence error's `shape`. Every
  * word error comes from `parseWord`, which sets it where it throws, so no pass runs here.
@@ -227,14 +220,9 @@ export function errorShape(error: unknown): WordShapeHit | undefined {
  */
 export function inspectErrorFrom(error: unknown): InspectError {
   if (error instanceof WordParseError) {
-    const expected = error.peggyError.expected
-      ?.slice(0, 8)
-      .map((item) => formatExpectation(item))
-      .filter(Boolean);
-    const unique = [...new Set(expected)];
     return {
       message: withShape(error.message, errorShape(error)),
-      expected: unique.length > 0 ? unique.join(", ") : undefined,
+      expected: shownExpected(error.peggyError.expected),
     };
   }
   if (error instanceof SentenceParseError) return { message: withShape(error.message, error.shape) };
