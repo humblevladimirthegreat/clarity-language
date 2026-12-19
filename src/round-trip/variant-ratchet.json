@@ -31,7 +31,7 @@
 
   "hookJob:resume": 0,
 
-  "hookJob:span": 1,
+  "hookJob:span": 0,
 
   "hookJob:zone": 0,
 
@@ -63,7 +63,7 @@
 
   "joinSeries:u:standalone": 2,
 
-  "joinSeries:ua": 3,
+  "joinSeries:ua": 4,
 
   "joinSeries:uo": 1,
 
@@ -71,11 +71,11 @@
 
   "lexReading:number:th": 0,
 
-  "lexReading:restrictor": 21,
+  "lexReading:restrictor": 20,
 
   "lexReading:sake": 7,
 
-  "lexReading:standIn": 14,
+  "lexReading:standIn": 5,
 
   "lexReading:standInBack": 1,
 
@@ -95,7 +95,7 @@
 
   "overlay:clause_hinge:th": 7,
 
-  "overlay:evidential:th": 11,
+  "overlay:evidential:th": 10,
 
   "overlay:exchange:h": 1,
 
@@ -117,7 +117,7 @@
 
   "overlay:plan:th": 0,
 
-  "overlay:residue:h": 5,
+  "overlay:residue:h": 4,
 
   "overlay:want:th": 0,
 
@@ -129,13 +129,13 @@
 
   "shared:equative": 0,
 
-  "shared:kind": 3,
+  "shared:kind": 4,
 
-  "shared:ordinary": 71,
+  "shared:ordinary": 50,
 
   "shared:scale": 0,
 
-  "slot:dependent": 1,
+  "slot:dependent": 0,
 
   "slot:grounds": 0,
 
@@ -149,7 +149,7 @@
 
   "slot:th": 4,
 
-  "unit:h": 5,
+  "unit:h": 4,
 
   "unit:linker": 0,
 
