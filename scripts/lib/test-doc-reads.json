@@ -3328,7 +3328,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "d691f5f98440",
+    "hash": "14978ed6f763",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3358,7 +3358,7 @@
     "tracked": true
   },
   "scripts/run-queue-stop-now.test.ts": {
-    "hash": "e5564ac72993",
+    "hash": "407605efd1e1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
