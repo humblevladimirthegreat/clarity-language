@@ -96,6 +96,49 @@ export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTim
   return out;
 }
 
+/** One shard of a `npm test -- --memory` run: its heap with every file imported, its peak, and the MB each file kept. */
+export type ShardMemory = { shard: number; loadMb: number; rssMb: number; files: Map<string, number> };
+
+/**
+ * The heap readings scripts/lib/test-memory-preload.mjs left in `dir`'s `test-memory-*.json`, one per shared shard of the
+ * last `npm test -- --memory` run; a log that is not JSON (its shard stopped before its exit) is left out.
+ */
+export function readRunMemory(dir: string): ShardMemory[] {
+  const out: ShardMemory[] = [];
+  for (const log of globSync("test-memory-*.json", { cwd: dir }).sort()) {
+    let times: { loadMb: number | null; files: Record<string, number>; maxRssMb: number };
+    try {
+      times = JSON.parse(readFileSync(join(dir, log), "utf8"));
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      continue; // fallback: optional data: a shard stopped before its end left no reading
+    }
+    // fallback: optional data: a shard with no test (every file filtered out) took no reading
+    if (times.loadMb === null) continue;
+    const shard = Number(/(\d+)\.json$/.exec(log)?.[1]);
+    out.push({ shard, loadMb: times.loadMb, rssMb: times.maxRssMb, files: new Map(Object.entries(times.files)) });
+  }
+  return out;
+}
+
+/**
+ * The lines `npm run test-times -- --memory` prints: each shared shard's heap once its files are imported, its heap
+ * after its last file and its peak memory, then the `count` files that kept the most heap past their tests, most first.
+ */
+export function memoryLines(shards: readonly ShardMemory[], count: number): string[] {
+  const lines = ["shard  load MB  end MB  peak MB"];
+  for (const s of shards) {
+    const end = s.loadMb + [...s.files.values()].reduce((sum, mb) => sum + mb, 0);
+    lines.push(`${String(s.shard).padStart(5)}  ${String(s.loadMb).padStart(7)}  ${String(end).padStart(6)}  ${String(s.rssMb).padStart(7)}`);
+  }
+  const files = shards.flatMap((s) => [...s.files].map(([path, mb]) => ({ path, mb, shard: s.shard }))).sort((a, b) => b.mb - a.mb);
+  const shown = files.slice(0, count);
+  lines.push("", "kept MB  shard  file");
+  for (const { path, mb, shard } of shown) lines.push(`${String(mb).padStart(7)}  ${String(shard).padStart(5)}  ${path}`);
+  lines.push(`${shown.length} of ${files.length} files, most heap kept past their tests first (after a full collection; a later file may free it)`);
+  return lines;
+}
+
 /** The lines `npm test -- --times FILE` prints: each test's milliseconds, slowest first, keyed `<file> :: <name>`. */
 export function slowestTestLines(tests: ReadonlyMap<string, number>): string[] {
   const sorted = [...tests].sort((a, b) => b[1] - a[1]);

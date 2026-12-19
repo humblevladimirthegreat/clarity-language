@@ -82,6 +82,7 @@ const cli = defineCli({
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
     budgets: { type: "boolean", help: "a full run: print the test cost warnings, which are otherwise only hygiene findings (npm run hygiene): files and tests over their budgets, and a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
     "no-cache": { type: "boolean", help: "a full run: run every test file, even one whose inputs are unchanged since it passed (not passed to node; TEST_NO_CACHE=1 does the same through the build and verify)" },
+    memory: { type: "boolean", help: "a full run: record the heap each test file keeps past its tests, read after a full collection, for npm run test-times -- --memory; the collections slow the shards, so the run records no times and uses no result cache (not passed to node; TEST_MEMORY=1 does the same)" },
     times: { type: "boolean", help: "with FILE: then print each test's milliseconds, slowest first (not passed to node); to compare old and new, npm run test-times -- --compare FILE" },
   },
   args: [
@@ -115,7 +116,7 @@ const raw = process.env.TEST_REPORT === "raw";
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
-const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
+const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache" && name !== "memory").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
 if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
 // A full run plans its own processes (one per shard, two at a time in the own-process shard); a flag that overrides
@@ -158,10 +159,14 @@ try {
   if (error?.code !== "ENOENT") throw error;
   // fallback: optional data: no recorded times, so every file weighs the same
 }
+// A full run with --memory (or TEST_MEMORY=1) records the heap each file keeps (scripts/lib/test-memory-preload.mjs)
+// and no times, since its collections slow the shards.
+const memory = !named.length && !flags.length && (opts.memory || process.env.TEST_MEMORY === "1");
+if (opts.memory && !memory) cli.refuse("--memory goes with a full run and no flag for node");
 // A full run with the default reporter also records each file's seconds.
-const record = !named.length && !flags.length;
+const record = !named.length && !flags.length && !memory;
 // The result cache: the files whose inputs are unchanged since they passed are skipped (scripts/lib/test-cache.ts).
-const mode = cacheMode({ named: named.length > 0, nodeFlags: flags.length > 0, noCache: opts["no-cache"], budgets: opts.budgets, env: process.env });
+const mode = cacheMode({ named: named.length > 0, nodeFlags: flags.length > 0, noCache: opts["no-cache"], budgets: opts.budgets, memory, env: process.env });
 let cache = null;
 let cacheLine = null;
 if (mode.save) {
@@ -183,10 +188,17 @@ const BLOCKING_STDOUT = "--import=data:text/javascript,process.stdout._handle?.s
 const LOOKAHEAD_PRELOAD = `--import=${join(root, "scripts", "lib", "lookahead-preload.ts")}`;
 // --times logs apart from a full run's, which `npm run test-times` reads.
 const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
-if (record || opts.times) {
+const timed = record || opts.times;
+if (timed) {
   mkdirSync(tmpPath("logs"), { recursive: true });
   for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
   if (record) for (const stale of globSync("test-processes-*.json{,l}", { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+}
+const memoryLog = (index) => tmpPath("logs", `test-memory-${index}.json`);
+const MEMORY_PRELOAD = `--import=${join(root, "scripts", "lib", "test-memory-preload.mjs")}`;
+if (memory) {
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  for (const stale of globSync("test-memory-*.json", { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
 }
 // A full run counts each test file's processes through a preload (scripts/lib/test-processes.ts): each shard's spawns
 // are logged to a file of its own, summed per test file when the shard passes, for the test cost check.
@@ -248,7 +260,7 @@ function recordShard(log, { start, wall, own, parser }) {
 
 function runShard(index) {
   const start = Date.now();
-  const reporters = record || opts.times
+  const reporters = timed
     ? ["--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${timesLog(index)}`]
     : [];
   // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
@@ -258,7 +270,10 @@ function runShard(index) {
   // the last event to stdout, and a pipe's writes are async, so events still queued for a parent slow to read
   // (one busy with two reporters) were lost, and the file passed with some of its tests never reported.
   const { files: shardFiles, own } = plan[index - 1];
-  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD];
+  // --memory: each shared shard reads its heap as its files take turns. A file in a process of its own frees all it
+  // held when it ends, so that shard is not read.
+  const reading = memory && !own ? ["--expose-gc", MEMORY_PRELOAD] : [];
+  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD, ...reading];
   const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
@@ -268,7 +283,7 @@ function runShard(index) {
       // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
       // by the test's parent as a reload's launcher, not as a live runner.
       // TEST_SLOT_HELD: a test's own `npm test -- FILE` or scoped check runs under this run's slot, a test or a heavy one.
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
+      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));
@@ -286,7 +301,7 @@ function runShard(index) {
       if (finished) return;
       finished = true;
       const wall = (Date.now() - start) / 1000;
-      const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
+      const load = timed ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
       if (record) recordProcesses(index, code === 0);
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";

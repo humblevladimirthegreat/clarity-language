@@ -9,6 +9,7 @@ import {
   compareLines,
   formatTimes,
   measuredLoads,
+  memoryLines,
   ownsProcess,
   packShards,
   packsWorse,
@@ -17,6 +18,7 @@ import {
   parseTimes,
   planShards,
   processPlanFlag,
+  readRunMemory,
   readRunTimes,
   shardGroupOf,
   shardLines,
@@ -187,6 +189,26 @@ describe("test shards", () => {
       assert.deepEqual(run.skipped, ["test-times-2.json", "test-times-3.json"]);
       assert.deepEqual(run.skippedEmpty, ["test-times-2.json"]);
       assert.deepEqual([...run.files.keys()], ["a.test.ts"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("--memory lists each shard's heap and the files that kept the most, skipping a cut log and a shard with no test", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
+    try {
+      writeFileSync(join(dir, "test-memory-1.json"), JSON.stringify({ loadMb: 900, files: { "a.test.ts": 40, "b.test.ts": -10, "c.test.ts": 700 }, maxRssMb: 3000 }));
+      writeFileSync(join(dir, "test-memory-2.json"), JSON.stringify({ loadMb: null, files: {}, maxRssMb: 60 }));
+      writeFileSync(join(dir, "test-memory-3.json"), '{"loadMb": 1');
+      assert.deepEqual(memoryLines(readRunMemory(dir), 2), [
+        "shard  load MB  end MB  peak MB",
+        "    1      900    1630     3000",
+        "",
+        "kept MB  shard  file",
+        "    700      1  c.test.ts",
+        "     40      1  a.test.ts",
+        "2 of 3 files, most heap kept past their tests first (after a full collection; a later file may free it)",
+      ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
