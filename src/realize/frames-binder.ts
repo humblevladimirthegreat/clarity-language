@@ -73,7 +73,7 @@ function ownTone(inner: MeaningFrame, list: MeaningTerm & { kind: "list" }): boo
  * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
  * the list's join writes it.
  */
-export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
+export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly Pick<MeaningDetail, "hosted">[] = []): Role | "landmark" | undefined {
   if (frame.family !== "binder" || !frame.key.startsWith("joinSeries:") || frame.hosted?.kind !== "list") return undefined;
   if (frame.party || frame.content || frame.details?.length || frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   // *No K* (`zul godozel`, universals-domains.md#universals-domains-generics) holds its join's own denial, which the
@@ -123,6 +123,17 @@ function nounDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[]
   return out;
 }
 
+/**
+ * The details of the predicate words and of the role nouns, and each other whole-clause frame as the host of its
+ * hosted term: the hosts besides a claim detail of a join word on `-l` a hinge or a relation hosts (`thahum blual`,
+ * `zohahal gaen blual`), the list it is in a role (joins.md#everything-ua), which its host writes as its landmark.
+ */
+function hostDetails(frame: MeaningFrame, slots: FrameSlots): Pick<MeaningDetail, "hosted">[] {
+  const { claim, frames } = slots.view;
+  const predicate = claim.predicate.flatMap((term) => (term.kind === "thing" ? term.details : []));
+  return [...predicate, ...nounDetails(claim.roles), ...frames.filter((f) => f !== frame && f.hosted).map((f) => ({ hosted: f.hosted }))];
+}
+
 /** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
 export const ROLES = ["z", "d", "b"] as const;
 
@@ -135,7 +146,7 @@ export type Role = (typeof ROLES)[number];
  */
 export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   const claim = slots.view.claim;
-  const binder = binderListOf(frame, claim.roles, claim.details) ?? unspecifiedMemberOf(frame, claim.roles, claim.details);
+  const binder = binderListOf(frame, claim.roles, [...claim.details, ...hostDetails(frame, slots)]) ?? unspecifiedMemberOf(frame, claim.roles, claim.details);
   if (binder === "landmark") return true;
   if (binder) {
     slots.framed.set(index, binder);

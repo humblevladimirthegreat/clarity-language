@@ -188,6 +188,15 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("zual gogozel vezuvel."), ["joinSeries:ua"]);
   });
 
+  it("a join word on -l a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
+    const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => `${f.key} ${f.word.raw}`));
+    assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:th thahum", "joinSeries:ua blual"]);
+    assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:ua blual"]);
+    assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:ua blual"]);
+    // An `a`-series join binds nothing, here as in a role.
+    assert.deepEqual(frames("zazozon vowurol hewem blal."), []);
+  });
+
   it("a named head brings in no new member; a plain `/b/` receiver and a hook's landmark do", () => {
     assert.deepEqual(scopeOf("z-Azozon | v-walk"), []);
     assert.deepEqual(scopeOf("[z-Azozon | z-dog | z-and] | v-walk"), []);

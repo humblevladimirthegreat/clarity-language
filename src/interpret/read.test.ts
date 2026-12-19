@@ -304,6 +304,22 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.equal(shape(readText("zodozel vowurol. zazozon vowurol thahum blodozer.", tables)[1]!.frames.find((f) => f.family === "hinge")?.hosted), "pronoun");
   });
 
+  it("a join word on -l hosted by a hinge or a relation is the list it is in a role, under its own binder frame (joins.md#everything-ua)", () => {
+    const [hinge] = readText("zazozon vowurol thahum blual.", tables);
+    const hosted = hinge!.frames.find((f) => f.family === "hinge")?.hosted;
+    assert.equal(hosted?.kind, "list");
+    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "l" }]);
+    const binder = hinge!.frames.find((f) => f.key === "joinSeries:ua");
+    assert.equal(binder?.words[0]?.raw, "blual");
+    assert.equal(binder?.hosted, hosted);
+    // The adjective after it is its shared kind, as after `zual` in a role (say-amounts.md: *every day*).
+    const [time] = readText("zazozon herom blual gazurom vowurol.", tables);
+    const list = time!.claim.details[0]?.hosted;
+    assert.equal(list?.kind, "list");
+    assert.deepEqual(list?.kind === "list" && list.sharedDetails?.map((d) => [d.words[0]?.raw, d.values["role"]]), [["gazurom", "kind"]]);
+    assert.equal(time!.frames.find((f) => f.key === "joinSeries:ua")?.hosted, list);
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), ["slot:newMember z"]);

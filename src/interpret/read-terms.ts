@@ -12,6 +12,7 @@ import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
 import { tokenizeUtterance } from "../parse/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
+import { hostedJoin } from "../parse/scope.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
@@ -434,6 +435,13 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
   const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
   if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
+  // A join word on `-l` with no items (`thahum blual`, `herom blual gazurom`) is the list it is in a role (`zual`,
+  // joins.md#everything-ua): its binder frame (scope.ts) hosts the list, and the adjectives after it are its shared words.
+  const join = hosted.amount || here.ctx.anaphors.has(bound) ? undefined : hostedJoin(hosted);
+  if (join) {
+    const shared = sharedDetails(hosted.adjs ?? [], here, clause);
+    return listTerm([{ members: [], join, ...(shared.length ? { shared } : {}) }], here, undefined, shared);
+  }
   const term: Term = hosted.boundJoin
     ? {
         kind: "list",

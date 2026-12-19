@@ -21,7 +21,7 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
-import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -461,6 +461,25 @@ export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
   return out;
 }
 
+/**
+ * The join word on `-l` with no items that a hinge or a relation hosts (`thahum blual`, `herom blual gazurom`,
+ * `gaen blual`), or undefined: it is the list it is in a role (`zual`, joins.md#everything-ua), so it binds as a role
+ * phrase's join does, and the plain adjectives after it are its shared words.
+ */
+export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
+  const bound = hosted?.bound;
+  if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || bound.ending !== "l") return undefined;
+  return bound.reading === "join" ? bound : undefined;
+}
+
+/** What the hinges and relations of one clause's own units host: each `/h/` word's `/b/`, and each adjective's. */
+function unitHosts(unit: Unit): (Hosted | undefined)[] {
+  if (unit.kind === "h") return [unit.unit.hosted];
+  if (unit.kind === "predicate") return [unit.adj.hosted];
+  if (unit.kind === "np") return unit.coord.parts.flatMap((part) => part.items.flatMap((item) => (item.kind === "package" ? item.package.adjs.map((adj) => adj.hosted) : [])));
+  return [];
+}
+
 /** The role phrases a clause reads itself: its own, and those every verb of a verb list shares (verb-and-stance-joins.md#vp-clause-forms). */
 function rolePhrases(clause: Clause): NpCoord[] {
   return clause.units.flatMap((unit): NpCoord[] => {
@@ -579,6 +598,13 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
     if (unit.kind === "hook" && unit.job === "zone") {
       const contrary = frame("hookJob:zone", unit.word);
       if (contrary) frames.push(contrary);
+    }
+    for (const hosted of unitHosts(unit)) {
+      const join = hostedJoin(hosted);
+      const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
+      // fallback: a scope given no tables reads the default spellings, as every engine does
+      const binder = join && series && binderSeries(codeInventory()).has(series) ? frame(`joinSeries:${series}`, join) : undefined;
+      if (binder) frames.push(binder);
     }
     if (unit.kind === "np") {
       for (const part of unit.coord.parts) {
