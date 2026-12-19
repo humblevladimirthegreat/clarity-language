@@ -133,7 +133,8 @@ A backtick span on a grammar page that is a whole word, phrase or sentence is re
 
 Every fragment carries a tag (decision 3):
 
-- **The tag.** The span keeps its spelling and takes an attribute naming its set and job: `` `-r`{data-form=SET.JOB} ``. The site renders `<code data-form="…">-r</code>`, so the learner sees what they see today, and an editor or agent reading the source still reads `-r`. A fragment that names no form (a letter taught as a sound, a cluster such as `bl-`) is tagged `none`. A fragment in an agent summary takes the same tag.
+- **The tag.** The span keeps its spelling and takes an attribute naming its set and job: `` `-r`{data-form=SET.JOB} ``. The site renders `<code data-form="…">-r</code>`, so the learner sees what they see today, and an editor or agent reading the source still reads `-r`. A fragment that names no form (a letter taught as a sound, a sound cluster) is tagged `none`. A fragment in an agent summary takes the same tag.
+- **Two forms in one span** (decision 6). A fragment that spells two forms in a row, such as `bl-` (the role letter `b` and `l`) or `-rx` (an ending and `x`), takes a sequence tag that names each part in order, joined by `+`: a member's `SET.JOB`, or letters no member owns as a literal part. The retie respells each member part, and the build compares the parts' joined spelling with the fragment's letters.
 - **The retie respells by tag.** A tagged fragment is respelled as its tag's member under the map, and one tagged `none` is never touched. Nothing is worked out from the section at retie time, so a section that later gains a set changes no fragment.
 - **The build checks each tag.** It fails a fragment with no tag, a tag that names no member of the inventory, and a fragment whose letters differ from its tag's member's spelling. The last catches a page left stale after an inventory edit, and a tag that names the wrong member when the two are spelled differently.
 - **A tool writes the tags.** `npm run forms -- --tag-fragments` tags each fragment its section decides: its section's one set when that set holds it, else the one form of any set it spells. A fragment that spells two forms and none of its section's, and every fragment on a page no family file judges, is tagged by someone reading its sentence. Writers write a plain `` `-r` ``, and the build's message for an untagged fragment names the command and the candidate tags.
@@ -160,8 +161,8 @@ In priority order. Each cites its section above.
 | `forms-code-table` | The sets read by code as one table: the code reader, the slot readers and `spellCode` come from its rows (`word-code-per-set.md`); areas `language`, `engine` |
 | `forms-retie` | [Respelling closed forms everywhere](#retie): the map, the `retie-docs` mode, the fragment count, fragments respelled by their tags; areas `language`, `tooling` |
 | `forms-fragment-tags` | [Fragments](#fragments): the tag read by every tool and the site, the tagger and its `--write`; areas `language`, `tooling` |
-| `forms-fragment-hand-tags` | [Fragments](#fragments): the hand tags on what the tagger leaves; area `language` |
-| `forms-fragment-check` | [Fragments](#fragments): the build check, the trial retie, the notes on the tag; areas `language`, `tooling` |
+| `forms-fragment-hand-tags` | [Fragments](#fragments): the sequence tag (decision 6), the tagger's hand-tag input, the hand tags on what the tagger leaves; areas `language`, `tooling` |
+| `forms-fragment-check` | [Fragments](#fragments): the build check, sequence tags included, the trial retie, the notes on the tag; areas `language`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows and their functions, the overlap check |
 | `forms-word-diff` | [Word shapes from rows](#word-shapes): the differential harness, proven on reordered grammars |
