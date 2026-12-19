@@ -26,10 +26,10 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter classes, 34 grammar row cites (src/grammar/)
+- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 35 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 11 grammar row cites (src/grammar/)
-- #negation-u: 4 construction homes, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 22 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)

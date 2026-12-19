@@ -26,7 +26,7 @@ Sections named by data:
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
-- #zero-exponent: 1 construction home, 17 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 16 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
 - #ordinal-rank-annihilated-0e: 1 rejection, 1 grammar row cite (src/grammar/)
 - #hyperbole: 1 construction home, 9 grammar row cites (src/grammar/)

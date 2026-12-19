@@ -25,10 +25,10 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hook-plus-a-join: 1 grammar row cite (src/grammar/)
-- #hooked-joins: 3 construction homes, 2 rejections, 2 interpreter classes, 14 grammar row cites (src/grammar/)
+- #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 13 grammar row cites (src/grammar/)
 - #hooked-joins-hooks: 12 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 10 grammar row cites (src/grammar/)
-- #hooked-joins-point-back: 3 rejections, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
+- #hooked-joins-point-back: 1 construction home, 3 rejections, 1 interpreter class, 1 discourse slot cell, 17 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 18 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 6 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)

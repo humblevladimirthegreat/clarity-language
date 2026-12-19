@@ -24,7 +24,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #quote-acts: 3 boundary cells, 5 grammar row cites (src/grammar/)
-- #topic-quotes: 1 rejection, 1 boundary cell, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #topic-quotes: 1 rejection, 1 boundary cell, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- quote-contents.md
 -->
 
