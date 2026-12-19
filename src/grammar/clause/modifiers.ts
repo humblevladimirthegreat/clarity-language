@@ -198,6 +198,8 @@ export const grammar = {
         { anchor: "clause.md#which-covers-which", quote: "A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`)." },
         { anchor: "clause.md#which-covers-which", quote: "With one such word, its place changes nothing." },
         { anchor: "clause.md#which-covers-which", quote: "Ordinary `/h/` adverbs never take part." },
+        { anchor: "clause.md#which-covers-which", quote: "A name doesn't bring anyone new in, so it takes no part: `zazozon thevemem vowurol.` and `thevemem zazozon vowurol.` say the same." },
+        { anchor: "clause.md#which-covers-which", quote: "An ordinary adverb (how, when, or where) never takes part, so it can sit anywhere, before or after a stance word." },
         { anchor: "restrictors.md#again", quote: "*again* = the fixed word `herugom`, an ordinary `/h/` adverb: it describes the action itself, takes no occasion words before it, and goes anywhere in the sentence (`zodozel herugom veruvol.`)." },
         { anchor: "longer-chains.md#complex-chaining", quote: "A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Placement follows attachment (clause.md#role-letters): `/w/` binds right (just before the kind word), `gul` is `/ɡ/` and binds left (right after the kind word), `hual` is a free `/h/` word (`zazozon hual godozel.` = `zazozon godozel hual.`)." },

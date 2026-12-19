@@ -26,6 +26,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`)." },
         { anchor: "more-hinges.md#result-hinge", quote: "`xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`)" },
         { anchor: "topic.md#topic", quote: "Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside." },
+        { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside." },
         { anchor: "topic.md#topic-dependents", quote: "a topic word cannot sit inside a dependent (the sentence after a stand-in `darl`, `derl`, `dorl`, `durl`, `barl`): a topic change is your own act on the conversation, dependent content is not asserted by you." },
         { anchor: "topic.md#topic-dependents", quote: "Clause join ≠ dependent, but no topic word after one either → change the topic after a period." },
       ],
