@@ -98,7 +98,7 @@ export const stepCostSchema = z.strictObject({
   sessionBuild: z.literal(true).optional(),
   /** The step agent's model as resolved when the step ran: the phase owner's on a phase (an older entry's conductor's), an older planner's on planning and a trim. */
   model: z.string().optional(),
-  /** Set on a phase owner's or a fix's entry when the step ended partway, with no report, because its driver was lost (`queues.md#an-ended-phase`). */
+  /** Set on a phase owner's or a fix's entry when the step ended partway, with no report, because its driver was lost (`StepCost.interrupted`, `run-queue-state.ts`). */
   interrupted: z.literal(true).optional(),
 });
 
