@@ -149,10 +149,6 @@
       }
     ],
     "status": "running",
-    "stop": {
-      "at": "2026-12-19T20:40:01.300Z",
-      "reason": "the report of phase 4 parks on open decisions that fail the shape check: decision 1: `Scope ((b) drops the check D4 names, and (a) needs the user's hands)` is not a test of the blocking class"
-    },
     "stops": 1,
     "takenUp": "2026-12-19T18:00:59.641Z"
   },
