@@ -1,7 +1,6 @@
 /**
- * The fragment tagger (`npm run forms -- --tag-fragments`): writes the tag on each untagged fragment a rule decides
- * (`forms-from-rows.md#fragments`, decisions 3 and 4 of its open decisions). In order, the first rule that names one
- * member wins:
+ * The fragment tagger (`npm run forms -- --tag-fragments`): writes the tag (src/forms/form-tag.ts) on each untagged
+ * fragment (src/forms/fragments.ts) a rule decides. In order, the first rule that names one member wins:
  *
  * 1. **section**: the one member of the section's sets the fragment spells (`Fragment.candidates`);
  * 2. **section, letter aside**: the section's candidates are `form.letter` and exactly one other member, which wins;

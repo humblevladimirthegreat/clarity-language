@@ -15,7 +15,7 @@ import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMa
 import { judgedPageNames, pageTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 
@@ -85,7 +85,7 @@ function fragmentLine(kind: string, rel: string, f: { line: number; span: string
 function tagFragments(write: boolean): void {
   const judged = judgedPageNames();
   const results: { file: string; rel: string; text: string; result: PageTags }[] = [];
-  for (const file of listMarkdown(join(REPO_ROOT, "docs/grammar"))) {
+  for (const file of listMarkdown(GRAMMAR_DIR)) {
     const text = readFileSync(file, "utf8");
     const page = basename(file);
     // A family file judges a page by its name, which a Claritish lesson or a cheat sheet may share: only the stage
@@ -120,7 +120,9 @@ function tagFragments(write: boolean): void {
   const tagged = [...byRule.values()].reduce((a, b) => a + b, 0);
   const reviews = tagged - (byRule.get("section") ?? 0);
   const left = [...leftByPage.values()].reduce((a, b) => a + b, 0);
-  console.log(`${write ? "wrote" : "would write"} ${tagged} tags on ${write ? written : results.filter((r) => r.result.tags.length).length} pages: ${[...byRule].map(([rule, n]) => `${n} by the ${rule} rule`).join(", ")}; ${reviews} review lines`);
+  const pages = write ? written : results.filter((r) => r.result.tags.length).length;
+  const rules = [...byRule].map(([rule, n]) => `${n} by the ${rule} rule`).join(", ");
+  console.log(tagged ? `${write ? "wrote" : "would write"} ${tagged} tags on ${pages} pages: ${rules}; ${reviews} review lines` : "no untagged fragment a rule decides");
   const top = [...leftByPage].sort((a, b) => b[1] - a[1]).slice(0, 10);
   console.log(`left ${left} fragments, ${leftUnjudged} of them on pages no family file judges; the most: ${top.map(([rel, n]) => `${basename(rel)} ${n}`).join(", ")}`);
   console.log(`Each tag, review line and fragment left: ${tmpRel("logs", ...TAG_LOG)}`);
