@@ -2,16 +2,16 @@
  * The generated blocks of the word grammar (`src/parse/word.peggy`; docs/meta/grammar-tables.md#word-grammar): each
  * rule or preamble table that lists spellings, written from the form tables of an inventory. A rule's alternatives are
  * its members' spellings in the inventory, longest first, and each returns its job's code, the default spelling, so the
- * grammar's actions and every engine after them read the same value under any inventory. The structural rules around
- * the blocks are hand-written and name no spelling. `npm run grammar-sets` writes the default inventory's blocks into
- * the file; `wordGrammarFor` (word-grammar.ts) fills them for another in memory. The site bundles the parser, so this
- * module uses no Node API.
+ * grammar's actions and every engine after them read the same value under any inventory. One block, between
+ * `// generated: shapes` and `// /generated`, holds the rules generated from the shape rows (word-shape-rules.ts); the
+ * structural rules around the blocks are hand-written and name no spelling. `npm run grammar-sets` writes the default
+ * inventory's blocks into the file; `wordGrammarFor` (word-grammar.ts) fills them for another in memory. The site
+ * bundles the parser, so this module uses no Node API.
  */
-import { defaultFormInventory, formOfJob, membersByJob, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, formOfJob, type FormInventory } from "../forms/inventory.js";
 import { codeSets } from "./word-codes.js";
-
-/** What a generated alternative returns for its member: the job's code (the default spelling), the job, or a value by job. */
-type Returns = "code" | "job" | { readonly codeOf: string } | { readonly byJob: Readonly<Record<string, string>> };
+import { type Returns, longestFirst, returned } from "./word-members.js";
+import { renderShapeRules } from "./word-shape-rules.js";
 
 /** One generated block: a rule of the grammar, or a constant of its preamble, written from an inventory. */
 type WordBlock = { readonly name: string; readonly render: (inventory: FormInventory) => string };
@@ -20,32 +20,6 @@ type WordBlock = { readonly name: string; readonly render: (inventory: FormInven
 const DIGIT_BY_JOB: Readonly<Record<string, string>> = {
   zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
 };
-
-/** The jobs of a table, in its order, or those named. */
-function jobsOf(inventory: FormInventory, table: string, jobs?: readonly string[]): readonly string[] {
-  return jobs ?? Object.keys(membersByJob(inventory, table));
-}
-
-/** The value a member's alternative returns. */
-function returned(table: string, job: string, returns: Returns): string {
-  if (returns === "code") return formOfJob(defaultFormInventory(), table, job);
-  if (returns === "job") return job;
-  if ("codeOf" in returns) return formOfJob(defaultFormInventory(), returns.codeOf, job);
-  const value = Object.hasOwn(returns.byJob, job) ? returns.byJob[job] : undefined;
-  if (value === undefined) throw new Error(`word grammar: no value for ${table}.${job}`);
-  return value;
-}
-
-/** The members `{ spelling, job }` of a table in the inventory, longest spelling first, the table's order kept within a length. */
-function longestFirst(inventory: FormInventory, table: string, jobs?: readonly string[]): { spelling: string; job: string }[] {
-  const members = jobsOf(inventory, table, jobs).map((job) => ({ spelling: formOfJob(inventory, table, job), job }));
-  const spellings = new Set<string>();
-  for (const { spelling, job } of members) {
-    if (spellings.has(spelling)) throw new Error(`word grammar: ${table} spells two jobs as ${spelling} (${job})`);
-    spellings.add(spelling);
-  }
-  return members.map((m, at) => ({ ...m, at })).sort((a, b) => b.spelling.length - a.spelling.length || a.at - b.at);
-}
 
 /** A rule whose alternatives are a table's members (or the jobs named), longest first, each returning its value. */
 function rule(name: string, table: string, jobs?: readonly string[], returns: Returns = "code"): WordBlock {
@@ -72,8 +46,13 @@ const ONSETS = [
   "labialNasal", "alveolarNasal", "labiodentalFricative", "lateral", "approximant",
 ] as const;
 
+/** The block of the rules generated from the shape rows. */
+const SHAPES = "shapes";
+
 /** Every block of the word grammar, by the name its markers give. */
 export const WORD_BLOCKS: readonly WordBlock[] = [
+  // The rules generated from the shape rows, each set part written from the inventory.
+  { name: SHAPES, render: (inventory) => renderShapeRules(inventory) },
   {
     // The hooks a hook compound may end in, each spelling to its code, longest first: the split tries each in turn.
     name: "EXTRA_NOUN_HOOKS",
@@ -121,24 +100,16 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   rule("AdjectivePos", ROLE, ["adjective"]),
   rule("ExtraNounPos", ROLE, ["extraNoun"]),
   rule("AdverbPos", ROLE, ["adverb"]),
-  rule("RolePart", ROLE, ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner", "verb"]),
-  rule("RoleCompoundPart", ROLE, ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner"]),
   rule("SayPart", ROLE, ["subject", "object", "extraNoun", "verb"]),
   rule("HostedMark", MARK, ["hosted"]),
   rule("RoleMarker", MARK, ["roleMarker"]),
   rule("CompoundSeam", MARK, ["compoundSeam"]),
-  rule("ReachSeam", MARK, ["reachSeam"]),
-  rule("ApproximateSeam", MARK, ["approximateSeam"]),
   rule("PluralMark", "form.pluralMark"),
   rule("Ending", ENDING, ["standInLocked", "standInOpen", "standInNamed", "concrete", "abstract", "named", "resume"]),
-  rule("NumericEnding", ENDING, ["concrete", "abstract", "named", "resume"]),
   rule("HookEnding", ENDING, ["concrete", "abstract", "named", "resume"]),
-  rule("PointerEnding", ENDING, ["resume", "concrete", "abstract"]),
   rule("SayEnding", ENDING, ["concrete", "abstract", "resume"]),
   rule("HookedJoinEnding", ENDING, ["concrete", "abstract", "resume"]),
   rule("HookedJoinHookEnding", ENDING, ["abstract", "resume"]),
-  rule("HookZoneEnding", ENDING, ["abstract"]),
-  rule("Horizon", ENDING, ["concrete", "abstract", "resume"]),
   rule("NameInstanceEnding", ENDING, ["nameInstance"]),
   rule("StandInBackEnding", ENDING, ["standInBack"]),
   rule("StandInCoda", ENDING, ["standInLocked", "standInOpen", "standInNamed", "standInBack"]),
@@ -162,7 +133,8 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
 ];
 
 const BLOCK_BY_NAME = new Map(WORD_BLOCKS.map((block) => [block.name, block]));
-const OPEN = /^[ \t]*\/\/ generated: forms (\S+)$/;
+// A block's open marker: `// generated: forms <Name>`, or `// generated: shapes` for the shape rules.
+const OPEN = /^[ \t]*\/\/ generated: (?:forms (\S+)|(shapes))$/;
 const CLOSE = /^[ \t]*\/\/ \/generated$/;
 
 /** A generated block's place in the grammar text: its name and the lines between its markers. */
@@ -176,9 +148,10 @@ export function blockSpans(text: string): BlockSpan[] {
   lines.forEach((line, at) => {
     const opened = OPEN.exec(line);
     if (opened) {
-      if (open) throw new Error(`word grammar: line ${at + 1}: block ${opened[1]} opens inside block ${open.name}`);
-      if (!BLOCK_BY_NAME.has(opened[1]!)) throw new Error(`word grammar: line ${at + 1}: no generated block ${opened[1]}`);
-      open = { name: opened[1]!, line: at };
+      const name = opened[1] ?? opened[2]!;
+      if (open) throw new Error(`word grammar: line ${at + 1}: block ${name} opens inside block ${open.name}`);
+      if (!BLOCK_BY_NAME.has(name)) throw new Error(`word grammar: line ${at + 1}: no generated block ${name}`);
+      open = { name, line: at };
     } else if (CLOSE.test(line)) {
       if (!open) throw new Error(`word grammar: line ${at + 1}: a block's close with no open`);
       spans.push({ name: open.name, open: open.line, close: at });

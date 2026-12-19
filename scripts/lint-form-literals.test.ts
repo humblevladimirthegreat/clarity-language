@@ -65,4 +65,9 @@ describe("lint-form-literals on the word grammar", () => {
     assert.deepEqual(findings.map((f) => f.marker), ["stale"]);
     assert.match(report(findings)[0]!, /the generated block \w+ is stale; Fix: npm run grammar-sets -- --write/);
   });
+
+  it("finds the shape rules stale when they differ from what the shape rows write", () => {
+    const findings = grammarFindings("w.peggy", grammar.replace("body:RoleCompound\n", "body:RolePointer\n"));
+    assert.deepEqual(findings.map((f) => `${f.marker} ${f.value}`), ["stale shapes"]);
+  });
 });

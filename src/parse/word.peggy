@@ -7,13 +7,42 @@
     return !(f && f.kind === "x" && f.xFamily === "role" && f.stanceVowel) || pos === "g";
   }
 
+  // An x-word body, which the shape rows generate, leaves out a plural it has not, so its word's `plural` drops when
+  // missing as a false one does; a hand-written body with no plural keeps it, undefined.
   function makeWord(raw, fields) {
     const word = { raw, ...fields };
     if (word.gl === false) delete word.gl;
     if (word.bl === false) delete word.bl;
-    if (word.plural === false) delete word.plural;
+    if (word.plural === false || (word.plural === undefined && word.family && word.family.kind === "x")) delete word.plural;
     if (word.ending === undefined) delete word.ending;
     return word;
+  }
+
+  // The analysis a generated shape rule gives (src/parse/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
+  // in order, each keyed by its path, an object made for a path's head where it first stands, and a field whose value is
+  // missing (undefined, null) or false dropped.
+  function shapeFields(fields) {
+    const out = {};
+    for (const [path, value] of fields) {
+      if (value === undefined || value === null || value === false) continue;
+      const keys = path.split(".");
+      let at = out;
+      for (const key of keys.slice(0, -1)) at = at[key] ??= {};
+      at[keys[keys.length - 1]] = value;
+    }
+    return out;
+  }
+
+  // A shape value's `concat`: the values that are not missing, joined, else the default.
+  function shapeConcat(values, fallback) {
+    const present = values.filter((value) => value !== undefined && value !== null);
+    return present.length > 0 ? present.join("") : fallback;
+  }
+
+  // A capture's `code`: the codes of every part it read, joined, so a root reads its default spelling.
+  function shapeCode(value) {
+    if (Array.isArray(value)) return value.map(shapeCode).join("");
+    return value === undefined || value === null ? "" : value;
   }
 
   // A hosted `/b/` (`bl-`) is a complement: a content word, pronoun, pointer, tag, number, span,
@@ -704,191 +733,81 @@ sayWord
       };
     }
 
-// ── Mid-word x families (decision order steps 2–6) ──────────────────────────
+// ── Generated from the shape rows (src/grammar/shape-rows.ts) ──────────────────
 
+// The rules of GENERATED_SHAPE_RULES (src/parse/word-shape-rules.ts), each row as the alternative it mirrors;
+// `npm run grammar-sets -- --write` writes them.
+// generated: shapes
 xWord
-  = RolePointer
-  / RoleCompound
-  / HookPrefix
-  / ValueCompound
-  / LateralCompound
-  / AbilityCompound
-  / NumericPrefix
-  / OrdinaryCompound
+  = body:RolePointer
+    { return body; }
+  / body:RoleCompound
+    { return body; }
+  / body:HookPrefix
+    { return body; }
+  / body:ValueCompound
+    { return body; }
+  / body:LateralCompound
+    { return body; }
+  / body:AbilityCompound
+    { return body; }
+  / body:NumericPrefix
+    { return body; }
+  / body:OrdinaryCompound
+    { return body; }
 
-// Role pointer: `w` + label reach + part consonant + pointer vowel + **-r** / **-l** / **-m** (`zwuzer`, `dwudel`,
-// `dwuzem`; pronouns.md#role-pointers). The pointer vowel picks the event: `e` same, `a` other, `o` self, `u` unsaid.
-// **-r** names the participant or quality, **-l** a new one of its kind, **-m** its part in the event. Then the word
-// ends; a compound's stem goes on (`zwuzer` against `zwuzerayel`). Content parts (`h` `g` `th` `w` `y` `x` `v`)
-// follow the same shape (roles.md#content-of-the-event); `v` is pointers only.
 RolePointer
-  = RoleMarker reach:SeamVowel part:RolePart pointerV:Vowel end:PointerEnding plural:PluralSuffix? WordEnd {
-      return {
-        ending: end,
-        plural: !!plural,
-        family: xFamily("pointer", {
-          leftRoots: [],
-          reachVowel: reach,
-          part,
-          pointerVowel: pointerV,
-        }),
-      };
-    }
+  = ("w" { return "w"; }) reach:SeamVowel part:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "h" { return "h"; } / "g" { return "g"; } / "y" { return "y"; } / "w" { return "w"; } / "x" { return "x"; } / "v" { return "v"; }) pointer:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("r" { return "r"; } / "l" { return "l"; } / "m" { return "m"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "pointer"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.pointerVowel", pointer]]); }
 
-// Role compound: `w` + label reach + part consonant + stem + ending (`zwazuduyel`, roles.md#role-compounds). The stem
-// may itself be an ordinary compound (`zwazudozoxowurel` *someone who walks dogs*). Optional tail: ability (`x` +
-// stance vowel) on `/ɡ/` only (`gwezuduyexal` *can be a teacher*, intention.md#role-ability). Reach is written once,
-// at the front: no `th` seam after the stem. `v` forms no compounds (the event noun is the stem itself).
 RoleCompound
-  = RoleMarker reach:SeamVowel part:RoleCompoundPart root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ability:(CompoundSeam v:Vowel { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
-      const fields = {
-        leftRoots: [],
-        reachVowel: reach,
-        part,
-        rightRoots: [root, ...rest],
-      };
-      if (ability) fields.stanceVowel = ability;
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("role", fields),
-      };
-    }
+  = ("w" { return "w"; }) reach:SeamVowel part:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "h" { return "h"; } / "g" { return "g"; } / "y" { return "y"; } / "w" { return "w"; } / "x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) _g1:(("x" { return "x"; }) stance:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) { return { stance: stance }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "role"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.rightRoots", roots], ["family.stanceVowel", _g1?.stance]]); }
 
-// Part consonant: the slot or quality the word names (roles.md#role-compounds, roles.md#content-of-the-event).
-// generated: forms RolePart
-RolePart
-  = "th" { return "th"; }
-  / "z" { return "z"; }
-  / "d" { return "d"; }
-  / "b" { return "b"; }
-  / "h" { return "h"; }
-  / "g" { return "g"; }
-  / "y" { return "y"; }
-  / "w" { return "w"; }
-  / "x" { return "x"; }
-  / "v" { return "v"; }
-// /generated
-
-// A role compound names a participant or a quality of a named event; `v` would only repeat the stem as an event noun.
-// generated: forms RoleCompoundPart
-RoleCompoundPart
-  = "th" { return "th"; }
-  / "z" { return "z"; }
-  / "d" { return "d"; }
-  / "b" { return "b"; }
-  / "h" { return "h"; }
-  / "g" { return "g"; }
-  / "y" { return "y"; }
-  / "w" { return "w"; }
-  / "x" { return "x"; }
-// /generated
-
-// Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).
-// Plain `x` is the hook's **-l** reading, `mx` its **-m** zone (`guemxewulel` *headwind*). No root has `x` and every
-// root starts with a vowel, so one or two vowels before the seam are never a root. The stem may be an ordinary
-// compound (`guexahehaxowurel`) and take label reach after it (`zuexavuvuthel`). A hook-compound citation as the
-// stem (`guexowurelul` *anti-leaving*) parses as one long root here, and classify.ts splits it, as on a plain word.
 HookPrefix
-  = vowels:HookPrefixVowels zone:HookZoneEnding? CompoundSeam root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* reach:(ReachSeam v:SeamVowel { return v; })? ending:Ending plural:PluralSuffix? WordEnd {
-      const fields = {
-        leftRoots: [],
-        hook: vowels + (zone ? "m" : "l"),
-        rightRoots: [root, ...rest],
-      };
-      if (reach) fields.reachVowel = reach;
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("hookPrefix", fields),
-      };
-    }
+  = vowels:HookPrefixVowels zone:("m" { return "m"; })? ("x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) _g1:(("th" { return "th"; }) reach:SeamVowel { return { reach: reach }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "hookPrefix"], ["family.leftRoots", []], ["family.hook", shapeConcat([vowels, (zone ?? "l")])], ["family.rightRoots", roots], ["family.reachVowel", _g1?.reach]]); }
 
-// The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
 HookPrefixVowels
-  = SeriesVowels
+  = vowels:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; })
+    { return vowels; }
 
-// Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
 SeamVowel
-  = SeriesVowels
+  = vowels:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; })
+    { return vowels; }
 
-// Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion
-// tail = horizon letter + urge hook vowel(s) (field `locus`), then the duration ending (how-you-feel.md#feeling-word).
-// On a non-sake host the tailed shape is a viewpoint lateral (classify.ts).
 ValueCompound
-  = host:CompoundHost ReachSeam stanceV:SeamVowel tail:(h:Horizon l:SeriesVowels { return [h, l]; })? ending:Ending plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("sake", {
-          leftRoots: host,
-          stanceVowel: stanceV,
-          ...(tail ? { horizon: tail[0], locus: tail[1] } : {}),
-        }),
-      };
-    }
+  = host:CompoundHost ("th" { return "th"; }) stance:SeamVowel _g1:(horizon:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) locus:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) { return { horizon: horizon, locus: locus }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "sake"], ["family.leftRoots", host], ["family.stanceVowel", stance], ["family.horizon", _g1?.horizon], ["family.locus", _g1?.locus]]); }
 
-// Viewpoint lateral: direction + `th` + whose facing counts (viewpoint.md#a-side-of-a-facing-person).
-// **-r** resumes the anchor (`hewezathuzozer` *on Uzozen's left*).
 LateralCompound
-  = dir:ContentRoot ReachSeam anchor:CompoundHost ending:Ending plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("lateral", {
-          leftRoots: [dir],
-          rightRoots: anchor,
-        }),
-      };
-    }
+  = dir:ContentRoot ("th" { return "th"; }) anchor:CompoundHost ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "lateral"], ["family.leftRoots", (dir == null ? undefined : [dir])], ["family.rightRoots", anchor]]); }
 
-// Ability (or conversation-length bid on a name): host + `x` + vowel.
 AbilityCompound
-  = host:CompoundHost CompoundSeam stanceV:Vowel ending:Ending plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("ability", {
-          leftRoots: host,
-          stanceVowel: stanceV,
-        }),
-      };
-    }
+  = host:CompoundHost ("x" { return "x"; }) stance:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "ability"], ["family.leftRoots", host], ["family.stanceVowel", stance]]); }
 
 CompoundHost
-  = first:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* {
-      return [first].concat(rest);
-    }
+  = roots:(ContentRoot|1.., ("x" { return "x"; })|)
+    { return roots; }
 
-// Numeric prefix: number body + `x` (exact) or `mx` (approximately that number) + stem (numeric-derivation.md).
-// The body starts with `r`, which no root, hook vowel, or role marker does, and number words hold no `x`, so the
-// first `x` after the body is the seam. The stem may be an ordinary compound; its last root is the kind.
 NumericPrefix
-  = stem:PoslessNumberStem &{ return numericBodyOk(stem); } seam:(ApproximateSeam / CompoundSeam) root:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ending:NumericEnding plural:PluralSuffix? WordEnd {
-      const fields = {
-        leftRoots: [],
-        rightRoots: [root, ...rest],
-        numberStem: stem,
-      };
-      if (seam === "mx") fields.approx = true;
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("numeric", fields),
-      };
-    }
+  = stem:PoslessNumberStem &{ return numericBodyOk(stem); } _g1:(approx:("mx" { return "mx"; }) { return { approx: approx }; } / ("x" { return "x"; }) { return {}; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) ending:("l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "numeric"], ["family.leftRoots", []], ["family.rightRoots", roots], ["family.numberStem", stem], ["family.approx", (_g1?.approx != null)]]); }
 
 OrdinaryCompound
-  = left:ContentRoot CompoundSeam right:ContentRoot rest:(CompoundSeam r:ContentRoot { return r; })* ending:NounEnding plural:PluralSuffix? WordEnd {
-      return {
-        ending,
-        plural: !!plural,
-        family: xFamily("compound", {
-          leftRoots: [left],
-          rightRoots: [right, ...rest],
-        }),
-      };
-    }
+  = left:ContentRoot ("x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) ending:NounEnding plural:PluralSuffix? WordEnd
+    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "compound"], ["family.leftRoots", (left == null ? undefined : [left])], ["family.rightRoots", roots]]); }
+
+ContentRoot
+  = first:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) rest:RootTail
+    { return shapeConcat([first, rest]); }
+
+RootTail
+  = tail:((("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; }) ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)
+    { return shapeCode(tail); }
+// /generated
 
 ForeignPayload
   = chars:$( (!">" .)* ) { return chars; }
@@ -1136,15 +1055,6 @@ Ending
   / "r" { return "r"; }
 // /generated
 
-// A numeric prefix takes one of four endings, never -rl / -rm / -rn (numeric-derivation.md#numeric-derivation).
-// generated: forms NumericEnding
-NumericEnding
-  = "l" { return "l"; }
-  / "m" { return "m"; }
-  / "n" { return "n"; }
-  / "r" { return "r"; }
-// /generated
-
 // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
 NounEnding
   = NameInstanceEnding
@@ -1153,22 +1063,12 @@ NounEnding
 PluralSuffix
   = PluralMark { return true; }
 
-ContentRoot
-  = first:Vowel rest:RootTail {
-      return first + rest;
-    }
-
 // A place-name root with a consonant cluster (phonology.md#place-name-roots): a vowel first and last,
 // no vowel run, and no **-l** / **-m** + `r` (the closed root-first numeric shape). Only a plain content word
 // or a citation takes one; compounds and seams take ordinary roots.
 ClusterRoot
   = root:$(Vowel (Onset+ Vowel)+) &{ return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root); } {
       return root;
-    }
-
-RootTail
-  = parts:(Onset Vowel)+ {
-      return parts.map(function (p) { return p[0] + p[1]; }).join("");
     }
 
 // generated: forms Onset
@@ -1227,16 +1127,6 @@ CompoundSeam
   = "x" { return "x"; }
 // /generated
 
-// generated: forms ReachSeam
-ReachSeam
-  = "th" { return "th"; }
-// /generated
-
-// generated: forms ApproximateSeam
-ApproximateSeam
-  = "mx" { return "mx"; }
-// /generated
-
 // generated: forms PluralMark
 PluralMark
   = "x" { return "x"; }
@@ -1248,13 +1138,6 @@ HookEnding
   / "m" { return "m"; }
   / "n" { return "n"; }
   / "r" { return "r"; }
-// /generated
-
-// generated: forms PointerEnding
-PointerEnding
-  = "r" { return "r"; }
-  / "l" { return "l"; }
-  / "m" { return "m"; }
 // /generated
 
 // generated: forms SayEnding
@@ -1274,18 +1157,6 @@ HookedJoinEnding
 // generated: forms HookedJoinHookEnding
 HookedJoinHookEnding
   = "m" { return "m"; }
-  / "r" { return "r"; }
-// /generated
-
-// generated: forms HookZoneEnding
-HookZoneEnding
-  = "m" { return "m"; }
-// /generated
-
-// generated: forms Horizon
-Horizon
-  = "l" { return "l"; }
-  / "m" { return "m"; }
   / "r" { return "r"; }
 // /generated
 

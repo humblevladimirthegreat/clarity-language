@@ -31,6 +31,12 @@ describe("word grammar in memory", () => {
     assert.equal(wordParserFor(traded("form.roleLetter", "z", "d")), parser, "one parser per word grammar");
   });
 
+  it("reads a traded part of a word the shape rows generate as the default's code", () => {
+    const parser = wordParserFor(traded("form.roleLetter", "z", "d"));
+    assert.deepEqual(parts(parseWord("dwuder", parser)), parts(parseWord("zwuzer")));
+    assert.deepEqual(parts(parseWord("dwaduduyel", parser)), parts(parseWord("zwazuduyel")));
+  });
+
   it("refuses tables for such an inventory with no parser", () => {
     const inventory = traded("form.roleLetter", "z", "d");
     assert.throws(() => createClassifyTablesFromRows([], [], [], inventory), /pass its word parser/);

@@ -98,6 +98,7 @@ function walkPart(part: ShapePart, what: string, scope: ShapeScope, field: Field
   else if ("capture" in part) walkPart(part.capture, at, scope, field);
   else if ("check" in part) {
     if (!WORD_SHAPE_FNS[part.check]?.test) field(`${at} check ${part.check} is no key of WORD_SHAPE_FNS with a test`);
+    for (const name of part.of ?? []) if (!scope.names.has(name)) field(`${at} check ${part.check} takes ${name}, which no part read before it names`);
   } else checkAtom(part, at, scope, field);
 }
 

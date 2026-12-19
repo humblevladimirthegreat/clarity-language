@@ -3160,7 +3160,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "36e1efb51a4c",
+    "hash": "51600bcc9c2d",
     "reads": [
       "src/parse/word.peggy",
       "tsconfig.json"
@@ -4919,7 +4919,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "a13debe43d07",
+    "hash": "629e59a6f7bd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6782,7 +6782,7 @@
     "tracked": true
   },
   "src/parse/word-grammar.test.ts": {
-    "hash": "381e15f27a43",
+    "hash": "48a827235767",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -6797,6 +6797,13 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/word-shape-rules.test.ts": {
+    "hash": "4efa5ecd6f9c",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true

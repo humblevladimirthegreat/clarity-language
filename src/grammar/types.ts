@@ -588,7 +588,8 @@ export type ShapeAtom = { name?: string } & (
  * - `followedBy`, `notFollowedBy`: a lookahead, which reads nothing: the part does, or does not, match from here on;
  * - `capture`: the part, its text kept under its `name` for the fields;
  * - `check`: a named function ({@link WordShape}), a predicate on the word, the place reached and the parts read so
- *   far, which reads nothing.
+ *   far, which reads nothing; `of`, the parts read before it whose values the grammar's function takes, in order (the
+ *   generated rule calls `numericBodyOk(stem)`).
  *
  * The word's end, `WordEnd` in the word grammar, is `{ notFollowedBy: { rest: true } }`: no letter follows.
  */
@@ -601,7 +602,7 @@ export type ShapePart =
   | { followedBy: ShapePart }
   | { notFollowedBy: ShapePart }
   | { capture: ShapePart; name: string }
-  | { check: string };
+  | { check: string; of?: string[] };
 
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
