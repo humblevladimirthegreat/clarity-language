@@ -12,8 +12,10 @@ import type { LeftOut } from "../../interpret/translate-types.js";
 import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
 import type { ClassifyTables } from "../../parse/classify.js";
+import { project } from "../../realize/meaning.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, rootOf, wordLeaf } from "../../realize/words.js";
+import { questionFor, type Question } from "./question.js";
 
 /** What a tool call does: read a file, write one, run a command, send a message. */
 export type ActionClass = "read" | "write" | "run" | "send";
@@ -68,6 +70,8 @@ export type PermissionResult = {
   basis: Basis;
   /** The act as Ageben, when it could be written. */
   act?: string;
+  /** On `ask`, the question to put to the person, or the realizer's gap (docs/meta/agent-permissions.md#the-question). */
+  question?: Question;
   /** `sayStands`'s verdict, and the last test that set a say word aside. */
   say?: SayVerdict;
   test?: SayTest;
@@ -256,5 +260,6 @@ export async function checkPermission(turns: readonly Turn[], call: ToolCall, op
   const out: PermissionResult = { ...verdictFor(s, options.silence ?? "deny"), act: act.ageben, say: s.verdict, records: recordsOf(log, s), unread: all };
   if (s.test) out.test = s.test;
   if (s.verdict === "beyond") out.reason = s.left.filter(isAct).map(named).join("; ");
+  if (out.verdict === "ask") out.question = questionFor(project([act.reading], tables)[0]!, tables);
   return out;
 }
