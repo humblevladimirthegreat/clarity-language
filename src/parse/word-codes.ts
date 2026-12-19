@@ -8,10 +8,10 @@
 import { invariant } from "../assert.js";
 import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import type { SetName } from "../grammar/sets.generated.js";
-import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
+import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
 
 /** One set of the code table, or several tried in order. */
-export type CodeSets = SetName | readonly SetName[];
+export type CodeSets = CodeSetName | readonly CodeSetName[];
 
 /**
  * Where a word is read or written: its role letter, which a row's `after` must hold; and the overlay rows keyed by
@@ -19,7 +19,7 @@ export type CodeSets = SetName | readonly SetName[];
  */
 export type CodeSite = { readonly pos?: string; readonly overlays?: ReadonlyMap<string, unknown> };
 
-const setsOf = (sets: CodeSets): readonly SetName[] => (typeof sets === "string" ? [sets] : (sets as readonly SetName[]));
+const setsOf = (sets: CodeSets): readonly CodeSetName[] => (typeof sets === "string" ? [sets] : (sets as readonly CodeSetName[]));
 
 /** Each table's rows by set, built once per table. */
 const rowsBySet = new WeakMap<readonly CodeSetRow[], ReadonlyMap<string, CodeSetRow>>();
@@ -34,7 +34,7 @@ export function codeRow(set: string, table: readonly CodeSetRow[] = CODE_TABLE):
 }
 
 /** The sets of a part that spell their members themselves (no `same`), in the table's order: those a code is read and spelled through. */
-export function codeSets(part: CodePart, table: readonly CodeSetRow[] = CODE_TABLE): SetName[] {
+export function codeSets(part: CodePart, table: readonly CodeSetRow[] = CODE_TABLE): CodeSetName[] {
   return table.filter((row) => row.part === part && row.same === undefined).map((row) => row.set);
 }
 
@@ -45,7 +45,7 @@ const placedAt = (row: CodeSetRow, at: CodeSite | undefined): boolean => row.aft
 const holds = (inventory: FormInventory, set: string): boolean => Object.hasOwn(inventory.sets, set) && Object.hasOwn(defaultFormInventory().sets, set);
 
 /** The set and job of a spelling in `inventory`, in the first of `sets` that holds it; undefined when none does. */
-export function formJob(sets: CodeSets, form: string, inventory: FormInventory): { set: SetName; job: string } | undefined {
+export function formJob(sets: CodeSets, form: string, inventory: FormInventory): { set: CodeSetName; job: string } | undefined {
   for (const set of setsOf(sets)) {
     if (!Object.hasOwn(inventory.sets, set)) continue;
     const job = jobOfFormIn(inventory, set, form);
@@ -55,7 +55,7 @@ export function formJob(sets: CodeSets, form: string, inventory: FormInventory):
 }
 
 /** The set and job a code names (its spelling in the default inventory), in the first of `sets` that holds it. */
-export function codeJob(sets: CodeSets, code: string): { set: SetName; job: string } | undefined {
+export function codeJob(sets: CodeSets, code: string): { set: CodeSetName; job: string } | undefined {
   return formJob(sets, code, defaultFormInventory());
 }
 
@@ -79,8 +79,8 @@ export function readCode(sets: CodeSets, form: string, inventory: FormInventory,
  * `sense` or `rootEnding` member with its ending as a code), and its set; undefined when none holds it at `at`. A
  * `sense` member read with the overlay rows must have a row on the site's letter, one that respells the code first.
  */
-export function codeMember(sets: CodeSets, code: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): { set: SetName; member: string } | undefined {
-  let same: { set: SetName; member: string } | undefined;
+export function codeMember(sets: CodeSets, code: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): { set: CodeSetName; member: string } | undefined {
+  let same: { set: CodeSetName; member: string } | undefined;
   for (const set of setsOf(sets)) {
     const row = codeRow(set, table);
     if (!placedAt(row, at) || !holds(inventory, set)) continue;
@@ -109,6 +109,16 @@ export function spellCode(sets: CodeSets, code: string, inventory: FormInventory
   return part === "sense" || part === "rootEnding" ? endingWritten(code, inventory, table) : code;
 }
 
+/**
+ * How `inventory` writes the role letter whose code is `pos` (`z`, `th`), by the `roleLetter` row: the first letter of a
+ * word the realizer or the glosser builds for the word parser to read. An error for a code no role letter has.
+ */
+export function spellRole(pos: string, inventory: FormInventory): string {
+  const found = codeMember(codeSets("roleLetter"), pos, inventory);
+  invariant(found, () => `no role letter has the code ${pos}`);
+  return found.member;
+}
+
 /** A series and ending code (`ual`), its series and its ending spelled as `inventory` spells them. */
 function partsSpelled(code: string, inventory: FormInventory, table: readonly CodeSetRow[]): string {
   const split = /^([aeiou]*)(.*)$/.exec(code)!;
@@ -123,12 +133,12 @@ function endingWritten(form: string, inventory: FormInventory, table: readonly C
 }
 
 /** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
-export function actWordJob(form: string, inventory: FormInventory): { set: SetName; job: string } | undefined {
+export function actWordJob(form: string, inventory: FormInventory): { set: CodeSetName; job: string } | undefined {
   return formJob(codeSets("word"), form, inventory);
 }
 
 /** The set and job an act word's code names; undefined for a code no act word has. */
-export function actCodeJob(series: string, ending: string): { set: SetName; job: string } | undefined {
+export function actCodeJob(series: string, ending: string): { set: CodeSetName; job: string } | undefined {
   return codeJob(codeSets("word"), `y${series}${ending}`);
 }
 

@@ -85,6 +85,8 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
       return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", word.family.series + (word.ending ?? ""), tables, word.pos ?? "") : undefined);
     case "hook":
       return (word, tables) => spelled("hook", hookCode(word), tables);
+    case "roleLetter":
+      return (word, tables) => spelled("roleLetter", word.pos, tables);
     default:
       return assertNever(row.part);
   }
