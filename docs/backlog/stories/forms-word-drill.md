@@ -18,6 +18,8 @@
 ---
 Split from `forms-word-grammar` on 2026-12-19, cut by the user at its eighth phase: that story landed the generated word grammar (`forms-word-grammar.md#definition-of-done`), and this one makes the drill report every spelling set row-driven and brings it into `npm test`, as `forms-from-rows.md#the-drill` and `forms-from-rows.md#word-grammar` design it. It waits on `forms-code-table`, so each set it opens is a row of that table rather than a code function, a shape, a slot part and a spelling call written again.
 
+The role letters (`parser.JOIN_BY_POS`, `parser.STACKED_JOIN_R_POS`, `parser.WORD_PLURAL_CONSTRUCTIONS`) moved to `forms-role-letters` on 2026-12-19 by the user's decision 1, once the trade that made the drill throw was fixed: the engines read and write them by letter, which needs about four phases of its own.
+
 ## Where it stands
 
 At the cut the drill reports row-driven every hook set, every series set, `parser.ENDINGS` and `parser.RESPECTIVELY_ENDINGS`, the act, stance, linker and channel sets, and the sets of the drill's first baseline; `parser.SPAN_VOWELS` reports `no-trade` (made of nothing a word part shows). Four groups are left, each landable on its own (each set fixed is a whole change):
@@ -31,7 +33,7 @@ Each fix opens its set as a row of the table `forms-code-table` builds: the word
 
 ## Definition of Done
 
-- `npm run forms -- --drill` reports every spelling set as row-driven, and each member it holds back is named with its row.
+- `npm run forms -- --drill` reports every spelling set as row-driven but the three role-letter sets `forms-role-letters` takes, and each member it holds back is named with its row.
 - Each set this story opens is read and spelled through the table of `forms-code-table`, by a row and no other code, unless the table cannot state its shape and the code names why.
 - `npm test` runs the drill on a sample of sets within the test cost budget, and the full drill stays a command.
 - [Grammar tables](../../meta/grammar-tables.md) describes the drill as it reads the sets (by code, `placedAfter`, `hostSet`).
