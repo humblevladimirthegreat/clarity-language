@@ -13,6 +13,7 @@ Each new optional field on a story's record or a `spent` entry raises the store 
 - `a5d7da1d0` (version 13): `lastMark`, `last` on a record;
 - `eb16581aa` (version 15): `stepCellsField`, `cells` on a `spent` entry;
 - `ba640ecb5` (version 16, `runner-idle-and-pause` C7): `interruptedMark`, `interrupted` on a `spent` entry, with 25 modules recorded again, and recorded again after the rebase that met `eb16581aa`'s raise to the same version.
+- *runner-pause-now C1: a pause may hold now and a running life gateOwed (store version 17)…* (version 17): `pauseNowAndGateOwed`, `now` on a pause and `gateOwed` on a running life, with 26 modules recorded again and the version pinned in `scripts/lib/backlog-store-startup.test.ts` raised by hand.
 
 Each raise also makes a live runner reload at the merge.
 

@@ -66,6 +66,7 @@ None.
 - `endStoryPhase(root, id, { transport, … })` in `scripts/lib/run-queue-procs.ts` is what `deps.endPhase` calls; `killStory(id)` ends the process groups `track(child, id)` names. Today under `session` it only cancels the launches, so a gate's processes would run on: C3 fixes that.
 - `npm run -s typecheck` does not type the test files; the full `verify`'s `tsc` job does.
 - Approach check: preflight: kept, the map builds one end and one watch that every step uses, not a case per step.
+- Approach check: root-cause idea `optional-record-field-version-raise.md` (phase 1 added C1's version 17 to its cases): kept, no cluster left raises the store version again.
 
 ## Decisions settled
 
