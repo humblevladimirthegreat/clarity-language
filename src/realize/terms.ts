@@ -521,7 +521,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   }
   const root = oneRoot(term, tables);
   if (built === "ability") {
-    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${ending}`, tables) : undefined;
+    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${endingCodeSpelling(ending ?? "", tables.inventory)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
     return able;
   }

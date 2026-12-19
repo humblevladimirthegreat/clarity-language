@@ -23,7 +23,7 @@ function resumeKind(pos: Pos | undefined): string | undefined {
  */
 export function bindContent(ctx: Ctx, pronoun: LexWord): void {
   const holder = holderRoots(pronoun);
-  const stem = holder.length > 0 ? holder.join("x") : wholeStem(pronoun);
+  const stem = holder.length > 0 ? holder.join("x") : wholeStem(pronoun, ctx.inventory);
   const sense = pronoun.resumeSense;
   const matches = (item: Antecedent) => item.kind === "content" && item.stem === stem && (!sense || item.sense === sense);
   const kind = resumeKind(pronoun.pos);

@@ -29,7 +29,7 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory } from "./word-codes.js";
+import { codeInventory, endingCodeSpelling } from "./word-codes.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -221,14 +221,16 @@ export function numberBodyKey(stem: NumberStem): string {
 /**
  * The whole stem of a word: its letters between the role letter and the ending (`odoga` of
  * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
- * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)).
+ * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)). The word
+ * parser gives the ending as its code, so the ending cut off is that code as `inventory` writes it.
  */
-export function wholeStem(word: MorphWord): string {
+export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   let body = word.raw;
   const prefix = word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? "");
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
-  const ending = `${word.ending ?? ""}${word.resumeSense ?? ""}`;
+  const code = `${word.ending ?? ""}${word.resumeSense ?? ""}`;
+  const ending = code && endingCodeSpelling(code, inventory);
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
   // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
@@ -253,13 +255,13 @@ function contentRoots(word: LexWord): string[] {
 }
 
 /** The event stem a role compound names, or that a later role compound **-r** can name (roles.md#role-compounds). */
-function roleStem(word: LexWord): string | undefined {
+function roleStem(word: LexWord, inventory: FormInventory): string | undefined {
   const family = word.family;
   if (family.kind === "x" && family.xFamily === "role") return family.rightRoots?.join("x");
-  if (word.reading === "joinRelation") return contentRoots(word).length > 0 ? wholeStem(word) : undefined;
-  if (family.kind === "content" && word.pos && ROLE_FRAME_POS.has(word.pos)) return wholeStem(word);
+  if (word.reading === "joinRelation") return contentRoots(word).length > 0 ? wholeStem(word, inventory) : undefined;
+  if (family.kind === "content" && word.pos && ROLE_FRAME_POS.has(word.pos)) return wholeStem(word, inventory);
   if (family.kind === "x" && family.xFamily === "compound" && word.pos && ROLE_FRAME_POS.has(word.pos)) {
-    return wholeStem(word);
+    return wholeStem(word, inventory);
   }
   return undefined;
 }
@@ -329,10 +331,10 @@ export function isGenericPronoun(word: LexWord): boolean {
 }
 
 /** Who a topic word or a name picks out: its whole stem, plus `-x` for a group. */
-function topicKeyOf(word: LexWord): string {
+function topicKeyOf(word: LexWord, inventory: FormInventory): string {
   const family = word.family;
   if (family.kind === "writingSpan") return `span:${family.bracket}:${family.payload}${word.plural ? "+x" : ""}`;
-  return `${wholeStem(word)}${word.plural ? "+x" : ""}`;
+  return `${wholeStem(word, inventory)}${word.plural ? "+x" : ""}`;
 }
 
 /** Identity of a name (`-n`): its roots, plus `-x` for a group. */
@@ -419,7 +421,7 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
     }
   }
   if (effect === "clear") endSlots(ctx, linkerEnglish(word, ctx.inventory) === "by-the-way" ? "byTheWay" : "next");
-  else ctx.topic = { word, key: topicKeyOf(word) };
+  else ctx.topic = { word, key: topicKeyOf(word, ctx.inventory) };
   harvest(ctx, word);
 }
 
@@ -517,7 +519,7 @@ function enterLeft(ctx: Ctx, utterance: Utterance): void {
 
 function bindRole(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
-  const stem = roleStem(pronoun);
+  const stem = roleStem(pronoun, ctx.inventory);
   const part = family.kind === "x" ? family.part : undefined;
   const antecedent = bindLatest(ctx.antecedents, (item) => item.kind === "roleFrame" && item.stem === stem);
   ctx.anaphors.push({ pronoun, kind: "role", part, antecedent });
@@ -730,10 +732,10 @@ function harvest(ctx: Ctx, word: LexWord): void {
   }
 
   if (contentRoots(word).length > 0) {
-    ctx.antecedents.push({ kind: "content", word, stem: wholeStem(word), sense: sensePinned(ctx, word) });
+    ctx.antecedents.push({ kind: "content", word, stem: wholeStem(word, ctx.inventory), sense: sensePinned(ctx, word) });
   }
 
-  const rStem = roleStem(word);
+  const rStem = roleStem(word, ctx.inventory);
   if (rStem) {
     ctx.antecedents.push({ kind: "roleFrame", word, stem: rStem });
   }

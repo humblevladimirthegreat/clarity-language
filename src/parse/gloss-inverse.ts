@@ -18,7 +18,7 @@ import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { ParseResult } from "./types.js";
 import { GlossLabelError, type MorphGlossContext } from "./morph-gloss-tables.js";
-import { parseWords } from "./word.js";
+import { parseWord, parseWords } from "./word.js";
 import { endingCodeSpelling, endingWrittenForm, hookedJoinHookSpellings } from "./word-codes.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
@@ -259,7 +259,9 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
     ),
     ...hookedJoinHookSpellings(tables.inventory),
   ])];
-  const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
+  // A join's ending is a code, written as the inventory spells it (`zexam` *at and*, `zexan` when -m is written -n).
+  const [l, m, r] = ["l", "m", "r"].map((code) => endingCodeSpelling(code, tables.inventory));
+  const joins = indexSeries(tables.inventory).flatMap((series) => [`${series}${l}`, `${series}${m}`, `${series}${r}`, `${series}${r}x`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
@@ -290,15 +292,27 @@ function indexSayForms(index: GlossIndex, tables: ClassifyTables): void {
 }
 
 /**
+ * A listed hook compound's stem as `inventory` writes it. One the word parser reads as a root and an ending
+ * (`owurolul`: `owurolu` and **-l**) ends in that ending's code, spelled as the inventory spells it; one it reads as a
+ * cited root and a hook (`owuroluel`: `owurol` and `uel`) ends in its hook, written whole.
+ */
+export function listedCompoundForm(stem: string, inventory: FormInventory): string {
+  if (parseWord(`z${stem}`).family.kind !== "content") return stem;
+  return stem.slice(0, -1) + endingCodeSpelling(stem.slice(-1), inventory);
+}
+
+/**
  * One content root under each role letter (and `gl-` / hosted `bl-`) and **-l/-m/-n**. A listed hook compound
  * (`owurolul`, hook-compounds.md) already ends in its hook, so it takes no ending; as a stem it is the compound less
  * its last letter, which a built word's ending then supplies (`guoxowurolul`).
  */
 export function indexRootForms(index: GlossIndex, root: string, tables: ClassifyTables): void {
   const hooked = /[lmn]$/.test(root);
+  // A listed compound's last letter is an ending code, written as the inventory spells it (`listedCompoundForm`).
+  const written = hooked ? listedCompoundForm(root, tables.inventory) : root;
   for (const ending of hooked ? [""] : glossEndings(tables.inventory)) {
     for (const prefix of [...POS, "gl", "bl", ""]) {
-      const surface = `${prefix}${root}${ending}`;
+      const surface = `${prefix}${written}${ending}`;
       const gloss = glossOne(surface, tables, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);

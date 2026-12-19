@@ -4,7 +4,7 @@
  * reader copies into its `values` (`bracket`, `marks`, `close`, `payload`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { glossToAgeben, seriesGlossIndex } from "../parse/gloss-inverse.js";
+import { glossToAgeben, seamGloss, seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
 import { claimGloss } from "./claim.js";
@@ -44,12 +44,22 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
   const { label, close } = spanLabel(values);
   const words = payload.split(/\s+/).filter(Boolean);
   const named = label.startsWith("NAME.CITE") && words.every((word) => /^[a-z]+$/.test(word));
-  const capital = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+  const capital = (word: string): string => (tables ? nameLabel(word, tables) : `${word.charAt(0).toUpperCase()}${word.slice(1)}`);
   // A plain cite of one name citation (spans-as-words.md: `glegon d[onuren]`, `CITE[Onuren]`) is that name, the gloss
   // its words read as; any other plain cite is quoted.
   const citedName = !named && label === "CITE" && tables && words.length === 1 && /^[a-z]+$/.test(words[0]!) && spellsAs(capital(words[0]!), words[0]!, tables);
   const inner = named ? words.map(capital).join(" | ") : citedName ? capital(words[0]!) : `"${payload}"`;
   return `${pos}-${label}[${inner}]${close}`;
+}
+
+/**
+ * The name a written word glosses as (`onuren` → `Onuren`): the gloss the tables read it as when that is a name, so a
+ * word whose ending the inventory spells otherwise is labelled by its code (`onurel` → `Onuren` when the inventory
+ * writes the name ending `l`); else the word capitalized.
+ */
+export function nameLabel(word: string, tables: ClassifyTables): string {
+  const gloss = seamGloss(word, tables);
+  return gloss && /^[A-Z][a-z]*$/.test(gloss) ? gloss : `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 }
 
 /** Whether `gloss` spells as `word` alone. */

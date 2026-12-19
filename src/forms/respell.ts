@@ -61,8 +61,18 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
   const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
   const next = hookWord ?? to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
-  if (next === undefined || next === part.value) return part.letters;
+  if (next === undefined || next === part.value) return seamHook && !joinHook && part.slot === "hook" ? prefixZone(part.letters, to) : part.letters;
   return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
+}
+
+/**
+ * A hook prefix's hook as `to` spells it when the hook itself is not traded: an `m` before the seam is the hook's
+ * **-m** (hook-compounds.md#hook-prefixes: `gemxohahal` *near the house*), which the word grammar reads as the abstract
+ * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
+ */
+function prefixZone(letters: string, to: Inventory): string {
+  const zone = letters.endsWith("m") ? to.slots.ending?.get("m") : undefined;
+  return zone === undefined ? letters : letters.slice(0, -1) + zone;
 }
 
 /**

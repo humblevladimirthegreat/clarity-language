@@ -15,6 +15,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { tryParseWord } from "../parse/try-parse.js";
 import { wordParserFor } from "../parse/word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -35,7 +36,7 @@ import {
   type PartIndex,
 } from "./drill-sets.js";
 import { type FormInventory, membersByJob, movedFormInventory } from "./inventory.js";
-import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -131,12 +132,15 @@ function wordTrade(text: string, to: Inventory): Map<string, string> {
 
 /**
  * A default value as the traded inventory would give it: each run of letters that is a word the trade respells (the
- * text's own words, and the realized spelling's) written as the trade spells it.
+ * text's own words, and the realized spelling's) written as the trade spells it. A quoted span the text does not hold
+ * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
+ * it stays as it is.
  */
-function forward(value: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
+function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
-  return value.replace(/[a-z]+/g, (run) => words.get(run) ?? run);
+  const respell = (part: string) => part.replace(/[a-z]+(?:'[a-z]+)*/g, (run) => words.get(run) ?? run);
+  return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
 }
 
 /** What one drill run shares across sets: the default tables, the corpus, its index, its default values. */
@@ -250,7 +254,7 @@ async function firstDifference(
   for (const stage of DRILL_STAGES) {
     const before = (defaults[stage] ??= await stageValue(stage, item.text, ctx.tables));
     const after = await stageValue(stage, respelled, tables);
-    const expected = forward(before, trade, to);
+    const expected = forward(before, item.text, trade, to);
     if (expected !== after) return { stage, expected, got: after };
     if (stage === "parse" && (item.kind === "reject" || before.startsWith("reject "))) return undefined;
   }
@@ -270,7 +274,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const tables = tradedTables(set, cycleOf(traded), ctx);
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
-    if (respelled === item.text) continue;
+    if (respelled === item.text || hasUnreadWord(item.text)) continue;
     result.texts += 1;
     const diff = await firstDifference(item, respelled, inventory, tables, ctx);
     if (!diff) continue;
@@ -280,6 +284,16 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
     else result.rest?.push(entry);
   }
   return result;
+}
+
+/**
+ * Whether a text holds a word the word parser rejects, outside a span (which may quote a fragment): the respeller
+ * cannot read it, so no trade says how it is spelled (`zoxuan`, a hooked join on **-n**, is `zoxual` when **-n** is
+ * written **-l**, but the respeller leaves it as written, which the traded parser reads as **-m**), and the drill leaves
+ * the text out.
+ */
+function hasUnreadWord(text: string): boolean {
+  return textWords(text).some(({ word, inSpan }) => !inSpan && !tryParseWord(word));
 }
 
 /** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */

@@ -6,7 +6,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { endingCodeSpelling, endingWrittenForm, hookCodeSpelling, overlayCodeSpelling, joinCodeSpelling, pronounCodeSpelling } from "../parse/word-codes.js";
-import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { fillAskGloss, indexRootForms, listedCompoundForm, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -89,10 +89,11 @@ export function wordLeaf(surface: string, tables: ClassifyTables): string | unde
 
 /**
  * The leaf gloss of a listed hook compound under `pos` (hook-compounds.md#hook-compounds: `vowurolul`, `v-leave`): its
- * stem already ends in its hook, so the form is the role letter and the stem.
+ * stem already ends in its hook, so the form is the role letter and the stem, its last letter the ending as the
+ * inventory spells it.
  */
 export function listedLeaf(pos: string, stem: string, tables: ClassifyTables): string | undefined {
-  return formsOf(stem, tables).get(`${pos}${stem}`);
+  return formsOf(stem, tables).get(`${pos}${listedCompoundForm(stem, tables.inventory)}`);
 }
 
 /** A root's glossed forms, form → leaf gloss, from the gloss index. */
