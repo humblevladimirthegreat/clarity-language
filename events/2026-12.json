@@ -102739,5 +102739,269 @@
       "id": "search-core",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T00:38:35.555Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:38:35.542Z",
+      "id": "search-inspect",
+      "kind": "taken-up"
+    },
+    "seq": 5498,
+    "subject": {
+      "id": "search-inspect",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:36.392Z",
+    "by": "runner",
+    "command": {
+      "id": "search-inspect",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5499,
+    "subject": {
+      "id": "search-inspect",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:36.517Z",
+    "by": "runner",
+    "command": {
+      "id": "search-inspect",
+      "kind": "run-started"
+    },
+    "seq": 5500,
+    "subject": {
+      "id": "search-inspect",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:42:58.129Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-words-spelled-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 1.7
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.7
+      }
+    },
+    "seq": 5501,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:42:58.157Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:42:58.150Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "rebase",
+      "tip": "e07ed1b95231630c3318b093142d85497bdc4331"
+    },
+    "seq": 5502,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:42:58.244Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:42:58.237Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "rebase",
+      "tip": "65199a18028d927d87560a9f442f05edb58efaf7"
+    },
+    "seq": 5503,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:42:59.681Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:42:59.673Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "verify",
+      "tip": "5fcd84cbd1456ad032bd863d8b0c36f5ec351ad2"
+    },
+    "seq": 5504,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:45:19.102Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-words-spelled-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5505,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:45:19.153Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:45:19.145Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "merge",
+      "tip": "5fcd84cbd1456ad032bd863d8b0c36f5ec351ad2"
+    },
+    "seq": 5506,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:45:19.332Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:45:19.324Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "edc03725bb802762bac8888f5c2e9d483a7b32b5",
+      "step": "fold",
+      "tip": "5fcd84cbd1456ad032bd863d8b0c36f5ec351ad2"
+    },
+    "seq": 5507,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:45:19.670Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:45:19.661Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "edc03725bb802762bac8888f5c2e9d483a7b32b5",
+      "step": "cleanup",
+      "tip": "5fcd84cbd1456ad032bd863d8b0c36f5ec351ad2"
+    },
+    "seq": 5508,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:45:20.110Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 45,
+        "lines": {
+          "backlog": {
+            "added": 81,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 463,
+            "moved": 1,
+            "removed": 307
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 4,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 37,
+            "moved": 0,
+            "removed": 26
+          },
+          "test": {
+            "added": 77,
+            "moved": 0,
+            "removed": 12
+          }
+        },
+        "lines_added": 662,
+        "lines_modified": 251,
+        "lines_removed": 347
+      },
+      "id": "forms-words-spelled-once",
+      "kind": "done"
+    },
+    "seq": 5509,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
   }
 ]
