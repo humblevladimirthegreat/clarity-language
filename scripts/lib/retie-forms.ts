@@ -12,10 +12,12 @@ import { join, relative } from "node:path";
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
 import { parseFormsMap } from "../../src/forms/map.js";
 import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieResult } from "../../src/forms/retie.js";
+import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { SOURCE_RETIE_SKIP_RE } from "../../src/retie/source.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
+import { pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
 import { commonEnglish } from "./retie-steps.ts";
 
 /** Source the closed-form retie never reads: the inventories themselves and the forms tools, which hold both spellings. */
@@ -25,6 +27,19 @@ export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), jo
 export type FormsRetieInputs = { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[] };
 
 export type FormsRetieOptions = { mapPath: string; write: boolean; force: boolean };
+
+/**
+ * The heading ids a respelling moves, as a link map (`page.md#old` → `page.md#new`): a heading that spells a moved
+ * form (`### Only when / never (`hal`)`) takes its slug from the spelling. Pinned `{#id}` ids never move.
+ */
+export function headingIdMoves(pages: readonly { file: string; before: string; after: string }[]): Map<string, string> {
+  const linkMap = new Map<string, string>();
+  for (const { file, before, after } of pages) {
+    const page = pageKeyOf(file);
+    for (const [from, to] of headingIdRenames(before, after)) linkMap.set(`${page}#${from}`, `${page}#${to}`);
+  }
+  return linkMap;
+}
 
 /** Runs the closed-form retie; throws (exit 1) on `--write` with a blocking line and no `--force`, or a map already applied. */
 export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieInputs): Promise<void> {
@@ -78,13 +93,18 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   // Pages and fixtures (each fixture line a code span), every word they hold before the retie collected.
   const wordsSeen = new Set<string>();
   const fixtures = new Set(inputs.fixtureFiles);
+  const respelledPages: { file: string; before: string; after: string }[] = [];
   for (const file of inputs.markdownFiles) {
     const raw = readFileSync(file, "utf8");
     const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
     const result = respellMarkdownForms(page, ctx, wordsSeen);
     report(file, page, result);
     if (result.changes.length > 0) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : result.text });
+    if (result.changes.length > 0 && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: result.text });
   }
+  // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
+  const idMoves = headingIdMoves(respelledPages);
+  for (const [from, to] of idMoves) console.log(`anchor  ${from} → ${to}`);
   // A moved whole word whose new spelling a page already uses for a word that does not move.
   for (const [from, to] of ctx.inventory.words) {
     if (!ctx.inventory.words.has(to) && wordsSeen.has(to)) block(`collision  ${to}  ${from} moves to ${to}, which the pages already spell for a word that does not move`);
@@ -109,13 +129,18 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
     if (result.text !== original) written.push({ file, text: result.text });
   }
 
-  const summary = `${total} respellings in ${written.length} files; ${reviews} to review; ${warnings} warning; ${blocking} blocking`;
+  const relinks = (write: boolean) => (idMoves.size === 0 ? [] : rewriteRepo(idMoves, new Map(), { skip: new Set(), write }));
+  const relinkCount = (files: ReturnType<typeof relinks>) => files.reduce((sum, { changes }) => sum + changes.length, 0);
+  const summary = `${total} respellings in ${written.length} files; ${idMoves.size} heading ids moved; ${reviews} to review; ${warnings} warning; ${blocking} blocking`;
   if (!options.write) {
-    console.log(`Dry-run: ${summary}. Pass --write to apply.`);
+    const files = relinks(false);
+    console.log(`Dry-run: ${summary}; ${relinkCount(files)} links to them in ${files.length} files. Pass --write to apply.`);
     return;
   }
   if (blocking > 0 && !options.force) throw new Error(`Not written: ${summary}. Fix the map or pass --force.`);
   for (const { file, text } of written) writeFileSync(file, text);
+  const relinked = relinks(true);
+  for (const { file, changes } of relinked) for (const change of changes) console.log(`${file}  anchor  ${change.from} → ${change.to}`);
   writeFileSync(options.mapPath, `${JSON.stringify({ ...(JSON.parse(mapText) as object), appliedAt: new Date().toISOString() }, null, 2)}\n`);
   console.log(`Wrote ${summary}. Stamped ${rel(options.mapPath)} as applied.`);
   // Files generated from the inventories, then blocks generated from the rows and the data: written again from the
