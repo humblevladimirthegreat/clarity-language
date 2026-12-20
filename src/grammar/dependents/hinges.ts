@@ -97,6 +97,16 @@ export const grammar = {
       reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ovam" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: {
+        fn: "soResult",
+        table: {
+          row: 90,
+          title: "*So that* `thovam`: your own aim for the event, the outcome not claimed",
+          keys: "`overlay:clause_hinge:th` with gloss `so-that` (`thovam`, frame:hinge), alone in the clause",
+          anchors: "`dependents.md#so-that`, `dependents.md#hinges`",
+          program: "`holds(Out) :- on(Id).` and the marker `holds(aim(Out, Res)) :- on(Id).`, your own aim that the event `Out` bring about the outcome `Res`, the clause after `blarl`, which is not claimed (\"Unlike `thahum`, it does not claim the outcome happened\"; `zazozon vowurol thovam blarl zalazun vehohel.`: `holds(owuro(z(azozo)))` and `holds(aim(owuro(z(azozo)),ehohe(z(alazu))))`). No rule derives anything from the marker, and it clashes with nothing. A `bl-` word in place of `blarl`, a question's blank, and what row 79 leaves stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },

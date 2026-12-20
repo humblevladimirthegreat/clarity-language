@@ -40,6 +40,23 @@ describe("translate: row 79, the result hinge `hahom` (more-hinges.md#result-hin
   });
 });
 
+describe("translate: row 90, *so that* `thovam` (dependents.md#so-that)", () => {
+  it("claims the event and your aim for the outcome, not the outcome", async () => {
+    const text = "zazozon vowurol thovam blarl zalazun vehohel.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["owuro(z(azozo))", "aim(owuro(z(azozo)),ehohe(z(alazu)))"]) assert.match(t.program, rule(head));
+    assert.doesNotMatch(t.program, rule("ehohe(z(alazu))"));
+    // "Unlike `thahum`, it does not claim the outcome happened."
+    assert.equal(await ask([text], "zalazun vehohel."), "unknown");
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
+  });
+
+  it("a `bl-` word in place of `blarl` stays left", () => {
+    assert.deepEqual(translate(logOf("zazozon vowurol thovam blalazun."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+  });
+});
+
 describe("translate: row 91, *whereas* `hezem` (dependents.md#hinges)", () => {
   it("claims both facts, with no marker", async () => {
     const text = "zazozon vowurol hezem blarl zalazun vezuvel.";
