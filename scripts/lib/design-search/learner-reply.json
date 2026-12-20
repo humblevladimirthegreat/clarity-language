@@ -1,0 +1,29 @@
+{
+  "draft": {
+    "text": "",
+    "structured": {
+      "paragraph": "A sentence that asks is opened with `yal`, and a sentence that states is opened with `yel`. The word comes first, before anything else in the sentence, and the rest of the sentence keeps its order.",
+      "examples": [
+        { "ageben": "yal zazozon vowurol.", "english": "Is it a question?" },
+        { "ageben": "yel zazozon vowurol.", "english": "It is so." }
+      ]
+    },
+    "models": ["claude-sonnet-5-5"],
+    "cost": 0.0213,
+    "tokens": { "input": 3410, "output": 220 }
+  },
+  "reader": {
+    "text": "",
+    "structured": {
+      "predictions": [
+        { "sentence": "yal  zazozon vowurol.", "verdict": "accept", "rests_on": "A sentence that asks is opened with `yal`", "english": "Is it a question?" },
+        { "sentence": "yel zazozon vowurol.", "verdict": "accept", "rests_on": "a sentence that states is opened with `yel`", "english": "It is so." },
+        { "sentence": "zazozon yal vowurol.", "verdict": "reject", "rests_on": "The word comes first, before anything else in the sentence" },
+        { "sentence": "vowurol.", "verdict": "reject", "rests_on": "The word comes first, before anything else in the sentence" }
+      ]
+    },
+    "models": ["claude-sonnet-5-5"],
+    "cost": 0.0187,
+    "tokens": { "input": 2960, "output": 310 }
+  }
+}
