@@ -45,7 +45,7 @@ row restrictor.degree | placement | allowed
   template: [clause] degree:w restrictor:h|w
   also cites: very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, special-values.md#special-number-as-verb-and-adverb
   accept: zazozon vowurol welazem hual.
-  teach: zazozon vowurol welazem hual.
+  teach: zazozon vowurol welazem hual. ; zazozon vowurol wamezem hal. ; zazozon wamezem wal guzemel. ; zazozon vowurol wruwul hual. ; zazozon vowurol wrawul har.
 -->
 
 English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Five more fixed words go in the same place.
