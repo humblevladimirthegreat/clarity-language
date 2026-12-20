@@ -8,7 +8,8 @@ import path from "node:path";
 import { pageFile } from "../procedure.ts";
 import { resolveSection } from "./page-section.ts";
 import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
-import { type ProcedurePage, isSelectionError, parsePage, selectTasks } from "./procedure-sections.ts";
+import { invariant } from "../../src/assert.ts";
+import { type ProcedurePage, type Selection, isSelectionError, parsePage, selectTasks } from "./procedure-sections.ts";
 import { headLines } from "./token-report-closure.ts";
 import { isMetaPage, procedureCall } from "./token-report-meta-reads.ts";
 import type { ToolCallRow } from "./token-report-parse.ts";
@@ -211,11 +212,60 @@ function tailFrom(words: string[], count: number): number {
   return Math.max(1, count - headLines(words) + 1);
 }
 
+/** A cut of a print by the command it is piped into: the print's first `lines` lines pass, and `how` is that command as written. */
+type Cut = { lines: number; how: string };
+
+/**
+ * The cut the simple command after a print makes when it reads the print (it names no file): `head -N` (or `-n N`, 10
+ * when it names none) and `sed -n 1,Np` keep the first N lines; null for any other command, or none.
+ */
+function cutOf(words: string[] | undefined): Cut | null {
+  if (!words) return null;
+  const [head, ...args] = words;
+  const how = words.join(" ");
+  if (head === "head") return args.some((a) => a !== "" && !a.startsWith("-") && !/^\+?\d+$/.test(a)) ? null : { lines: headLines(words), how };
+  if (head !== "sed" || sedPrintPaths(words).length > 0) return null;
+  const prints = sedPrints(words);
+  const only = prints.length === 1 ? prints[0]! : null;
+  return only && only.from === 1 && typeof only.to === "number" && args.some((a) => /^-[A-Za-z]*n[A-Za-z]*$/.test(a)) ? { lines: only.to, how } : null;
+}
+
+/**
+ * The last line of the resolver's print of a task selection (`printed` of scripts/procedure.ts: a header line, a blank
+ * line, then the selection's lines) that holds a line of each section the selection prints, by section index. Its
+ * non-blank lines are the kept page lines' non-blank lines in page order: the lead (with `core`) without the task
+ * table, and every printed section, tag lines left out.
+ */
+function printEnds(page: ProcedurePage, selection: Selection, core: boolean): Map<number, number> {
+  const keep = page.lines.map(() => false);
+  if (core) keep.fill(true, 0, page.leadEnd);
+  if (page.taskTable) keep.fill(false, page.taskTable.start - 1, page.taskTable.end);
+  const sectionAt: (number | null)[] = page.lines.map(() => null);
+  for (const k of selection.printed) {
+    const s = page.sections[k]!;
+    keep.fill(true, s.start - 1, s.end);
+  }
+  page.sections.forEach((s, k) => sectionAt.fill(k, s.start - 1, s.end));
+  for (const s of page.sections) if (s.tag) keep[s.tag.line - 1] = false;
+  const kept = page.lines.flatMap((line, i) => (keep[i] && line.trim() !== "" ? [i] : []));
+  const shown = selection.lines.flatMap((line, j) => (line.trim() !== "" ? [j] : []));
+  invariant(kept.length === shown.length, `${page.file}: the task print has ${shown.length} non-blank lines, the kept page lines ${kept.length}`);
+  const ends = new Map<number, number>();
+  kept.forEach((i, at) => {
+    invariant(page.lines[i] === selection.lines[shown[at]!], `${page.file}: the task print's line ${shown[at]! + 1} is not page line ${i + 1}`);
+    const k = sectionAt[i];
+    if (k !== null && k !== undefined) ends.set(k, Math.max(ends.get(k) ?? 0, shown[at]! + 3));
+  });
+  return ends;
+}
+
 /**
  * The misses of one transcript, from its tool calls in order.
  *
  * A task call (`npm run procedure -- PAGE TASK…`) leaves out the sections its selection does not print, on the page as
- * it stands. A section the transcript already holds (a call printed it, or the transcript read it) is never left out.
+ * it stands (with `--no-core`, the core too). A task call piped into a cut (`head -N`, `sed -n 1,Np`: `cutOf`) also
+ * leaves out each section it prints past the print's first N lines, by the call and its cut. A section the transcript
+ * already holds (a call printed it, or the transcript read it) is never left out.
  *
  * A miss is a left-out section that a later call pulls by id (`npm run procedure -- PAGE#ID`; the id may be the
  * section's own or one under it) or reads from the page's file: a Read with an offset or a limit, a `head`, a `tail`, a
@@ -239,13 +289,6 @@ export function transcriptMisses(calls: readonly ToolCallRow[], opts: MissOption
   const leave = (state: PageState, k: number, by: string): void => {
     if (!state.held.has(k)) state.left.set(k, by);
   };
-  /** Leaves out the sections `out` picks and holds the rest. */
-  const split = (state: PageState, out: (k: number) => boolean, by: string): void => {
-    for (let k = 0; k < state.page.sections.length; k++) {
-      if (out(k)) leave(state, k, by);
-      else hold(state, k);
-    }
-  };
   const hold = (state: PageState, k: number): void => {
     state.held.add(k);
     state.left.delete(k);
@@ -267,14 +310,20 @@ export function transcriptMisses(calls: readonly ToolCallRow[], opts: MissOption
   /** The state of the page a resolver argument names. */
   const namedState = (name: string): PageState | null => stateOf(repoPath(pageFile(opts.mainRoot, name), opts.mainRoot));
 
-  const taskCall = (name: string, tasks: string[]): void => {
+  const taskCall = (name: string, tasks: string[], noCore: boolean, cut: Cut | null): void => {
     const state = namedState(name);
     if (!state) return;
-    const selection = selectTasks(state.page, tasks);
+    const selection = selectTasks(state.page, tasks, { core: !noCore });
     if (isSelectionError(selection)) return;
     const printed = new Set(selection.printed);
-    const by = `procedure ${name} ${tasks.join(" ")}`;
-    split(state, (k) => !printed.has(k), by);
+    const by = `procedure ${name} ${tasks.join(" ")}${noCore ? " --no-core" : ""}`;
+    const ends = cut ? printEnds(state.page, selection, !noCore) : null;
+    const isCut = (k: number): boolean => ends !== null && cut !== null && (ends.get(k) ?? 0) > cut.lines;
+    for (let k = 0; k < state.page.sections.length; k++) {
+      if (!printed.has(k)) leave(state, k, by);
+      else if (isCut(k)) leave(state, k, `${by}, cut by ${cut!.how}`);
+      else hold(state, k);
+    }
   };
 
   /**
@@ -325,10 +374,11 @@ export function transcriptMisses(calls: readonly ToolCallRow[], opts: MissOption
       if (from <= 1 && to >= count) readWhole(state, "Read whole", call.n);
       else readLines(state, [[from, to]], `Read lines ${from}-${to}`, call.n);
     } else if (call.name === "Bash" && typeof call.input.command === "string") {
-      for (const words of bashSimpleCommands(oneLine(call.input.command))) {
+      const commands = bashSimpleCommands(oneLine(call.input.command));
+      for (const [i, words] of commands.entries()) {
         const resolver = procedureCall(words);
         const grep = grepCall(words);
-        if (resolver?.kind === "tasks") taskCall(resolver.page, resolver.tasks);
+        if (resolver?.kind === "tasks") taskCall(resolver.page, resolver.tasks, resolver.noCore, cutOf(commands[i + 1]));
         else if (resolver?.kind === "ids") {
           for (const { page, id } of resolver.ids) {
             const state = namedState(page);

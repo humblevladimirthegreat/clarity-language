@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { runProcedure } from "../procedure.ts";
 import { type ProcedurePage, parsePage } from "./procedure-sections.ts";
 import { transcriptMisses } from "./token-report-misses.ts";
 import type { Miss } from "./token-report-misses.ts";
@@ -183,6 +184,20 @@ describe("token-report-misses", () => {
       assert.deepEqual(held, []);
       const twice = misses([procedure("things"), procedure("things write"), procedure("things write"), bash(`sed -n 24p ${THINGS_FILE}`)]);
       assert.deepEqual(twice.map(shape), [[4, THINGS_FILE, "sorting", part(things, "sorting", 1, 5), "sed -n 24p", "procedure things write"]]);
+    });
+
+    it("leaves out a section a task call's print shows past a head or sed cut, and names the call and its cut", () => {
+      // `things sort --no-core` prints a header, a blank line, then Sorting (print lines 3-5) and Filing (7-9).
+      const print = runProcedure(["things", "sort", "--no-core"], root).lines;
+      assert.deepEqual([print.slice(0, 6).includes("How to sort."), print.slice(0, 8).includes("How to file."), print[8]], [true, false, "How to file."]);
+      const cut = misses([procedure("things write"), procedure("things sort --no-core 2>&1 | head -8"), procedure("things#sorting"), procedure("things#filing")]);
+      assert.deepEqual(cut.map(shape), [[4, THINGS_FILE, "filing", size(things, "filing"), "procedure things#filing", "procedure things sort --no-core, cut by head -8"]]);
+      assert.deepEqual(misses([procedure("things write"), procedure("things sort --no-core 2>&1 | head -60"), procedure("things#filing")]), []);
+      // `things sort` prints the core first: its Steps section ends on print line 7.
+      const sed = misses([procedure("things sort 2>&1 | sed -n 1,7p"), procedure("things#steps"), procedure("things#filing")]);
+      assert.deepEqual(sed.map(shape), [[3, THINGS_FILE, "filing", size(things, "filing"), "procedure things#filing", "procedure things sort, cut by sed -n 1,7p"]]);
+      // A cut that reads a file of its own, and a filter between, cut no print.
+      assert.deepEqual(misses([procedure(`things sort --no-core; head -2 ${THINGS_FILE}`), procedure("things sort --no-core | grep -v x | head -3"), procedure("things#filing")]), []);
     });
 
     it("reads no call that failed, no unknown task and no page that is not there", () => {

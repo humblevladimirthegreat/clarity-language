@@ -35,21 +35,29 @@ export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.s
 
 /**
  * One call of the resolver (scripts/procedure.ts) as written: a page alone, which prints its task table; a page
- * and tasks; or sections by id, each with its page. A page is the argument as written, a bare name or a path.
+ * and tasks, with `noCore` when `--no-core` left the page's core out; or sections by id, each with its page. A page
+ * is the argument as written, a bare name or a path.
  */
-export type ProcedureCall = { kind: "table"; page: string } | { kind: "tasks"; page: string; tasks: string[] } | { kind: "ids"; ids: { page: string; id: string }[] };
+export type ProcedureCall = { kind: "table"; page: string } | { kind: "tasks"; page: string; tasks: string[]; noCore: boolean } | { kind: "ids"; ids: { page: string; id: string }[] };
 
 /**
  * The resolver call a simple command makes (`npm run [-s] procedure -- …`), or null: for another command, and for
- * a call that names no page (`--edits`, `--runs`, `--help`) or that the resolver refuses as written.
+ * a call that names no page (`--edits`, `--runs`, `--help`) or that the resolver refuses as written (another flag, or
+ * `--no-core` without PAGE TASK…). A redirect is not among the words (`bashSimpleCommands` drops it).
  */
 export function procedureCall(words: string[]): ProcedureCall | null {
   const [head, ...args] = words;
   if (head !== "npm" || args[0] !== "run" || args.filter((a) => !a.startsWith("-"))[1] !== "procedure" || !args.includes("--")) return null;
-  const named = args.slice(args.indexOf("--") + 1);
+  const after = args.slice(args.indexOf("--") + 1);
+  const noCore = after.includes("--no-core");
+  const named = after.filter((a) => a !== "--no-core");
   const [first, ...rest] = named;
   if (first === undefined || named.some((a) => a.startsWith("-"))) return null;
-  if (!first.includes("#")) return rest.length === 0 ? { kind: "table", page: first } : { kind: "tasks", page: first, tasks: rest };
+  if (!first.includes("#")) {
+    if (rest.length === 0) return noCore ? null : { kind: "table", page: first };
+    return { kind: "tasks", page: first, tasks: rest, noCore };
+  }
+  if (noCore) return null;
   const ids = named.map((word) => ({ page: word.slice(0, word.indexOf("#")), id: word.slice(word.indexOf("#") + 1) }));
   return ids.some(({ page, id }) => page === "" || id === "") ? null : { kind: "ids", ids };
 }
