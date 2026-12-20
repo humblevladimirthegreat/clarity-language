@@ -7,7 +7,8 @@
   "size": 1,
   "defer_until": null,
   "areas": [
-    "tooling"
+    "tooling",
+    "workflow"
   ],
   "kind": "tooling",
   "audit": "review"
@@ -23,26 +24,30 @@ Counts a unit worktree's waits on its parent checkout's lock in a log of their o
   >
   > The cause, on 2026-12-18: `phaseLines` (line 637) counts the rows of `tmp/state/heavy-runs.jsonl` whose checkout is the run worktree or one of its unit worktrees (`runCheckout`, line 625), so a unit's own waits on the heavy lock are counted. The wait that prints that line is another one: `waitForParentLock` (`scripts/engine-diff.ts:369`, called at lines 503 and 553) takes the parent checkout's lock shared with a plain `flock` and logs nothing. Only `logHeavyRun` (`heavy-lock.mjs:873`) writes the log, for runs that take the heavy lock.
 
-**State at the refill (2026-12-19):** holds. `waitForParentLock` is `scripts/engine-diff.ts:393-399` (called at 543 and 634) and still blocks on `flock -s` with no timing or log; `2938eab8d` changed heavy-lock logging but not this function. `logHeavyRun` is `scripts/lib/heavy-lock.mjs:923`, not exported. In `scripts/lib/token-report-story.ts`, `readRunLog` is line 373 (it now takes a list of row kinds, default `[undefined, "test"]`), `phaseLines` 646, the lock string 680. `FlockRun` is declared at `scripts/engine-diff.ts:401`.
+**State at the refill (2026-12-19), checked again 2026-12-20:** holds. `waitForParentLock` is `scripts/engine-diff.ts:393-399`, now called only at line 543, and still blocks on `flock -s` with no timing or log. `logHeavyRun` is `scripts/lib/heavy-lock.mjs:923`, not exported; it already takes a `kind` and a `file`, and writes `runIdentity` (`checkout`), `asked` and `waitedMs`. In `scripts/lib/token-report-story.ts`, `readRunLog` is line 373 (it takes a file name and a list of row kinds, and throws on a row with no `checkout` or `asked`), `readSharedRuns` 368, `runCheckout` 634, `phaseLines` 646, the lock string 680. `phaseLines` is called from `scripts/lib/token-report-retro.ts:210` with `RetroInput.heavyRuns` only.
+
+**The second wait is logged already.** A unit worktree's `heavyLockPath` is its parent's lock (`unitOwner`, `scripts/lib/heavy-lock.mjs:193-198`), so a `verify --changed` in a unit takes the parent's lock shared at `scripts/verify.ts:816` (`holdHeavyLock(REPO_ROOT, { shared: true })`), and `holdLock` logs that hold, its wait included, as a `kind: "shared"` row of `shared-holds.jsonl` (`scripts/lib/heavy-lock.mjs:628`). Those rows never reach the *Phases* line, because `phaseLines` is given heavy runs only. (`readUnitBaseline`, `scripts/lib/unit-baseline.ts:75`, takes no lock; its doc comment saying it does is stale.)
 
 **Settled choices** (the idea's open questions, settled here so the build needs no ruling):
 
-- **The row's shape:** a log of its own, `tmp/state/parent-waits.jsonl`, built with `tmpPath()`, read only by the token report. Seven files read `heavy-runs.jsonl`; a log of its own changes none of them. (The idea recommended it at medium confidence; `readRunLog`'s new `kinds` parameter makes a `kind: "parent"` row cheaper than it was, but the other six readers would still need teaching.)
-- **The `verify --changed` wait:** step 3 checks it; only a wait that blocks gets the same row.
+- **The row's shape:** a log of its own, `parent-waits.jsonl`, read only by the token report. Seven files read `heavy-runs.jsonl`; a log of its own changes none of them. Its rows are `logHeavyRun`'s, `kind: "parent"`, so `readRunLog` reads them unchanged.
+- **Where the log lives:** in the heavy-run log's folder, as `shared-holds.jsonl` and `mem-guard.jsonl` do (`sharedHoldLogPath`, `memGuardLogPath`, `scripts/lib/heavy-lock.mjs:294-317`), so every checkout of the clone writes the one file. Not `tmpPath()`: it resolves from `src/tmp-paths.ts`, so in a unit worktree it names the unit's own `tmp/`, which the token report never reads and which goes with the worktree.
+- **The `verify --changed` wait:** already logged as a shared hold (above); the build shows it, and adds no log for it.
+- **The *Phases* line:** two clauses after the heavy lock's, `parent lock: waited N min over M waits` (the new log) and `shared holds: waited N min over M holds` (`shared-holds.jsonl`), each picked as the heavy rows are: `runCheckout` and `asked` within the phase's launches. `no waits` / `no holds` when there are none.
 
 **The change.**
 
-1. In `scripts/lib/heavy-lock.mjs`, beside `logHeavyRun` (line 923), export `logParentWait({ checkout, parent, waitedMs, command })`, which appends one JSON line to `tmp/state/parent-waits.jsonl`.
-2. In `scripts/engine-diff.ts`, `waitForParentLock` (lines 393-399) times its blocking `flock` and calls `logParentWait` when it waited at all. A test with the fake `FlockRun` (`scripts/engine-diff.ts:401`) in `scripts/engine-diff.test.ts`.
-3. Check whether a scoped check in a unit worktree waits on the parent's baseline in silence (`readUnitBaseline`, `scripts/lib/unit-baseline.ts`, about line 75). If it blocks, time it and log it the same way; if not, say so in the commit message.
-4. In `scripts/lib/token-report-story.ts`, read the new log for the run worktree's unit worktrees (as `runCheckout` picks rows, about line 625) and add `parent lock: waited N min over M waits` to the *Phases* line (`phaseLines`, line 646; the lock string at 680). A test in `scripts/lib/token-report-story.test.ts`.
+1. In `scripts/lib/heavy-lock.mjs`, beside `sharedHoldLogPath` (line 294), export `parentWaitLogPath(root, env, run)`: `parent-waits.jsonl` in the heavy-run log's folder, null outside git. Beside `logHeavyRun` (line 923), export `logParentWait(root, { asked, started })`, which calls `logHeavyRun` with `kind: "parent"`, `ended: started`, no `exit`, and `parentWaitLogPath`'s file. Tests in `scripts/lib/heavy-lock.test.ts` (the path, and a row written to a temporary log through `HEAVY_RUN_LOG`).
+2. In `scripts/engine-diff.ts`, `waitForParentLock` (lines 393-399) times its blocking `flock` and calls `logParentWait` when it blocked; the free-lock, no-flock and no-lock returns log nothing. It takes the clock and the logger as parameters beside `run`, so the test passes fakes. A test with the fake `FlockRun` (`scripts/engine-diff.ts:401`) in `scripts/engine-diff.test.ts`: one row when it waited, none on the three early returns.
+3. In `scripts/lib/token-report-story.ts`, export `readParentWaits(mainRoot)`: `readRunLog(mainRoot, "parent-waits.jsonl", ["parent"])`, with `"parent"` added to `HeavyRun["kind"]`. `phaseLines` takes the parent waits and the shared holds as two more arguments and adds the two clauses of the settled choice. `RetroInput` (`scripts/lib/token-report-retro.ts:201`) gains `parentWaits` and `sharedRuns`, filled where `heavyRuns` is (`scripts/token-report.mjs`), and `[]` in `scripts/lib/git-scenes/token-report-retro.ts:77`. Tests in `scripts/lib/token-report-story.test.ts`: rows of the run worktree's units within a phase counted, rows of another story's checkouts and outside the phase's launches left out, and the `no waits` / `no holds` clauses.
+4. Fix `readUnitBaseline`'s doc comment (`scripts/lib/unit-baseline.ts:74`): it reads the baseline and takes no lock; the shared hold is `verify`'s.
 
-**Files:** `scripts/lib/heavy-lock.mjs`, `scripts/engine-diff.ts`, `scripts/engine-diff.test.ts`, `scripts/lib/unit-baseline.ts` (only if step 3 finds a wait), `scripts/lib/token-report-story.ts`, `scripts/lib/token-report-story.test.ts`.
+**Files:** `scripts/lib/heavy-lock.mjs`, `scripts/lib/heavy-lock.test.ts`, `scripts/engine-diff.ts`, `scripts/engine-diff.test.ts`, `scripts/lib/token-report-story.ts`, `scripts/lib/token-report-story.test.ts`, `scripts/lib/token-report-retro.ts`, `scripts/token-report.mjs`, `scripts/lib/git-scenes/token-report-retro.ts`, `scripts/lib/unit-baseline.ts` (the comment only).
 
 ## Definition of Done
 
-- `npm test -- scripts/engine-diff.test.ts scripts/lib/token-report-story.test.ts`
+- `npm test -- scripts/lib/heavy-lock.test.ts scripts/engine-diff.test.ts scripts/lib/token-report-story.test.ts scripts/lib/token-report-retro.test.ts`
 - `npm test`
 - `npm run verify -- --changed`
 
-**Audit:** moved to review: its `areas` name only `tooling`, but step 4 changes the output format of `token-report --story` (its *Phases* line, and a new log it reads) in `scripts/lib/token-report-story.ts`, which `workflow` owns (`scripts/lib/token-report*` in `scripts/lib/story-areas.ts`), a major change by `backlog.md#areas`; `workflow` is left out.
+**Audit:** review: step 3 changes the output of `token-report --story` (its *Phases* line), on the epic's always-review list (`standing-epics.md#kinds`, *a change to any output*); `areas` now names `workflow`, which owns `scripts/lib/token-report*`.
