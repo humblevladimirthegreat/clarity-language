@@ -64,7 +64,7 @@ import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
-import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
+import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep, stepMissingPrices } from "./lib/run-queue-lines.ts";
@@ -117,16 +117,16 @@ import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
-import { plan, startRun } from "./lib/run-queue-planning.ts";
-import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
-import { endOwedNow, finishMarks } from "./lib/run-queue-stop-now.ts";
+import { countMerge, type PhaseLaunch } from "./lib/run-queue-phases.ts";
+import { endOwedNow } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT, type StopScope } from "./lib/run-queue-modes.ts";
-import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
+import { addUsd, loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
 import { notePending } from "./lib/missing-prices.ts";
+import { usageReport, seqOf, advance, stopped, halt } from "./lib/run-queue-taken-up.ts";
 
 // ── Dependencies ──
 
@@ -238,7 +238,7 @@ export class QueueRun {
   /** The stories stopped in this process: `--resume` clears only a stop recorded before the launch (`resumable`). */
   readonly stoppedNow = new Set<string>();
   /** The story of the last story stop since the last merge, null when none: the next story stop is the runner's (`scopeOf`). */
-  private storyStopped: string | null = null;
+  storyStopped: string | null = null;
   /** Each stop `pickNext` has logged as passed over, by story id and when it was recorded, so it is logged once. */
   private readonly passedStops = new Set<string>();
   /** The last settings read from the store (`refreshLimits`); every key its default until a read finds some. */
@@ -304,7 +304,7 @@ export class QueueRun {
   /** The order each story was first taken up, by id (`seqOf`): its `takenUp` in milliseconds; a story back in a slot keeps its place. */
   readonly seqs = new Map<string, number>();
   /** The latest `takenUp` known, in milliseconds, so a new one comes after it (`nextTakenUp`); null until first needed. */
-  private lastTakenUp: number | null = null;
+  lastTakenUp: number | null = null;
   /** True once a stop in one slot ends the run: every other slot ends at its next boundary with no stop recorded. */
   stopping = false;
   /**
@@ -585,7 +585,7 @@ export class QueueRun {
       try {
         const ended = this.mode.exit(ok, error);
         if (ended !== null) return ended;
-        if (ok || (error instanceof SlotEnd && (error.kind === "stop" || error.kind === "story-stop" || error.kind === "parked"))) this.usageReport(slot.id, this.busy.length + 1);
+        if (ok || (error instanceof SlotEnd && (error.kind === "stop" || error.kind === "story-stop" || error.kind === "parked"))) usageReport(this, slot.id, this.busy.length + 1);
         if (ok) {
           this.merged++;
           // A merge shows the runner can still land a story, so the breaker counts story stops from here.
@@ -908,7 +908,7 @@ export class QueueRun {
    * keeps its first `seq`, so the slots stay in the order their stories were first taken up.
    */
   start(id: string, resumed: boolean, unblocked: boolean): void {
-    const slot: Slot = { id, seq: this.seqOf(id), done: undefined as unknown as Slot["done"] };
+    const slot: Slot = { id, seq: seqOf(this, id), done: undefined as unknown as Slot["done"] };
     // In the list before any of its code runs, so its own first steps see it under way.
     const at = this.busy.findIndex((s) => s.seq > slot.seq);
     this.busy.splice(at < 0 ? this.busy.length : at, 0, slot);
@@ -918,7 +918,7 @@ export class QueueRun {
     slot.done = this.slot
       .run(id, async () => {
         if (unblocked) await carryDecision(this, id);
-        await this.advance(id, resumed);
+        await advance(this, id, resumed);
       })
       .then(
         () => ({ slot, ok: true, error: undefined }),
@@ -1064,45 +1064,11 @@ export class QueueRun {
 
   // ── Order taken up ──
 
-  /**
-   * The order story `id` was first taken up: its record's `takenUp`, in milliseconds, kept across a reload and
-   * `--resume`. A story with none is given one now and written through the store (`writeTakenUp`). Only a story the
-   * mode may write the state of is written (`RunMode.mayWriteState`).
-   */
-  seqOf(id: string): number {
-    const known = this.seqs.get(id);
-    if (known !== undefined) return known;
-    const takenUp = this.get(id).life.takenUp;
-    let seq = takenUp === undefined ? NaN : Date.parse(takenUp);
-    if (Number.isNaN(seq)) {
-      seq = this.nextTakenUp();
-      this.seqs.set(id, seq);
-      if (this.mode.mayWriteState(id)) this.writeTakenUp(id);
-    } else if (this.lastTakenUp !== null) this.lastTakenUp = Math.max(this.lastTakenUp, seq);
-    this.seqs.set(id, seq);
-    return seq;
-  }
-
   /** Writes story `id`'s `seq` as its `takenUp`; a story with a `takenUp` keeps it. */
   writeTakenUp(id: string): void {
     const seq = this.seqs.get(id);
     if (seq === undefined) return;
     this.apply({ kind: "taken-up", id, at: new Date(seq).toISOString() });
-  }
-
-  /**
-   * A new `takenUp`, in milliseconds: now, or just after the latest any open story's record holds, when that is
-   * later (two stories taken up in one millisecond, or a clock that stands still).
-   */
-  private nextTakenUp(): number {
-    if (this.lastTakenUp === null) {
-      const { root } = this.deps;
-      const open = loadBacklog(root, this.deps.now()).stories.filter((s) => s.status !== "done");
-      const stamps = open.map((s) => Date.parse(this.get(s.id).life.takenUp ?? "")).filter((n) => !Number.isNaN(n));
-      this.lastTakenUp = Math.max(-Infinity, ...stamps, ...this.seqs.values());
-    }
-    this.lastTakenUp = Math.max(this.deps.now().getTime(), this.lastTakenUp + 1);
-    return this.lastTakenUp;
   }
 
   /**
@@ -1153,30 +1119,6 @@ export class QueueRun {
   }
 
   /**
-   * After story `id` ended done, parked or stopped, with `busy` slots under way then (itself included): takes a reading
-   * in the main checkout and logs the run's usage report (`storyReport`); a reading that fails skips the report.
-   */
-  usageReport(id: string, busy: number): void {
-    const reading = this.deps.usage(this.deps.root, `after ${id}.md story`);
-    if (!reading) {
-      this.deps.log(`run-queue: ${id}: no usage report: the usage reading failed`);
-      return;
-    }
-    const takenUp = this.get(id).life.takenUp;
-    if (takenUp === undefined) {
-      this.deps.log(`run-queue: ${id}: no usage report: its run id is missing (its record has no takenUp)`);
-      return;
-    }
-    try {
-      const report = storyReport(this.deps.root, { story: id, runId: `${id}@${takenUp}`, reading: stepReading(reading), busy, now: this.deps.now() });
-      for (const line of report.lines) this.deps.log(`run-queue: ${line}`);
-      // fallback: the usage report is optional; its failure is logged
-    } catch (e) {
-      this.deps.log(`run-queue: ${id}: no usage report: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  }
-
-  /**
    * A git command that writes in the main checkout, retried while another process holds its index.lock: the
    * `npm run optimize` a retro started may be landing on main at the same moment. A merge refused for changes in the
    * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
@@ -1205,37 +1147,7 @@ export class QueueRun {
     // A run state left uncommitted on the run branch needs the user: the stop's reason says so.
     if (unmoved !== null) reason = `${reason}; committing its run state on the run branch failed: ${unmoved}`;
     const { status } = this.apply({ kind: "stopped", id, reason })!.life;
-    return this.stopped(id, status, reason, scope);
-  }
-
-  /**
-   * How far story `id`'s stop reaches, `asked` being what its caller named: a story stop is the runner's in a run of one
-   * story (`RunMode.storyStops`), for the `stopAfter` story, and when another story stop came since the last merge (the
-   * breaker, so a fault every story shares stops the run after two stories). `why` says what widened it.
-   */
-  private scopeOf(id: string, asked: StopScope): { scope: StopScope; why: string | null } {
-    if (asked === "runner" || !this.mode.storyStops) return { scope: "runner", why: null };
-    if (this.fired === id) return { scope: "runner", why: `${id} is the stop-after story` };
-    if (this.storyStopped !== null) return { scope: "runner", why: `a second story stop with no merge since ${this.storyStopped} stopped` };
-    return { scope: "story", why: null };
-  }
-
-  /** Ends story `id`'s slot on its stop, recorded at `status`, as far as `scopeOf` says: its slot alone, or the loop. */
-  private stopped(id: string, status: string, reason: string, asked: StopScope): never {
-    const { scope, why } = this.scopeOf(id, asked);
-    this.stoppedNow.add(id);
-    // A cloud run's stop lives on its branch: the landing reads it there.
-    this.mode.push(this, id, true);
-    this.deps.log(`run-queue: STOPPED at ${id} (${status}): ${reason}`);
-    if (scope === "story") {
-      this.storyStopped = id;
-      this.deps.log(`run-queue: ${id} waits for npm run backlog -- resume ${id}; the other stories go on`);
-      throw new SlotEnd("story-stop", reason);
-    }
-    this.stopping = true;
-    if (why !== null) this.deps.log(`run-queue: the runner stops: ${why}`);
-    this.deps.log("run-queue: resume with npm run run-queue -- --resume");
-    throw new SlotEnd("stop", reason);
+    return stopped(this, id, status, reason, scope);
   }
 
   /** Whether `--resume` clears story `id`'s stop: it was given, and the stop was recorded before this launch. */
@@ -1260,7 +1172,7 @@ export class QueueRun {
     if (unmoved !== null) {
       const reason = `parked by ${by}; committing its run state on the run branch failed: ${unmoved}`;
       this.apply({ kind: "stopped", id, reason });
-      return this.stopped(id, status, reason, "story");
+      return stopped(this, id, status, reason, "story");
     }
     this.mode.push(this, id, true);
     this.deps.log(`run-queue: PARKED ${id} (${status}) by ${by}, on ${park.decisions.length === 1 ? "1 decision" : `${park.decisions.length} decisions`}:`);
@@ -1293,7 +1205,7 @@ export class QueueRun {
    * recorded (`halt`).
    */
   async checkStop(id: string, next: string, phase = false): Promise<void> {
-    if (this.stopping) return this.halt(id, next);
+    if (this.stopping) return halt(this, id, next);
     const { stories, reload } = this.refreshLimits();
     if (stories === 0) {
       if (this.open.has(id)) this.spend(id);
@@ -1306,47 +1218,6 @@ export class QueueRun {
       this.flush(id);
       this.deps.log(`run-queue: ${this.reloadWhy()}; starting again before ${id} ${next}`);
       throw new SlotEnd("reload");
-    }
-  }
-
-  /**
-   * Ends `story`'s slot at a boundary once a stop in another slot ends the run (`stopping`): its step is measured,
-   * its record saved with it at `next`, and no stop recorded, so the next launch carries it on from there.
-   */
-  async halt(id: string, next: string): Promise<never> {
-    if (this.open.has(id)) this.spend(id);
-    this.flush(id);
-    this.deps.log(`run-queue: the runner is stopping; ${id} goes on at ${next}, with no stop recorded`);
-    throw new SlotEnd("halted");
-  }
-
-  /**
-   * Carries story `id` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
-   * leaves its status as it was (a cloud run's `finishing`, which the landing merges).
-   */
-  async advance(id: string, resumed: boolean): Promise<void> {
-    for (let before: StoryStatus | null = null; this.get(id).life.status !== before; ) {
-      const status = (before = this.get(id).life.status);
-      switch (status) {
-        case "todo":
-          await plan(this, id);
-          break;
-        case "planned":
-          await startRun(this, id, resumed);
-          break;
-        case "running":
-          await runPhases(this, id);
-          break;
-        case "finishing":
-          // An abort, or a pause before the end steps begin (queues.md#cutting-a-story); a merge once begun runs on.
-          await finishMarks(this, id);
-          await this.mode.finishEnd(this, id);
-          break;
-        case "done":
-          return;
-        default:
-          assertNever(status, "story status");
-      }
     }
   }
 
