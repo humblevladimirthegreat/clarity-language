@@ -112303,5 +112303,290 @@
       "id": "store-startup-test-derives-version",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T15:18:17.178Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:18:17.170Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "taken-up"
+    },
+    "seq": 5950,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:17.952Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5951,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:17.975Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "run-started"
+    },
+    "seq": 5952,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:22:39.384Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "phase-started"
+    },
+    "seq": 5953,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:22:41.491Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.8
+      },
+      "finished": "1",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "cells": {
+          "opus/session": 0.8
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.8
+      }
+    },
+    "seq": 5954,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:22:41.617Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "finishing"
+    },
+    "seq": 5955,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:22:41.653Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:22:41.639Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "step-begun",
+      "main": "3b39c3c82388343bc64c64c1219cd13664ea4494",
+      "step": "retro",
+      "tip": "563cb805312867c15ff8820842452aece3c40424"
+    },
+    "seq": 5956,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:06.926Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "cells": {
+          "opus/session": 0.64
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.64
+      }
+    },
+    "seq": 5957,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:06.957Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:25:06.948Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "step-begun",
+      "main": "3b39c3c82388343bc64c64c1219cd13664ea4494",
+      "step": "rebase",
+      "tip": "aad2b35ceac04bf5c0d7cd2fe87dd3033bc4f56d"
+    },
+    "seq": 5958,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:07.054Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:25:07.045Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "step-begun",
+      "main": "3b39c3c82388343bc64c64c1219cd13664ea4494",
+      "step": "merge",
+      "tip": "b9ef98bb281b562d7204795bad6a5267f993db51"
+    },
+    "seq": 5959,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:07.186Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:25:07.177Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "fold",
+      "tip": "b9ef98bb281b562d7204795bad6a5267f993db51"
+    },
+    "seq": 5960,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:07.562Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:25:07.553Z",
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "cleanup",
+      "tip": "b9ef98bb281b562d7204795bad6a5267f993db51"
+    },
+    "seq": 5961,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:07.840Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 69,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 74,
+        "lines_modified": 5,
+        "lines_removed": 5
+      },
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "done"
+    },
+    "seq": 5962,
+    "subject": {
+      "id": "hygiene-meta-doc-engine-pages",
+      "kind": "story"
+    }
   }
 ]
