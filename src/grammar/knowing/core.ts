@@ -369,6 +369,8 @@ export const grammar = {
           traits: { layer: "ground", carry: "frame" },
           anchor: "evidentiality.md#evidence-clause",
           // Its layer ground derives its cases (traits.ts `groundCases`): it commutes with each remark and covers the hinge.
+          // The hand count is its companion, in either order with one reading, as the remarks are.
+          cases: [{ with: "stance", member: "number", order: "commutes", cites: [{ anchor: "evidentiality.md#hand-depth", quote: "The count goes before or after the channel, with one reading" }] }],
           caseCites: {
             attitude: [{ anchor: "evidentiality.md#evidence-clause" }],
             mirative: [{ anchor: "evidentiality.md#evidence-clause" }],

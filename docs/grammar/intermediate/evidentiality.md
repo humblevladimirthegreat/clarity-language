@@ -248,7 +248,7 @@ Strength grades your evidence. It doesn't say how sure you feel or how likely th
 Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
 
 ### Second-hand and further (`th#N`) {#hand-depth}
-<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
+<!-- Agent summary: `th#N` = stance number with the rank marker, before or after the channel with one reading, N from 2: *N-th hand* (`zalazun throdol thebam vudurul.` = `zalazun thebam throdol vudurul.`). Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hand-depth | rows 9d81fafc5346 | prose d18c9cf6f355 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/knowing/channels.ts)
@@ -289,7 +289,7 @@ row handDepthChannel.live | partner | closed | rejects handDepthChannel
   reject: zazozon thugem throdol vowurol.
 -->
 
-English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
+English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*.
 
 The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o`{data-form=form.forceVowel.rankMore} is rank, the place in the chain)
 
@@ -304,6 +304,14 @@ The channel says what form the claim reached you in, and the number says how far
 > z-Alazun | th-REPORTED | th-3rd-hand | v-departure
 >
 > "I heard third-hand that Alazun left."
+
+The count goes before or after the channel, with one reading. English puts it first (*a second-hand report*), and so can you:
+
+> `zalazun throdol thebam vudurul.`
+>
+> z-Alazun | th-2nd-hand | th-REPORTED | v-departure
+>
+> "I heard second-hand that Alazun left."
 
 The count is separate from how reliable your source is, which is the ending on the channel. In the next sentence the newspaper is a reliable source, so the channel is `thebal`, and the article is still second-hand:
 
@@ -321,7 +329,7 @@ Alone, `th#N` says the claim was passed on to you, without saying in what form:
 >
 > "Alazun left, as it reached me second-hand."
 
-With a channel before it, you say the form too:
+With a channel beside it, you say the form too:
 
 | Channel | With a number after it |
 |---------|------------------------|
@@ -609,7 +617,7 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 **Compare with:** a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun after any channel is its [source](#source), who or what the claim came from (`thebam blazozon` *according to Azozon*), and no other channel takes `blarl`. *Could be* with no grounds is [MAY](/knowing#may).
 
 ### Carrying a channel forward {#carry-forward}
-<!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
+<!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye (your own name again, or a departure bid such as `azozoxun.` after `azozon.`), which ends every speaker's frame (`azozon. zalazun thebam vudurul. azozoxun. zalazun veruvol.`: the running is not under the report). A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #carry-forward | rows 794d6adc82cb | prose cc5fb0bcfd59 | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
@@ -711,7 +719,15 @@ Four things end the frame:
 - A new frame: any channel replaces it.
 - The statement word, written out: `yal` (or `yam` / `yar`) before a body says you are back in your own voice, with no frame. It is the one place where writing the usually silent [statement word](/firm-soft#firm-or-soft-act) changes the meaning. In [two stacked act words](more-turn-words.md#stacked-acts), it counts only as the first word, the act you really do: a rhetorical `yal yel` is your own claim and ends the frame, but a quiz `yel yal` does not. A `yal` inside an [aside](/spans#asides-th) does not end it either: it is the aside's own act word.
 - **`xavedam`** *by the way*: a digression leaves what you were telling. To go back, name the channel again.
-- A goodbye, which ends the conversation. Whoever says it, a goodbye ends every speaker's frame, yours included.
+- A [goodbye](word-endings.md#greeting), which ends the conversation: your own name said again, or a [departure bid](conversation-length.md#conversation-length). Whoever says it, a goodbye ends every speaker's frame, yours included.
+
+Here Azozon greets, passes on a report, and leaves with a departure bid. The last sentence starts a new conversation, so it is not under the report:
+
+> `azozon. zalazun thebam vudurul. azozoxun. zalazun veruvol.`
+>
+> Azozon . z-Alazun | th-REPORTED | v-departure . Azozon-passing . z-Alazun | v-run
+>
+> "Hello. Alazun left, so they say. I'm leaving now. Alazun ran." (said by Azozon; the running is not hearsay)
 
 Here is the opening story again with a new channel on its second sentence. The third sentence now takes the new frame:
 

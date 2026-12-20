@@ -34,7 +34,7 @@ type When = Partial<Record<FrameFamily, FrameMember[]>>;
 export type PairCase =
   | { order: "textOrder"; anchors: string[]; when?: When }
   | { order: "over"; over: FrameFamily; anchors: string[]; when?: When; seam?: true }
-  | { order: "commutes"; anchors: string[]; when?: When }
+  | { order: "commutes"; anchors: string[]; when?: When; other?: FrameMember }
   | { order: "unsettled"; anchors: string[]; when?: When };
 
 /** One row of the pair table: two families, how their order is fixed, and the cases that order them, first match wins. */
@@ -55,8 +55,11 @@ export type Escape = "holder" | "carried";
 /** Extra anchors a text-order row cites: against `with` (default: every family), never against `except`. */
 type TextAnchor = { anchors: string[]; with?: FrameFamily[]; except?: FrameFamily[] };
 
-/** A member's own case against one family, before the row's text order: it commutes, or its family covers. */
-type MemberCase = { with: FrameFamily; order: "commutes" | "over"; anchors: string[] };
+/**
+ * A member's own case against one family, before the row's text order: it commutes, or its family covers. With
+ * `member`, only against that member of the family.
+ */
+type MemberCase = { with: FrameFamily; member?: FrameMember; order: "commutes" | "over"; anchors: string[] };
 
 /** A member of a family that a row or a reader tells apart. */
 export type MemberProfile = {
@@ -69,6 +72,8 @@ export type MemberProfile = {
   feeling?: true;
   /** What this member stays outside of because it stays the speaker's (`Escape`). */
   escapes?: Escape[];
+  /** The carried frames, by carry kind, it stays inside though it escapes `carried` (`MemberRow.insideCarried`). */
+  insideCarried?: ("channel" | "holder" | "notional")[];
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
   /** The member's own cases against single families, tried before the row's text order. */
@@ -168,17 +173,24 @@ export const EXCEPTIONS: readonly PairException[] = [
 /** One side of a pair: a family, the member the resolve stage tagged, if any, and whether the holder seam sits on it. */
 export type PairSide = { family: FrameFamily; member?: string; holderHost?: true };
 
-/** Whether a case's member condition holds for the two frames. */
-export function caseMatches(when: When | undefined, a: PairSide, b: PairSide): boolean {
+/**
+ * Whether a case's member condition holds for the two frames. With `other`, the side the condition does not match is
+ * that member (a case between two members of one family).
+ */
+export function caseMatches(when: When | undefined, a: PairSide, b: PairSide, other?: FrameMember): boolean {
   if (!when) return true;
+  const fits = (side: PairSide, family: string, members: readonly string[]): boolean =>
+    side.family === family && side.member !== undefined && members.includes(side.member);
   return Object.entries(when).every(([family, members]) =>
-    [a, b].some((side) => side.family === family && side.member !== undefined && (members as string[]).includes(side.member)),
+    other === undefined
+      ? [a, b].some((side) => fits(side, family, members as string[]))
+      : (fits(a, family, members as string[]) && b.member === other) || (fits(b, family, members as string[]) && a.member === other),
   );
 }
 
 /** Whether a case holds for the two frames: its member condition, and a seam case's seam word. */
 export function caseApplies(c: PairCase, a: PairSide, b: PairSide): boolean {
-  if (!caseMatches(c.when, a, b)) return false;
+  if (!caseMatches(c.when, a, b, c.order === "commutes" ? c.other : undefined)) return false;
   return !(c.order === "over" && c.seam) || [a, b].some((side) => side.family === c.over && side.holderHost === true);
 }
 
@@ -217,8 +229,9 @@ function memberCases(a: FamilyProfile, b: FamilyProfile): PairCase[] {
     for (const m of self.members ?? []) {
       for (const c of m.cases ?? []) {
         if (c.with !== other.family || !m.member) continue;
+        if (c.member && c.order === "over") throw new Error(`family ${self.family} member ${m.id}: a case against one member commutes`);
         const when: When = { [self.family]: [m.member] };
-        cases.push(c.order === "over" ? { ...over(self.family, ...c.anchors), when } : { ...commutes(...c.anchors), when });
+        cases.push(c.order === "over" ? { ...over(self.family, ...c.anchors), when } : { ...commutes(...c.anchors), when, ...(c.member && { other: c.member }) });
       }
     }
     if (a === b) break;
