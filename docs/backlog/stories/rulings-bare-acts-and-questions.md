@@ -55,6 +55,9 @@ Asks the user what an act word with no body means (`yer.` alone, a pair of act w
    **User decision (2026-12-20):** (a) for a run whose first act word states, commands or forbids (`yal yal.`, `yal yel.`, `yol yel.`): refused, under `actNoBody` widened to a run of act words with no body, since the first word is the act and has nothing to act on. A run whose first word is a question word is (b), a bare question about what was just said, as `yel.` is, read by the pair rule (`more-turn-words.md`: the first word is the act, the second how it sounds): a doubled question word is a pressing bare question (`yel yel.` *What?!*), `yel yul.` one that hopes for *no* (*Not really?*), `yel yol.` one demanded as an order (*What? Answer me.*), `yel yal.` a quiz, and so for every ending of the question word (`yem`, `yer`).
 
 3. **How the docs lint reads a mention** (needed under 2(a)). (a) A backticked form with no final period is a mention, checked as words only; (b) the page marks mentions. **Recommended:** (a), low, if a count with `node scripts/find.mjs` shows it leaves no sentence-shaped example unchecked; measure first.
+
+   **User decision (2026-12-20):** (a), as recommended, measured first. Under decision 4 a lone sentence with no period is a sentence, so this is the lint's reading of a backticked form, not the grammar's: the count must also name each period-less backticked example that is a whole sentence, which the rule would leave unchecked.
+
 4. **A question with no final period at the end of a text.** (a) A question ends as a statement does there, whatever the pages say of a statement; (b) a question needs its period. **Recommended:** (b), high: `questions.md#question` already says "End a written question with a period, like any sentence.", so the parser is what differs from the page.
 
 **The change.** Written for the recommended picks.
