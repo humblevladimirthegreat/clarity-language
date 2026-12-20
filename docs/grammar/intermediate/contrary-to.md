@@ -176,7 +176,7 @@ Two cases look as if they need a yes after `uom`, and neither does. A yes that w
 > "I sleep, although I promised to walk."
 
 ### Channels after `uom` {#channel-zone}
-<!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. A channel that takes grounds keeps them after `uom`: `blarl` right after CLUES `theyom`, PATTERN `thubom` or DEDUCED `thanam` + the next sentence = the fact the expectation rested on (`zazozon vowurol uom theyom blarl zalazun vezuvel.` = Azozon walks, contrary to what I worked out from the fact that Alazun sleeps); no other stance after `uom` takes `blarl`. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
+<!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. A channel that takes grounds keeps them after `uom`: `blarl` right after CLUES `theyom`, PATTERN `thubom` or DEDUCED `thanam` + the next sentence = the fact the expectation rested on (`zazozon vowurol uom theyom blarl zalazun vezuvel.` = Azozon walks, contrary to what I worked out from the fact that Alazun sleeps); no other stance after `uom` takes `blarl`. A channel after `uom` keeps its `bl-` source as it does without `uom`: `zazozon vowurol uom thebam blalazun.` = Azozon walks, contrary to what Alazun told me. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
 
 English *contrary to what I was told* and *against my gut* say the event went against what a source led you to expect. Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say)). The pair names what the event goes against, and the channel then says nothing about how you know the claim.
 
@@ -226,6 +226,14 @@ The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUC
 > "Azozon walks, contrary to what I worked out from the fact that Alazun sleeps."
 
 No other stance after `uom` takes `blarl`.
+
+A channel after `uom` keeps its [source](/evidentiality#source) too, as it does without `uom`: a `bl-` noun right after the channel says who or what led you to expect otherwise.
+
+> `zazozon vowurol uom thebam blalazun.`
+>
+> z-Azozon | v-walk | [contrary-to | [th-REPORTED | bl-Alazun]]
+>
+> "Azozon walks, contrary to what Alazun told me."
 
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
