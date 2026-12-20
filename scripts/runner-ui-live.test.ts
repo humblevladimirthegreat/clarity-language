@@ -6,8 +6,10 @@ import { liveRows } from "./runner-ui/live-stats-view.ts";
 
 const NOW = new Date("2026-12-18T10:30:00.000Z");
 const at = (minAgo: number): string => new Date(NOW.getTime() - minAgo * 60_000).toISOString();
+const secAgo = (s: number): string => new Date(NOW.getTime() - s * 1000).toISOString();
 const base: SlotLiveView = {
-  activity: { word: "editing", since: at(3), title: null, sub: null },
+  activity: { word: "editing", since: at(3), title: null, label: "live-stats.ts", last: null, sub: null },
+  step: null,
   lastCheck: null,
   quietSince: null,
   context: { tokens: 142_000, limit: 180_000, warned: false },
@@ -18,11 +20,36 @@ const base: SlotLiveView = {
 const row = (live: SlotLiveView, name: string) => liveRows(live, NOW).find(([n]) => n === name)?.[1];
 
 describe("runner UI: a slot's live readouts", () => {
-  it("shows the activity and its age, a subagent's beside it, and `—` with no transcript", () => {
-    assert.deepEqual(row(base, "now"), { text: "editing 3m" });
-    const sub = { ...base, activity: { word: "subagent", since: at(9), title: "worker: C1", sub: { type: "worker", word: "tests", since: at(1), title: null } } };
-    assert.deepEqual(row(sub, "now"), { text: "subagent (worker): tests 1m", title: "worker: C1" });
+  it("shows the open call, what it works on and its age, a subagent's after its type, and `—` with no transcript", () => {
+    assert.deepEqual(row(base, "now"), { text: "editing: live-stats.ts 3m" });
+    const bash = (label: string | null): SlotLiveView => ({ ...base, activity: { word: "tests", since: secAgo(40), title: null, label, last: null, sub: null } });
+    assert.equal(row(bash("shape tests of C1"), "now")?.text, "tests: shape tests of C1 40s", "a Bash call's description");
+    assert.equal(row(bash("npm test -- a.test.ts"), "now")?.text, "tests: npm test -- a.test.ts 40s", "a Bash call with none: its first command");
+    assert.equal(row(bash(null), "now")?.text, "tests 40s");
+    const sub = { type: "worker", word: "tests", since: at(1), title: null, label: "C1 tests", last: null };
+    const agent = { ...base, activity: { word: "subagent", since: at(9), title: "worker: C1", label: "worker: C1", last: null, sub } };
+    assert.deepEqual(row(agent, "now"), { text: "subagent (worker): tests: C1 tests 1m", title: "worker: C1" });
+    const between = { ...sub, word: "thinking", since: secAgo(5), label: null, last: { word: "editing", label: "a.ts", at: secAgo(5), passed: null } };
+    assert.equal(row({ ...agent, activity: { ...agent.activity, sub: between } }, "now")?.text, "subagent (worker): after editing: a.ts 5s", "a subagent between calls");
     assert.equal(row({ ...base, activity: null }, "now")?.text, "—");
+  });
+
+  it("shows between calls the last one, how it ended and how long ago", () => {
+    const after = (passed: boolean | null): SlotLiveView => ({
+      ...base,
+      activity: { word: "thinking", since: secAgo(12), title: null, label: null, last: { word: "scoped verify", label: "scoped verify of C2", at: secAgo(12), passed }, sub: null },
+    });
+    assert.equal(row(after(true), "now")?.text, "after scoped verify: scoped verify of C2 ✓ 12s", "after a passed check");
+    assert.equal(row(after(false), "now")?.text, "after scoped verify: scoped verify of C2 ✗ 12s", "after a failed check");
+    assert.equal(row(after(null), "now")?.text, "after scoped verify: scoped verify of C2 12s", "no verdict, no mark");
+    assert.equal(row({ ...base, activity: { word: "thinking", since: secAgo(3), title: null, label: null, last: null, sub: null } }, "now")?.text, "thinking 3s", "no call closed yet");
+  });
+
+  it("shows the owner's last line of text and its age, the whole text as its title, and a muted `—` with none", () => {
+    assert.deepEqual(row(base, "step"), { text: "—", tone: "muted", title: "no text from the owner yet" });
+    assert.deepEqual(row({ ...base, step: { text: "Now C2: the schema.", at: at(2) } }, "step"), { text: "Now C2: the schema. 2m", title: "Now C2: the schema." });
+    assert.deepEqual(row({ ...base, step: { text: "C3 next.\nIt reads the view.", at: secAgo(30) } }, "step"), { text: "C3 next. … 30s", title: "C3 next.\nIt reads the view." });
+    assert.deepEqual(liveRows(base, NOW).slice(0, 3).map(([n]) => n), ["now", "step", "last check"]);
   });
 
   it("shows a lock wait in place of the activity, its holders in the title", () => {

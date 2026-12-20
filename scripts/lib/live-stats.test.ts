@@ -37,7 +37,7 @@ describe("live stats: transcripts", () => {
   it("reads the open call, the last check passed or failed, and the context", () => {
     const text = call(1, "a", "Bash", { command: "cd /wt && npm run verify -- --changed" }) + result(3, "a", true) + call(4, "b", "Bash", { command: "npm test -- x.ts" }) + result(5, "b") + call(6, "c", "Edit", { file_path: "/x" }, usage);
     const s = summarize(text);
-    assert.deepEqual(s.open, { word: "editing", since: at(6), title: null, description: null });
+    assert.deepEqual(s.open, { word: "editing", since: at(6), title: null, label: "x", description: null });
     assert.deepEqual(s.lastCheck, { word: "tests", passed: true, at: at(5) });
     assert.equal(s.context, 142_010);
     assert.deepEqual(summarize(call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a", true)).lastCheck, { word: "build", passed: false, at: at(2) });
@@ -45,6 +45,19 @@ describe("live stats: transcripts", () => {
     const owner = call(1, "a", "Bash", { command: "npm run build" }) + result(2, "a");
     assert.equal(summarize(owner + side(call(3, "b", "Bash", { command: "npm test" }) + result(4, "b"))).lastCheck?.at, at(2), "a file of its own leaves a subagent's records out");
     assert.deepEqual(summarize(side(owner)).lastCheck, { word: "build", passed: true, at: at(2) }, "a subagent's own file, every record a sidechain, keeps them");
+  });
+
+  it("keeps the last closed call, its label and verdict, and the last line of text", () => {
+    const text = (min: number, t: string): string => line({ type: "assistant", timestamp: at(min), message: { content: [{ type: "text", text: t }] } });
+    const check = call(1, "a", "Bash", { command: "cd /wt && npm test -- a.test.ts", description: "shape tests of C1" });
+    assert.deepEqual(summarize(check + result(2, "a")).last, { word: "tests", label: "shape tests of C1", at: at(2), passed: true }, "after a passed check");
+    assert.deepEqual(summarize(check + result(2, "a", true)).last, { word: "tests", label: "shape tests of C1", at: at(2), passed: false }, "after a failed check");
+    const edit = call(1, "a", "Edit", { file_path: "/wt/a/live-stats.ts" });
+    assert.deepEqual(summarize(edit + result(2, "a")).last, { word: "editing", label: "live-stats.ts", at: at(2), passed: null }, "a call with no verdict");
+    assert.equal(summarize(edit + result(2, "a", true)).last?.passed, false, "a failed call");
+    const s = summarize(text(1, "  Now C2: the schema.  ") + check + text(2, " ") + result(3, "a") + line({ type: "user", timestamp: at(4), message: { content: [{ type: "text", text: "not the owner's" }] } }));
+    assert.deepEqual(s.step, { text: "Now C2: the schema.", at: at(1) }, "the last non-empty assistant text, trimmed");
+    assert.equal(summarize(check).step, null, "no text yet");
   });
 
   it("reads a check's verdict from its output, not its exit code, since a check piped into `tail` exits 0", () => {
@@ -67,7 +80,14 @@ describe("live stats: transcripts", () => {
       writeFileSync(join(subs, "agent-x1.meta.json"), JSON.stringify({ agentType: "worker", description: "C1 leaf" }));
       writeFileSync(join(subs, "agent-x1.jsonl"), side(call(2, "s", "Bash", { command: "npm run verify -- --changed" }) + result(4, "s") + call(5, "t", "Bash", { command: "npm test" })));
       const read = transcriptReadouts("s1", { mainRoot: f.root, projects: f.projects, threshold: 180_000 });
-      assert.deepEqual(read.activity, { word: "subagent", since: at(1), title: "worker: C1 leaf", sub: { type: "worker", word: "tests", since: at(5), title: null } });
+      assert.deepEqual(read.activity, {
+        word: "subagent",
+        since: at(1),
+        title: "worker: C1 leaf",
+        label: "worker: C1 leaf",
+        last: null,
+        sub: { type: "worker", word: "tests", since: at(5), title: null, label: "npm test", last: { word: "scoped verify", label: "npm run verify -- --changed", at: at(4), passed: true } },
+      });
       assert.deepEqual(read.lastCheck, { word: "scoped verify", passed: true, at: at(4), agent: "worker" });
       assert.deepEqual(read.context, { tokens: 142_010, limit: 180_000, warned: false });
       const markers = join(worktreePath("s1", f.root), "tmp", "cache", "context-threshold");
@@ -89,7 +109,9 @@ describe("live stats: transcripts", () => {
       assert.equal(transcriptReadouts("s1", env).activity?.word, "reading");
       assert.equal(tailReads.count, before, "same size: the summary is reused");
       appendFileSync(f.owner, result(2, "a"));
-      assert.equal(transcriptReadouts("s1", env).activity?.word, "thinking");
+      const after = transcriptReadouts("s1", env).activity;
+      assert.equal(after?.word, "thinking");
+      assert.deepEqual([after?.label, after?.last], [null, { word: "reading", label: "x", at: at(2), passed: null }], "between calls: the last closed one");
       assert.equal(tailReads.count, before + 1);
     } finally {
       f.done();
@@ -110,6 +132,7 @@ describe("live stats: transcripts", () => {
       assert.equal(agentTranscript("req-1", at(0), f.projects), join(subs, "agent-own.jsonl"));
       const read = transcriptReadouts("s2", { mainRoot: f.root, projects: f.projects, threshold: 180_000 });
       assert.equal(read.activity?.word, "committing");
+      assert.equal(read.activity?.label, "git commit -m x");
       assert.deepEqual(read.context, { tokens: 142_010, limit: 300_000, warned: false });
     } finally {
       f.done();

@@ -1,7 +1,8 @@
 /**
  * The runner UI page's live readouts on a slot's card, with no DOM (docs/meta/procedures/queues.md#the-runner-ui):
- * from `/api/status`'s `live` entry for the slot's story, the rows `now` (its owner's activity and for how long, its
- * subagent's beside `subagent`, or a lock wait in its place), `last check`, `quiet` (only once it has gone quiet),
+ * from `/api/status`'s `live` entry for the slot's story, the rows `now` (its owner's open call, what it works on and
+ * for how long, or between calls the last one and how it ended, its subagent's after `subagent`, or a lock wait in its
+ * place), `step` (its owner's last line of text and its age), `last check`, `quiet` (only once it has gone quiet),
  * `context`, `memory`, `lock waits` and `lock held` (the phase's so far, each only when there are any). `cards.ts`
  * draws them.
  */
@@ -10,6 +11,8 @@ import type { CardRow } from "./card-row.ts";
 import { elapsed } from "./times.ts";
 
 type Wait = SlotLiveView["waits"][number];
+type Activity = NonNullable<SlotLiveView["activity"]>;
+type Last = Activity["last"];
 
 /** `5.6 GB` from kB. */
 function gb(kb: number): string {
@@ -35,7 +38,25 @@ export function waitTitle(wait: Wait, now: Date): string {
   return `${wait.checkout ? `${wait.checkout} ` : ""}waits behind ${held.join("; ")}`;
 }
 
-/** The `now` row: the first lock wait in place of the activity, else the activity and its age, a subagent's beside it; `—` with no transcript. */
+/** The age of `since` at `now` for the `now` and `step` rows: seconds under a minute (`40s`), then as `elapsed`; empty with no time. */
+function age(since: string | null, now: Date): string {
+  if (since === null || Number.isNaN(Date.parse(since))) return "";
+  const ms = now.getTime() - Date.parse(since);
+  return ms < 60_000 ? `${Math.max(0, Math.floor(ms / 1000))}s` : (elapsed(since, now) ?? "");
+}
+
+/** `<word> <age>` with `: <label>` after the word when there is one. */
+function withAge(head: string, label: string | null, mark: string, since: string | null, now: Date): string {
+  return [`${head}${label ? `: ${label}` : ""}`, mark, age(since, now)].filter(Boolean).join(" ");
+}
+
+/** A call's line: an open call as `tests: shape tests of C1 40s`; with none open (`thinking`), the last closed call as `after tests: shape tests of C1 ✓ 12s`, else `thinking 3s`. */
+function callText(call: { word: string; since: string | null; label: string | null }, last: Last, now: Date): string {
+  if (call.word !== "thinking" || !last) return withAge(call.word, call.label, "", call.since, now);
+  return withAge(`after ${last.word}`, last.label, last.passed === null ? "" : last.passed ? "✓" : "✗", last.at, now);
+}
+
+/** The `now` row: the first lock wait in place of the activity, else the owner's call (`callText`), a subagent's after `subagent (<type>):`; `—` with no transcript. */
 export function nowRow(live: SlotLiveView, now: Date): CardRow {
   const wait = live.waits[0];
   if (wait) {
@@ -44,9 +65,17 @@ export function nowRow(live: SlotLiveView, now: Date): CardRow {
   }
   const a = live.activity;
   if (!a) return ["now", { text: "—", tone: "muted", title: "no transcript found for its session" }];
-  const age = (since: string | null): string => (since ? ` ${elapsed(since, now) ?? ""}`.trimEnd() : "");
-  const word = a.sub ? `subagent (${a.sub.type}): ${a.sub.word}${age(a.sub.since)}` : `${a.word}${age(a.since)}`;
-  return ["now", { text: word, ...(a.title ? { title: a.title } : {}) }];
+  const text = a.sub ? `subagent (${a.sub.type}): ${callText(a.sub, a.sub.last, now)}` : callText(a, a.last, now);
+  return ["now", { text, ...(a.title ? { title: a.title } : {}) }];
+}
+
+/** The `step` row: the owner's last text block on one line (`…` when it has more) and its age, the whole text as its title; `—` muted with none yet. */
+export function stepRow(live: SlotLiveView, now: Date): CardRow {
+  const step = live.step;
+  if (!step) return ["step", { text: "—", tone: "muted", title: "no text from the owner yet" }];
+  const lines = step.text.split("\n");
+  const first = `${lines[0]!.trim()}${lines.length > 1 ? " …" : ""}`;
+  return ["step", { text: [first, age(step.at, now)].filter(Boolean).join(" "), title: step.text }];
 }
 
 /** The `last check` row: `scoped verify passed 4m ago`, red when it failed, muted `ended` when its output does not say, a subagent's marked with its type; `none yet` muted. */
@@ -63,7 +92,7 @@ export function lastCheckRow(live: SlotLiveView, now: Date): CardRow {
 /** The slot's live rows (see the header), none with no readouts. */
 export function liveRows(live: SlotLiveView | undefined, now: Date): CardRow[] {
   if (!live) return [];
-  const rows: CardRow[] = [nowRow(live, now), lastCheckRow(live, now)];
+  const rows: CardRow[] = [nowRow(live, now), stepRow(live, now), lastCheckRow(live, now)];
   if (live.quietSince) {
     const open = live.activity ? (live.activity.sub ? `subagent (${live.activity.sub.type}): ${live.activity.sub.word}` : live.activity.word) : "none";
     rows.push(["quiet", { text: `quiet for ${elapsed(live.quietSince, now) ?? "?"}`, tone: "warn", title: `no transcript written since ${live.quietSince}; still open: ${open}` }]);
