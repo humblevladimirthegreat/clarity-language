@@ -104115,5 +104115,350 @@
       "id": "forms-inner-role-letters",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T01:22:47.229Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:22:47.215Z",
+      "id": "forms-number-shapes",
+      "kind": "taken-up"
+    },
+    "seq": 5561,
+    "subject": {
+      "id": "forms-number-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:22:48.613Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-number-shapes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5562,
+    "subject": {
+      "id": "forms-number-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:22:48.656Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-number-shapes",
+      "kind": "run-started"
+    },
+    "seq": 5563,
+    "subject": {
+      "id": "forms-number-shapes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:24:56.250Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "phase-started"
+    },
+    "seq": 5564,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:24:58.287Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.65
+      },
+      "finished": "1",
+      "id": "search-examples",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 3.65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.65
+      }
+    },
+    "seq": 5565,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:24:58.475Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "finishing"
+    },
+    "seq": 5566,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:24:58.588Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:24:58.576Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "ba1ec59ddd2fc109b5f7f37700f754c92f4fced1",
+      "step": "retro",
+      "tip": "d028b0f2573e7936b022af4ad58dedbc8a411d4a"
+    },
+    "seq": 5567,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:27:32.222Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/session": 0.79
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.79
+      }
+    },
+    "seq": 5568,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:27:32.251Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:27:32.243Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "ba1ec59ddd2fc109b5f7f37700f754c92f4fced1",
+      "step": "rebase",
+      "tip": "f9ad11218c6c3ae510cdb40c87fc111a4bdc49cc"
+    },
+    "seq": 5569,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:27:32.372Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:27:32.364Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "ba1ec59ddd2fc109b5f7f37700f754c92f4fced1",
+      "step": "rebase",
+      "tip": "ea4992b49ea57745ad70652c8f8080c7c40f13eb"
+    },
+    "seq": 5570,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:27:34.049Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:27:34.037Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "ba1ec59ddd2fc109b5f7f37700f754c92f4fced1",
+      "step": "verify",
+      "tip": "f8404bfdc12dddcda6ecc02d4ed1999222c8f72a"
+    },
+    "seq": 5571,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:29:54.648Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5572,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:29:54.745Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:29:54.732Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "ba1ec59ddd2fc109b5f7f37700f754c92f4fced1",
+      "step": "merge",
+      "tip": "f8404bfdc12dddcda6ecc02d4ed1999222c8f72a"
+    },
+    "seq": 5573,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:29:54.985Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:29:54.970Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "fold",
+      "tip": "f8404bfdc12dddcda6ecc02d4ed1999222c8f72a"
+    },
+    "seq": 5574,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:29:55.506Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:29:55.495Z",
+      "id": "search-examples",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "cleanup",
+      "tip": "f8404bfdc12dddcda6ecc02d4ed1999222c8f72a"
+    },
+    "seq": 5575,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:29:55.947Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 66,
+            "moved": 0,
+            "removed": 149
+          },
+          "code": {
+            "added": 185,
+            "moved": 0,
+            "removed": 14
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 7,
+            "moved": 0,
+            "removed": 4
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 11,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 58,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 337,
+        "lines_modified": 17,
+        "lines_removed": 169
+      },
+      "id": "search-examples",
+      "kind": "done"
+    },
+    "seq": 5576,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
   }
 ]
