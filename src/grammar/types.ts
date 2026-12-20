@@ -568,7 +568,10 @@ export type GlyphClass = "digit";
  *   `ends` (the number body's three stems, a span's payload, a hook compound);
  * - `root`: a content root (`V(CV)+`, `th` one letter);
  * - `body`: a number body that the {@link NumberBody} picks out;
- * - `rest`: any letters, at least one.
+ * - `rest`: any letters, at least one;
+ * - `joined`: one spelling of each of its atoms (each a `set`, `letters` or `glyph`), read as one: each combination,
+ *   the first atom's spellings outermost, is one spelling (`0e-`, `0e`, `1e-`, `1e`), which the word grammar writes as
+ *   one literal.
  */
 export type ShapeAtom = { name?: string } & (
   | { set: string; jobs?: string[]; notJobs?: string[] }
@@ -578,6 +581,7 @@ export type ShapeAtom = { name?: string } & (
   | { root: true }
   | { body: NumberBody }
   | { rest: true }
+  | { joined: ShapeAtom[] }
 );
 
 /**
@@ -586,10 +590,14 @@ export type ShapeAtom = { name?: string } & (
  * - `optional`: the part, or nothing; `repeat`: the part `min` (default 1) to `max` (default no bound) times, each time
  *   reading at least one letter, with the `separator` part between two of them;
  * - `followedBy`, `notFollowedBy`: a lookahead, which reads nothing: the part does, or does not, match from here on;
+ *   a name bound inside one is read only by the job tests and checks inside it;
  * - `capture`: the part, its text kept under its `name` for the fields;
  * - `check`: a named function ({@link WordShape}), a predicate on the word, the place reached and the parts read so
  *   far, which reads nothing; `of`, the parts read before it whose values the grammar's function takes, in order (the
- *   generated rule calls `numericBodyOk(stem)`).
+ *   generated rule calls `numericBodyOk(stem)`);
+ * - `jobOf`: a job test, which reads nothing: the member the `set` part of that name read, before it, has one of the
+ *   `jobs`, or none of the `notJobs` (a spoken marker other than `errorBound`), so the part reads every member and the
+ *   test filters it, as a predicate after it does.
  *
  * The word's end, `WordEnd` in the word grammar, is `{ notFollowedBy: { rest: true } }`: no letter follows.
  */
@@ -602,7 +610,8 @@ export type ShapePart =
   | { followedBy: ShapePart }
   | { notFollowedBy: ShapePart }
   | { capture: ShapePart; name: string }
-  | { check: string; of?: string[] };
+  | { check: string; of?: string[] }
+  | { jobOf: string; jobs?: string[]; notJobs?: string[] };
 
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
@@ -614,9 +623,10 @@ export type ShapePart =
  *   (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
  *   zone, else `l`);
- * - `carried`: a value the member the part read carries: the spelling of the member of `from` with its job (a spoken
- *   marker's written twin), or the value `values` gives its job (an exponent sign's `e` or `e-`), or, on a part that
- *   reads no set's member, the text it read (a writing mark's ending);
+ * - `carried`: a value the member the part read carries: the code of the member of `from` with its job, or with the
+ *   job `twin` gives it (a spoken marker's written twin, the calendar ordinal's the label's), or the value `values`
+ *   gives its job (a digit syllable's digit, `true` for the calendar ordinal), a job it names none for giving no value;
+ *   or, on a part that reads no set's member, the value `values` gives the text it read (a writing mark's ending);
  * - `first`: the first of the values that is not missing, else the `default` (several parts that fill one field);
  * - `given`: what a `shape` part's shape gives (its analysis), or the one `field` of it (a body's `ending`), a field
  *   that shape leaves `unset` taken over as unset;
@@ -632,8 +642,8 @@ export type ShapeValue =
   | { list: string }
   | { letters: string }
   | { concat: ShapeValue[]; default?: string }
-  | { carried: string; from: string }
-  | { carried: string; values: Record<string, string> }
+  | { carried: string; from: string; twin?: Record<string, string> }
+  | { carried: string; values: Record<string, string | true> }
   | { first: ShapeValue[]; default?: ShapeValue }
   | { given: string; field?: string }
   | { unset: true }
@@ -644,11 +654,13 @@ export type ShapeValue =
  * analysis, each read off parts by their names, keyed by its path in the analysis (`family.kind`) and written in the
  * analysis's key order (a field whose value is missing or `false` is dropped, by one rule for every shape); `inherit`,
  * the `shape` parts whose shapes' fields this shape takes over as its own, before its own fields; `value`, in place of
- * fields, for a shape whose analysis is one value (a root's text, a host's roots); and its `priority` where two shapes
- * can match one string (the higher wins). A named function (a `check` part, a `fn` value) is a key of
- * `WORD_SHAPE_FNS` (src/parse/word-shape-fns.ts), held as the functions that stay are (grammar-tables.md#functions-that-stay).
+ * fields, for a shape whose analysis is one value (a root's text, a host's roots); `rewrite`, the named functions that
+ * rewrite the analysis the fields give, in order, each taking it and returning it (a number stem's folds); and its
+ * `priority` where two shapes can match one string (the higher wins). A named function (a `check` part, a `fn` value,
+ * a `rewrite`) is a key of `WORD_SHAPE_FNS` (src/parse/word-shape-fns.ts), held as the functions that stay are
+ * (grammar-tables.md#functions-that-stay).
  */
-export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; value?: ShapeValue; priority?: number };
+export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; value?: ShapeValue; rewrite?: string[]; priority?: number };
 
 /**
  * One shape row of the word grammar (grammar-tables.md#shape-rows): one alternative of a structural rule of

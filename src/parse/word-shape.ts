@@ -4,8 +4,9 @@
 // backtracking over the whole word, with no word grammar: `set` a member of a set, `letters` one letter of a class,
 // `glyph` a listed spelling, `shape` another shape (a rule of the shape rows is any one of its rows, and a rule that
 // stays hand-written reads where its named function says), `root` a content root, `body` a number body the part's
-// `NumberBody` picks out, `rest` any letters left. The matcher answers which shapes a string has; it fills no field and
-// reads no priority, which the word grammar's generator reads.
+// `NumberBody` picks out, `rest` any letters left, `joined` one spelling of each of its atoms read as one; a job test
+// (`jobOf`) reads the job of the member a named set part read. The matcher answers which shapes a string has; it fills
+// no field and reads no priority or rewrite, which the word grammar's generator reads.
 import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
@@ -60,13 +61,25 @@ export function classLetters(part: { letters: string; jobs?: string[]; notJobs?:
   return [...new Set(setSpellings(part.letters, part.jobs, part.notJobs).flatMap(lettersOf))];
 }
 
-/** The spellings an atom reads, for a part that reads one of a list: a set's members, a class's letters, glyphs. */
+/**
+ * The spellings an atom reads, for a part that reads one of a list: a set's members, a class's letters, glyphs, or
+ * each combination of a `joined` atom's atoms' spellings, the first atom's outermost.
+ */
 export function atomSpellings(atom: ShapeAtom): string[] | undefined {
   if ("glyph" in atom) return atom.glyph;
-  if (!("set" in atom) && !("letters" in atom)) return undefined;
+  if (!("set" in atom) && !("letters" in atom) && !("joined" in atom)) return undefined;
   let spellings = SPELLINGS.get(atom);
-  if (!spellings) SPELLINGS.set(atom, (spellings = "set" in atom ? setSpellings(atom.set, atom.jobs, atom.notJobs) : classLetters(atom)));
+  if (!spellings) SPELLINGS.set(atom, (spellings = "set" in atom ? setSpellings(atom.set, atom.jobs, atom.notJobs) : "letters" in atom ? classLetters(atom) : joinedSpellings(atom.joined)));
   return spellings;
+}
+
+/** Each combination of the atoms' spellings, as one spelling; an atom that reads no list throws. */
+function joinedSpellings(atoms: readonly ShapeAtom[]): string[] {
+  return atoms.reduce<string[]>((heads, atom) => {
+    const tails = atomSpellings(atom);
+    if (!tails || "joined" in atom) throw new Error(`word shape: a joined atom joins only sets, letter classes and glyphs (has ${Object.keys(atom).join(", ")})`);
+    return heads.flatMap((head) => tails.map((tail) => head + tail));
+  }, [""]);
 }
 
 // An atom's spellings, resolved once per atom: the matcher reads them at every place it tries the atom.
@@ -103,7 +116,7 @@ function bodyEnds(text: string, from: number, body: NumberBody): number[] {
 type Next = (at: number, parts: PartSpans) => boolean;
 
 /** The atoms' kinds, exactly one of which an atom has (`checkWordShape` holds a row's shape to it). */
-export const ATOM_KINDS = ["set", "letters", "glyph", "shape", "root", "body", "rest"] as const;
+export const ATOM_KINDS = ["set", "letters", "glyph", "shape", "root", "body", "rest", "joined"] as const;
 
 /** An atom's one kind; an atom with none or several throws. */
 export function atomKind(atom: ShapeAtom): (typeof ATOM_KINDS)[number] {
@@ -120,6 +133,7 @@ function atomEnds(text: string, from: number, atom: ShapeAtom): number[] {
     case "set":
     case "letters":
     case "glyph":
+    case "joined":
       ends = atomSpellings(atom)!.filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
       break;
     case "root":
@@ -153,10 +167,27 @@ function handWrittenEnds(text: string, name: string, at: number, context: ShapeC
   return (context.fns ?? WORD_SHAPE_FNS)[name]?.ends?.(text, at);
 }
 
+// The set a named set part's span was read from, for a job test after it.
+const SPAN_SETS = new WeakMap<PartSpans[string], string>();
+
+/** Whether the member a set part read, `span` of `text`, has a job the test lets through. */
+function jobTestOk(text: string, span: PartSpans[string] | undefined, test: { jobOf: string; jobs?: string[]; notJobs?: string[] }): boolean {
+  const set = span && SPAN_SETS.get(span);
+  if (!span || !set) throw new Error(`word shape: the job test of ${test.jobOf} names no set part read before it`);
+  const spelling = text.slice(span.from, span.to);
+  return Object.entries(setForms(set)).some(([job, form]) => form === spelling && (test.jobs ? test.jobs.includes(job) : !test.notJobs?.includes(job)));
+}
+
 function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, next: Next, context: ShapeContext): boolean {
-  // A named part keeps its span for the checks after it.
+  // A named part keeps its span for the checks and job tests after it; a set part's span, its set.
   const name = "name" in part ? part.name : undefined;
-  const then: Next = name === undefined ? next : (end, read) => next(end, { ...read, [name]: { from: at, to: end } });
+  const set = "set" in part ? part.set : undefined;
+  const span = (end: number) => {
+    const it = { from: at, to: end };
+    if (set !== undefined) SPAN_SETS.set(it, set);
+    return it;
+  };
+  const then: Next = name === undefined ? next : (end, read) => next(end, { ...read, [name]: span(end) });
   if ("seq" in part) return matchSequence(text, part.seq, 0, at, parts, then, context);
   if ("choice" in part) return part.choice.some((alternative) => matchPart(text, alternative, at, parts, then, context));
   if ("optional" in part) return matchPart(text, part.optional, at, parts, then, context) || next(at, parts);
@@ -168,6 +199,7 @@ function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, 
   if ("followedBy" in part) return matchPart(text, part.followedBy, at, parts, () => true, context) && next(at, parts);
   if ("notFollowedBy" in part) return !matchPart(text, part.notFollowedBy, at, parts, () => true, context) && next(at, parts);
   if ("capture" in part) return matchPart(text, part.capture, at, parts, then, context);
+  if ("jobOf" in part) return jobTestOk(text, parts[part.jobOf], part) && next(at, parts);
   if ("check" in part) {
     const fn = (context.fns ?? WORD_SHAPE_FNS)[part.check];
     if (!fn?.test) throw new Error(`word shape: check ${part.check} is no named function with a test (WORD_SHAPE_FNS)`);

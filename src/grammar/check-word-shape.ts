@@ -2,9 +2,10 @@
  * The field checks of a number body and of a rejection row's `wordShape` (check.ts runs them per row). A
  * `wordShape` is the word shape, in the shape terms (grammar-tables.md#shape-terms), that the failed-word pass lays
  * over a word the word grammar or the lexicon rejects: each atom has exactly one kind, each set and job a part names
- * exists, each `glyph` part names a spelling, each `body` part passes {@link checkBody}, each `shape` part names a
- * shape that is given, each named function is a key of `WORD_SHAPE_FNS`, a repeat's bounds hold, and each field and
- * `inherit` names a part of the shape. The witness check ({@link checkShapeWitnesses})
+ * exists, each `glyph` part names a spelling, each `body` part passes {@link checkBody}, each `joined` atom joins only
+ * sets, letter classes and glyphs, each `shape` part names a shape that is given, each named function (a check, a `fn`
+ * value, a `rewrite`) is a key of `WORD_SHAPE_FNS`, each job test names a set part read before it and jobs of its set,
+ * a repeat's bounds hold, and each field and `inherit` names a part of the shape. The witness check ({@link checkShapeWitnesses})
  * lays the row's own shape and every other row's shape over each of the row's rejects; {@link wordShapeCoverage} lists
  * the `noWord` rows whose failing reject words no row's shape covers.
  */
@@ -49,8 +50,11 @@ export function checkBody(body: NumberBody, what: string, field: (message: strin
 
 type Field = (message: string) => void;
 
-/** What a part check reads besides the part: the shapes a `shape` part may name, and the part names seen so far. */
-type ShapeScope = { shapes?: ReadonlySet<string>; names: Set<string> };
+/**
+ * What a part check reads besides the part: the shapes a `shape` part may name, the part names seen so far, and the set
+ * each named set part reads, for the job tests after it.
+ */
+type ShapeScope = { shapes?: ReadonlySet<string>; names: Set<string>; sets: Map<string, string> };
 
 /** A set part's or a letter class's set and jobs: the set exists, and each job it names is one of its members'. */
 function checkSet(set: string, jobs: readonly string[] | undefined, notJobs: readonly string[] | undefined, at: string, field: Field): void {
@@ -75,6 +79,13 @@ function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field)
   } else if ("glyph" in atom) {
     if (atom.glyph.length === 0 || atom.glyph.some((g) => g === "")) field(`${at} glyph names no spelling`);
   } else if ("body" in atom) checkBody(atom.body, `${at} body`, field);
+  else if ("joined" in atom) {
+    if (atom.joined.length === 0) field(`${at} joined names no atom`);
+    for (const one of atom.joined) {
+      if (!("set" in one || "letters" in one || "glyph" in one)) field(`${at} joined joins ${Object.keys(one).join(", ")}, which is no set, letter class or glyph`);
+      else checkAtom(one, `${at} joined`, scope, field);
+    }
+  }
   else if ("shape" in atom && !scope.shapes?.has(atom.shape) && !WORD_SHAPE_FNS[atom.shape]?.ends) {
     field(`${at} names the shape ${atom.shape}, which is no shape given and no hand-written rule of WORD_SHAPE_FNS`);
   }
@@ -85,6 +96,7 @@ function checkAtom(atom: ShapeAtom, at: string, scope: ShapeScope, field: Field)
 function walkPart(part: ShapePart, what: string, scope: ShapeScope, field: Field): void {
   const name = "name" in part ? part.name : undefined;
   if (name !== undefined) scope.names.add(name);
+  if (name !== undefined && "set" in part) scope.sets.set(name, part.set);
   const at = name === undefined ? what : `${what} ${name}`;
   if ("seq" in part) for (const it of part.seq) walkPart(it, at, scope, field);
   else if ("choice" in part) for (const it of part.choice) walkPart(it, at, scope, field);
@@ -99,6 +111,11 @@ function walkPart(part: ShapePart, what: string, scope: ShapeScope, field: Field
   else if ("check" in part) {
     if (!WORD_SHAPE_FNS[part.check]?.test) field(`${at} check ${part.check} is no key of WORD_SHAPE_FNS with a test`);
     for (const name of part.of ?? []) if (!scope.names.has(name)) field(`${at} check ${part.check} takes ${name}, which no part read before it names`);
+  } else if ("jobOf" in part) {
+    const set = scope.sets.get(part.jobOf);
+    if (set === undefined) field(`${at} job test of ${part.jobOf} names no set part read before it`);
+    else if (!part.jobs && !part.notJobs) field(`${at} job test of ${part.jobOf} names no jobs and no notJobs`);
+    else checkSet(set, part.jobs, part.notJobs, `${at} job test of ${part.jobOf}`, field);
   } else checkAtom(part, at, scope, field);
 }
 
@@ -119,7 +136,7 @@ function valueRefs(value: ShapeValue): { parts: string[]; fns: string[] } {
 
 /** A row's `wordShape`: each part passes ({@link walkPart}), and each field, `value`, `inherit` and priority holds. */
 export function checkWordShape(shape: WordShape, field: Field, shapes?: ReadonlySet<string>): void {
-  const scope: ShapeScope = { ...(shapes && { shapes }), names: new Set() };
+  const scope: ShapeScope = { ...(shapes && { shapes }), names: new Set(), sets: new Map() };
   if (!Array.isArray(shape.parts) || shape.parts.length === 0) field("wordShape names no part");
   for (const part of shape.parts ?? []) walkPart(part, "wordShape", scope, field);
   if (shape.value && shape.fields) field("wordShape gives both a value and fields; a shape's analysis is one or the other");
@@ -127,8 +144,9 @@ export function checkWordShape(shape: WordShape, field: Field, shapes?: Readonly
     const refs = valueRefs(value);
     for (const ref of refs.parts) if (!scope.names.has(ref)) field(`wordShape field ${key} reads the part ${ref}, which the shape does not name`);
     for (const fn of refs.fns) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape field ${key} names the function ${fn}, which is no key of WORD_SHAPE_FNS`);
-    if ("carried" in value && "from" in value) checkSet(value.from, undefined, undefined, `wordShape field ${key}`, field);
+    if ("carried" in value && "from" in value) checkSet(value.from, undefined, value.twin && Object.values(value.twin), `wordShape field ${key}`, field);
   }
+  for (const fn of shape.rewrite ?? []) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape rewrite names the function ${fn}, which is no key of WORD_SHAPE_FNS`);
   for (const ref of shape.inherit ?? []) if (!scope.names.has(ref)) field(`wordShape inherit names the part ${ref}, which the shape does not name`);
   if (shape.priority !== undefined && !Number.isFinite(shape.priority)) field(`wordShape priority ${shape.priority} is no number`);
 }

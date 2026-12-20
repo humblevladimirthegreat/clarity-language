@@ -5023,7 +5023,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "629e59a6f7bd",
+    "hash": "3471647cbdae",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6935,14 +6935,14 @@
     "tracked": true
   },
   "src/parse/word-shape-rules.test.ts": {
-    "hash": "d69ba7f347b5",
+    "hash": "d90759f6e6aa",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/parse/word-shape.test.ts": {
-    "hash": "6b25f243c5ad",
+    "hash": "bb4a2a5df243",
     "reads": [
       "tsconfig.json"
     ],
