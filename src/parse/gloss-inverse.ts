@@ -181,17 +181,34 @@ export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
 
 /**
  * The bare index: the closed forms in buildGlossIndex's order, the hooked joins among them filled on lookup
- * ({@link HookedJoinFills}), and the two maps that hold root forms filled on lookup.
+ * ({@link HookedJoinFills}), and the two maps that hold root forms filled on lookup. What reads only the code tables
+ * (the closed forms, {@link closedParts}, and the root fills, {@link rootFills}) is built once per code tables object
+ * and shared by every tables object whose code tables it is; the pronoun forms, whose resumed roots are spelled as the
+ * tables' inventory writes them, the sakes and the ability root are this tables object's own, and so are the two maps.
  */
 function lazyGlossIndex(tables: ClassifyTables): GlossIndex {
-  const { before, hooked, after } = seriesParts(tables);
-  indexPronounForms(after, codeTables(tables), tables.inventory);
-  const fills = new RootFills(codeTables(tables));
+  const codes = codeTables(tables);
+  const { before, hooked, after } = closedParts(codes);
+  // The pronoun forms after the closed ones, as buildGlossIndex adds them: a part of their own, so no shared map takes them.
+  const pronouns = emptyIndex(tables);
+  indexPronounForms(pronouns, codes, tables.inventory);
+  const fills = rootFills(codes);
   return {
-    ...before,
-    forms: new FilledOnLookup(fills, "forms", [before.forms, hooked, after.forms]),
-    roots: new FilledOnLookup(fills, "roots", [before.roots, after.roots]),
+    ...emptyIndex(tables),
+    sakes: sakeRoots(tables),
+    ability: tables.hostlessAbilityRoot ?? undefined,
+    forms: new FilledOnLookup(fills, "forms", [before.forms, hooked, after.forms, pronouns.forms]),
+    roots: new FilledOnLookup(fills, "roots", [before.roots, after.roots, pronouns.roots]),
   };
+}
+
+const rootFillsOf = new WeakMap<ClassifyTables, RootFills>();
+
+/** The root fills of the code tables `codes`, made once and shared by the bare index of every tables object they serve. */
+function rootFills(codes: ClassifyTables): RootFills {
+  let fills = rootFillsOf.get(codes);
+  if (!fills) rootFillsOf.set(codes, (fills = new RootFills(codes)));
+  return fills;
 }
 
 // ── The bare index's root forms, filled on lookup ──
@@ -424,19 +441,6 @@ class FilledOnLookup extends Map<string, Set<string>> {
 
 // ── The series index's hooked joins, filled on lookup ──
 
-const hookedJoinFillsOf = new WeakMap<ClassifyTables, HookedJoinFills>();
-
-/**
- * The hooked joins of `tables`, made once per tables object and shared by its bare and series indexes; made afresh and
- * stored nowhere while `withWordShapeRows` swaps the shape rows.
- */
-function hookedJoinFills(tables: ClassifyTables): HookedJoinFills {
-  if (shapeRowsOverridden()) return new HookedJoinFills(codeTables(tables));
-  let fills = hookedJoinFillsOf.get(tables);
-  if (!fills) hookedJoinFillsOf.set(tables, (fills = new HookedJoinFills(codeTables(tables))));
-  return fills;
-}
-
 /**
  * The hooked join forms of one tables object ({@link indexHookedJoinForms}), each hook's under one front glossed the
  * first time a lookup may need them. A hooked join glosses as its front, its hook's label off the extra-noun grid
@@ -547,18 +551,39 @@ function buildSeriesGlossIndex(tables: ClassifyTables): GlossIndex {
 }
 
 /**
+ * The closed join / hook forms of `tables` in buildGlossIndex's order ({@link closedParts}), the first part with the
+ * sakes and the ability root of `tables`.
+ */
+function seriesParts(tables: ClassifyTables): { before: GlossIndex; hooked: HookedJoinFills; after: RootEntries } {
+  const { before, hooked, after } = closedParts(codeTables(tables));
+  return { before: { ...emptyIndex(tables), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined, ...before }, hooked, after };
+}
+
+/** The closed forms of one code tables object, in three parts ({@link closedParts}); read-only. */
+type ClosedParts = { before: RootEntries; hooked: HookedJoinFills; after: RootEntries };
+
+const closedPartsOf = new WeakMap<ClassifyTables, ClosedParts>();
+
+/**
  * The closed join / hook forms in buildGlossIndex's order, in three parts: the join series before the hooked joins,
  * the hooked joins, glossed on lookup ({@link HookedJoinFills}), and the say, same-role and overlay forms after them.
+ * Each builder reads only the code tables `codes` (and the shape rows), so the parts are made once per code tables
+ * object and shared by the bare and series indexes of every tables object they serve; made afresh and stored nowhere
+ * while `withWordShapeRows` swaps the shape rows.
  */
-function seriesParts(tables: ClassifyTables): { before: GlossIndex; hooked: HookedJoinFills; after: GlossIndex } {
-  const codes = codeTables(tables);
-  const before: GlossIndex = { ...emptyIndex(tables), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
+function closedParts(codes: ClassifyTables): ClosedParts {
+  const overridden = shapeRowsOverridden();
+  const kept = overridden ? undefined : closedPartsOf.get(codes);
+  if (kept) return kept;
+  const before = emptyIndex(codes);
   indexSeriesForms(before, codes);
-  const after = emptyIndex(tables);
+  const after = emptyIndex(codes);
   indexSayForms(after, codes);
   indexSameRoleForms(after, codes);
   indexOverlayForms(after, codes);
-  return { before, hooked: hookedJoinFills(tables), after };
+  const parts: ClosedParts = { before: { forms: before.forms, roots: before.roots }, hooked: new HookedJoinFills(codes), after: { forms: after.forms, roots: after.roots } };
+  if (!overridden) closedPartsOf.set(codes, parts);
+  return parts;
 }
 
 /** Each sake root under its sake label (lexicon-overlays.csv, sakes.md#word-shape): `competence` → `uwa`. */

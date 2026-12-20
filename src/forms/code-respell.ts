@@ -7,7 +7,8 @@
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
 import { invariant } from "../assert.js";
-import type { OverlayRow } from "../lexicon-search.js";
+import type { CompoundRow } from "../lexicon-compounds.js";
+import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
 import { isParseRejection } from "../parse/try-parse.js";
@@ -100,11 +101,34 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
 /** Each tables object's code tables, built once. */
 const codeTablesOf = new WeakMap<ClassifyTables, ClassifyTables>();
 
+/** The rows a code tables object is built from, in order: its published, overlay and compound rows. */
+type CodeRows = readonly [readonly PublishedRow[], readonly OverlayRow[], readonly CompoundRow[]];
+
+/** The code tables built last, each with its rows, newest first: tables whose code rows are equal share one object. */
+const sharedCodeTables: { rows: CodeRows; codes: ClassifyTables }[] = [];
+/** How many code tables {@link sharedCodeTables} keeps: a drill's traded sets and a search's candidates mostly share one. */
+const SHARED_CODE_TABLES = 4;
+
+/** Whether two rows are the same: the same object, or plain rows (strings, arrays, plain objects) with equal fields. */
+function sameRow(a: object, b: object): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** Whether two lists of code rows are equal, row by row in order. */
+function sameCodeRows(a: CodeRows, b: CodeRows): boolean {
+  return a.every((list, at) => {
+    const other = b[at]!;
+    return list === other || (list.length === other.length && list.every((row, i) => sameRow(row, other[i]!)));
+  });
+}
+
 /**
  * The code tables of `tables`: its lexicon under the default inventory, each overlay row's sense form read back to its
  * code (an overlay row keeps its role letter's code, drill.ts `movedOverlayRows`); `tables` itself when its inventory
  * is the default. A word built in codes is glossed under these, which give it the gloss the tables give its spelling,
- * since a gloss names each part by its job.
+ * since a gloss names each part by its job. Tables whose code rows are equal (every traded set of a drill, which moves
+ * no root) get one shared object, so what is built once per code tables (the bare gloss index's closed forms and root
+ * fills, gloss-inverse.ts) is built once for them all.
  */
 export function codeTables(tables: ClassifyTables): ClassifyTables {
   if (tables.inventory === defaultFormInventory()) return tables;
@@ -114,7 +138,12 @@ export function codeTables(tables: ClassifyTables): ClassifyTables {
     const code = readCode(overlaySetOf(row.kind), row.senseForm, tables.inventory);
     return code === undefined || code === row.senseForm ? row : { ...row, senseForm: code };
   });
-  codes = createClassifyTablesFromRows([...tables.published.values()], overlays, [...tables.compounds.values()]);
+  const rows: CodeRows = [[...tables.published.values()], overlays, [...tables.compounds.values()]];
+  const shared = sharedCodeTables.findIndex((entry) => sameCodeRows(rows, entry.rows));
+  if (shared >= 0) codes = sharedCodeTables.splice(shared, 1)[0]!.codes;
+  else codes = createClassifyTablesFromRows([...rows[0]], [...rows[1]], [...rows[2]]);
+  sharedCodeTables.unshift({ rows, codes });
+  sharedCodeTables.length = Math.min(sharedCodeTables.length, SHARED_CODE_TABLES);
   codeTablesOf.set(tables, codes);
   return codes;
 }
