@@ -4645,3 +4645,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /map alone|no cluster (was )?started/i`
 - **Status:** deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole
 - **Runs:**
+
+### OPT-127 Name the scoped cluster check in the phase owner's file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-20, `3fab27f6a`, `tips-from_rulings-knowing-channels.md` #1
+- **Cause:** in `rulings-knowing-channels` P1 checked its clusters with `verify --since main` (calls 83, 103, 175) and a full `verify` (call 160); each failed on one stale generator or test at a time and needed a diagnosis round at 185k-250k context, about 270k weighted and 10.2 minutes of verify runs where about 100k and 5 minutes would have done; `conducting.md#checks` already held the rule, but the agent file named no cluster check
+- **Change:** `.claude/agents/phase-owner.md` (*Rules that hold throughout*: a cluster's check is its `POST_MERGE_GENERATORS` writes, then `verify --changed` and `npm test -- FILE`; the full `verify` runs once at the phase's end)
+- **Expected:** about 170k weighted tokens and 5 critical-path minutes per run whose owner would check clusters branch-wide
+- **Watch:** phase owners that check a cluster: whether they run `verify -- --changed` with its `npm test -- FILE` before each cluster's commit, and whether any `verify --since main` or full `verify` comes before the phase's end
+- **Harm:** an owner that skips a needed `--write` or test because the scoped check passed, so the end verify fails on more at once, or a cluster committed red
+- **Probe:** `phase-owner: bash /verify -- --since main/`
+- **Status:** trial
+- **Runs:**
