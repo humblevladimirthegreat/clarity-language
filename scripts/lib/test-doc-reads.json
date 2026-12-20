@@ -7803,6 +7803,17 @@
     ],
     "tracked": true
   },
+  "src/search/passage.test.ts": {
+    "hash": "54abc81f9f6d",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/search/search.test.ts": {
     "hash": "1d1ea8e9e282",
     "reads": [

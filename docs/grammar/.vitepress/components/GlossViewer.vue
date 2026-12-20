@@ -9,6 +9,7 @@ import {
 } from '@parse-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
+import { useSearchHighlight } from '../composables/useSearchHighlight'
 import { previewPhonemes } from '@tts-browser'
 import type { MapNode } from '@mind-map'
 import GlossOverlay from './GlossOverlay.vue'
@@ -90,6 +91,18 @@ function showInGloss(tokenIndex: number) {
   glossFocus.value = tokenIndex
   view.value = 'gloss'
 }
+
+/** The clause the search box below marks: its word positions as the gloss's token indices, shown in the Gloss view. */
+const searchWords = useSearchHighlight()
+const searchHits = computed<number[] | null>(() => {
+  const words = searchWords.value
+  if (!words) return null
+  const at = new Set(words)
+  return result.value.tokens.flatMap((token, index) => (token.kind === 'word' && token.word.at !== undefined && at.has(token.word.at) ? [index] : []))
+})
+watch(searchWords, (words) => {
+  if (words) view.value = 'gloss'
+})
 
 /** The mind map of the parse `inspectText` already made (built only while the Map view shows). */
 const tree = computed<MapNode | null>(() => {
@@ -211,7 +224,7 @@ onBeforeUnmount(() => {
       <button type="button" :aria-pressed="view === 'gloss'" @click="view = 'gloss'">Gloss</button>
       <button type="button" :aria-pressed="view === 'map'" @click="view = 'map'">Map</button>
     </div>
-    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" :focus-token="glossFocus" />
+    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" :focus-token="glossFocus" :search-hits="searchHits" />
     <ClientOnly v-if="status === 'ready' && view === 'map' && tree">
       <MindMap :tree="tree" can-inspect @inspect="(node, element) => (inspected = { node, element })" />
       <MapPeek

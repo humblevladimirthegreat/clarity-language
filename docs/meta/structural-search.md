@@ -37,7 +37,7 @@ Headings come in this order: Asserted, Denied, the headings of steps, Not settle
 ## Where it runs
 
 - **The interpreter CLI.** `npm run -s reading -- ask --grouped FILE QUERY` prints the grouped view of a conversation file's log in place of the flat match list; `--json` prints the result as JSON.
-- **The site.** `src/search/browser.ts` is the entry a site page bundles; it takes the parser's tables as an argument, as the reader's entry does.
+- **The site.** `src/search/browser.ts` is the entry a site page bundles; it takes the parser's tables as an argument, as the reader's entry does. On the [Inspect page](../grammar/inspect.md#search), `PassageSearch.vue` asks the query of the pasted passage as one passage of one turn by `speaker` (`passageOf`), and choosing a match marks its clause in the gloss: `matchWords` gives the matched clause's words without its dependent, or for a match inside a quote the words of the clause that holds it, since a quote's word positions are its own parse's.
 
 ## Invariants
 

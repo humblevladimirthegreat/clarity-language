@@ -133,6 +133,7 @@ const ALLOWED_HTML_TAGS = new Set([
   "IpaPlay",
   "LexiconSearch",
   "NameRespell",
+  "PassageSearch",
   "PageBreak",
   "PrintButton",
   "NameHelper",
