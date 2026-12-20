@@ -16,7 +16,7 @@ import { buildCandidate } from "./build.js";
 import type { BuildRecord, LearnerDraft, LearnerResult } from "./build-record.js";
 import type { Candidate, Design } from "./cost.js";
 import { movedSets } from "./oracle.js";
-import { guardSpend, priceUsd, spentLine } from "./spending.js";
+import { callTokens, estimateCallUsd, guardSpend, logCall, spentLine, type PlannedCall } from "./spending.js";
 import { sweepPlacements } from "./sweep.js";
 
 /** The model that drafts and reads, as the fresh-reader command's default (scripts/fresh-reader.ts). */
@@ -132,21 +132,24 @@ export function draftSection(draft: LearnerDraft): string {
 
 // ── Estimate ──
 
-/** Characters a token, for the prompts' lengths. */
-const CHARS_PER_TOKEN = 4;
-/** Input tokens a `claude -p` call carries besides the prompt. */
-const CALL_OVERHEAD = 2500;
-/** Output tokens the draft is allowed; the fresh reader reads them back as input. */
+/** Output tokens the draft is allowed. */
 const DRAFT_OUTPUT = 1000;
+/** Characters of the draft the fresh reader reads back as input, about `DRAFT_OUTPUT` tokens. */
+const DRAFT_CHARS = 4000;
 /** Output tokens one prediction is allowed. */
 const OUTPUT_PER_PREDICTION = 150;
 
-/** The estimated dollars of the draft call and the fresh-reader call: prompt lengths at `CHARS_PER_TOKEN`, the output allowances, at the model's rates. */
+/** The draft call and the fresh-reader call as the estimator reads them: prompt lengths and output allowances. */
+export function learnerCalls(record: BuildRecord, count: number = LEARNER_COUNT): PlannedCall[] {
+  return [
+    { promptChars: DRAFT_SYSTEM.length + draftPrompt(record).length, output: DRAFT_OUTPUT },
+    { promptChars: FRESH_READER_SYSTEM.length + buildPrompt("", "", { count }).length + DRAFT_CHARS, output: OUTPUT_PER_PREDICTION * 2 * count },
+  ];
+}
+
+/** The estimated dollars of the draft call and the fresh-reader call, from the shared estimator. */
 export function estimateLearner(model: string, record: BuildRecord, count: number = LEARNER_COUNT): number {
-  const tokens = (chars: number): number => Math.ceil(chars / CHARS_PER_TOKEN);
-  const draftIn = CALL_OVERHEAD + tokens(DRAFT_SYSTEM.length + draftPrompt(record).length);
-  const readerIn = CALL_OVERHEAD + tokens(FRESH_READER_SYSTEM.length + buildPrompt("", "", { count }).length) + DRAFT_OUTPUT;
-  return priceUsd(model, draftIn + readerIn, DRAFT_OUTPUT + OUTPUT_PER_PREDICTION * 2 * count);
+  return estimateCallUsd(model, learnerCalls(record, count));
 }
 
 // ── Run ──
@@ -182,11 +185,21 @@ export async function simulatedLearner(
   return { draft, predictions, witnesses: [...witnesses], predicted, estimateUsd, spentUsd };
 }
 
-/** The real caller: an isolated `claude -p` call from an empty directory, retried on failure. */
-export function claudeCaller(model: string = LEARNER_MODEL): Caller {
+/**
+ * The real caller: an isolated `claude -p` call from an empty directory, retried on failure, each attempt logged
+ * (`logCall`) with its estimate: the draft's output allowance for the draft call, the predictions' at `count` for the
+ * fresh reader's.
+ */
+export function claudeCaller(model: string = LEARNER_MODEL, count: number = LEARNER_COUNT): Caller {
   const empty = tmpPath("state", "design-search-learner", "empty");
   mkdirSync(empty, { recursive: true });
-  return (system, prompt, schema) => withRetry(() => claude(empty, model, system, prompt, schema));
+  return (system, prompt, schema) =>
+    withRetry(async (attempt) => {
+      const reply = await claude(empty, model, system, prompt, schema);
+      const output = system === DRAFT_SYSTEM ? DRAFT_OUTPUT : OUTPUT_PER_PREDICTION * 2 * count;
+      logCall(STEP, callTokens(system.length + prompt.length, output), reply, attempt);
+      return reply;
+    });
 }
 
 /** The dossier's line: how many of the candidate's witnesses the fresh reader predicted. */

@@ -7,7 +7,8 @@ import { spawn } from "node:child_process";
 
 /** Tokens one call used: input counts cache reads and writes too. */
 export type Tokens = { input: number; output: number };
-export type CallResult = { text: string; structured?: unknown; models: string[]; cost: number; tokens: Tokens };
+/** A call's reply; `usage` is the CLI's raw `usage` object (with its `cache_creation` TTL split) and `turns` its `num_turns`. */
+export type CallResult = { text: string; structured?: unknown; models: string[]; cost: number; tokens: Tokens; usage?: unknown; turns?: number | undefined };
 
 /** The flags that isolate a `claude -p` call: no tools, settings, MCP, or session file. */
 function isolatedArgs(model: string, system: string): string[] {
@@ -35,6 +36,7 @@ export function claude(cwd: string, model: string, system: string, prompt: strin
           structured_output?: unknown;
           modelUsage?: Record<string, unknown>;
           total_cost_usd?: number;
+          num_turns?: number;
           usage?: { input_tokens?: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number; output_tokens?: number };
         };
         if (json.is_error) throw new Error(json.result ?? "is_error");
@@ -43,7 +45,7 @@ export function claude(cwd: string, model: string, system: string, prompt: strin
         if (!models.includes(model)) throw new Error(`asked for ${model}, got ${models.join(", ")}`);
         const u = json.usage ?? {};
         const tokens = { input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 };
-        resolve({ text: json.result ?? "", structured: json.structured_output, models, cost: json.total_cost_usd ?? 0, tokens });
+        resolve({ text: json.result ?? "", structured: json.structured_output, models, cost: json.total_cost_usd ?? 0, tokens, usage: json.usage, turns: json.num_turns });
       } catch (error) { // fallback: model output that fails (no JSON, an error result, the wrong model) is reported, as the rejection
         reject(new Error(`claude exited ${code}: ${error instanceof Error ? error.message : error}\n${stderr.slice(0, 500)}`));
       }
@@ -107,10 +109,11 @@ export function usageWindows(cwd: string): Promise<UsageWindows> {
   });
 }
 
-export async function withRetry<T>(run: () => Promise<T>, tries = 3): Promise<T> {
+/** Runs `run` up to `tries` times, passing it the attempt's number from 1, and waits longer after each failure. */
+export async function withRetry<T>(run: (attempt: number) => Promise<T>, tries = 3): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await run();
+      return await run(attempt);
     } catch (error) {
       if (attempt >= tries) throw error;
       await new Promise((r) => setTimeout(r, 5000 * attempt));

@@ -3,6 +3,11 @@
  * step's estimated cost in dollars before any call, proceeds under the cap, and refuses above it unless the caller
  * passes `--over-cap`. The estimate is priced at the model's rates from the table `npm run token-report` uses.
  */
+import { appendFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+import { tmpPath } from "../../../src/tmp-paths.js";
+import type { CallResult } from "../claude-cli.js";
 import { INPUT_USD_PER_TOKEN, modelFamily } from "../token-report-story.js";
 import { weight } from "../token-report-parse.js";
 
@@ -38,4 +43,42 @@ export function guardSpend(step: string, estimateUsd: number, overCap: boolean, 
 /** The line a paid step prints after its run: what it spent beside what it estimated. */
 export function spentLine(step: string, estimateUsd: number, spentUsd: number): string {
   return `${step}: spent ${usd(spentUsd)}, estimated ${usd(estimateUsd)}`;
+}
+
+/** Input tokens a `claude -p` call carries besides its system prompt and prompt. */
+const CALL_OVERHEAD = 2500;
+/** Characters a token, for a prompt's length. */
+const CHARS_PER_TOKEN = 4;
+
+/** A call's estimated tokens: its prompt's characters (system prompt included) as input with the overhead, and the step's output guess. */
+export function callTokens(promptChars: number, output: number): { input: number; output: number } {
+  return { input: CALL_OVERHEAD + Math.ceil(promptChars / CHARS_PER_TOKEN), output };
+}
+
+/** One planned call, as the estimator reads it: its prompt's characters, system prompt included, and the step's output guess. */
+export type PlannedCall = { promptChars: number; output: number };
+
+/** The estimated dollars of some planned calls at the model's rates: the one estimator every prompt-priced step calls. */
+export function estimateCallUsd(model: string, calls: readonly PlannedCall[]): number {
+  let input = 0;
+  let output = 0;
+  for (const c of calls) {
+    const t = callTokens(c.promptChars, c.output);
+    input += t.input;
+    output += t.output;
+  }
+  return priceUsd(model, input, output);
+}
+
+/** The per-call usage log the estimator is fitted from (docs/meta/design-search.md#spending). */
+export const CALLS_LOG = tmpPath("state", "design-search", "calls.jsonl");
+
+/**
+ * Appends one line to the call log for one attempt of a paid call, a reply that then fails to parse included: the step,
+ * the model, the date, the estimated tokens, the CLI's raw `usage`, `num_turns`, the cost and the attempt's number.
+ */
+export function logCall(step: string, estimate: { input: number; output: number }, reply: CallResult, attempt: number, file: string = CALLS_LOG): void {
+  mkdirSync(dirname(file), { recursive: true });
+  const line = { step, model: reply.models.join(","), date: new Date().toISOString(), estimate, usage: reply.usage, turns: reply.turns, cost: reply.cost, attempt };
+  appendFileSync(file, `${JSON.stringify(line)}\n`);
 }

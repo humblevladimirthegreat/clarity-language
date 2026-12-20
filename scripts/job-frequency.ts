@@ -14,9 +14,9 @@ import { BANDS, type Band } from "../src/lint/learning-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { claude, withRetry } from "./lib/claude-cli.js";
-import { BATCH, ESTIMATE_SYSTEM, estimateCost, estimateJob, estimatePrompt, keyBriefs, jobBrief, PASSES, planCalls, RATES_SCHEMA, readRates, runCalls, summarize, type EstimateCall } from "./lib/design-search/estimate.js";
+import { BATCH, ESTIMATE_SYSTEM, estimateCost, estimateJob, estimatePrompt, keyBriefs, jobBrief, PASSES, planCalls, plannedCall, RATES_SCHEMA, readRates, runCalls, summarize, type EstimateCall } from "./lib/design-search/estimate.js";
 import { FREQUENCY_FILE, formatFrequency, parseFrequency } from "./lib/design-search/frequency.js";
-import { guardSpend, OverCapError, spentLine } from "./lib/design-search/spending.js";
+import { callTokens, guardSpend, logCall, OverCapError, spentLine } from "./lib/design-search/spending.js";
 
 const cli = defineCli({
   summary:
@@ -66,9 +66,11 @@ async function run(argv: string[]): Promise<void> {
   mkdirSync(empty, { recursive: true });
   let spent = 0;
   const call: EstimateCall = (asked) =>
-    withRetry(async () => {
+    withRetry(async (attempt) => {
       const reply = await claude(empty, model, ESTIMATE_SYSTEM, estimatePrompt(asked), RATES_SCHEMA);
       spent += reply.cost;
+      const planned = plannedCall(asked);
+      logCall(step, callTokens(planned.promptChars, planned.output), reply, attempt);
       return { rates: readRates(reply, asked), cost: reply.cost };
     });
   if (flags.job !== undefined) {

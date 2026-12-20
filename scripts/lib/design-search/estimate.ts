@@ -10,7 +10,7 @@ import { classNotes } from "../../../src/interpret/read-rows.js";
 import type { CallResult } from "../claude-cli.js";
 import { rng, shuffle } from "../claude-cli.js";
 import { keyBands, median, memberKeys, type FrequencyRow, type KeyBand } from "./frequency.js";
-import { priceUsd } from "./spending.js";
+import { estimateCallUsd, type PlannedCall } from "./spending.js";
 
 /** What the model reads about one key. */
 export type KeyBrief = { key: string; band: KeyBand; title: string; summary: string; gloss: string };
@@ -77,18 +77,15 @@ export function planCalls(briefs: readonly KeyBrief[], seed: number, passes = PA
 /** Output tokens one key's answer takes, with the reply's frame. */
 const OUTPUT_PER_KEY = 20;
 const OUTPUT_FRAME = 200;
-/** Input tokens a `claude -p` call carries besides the prompt. */
-const CALL_OVERHEAD = 2500;
 
-/** The estimated dollars of some calls: four characters a token, at the model's rates. */
+/** One call as the estimator reads it: its system prompt and prompt's characters, and its output guess. */
+export function plannedCall(asked: readonly KeyBrief[]): PlannedCall {
+  return { promptChars: ESTIMATE_SYSTEM.length + estimatePrompt(asked).length, output: OUTPUT_FRAME + OUTPUT_PER_KEY * asked.length };
+}
+
+/** The estimated dollars of some calls, from the shared estimator. */
 export function estimateCost(model: string, calls: readonly KeyBrief[][]): number {
-  let input = 0;
-  let output = 0;
-  for (const c of calls) {
-    input += CALL_OVERHEAD + Math.ceil((ESTIMATE_SYSTEM.length + estimatePrompt(c).length) / 4);
-    output += OUTPUT_FRAME + OUTPUT_PER_KEY * c.length;
-  }
-  return priceUsd(model, input, output);
+  return estimateCallUsd(model, calls.map(plannedCall));
 }
 
 /** The rates a reply gives, each key of the call exactly once; any other reply throws, so the call is retried. */
