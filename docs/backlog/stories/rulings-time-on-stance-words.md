@@ -61,6 +61,9 @@ All three ideas meet one gap: no general rule says what a time measure or a date
    **User decision (2026-12-20):** Yes, as recommended: `blral`, `blrul` and an offset of zero count as offsets on these words, as on the four `offsetHost` names now, since the page gives *now* as an offset of zero.
 
 3. **A date after MAY, NOTIONAL, RESIDUE or FORMER.** (a) It dates the event, as after a channel; (b) it is refused, as a signed offset on these words is (`offsetHost`); (c) each word gets its own reading. **Recommended:** (a) for MAY and NOTIONAL, whose act is still placed in time, and (b) for RESIDUE and FORMER, by decision 1's rule; low.
+
+   **User decision (2026-12-20):** (a) for MAY and NOTIONAL: the date dates the event, as after a channel, since an absolute date needs no channel (D-10). (b) for RESIDUE and FORMER, which do not locate time. A date in the `/b/` of any other `/th/` or `/h/` word outside decision 1's allowlist and the hosts that keep dates now (time hinges, the as-of words) is refused too, unless the survey finds a page whose reading of that word's `/b/` a date fills (a candidate: *because* `thahum`, whose page reads a name there as a named event): today MIRATIVE, `havem`, `thahum`, `thudathum` and `thohem` all take `bl_#22,7` and date nothing.
+
 4. **A digit exponent on a date.** (a) Reserve it beside `number.reserved.dateSpecial`; (b) rule what it scales (the year, the last field, the whole date). (a) gives a learner an error that names the rule; (b) gives a reading no example needs yet. **Recommended:** (a), medium.
 
 **The change.** Written for the recommended picks.
