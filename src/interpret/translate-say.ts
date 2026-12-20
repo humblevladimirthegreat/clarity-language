@@ -6,7 +6,8 @@ import type { Frame, Reading } from "./types.js";
 import { only } from "./translate-holder.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
-import { condition, nounCondition } from "./translate-conditions.js";
+import { condition, nounCondition, pool } from "./translate-conditions.js";
+import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
 import { type Translator } from "./translate.js";
@@ -189,6 +190,9 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   if (gloss) {
     // Row 57: the channel, `via(Id, Channel) :- on(Id).`
     for (const r of filledRules(57, { values: { Id: ctx.id, Channel: name(gloss.toLowerCase()) } })) tr.rule(ctx, r.head, r.body, r.kind);
+    // Row 93: a stated channel's source, offset or date beside it; grounds after `blarl` are row 87's (claimReading).
+    const facts = frames.holder && channel!.hosted?.kind !== "clause" ? channelFacts(tr, channel!, ctx) : undefined;
+    if (facts && facts !== true) return facts;
     tr.use(channel);
   }
   if (wish) return inner ? intentionLeft! : { kind: "intention", name: wish, holder };
@@ -245,12 +249,55 @@ export function alsoSays(tr: Translator, reading: Reading, frames: Frames, ctx: 
 }
 
 /**
+ * Row 93 (evidentiality.md#source, dated-channel.md#counting-from-now): the `bl-` word a channel or PLAN hosts, as data
+ * on the reading beside its claim: `source(Id, S)` for whom or what the claim came from, `at(Id, When)` for a date
+ * (`bl_#22,7`, its value) or an offset (`blazurom grubal`, `rel(Unit, N)`), which dates the event. No rule reads either.
+ * Undefined when the frame hosts nothing; why when the hosted word is none of these (a list, a clause, a count that is
+ * no date). Grounds after `blarl` are `groundsOf`'s.
+ */
+export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | Why | undefined {
+  const hosted = channel.hosted;
+  if (!hosted) return undefined;
+  const bad = { construction: channel.construction, key: channel.key, reason: "noRow" };
+  const offset = hosted.kind === "thing" ? hosted.details.find((d) => d.kind === "amount") : undefined;
+  const amount = offset ? detailNumber(offset) : undefined;
+  let fact: { when: "source"; S: string } | { when: "at"; When: string };
+  if (hosted.kind === "number") {
+    if (hosted.stem.marker !== "_") return bad;
+    fact = { when: "at", When: tr.value(hosted.word) };
+  } else if (offset) {
+    if (!amount || hosted.kind !== "thing" || hosted.details.length !== 1) return bad;
+    fact = { when: "at", When: `rel(${name(hosted.root)},${tr.value(amount)})` };
+  } else if (hosted.kind === "thing" || hosted.kind === "pronoun" || hosted.kind === "listener" || hosted.kind === "speaker" || hosted.kind === "we") {
+    fact = { when: "source", S: tr.term(hosted, "bl", { ...ctx, asserted: false }) };
+  } else return bad;
+  const { when, ...values } = fact;
+  for (const r of filledRules(93, { when, values: { Id: ctx.id, ...values } })) tr.rule(ctx, r.head, r.body, r.kind);
+  return true;
+}
+
+/**
+ * Decision 1 of the zone's hosted words (contrary-to.md#channel-zone): a zone channel's grounds after `blarl` are the
+ * fact the expectation rested on, claimed as row 1, with the data `grounds(G, Z)` on the zone's term `Z`; under
+ * `groundsOf`'s checks (a plain clause, no list).
+ */
+function zoneGrounds(tr: Translator, reading: Reading, channel: Frame, zone: string, ctx: Ctx): true | Why {
+  const grounds = groundsOf(tr, reading, channel, ctx);
+  if ("reason" in grounds) return grounds;
+  tr.rule(ctx, grounds.text, []);
+  tr.rule(ctx, `grounds(${grounds.text},${zone})`, []);
+  pool(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
+  return true;
+}
+
+/**
  * R2-1 row 9, R2-11 (contrary-to.md#contrary-to-stance): the zone after `uom`, `plan(H)` or `say(Who, Part, Reach,
- * Answer, Ending[, to(X)])` with the say word's wrap. A plan with no holder is the turn speaker's. R4b decision 3: a
- * want or a decision is `want(H)` / `decision(H)`, as a plan. R4a-6, R4b-10, R4b-11 (contrary-to.md#contrary-to-holder,
- * #channel-zone): a holder after `uom` names `H` (Holders row 3), on its channel alone `channel(Gloss, H)`; a channel
- * with no holder is the turn speaker's. The holder's own channel before an intention is used with no term. A zone
- * channel's grounds (`uom theyom blarl …`, the channel's hosted term) have no row.
+ * Answer, Ending[, to(X)])` with the say word's wrap, its `Who` the say word's `bl-` party. A plan with no holder is the
+ * turn speaker's. R4b decision 3: a want or a decision is `want(H)` / `decision(H)`, as a plan. R4a-6, R4b-10, R4b-11
+ * (contrary-to.md#contrary-to-holder, #channel-zone): a holder after `uom` names `H` (Holders row 3), on its channel
+ * alone `channel(Gloss, H)`; a channel with no holder is the turn speaker's. The holder's own channel before an
+ * intention is used with no term. The stance's hosted word: a zone channel's grounds after `blarl` (`zoneGrounds`), and a
+ * channel's or PLAN's source, offset or date (row 93, `channelFacts`), written as without `uom`.
  */
 export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx): { term: string; say?: Extract<Wrap, { kind: "say" }> } | Why {
   const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
@@ -265,12 +312,16 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   const channel = f ? (f.key === "overlay:evidential:th" && !f.holderHost ? f : undefined) : host;
   const gloss = intention ? undefined : channel?.values["gloss"];
   if (holder && (!host || !(intention || (!f && gloss)))) return bad;
-  if (channel?.hosted) return bad;
   if (intention || gloss) {
     const who = holder ? holderOf(tr, holder, { ...ctx, choice: false }) : tr.speaker(reading);
     if (!who) return bad;
+    const term = intention ? `${intention}(${who})` : `channel(${name(gloss!.toLowerCase())},${who})`;
+    // The stance word's hosted word, which the reader gives the seam's host on a holder, else the stance itself.
+    const stance = holder ? host! : f!;
+    const hosted = stance.hosted?.kind === "clause" ? (channel ? zoneGrounds(tr, reading, channel, term, ctx) : bad) : channelFacts(tr, stance, ctx);
+    if (hosted && hosted !== true) return hosted;
     tr.use(frame, f, holder, host);
-    return { term: intention ? `${intention}(${who})` : `channel(${name(gloss!.toLowerCase())},${who})` };
+    return { term };
   }
   if (!f || f.key !== "wordFamily:say") return bad;
   const say = sayWrap(tr, reading, f, ctx);

@@ -40,6 +40,20 @@ export const grammar = {
           },
         },
         {
+          fn: "channelFacts",
+          rules: [
+            { head: "source(Id, S)", body: ["on(Id)"], kind: "source", when: "source" },
+            { head: "at(Id, When)", body: ["on(Id)"], kind: "at", when: "at" },
+          ],
+          table: {
+            row: 93,
+            title: "A channel's source and the event's date",
+            keys: "`overlay:evidential:th` or `overlay:plan:th` hosting a `bl-` word that is no grounds clause: a source, an offset or a date",
+            anchors: "`evidentiality.md#source`, `dated-channel.md#counting-from-now`, `contrary-to.md#channel-zone`",
+            program: "Data on the reading beside its claim, which no rule reads: `source(Id, S) :- on(Id).` for whom or what the claim came from (`zazozon vowurol thebam blalazur.`: `source(\"t:0.0\",alazu)`), `at(Id, When) :- on(Id).` for a date, its value (`zazozon vowurol thevum bl_#22,7.`), or an offset, `rel(Unit, N)` (`zazozon vowurol thevum blazurom grubal.`: `at(\"t:0.0\",rel(azuro,v(-1)))`), which dates the event. Written for your own channel (row 30), a holder's seam word (row 57), and the stance after `uom` (row 63), where the channel names what the event goes against and the date still dates the event (`zazozon vowurol uom thevum bl_#22,7.`). A question asks inside the view whatever its own facts say. A hosted list, a number that is no date, and an offset noun with more than its count stay left",
+          },
+        },
+        {
           takes: ["overlay:evidential:th"],
           rules: [],
           noRule: true,

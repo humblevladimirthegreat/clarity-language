@@ -62,6 +62,11 @@ describe("hosted content in a stance word", () => {
   it("writes the grounds of a channel a zone holds as its stand-in word, and a told person before a speech-act verb in a question", () => {
     // contrary-to.md#channel-zone: the zone's channel writes its `blarl` with the slots' writers.
     assert.deepEqual(realized("zazozon vowurol uom theyom blarl zalazun vezuvel."), ["zazozon vowurol uom theyom blarl zalazun vezuvel."]);
+    // Every other hosted word of the zone's stance too: a say word's party, a channel's source, offset or date, and a date
+    // on PLAN, which the claim leaves out (dated-channel.md#counting-from-now).
+    for (const text of ["zazozon vowurol uom hwuvum blalazun.", "zazozon vowurol uom thebam blalazun.", "zazozon vowurol uom thebam blugorum grugel.", "zazozon vowurol uom thevum bl_#22,7.", "zazozon vowurol uom thagom bl_#22,7."]) {
+      assert.deepEqual(realized(text), [text]);
+    }
     // stand-in-roles.md#speech-act-verbs: the sentence starts right after the verb in the verb-first order too.
     assert.deepEqual(realized("yel zazozon balazun varn zalazun vehohel."), ["yel zazozon balazun varn zalazun vehohel."]);
     // A cite as a relation's `bl-` word is written by its detail, as an opaque span is.

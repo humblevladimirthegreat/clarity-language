@@ -213,7 +213,8 @@ export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: 
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;
-  if (inner.length === 1 && only!.family === "say" && !only!.party && !only!.hosted) return `[${label} | ${sayGloss(only!, tables)}]`;
+  // A say word writes its own party or hosted word, as it does in the unit list (`uom hwuvum blalazun`).
+  if (inner.length === 1 && only!.family === "say") return `[${label} | ${sayGloss(only!, tables)}]`;
   return `[${[label, ...inner.map((stance) => zoneStance(stance, tables, writers))].join(" | ")}]`;
 }
 

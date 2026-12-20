@@ -955,8 +955,11 @@ export const PLACEHOLDERS = [
 ] as const;
 export type Placeholder = (typeof PLACEHOLDERS)[number];
 
-/** A rule's kind. `always` and `never` are the restrictor markers (`always(T)`, `never(T)`); `via` a channel fact (`via(Id, Channel)`). */
-export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some" | "always" | "never" | "via";
+/**
+ * A rule's kind. `always` and `never` are the restrictor markers (`always(T)`, `never(T)`); `via` a channel fact
+ * (`via(Id, Channel)`); `source` and `at` the facts of a channel's `bl-` word (`source(Id, S)`, `at(Id, When)`).
+ */
+export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some" | "always" | "never" | "via" | "source" | "at";
 
 /**
  * One rule template, in the logic language with placeholders. `trace` is the id of the rule's `fired` / `used`

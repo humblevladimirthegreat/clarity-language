@@ -37,12 +37,21 @@ function groundsClaimDetail(view: MeaningReading): MeaningDetail | undefined {
 }
 
 /**
+ * The frames that may hold a date label: the reading's own, and the stance words a contrary-to zone holds, a held one on
+ * its holder's seam (`uom thevum bl_#22,7`: the date still dates the event, dated-channel.md#counting-from-now).
+ */
+function datedFrames(view: MeaningReading): MeaningFrame[] {
+  const zoned = (frame: MeaningFrame): MeaningFrame[] => (frame.key === "hookJob:zone" ? (frame.inner ?? []).flatMap((inner) => [inner, ...(inner.inner ?? [])]) : []);
+  return view.frames.flatMap((frame) => [frame, ...zoned(frame)]);
+}
+
+/**
  * The claim's date details that channels and PLAN write as their hosted labels (`thebam bl_#22,7`, `thagom bl_#22,7`):
  * one detail for each label, so two dated words (`thebam bl_#22,7 thagom bl_#23,7`) each write their own.
  */
 function channelDateDetails(view: MeaningReading): MeaningDetail[] {
-  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:plan:th";
-  const labels = view.frames.flatMap((frame) => (dated(frame) && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
+  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:evidential:th" || frame.key === "overlay:plan:th";
+  const labels = datedFrames(view).flatMap((frame) => (dated(frame) && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
   const dates = view.claim.details.filter((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length);
   return labels.flatMap((label) => {
     const at = dates.findIndex((detail) => JSON.stringify(detail.values) === label);

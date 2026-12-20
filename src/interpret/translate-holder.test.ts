@@ -267,3 +267,43 @@ describe("translate: an intention, yours or a holder's (rows 56 and 57, intentio
     }
   });
 });
+
+describe("translate: the hosted words of the stance after \`uom\` (row 63) and a channel's source and date (row 93)", () => {
+  const program = (text: string) => {
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, [], text);
+    return t.program;
+  };
+  const line = (fact: string) => new RegExp(`^${fact.replace(/[()[\]\\.+*?^$|]/g, "\\$&")} :- on\\("t:0\\.0"\\)\\.$`, "m");
+
+  it("a say word's `bl-` party says it, as without `uom` (permission-consent.md#say-words)", () => {
+    assert.match(program("zazozon vowurol uom hwuvum blalazun."), line(`holds(against(owuro(z(azozo)),say(alazu,v,u,u,m)))`));
+  });
+
+  it("a channel's grounds are the fact the expectation rested on: claimed, and grounds of the zone's channel (decision 1)", async () => {
+    const text = "zazozon vowurol uom theyom blarl zalazun vezuvel.";
+    const p = program(text);
+    assert.match(p, line(`holds(ezuve(z(alazu)))`));
+    assert.match(p, line(`holds(grounds(ezuve(z(alazu)),channel(clues,sp("a"))))`));
+    assert.match(p, line(`holds(against(owuro(z(azozo)),channel(clues,sp("a"))))`));
+    assert.equal(await ask([text], "zalazun vezuvel."), "yes");
+  });
+
+  it("a source, an offset or a date is data, written the same with `uom` and without (decisions 2 to 4)", async () => {
+    for (const [hosted, fact] of [
+      ["blalazun", `source("t:0.0",alazu)`],
+      ["blawan", `source("t:0.0",listener(0))`],
+      ["blazurom grubal", `at("t:0.0",rel(azuro,v(-1)))`],
+      ["bl_#22,7", `at("t:0.0",cd("22","7"))`],
+    ] as const) {
+      const channel = hosted.startsWith("bl_") || hosted.startsWith("blazurom") ? "thevum" : "thebam";
+      for (const text of [`zazozon vowurol ${channel} ${hosted}.`, `zazozon vowurol uom ${channel} ${hosted}.`]) {
+        assert.match(program(text), new RegExp(`^${fact.replace(/[()\\.+*?^$|]/g, "\\$&")} :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+        assert.equal(await ask([text], "zazozon vowurol."), "yes", text);
+      }
+    }
+    assert.match(program("zazozon vowurol uom thagom bl_#22,7."), line(`at("t:0.0",cd("22","7"))`));
+    assert.match(program("zazozon vowurol thebamalazun blazozon."), line(`source("t:0.0",azozo)`));
+    assert.equal(await ask(["zazozon vowurol thebamalazun blazozon."], "zazozon vowurol thebamalazun blazozon."), "yes");
+  });
+});
