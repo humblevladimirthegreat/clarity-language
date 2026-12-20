@@ -173,7 +173,7 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
 }
 
 /** A closed hooked `zual`'s set ({@link universalBound}). */
-export type UniversalBound = { join: LexWord; relation: string; landmark: Term; leftovers: readonly Term[] };
+export type UniversalBound = { join: LexWord; relation: string; landmark: Term; anchor: string; leftovers: readonly Term[] };
 
 /**
  * Closed `zual` with a hook (hooked-joins.md#hooked-joins): the members in the hook's relation to its landmark, a `bl-`
@@ -189,5 +189,5 @@ export function universalBound(target: Term): UniversalBound | undefined {
   const hook = bound?.values["hook"];
   if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
   const relation = bound.hosted.kind === "pronoun" ? `${hook.slice(0, -1)}l` : hook;
-  return { join, relation, landmark: bound.hosted, leftovers: [] };
+  return { join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }

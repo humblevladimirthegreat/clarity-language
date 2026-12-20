@@ -141,7 +141,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
 function boundClaim(tr: Translator, bound: UniversalBound, list: Term, ctx: Ctx): string {
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
   const hook = { ...bound.join, raw: bound.relation };
-  const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: "hooked-joins.md#hooked-joins", words: [hook], values: {}, hosted: bound.landmark };
+  const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
   return tr.claim({ roles: { z: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 
