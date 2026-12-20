@@ -13,7 +13,7 @@
   "audit": "review"
 }
 ---
-Measures, with one paid `job-frequency` run that records each call's billed tokens beside the guard's estimate, where the design search's spend estimate falls short, then prices the guard so its estimate is at or above the spend.
+Makes the design search's spend estimates hold: one shared estimator in `spending.ts` that prices a `claude -p` call's input as the cache write it is billed as, fitted from a per-call usage log that one $0.06 fixture run of `npm run job-frequency` fills.
 
 **Ideas:**
 
@@ -25,29 +25,37 @@ Measures, with one paid `job-frequency` run that records each call's billed toke
   >
   > The price may not be the whole gap. `INPUT_USD_PER_TOKEN` (`token-report-story.ts:387`) prices opus input at $4 per million, about 80% of the list rate, which explains a factor of about 1.25, not 2.5. The token counts are guesses too: `estimateCost` (`estimate.ts:84`) adds `CALL_OVERHEAD` 2500 input tokens a call for what `claude -p` carries besides the prompt, and 20 output tokens a key plus a 200-token frame, with no thinking tokens.
 
-**State at the refill (2026-12-19):** holds. `priceUsd` (`scripts/lib/design-search/spending.ts:16-20`) still prices at `INPUT_USD_PER_TOKEN` times a weight; `guardSpend` is line 28; `CALL_OVERHEAD = 2500` is `scripts/lib/design-search/estimate.ts:81` and `estimateCost` 84-88. `4d405f6c2` changed the token report's sonnet and haiku rates, not this gap. The open stories `design-search-moves.md`, `design-search-audit.md`, `design-search-feature.md` and `design-search-dossier.md` add paid steps that call `guardSpend`; each inherits the fixed estimate.
+**What the review found (2026-12-20):**
 
-**The run.** `npm run job-frequency` over the full key set, with each `claude -p` call's billed input, cache-read, cache-write and output tokens logged beside the estimate's guess for that call. Its estimate today is about $1.21, and the last full run spent $3.02, so budget about $3.50; the 3-key fixture (about $0.06) checks the logging first. What each result decides:
+- **The rate is not the gap.** The run was sonnet (`job-frequency`'s default, and the model column of `data/job-frequency.csv`), and sonnet's `INPUT_USD_PER_TOKEN` matched the CLI's recorded `cost_usd` exactly on two sonnet subagents (`token-report-story.ts:389-399`). The idea's opus factor does not apply, and the user ruled out both a list-rate table and a spend-to-estimate ratio.
+- **The estimate prices all input as plain input.** `priceUsd` (`spending.ts:16-20`) weighs input at 1×, but a cold `claude -p` call writes its prompt to the cache, which `weight` (`token-report-parse.ts:266-271`) bills at 1.25× (5 min) or 2× (1 h). Input is 78% of the full run's estimate: 30 calls, 479,646 input and 27,200 output tokens by today's guesses. With input at 2× the estimate is $2.19, still under the $3.02 spent, so something else is missing too: thinking in the output, retries (`withRetry` adds a failed attempt's cost to `spent`, `job-frequency.ts:68-73`; the estimate assumes none), extra turns from `--json-schema`, or a token undercount at four characters a token.
+- **Three copies of the same guess.** `CALL_OVERHEAD = 2500` and four characters a token are written out in `estimate.ts:81,84-92`, `learner.ts:136-149` (`estimateLearner`) and `structural.ts:129-138` (`estimateStructural`), each calling `priceUsd`. A fix in `estimate.ts` alone leaves two. The structural builds (`build-run.ts:80`) estimate from recorded real costs and are out of scope.
+- **The client drops the split.** `claude()` (`scripts/lib/claude-cli.ts:44-46`) adds input, cache-write and cache-read tokens into one `tokens.input` and keeps no `cache_creation` TTL split and no turn count.
+- **The stakes are small.** Every prompt-priced step spends cents to a few dollars against a $100 cap, so this story spends at most the fixture run; it does not rerun the full key set.
 
-- the billed input per call exceeds the prompt plus 2500: `CALL_OVERHEAD` is fitted from the log;
-- the billed output exceeds 20 a key plus 200 (thinking tokens): the output guess is fitted;
-- the token counts match and the dollars do not: the price is the gap, and decision 1 picks the rates.
+**The run.** `npm run job-frequency -- --keys K1 K2 K3 --out <tmpPath file>` with any 3 keys (the 2026-12-17 fixture's are not recorded), estimated $0.04 and spent $0.06 last time. `--out` keeps `data/job-frequency.csv` unchanged. The log answers, per call:
 
-**Decisions:**
-
-1. **How to price the guard.** (a) List input and output rates per model family, a new table in `spending.ts`; (b) the token report's rates times each step's recorded spend-to-estimate ratio; (c) fix the token guesses from the run first and keep the rates. **Recommended:** (c) then (a), low: measure before pricing, and keep the guard on rates the API states rather than on a ratio that moves with each run.
-2. **Who rules on the pricing.** The guard holds the design search's budget, so a change that lowers what it lets through is a spending rule: the user approves the new estimate against the run's log before it lands. **Recommended:** yes, high; the story parks once more if the fitted estimate is below the spend.
+1. **Cache writes:** the input billed as `cache_creation` and its TTL, so the estimator's input multiplier is 1.25 or 2;
+2. **Input count:** billed input (all three input fields) against `CALL_OVERHEAD` plus the prompt at four characters a token, so the overhead or the characters a token is refitted;
+3. **Output:** billed output against 20 a key plus 200, so the output guess gets a thinking allowance;
+4. **Turns and retries:** `num_turns` above 1 or a retried attempt, so the estimate counts the extra turn's input as a cache read and the output again.
 
 **The change.**
 
-1. Add per-call token logging to the paid path of `npm run job-frequency` (`scripts/job-frequency.ts` and the client it calls), writing under `tmpPath()`; run it on the 3-key fixture, then on the full key set, inside the guard.
-2. Fit what is off from the log, as **The run** says, and change `scripts/lib/design-search/estimate.ts` (`CALL_OVERHEAD` line 81, the guesses at 84-88) and, under decision 1(a), a list-rate table in `scripts/lib/design-search/spending.ts` used by `priceUsd` (16-20).
-3. Check that the new estimate of the run is at or above its spend, and record both in the commit message.
+1. **The client.** In `scripts/lib/claude-cli.ts`, add to `CallResult` the reply's raw `usage` object and its `num_turns`, and leave `tokens` as it is for its readers.
+2. **The log.** In `scripts/lib/design-search/spending.ts`, add `logCall(step, estimate: { input: number; output: number }, reply: CallResult, attempt: number)`, which appends one JSON line to `tmpPath("state", "design-search", "calls.jsonl")`: the step, the model, the date, the call's estimated input and output tokens, the raw `usage`, `num_turns`, `cost` and the attempt. Each paid step's call wrapper calls it on every attempt, a failed parse included: `job-frequency.ts:68-73`, the structural caller in `structural.ts` (line 171), and the learner's calls in `learner.ts`.
+3. **The run.** Run the fixture (**The run**) inside the guard, then read `calls.jsonl`.
+4. **One estimator.** In `spending.ts`, add `estimateCallUsd(model, calls: { promptChars: number; output: number }[])`, holding the one `CALL_OVERHEAD`, characters a token and output allowance, each fitted from the log as items 1-4 of **The run** say, and pricing input with `weight` at the logged cache write's multiplier. `estimateCost`, `estimateLearner` and `estimateStructural` call it and drop their own constants. `priceUsd` stays for any other reader; `npm run deps` first if it has none left.
+5. **The check.** `npm run job-frequency -- --dry-run` at the default seed (1) plans the full run's 30 calls over today's 212 keys: their new estimate must be at least $3.02, and the fixture's at least what the log says it spent. If a fit from the fixture leaves the full run's estimate under $3.02, the phase parks with the log and the gap, and asks the user whether to spend about $3.50 on a logged full run; it never scales by a ratio.
+6. **The doc.** Update `docs/meta/design-search.md#spending` (the estimate's pricing, the log) and `docs/meta/procedures/design-search.md` line 94 (the whole file costs about $3, not about a dollar).
 
-**Files:** `scripts/job-frequency.ts`, `scripts/lib/design-search/estimate.ts`, `scripts/lib/design-search/spending.ts`.
+**Landing.** An estimate that only rises makes the guard stricter and lands with the story. If any step's new estimate is below its old one, the phase parks for the user's word, since that is a spending change.
+
+**Files:** `scripts/lib/claude-cli.ts`, `scripts/lib/design-search/spending.ts`, `scripts/lib/design-search/estimate.ts`, `scripts/lib/design-search/learner.ts`, `scripts/lib/design-search/structural.ts`, `scripts/job-frequency.ts`, their tests (`spending.test.ts`, `estimate.test.ts`, `learner.test.ts`, `structural.test.ts`), `docs/meta/design-search.md`, `docs/meta/procedures/design-search.md`.
 
 ## Definition of Done
 
-- the full `npm run job-frequency` run, with its per-call log, spent at most the new estimate
+- the fixture run's `calls.jsonl` has one line per attempt, and the commit message gives its spend beside the old and new estimate
+- `npm run job-frequency -- --dry-run` prints an estimate of at least $3.02
 - `npm test`
 - `npm run verify -- --changed`
