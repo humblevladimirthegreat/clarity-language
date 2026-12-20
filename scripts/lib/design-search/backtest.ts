@@ -68,6 +68,12 @@ export function tagProblems(entries: readonly BacktestEntry[], headings: readonl
   ];
 }
 
+/** The agreement over the `measurable` entries and what was left out: the first line of `--backtest` and of `--audit`. */
+export function agreementLine(entries: readonly BacktestEntry[], pairs: readonly BacktestPair[]): string {
+  const count = (tag: BacktestTag) => entries.filter((e) => e.tag === tag).length;
+  return `backtest: ${pairs.filter((p) => p.agrees).length} of ${pairs.length} measurable entries agree; left out: ${count("aims")} aims, ${count("not encodable")} not encodable`;
+}
+
 /**
  * Scores each `measurable` entry: the chosen and the rejected design, each applied to `base`, compared by the cost
  * order. It agrees unless the rejected design is an improvement on the chosen one: the first ranked term that differs

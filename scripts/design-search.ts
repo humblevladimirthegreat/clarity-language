@@ -3,7 +3,9 @@
  * whole language, a family, or a candidate against the tree. The ranked terms are compared in order and never summed.
  * It also writes the form space as Clingo facts (`--facts`), lists the paradigm holes (`--holes`), and checks a
  * candidate against the hard constraints (`--check`), holds the cost order to the choices already made (`--backtest`),
- * and prints the searched moves of a family (`--moves`).
+ * prints the searched moves of a family (`--moves`), and lists the jobs that could become features (`--gaps`). Its main
+ * mode, `--audit`, takes no input and puts the slots, exceptions, holes and gaps passes into one report (audit.ts);
+ * only `--structural` calls a model, through the spending guard.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,22 +15,27 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { BACKTEST_FILE, DECISIONS_PAGE, readBacktest, rejectedHeadings, scoreBacktest, tagProblems, type BacktestEntry, type BacktestPair, type BacktestTag } from "./lib/design-search/backtest.js";
+import { AuditRefusal, auditLines, runAudit } from "./lib/design-search/audit.js";
+import { agreementLine, BACKTEST_FILE, DECISIONS_PAGE, readBacktest, rejectedHeadings, scoreBacktest, tagProblems, type BacktestEntry, type BacktestPair } from "./lib/design-search/backtest.js";
 import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
 import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dimensions.js";
 import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
 import { treeRates } from "./lib/design-search/frequency.js";
-import { findHoles, type Hole } from "./lib/design-search/holes.js";
+import { gapsLines, treeGaps } from "./lib/design-search/gaps.js";
+import { findHoles, holeLine, type Hole } from "./lib/design-search/holes.js";
 import { familyInput, MovesRefusal, searchMoves, treeJudge, type Found, type MoveInput, type MovesResult } from "./lib/design-search/moves.js";
 import { readPins, resolvePins } from "./lib/design-search/pins.js";
 import { checkCandidate, program, refusalLine, type Refusal } from "./lib/design-search/program.js";
+import { OverCapError } from "./lib/design-search/spending.js";
+import { claudeCall } from "./lib/design-search/structural.js";
 
 const FACTS_FILE = tmpRel("out", "design-search", "facts.lp");
 
 const cli = defineCli({
   summary:
     "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after;\n" +
-    "the form space as Clingo facts, the paradigm holes, a candidate checked against the hard constraints, and the backtest against past decisions.",
+    "the form space as Clingo facts, the paradigm holes, a candidate checked against the hard constraints, the backtest against past decisions,\n" +
+    "the searched moves of a family, the gaps that could become features, and the audit: every pass over the grammar as it stands, in one ranking.",
   flags: {
     cost: { type: "boolean", help: "print the cost terms" },
     family: { type: "string", multiple: true, help: "print only this family's line (a folder of src/grammar/)" },
@@ -39,9 +46,13 @@ const cli = defineCli({
     check: { type: "string", path: true, value: "FILE", help: "check a candidate JSON file against the hard constraints, printing each it breaks" },
     backtest: { type: "boolean", help: `score the chosen and rejected design of each measurable entry of ${BACKTEST_FILE} and print the agreement` },
     moves: { type: "string", gathers: true, value: "FAMILY", help: "print the searched moves of one family, or two that share a position: its improvements, trades, moves not robust and moves blocked, each with its terms before and after" },
-    limit: { type: "string", value: "N", help: "with --moves, list at most N moves of each kind (default 10)" },
+    limit: { type: "string", value: "N", help: "with --moves or --audit, list at most N moves of each kind (default 10)" },
+    audit: { type: "string", gathers: true, value: "FAMILY", help: "audit these families (default every searchable family): the slots, exceptions, holes and gaps passes in one report, the backtest's agreement first" },
+    gaps: { type: "boolean", help: "list the jobs that could become features, from the realizer, the English helper eval, the recipes and the open reservation rows" },
+    structural: { type: "boolean", help: "with --audit, ask a model (paid) for structural moves on the three families that cost most, each printed unverified" },
+    "over-cap": { type: "boolean", help: "with --structural, run even when the estimate passes the spending cap (a phase owner never passes it)" },
   },
-  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, or an entry of the decisions page has no backtest tag", 2: "a bad flag, or no mode given" },
+  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, an entry of the decisions page has no backtest tag, or a structural estimate passes the spending cap", 2: "a bad flag, or no mode given" },
 });
 
 const ranked = (t: Terms): string => RANKED_TERMS.map((k) => `${k} ${t[k]}`).join(", ");
@@ -86,12 +97,6 @@ export function factsLines(spaces: ReadonlyMap<string, readonly SetSpace[]>, dim
   return lines;
 }
 
-/** One hole's line: the cell, its predicted reading and job, what it adds to each ranked term, and the rate it is weighed by. */
-export function holeLine(h: Hole): string {
-  const terms = RANKED_TERMS.map((t) => `${t} +${h.terms[t]}`).join(", ");
-  return `  ${h.spelling} (${h.state}${h.row ? ` ${h.row}` : ""}, ${h.position}): "${h.reading}"${h.job ? ` (${h.job})` : ""}; ${terms}; rate ${h.rate}, its set's`;
-}
-
 /** The `--holes` report: the holes under their family and paradigm. */
 export function holesLines(holes: readonly Hole[]): string[] {
   const lines = [`${holes.length} holes`];
@@ -116,8 +121,7 @@ export function checkLines(name: string, refusals: readonly Refusal[]): string[]
  * with both lists of terms. A miss is reported and changes nothing (docs/meta/design-search.md#backtest).
  */
 export function backtestLines(entries: readonly BacktestEntry[], pairs: readonly BacktestPair[]): string[] {
-  const count = (tag: BacktestTag) => entries.filter((e) => e.tag === tag).length;
-  const lines = [`backtest: ${pairs.filter((p) => p.agrees).length} of ${pairs.length} measurable entries agree; left out: ${count("aims")} aims, ${count("not encodable")} not encodable`];
+  const lines = [agreementLine(entries, pairs)];
   for (const p of pairs) {
     const v = p.verdict;
     const how = v.verdict === "same" ? "the same cost" : `${v.verdict}, ${v.term} ${v.by! > 0 ? "+" : ""}${v.by}`;
@@ -247,10 +251,32 @@ async function movesReport(families: readonly string[], limitFlag: string | unde
   console.log(movesLines(r, exampleCounts(input, [...r.improvements, ...r.trades, ...r.notRobust, ...r.blocked])).join("\n"));
 }
 
+/** The `--audit` mode: every pass over the families named, or every searchable one; with `--structural`, the paid pass too. */
+async function auditReport(families: readonly string[], flags: { limit: string | undefined; structural: boolean; overCap: boolean }): Promise<void> {
+  const limit = flags.limit === undefined ? undefined : Number(flags.limit);
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) cli.refuse(`--limit takes a whole number of at least 1, not ${flags.limit}`);
+  try {
+    const report = await runAudit({ families, ...(limit ? { limit } : {}), ...(flags.structural ? { structural: { call: claudeCall(), overCap: flags.overCap } } : {}) });
+    console.log(auditLines(report).join("\n"));
+  } catch (error) {
+    if (error instanceof AuditRefusal) cli.refuse(`--audit: ${error.message}`);
+    if (!(error instanceof OverCapError)) throw error;
+    console.log(error.message);
+    process.exitCode = 1;
+  }
+}
+
 async function run(argv: string[]): Promise<void> {
   const { flags } = cli.read(argv);
-  const modes = (["cost", "facts", "holes", "check", "backtest", "moves"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
-  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes, --check, --backtest or --moves");
+  const modes = (["cost", "facts", "holes", "check", "backtest", "moves", "audit", "gaps"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --audit, --cost, --facts, --holes, --check, --backtest, --moves or --gaps");
+  if ((flags.structural || flags["over-cap"]) && !flags.audit) cli.refuse("--structural and --over-cap go with --audit");
+  if (flags["over-cap"] && !flags.structural) cli.refuse("--over-cap goes with --structural");
+  if (flags.audit) return auditReport(flags.audit, { limit: flags.limit, structural: flags.structural === true, overCap: flags["over-cap"] === true });
+  if (flags.gaps) {
+    console.log(gapsLines(treeGaps()).join("\n"));
+    return;
+  }
   if (flags.cost) return costReport(flags);
   if (flags.moves) return movesReport(flags.moves, flags.limit);
   if (flags.backtest) return backtestReport();
