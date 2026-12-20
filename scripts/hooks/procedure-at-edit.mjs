@@ -29,6 +29,7 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
+import { maskCommand } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
 
@@ -201,29 +202,112 @@ export function runNames(command) {
   return [...new Set(names)];
 }
 
-/** Whether a Bash command writes files: `sed -i`, `perl -i`, `writeFileSync`, `open(…, 'w')`, or a `>` / `tee` into a relative path or `root`. */
+/**
+ * An inline script that writes a file (`writeFileSync`, `open(…, 'w')`), anywhere in the command, a heredoc's body
+ * too: which of the paths it names it writes cannot be read from the command, so each one counts.
+ */
+const INLINE_WRITE = /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]/;
+
+/** The `sed` and `perl` options that take a value: `script` ones give the script, so no plain word is it. */
+const IN_PLACE = {
+  sed: { script: new Set(["e", "f"]), value: new Set(["e", "f", "l"]), rest: new Set(), digits: new Set(), long: { expression: "script", file: "script", "line-length": "value" } },
+  perl: { script: new Set(["e", "E"]), value: new Set(["e", "E"]), rest: new Set(["M", "m", "I", "x", "C", "d", "D"]), digits: new Set(["l", "0"]), long: {} },
+};
+
+const unquoteWord = (word) => word.replace(/^(['"])(.*)\1$/, "$2");
+
+/** A segment's words with its redirections (`> f`, `2>&1`, `<<EOF`) left out, and its leading `NAME=value` words. */
+function commandWords(segment) {
+  const words = segment.trim().split(/\s+/).filter(Boolean);
+  const out = [];
+  for (let k = 0; k < words.length; k++) {
+    const w = words[k];
+    if (/^\d*(?:&?>>?|<<?<?)$/.test(w)) k++;
+    else if (!/^\d*(?:&?>|<)/.test(w) && !(out.length === 0 && /^\w+=/.test(w))) out.push(w);
+  }
+  return out;
+}
+
+/** The file operands of a `sed` or `perl` call, `words[0]` the command: the words after its script and options, when it edits in place, else none. */
+function inPlaceOperands(words, spec) {
+  let inPlace = false;
+  let script = false;
+  let options = true;
+  const operands = [];
+  for (let k = 1; k < words.length; k++) {
+    const w = words[k];
+    if (options && w === "--") options = false;
+    else if (options && w.startsWith("--")) {
+      const [name, value] = w.slice(2).split("=");
+      if (name === "in-place") inPlace = true;
+      const kind = spec.long[name];
+      if (kind === "script") script = true;
+      if (kind && value === undefined) k++;
+    } else if (options && /^-./.test(w)) {
+      for (let j = 1; j < w.length; j++) {
+        const c = w[j];
+        if (c === "i") {
+          inPlace = true; // the rest of the word is the backup suffix
+          break;
+        }
+        if (spec.value.has(c)) {
+          if (spec.script.has(c)) script = true;
+          if (j === w.length - 1) k++;
+          break;
+        }
+        if (spec.rest.has(c)) break;
+        if (spec.digits.has(c)) while (/[0-9a-fA-Fx]/.test(w[j + 1] ?? "")) j++;
+      }
+    } else if (!script) script = true;
+    else operands.push(unquoteWord(w));
+  }
+  return inPlace ? operands : [];
+}
+
+/**
+ * The words a Bash command writes to, read with each heredoc's body dropped and quoted text masked (`maskCommand`):
+ * each `>` or `>>` target, each `tee` operand, and the file operands of `sed -i` and `perl -i`.
+ */
+export function writeTargets(command) {
+  const masked = maskCommand(command);
+  const targets = [...masked.matchAll(/(?:^|[^>&0-9=-])>>?\s*([^\s&|;<>]+)/g)].map((m) => unquoteWord(m[1]));
+  for (const segment of masked.split(/&&|\|\||[;|&\n()]|\$\(|`/)) {
+    const words = commandWords(segment);
+    const name = (words[0] ?? "").replace(/^.*\//, "");
+    if (name === "tee") targets.push(...words.slice(1).filter((w) => !w.startsWith("-")).map(unquoteWord));
+    else if (Object.hasOwn(IN_PLACE, name)) targets.push(...inPlaceOperands(words, IN_PLACE[name]));
+  }
+  return targets;
+}
+
+/** Whether a Bash command writes files: an inline script that writes (`INLINE_WRITE`), or a `writeTargets` word that is a relative path or under `root`. */
 function writes(command, root) {
-  if (/\b(?:sed|perl)\s+(?:-\S+\s+)*-[A-Za-z]*i/.test(command) || /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]/.test(command)) return true;
-  const targets = [...command.matchAll(/(?:^|[^>&0-9=-])>>?\s*([^\s&|;<>]+)|\btee\s+(?:-\S+\s+)*([^\s&|;<>]+)/g)].map((m) => m[1] ?? m[2]);
-  return targets.some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
+  if (INLINE_WRITE.test(command)) return true;
+  return writeTargets(command).some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
 }
 
 /**
  * The relative paths under docs/, src/, data/ or scripts/ that a Bash command writes, with the checkout `root` its
- * cwd is in; `absoluteWrites` gives the absolute ones.
+ * cwd is in: its `writeTargets`, or, with an inline script that writes, every such path it names. `absoluteWrites`
+ * gives the absolute ones.
  */
 export function bashEdits(command, root) {
   if (typeof command !== "string" || !writes(command, root)) return [];
-  return [...new Set([...command.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+  if (INLINE_WRITE.test(command)) return [...new Set([...command.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+  const paths = writeTargets(command).map((t) => /^(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)$/.exec(t)?.[1]);
+  return [...new Set(paths.filter((p) => p !== undefined))];
 }
 
 /**
- * The absolute paths a Bash command names that have a docs/, src/, data/ or scripts/ folder on them, each a candidate
- * write: `callOf` finds each one's checkout and keeps those under one of the four folders there.
+ * The absolute paths a Bash command writes that have a docs/, src/, data/ or scripts/ folder on them, each a
+ * candidate write, by the rule `bashEdits` keeps: `callOf` finds each one's checkout and keeps those under one of the
+ * four folders there.
  */
 export function absoluteWrites(command) {
   if (typeof command !== "string") return [];
-  return [...new Set([...command.matchAll(/(?<![\w./~$-])\/[\w./-]*\/(?:docs|src|data|scripts)\/[\w./-]*\w/g)].map((m) => m[0]))];
+  const path = /(?<![\w./~$-])\/[\w./-]*\/(?:docs|src|data|scripts)\/[\w./-]*\w/g;
+  if (INLINE_WRITE.test(command)) return [...new Set([...command.matchAll(path)].map((m) => m[0]))];
+  return [...new Set(writeTargets(command).filter((t) => new RegExp(`^${path.source}$`).test(t)))];
 }
 
 /**
