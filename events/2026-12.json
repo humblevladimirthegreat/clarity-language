@@ -104460,5 +104460,350 @@
       "id": "search-examples",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T01:30:00.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:30:00.621Z",
+      "id": "highlight-layer",
+      "kind": "taken-up"
+    },
+    "seq": 5577,
+    "subject": {
+      "id": "highlight-layer",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:30:01.363Z",
+    "by": "runner",
+    "command": {
+      "id": "highlight-layer",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5578,
+    "subject": {
+      "id": "highlight-layer",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:30:01.390Z",
+    "by": "runner",
+    "command": {
+      "id": "highlight-layer",
+      "kind": "run-started"
+    },
+    "seq": 5579,
+    "subject": {
+      "id": "highlight-layer",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:36:57.565Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-feature",
+      "kind": "phase-started"
+    },
+    "seq": 5580,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:36:59.392Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.23
+      },
+      "finished": "1",
+      "id": "design-search-feature",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/session": 5.23
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.23
+      }
+    },
+    "seq": 5581,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:36:59.529Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-feature",
+      "kind": "finishing"
+    },
+    "seq": 5582,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:36:59.569Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:36:59.560Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "retro",
+      "tip": "efea0d8e66beeddfe4ebeed02a4e5a0f908f7b8f"
+    },
+    "seq": 5583,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:39:46.660Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-feature",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/session": 0.95
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.95
+      }
+    },
+    "seq": 5584,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:39:46.690Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:39:46.682Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "rebase",
+      "tip": "660f1c4011744390cd775e7f6213e3c71f258d9f"
+    },
+    "seq": 5585,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:39:46.786Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:39:46.779Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "rebase",
+      "tip": "40354b84962fad6cd21edac3e85dd2f88e2b1797"
+    },
+    "seq": 5586,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:39:48.495Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:39:48.487Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "verify",
+      "tip": "95aa9152e085001bf9499c7dfede1cf164373cc9"
+    },
+    "seq": 5587,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:41:56.361Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-feature",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5588,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:41:56.529Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:41:56.515Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "603bdb20d42dd001596999664958063dc7286338",
+      "step": "merge",
+      "tip": "95aa9152e085001bf9499c7dfede1cf164373cc9"
+    },
+    "seq": 5589,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:41:56.830Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:41:56.812Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "9871dbd6ae4de977bea6d989575c535b6c6e2d8b",
+      "step": "fold",
+      "tip": "95aa9152e085001bf9499c7dfede1cf164373cc9"
+    },
+    "seq": 5590,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:41:57.516Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:41:57.501Z",
+      "id": "design-search-feature",
+      "kind": "step-begun",
+      "main": "9871dbd6ae4de977bea6d989575c535b6c6e2d8b",
+      "step": "cleanup",
+      "tip": "95aa9152e085001bf9499c7dfede1cf164373cc9"
+    },
+    "seq": 5591,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:41:58.194Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 63,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 430,
+            "moved": 0,
+            "removed": 8
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 59,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 86,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 638,
+        "lines_modified": 13,
+        "lines_removed": 13
+      },
+      "id": "design-search-feature",
+      "kind": "done"
+    },
+    "seq": 5592,
+    "subject": {
+      "id": "design-search-feature",
+      "kind": "story"
+    }
   }
 ]
