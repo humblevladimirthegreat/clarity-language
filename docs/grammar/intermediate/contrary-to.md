@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 21 grammar row cites (src/grammar/)
 - #contrary-to-say: 9 grammar row cites (src/grammar/)
-- #channel-zone: 10 grammar row cites (src/grammar/)
+- #channel-zone: 12 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 11 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
