@@ -14,7 +14,8 @@ import { fillSelf } from "../learner-name.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
-import { fragmentLetters, tagAfter, type MemberRef } from "./fragments.js";
+import { tagParts } from "./form-tag.js";
+import { fragmentLetters, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
 import { UnspelledWord } from "./parts.js";
 import { respellTextWord, textWords, type Inventory } from "./respell.js";
@@ -119,7 +120,10 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
   return out + text.slice(from);
 }
 
-/** A fragment by its tag: the tag's member's new spelling, `-` kept; a line when its tag or its letters need a person. */
+/**
+ * A fragment by its tag: the tag's member's new spelling, `-` kept, or for a sequence tag each member part's new
+ * spelling with each literal part kept; a line when its tag or its letters need a person.
+ */
 function respellFragment(page: string, span: string, letters: string, index: number, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   const tag = tagAfter(page, index + span.length)?.tag;
   if (tag === undefined) {
@@ -130,19 +134,38 @@ function respellFragment(page: string, span: string, letters: string, index: num
     }
     return span;
   }
-  if (tag === "none") return span;
-  const removed = ctx.removed.get(tag);
-  if (removed !== undefined) {
-    lines.push({ level: "review", index, text: span, detail: `tagged ${tag}, which the tree removed; left as written` });
+  const parts = tagParts(tag);
+  const refs = parts.flatMap((part) => ("ref" in part ? [part.ref] : []));
+  const gone = refs.find((ref) => ctx.removed.has(ref));
+  if (gone !== undefined) {
+    const which = parts.length === 1 ? "which" : `whose part ${gone}`;
+    lines.push({ level: "review", index, text: span, detail: `tagged ${tag}, ${which} the tree removed; left as written` });
     return span;
   }
-  const move = ctx.moved.get(tag);
-  if (!move) return span;
-  if (move.from !== letters) {
-    lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, spelled ${move.from} before the move, but the span spells ${letters}; left as written` });
+  if (!refs.some((ref) => ctx.moved.has(ref))) return span;
+  // A sequence tag (form-tag.ts): each member part takes its new spelling, a literal part is kept, in order.
+  let before = "";
+  let after = "";
+  for (const part of parts) {
+    if ("literal" in part) {
+      before += part.literal;
+      after += part.literal;
+      continue;
+    }
+    const move = ctx.moved.get(part.ref);
+    const form = move ? undefined : memberSpelling(part.ref);
+    if (!move && form === undefined) {
+      lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, whose part ${part.ref} names no member; left as written` });
+      return span;
+    }
+    before += move ? move.from : form!;
+    after += move ? move.to : form!;
+  }
+  if (before !== letters) {
+    lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, spelled ${before} before the move, but the span spells ${letters}; left as written` });
     return span;
   }
-  const next = span.replace(letters, move.to);
+  const next = span.replace(letters, after);
   changes.push({ from: span, to: next, index });
   return next;
 }

@@ -15,7 +15,7 @@ import { proseStyleIssues } from "../lint/prose-style.js";
 import { sectionRules } from "../lint/section-rules.js";
 import { changedSections } from "../lint/sections.js";
 import { letterNameTable } from "../retie/letter-names.js";
-import { stripFormTags } from "./form-tag.js";
+import { stripFormTags, tagParts } from "./form-tag.js";
 
 const TAGGED = [
   "# Endings",
@@ -30,7 +30,7 @@ const TAGGED = [
   "",
   "| Letter | Name | Use |",
   "|---|---|---|",
-  "| `b`{data-form=form.letter.b} | `bu`{data-form=form.letterName.b} | onsets such as `bl-`{data-form=none} |",
+  "| `b`{data-form=form.letter.b} | `bu`{data-form=form.letterName.b} | fronts such as `bl-`{data-form=form.roleLetter.extraNoun+'l'} |",
   "| `d` | `du` | the `-d`{data-form=parser.ENDINGS.d} ending |",
   "",
 ].join("\n");
@@ -56,7 +56,7 @@ const same = (read: (markdown: string) => unknown) => assert.deepEqual(withoutOf
 
 describe("a tagged page reads as the page untagged", () => {
   it("drops the tag and keeps the span", () => {
-    assert.ok(UNTAGGED.includes("| `b` | `bu` | onsets such as `bl-` |"));
+    assert.ok(UNTAGGED.includes("| `b` | `bu` | fronts such as `bl-` |"));
     assert.equal(stripFormTags(TAGGED), UNTAGGED);
   });
 
@@ -96,5 +96,14 @@ describe("a tagged page reads as the page untagged", () => {
   it("in the site's llms.txt text", () => {
     same((md) => cleanPageMarkdown(md, "endings", "endings.md"));
     assert.ok(!cleanPageMarkdown(TAGGED, "endings", "endings.md").includes("data-form"));
+  });
+});
+
+describe("tagParts", () => {
+  it("reads a member's tag as one part, a sequence tag's parts in order with its quoted literals, and none as no part", () => {
+    assert.deepEqual(tagParts("parser.ENDINGS.named"), [{ ref: "parser.ENDINGS.named" }]);
+    assert.deepEqual(tagParts("form.roleLetter.extraNoun+'l'"), [{ ref: "form.roleLetter.extraNoun" }, { literal: "l" }]);
+    assert.deepEqual(tagParts("a.r+form.roleLetter.joiner"), [{ ref: "a.r" }, { ref: "form.roleLetter.joiner" }]);
+    assert.deepEqual(tagParts("none"), []);
   });
 });

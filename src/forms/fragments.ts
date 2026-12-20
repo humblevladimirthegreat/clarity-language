@@ -28,8 +28,9 @@
  * judges the page (`prose.judged`) names in a `set` or `notSet` field anywhere in its rows.
  *
  * The tag is an attribute right after the span's closing backticks, `` `-r`{data-form=SET.JOB} ``, or
- * `{data-form=none}` for a fragment that names no form (a letter taught as a sound, an onset such as `bl-`). The site
- * renders it as `<code data-form="…">`, so the page reads the same.
+ * `{data-form=none}` for a fragment that names no form (a letter taught as a sound), or a sequence tag for one that
+ * spells two forms in a row (`bl-`{data-form=form.roleLetter.extraNoun+'l'}, src/forms/form-tag.ts). The site renders
+ * it as `<code data-form="…">`, so the page reads the same.
  */
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
@@ -38,6 +39,7 @@ import { pageSections, sectionAt, type Section } from "../lint/learning-order.js
 import { tryParseWord } from "../parse/try-parse.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { lineIndex, transformMarkdown } from "../retie/tokens.js";
+import { tagParts } from "./form-tag.js";
 import { FORM_TABLES, formsByJob } from "./tables.js";
 
 /** A member as a `"<set>.<job>"` reference: a set name holds dots, a job none. */
@@ -297,12 +299,27 @@ export function pageFragments(text: string, page: string, rule: SectionSets = ju
   return out;
 }
 
-/** What is wrong with a tag on a fragment whose letters are `letters`, or undefined. */
-function tagProblem(tag: string, letters: string): string | undefined {
-  if (tag === "none") return undefined;
-  const form = memberSpelling(tag);
-  if (form === undefined) return `data-form=${tag} names no member of a spelling set`;
-  if (form !== letters) return `data-form=${tag} is spelled ${form}, not ${letters}`;
+/**
+ * What is wrong with a tag on a fragment whose letters are `letters`, or undefined: a part that names no member, a
+ * literal part that is no native letters, a tag of literal parts alone (it names no form, so it is `none`), or parts
+ * whose spellings joined in order are not the letters.
+ */
+export function tagProblem(tag: string, letters: string): string | undefined {
+  const parts = tagParts(tag);
+  if (parts.length === 0) return undefined;
+  let joined = "";
+  for (const part of parts) {
+    if ("literal" in part) {
+      if (!NATIVE_RE.test(part.literal)) return `data-form=${tag}: the literal part '${part.literal}' is no native letters`;
+      joined += part.literal;
+      continue;
+    }
+    const form = memberSpelling(part.ref);
+    if (form === undefined) return parts.length === 1 ? `data-form=${tag} names no member of a spelling set` : `data-form=${tag}: ${part.ref} names no member of a spelling set`;
+    joined += form;
+  }
+  if (parts.every((part) => "literal" in part)) return `data-form=${tag} names no member; a fragment that names no form is tagged none`;
+  if (joined !== letters) return `data-form=${tag} is spelled ${joined}, not ${letters}`;
   return undefined;
 }
 
