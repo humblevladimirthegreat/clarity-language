@@ -40,6 +40,8 @@ Asks the user three rulings the parser takes today with no page behind them (a r
 
 3. **`werulal hal`.** (a) Refused, as a `/w/` word with no `/w/` restrictor or host after it; (b) `werulal` is `hal`'s occasion, as an `/h/` word before it would be; (c) `werulal` modifies `hal`. **Recommended:** (a), low: no page reads a `/w/` word on an `/h/` restrictor, and today's realizer drops the word, so a learner's sentence is silently lost.
 
+   **User decision (2026-12-20):** (a), under the existing `wNoHost` and for any `/h/` restrictor, not `hal` alone (`zazozon vowurol werulal hual.` and `... werulal har.` read today too): only a `/w/` restrictor takes `/w/` occasion words, so the stray `/w/` word falls to `wNoHost`, as `zazozon werulal vowurol hal.` already does, and its advice already points to `/h/`; no new row in `occasions.ts`.
+
 **The change.** Written for the recommended picks.
 
 1. Run `npm run engine-diff -- --save --reuse` first.
