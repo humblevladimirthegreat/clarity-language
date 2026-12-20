@@ -64,7 +64,7 @@ More rows of [earlier covers later](/word-reach#earlier-covers-later): the *rema
 | Your attitude | Stays yours under a holder | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | Your attitude | Stays yours, outside a carried frame | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A sake word on the clause | A remark: stays yours and outside what is asked | [Whose stake](/for-a-sake#whose-stake) | I |
-| A feeling word | Stays yours, outside a carried frame | [A feeling word](/how-you-feel#feeling-word) | B |
+| A feeling word | Stays yours, outside a carried frame, except a carried NOTIONAL, which covers it | [A feeling word](/how-you-feel#feeling-word) | B |
 | *Contrary to* with its stance | Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
 | *Contrary to* with its stance | Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
 | *Contrary to* with its stance | A remark: stays yours and outside what is asked | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
