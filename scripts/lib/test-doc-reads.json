@@ -5463,7 +5463,7 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "8392bd17e357",
+    "hash": "5753392ffda7",
     "reads": [
       "tsconfig.json"
     ],
@@ -7141,7 +7141,7 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "9b2be6570ce4",
+    "hash": "87cebd015548",
     "reads": [
       "tsconfig.json"
     ],
