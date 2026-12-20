@@ -1,10 +1,10 @@
 # Flashcards (editors)
 
-Editors only. How the Anki packs are generated, keyed, checked and published. The learner pages are [Flashcards](../grammar/flashcards.md) for the Ageben packs and [Claritish flashcards](../grammar/claritish/flashcards.md) for the Claritish pack; the Claritish page's policy is the **Flashcards** paragraph of [the tools](claritish-style.md#tools).
+How the Anki packs are generated, keyed, checked and published. The learner pages are [Flashcards](../grammar/flashcards.md) and [Claritish flashcards](../grammar/claritish/flashcards.md); the Claritish page's policy is the **Flashcards** paragraph of [the tools](claritish-style.md#tools).
 
 ## Purpose and limits {#purpose}
 
-`npm run flashcards` ([`scripts/flashcards.ts`](../../scripts/flashcards.ts), run by `npm run build`; `npm run flashcards -- --help` lists its flags) builds the three band packs, the `ageben-everything` lookup pack and the Claritish pack into `tmp/out/flashcards/`, then runs the [import check](#import-check). Card text comes only from the `data/` CSVs, checked page examples and the Claritish cheat sheet: the generator never types a form or a meaning, and nothing adds or rewrites a sense. Output is deterministic, with no timestamp or random id in a note, GUID, deck id or release id, and nothing generated is committed.
+`npm run flashcards` ([`scripts/flashcards.ts`](../../scripts/flashcards.ts), run by `npm run build`) builds the three band packs, the `ageben-everything` lookup pack and the Claritish pack into `tmp/out/flashcards/`, then runs the [import check](#import-check). Card text comes only from the `data/` CSVs, checked page examples and the Claritish cheat sheet: the generator never types a form or a meaning, and nothing adds or rewrites a sense. Output is deterministic, with no timestamp or random id in a note, GUID, deck id or release id, and nothing generated is committed.
 
 ## Decks and unlocking {#packs}
 
@@ -24,7 +24,7 @@ Editors only. How the Anki packs are generated, keyed, checked and published. Th
 
 ## Digit and letter names {#sound-names}
 
-[`data/sound-names.csv`](../../data/sound-names.csv) owns the digit syllables and the letter names, with the checkpoint that unlocks each group; [`src/flashcards-names.ts`](../../src/flashcards-names.ts) builds one Ageben set note per group. `src/sound-names.test.ts` holds the CSV equal to the tables of `numbers.md` and `letter-names.md`, so change a table and the CSV together.
+[`data/sound-names.csv`](../../data/sound-names.csv) owns the digit syllables and the letter names, with the checkpoint that unlocks each group; [`src/flashcards-names.ts`](../../src/flashcards-names.ts) builds one Ageben set note per group. `src/sound-names.test.ts` holds the CSV equal to the tables of `numbers.md` and `letter-names.md`.
 
 ## Letters {#letters}
 
@@ -40,20 +40,20 @@ An `.apkg` import matches notes by GUID only, so a GUID never comes from row ord
 
 - **Ageben GUID** (`noteGuid`): a hash of the source, the note's key and the gloss. An overlay note's gloss is its rows' distinct glosses, sorted and joined with ` / `, so a row that takes another row's old spelling in a retie gets a new note.
 - **Claritish GUID:** a hash of the section id and the form.
-- **Release id** (`releaseId`): a hash of the notes without tags (and, for Claritish, the decks), so it changes only when content changes, never from a timestamp.
+- **Release id** (`releaseId`): a hash of the notes without tags (and, for Claritish, the decks), so it changes only when content changes.
 - **Tags:** every note carries `ageben::release::<id>` or `claritish::release::<id>`; kind, PoS and stage tags read `ageben::overlay::<kind>`, `ageben::closed::<kind>`, `ageben::pos::<pos>` and `ageben::stage::<band>`. After importing a new release, the learner deletes `deck:Ageben* -tag:ageben::release::<id>` (or `deck:Claritish* -tag:claritish::release::<id>`), which clears the notes of respelled, reglossed and dropped forms.
 
 ## Claritish notes {#claritish-notes}
 
 Card text comes only from the [Claritish cheat sheet](../grammar/claritish/cheat-sheet.md), so a sheet edit reaches the cards with no code change; a new sheet section with tables needs a rule in `sheetPlaces`.
 
-- **Keyword line:** the back of a note whose form is in a row of `data/claritish-keywords.csv`, or is an ending variant of one, gains a *sounds like* line with the keyword and the scene. Like any content change it changes the release id. What a keyword must be: [sounds-like keywords](claritish-style.md#sounds-like).
+- **Keyword line:** the back of a note whose form is in a row of `data/claritish-keywords.csv`, or is an ending variant of one, gains a *sounds like* line with the keyword and the scene. What a keyword must be: [sounds-like keywords](claritish-style.md#sounds-like).
 - **Merging:** one note per distinct form. A form in two places gets one meaning per place, and its section id (and so its GUID) is that of its first place.
 - **Lesson of a note:** every form's sheet link names the lesson that teaches it.
 
 ### Ending scales {#ending-scales}
 
-Once a learner knows a scale's three endings, a second row's `-l` and `-r` cards only drill its stem again, so each scale's endings get notes once, on the row that first teaches it (`rowPlaces`); every other row gets one note, for its `-m` form, with its `-l` / `-r` forms on that back. A row whose endings read in a way the scale does not predict goes in a table of its own on the sheet, so it is the first row of its scale: its headers are bare `-l` / `-m` / `-r`, the first header cell names what the ending grades, and its cells give the readings.
+The `-l` and `-r` cards of a scale's second row would only drill its stem again, so each scale's endings get notes once, on the row that first teaches it (`rowPlaces`); every other row gets one note, for its `-m` form, with its `-l` / `-r` forms on that back. A row whose endings read in a way the scale does not predict goes in a table of its own on the sheet, so it is the first row of its scale: its headers are bare `-l` / `-m` / `-r`, the first header cell names what the ending grades, and its cells give the readings.
 
 ## Ageben notes {#ageben-notes}
 
@@ -63,9 +63,9 @@ Once a learner knows a scale's three endings, a second row's `-l` and `-r` cards
 
 ## Import check {#import-check}
 
-[`scripts/flashcards-check.py`](../../scripts/flashcards-check.py) imports every built pack into a throwaway collection with Anki's backend, as a learner's import does, and fails on anything a learner would hit; its header lists what it checks.
+[`scripts/flashcards-check.py`](../../scripts/flashcards-check.py) imports every built pack into a throwaway collection with Anki's backend and fails on anything a learner would hit; its header lists what it checks.
 
-When `.venv` has no `anki` (Amplify installs only `requirements-publish.txt`), `npm run flashcards` skips the check with a `warning:` line if no flashcard code (`src/flashcards*`, `scripts/flashcards*`, `requirements*.txt`) changed since the merge base with `origin/main`, and fails otherwise: data edits change the notes but not how packs import.
+When `.venv` has no `anki` (Amplify installs only `requirements-publish.txt`), `npm run flashcards` skips the check with a `warning:` line if no flashcard code (`src/flashcards*`, `scripts/flashcards*`, `requirements*.txt`) changed since the merge base with `origin/main`, and fails otherwise.
 
 ## Publishing {#publishing}
 
