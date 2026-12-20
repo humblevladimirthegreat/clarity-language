@@ -107684,5 +107684,536 @@
       "id": "hygiene-refill-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T12:20:09.854Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:20:09.830Z",
+      "id": "optimization-refill-2026-12-20",
+      "kind": "taken-up"
+    },
+    "seq": 5731,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:20:09.886Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:20:09.830Z",
+      "id": "optimization-refill-2026-12-20",
+      "kind": "taken-up"
+    },
+    "seq": 5732,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:20:11.274Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5733,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:20:11.317Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "run-started"
+    },
+    "seq": 5734,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:20:22.378Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "shared": true,
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 5735,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:22:01.168Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "optimization-refill-2026-12-20",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1-C4 four scout leaves run at once (S1-S3 read-only researchers, S4 a worker in its own worktree, each its own fresh context), C5 the synthesizer in the owner's context (~40k: four scout files, five story bodies); no fixed phases",
+      "to": 1
+    },
+    "seq": 5736,
+    "subject": {
+      "id": "optimization-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:25:21.179Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 2,
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "resize",
+      "phase": null,
+      "reason": "the user's picks add a pair reading beside the pair refusal, and turn the question-only period row into a sentence-level row with its parser site and a teaching change on speech-moves.md: three rows, the parser, the lint and four pages",
+      "to": 3
+    },
+    "seq": 5737,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:26:36.097Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "design-search-spend-measure",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 5738,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:26:37.181Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-bare-acts-and-questions",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 5739,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:35:58.819Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "phase-started"
+    },
+    "seq": 5740,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:00.515Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 17.06
+      },
+      "finished": "1",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 17.06
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 17.06
+      }
+    },
+    "seq": 5741,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:00.656Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "finishing"
+    },
+    "seq": 5742,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:00.694Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:36:00.681Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "416126968d41c2ed6c874cf3a5a34bf1a04249f4",
+      "step": "audit",
+      "tip": "242e450b06501c23e92c03a3ad34497d3f8e98eb"
+    },
+    "seq": 5743,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:32.815Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "session-added",
+      "session": "a8877cb3ba7e7ee1b"
+    },
+    "seq": 5744,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:34.415Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "cells": {
+          "opus/session": 0.26
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 0.26
+      }
+    },
+    "seq": 5745,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:34.429Z",
+    "by": "runner",
+    "command": {
+      "auto": 0,
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "refill-recorded",
+      "written": 4
+    },
+    "seq": 5746,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:36:34.459Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:36:34.444Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "416126968d41c2ed6c874cf3a5a34bf1a04249f4",
+      "step": "retro",
+      "tip": "242e450b06501c23e92c03a3ad34497d3f8e98eb"
+    },
+    "seq": 5747,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:40:54.452Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 2,
+      "id": "rulings-time-on-stance-words",
+      "kind": "resize",
+      "phase": null,
+      "reason": "the user's picks turn offsetHost into an allowlist (likely a new row shape), add a date refusal row beside it and MAY / NOTIONAL dating, widen the date exponent row to every roe date, and add records in unassigned-reserved.md: three rows, a shape, the parser sites and about nine pages",
+      "to": 3
+    },
+    "seq": 5748,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:15.620Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "cells": {
+          "opus/session": 1.46
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.46
+      }
+    },
+    "seq": 5749,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:15.702Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:15.671Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "4cf16c643e0cadc4ada0a036f978b9cb658791c4",
+      "step": "rebase",
+      "tip": "cd3c2c3bb7b204943e6f1aa38bcf840054761429"
+    },
+    "seq": 5750,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:15.903Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:15.875Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "4cf16c643e0cadc4ada0a036f978b9cb658791c4",
+      "step": "rebase",
+      "tip": "3834614cfa46fd56ea409508ca67e50fe3069a34"
+    },
+    "seq": 5751,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:19.761Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5752,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:19.843Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:19.828Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "4cf16c643e0cadc4ada0a036f978b9cb658791c4",
+      "step": "merge",
+      "tip": "196646e5b39c36b4074fce1c200c352a30ba41cc"
+    },
+    "seq": 5753,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:20.113Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:20.097Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "9e52a08476484ca823d6e3aa4e470a69c501a5d0",
+      "step": "fold",
+      "tip": "196646e5b39c36b4074fce1c200c352a30ba41cc"
+    },
+    "seq": 5754,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:20.730Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:20.712Z",
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "step-begun",
+      "main": "9e52a08476484ca823d6e3aa4e470a69c501a5d0",
+      "step": "cleanup",
+      "tip": "196646e5b39c36b4074fce1c200c352a30ba41cc"
+    },
+    "seq": 5755,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:21.296Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 24,
+        "lines": {
+          "backlog": {
+            "added": 1772,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1772,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "done"
+    },
+    "seq": 5756,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-20",
+      "kind": "story"
+    }
   }
 ]

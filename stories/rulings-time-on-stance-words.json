@@ -1,0 +1,20 @@
+{
+  "created": "2026-12-20T12:40:54.452Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": null,
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-20T12:40:54.452Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "the user's picks turn offsetHost into an allowlist (likely a new row shape), add a date refusal row beside it and MAY / NOTIONAL dating, widen the date exponent row to every roe date, and add records in unassigned-reserved.md: three rows, a shape, the parser sites and about nine pages",
+      "to": 3
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

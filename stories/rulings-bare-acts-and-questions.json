@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-20T12:25:21.179Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-20T12:26:37.181Z",
+    "by": "ui",
+    "value": 4
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-20T12:25:21.179Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "the user's picks add a pair reading beside the pair refusal, and turn the question-only period row into a sentence-level row with its parser site and a teaching change on speech-moves.md: three rows, the parser, the lint and four pages",
+      "to": 3
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}
