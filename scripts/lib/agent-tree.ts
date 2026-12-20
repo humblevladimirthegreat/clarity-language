@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { z } from "zod";
 
-import { firstTimestamp, readTranscriptLines, type Transcript } from "./token-report-parse.ts";
+import { firstOwnTimestamp, readTranscriptLines, type Transcript } from "./token-report-parse.ts";
 
 /** Where agent `agent`'s transcript is: the project folder and the session (the driver's) whose subagents hold it. */
 export type AgentHome = { dir: string; session: string };
@@ -55,7 +55,10 @@ export function agentTreeIds(home: AgentHome, agent: string, metas = subagentMet
   return ids.filter((id) => existsSync(join(folder, `agent-${id}.jsonl`)));
 }
 
-/** Agent `agent`'s transcript and those of every agent under it (`agentTreeIds`), in its order. */
+/**
+ * Agent `agent`'s transcript and those of every agent under it (`agentTreeIds`), in its order, each starting at its
+ * first own line (`firstOwnTimestamp`): a driver's subagent opens with an attachment stamped with the driver's start.
+ */
 export function agentTree(home: AgentHome, agent: string): Transcript[] {
   const folder = join(home.dir, home.session, "subagents");
   const metas = subagentMetas(folder);
@@ -63,6 +66,6 @@ export function agentTree(home: AgentHome, agent: string): Transcript[] {
     .map((id) => {
       const lines = readTranscriptLines(join(folder, `agent-${id}.jsonl`));
       const meta = metas.get(id) ?? {};
-      return { session: home.session, sub: true, lines, start: firstTimestamp(lines), id, desc: meta.description ?? "", type: meta.agentType ?? "", parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 };
+      return { session: home.session, sub: true, lines, start: firstOwnTimestamp(lines), id, desc: meta.description ?? "", type: meta.agentType ?? "", parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 };
     });
 }
