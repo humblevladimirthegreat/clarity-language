@@ -180,7 +180,6 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
   const test = file.endsWith(".test.ts");
   // The git, npm and run-queue rules are for scripts/; the dropped-promise rule is for src/ too.
   const scriptRules = file.startsWith("scripts/");
-  const noGit = new Set<ts.Type>();
   const visit = (node: ts.Node): void => {
     if (ts.isExpressionStatement(node)) {
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -190,7 +189,8 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
         const kind = scriptRules ? resultKind(e.expression, checker, gitTypes) : undefined;
         if (kind && !hasCommentAbove(node, sf)) out.push({ file, line, message: `a \`void\` discard of a ${kind} needs a comment on the line above saying why` });
       } else {
-        const kind = resultKind(e, checker, scriptRules ? gitTypes : noGit);
+        // Only scripts/ reads the kind; src/ goes straight to the dropped-promise rule.
+        const kind = scriptRules ? resultKind(e, checker, gitTypes) : undefined;
         if (kind && scriptRules) out.push({ file, line, message: `a ${kind} is thrown away unread; check it, or write \`void ...\` with a comment on the line above saying why` });
         const dropped = kind && scriptRules ? undefined : droppedPromise(e, checker, root, sf);
         if (dropped) out.push({ file, line, message: dropped });
