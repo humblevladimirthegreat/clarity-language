@@ -166,6 +166,8 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "At arrival the vowel sets how long you expect the conversation to last: `a` open-ended (`SELFxan.` we can stay), `o` a few minutes (`yalazuxon.`), `e` one slot, one ask or comment (`alazuxen.`), `u` passing, just acknowledging and not opening a talk (`yalazuxun.`)." },
         { anchor: "conversation-length.md#conversation-length", quote: "Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x` + vowel on a `/ɡ/` word is ability)." },
         { anchor: "conversation-length.md#conversation-length", quote: "At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a` has no departure reading." },
+        { anchor: "conversation-length.md#conversation-length", quote: "In a text, a name's first bid = arrival; a bid from a name that already greeted = departure, on `o`, `e` or `u`." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A bid on `o`, `e` or `u` from a name that has already greeted is its departure." },
         { anchor: "conversation-length.md#conversation-length", quote: "The table gives `a` no departure reading, so there are three forms for leaving:" },
         { anchor: "conversation-length.md#conversation-length", quote: "The other person can answer with their own bid; the lesser bid sets the shared limit, `a` > `o` > `e` > `u`." },
         { anchor: "conversation-length.md#conversation-length", quote: "One scale throughout a conversation: a smaller level narrows the remaining time." },
