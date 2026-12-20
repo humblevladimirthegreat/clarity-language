@@ -1,7 +1,8 @@
 /*
- * Structure highlighting on grammar pages (docs/meta/structure-highlighting.md#grammar-pages): the marks the build
- * puts on Ageben spans. Underlines for fences, a rule beside each sentence for a topic, text colour and hover for
- * pronouns. Nothing here adds text or changes its spacing: no padding, border or margin on a mark.
+ * Structure highlighting (docs/meta/structure-highlighting.md#grammar-pages): the marks the build puts on Ageben spans
+ * of a grammar page, and those the Inspect page draws in each word of its passage, both inside an `.ab-marked`
+ * element. Underlines for fences, a rule beside each sentence for a topic, text colour and hover for pronouns.
+ * Nothing here adds text or changes its spacing: no padding, border or margin on a mark.
  */
 :root {
   --ab-hue-a: #c2410c;
@@ -27,7 +28,7 @@
 
 /* Fences: one underline per list, its hue from the join's vowel, solid for a closed join and dashed for an open one;
    an outer fence (a higher depth) sits lower, so nested fences stack. */
-code.ab-marked .ab-fence {
+.ab-marked .ab-fence {
   --ab-hue: currentColor;
   --ab-depth: 0;
   text-decoration-line: underline;
@@ -38,57 +39,57 @@ code.ab-marked .ab-fence {
   text-underline-offset: calc(0.2em + var(--ab-depth) * 0.3em);
 }
 
-code.ab-marked .ab-fence[data-line='open'] {
+.ab-marked .ab-fence[data-line='open'] {
   text-decoration-style: dashed;
 }
 
-code.ab-marked .ab-fence[data-series^='a'] { --ab-hue: var(--ab-hue-a); }
-code.ab-marked .ab-fence[data-series^='e'] { --ab-hue: var(--ab-hue-e); }
-code.ab-marked .ab-fence[data-series^='i'] { --ab-hue: var(--ab-hue-i); }
-code.ab-marked .ab-fence[data-series^='o'] { --ab-hue: var(--ab-hue-o); }
-code.ab-marked .ab-fence[data-series^='u'] { --ab-hue: var(--ab-hue-u); }
+.ab-marked .ab-fence[data-series^='a'] { --ab-hue: var(--ab-hue-a); }
+.ab-marked .ab-fence[data-series^='e'] { --ab-hue: var(--ab-hue-e); }
+.ab-marked .ab-fence[data-series^='i'] { --ab-hue: var(--ab-hue-i); }
+.ab-marked .ab-fence[data-series^='o'] { --ab-hue: var(--ab-hue-o); }
+.ab-marked .ab-fence[data-series^='u'] { --ab-hue: var(--ab-hue-u); }
 
-code.ab-marked .ab-fence[data-depth='1'] { --ab-depth: 1; }
-code.ab-marked .ab-fence[data-depth='2'] { --ab-depth: 2; }
-code.ab-marked .ab-fence:not([data-depth='0'], [data-depth='1'], [data-depth='2']) { --ab-depth: 3; }
+.ab-marked .ab-fence[data-depth='1'] { --ab-depth: 1; }
+.ab-marked .ab-fence[data-depth='2'] { --ab-depth: 2; }
+.ab-marked .ab-fence:not([data-depth='0'], [data-depth='1'], [data-depth='2']) { --ab-depth: 3; }
 
 /* Topic: the word that opens a stretch carries a line above it, its style by how it opens (introduce solid, change
    double, return dotted, clear wavy); each sentence the topic then governs gets a rule at its left edge. */
-code.ab-marked .ab-topic {
+.ab-marked .ab-topic {
   text-decoration-line: overline;
   text-decoration-color: var(--ab-topic);
   text-decoration-thickness: 2px;
 }
 
-code.ab-marked .ab-topic[data-opening='change'] { text-decoration-style: double; }
-code.ab-marked .ab-topic[data-opening='return'] { text-decoration-style: dotted; }
-code.ab-marked .ab-topic[data-opening='clear'] { text-decoration-style: wavy; }
+.ab-marked .ab-topic[data-opening='change'] { text-decoration-style: double; }
+.ab-marked .ab-topic[data-opening='return'] { text-decoration-style: dotted; }
+.ab-marked .ab-topic[data-opening='clear'] { text-decoration-style: wavy; }
 
-code.ab-marked .ab-topic-line {
+.ab-marked .ab-topic-line {
   box-shadow: -3px 0 0 0 var(--ab-topic);
 }
 
 /* Pronouns: the topic pronoun and tags keep a colour of their own, each with a second cue (weight, slant); every
    pronoun outlines its antecedent while hovered. */
-code.ab-marked .ab-pronoun {
+.ab-marked .ab-pronoun {
   cursor: help;
 }
 
-code.ab-marked .ab-pronoun[data-sort='topic'] {
+.ab-marked .ab-pronoun[data-sort='topic'] {
   color: var(--ab-topic);
   font-weight: 700;
 }
 
-code.ab-marked .ab-pronoun[data-sort='tag'] {
+.ab-marked .ab-pronoun[data-sort='tag'] {
   color: var(--ab-tag);
   font-style: italic;
 }
 
-code.ab-marked .ab-pronoun:hover {
+.ab-marked .ab-pronoun:hover {
   outline: 1px dashed var(--ab-outline);
 }
 
-code.ab-marked .ab-antecedent.ab-lit {
+.ab-marked .ab-antecedent.ab-lit {
   outline: 2px solid var(--ab-outline);
   outline-offset: 1px;
   border-radius: 2px;

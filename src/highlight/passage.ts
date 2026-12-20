@@ -54,18 +54,63 @@ export function annotationMarks(annotations: readonly Annotation[], newId: () =>
   return out;
 }
 
+/** The part of `mark` inside `own`, its range counted from `own`'s start; none when they do not meet. */
+function pieceOf(mark: MarkElement, own: TextRange): MarkElement | null {
+  const from = Math.max(mark.range.start, own.start);
+  const to = Math.min(mark.range.end, own.end);
+  return from < to ? { ...mark, range: { start: from - own.start, end: to - own.start } } : null;
+}
+
 /**
  * Each span's share of a passage's elements, its ranges in the span's own text: `spans` are where each span starts in
  * the passage and how long it is. An element over two spans is split, each span drawing its own part.
  */
 export function splitMarks(marks: readonly MarkElement[], spans: readonly { start: number; length: number }[]): MarkElement[][] {
-  return spans.map(({ start, length }) =>
+  return spans.map(({ start, length }) => marks.flatMap((mark) => pieceOf(mark, { start, end: start + length }) ?? []));
+}
+
+/**
+ * Each token's share of a text's elements, its ranges in the token's own text (the Inspect page draws each word in a
+ * box of its own): `tokens` are each token's range in the text. A topic's sentence rule goes on the first token it
+ * meets only, so the stretch has one rule at its left edge, as on a grammar page, not one before every word.
+ */
+export function tokenMarks(marks: readonly MarkElement[], tokens: readonly TextRange[]): MarkElement[][] {
+  const ruled = new Set<MarkElement>();
+  return tokens.map((own) =>
     marks.flatMap((mark) => {
-      const from = Math.max(mark.range.start, start);
-      const to = Math.min(mark.range.end, start + length);
-      return from < to ? [{ ...mark, range: { start: from - start, end: to - start } }] : [];
+      const piece = pieceOf(mark, own);
+      if (!piece) return [];
+      if (mark.className === "ab-topic-line") {
+        if (ruled.has(mark)) return [];
+        ruled.add(mark);
+      }
+      return [piece];
     }),
   );
+}
+
+/**
+ * The elements of one text of several sentences (the Inspect page's passage): of `whole`, its annotations read whole,
+ * or, when the whole reads to nothing, of each sentence read alone by `read`, shifted into the text, so a sentence that
+ * does not parse or whose words do not map draws nothing and the others keep their marks. `ends` are where each
+ * sentence ends in the text (after its end mark); the text after the last end is a sentence too.
+ */
+export function textMarks(
+  text: string,
+  whole: readonly Annotation[],
+  ends: readonly number[],
+  read: (text: string) => Annotation[],
+  newId: () => string,
+): MarkElement[] {
+  if (whole.length) return annotationMarks(whole, newId);
+  const starts = [0, ...ends.filter((end) => end > 0 && end < text.length)];
+  const sentences = starts.map((start, i) => ({ start, end: starts[i + 1] ?? text.length }));
+  if (sentences.length < 2) return [];
+  return sentences.flatMap(({ start, end }) => {
+    const sentence = text.slice(start, end);
+    if (!sentence.trim()) return [];
+    return annotationMarks(read(sentence), newId).map((mark) => ({ ...mark, range: { start: mark.range.start + start, end: mark.range.end + start } }));
+  });
 }
 
 const inside = (s: Stretch, own: TextRange): boolean => s.range.start >= own.start && s.range.end <= own.end;

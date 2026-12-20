@@ -1,6 +1,8 @@
 /**
- * Hovering a pronoun on a grammar page outlines its antecedents (docs/meta/structure-highlighting.md#grammar-pages):
- * the pronoun's `data-to` names the `data-ab-id` of each, which the build wrote. No parser is loaded.
+ * Hovering a pronoun outlines its antecedents (docs/meta/structure-highlighting.md#grammar-pages): the pronoun's
+ * `data-to` names the `data-ab-id` of each, which the build wrote on a grammar page and the Inspect page's viewer
+ * writes in its passage (ids `gv1`, `gv2`, …, apart from the build's). No parser is loaded. It only listens, so the
+ * viewer's own hover and click on the same word still work.
  */
 export function installPronounHover(root: Document): void {
   let lit: Element[] = []

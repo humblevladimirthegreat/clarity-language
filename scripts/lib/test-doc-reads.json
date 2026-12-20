@@ -3680,7 +3680,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "9eed0104ad3d",
+    "hash": "716a5c8255a9",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -5185,7 +5185,7 @@
     "tracked": true
   },
   "src/highlight/passage.test.ts": {
-    "hash": "9cc33d15847b",
+    "hash": "9b8c14639586",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

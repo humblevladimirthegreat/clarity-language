@@ -11,6 +11,8 @@ import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
 import { useSearchHighlight } from '../composables/useSearchHighlight'
 import { previewPhonemes } from '@tts-browser'
+import { readParse } from '@interpret-browser'
+import { highlight, highlightReadings, markupText, textMarks, tokenMarks } from '@highlight-browser'
 import type { MapNode } from '@mind-map'
 import GlossOverlay from './GlossOverlay.vue'
 
@@ -57,6 +59,31 @@ const morphLine = computed(() => {
     return morphGlossLine(text.value, tables.value)
   } catch {
     return ''
+  }
+})
+
+/**
+ * The structure marks of the passage (docs/meta/structure-highlighting.md#inspect-page), each token's share as HTML,
+ * from the parse `inspectText` already made; a sentence that does not parse or map is read alone, or draws nothing.
+ */
+const marks = computed<{ html: (string | null)[]; stack: number } | null>(() => {
+  const t = tables.value
+  const passage = text.value
+  const { tokens, parsed } = result.value
+  if (!t || !passage.trim() || tokens.length === 0) return null
+  let n = 0
+  const newId = () => `gv${++n}`
+  const whole = parsed ? highlightReadings(passage, readParse(parsed, { tables: t }), t.inventory) : []
+  const ends = tokens.flatMap((token) => (token.kind === 'punct' ? [token.end] : []))
+  const elements = textMarks(passage, whole, ends, (sentence) => highlight(sentence, t), newId)
+  if (elements.length === 0) return null
+  const own = tokenMarks(elements, tokens)
+  const depths = elements.flatMap((mark) => (mark.className.startsWith('ab-fence') ? [Number(mark.data?.['depth'])] : []))
+  return {
+    html: tokens.map((token, i) =>
+      own[i]!.length && token.raw === passage.slice(token.start, token.end) ? markupText(token.raw, own[i]!) : null,
+    ),
+    stack: depths.length ? Math.min(Math.max(...depths), 3) + 1 : 0,
   }
 })
 
@@ -224,7 +251,7 @@ onBeforeUnmount(() => {
       <button type="button" :aria-pressed="view === 'gloss'" @click="view = 'gloss'">Gloss</button>
       <button type="button" :aria-pressed="view === 'map'" @click="view = 'map'">Map</button>
     </div>
-    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" :focus-token="glossFocus" :search-hits="searchHits" />
+    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" :focus-token="glossFocus" :search-hits="searchHits" :marks="marks" />
     <ClientOnly v-if="status === 'ready' && view === 'map' && tree">
       <MindMap :tree="tree" can-inspect @inspect="(node, element) => (inspected = { node, element })" />
       <MapPeek
