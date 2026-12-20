@@ -14,11 +14,17 @@ Inbound links: npm run page-refs -- inspect.md
 ## Marks
 <!-- Agent summary: The Gloss view marks what the spelling does not show, the same marks as grammar pages' examples. List = underline from its first member to the join word that closes it; hue = the join's first vowel; solid = closed join, dashed = open join; an outer list's line sits lower. Clause join = one underline per clause, broken at each join word. Topic = line over the word that opens it (solid introduce, double change, dotted return, wavy clear) + a rule before the first word of each sentence it governs. Topic pronoun = topic colour, bold; tag = its own colour, italic. Hover a pronoun → what it points back to is outlined; click and hover still open the word's card. Sentence that does not parse → no marks on it; the other sentences keep theirs. -->
 
-The Gloss view marks the structure the spelling leaves unshown, as the examples on the grammar pages do. Each [list](/joins) gets an underline from its first member to the join word that closes it. The underline's colour comes from the join word's first vowel, it is solid for a closed join and dashed for an open one, and a list that holds another sits lower. A clause join gets one underline per clause, with a break at each join word.
+The Gloss view marks the structure the spelling leaves unshown, with the same marks as the examples on the grammar pages.
 
-A [topic](/topic) gets a line over the word that opens it: solid when the passage brings in its first topic, double when a new topic replaces one, dotted when an earlier topic returns, and wavy when a linker clears the topic. Each sentence the topic then governs gets a rule before its first word. The topic pronoun keeps the topic's colour in bold, and a [tag](/tag-pronouns) keeps a colour of its own in italic. Hover over any pronoun to outline the words it points back to; clicking it still opens its card.
+| What is marked | How the Gloss view marks it |
+|----------------|-----------------------------|
+| A [list](/joins) | An underline from its first member to the join word that closes it. The underline takes its colour from the join word's first vowel, is solid for a closed join and dashed for an open one, and sits lower for a list that holds another |
+| A clause join | One underline per clause, with a break at each join word |
+| A [topic](/topic) | A line over the word that opens it: solid when the passage brings in its first topic, double when a new topic replaces one, dotted when an earlier topic returns, and wavy when a linker clears the topic. Each sentence the topic then governs gets a rule before its first word |
+| The topic pronoun | The topic's colour, in bold |
+| A [tag](/tag-pronouns) | A colour of its own, in italic |
 
-A sentence that does not parse gets no marks, and the other sentences of the passage keep theirs.
+Hover over any pronoun to outline the words it points back to; clicking it still opens its card. A sentence that does not parse gets no marks, and the other sentences of the passage keep theirs.
 
 ## Search
 <!-- Agent summary: Input = an Ageben question or statement (`yel zar bazozon varal.` ≈ who paid Azozon?), asked of the passage pasted above, or of every sentence example in the grammar. Output = every clause whose reading fits the query's, grouped under headings by how it is put forward: Asserted, Denied, then the steps that hold it back (told by X, held by X, Supposed, …), Not settled last; each heading with its count. A clause naming the person by a pronoun still matches; reversed roles do not. Each match: sentence number and clause, answer (fill question only), steps, evidence or evidence not stated, in force or former, a label on each looser match (a compound's head, one member of a list). Not read lists sentences the reader could not read. Choosing a match marks its clause in the gloss. Over the grammar's examples, each match and each unread sentence links to its page and section instead; the first such search takes several seconds. No ranking; English is not read. -->
