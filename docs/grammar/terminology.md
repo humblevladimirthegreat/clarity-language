@@ -378,7 +378,7 @@ Number word with marker and ending but no digit groups.
 
 ### Digitless exponent
 
-Advanced free-number specials (`+e`, `-e-`, `+0e`, …). **Just short** is free `-e-`.
+Advanced free-number specials (`+e`, `-e-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}, `+0e`, …). **Just short** is free `-e-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}.
 
 [Infinity, zero, and hyperbole](/special-values#special-values), [just short](/special-values#just-short)
 
