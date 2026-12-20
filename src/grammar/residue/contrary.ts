@@ -79,6 +79,10 @@ export const grammar = {
         { anchor: "contrary-to.md#channel-zone", quote: "After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut." },
         { anchor: "contrary-to.md#channel-zone", quote: "A channel that takes grounds keeps them after `uom`" },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: not something the event could go against." },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its `bl-` source as it does without `uom`" },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its [source](/evidentiality#source) too, as it does without `uom`" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After `uom` and a channel or PLAN, an offset or a date still dates the event, under the channel's own sign rule" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "an offset or a date still dates the event, and the channel's own sign rule still holds" },
       ],
       accept: [
         { text: "zazozon vowurol uom thagom.", teach: true },
@@ -110,9 +114,9 @@ export const grammar = {
         // The stance's hosted words (contrary-to.md#channel-zone, dated-channel.md#counting-from-now): a say word's party, a
         // channel's source, offset or date, PLAN's date.
         "zazozon vowurol uom hwuvum blalazun.",
-        "zazozon vowurol uom thebam blalazun.",
+        { text: "zazozon vowurol uom thebam blalazun.", teach: true },
         "zazozon vowurol uom thebam blawan.",
-        "zazozon vowurol uom thevum blazurom grubal.",
+        { text: "zazozon vowurol uom thevum blazurom grubal.", teach: true },
         "zazozon vowurol uom thevum bl_#22,7.",
         "zazozon vowurol uom thagom bl_#22,7.",
       ],
