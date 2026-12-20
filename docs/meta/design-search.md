@@ -10,6 +10,7 @@ The design search is a helper that measures what the grammar costs a learner and
 - `--moves FAMILY [FAMILY]` prints the searched [moves](#moves) of one family, or two that share a position: its improvements, its trades, the improvements that are not robust, and those a pin or a closed cell blocked, at most `--limit N` of each (10 by default).
 - `--audit [FAMILY…]`, the main mode, takes no input and puts the other modes' passes over the grammar as it stands into one report, the [audit](#audit); `--structural` adds the paid [structural](#structural) pass.
 - `--gaps` lists the jobs that could become features, the [gaps](#gaps).
+- `--feature FILE` returns the ways to implement a feature a spec names, cheapest first, [feature mode](#feature).
 
 What a candidate breaks on the real engines is the [oracle](#oracle)'s to judge, `npm run engine-diff -- --forms FILE`.
 
@@ -289,6 +290,23 @@ A missing round-trip table or eval report is a note in the report, not an error:
 <a id="structural"></a>
 
 A move that changes order, hosting, reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With `--structural`, the audit asks a model for such moves (`scripts/lib/design-search/structural.ts`) on the three families in its scope that cost most by the ranked terms in order, among those with construction rows. Each call reads one family's terms, its construction rows trimmed to their shape, slots and first witnesses, and its exceptions. The calls go through the [spending guard](#spending): the estimate is printed first, and over the cap the audit refuses and exits 1 unless `--over-cap` is given. Nothing builds a proposal, so each is printed as *unverified*. The tests read a recorded reply, `scripts/lib/design-search/structural-reply.json`, and call no model.
+
+## Feature mode
+<a id="feature"></a>
+
+`npm run design-search -- --feature FILE` (`scripts/lib/design-search/feature.ts`, `runFeature`) takes a feature spec and returns its routes. How to write a spec and read the report is [its procedure](procedures/design-search.md#feature-search). It calls no model: the job's rate is the spec's `rate:`, or the median of its band's rows in the [frequency](#frequency) file.
+
+| Route | Comes from | Adds |
+|-------|------------|------|
+| **Already sayable** | for each example, the English helper's analysis: each suggestion whose form is a whole sentence, and each doc example whose English says every word of the example. A candidate is confirmed when `verifyDraft` (`src/english-helper/verify.ts`) finds no parse error, no unknown word, no content word the English did not suggest and no missing holder, and the reader leaves nothing unread; the shortest confirmed one stands for the example | no exception, rule or inventory; speaker the median syllables of the confirmed examples times the rate |
+| **A hole** | each [hole](#holes) of the searched families whose values, `plain` left out, are each among the spec's `values:` or words of its job | no exception, rule or inventory; speaker its syllables times the rate |
+| **A fill** and **an eviction** | the [moves](#moves) search with the job as its fill job, only its placements (`fillsOnly`), one search per set: with `values:`, the sets of each paradigm in which they give a tuple (a dimension they name no value of takes its plain value), the job named by that tuple; else every set that can move, the job unpredicted. A set two families share is searched under the first | what the move changes in its family's ranked terms; when the family's terms count no member of the set, the job's syllables times the rate are added to speaker |
+
+A fill into a cell a matched hole names is listed once, as the hole. A tuple a paradigm already names is no fill, and the report notes it.
+
+- **The order.** Routes sort by their ranked terms in the [cost order](#cost), the first that differs deciding, and the order of the table breaks a tie, so a recipe comes before a form that costs the same.
+- **The criteria.** The report ends with each `##` criterion of [feature criteria](feature-criteria.md) as an unchecked box. The tool judges none of them.
+- **A spec that lacks a part** (`parseSpec`) fails with exit 1, each problem named.
 
 ## Spending
 <a id="spending"></a>
