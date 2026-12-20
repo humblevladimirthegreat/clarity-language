@@ -19,18 +19,18 @@
  */
 import type { LexWord } from "../parse/types.js";
 import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { match, plainWords, verbContent, type TermSite } from "./match.js";
+import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, type ListTerm } from "./steps.js";
+import { asMember, claimMemberLists, collective, memberList, throughAntecedent, type ListTerm } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm } from "./translate-helpers.js";
-import { inRange, type Range } from "./value.js";
+import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
@@ -47,7 +47,7 @@ import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
-import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
+import { detailKind, thingKind } from "./translate-numeric.js";
 import {
   because,
   hinge,
@@ -56,6 +56,7 @@ import {
 } from "./translate-conditions.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -1296,35 +1297,6 @@ export class Translator {
   }
 
   /**
-   * R4e-2: `fits(B, A)` for each ordered pair of conditionals where A says at least B, matched by their slots, never by
-   * their texts: the same name, or A an *iff*; the same outcome sign; *if* needs B's condition to say at least A's and
-   * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both. *Unless*
-   * (`if(neg(c(Id)), o(Id))`) pairs only with *unless*, its conditions matched the other way round.
-   */
-  conditionalPairs(): string[] {
-    const out: string[] = [];
-    const m = (q: string, t: string): boolean => {
-      const a = this.slots.get(q);
-      const b = this.slots.get(t);
-      return !!a && !!b && !!match(a.claim, b.claim, this.sites(a.reading, b.reading));
-    };
-    for (const [tb, b] of this.conditionals) {
-      for (const [ta, a] of this.conditionals) {
-        if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.negCond !== b.negCond || a.may !== b.may) continue;
-        const [cA, cB, oA, oB] = [`c(${a.id})`, `c(${b.id})`, `o(${a.id})`, `o(${b.id})`];
-        const enough = (): boolean => (b.negCond ? m(cB, cA) : m(cA, cB)) && (b.negOut ? m(oA, oB) : m(oB, oA));
-        const needs = (): boolean => (b.negCond ? m(cA, cB) : m(cB, cA)) && (b.negOut ? m(oB, oA) : m(oA, oB));
-        if (!(b.name === "if" ? enough() : b.name === "onlyif" ? needs() : enough() && needs())) continue;
-        out.push(`fits(${tb},${ta}).`);
-        const set = this.conditionalFits.get(tb) ?? new Set<string>();
-        set.add(ta);
-        this.conditionalFits.set(tb, set);
-      }
-    }
-    return out;
-  }
-
-  /**
    * R3-7: a stance number (number-roles.md#number-as-stance-by-marker, special-values.md#special-number-as-stance). An
    * estimate (`th+N`, `th+`, `th-`, ending `-l` or `-m`) is R3-1 row 1's choice with the figure as data, `likely(Id, V)`;
    * certain (`th+e`) is a plain claim and no chance (`th+0e`) a denial. Other markers and endings have no row.
@@ -1348,16 +1320,12 @@ export class Translator {
 
   // ── After the readings ──
 
-  sites(query: ReadingId, target: ReadingId): { querySite: TermSite; targetSite: TermSite } {
-    return { querySite: this.site(query), targetSite: this.site(target) };
-  }
-
   finish(): string {
-    this.templateClaims();
-    this.everyHingeMembers();
-    const fits = this.fitLines();
-    const heads = this.headLines();
-    const numbers = this.numberLines();
+    templateClaims(this);
+    everyHingeMembers(this);
+    const fits = fitLines(this);
+    const heads = headLines(this);
+    const numbers = numberLines(this);
     const switches = Object.entries(this.options.switches ?? {})
       .filter(([, on]) => on)
       .map(([s]) => `switch(${s}).`);
@@ -1379,95 +1347,6 @@ export class Translator {
     ].join("\n");
   }
 
-  /** Universal templates with each individual but the excepted and the list's own leftovers, for fits. */
-  templateClaims(): void {
-    for (const t of this.templates) {
-      const except = [...excepted(this, t.ctx.reading.id, t.list), ...(t.leftovers ?? [])];
-      for (const [text, term] of this.individuals) {
-        if (except.includes(text)) continue;
-        const subst: Subst = new Map(t.ctx.subst);
-        subst.set(t.list, { text, term });
-        poolClaim(this, t.ctx.reading, this.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.claim, t.list, term), t.sign);
-      }
-    }
-  }
-
-  /**
-   * R4b-16, R4e decision 2 (c): a universal hinge's member slots and member conditional, per member the log states of
-   * its kind (`isa(M, K)` in the pool); a member known only through `widen` gets none.
-   */
-  everyHingeMembers(): void {
-    for (const e of this.everyHinges) {
-      for (const [text, term] of this.individuals) {
-        if (!this.terms.has(`isa(${text},${e.kind})`)) continue;
-        if (excepted(this, e.reading.id, e.list).includes(text)) continue;
-        const id = `${e.ctx.id},${text}`;
-        const cond = e.bound.reduce((claim, b) => replaceTerm(claim, b, term), e.cond);
-        const out = replaceTerm(e.out, e.list, term);
-        const condSubst: Subst = new Map(e.ctx.subst);
-        e.bound.forEach((b) => condSubst.set(b, { text, term }));
-        const outSubst: Subst = new Map(e.ctx.subst).set(e.list, { text, term });
-        this.slots.set(`c(${id})`, { reading: e.condSite.id, claim: cond });
-        this.slots.set(`o(${id})`, { reading: e.reading.id, claim: out });
-        poolClaim(this, e.condSite, this.claim(cond, { ...e.ctx, reading: e.condSite, asserted: false, subst: condSubst, out: [] }), cond, 1);
-        poolClaim(this, e.reading, this.claim(out, { ...e.ctx, asserted: false, subst: outSubst, out: [] }), out, 1);
-        this.conditionals.set(e.member.replace(/\bX\b/g, () => text), { ...e.conditional, id });
-      }
-    }
-  }
-
-  /**
-   * The `fits` facts from match(): each slot against each pooled term both ways, each denied term, each conditional pair.
-   * A group's slot (row 62) fits its own `grp` term and nothing else, both ways, since no claim says a group.
-   */
-  fitLines(): string[] {
-    const fits: string[] = [];
-    const pool = [...this.terms];
-    for (const [slot, s] of this.slots) {
-      for (const [text, p] of pool) {
-        if (match(s.claim, p.claim, this.sites(s.reading, p.reading))) fits.push(`fits(${slot},${text}).`);
-        if (match(p.claim, s.claim, this.sites(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
-      }
-    }
-    for (const q of this.denied) {
-      const source = this.terms.get(q)!;
-      for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, this.sites(source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
-    }
-    for (const [slot, text] of this.groups) fits.push(`fits(${slot},${text}).`, `fits(${text},${slot}).`);
-    fits.push(...this.conditionalPairs());
-    return fits;
-  }
-
-  /** The `head` facts: each kind's compound heads, when a lexicon is given, then the prefix heads. */
-  headLines(): string[] {
-    const heads: string[] = [];
-    if (this.options.lexicon) {
-      for (const [k, term] of this.kinds) {
-        let from = k;
-        for (const h of compoundHeads(term, this.options.lexicon)) {
-          heads.push(`head(${from},${name(h)}).`);
-          from = name(h);
-        }
-      }
-    }
-    heads.push(...prefixHeads(this));
-    return heads;
-  }
-
-  /** The number order facts from compareValues(): `less`, `same`, and `within` a range. */
-  numberLines(): string[] {
-    const numbers: string[] = [];
-    const values = [...this.values];
-    for (const [a, va] of values) {
-      for (const [b, vb] of values) {
-        const order = a === b ? undefined : compareValues(va, vb);
-        if (order !== undefined && order < 0) numbers.push(`less(${a},${b}).`);
-        if (order === 0 && a < b) numbers.push(`same(${a},${b}).`);
-      }
-      for (const [r, range] of this.ranges) if (inRange(va, range)) numbers.push(`within(${a},${r}).`);
-    }
-    return numbers;
-  }
 }
 
 // ── The entry ───────────────────────────────────────────────────────────────
