@@ -1,10 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, matchesGlob, resolve, sep } from "node:path";
 import { describe, it } from "node:test";
 
-import { expandTestArgs } from "./test-files.ts";
+import { expandTestArgs, TEST_PATTERNS } from "./test-files.ts";
+
+describe("TEST_PATTERNS", () => {
+  it("matches every test file in the repo, so none is left out of npm test", () => {
+    const root = resolve(import.meta.dirname, "../..");
+    const files = globSync("**/*.test.ts", { cwd: root, exclude: ["**/node_modules", "tmp", "dist", ".claude", ".git"] }).map((f) => f.split(sep).join("/"));
+    assert.ok(files.length > 100, `found only ${files.length} test files under ${root}`);
+    const missed = files.filter((f) => !TEST_PATTERNS.some((p) => matchesGlob(f, p)));
+    assert.deepEqual(missed, [], "add a pattern to TEST_PATTERNS in scripts/lib/test-files.ts for each");
+  });
+});
 
 describe("expandTestArgs", () => {
   // A temp root whose folder src/x holds two test files and one plain file, whose src/empty holds none, and whose

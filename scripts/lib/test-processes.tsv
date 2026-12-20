@@ -28,6 +28,7 @@ scripts/hooks/nudge-read-before-edit.test.ts	1
 scripts/hooks/procedure-at-edit.test.ts	3
 scripts/lib/agent-bundle.test.ts	3
 scripts/lib/backlog-store-procs.test.ts	2
+scripts/lib/design-search/estimate.test.ts	1
 scripts/lib/git-record.test.ts	12
 scripts/lib/git-run.test.ts	9
 scripts/lib/heavy-lock.test.ts	44
@@ -46,6 +47,8 @@ scripts/lib/verify-snapshot.test.ts	1
 scripts/lint-forward-links.test.ts	1
 scripts/lint-prose-style.test.ts	1
 scripts/lint-unused-results.test.ts	1
+scripts/merge-drivers/lexicon-csv.test.ts	1
+scripts/merge-drivers/sidebar.test.ts	1
 scripts/outline.test.ts	2
 scripts/run-queue.test.ts	1
 scripts/runner-ui-park.test.ts	1

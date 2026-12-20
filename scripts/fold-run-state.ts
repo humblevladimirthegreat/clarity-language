@@ -7,7 +7,7 @@
  * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
  * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. Prints one summary line.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
@@ -55,12 +55,14 @@ export function sessionKey(line: string): string {
   }
 }
 
-const readLines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.trim()) : []);
+const readLines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").replaceAll("\0", "").split("\n").filter((l) => l.trim()) : []);
 
 function foldFile(target: string, source: string, timeKey: string, keyOf: (line: string) => string): string {
   const before = readLines(target);
   const merged = mergeJsonl([before, readLines(source)], timeKey, keyOf);
-  writeFileSync(target, merged.length ? merged.join("\n") + "\n" : "");
+  const temp = `${target}.${process.pid}.tmp`;
+  writeFileSync(temp, merged.length ? merged.join("\n") + "\n" : "");
+  renameSync(temp, target);
   return `${before.length} → ${merged.length}`;
 }
 

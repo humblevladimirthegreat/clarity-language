@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -75,6 +75,30 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(result.script, { root, edits: ["docs/grammar/beginner/firm-soft.md"], runs: ["page-readers"] });
     assert.deepEqual(result.append?.edits, ["docs/grammar/a.md"]);
     assert.equal(result.reads, null);
+  });
+
+  it("takes only the paths a Bash write reaches: its sed -i or perl -i operands, its > and tee targets", () => {
+    const edits = (command: string) => bashEdits(command, "/w");
+    const handoff = "sed -i 's/a b/c/' docs/plans/active/x.md && npm run -s handoff-check -- --story docs/backlog/stories/x.md";
+    assert.deepEqual(edits(handoff), ["docs/plans/active/x.md"], "a path a later read names is no edit");
+    assert.deepEqual(edits("cat > tmp/scratch/a.ts <<'EOF'\nimport { x } from \"scripts/run-queue.ts\";\nEOF"), [], "a heredoc's body is no operand");
+    assert.deepEqual(edits("perl -pi -e 's/a/b/' src/a.ts"), ["src/a.ts"]);
+    assert.deepEqual(edits("echo x > docs/a.md"), ["docs/a.md"]);
+    assert.deepEqual(edits("grep -l x docs/c.md | tee scripts/b.ts"), ["scripts/b.ts"]);
+    assert.deepEqual(edits("sed -i -e s/a/b/ -e s/c/d/ docs/a.md ./docs/b.md > /dev/null 2>&1"), ["docs/a.md", "docs/b.md"], "no plain word is the script after -e");
+    assert.deepEqual(edits("sed -n 3p docs/a.md; sed -E -f docs/s.sed docs/b.md"), [], "a sed with no -i writes nothing");
+    assert.deepEqual(edits("node -e \"require('fs').writeFileSync('docs/a.md', '')\" && cat docs/b.md"), ["docs/a.md", "docs/b.md"], "an inline script counts every path it names");
+    assert.deepEqual(absoluteWrites("cat /w/docs/a.md > /w/docs/b.md"), ["/w/docs/b.md"]);
+  });
+
+  it("reads the command a Bash write hands a shell or npx with -c the same way", () => {
+    const edits = (command: string) => bashEdits(command, "/w");
+    assert.deepEqual(edits('bash -c "sed -i s/a/b/ docs/x.md"'), ["docs/x.md"]);
+    assert.deepEqual(edits("sh -c 'echo x > docs/a.md' && cat docs/b.md"), ["docs/a.md"]);
+    assert.deepEqual(edits("bash -o pipefail -c \"grep x docs/c.md | tee scripts/b.ts\""), ["scripts/b.ts"]);
+    assert.deepEqual(edits("bash -c \"sh -c 'perl -pi -e s/a/b/ src/a.ts'\""), ["src/a.ts"], "a shell's own -c string too");
+    assert.deepEqual(edits('bash -c "grep x docs/y.md"'), [], "a read in the string edits nothing");
+    assert.deepEqual(edits('echo "bash -c sed -i x docs/z.md"'), [], "a quoted mention hands no shell a command");
   });
 
   it("takes a phase-owner subagent's calls in its run worktree from a leading cd or the path, not its session's folder", () => {

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
+import { call } from "../../../src/interpret/solve-clingo.js";
 import type { CallResult } from "../claude-cli.js";
 import { auditLines, compareSaved, exceptionRecommendations, rankRecommendations, readCandidates, recommendationId, runAudit, slotRecommendations, type AuditReport, type Recommendation } from "./audit.js";
 import { writeBuild, type BuildRecord } from "./build-record.js";
@@ -11,6 +12,9 @@ import type { Cost, Terms } from "./cost.js";
 import type { CountedException, ExceptionsResult } from "./exceptions.js";
 import type { Found, MovesResult, Ranked } from "./moves.js";
 import { proposalLine } from "./structural.js";
+
+// Start the Clingo solver once, as the shard's setup (docs/meta/testing.md#test-hooks), not in the first audit.
+before(() => call("a.", 1, []));
 
 const ranked = (t: Partial<Ranked>): Ranked => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 100, ...t });
 const terms = (t: Partial<Terms>): Terms => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 100, listener: 0, singability: 0, ...t });

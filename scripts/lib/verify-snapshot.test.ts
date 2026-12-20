@@ -4,10 +4,13 @@
 // here starts a process that re-runs itself under flock: the locks' real processes are heavy-lock.test.ts's, and the
 // whole command runs for real at every `verify --baseline --snapshot`.
 import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
+import { seedWorktree } from "./verify-snapshot.ts";
 import { BASE_NEEDS, BUILD_ONLY, KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
 
 const COMMON_DIR = "rev-parse --path-format=absolute --git-common-dir";
@@ -138,5 +141,23 @@ describe("the snapshot worktree and the shared store, on recorded git", () => {
     assert.deepEqual(r.calls, [`ls-tree ${r.h2}:`, `ls-tree ${r.h2}:docs/`, "rev-parse --git-common-dir", "rev-parse --git-common-dir"]);
     assert.deepEqual(r.record, { version: 1, head: r.h2, clean: true, inputs: r.inputs, kinds: KINDS });
     assert.equal(r.other, null, "a commit that changes an engine input has no record");
+  });
+});
+
+describe("seedWorktree", () => {
+  it("links the real folder when the source checkout's .venv is itself a link, and skips a link the source lacks", () => {
+    const base = mkdtempSync(join(tmpdir(), "seed-"));
+    try {
+      const real = join(base, "real-venv");
+      mkdirSync(real);
+      mkdirSync(join(base, "from"));
+      mkdirSync(join(base, "to"));
+      symlinkSync(real, join(base, "from", ".venv"));
+      seedWorktree(join(base, "from"), join(base, "to"));
+      assert.equal(readlinkSync(join(base, "to", ".venv")), realpathSync(real));
+      assert.equal(existsSync(join(base, "to", "node_modules")), false);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

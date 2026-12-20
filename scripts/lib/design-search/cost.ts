@@ -13,11 +13,12 @@ import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
 import { MEMBER } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import { membersOf } from "../../../src/grammar/sets.generated.js";
-import type { ConstructionRow, GrammarFile, Slot } from "../../../src/grammar/types.js";
+import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { loadParadigmBlocks } from "../../../src/english-helper/load.js";
 import { grammarExceptions, type GrammarException } from "../../grammar-exceptions.js";
 import { familyRuleCounts } from "./count-rows.js";
 import { departures, familyDimensions } from "./dimensions.js";
+import { setsNamed } from "./form-space.js";
 import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
 
 /** The terms a design is ranked by, in the order they are compared: the learner's three, then the speaker's. */
@@ -159,12 +160,6 @@ export function letterSheetForms(): Set<string> {
   return forms;
 }
 
-/** The set each slot of a row names, the partner's and the count's included. */
-function setsNamed(row: ConstructionRow): string[] {
-  const slots: (Slot | undefined)[] = [...(row.slots ?? []), row.partner?.slot, row.count?.slot];
-  return slots.flatMap((s) => (s?.set ? [s.set] : []));
-}
-
 /** A set row's member the row does not predict, and whether it has a row of its own or only a `to`. */
 export type UnpredictedCell = { row: string; set: string; member: string; ownRow: boolean };
 
@@ -211,7 +206,7 @@ export function listedExceptions(files: readonly GrammarFile[]): GrammarExceptio
   });
 }
 
-/** The inventory sets each family's rows name in a slot, a partner or a count: the sets its inventory and speaker terms count. */
+/** The inventory sets each family's rows name anywhere (a slot, a partner, a count, a template position, an exception): the sets its inventory and speaker terms count. */
 export function namedSets(design: Design): Map<string, Set<string>> {
   const named = new Map<string, Set<string>>();
   for (const file of design.files) {

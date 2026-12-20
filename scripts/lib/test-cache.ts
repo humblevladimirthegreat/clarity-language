@@ -32,6 +32,9 @@ export const SHARED_INPUTS = [
   "scripts/lib/test-shards.ts",
   "scripts/lib/test-times-reporter.mjs",
   "scripts/lib/test-cache.ts",
+  // Loaded into every one-process shard with --import (scripts/test.mjs), and the one file it imports.
+  "scripts/lib/lookahead-preload.ts",
+  "src/parse/lookahead-cache.ts",
 ] as const;
 
 /**

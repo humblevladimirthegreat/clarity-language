@@ -3,8 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { familyOf } from "../../../src/grammar/render-reserved.js";
+import type { GrammarFile } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
-import { applyCandidate, clusters, designCost, oneApart, RANKED_TERMS, REPORTED_TERMS, syllables, treeDesign, verdictOf, type Terms } from "./cost.js";
+import { applyCandidate, clusters, designCost, namedSets, oneApart, RANKED_TERMS, REPORTED_TERMS, syllables, treeDesign, verdictOf, type Terms } from "./cost.js";
 import { memberKeys, memberRate, treeRates } from "./frequency.js";
 
 const base = treeDesign();
@@ -49,6 +51,13 @@ describe("design-search cost", () => {
     const after = designCost(swap, treeRates(), base);
     assert.equal(after.families.find((f) => f.name === "residue")!.parts.departures, 4);
     assert.equal(after.whole.terms.exceptions, cost.whole.terms.exceptions + 2);
+  });
+
+  it("counts a set a row names only in a template position among its family's named sets", () => {
+    const file = { file: "src/grammar/probe/probe.yaml", constructions: [{ id: "probe.row", shape: "fixed", placement: { scope: "clause", positions: [{ name: "turn", slot: { set: "closed.polar" }, min: 1, max: 1 }] } }] } as unknown as GrammarFile;
+    assert.ok(base.sets.has("closed.polar"));
+    const named = namedSets({ files: [file], sets: base.sets });
+    assert.deepEqual([...named.get(familyOf(file))!], ["closed.polar"]);
   });
 
   it("respells a traded member, weighs its syllables by its rate, and drops a removed row", () => {

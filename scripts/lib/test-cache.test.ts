@@ -63,6 +63,16 @@ describe("the key", () => {
     assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(edit("package-lock.json"))), cache).skip, []);
   });
 
+  it("runs every file again when the lookahead preload each shard loads, or the cache it imports, changes", () => {
+    const tree = new Map([...base, ["scripts/lib/lookahead-preload.ts", "h-preload"], ["src/parse/lookahead-cache.ts", "h-cache"]]);
+    const cache = passAll(fileKeys(tests, inputs(tree)));
+    assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(tree)), cache).skip, ["a.test.ts", "b.test.ts", "c.test.ts"]);
+    for (const path of ["scripts/lib/lookahead-preload.ts", "src/parse/lookahead-cache.ts"]) {
+      const edited = new Map([...tree, [path, "edited"]]);
+      assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(edited)), cache).skip, [], path);
+    }
+  });
+
   it("gives no key to a blind file, or one whose record is missing, of the docs only, or older than its source", () => {
     const keys = fileKeys(tests, inputs(base));
     assert.deepEqual(

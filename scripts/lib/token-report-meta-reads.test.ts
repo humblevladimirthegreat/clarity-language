@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { bashPrints, metaReadLines, metaReads } from "./token-report-meta-reads.ts";
+import { bashPrints, metaReadLines, metaReads, procedureCall } from "./token-report-meta-reads.ts";
 import type { MetaReadOptions } from "./token-report-meta-reads.ts";
 import { analyse } from "./token-report-parse.ts";
 import type { Analysis, Transcript } from "./token-report-parse.ts";
@@ -123,6 +123,17 @@ describe("token-report-meta-reads", () => {
       assert.deepEqual(rows("npm run -s procedure"), []);
       assert.deepEqual(rows("npm run -s procedure -- a#"), []);
       assert.deepEqual(bashPrints("npm run -s procedure -- a#one a#two proc#x; npm run -s procedure -- proc", root), [{ file: "docs/meta/a.md", kind: "sections" }, { file: PROC, kind: "sections" }, { file: PROC, kind: "outline" }]);
+    });
+
+    it("reads the resolver's --no-core with tasks, and a redirect, as a call; --no-core elsewhere, --edits and --runs as none", () => {
+      assert.deepEqual(procedureCall(["npm", "run", "-s", "procedure", "--", "proc", "land-story", "--no-core"]), { kind: "tasks", page: "proc", tasks: ["land-story"], noCore: true });
+      assert.deepEqual(procedureCall(["npm", "run", "procedure", "--", "proc", "a"]), { kind: "tasks", page: "proc", tasks: ["a"], noCore: false });
+      assert.equal(procedureCall(["npm", "run", "procedure", "--", "proc", "--no-core"]), null);
+      assert.equal(procedureCall(["npm", "run", "procedure", "--", "--no-core", "proc#x"]), null);
+      assert.equal(procedureCall(["npm", "run", "procedure", "--", "proc", "a", "--edits", "x.md"]), null);
+      assert.equal(procedureCall(["npm", "run", "procedure", "--", "--runs", "backlog"]), null);
+      assert.deepEqual(bashPrints("npm run -s procedure -- proc land-story --no-core 2>&1 | head -60", root), [{ file: PROC, kind: "sections" }]);
+      assert.deepEqual(bashPrints("npm run -s procedure -- proc a --no-core >tmp/out.txt 2>/dev/null", root), [{ file: PROC, kind: "sections" }]);
     });
 
     it("names a call that prints a page more than once by its fullest print: whole, range, sections, outline", () => {
