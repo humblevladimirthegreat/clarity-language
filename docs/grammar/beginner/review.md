@@ -561,7 +561,7 @@ eraser
 
 magnify
 
-The first is *an eraser*, the second *a magnifier*. Both end in `w`{data-form=form.roleLetter.nextDescriber} plus a vowel, so both are tools. `wu`{data-form=form.numberWord.exponentDown} takes something away (an eraser rubs out marks); `we`{data-form=form.letter.labialGlide+form.letter.frontVowel} is one compact tool.
+The first is *an eraser*, the second *a magnifier*. Both end in `w`{data-form=form.letter.labialGlide} plus a vowel, so both are tools. `wu`{data-form=form.letter.labialGlide+form.letter.closeVowel} takes something away (an eraser rubs out marks); `we`{data-form=form.letter.labialGlide+form.letter.frontVowel} is one compact tool.
 
 **Rule:** [Root tails](root-tails.md#root-tails)
 :::
