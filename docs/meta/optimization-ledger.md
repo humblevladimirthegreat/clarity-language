@@ -4549,3 +4549,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook lookup-chain`
 - **Status:** deferred: a later retro finds a phase owner past 150k context making 10 or more one-search lookup turns that cost 200k weighted or more
 - **Runs:**
+
+### OPT-124 Say that --compare takes the named sets, and what a full drill costs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `94f08c97d`, `tips-from_forms-number-shapes.md` #4
+- **Cause:** in `forms-number-shapes` the C2 leaf ran the full `npm run forms -- --drill --compare` to compare six new sets, 8.5 min with the owner waiting on the leaf (about 7.5 critical-path minutes avoidable); `scripts/forms.ts` already compares only the named sets, but neither its help nor `grammar-tables.md#the-baseline` said so, nor how long a full drill takes
+- **Change:** `scripts/forms.ts` (the `--drill --compare` help line: with sets named, compares only those; a full drill takes about 8 minutes), `docs/meta/grammar-tables.md` (*The baseline* bullet, the same clause)
+- **Expected:** about 7 critical-path minutes per run that changes a few forms sets
+- **Watch:** workers that run the forms drill with `--compare`: whether they name the sets they changed, or run the full drill for a change to a few sets
+- **Harm:** a worker that names only the sets it changed and misses a set the change moved elsewhere, caught later by a full drill or the build
+- **Probe:** `worker: bash /forms -- --drill --compare/`
+- **Status:** trial
+- **Runs:**
