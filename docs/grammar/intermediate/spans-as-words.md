@@ -6,7 +6,7 @@ checkpoint:
   setting: a courtroom
   introduces: >-
     Written spans; mention marker **`glegol`** / **`glegon`**; a span as a noun (`dwuder` points back at it); spans
-    before the noun (`gl`); one of a title **`^@`**
+    before the noun (`gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted}); one of a title **`^@`**
   notes: >-
     Top up the existing checkpoint: its quoted-question, topic-span, and act-word Fix it items moved off with their
     H3s to `quote-contents.md` and were dropped, so it is one decision item short, and Review *topic*, *lie*, and
@@ -58,7 +58,7 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 > "Alazun writes “kimchi.”"
 
 ### Mention {#mention}
-<!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
+<!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mention | rows c74f1d1489f1 | prose 4f19ad6678ba | confirmed by agent 2026-12-19, prose changed
 rows: 4 (src/grammar/spans/words.ts)
@@ -97,9 +97,9 @@ row sentence.bodyClause.topicMarker | placement | allowed
   teach: glegol x[odoze] zalen gamezem.
 -->
 
-To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
+To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
 
-The marker is the *letters* root `ego` as a `gl-` adjective, on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`glegol`) or `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
+The marker is the *letters* root `ego` as a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective, on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`glegol`) or `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
 <!-- generated: overlays kind=mention columns=Ageben|English -->
 | Ageben | English |
@@ -175,7 +175,7 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
-<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b`{data-form=form.roleLetter.extraNoun} span there is an error, as a plain `/b/` noun is. -->
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. As a noun, a span with `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b`{data-form=form.roleLetter.extraNoun} span there is an error, as a plain `/b/` noun is. -->
 
 A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
@@ -199,7 +199,7 @@ A pointer applies to the span as a whole, as any word in your sentence does, bec
 
 A span on `/v/` (`v[vezohul]`) has no resume pronoun.
 
-As a noun, a span can also be any item of a list in `bl-`: the [hosted list](join-relations.md#join-relations) after a relation word, or the landmark list after a [hook](/hooks#extra-noun). Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:
+As a noun, a span can also be any item of a list in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}: the [hosted list](join-relations.md#join-relations) after a relation word, or the landmark list after a [hook](/hooks#extra-noun). Write `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} before its bracket, since every item of that list takes `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, and put it first, in the middle or last:
 
 > <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code>
 >
@@ -209,10 +209,10 @@ As a noun, a span can also be any item of a list in `bl-`: the [hosted list](joi
 
 A span with plain `b`{data-form=form.roleLetter.extraNoun} there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list.
 
-### Spans before the noun (`gl`) {#gl-spans}
-<!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself. -->
+### Spans before the noun (`gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted}) {#gl-spans}
+<!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective does: write `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word before a span (`glegol z[odoze]`), not `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} on the span itself. -->
 
-A span on `/ɡ/` follows its noun, like any adjective. It can also come before its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket. It then describes the next noun, so a noun must follow it. Both sentences below describe the dog with the same loan adjective, after the noun and then before it:
+A span on `/ɡ/` follows its noun, like any adjective. It can also come before its noun, the way a [`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted}** before the bracket. It then describes the next noun, so a noun must follow it. Both sentences below describe the dog with the same loan adjective, after the noun and then before it:
 
 > <code>zodozel g&lt;rouge&gt; vowurol.</code>
 >
@@ -234,7 +234,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 >
 > "The small dog (it is red) walks."
 
-**Compare with:** the [mention](#mention) marker is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.
+**Compare with:** the [mention](#mention) marker is a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word before a span (`glegol z[odoze]`), not `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} on the span itself.
 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->

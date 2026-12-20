@@ -193,7 +193,7 @@ With a verb, every name in the rank does the act: in both `zalazun zazozon zol h
 After the verb, `hahunom` is an ordinary *how* they walk and ranks nothing.
 
 ### Amount scale (`gral`) {#amount-scale}
-<!-- Agent summary: rank how many or how much = names, rank join, digitless `gral` as the shared word (after a rank join = *by amount*), then the verb: `zogozelx zodozelx zol gral vuzuvem.` = there are more cats than dogs; `zuol` = fewer (`zogozelx zodozelx zuol gral vuzuvem.`); `zoel` = as many as (`zogozelx zodozelx zoel gral vuzuvem.`). The same `gral` for counted and measured nouns (`zedudal zogudal zol gral vuzuvem.` = there is more tea than coffee). `gral` = you counted or measured; open `gram` = a rough impression, *it looks like more* (`zogozelx zodozelx zol gram vuzuvem.`). How many more = the difference in a `bl-` word right after `gral`, no unit noun for a count (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs). Another digitless number names the scale of its own kind: `grol` by placing (`zazozon zalazun zoel grol vavurol.` = tied for place), `grul` by a negative amount, `grel` by code. Near misses: after set join `a`{data-form=form.forceVowel.and} the shared `gral` describes each item (`zogozelx zodozelx zal gral vuzuvem.` = several cats and several dogs); a named quantity (weight, time) takes its own word (`garolem`, `godurom`). -->
+<!-- Agent summary: rank how many or how much = names, rank join, digitless `gral` as the shared word (after a rank join = *by amount*), then the verb: `zogozelx zodozelx zol gral vuzuvem.` = there are more cats than dogs; `zuol` = fewer (`zogozelx zodozelx zuol gral vuzuvem.`); `zoel` = as many as (`zogozelx zodozelx zoel gral vuzuvem.`). The same `gral` for counted and measured nouns (`zedudal zogudal zol gral vuzuvem.` = there is more tea than coffee). `gral` = you counted or measured; open `gram` = a rough impression, *it looks like more* (`zogozelx zodozelx zol gram vuzuvem.`). How many more = the difference in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `gral`, no unit noun for a count (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs). Another digitless number names the scale of its own kind: `grol` by placing (`zazozon zalazun zoel grol vavurol.` = tied for place), `grul` by a negative amount, `grel` by code. Near misses: after set join `a`{data-form=form.forceVowel.and} the shared `gral` describes each item (`zogozelx zodozelx zal gral vuzuvem.` = several cats and several dogs); a named quantity (weight, time) takes its own word (`garolem`, `godurom`). -->
 
 English *more cats than dogs* ranks the cats and the dogs by how many there are. The rank join stays the same, and the shared word is **`gral`**, a [digitless number](digitless-exponents.md#a-number-with-no-digits): a number word that gives no value. After a rank join it means *by amount*.
 
@@ -233,7 +233,7 @@ Open **`gram`** ranks by a rough impression instead of a count: *it looks like m
 >
 > "It looks like there are more cats than dogs."
 
-To say how many more, put the difference in a `bl-` word right after `gral`. A count needs no unit noun: the unit is the thing counted.
+To say how many more, put the difference in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `gral`. A count needs no unit noun: the unit is the thing counted.
 
 > `zogozelx zodozelx zol gral blragel vuzuvem.`
 >
@@ -357,7 +357,7 @@ The two clauses need not use the same word, and each word keeps its usual place:
 **Compare with:** `xoel` / `xuol` state only that the two go together, not which one causes the other. To say the first causes the second, use a [causation](/causation) hinge.
 
 ### Factor (*twice as … as*) {#factor}
-<!-- Agent summary: *N times as ADJ as* = equative `zoel` + the shared adjective + a factor number right after the adjective (`/h/` + marker `ra`{data-form=form.numberMarker.plus}): the first name is at N times the second's height on the scale (`zazozon zalazun zoel gelazem hradol.` = twice as big; `zazozon zalazun zoel gelazem hragel.` = three times as big). Inverse marker `ru`{data-form=form.numberMarker.minus} divides: `hrudol` = *half as* (`zalazun zazozon zoel gelazem hrudol.`). The factor hosts nothing: no `bl-` word after it. *Three times bigger* usually = the same ratio → `zoel` + `hragel`, not rank `zol`; after `zol` a number `/h/` = an ordinary *N times* on the clause. A gap in units (*two meters taller*) → a measure noun on the scale, not a factor. -->
+<!-- Agent summary: *N times as ADJ as* = equative `zoel` + the shared adjective + a factor number right after the adjective (`/h/` + marker `ra`{data-form=form.numberMarker.plus}): the first name is at N times the second's height on the scale (`zazozon zalazun zoel gelazem hradol.` = twice as big; `zazozon zalazun zoel gelazem hragel.` = three times as big). Inverse marker `ru`{data-form=form.numberMarker.minus} divides: `hrudol` = *half as* (`zalazun zazozon zoel gelazem hrudol.`). The factor hosts nothing: no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it. *Three times bigger* usually = the same ratio → `zoel` + `hragel`, not rank `zol`; after `zol` a number `/h/` = an ordinary *N times* on the clause. A gap in units (*two meters taller*) → a measure noun on the scale, not a factor. -->
 
 English *twice as big as* gives the ratio between the two heights on the scale. Use the [equative](/comparatives#equatives) `zoel` (*as … as*) and its shared adjective, then a factor number right after the adjective: `/h/` plus the marker `ra`{data-form=form.numberMarker.plus}, a [number used as an adverb](number-roles.md#number-as-adverb-by-marker). The first name is at that many times the second's height.
 
@@ -377,7 +377,7 @@ English *three times bigger* usually means the same ratio: use `zoel` with `hrag
 
 After `zol`, a number on `/h/` is not a factor; it is an ordinary *N times* on the clause.
 
-Inverse marker `ru`{data-form=form.numberMarker.minus} divides: `hrudol` is *half as*. The factor hosts nothing, so no `bl-` word comes after it.
+Inverse marker `ru`{data-form=form.numberMarker.minus} divides: `hrudol` is *half as*. The factor hosts nothing, so no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word comes after it.
 
 > `zalazun zazozon zoel gelazem hrudol.`
 >
@@ -388,7 +388,7 @@ Inverse marker `ru`{data-form=form.numberMarker.minus} divides: `hrudol` is *hal
 For a gap in units (*two meters taller*), put a measure noun on the scale instead of a factor.
 
 ### Sizing a comparison {#sizing}
-<!-- Agent summary: where a comparison's size goes, one slot per kind of size: a vague gap = a degree word on `/w/` right before the shared adjective, after `zol` or `zuol` (`zazozon zalazun zol wohalal gamahum.` = far more challenging than); a place = an ordinal on `/w/` right before the adjective, one name only (`zazozon zol wrodol gelazem.` = the second biggest); a count difference = a `bl-` word right after `gral` (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs); a factor = a number on `/h/` right after the adjective, under a tie (`zazozon zalazun zoel gelazem hradol.` = twice as big as). Why a tie takes no `/w/` word (D-83): the `/w/` slot in a rank fence is about the comparison, and a tie has no gap to size; its size is a factor, and its ending says how close the match is; a `/w/` word there would grade the quality, so the tie would claim the quality, which a bare tie does not. A gap in units → a measure noun on the scale. -->
+<!-- Agent summary: where a comparison's size goes, one slot per kind of size: a vague gap = a degree word on `/w/` right before the shared adjective, after `zol` or `zuol` (`zazozon zalazun zol wohalal gamahum.` = far more challenging than); a place = an ordinal on `/w/` right before the adjective, one name only (`zazozon zol wrodol gelazem.` = the second biggest); a count difference = a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `gral` (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs); a factor = a number on `/h/` right after the adjective, under a tie (`zazozon zalazun zoel gelazem hradol.` = twice as big as). Why a tie takes no `/w/` word (D-83): the `/w/` slot in a rank fence is about the comparison, and a tie has no gap to size; its size is a factor, and its ending says how close the match is; a `/w/` word there would grade the quality, so the tie would claim the quality, which a bare tie does not. A gap in units → a measure noun on the scale. -->
 
 English sizes a comparison in several ways: *far more*, *the second biggest*, *three more*, *twice as big*. Ageben gives each kind of size its own slot, so where the word sits tells you which kind you hear:
 
@@ -396,7 +396,7 @@ English sizes a comparison in several ways: *far more*, *the second biggest*, *t
 |------|---------------|---------|---------|
 | a vague gap | a [degree word](/comparatives#degree) on `/w/` right before the shared adjective, after `zol` or `zuol` | `zazozon zalazun zol wohalal gamahum.` | *far more challenging than* |
 | a place | an [ordinal](#place-on-a-scale) on `/w/` right before the adjective, with one name | `zazozon zol wrodol gelazem.` | *the second biggest* |
-| a count difference | a [`bl-` word](#amount-scale) right after `gral` | `zogozelx zodozelx zol gral blragel vuzuvem.` | *three more cats than dogs* |
+| a count difference | a [`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word](#amount-scale) right after `gral` | `zogozelx zodozelx zol gral blragel vuzuvem.` | *three more cats than dogs* |
 | a factor | a [number on `/h/`](#factor) right after the adjective, under a tie | `zazozon zalazun zoel gelazem hradol.` | *twice as big as* |
 
 Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word. A tie's size is a factor instead, and its ending says how close the match is. A `/w/` word there would grade the quality itself, so the tie would say the two have the quality, which a bare tie doesn't.

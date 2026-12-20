@@ -12,7 +12,8 @@ import { formsCorpus } from "../src/forms/corpus.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, savedSet, verdictOf, type SavedSet } from "../src/forms/drill.js";
 import { partIndex } from "../src/forms/drill-sets.js";
 import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMap } from "../src/forms/map.js";
-import { judgedPageNames, pageTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
+import { judgedPageNames, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
+import { readRequired } from "../src/fs-required.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
@@ -49,7 +50,12 @@ const cli = defineCli({
     "                   family file judges takes the one member of its section's sets it spells, else the one form of\n" +
     "                   any set it spells, form.letter set aside as a candidate. Every tag but the section rule's is a\n" +
     "                   review line. Prints the counts; the review lines, the tags and each fragment left, with its\n" +
-    "                   page and line, go to tmp/logs/forms-tag-fragments.log. --write writes the tags.",
+    "                   page and line, go to tmp/logs/forms-tag-fragments.log, each left one with its candidates (on\n" +
+    "                   every page) and, when it spells no member, its splits into two parts. --write writes the tags.\n" +
+    "  --tag-fragments --apply FILE  writes the hand tags FILE lists, one tab-separated line each: page:line, the span\n" +
+    "                   as written, and the tag (a member's SET.JOB, none, or a sequence tag such as\n" +
+    "                   form.roleLetter.extraNoun+'l'). Several lines for one span on one line tag its fragments in\n" +
+    "                   order. Refuses the whole file, writing nothing, on any line that fails.",
   flags: {
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
@@ -59,8 +65,9 @@ const cli = defineCli({
     out: { type: "string", value: "PATH", path: true, help: "where --map writes the map (default tmp/state/forms-map.json)" },
     "tag-fragments": { type: "boolean", help: "tag the grammar pages' untagged fragments a rule decides (a dry run without --write)" },
     write: { type: "boolean", help: "with --tag-fragments, write the tags to the pages" },
+    apply: { type: "string", value: "FILE", path: true, help: "with --tag-fragments, write the hand tags FILE lists (nothing when a line fails)" },
   },
-  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "with --compare, a set's result differs from the baseline" },
+  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
 });
 
 /** `--map REV`: writes the map between REV's inventory and the tree's, and prints one line per changed set. */
@@ -107,7 +114,7 @@ function tagFragments(write: boolean): void {
     for (const f of result.left) {
       leftByPage.set(rel, (leftByPage.get(rel) ?? 0) + 1);
       if (!result.judged) leftUnjudged += 1;
-      const why = !result.judged ? "page judged by no family file" : f.anySet.length ? `spells ${f.anySet.join(" ")}` : "spells no member";
+      const why = `${result.judged ? "" : "page judged by no family file; "}${leftCandidates(f)}`;
       log.push(fragmentLine("left", rel, f, why));
     }
     if (write && result.tags.length) {
@@ -129,12 +136,40 @@ function tagFragments(write: boolean): void {
   console.log(`Each tag, review line and fragment left: ${tmpRel("logs", ...TAG_LOG)}`);
 }
 
+/** `--tag-fragments --apply FILE`: writes the hand tags the file lists, or nothing when a line fails. */
+function applyHandTags(file: string): void {
+  const { tags, problems: malformed } = readHandTags(readRequired(file));
+  const read = (page: string): string | undefined => {
+    const path = join(REPO_ROOT, page);
+    return page.endsWith(".md") && !relative(GRAMMAR_DIR, path).startsWith("..") && existsSync(path) ? readFileSync(path, "utf8") : undefined;
+  };
+  const { pages, problems } = placeHandTags(tags, read);
+  const all = [...malformed, ...problems];
+  if (all.length) {
+    for (const problem of all) console.error(`  ${problem}`);
+    console.error(`--apply: ${all.length} of the ${tags.length + malformed.length} lines of ${relative(REPO_ROOT, file)} fail; nothing written`);
+    process.exitCode = 1;
+    return;
+  }
+  let written = 0;
+  for (const [page, { text, tags: placed }] of pages) {
+    writeFileSync(join(REPO_ROOT, page), writeTags(text, placed));
+    console.log(`${page}: ${placed.length} tags`);
+    written += placed.length;
+  }
+  console.log(`wrote ${written} hand tags on ${pages.size} pages`);
+}
+
 async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const drill = flags.drill;
-  if (flags.write && !flags["tag-fragments"]) return cli.refuse("--write goes with --tag-fragments");
+  if ((flags.write || flags.apply !== undefined) && !flags["tag-fragments"]) return cli.refuse("--write and --apply go with --tag-fragments");
   if (flags["tag-fragments"]) {
     if (drill !== undefined || flags.map !== undefined) return cli.refuse("--tag-fragments is a mode of its own: name no --drill or --map");
+    if (flags.apply !== undefined) {
+      if (flags.write) return cli.refuse("--apply writes the file's tags itself: name no --write");
+      return applyHandTags(flags.apply);
+    }
     return tagFragments(flags.write === true);
   }
   if (flags.map !== undefined && drill !== undefined) return cli.refuse("--map and --drill are two modes: name one");

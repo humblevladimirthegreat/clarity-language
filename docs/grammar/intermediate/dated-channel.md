@@ -198,7 +198,7 @@ A channel [carries forward](/evidentiality#carry-forward): your later claims wit
 >
 > "I saw Azozon walk yesterday. Azozon sat down." (the sitting was yesterday too, as I remember)
 
-A [time hinge](/dependents#time-hinges) takes an event or period in a `bl-` word right after it: `harum` *until*, `huvahum` *by*, `habam` *before*, `halam` *after*, `herom` *during*. A signed measure in that `/b/` counts from now, the same way as on a channel. The hinge itself needs no channel, so a command can name a day without saying how anyone knows:
+A [time hinge](/dependents#time-hinges) takes an event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `harum` *until*, `huvahum` *by*, `habam` *before*, `halam` *after*, `herom` *during*. A signed measure in that `/b/` counts from now, the same way as on a channel. The hinge itself needs no channel, so a command can name a day without saying how anyone knows:
 
 > `yol vuhamum zawan harum blazurom grabal.`
 >

@@ -21,17 +21,17 @@ A number word is one word: role letter, marker, one syllable per digit, ending. 
 
 | Digit | Syllable | Digit | Syllable |
 |-------|----------|-------|----------|
-| [1](/numbers#counts) | `ba` | [6](/numbers#counts) | `vo` |
-| [2](/numbers#counts) | `do` | [7](/numbers#counts) | `re` |
-| [3](/numbers#counts) | `ge` | [8](/numbers#counts) | `lu` |
-| [4](/numbers#counts) | `hu` | [9](/numbers#counts) | `na` |
-| [5](/numbers#counts) | `za` | [0](/numbers#counts) | `mo` |
+| [1](/numbers#counts) | `ba`{data-form=form.digit.one} | [6](/numbers#counts) | `vo`{data-form=form.digit.six} |
+| [2](/numbers#counts) | `do`{data-form=form.digit.two} | [7](/numbers#counts) | `re`{data-form=form.digit.seven} |
+| [3](/numbers#counts) | `ge`{data-form=form.digit.three} | [8](/numbers#counts) | `lu`{data-form=form.digit.eight} |
+| [4](/numbers#counts) | `hu`{data-form=form.digit.four} | [9](/numbers#counts) | `na`{data-form=form.digit.nine} |
+| [5](/numbers#counts) | `za`{data-form=form.digit.five} | [0](/numbers#counts) | `mo`{data-form=form.digit.zero} |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [Count](/numbers#counts) | `zogozelx gragel vuzuvem.` | *There are three cats.* | B |
 | [Count, many digits](/numbers#counts): one word | `gradomol` | *twenty* | B |
-| [Ordinal](/numbers#ordinals): `ro` for `ra` | `zanal grodol vuzuvem.` | *There is a second book.* | B |
+| [Ordinal](/numbers#ordinals): `ro`{data-form=form.numberMarker.rank} for `ra`{data-form=form.numberMarker.plus} | `zanal grodol vuzuvem.` | *There is a second book.* | B |
 | [More than one](/numbers#more-than-one) | `zogozelx gral vuzuvem.` | *There is more than one cat.* | B |
 
 ### The marker {#marker}
@@ -39,10 +39,10 @@ A number word is one word: role letter, marker, one syllable per digit, ending. 
 <!-- cheat-sheet: numbers -->
 | Marker | Writing | Use | Example | Stage |
 |--------|---------|-----|---------|-------|
-| [`a`](/number-markers#marker-vowel-referential-identity) | `+` | positive count or amount | `g+3` *three cats*; `b+12` *of size 12* | B |
-| [`u`](/number-markers#marker-vowel-referential-identity) | `-` | negative amount | `d-3` *−3* (object); `z-` *some negative amount*; `g-2` a signed measure | I |
-| [`o`](/number-markers#marker-vowel-referential-identity) | `#` | rank from the start | `g#2` *the second page*; `z#2` *second* (as subject) | B |
-| [`e`](/number-markers#marker-vowel-referential-identity) | `_` | digit-string label or code | `g_12` *room 12*; `d_5551234`; `d_` *some code* | I |
+| [`a`{data-form=form.forceVowel.and}](/number-markers#marker-vowel-referential-identity) | `+` | positive count or amount | `g+3` *three cats*; `b+12` *of size 12* | B |
+| [`u`{data-form=form.forceVowel.not}](/number-markers#marker-vowel-referential-identity) | `-` | negative amount | `d-3` *−3* (object); `z-`{data-form=form.roleLetter.subject+form.writtenMarker.minus} *some negative amount*; `g-2` a signed measure | I |
+| [`o`{data-form=form.forceVowel.rankMore}](/number-markers#marker-vowel-referential-identity) | `#` | rank from the start | `g#2` *the second page*; `z#2` *second* (as subject) | B |
+| [`e`{data-form=form.forceVowel.orExactlyOne}](/number-markers#marker-vowel-referential-identity) | `_` | digit-string label or code | `g_12` *room 12*; `d_5551234`; `d_` *some code* | I |
 
 A sign applies once to the whole word; a label never takes one. In other roles the number stays an amount, rank, or code:
 
@@ -65,36 +65,36 @@ A sign applies once to the whole word; a label never takes one. In other roles t
 <!-- cheat-sheet: numbers -->
 | Written | Spoken | Use | Stage |
 |---------|--------|-----|-------|
-| [*(none)*](/number-markers#number-endings): `g+3`, `g+`, [`d_12`](/number-markers#ending-marks-second-slot-after-pos) | `-l` | exact, newly stated | B |
-| [`~`](/number-markers#number-endings): `g~+3`, `g~+`, [`g~+12`, `g~#2`](/number-markers#ending-marks-second-slot-after-pos) | `-m` | approximate: *about N* | I |
-| [`@`](/number-markers#number-endings): `g@#2`, [`g@_12`](/number-markers#ending-marks-second-slot-after-pos) | `-n` | named title or label | I |
-| [`=`](/number-markers#number-endings): `g=+3`, `g=#2`, `d=_12` | `-r` | resume a number already given (needs a digit) | I |
+| [*(none)*](/number-markers#number-endings): `g+3`, `g+`, [`d_12`](/number-markers#ending-marks-second-slot-after-pos) | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | exact, newly stated | B |
+| [`~`](/number-markers#number-endings): `g~+3`, `g~+`, [`g~+12`, `g~#2`](/number-markers#ending-marks-second-slot-after-pos) | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | approximate: *about N* | I |
+| [`@`](/number-markers#number-endings): `g@#2`, [`g@_12`](/number-markers#ending-marks-second-slot-after-pos) | `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | named title or label | I |
+| [`=`](/number-markers#number-endings): `g=+3`, `g=#2`, `d=_12` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | resume a number already given (needs a digit) | I |
 
-Digitless `-r` is not a resume: `grar` is *some number* in a statement and *which number?* in a question.
+Digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not a resume: `grar` is *some number* in a statement and *which number?* in a question.
 
 ### Writing it down {#writing}
 
 <!-- cheat-sheet: numbers -->
 | Speech | Writing | Stage |
 |--------|---------|-------|
-| [digit syllables `ba` … `mo`](/number-markers#body) | `0`–`9` | I |
-| [`wa` / `wu`](/digitless-exponents#exponents) | `e` / `e-` | I |
-| [group separator `the`](/digitless-exponents#group-separator) | `,` | I |
-| [`ye`](/digitless-exponents#exponents) | `.` | I |
-| [`yo`](/digitless-exponents#exponents) | `%` | I |
-| [`yu`](/digitless-exponents#exponents) | `%*` | I |
+| [digit syllables `ba`{data-form=form.digit.one} … `mo`{data-form=form.digit.zero}](/number-markers#body) | `0`–`9` | I |
+| [`wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown}](/digitless-exponents#exponents) | `e`{data-form=form.writtenExponent.exponentUp} / `e-`{data-form=form.writtenExponent.exponentDown} | I |
+| [group separator `the`{data-form=form.numberWord.groupSeparator}](/digitless-exponents#group-separator) | `,` | I |
+| [`ye`{data-form=form.numberWord.decimalPoint}](/digitless-exponents#exponents) | `.` | I |
+| [`yo`{data-form=form.numberWord.percent}](/digitless-exponents#exponents) | `%` | I |
+| [`yu`{data-form=form.numberWord.percentagePoints}](/digitless-exponents#exponents) | `%*` | I |
 
 <!-- cheat-sheet: numbers -->
 | Value | Writing | Reading | Stage |
 |-------|---------|---------|-------|
-| [plural / more than one](/number-markers#starter-examples) | `g+` | digitless `ra` | I |
+| [plural / more than one](/number-markers#starter-examples) | `g+` | digitless `ra`{data-form=form.numberMarker.plus} | I |
 | [three (modifier)](/number-markers#starter-examples) | `g+3` | on a noun | I |
 | [three (subject)](/number-markers#starter-examples) | `z+3` | | I |
 | [−3 (object)](/number-markers#starter-examples) | `d-3` | | I |
 | [second (modifier)](/number-markers#starter-examples) | `g#2` | | I |
 | [about 3](/number-markers#starter-examples) | `g~+3` | approximate | I |
-| [how many? / some amount](/number-markers#starter-examples) | `g=+` | digitless `-r` blank | I |
-| [that three again](/number-markers#starter-examples) | `g=+3` | `-r` resume | I |
+| [how many? / some amount](/number-markers#starter-examples) | `g=+` | digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} blank | I |
+| [that three again](/number-markers#starter-examples) | `g=+3` | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume | I |
 | [room 12](/number-markers#starter-examples) | `g_12` | digit-string label | I |
 
 Choose by digit count: two or more digits and every label or code in shorthand (`g+12`, `d_555,123,4567`); one digit or none spelled (`gragel`, `grodol`, `gramol`, `gral`). Number words side by side share one writing. A number built onto a root is always spelled and never takes `~`, `@`, or `=`.
@@ -103,15 +103,15 @@ Choose by digit count: two or more digits and every label or code in shorthand (
 
 ## Blanks and bands {#blanks}
 
-Drop every digit and the word says what kind of number, not its value. With `-r` it is the blank: *some number* in a statement, *which number?* in a question.
+Drop every digit and the word says what kind of number, not its value. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it is the blank: *some number* in a statement, *which number?* in a question.
 
 <!-- cheat-sheet: numbers -->
 | Marker | Writing | Unspecified | Stage |
 |--------|---------|-------------|-------|
-| [`ra`](/digitless-exponents#a-number-with-no-digits) | `…+` | positive amount, specialized to *more than one* | I |
-| [`ru`](/digitless-exponents#a-number-with-no-digits) | `…-` | a negative amount | I |
-| [`ro`](/digitless-exponents#a-number-with-no-digits) | `…#` | a rank from the start | I |
-| [`re`](/digitless-exponents#a-number-with-no-digits) | `…_` | a digit-string or label | I |
+| [`ra`{data-form=form.numberMarker.plus}](/digitless-exponents#a-number-with-no-digits) | `…+` | positive amount, specialized to *more than one* | I |
+| [`ru`{data-form=form.numberMarker.minus}](/digitless-exponents#a-number-with-no-digits) | `…-` | a negative amount | I |
+| [`ro`{data-form=form.numberMarker.rank}](/digitless-exponents#a-number-with-no-digits) | `…#` | a rank from the start | I |
+| [`re`{data-form=form.numberMarker.label}](/digitless-exponents#a-number-with-no-digits) | `…_` | a digit-string or label | I |
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Stage |
@@ -137,7 +137,7 @@ Drop every digit and the word says what kind of number, not its value. With `-r`
 
 ## Big and small {#big-small}
 
-An **exponent** is a power of ten before the mantissa (the ordinary digits): `wa` positive, `wu` negative, `ya` after exponent digits when a mantissa follows. Use engineering notation (multiples of 3). A bare exponent, with no mantissa, names a band.
+An **exponent** is a power of ten before the mantissa (the ordinary digits): `wa`{data-form=form.numberWord.exponentUp} positive, `wu`{data-form=form.numberWord.exponentDown} negative, `ya`{data-form=form.numberWord.exponentEnd} after exponent digits when a mantissa follows. Use engineering notation (multiples of 3). A bare exponent, with no mantissa, names a band.
 
 <!-- cheat-sheet: numbers -->
 | Form | Band | Reading | Stage |
@@ -158,7 +158,7 @@ The next bands, `e4` and `e5`, are tens and hundreds of thousands. Soft `grawage
 | [Several groups](/digitless-exponents#group-separator) | `g+5e3,860` | *5860* | I |
 | [Seat in a row](/digitless-exponents#group-separator) | `zuzohel g#2,3 vuzuvem.` | *There is seat 2 in row 3.* | I |
 
-Each comma is spoken as the separator `the`, on every marker.
+Each comma is spoken as the separator `the`{data-form=form.numberWord.groupSeparator}, on every marker.
 
 <!-- cheat-sheet: numbers -->
 | Example | Use | English | Stage |
@@ -176,9 +176,9 @@ A number with no exponent is always read at the ones place; `Ne0` is the same nu
 
 ## The number in another role {#slots}
 
-The role letter picks the use; the marker still says amount, rank, or code. Every row is the same shape: `v`, `h`, `y`, `x`, `w`, `th` + the number. A cell marked † is an exception that its row and column do not predict; the table below the grid shows these cells.
+The role letter picks the use; the marker still says amount, rank, or code. Every row is the same shape: `v`{data-form=form.roleLetter.verb}, `h`{data-form=form.roleLetter.adverb}, `y`{data-form=form.roleLetter.act}, `x`{data-form=form.roleLetter.joiner}, `w`{data-form=form.roleLetter.nextDescriber}, `th`{data-form=form.roleLetter.stance} + the number. A cell marked † is an exception that its row and column do not predict; the table below the grid shows these cells.
 
-| Role | `ra` `+` add | `ru` `-` undo | `ro` `#` place | `re` `_` label | Stage |
+| Role | `ra`{data-form=form.numberMarker.plus} `+` add | `ru`{data-form=form.numberMarker.minus} `-` undo | `ro`{data-form=form.numberMarker.rank} `#` place | `re`{data-form=form.numberMarker.label} `_` label | Stage |
 |------|--------------|---------------|----------------|----------------|-------|
 | [`/v/` the act](/number-roles#number-as-verb-by-marker) | add N | remove N | place Nth | enter / dial the code | I |
 | [`/h/` how often](/number-roles#number-as-adverb-by-marker) | *N times* | *÷N*, *every Nth* † | *for the Nth time* | clock time, date | I |
@@ -197,7 +197,7 @@ The role letter picks the use; the marker still says amount, rank, or code. Ever
 | [Likely, no figure](/number-roles#number-as-stance-by-marker) | `zalazun vowurol thral.` | *Alazun is likely walking.* | I |
 | [Unlikely, no figure](/number-roles#number-as-stance-by-marker) | `zalazun vowurol thrul.` | *Alazun is unlikely to be walking.* | I |
 
-A factor goes on `/h/`, never `/w/`. Likelihood `-m` hedges (`th~+70`), `-n` names a level (`th@+95`), `-r` repeats it (`th=+70`).
+A factor goes on `/h/`, never `/w/`. Likelihood `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedges (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names a level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} repeats it (`th=+70`).
 
 <PageBreak />
 
@@ -205,7 +205,7 @@ A factor goes on `/h/`, never `/w/`. Likelihood `-m` hedges (`th~+70`), `-n` nam
 
 ### Codes and labels {#codes}
 
-The digit-string marker `_` holds a phone, room, channel, or serial number, with letters too. A comma marks a field, spoken `the`; no exponent or percent. `-x` on a label names a run (`z_90x`, the ’90s).
+The digit-string marker `_` holds a phone, room, channel, or serial number, with letters too. A comma marks a field, spoken `the`{data-form=form.numberWord.groupSeparator}; no exponent or percent. `-x`{data-form=form.pluralMark.plural} on a label names a run (`z_90x`, the ’90s).
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -224,7 +224,7 @@ Say a code one character per syllable: a digit by its digit syllable, a consonan
 | [`z_4b` (🔊 `zrehubul`)](/number-markers#letter-codes) | digit, then letter | *4B* | I |
 | [`z_vba` (🔊 `zrevebu'al`)](/number-markers#letter-codes) | vowel after a break | *VBA* | I |
 | [`z_e1` (🔊 `zre'ebal`)](/number-markers#letter-codes) | code that starts with a vowel | *E1* | I |
-| [`z_thw` (🔊 `zrethowal`)](/number-markers#letter-codes) | `th` is one letter | *THW* | I |
+| [`z_thw` (🔊 `zrethowal`)](/number-markers#letter-codes) | `th`{data-form=form.letter.dentalFricative} is one letter | *THW* | I |
 | [`z_2,1` (🔊 `zredothebal`)](/number-markers#letter-codes) | two fields | *version 2.1* | I |
 
 ### Time and date {#time}
@@ -234,8 +234,8 @@ A digit string under `/h/` with no relation word before it. Clock is `h_…`; a 
 <!-- cheat-sheet: numbers -->
 | Job | How | Stage |
 |-----|-----|-------|
-| [Clock](/digit-strings#time) | marker `re` (`_`) as bare `/h/`, 24-hour, fields left to right (`h_15,30`, `h_15,30,00`) | B |
-| [Date](/digit-strings#time) | calendar-ordinal `oe` (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`) | B |
+| [Clock](/digit-strings#time) | marker `re`{data-form=form.numberMarker.label} (`_`) as bare `/h/`, 24-hour, fields left to right (`h_15,30`, `h_15,30,00`) | B |
+| [Date](/digit-strings#time) | calendar-ordinal `oe`{data-form=form.vowelSeries.backFront} (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`) | B |
 | [Day of the week](/digit-strings#time) | ordinal on `olero`, from Monday (`zolerom grobal` *Monday*) | B |
 | [Month or year](/digit-strings#time) | ordinal on `amalo`; label on `ovuva` (`zovuvam g_1962`) | B |
 
@@ -252,7 +252,7 @@ Digitless `hrel` is *some clock or date*; `hrer` asks *when?* *Three times* (`hr
 
 ### Units {#units}
 
-Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m` of a published root. Say the word, never `m` or `kg`.
+Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} of a published root. Say the word, never `m`{data-form=none} or `kg`.
 
 <!-- cheat-sheet: numbers -->
 | Unit | Root | Example | Same root, concrete sense | Stage |
@@ -323,7 +323,7 @@ To limit to one end, make the other end infinity:
 | [`zruwal uel zrazal`](/open-ranges#rays) | 5 left out | *less than 5* | A |
 | [`zrazal oem zrawal`](/open-ranges#rays) | 5 in, roughly placed | *about 5 or more* | A |
 
-Ranks take `growal` (last) and `growul` (first) as ends: `zrodol oel zrowal` is *2nd through last*. A named band uses `-n`, and `-r` stands for a value in it.
+Ranks take `growal` (last) and `growul` (first) as ends: `zrodol oel zrowal` is *2nd through last*. A named band uses `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for a value in it.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Stage |
@@ -336,13 +336,13 @@ Ranks take `growal` (last) and `growul` (first) as ends: `zrodol oel zrowal` is 
 
 ### Percent, parts, and kin {#parts}
 
-End a count with `yo` for a percent, `yu` for percentage points. A minus number right after a plain noun is a fraction.
+End a count with `yo`{data-form=form.numberWord.percent} for a percent, `yu`{data-form=form.numberWord.percentagePoints} for percentage points. A minus number right after a plain noun is a fraction.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
-| [`yo`](/measures-and-percent#percent-and-percentage-points) | percent of a whole | `25` in `25%`; those digits ÷ 100 | I |
-| [`yu`](/measures-and-percent#percent-and-percentage-points) | percentage points | `2` in `+2%*`; those digits ÷ 100 | I |
+| [`yo`{data-form=form.numberWord.percent}](/measures-and-percent#percent-and-percentage-points) | percent of a whole | `25` in `25%`; those digits ÷ 100 | I |
+| [`yu`{data-form=form.numberWord.percentagePoints}](/measures-and-percent#percent-and-percentage-points) | percentage points | `2` in `+2%*`; those digits ÷ 100 | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -356,7 +356,7 @@ After a measure unit a lone minus number is a negative amount (`bozerom grudol` 
 
 ## Special values {#special}
 
-A digitless exponent (`e` speech `wa`, `e-` speech `wu`, no digits after it) makes a special value. What comes before it decides which kind.
+A digitless exponent (`e`{data-form=form.writtenExponent.exponentUp} speech `wa`{data-form=form.numberWord.exponentUp}, `e-`{data-form=form.writtenExponent.exponentDown} speech `wu`{data-form=form.numberWord.exponentDown}, no digits after it) makes a special value. What comes before it decides which kind.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
@@ -387,16 +387,16 @@ The same values in each role (on `/ɡ/` they are the tables above; † marks a c
 
 | Value class | `/ɡ/` | `/v/` | `/h/` | `/y/` | `/x/` | `/w/` | `/th/` | Stage |
 |-------------|-------|-------|-------|-------|-------|-------|--------|-------|
-| [Landmark, `wa`](/special-values#special-referential) | `grawal` +∞ | [`v+e`](/special-values#special-number-as-verb-and-adverb) *increase without bound* | `hrawal` *unboundedly many times* | [`y+e`](/special-values#special-number-as-interjection) *To infinity!*; `y#e` *Finally!* | [`xrowal`](/special-values#special-number-as-discourse) *Finally:* | — | [`th+e`](/special-values#special-number-as-stance) *certain* | A |
-| [Landmark, `wu`](/special-values#special-referential) | `gruwul` *just short* | [`vruwul`](/special-values#special-number-as-verb-and-adverb) *nudge down* | `hrawul` *barely*, `hruwul` *almost* † | [`yruwul`](/special-values#special-number-as-interjection) *So close!* | [`xruwul`](/special-values#special-number-as-discourse) *just before that:* | `wruwul` *almost* † | [`thruwul`](/special-values#special-number-as-stance) *virtually* † | A |
+| [Landmark, `wa`{data-form=form.numberWord.exponentUp}](/special-values#special-referential) | `grawal` +∞ | [`v+e`](/special-values#special-number-as-verb-and-adverb) *increase without bound* | `hrawal` *unboundedly many times* | [`y+e`](/special-values#special-number-as-interjection) *To infinity!*; `y#e` *Finally!* | [`xrowal`](/special-values#special-number-as-discourse) *Finally:* | — | [`th+e`](/special-values#special-number-as-stance) *certain* | A |
+| [Landmark, `wu`{data-form=form.numberWord.exponentDown}](/special-values#special-referential) | `gruwul` *just short* | [`vruwul`](/special-values#special-number-as-verb-and-adverb) *nudge down* | `hrawul` *barely*, `hruwul` *almost* † | [`yruwul`](/special-values#special-number-as-interjection) *So close!* | [`xruwul`](/special-values#special-number-as-discourse) *just before that:* | `wruwul` *almost* † | [`thruwul`](/special-values#special-number-as-stance) *virtually* † | A |
 | [Zero × digitless exponent](/special-values#zero-exponent) | `gramowal` *absolute zero* | `v+0e` *annihilate* | `h+0e` *zero times* | `y+0e` *Annihilate!*; `y#0e` *Disqualified!* |  | — | [`th+0e`](/special-values#special-number-as-stance) *no chance at all* | A |
 | [Hyperbole](/special-values#hyperbole) | `g+1e` *one gazillion* | `v+1e` *add a gazillion* | `h+1e` *a gazillion times* | `y+1e` *a gazillion more!* | `x#1e` *umpteenth point:* | — | [`th+1e`](/special-values#special-number-as-stance) *a gazillion percent sure* | A |
 
-On `/h/`, `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
+On `/h/`, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
 
 ### Zero and hyperbole {#zero-hyperbole}
 
-Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, it is zero measured to the exponent's place, or with `ru` a residue too small for that place to show. A nonzero mantissa with a digitless exponent is a joke size.
+Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, it is zero measured to the exponent's place, or with `ru`{data-form=form.numberMarker.minus} a residue too small for that place to show. A nonzero mantissa with a digitless exponent is a joke size.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
@@ -423,7 +423,7 @@ Plain zero is `g+0`, zero to the tenths is `g+0e-1`, and the bare band at 10⁻�
 
 ## From the end, stacked, and generations {#end-stacked}
 
-Marker `uo` (written `#-`, spoken `ruo`) counts from the last place within the same generation.
+Marker `uo`{data-form=form.vowelSeries.closeBack} (written `#-`, spoken `ruo`{data-form=form.numberMarker.rankFromEnd}) counts from the last place within the same generation.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
@@ -441,15 +441,15 @@ Marker `uo` (written `#-`, spoken `ruo`) counts from the last place within the s
 | [Penultimate](/stacked-markers#from-the-end) | `zanal gruodol vuzuvem.` | *There is a second-to-last book.* | A |
 | [Penultimate time](/stacked-markers#from-the-end) | `h#-2` | *the penultimate time* | A |
 
-Two marker vowels in one word: speak `u` first.
+Two marker vowels in one word: speak `u`{data-form=form.forceVowel.not} first.
 
 <!-- cheat-sheet: numbers -->
 | Stack | Spoken | Use | Stage |
 |-------|--------|-----|-------|
-| [`_-`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
-| [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`wruagel`) | A |
-| [`#-`](/stacked-markers#stacked-markers) | `ruo` | count from the end | A |
-| [`_#`](/stacked-markers#stacked-markers) | `roe` | a calendar date | A |
+| [`_-`](/stacked-markers#stacked-markers) | `rue`{data-form=form.numberMarker.negativeLabel} | a label whose value is negative: a basement floor (`gruebal`) | A |
+| [`+-`](/stacked-markers#stacked-markers) | `rua`{data-form=form.numberMarker.errorBound} | a symmetric error bound ±N (`wruagel`) | A |
+| [`#-`](/stacked-markers#stacked-markers) | `ruo`{data-form=form.numberMarker.rankFromEnd} | count from the end | A |
+| [`_#`](/stacked-markers#stacked-markers) | `roe`{data-form=form.numberMarker.labelRank} | a calendar date | A |
 
 Those four are the whole set.
 
@@ -473,7 +473,7 @@ On a rank, an exponent with digits is a generation, not a power of ten: `eK` goe
 | [`g#e-1`](/generations#generation-counting) | generation −1: the parent layer | A |
 | [`g#1e-1`](/generations#generation-counting) | 1st of generation −1 | A |
 
-On a family tree, put the anchor person in a `bl-` word right after the number.
+On a family tree, put the anchor person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -495,7 +495,7 @@ Only kin make generations: friends and bosses are [social relations](/social-tie
 | This | vs | That |
 |------|----|------|
 | `gragel` *three* ([a count](/numbers#counts)) | | `grogel` *the third* ([a rank](/numbers#ordinals)) |
-| `gral` *more than one* ([an amount](/numbers#more-than-one)) | | `zogozelx` *cats* ([a group, with `-x`](/digitless-exponents#a-number-with-no-digits)) |
+| `gral` *more than one* ([an amount](/numbers#more-than-one)) | | `zogozelx` *cats* ([a group, with `-x`{data-form=form.pluralMark.plural}](/digitless-exponents#a-number-with-no-digits)) |
 | `gram` *a few* ([a soft count](/digitless-exponents#a-number-with-no-digits)) | | `gral` *more than one* ([a firm one](/numbers#more-than-one)) |
 | `grar` *how many?* ([a blank](/digitless-exponents#how-many)) | | `drager` *those three again* ([a resume, needs a digit](/digitless-exponents#a-number-with-no-digits)) |
 | `hragel` *three times* ([a factor](/number-roles#number-as-adverb-by-marker)) | | `h_15,30` *at 15:30* ([a clock time](/digit-strings#time)) |

@@ -47,7 +47,7 @@ In the other six roles, what the number means comes from two things together: th
 | `/th/` how likely | N percent likely † | *not used* with digits † | N-th hand (from 2) † | according to source N † |
 
 ### A number as the action {#number-as-verb-by-marker}
-<!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra`{data-form=form.numberMarker.plus} add N / increase by N (`vradol`), `ru`{data-form=form.numberMarker.minus} remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re` the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that amount / code / rank, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
+<!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra`{data-form=form.numberMarker.plus} add N / increase by N (`vradol`), `ru`{data-form=form.numberMarker.minus} remove N / decrease by N (`vrudol`), `ro`{data-form=form.numberMarker.rank} take or assign rank N from the start (`vrogel`), `re`{data-form=form.numberMarker.label} enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re`{data-form=form.numberMarker.label} the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that amount / code / rank, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-verb-by-marker | rows 7153e2415edf | prose 4d5294edaaa5 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
@@ -91,7 +91,7 @@ A rank verb with no object says where the subject places:
 
 Give it an object and the subject puts that object in the place: `zazozon dahelan vrogel.` is *Azozon ranks Ahelan third.*
 
-With `re`, the digits you enter are in the verb itself: you type the code, dial the phone number, or key in the ID. If you add an object, it's the channel or device you enter them on.
+With `re`{data-form=form.numberMarker.label}, the digits you enter are in the verb itself: you type the code, dial the phone number, or key in the ID. If you add an object, it's the channel or device you enter them on.
 
 > `zazozon v_12.`
 > z-Azozon | v-_12
@@ -103,7 +103,7 @@ With `re`, the digits you enter are in the verb itself: you type the code, dial 
 The endings mean what they mean on any number word ([number endings](number-markers.md#number-endings)). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *about* that amount, code, or rank (`vragem` *add about three*), and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with a digit resumes a number you gave earlier. With no digits, `vrar` and `vrer` are blanks: the amount or the code is left open.
 
 ### A number as how often {#number-as-adverb-by-marker}
-<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra`{data-form=form.numberMarker.plus} (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru`{data-form=form.numberMarker.minus} (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro` (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re` (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). *Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-` word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v). Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that many times / that clock or date, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
+<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra`{data-form=form.numberMarker.plus} (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru`{data-form=form.numberMarker.minus} (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro`{data-form=form.numberMarker.rank} (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re`{data-form=form.numberMarker.label} (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). *Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v). Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that many times / that clock or date, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
 
 *Three times* and *for the third time* are both adverbs built on a number. In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is.
 
@@ -125,19 +125,19 @@ The rank counts occurrences of the event in its own clause. It doesn't number th
 
 `ru`{data-form=form.numberMarker.minus} is the inverse of `ra`{data-form=form.numberMarker.plus}: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. A relative change in percent is given as a factor too, with `h+…` (for example ×1.5).
 
-To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object, then `hrubal`, then the kind of member as a `bl-` word right after it, and the count is each member's. Without `hrubal`, a group subject with a plain verb leaves open whether the count is each member's or the total ([collectives](collectives.md#verbs-v)).
+To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object, then `hrubal`, then the kind of member as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, and the count is each member's. Without `hrubal`, a group subject with a plain verb leaves open whether the count is each member's or the total ([collectives](collectives.md#verbs-v)).
 
 > `zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.`
 > [z-Azozon | z-Alazun | z-and] | [d-cat-x | g-three] | [h-divided-by-one | bl-person] | v-see
 >
 > "Azozon and Alazun see three cats each." (three cats per person)
 
-With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
+With `re`{data-form=form.numberMarker.label}, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 
 The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *about* that many times, or about that clock time or date (`hragem` *about three times*), and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with a digit resumes an earlier number. With no digits, `hrar` *how many times?* and `hrer` *when?* are blanks.
 
 ### A number as a shout {#number-as-interjection-by-marker}
-<!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra`{data-form=form.numberMarker.plus} (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru`{data-form=form.numberMarker.minus} (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about three more, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named call, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume a prior shout's value (needs a digit). -->
+<!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra`{data-form=form.numberMarker.plus} (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru`{data-form=form.numberMarker.minus} (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro`{data-form=form.numberMarker.rank} (`y#N`) place / rank cheer from the start (`yrobal` First!); `re`{data-form=form.numberMarker.label} (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about three more, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named call, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume a prior shout's value (needs a digit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-interjection-by-marker | rows 1604957b39c4 | prose e42661f66b9d | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
@@ -151,11 +151,11 @@ row number.pos.y | word | allowed
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
-Watch the difference between adding to a count and reading one out. *Three more!* adds three to a count, a tally, or an order, so the shout is `yragel`, with `ra`{data-form=form.numberMarker.plus} (`y+N`). English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
+Watch the difference between adding to a count and reading one out. *Three more!* adds three to a count, a tally, or an order, so the shout is `yragel`, with `ra`{data-form=form.numberMarker.plus} (`y+N`). English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`{data-form=form.numberMarker.label}, which reads the digits out as they are.
 
 A bingo call (*B-12!*), a code, or an ID is a `y_…` shout too, since it reads out digits and is not *N more*.
 
-`ru`{data-form=form.numberMarker.minus} (`y-N`) is the opposite of `ra`{data-form=form.numberMarker.plus}: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro` (`y#N`) shouts a place counted from the start, as on a podium (`yrobal` *First!*).
+`ru`{data-form=form.numberMarker.minus} (`y-N`) is the opposite of `ra`{data-form=form.numberMarker.plus}: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro`{data-form=form.numberMarker.rank} (`y#N`) shouts a place counted from the start, as on a podium (`yrobal` *First!*).
 
 A clause may follow the shout:
 
@@ -178,7 +178,7 @@ The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstrac
 **Compare with:** the statement, question, and command words in the [speech-act section](/firm-soft#firm-or-soft-act) are `/y/` words too, but they say what kind of act the sentence is. A number shout says nothing about the act, so it can stand before one of them or be a whole turn alone.
 
 ### A number as a list label {#number-as-discourse-marker-by-marker}
-<!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra`{data-form=form.numberMarker.plus} (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru`{data-form=form.numberMarker.minus} (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} newly stated item, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as in (N) above (needs a digit; digitless `xror` = blank), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titled item name, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} around item N. -->
+<!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro`{data-form=form.numberMarker.rank} (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra`{data-form=form.numberMarker.plus} (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru`{data-form=form.numberMarker.minus} (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re`{data-form=form.numberMarker.label} (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} newly stated item, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as in (N) above (needs a digit; digitless `xror` = blank), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titled item name, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} around item N. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-discourse-marker-by-marker | rows c507f8348254 | prose 25845ae5a9e3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
@@ -217,7 +217,7 @@ Use `x-N` when the item is a new line of support, one that would still matter if
 
 The glosses show the plain number, a count for `ra`{data-form=form.numberMarker.plus} and a negative amount for `ru`{data-form=form.numberMarker.minus}. The marker does not say whether a point argues for or against; say that in ordinary words (or with evidentiality on the claim).
 
-With `re`, the digits are a label you cite, such as an agenda item, a section code, a slide, or a ticket id: `x_12` is *regarding item 12*, and a section code reads *under 3.2*.
+With `re`{data-form=form.numberMarker.label}, the digits are a label you cite, such as an agenda item, a section code, a slide, or a ticket id: `x_12` is *regarding item 12*, and a section code reads *under 3.2*.
 
 The endings still apply. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a newly stated item, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with a digit is *as in (N) above* (digitless `xror` is a blank). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is a titled item name, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *around item N*.
 
@@ -269,7 +269,7 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
-<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re`{data-form=form.numberMarker.label} (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro`{data-form=form.numberMarker.rank} (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-stance-by-marker | rows f17ba2e64299 | prose 681c0e52350c | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/roles.ts)
@@ -477,7 +477,7 @@ z-Azozon | v-punch | h-two
 
 y-three
 
-**`ra`{data-form=form.numberMarker.plus}** adds to the count: *three more*. **`re`** (`y_3`) only reads out the digits, as a score.
+**`ra`{data-form=form.numberMarker.plus}** adds to the count: *three more*. **`re`{data-form=form.numberMarker.label}** (`y_3`) only reads out the digits, as a score.
 :::
 
 **2.** *Alazun punches for the third time.* `zalazun vabuvul hrogel.` or `zalazun vabuvul hragel.`
@@ -487,5 +487,5 @@ y-three
 
 z-Alazun | v-punch | h-3rd
 
-A rank on `/h/` (**`ro`**) is the third time the event happens. A count (**`ra`{data-form=form.numberMarker.plus}**) is *three times*.
+A rank on `/h/` (**`ro`{data-form=form.numberMarker.rank}**) is the third time the event happens. A count (**`ra`{data-form=form.numberMarker.plus}**) is *three times*.
 :::

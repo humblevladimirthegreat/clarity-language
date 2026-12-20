@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a picnic
   introduces: >-
-    Associative **-x** (`-lx` / `-nx` / `-rx`); not agreement; person-role **-x** (address set vs name…**-x**)
+    Associative **-x** (`-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} / `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural}); not agreement; person-role **-x** (address set vs name…**-x**)
   notes: >-
     **`aya`** as the *not this* for inclusive *we*. **`uwe`/`awa`** only on person-role items
 movedFrom:
@@ -30,7 +30,7 @@ English *they* and *the Smiths* often mean a named person plus people around the
 
 
 ### Associative group (`-x`{data-form=form.roleLetter.joiner}) {#associative}
-<!-- Agent summary: no `-x`{data-form=form.roleLetter.joiner} → one person or thing; `-x`{data-form=form.roleLetter.joiner} after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx` / `-mx`{data-form=form.wordMark.approximateSeam}) = some of the kind. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx` = that group as anchor + the people around it. Resume `-rx` = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x`{data-form=form.roleLetter.joiner} the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x`{data-form=form.roleLetter.joiner} over a part that held a joined list = the whole list as one group. Kind `-lx` / `-mx`{data-form=form.wordMark.approximateSeam} = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x`{data-form=form.roleLetter.joiner} goes on the word whose group it is, in any role (`balazunx`). Cue: `-x`{data-form=form.roleLetter.joiner} ≈ the set built on the word. -->
+<!-- Agent summary: no `-x`{data-form=form.roleLetter.joiner} → one person or thing; `-x`{data-form=form.roleLetter.joiner} after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam}) = some of the kind. Name `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = that group as anchor + the people around it. Resume `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x`{data-form=form.roleLetter.joiner} the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x`{data-form=form.roleLetter.joiner} over a part that held a joined list = the whole list as one group. Kind `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam} = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x`{data-form=form.roleLetter.joiner} goes on the word whose group it is, in any role (`balazunx`). Cue: `-x`{data-form=form.roleLetter.joiner} ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #associative | rows 9db11e7fdaa4 | prose 8a7ba0b16892 | confirmed by agent 2026-12-18, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
@@ -112,7 +112,7 @@ Take a name first. With `-x`{data-form=form.roleLetter.joiner} after the ending,
 >
 > "Azozon and associates walk."
 
-A name already ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. With `-nx`, that group is the anchor, and the set adds the people around it.
+A name already ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, so a name plus associates ends in `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural}. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. With `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural}, that group is the anchor, and the set adds the people around it.
 
 A resume, the word that repeats an earlier word's stem with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to mean the same one again, is a word for one person or thing too. Put `-x`{data-form=form.roleLetter.joiner} after the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and the earlier one is the anchor. That's how you point back to Azozon and associates in a later sentence. Plain `zazozor` is Azozon alone:
 
@@ -128,7 +128,7 @@ A resume, the word that repeats an earlier word's stem with `-r`{data-form=parse
 >
 > "They sit." (Azozon and associates)
 
-The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx` you mean the earlier group, or the earlier person and their associates.
+The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} you mean the earlier group, or the earlier person and their associates.
 
 A role pointer works the same way. It is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for that sentence's doer. With `-x`{data-form=form.roleLetter.joiner}, it means that one and associates:
 
@@ -168,7 +168,7 @@ An abstract word works the same way with `-mx`{data-form=form.wordMark.approxima
 >
 > "Azozon sees some problems."
 
-**Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx` doesn't mean that. `zogozelx vehohel.` is about one set of cats, the ones sitting in this situation.
+**Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} doesn't mean that. `zogozelx vehohel.` is about one set of cats, the ones sitting in this situation.
 
 You put `-x`{data-form=form.roleLetter.joiner} on the word whose group it is, whatever its role. So far that has been a subject or a direct object. Here it's an extra noun, the one Azozon talks to:
 
@@ -180,10 +180,10 @@ You put `-x`{data-form=form.roleLetter.joiner} on the word whose group it is, wh
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `-lx` | some of a kind: an indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
+| `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} | some of a kind: an indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
 | `-mx`{data-form=form.wordMark.approximateSeam} | some of a kind: an indefinite group (a set in this situation), abstract | same grouping on a `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} root |
-| `-nx` | the named one and associates | *Azozon and associates*; *Team Alpha and associates* |
-| `-rx` | the earlier one and associates, or the earlier group | *they* (that one and associates) |
+| `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} | the named one and associates | *Azozon and associates*; *Team Alpha and associates* |
+| `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} | the earlier one and associates, or the earlier group | *they* (that one and associates) |
 | role pointer + `-x`{data-form=form.roleLetter.joiner} (`zwuzerx`) | the one in that part and associates; the whole list if that part was a joined list | *they* (that one and associates) |
 
 ### Person-role `-x`{data-form=form.roleLetter.joiner} {#person-role-x}

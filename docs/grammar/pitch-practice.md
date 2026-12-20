@@ -8,7 +8,7 @@ Inbound links: npm run page-refs -- pitch-practice.md
 
 # Pitch Practice
 
-Each vowel has its own [pitch](/phonology#vowel-pitch), counted up from your home note: `a` low, `o` mid-low, `e` mid-high, `u` high. This page has a drill for each level, and you can use either one at any time. Both drills share your home note, which stays saved on this device.
+Each vowel has its own [pitch](/phonology#vowel-pitch), counted up from your home note: `a`{data-form=none} low, `o`{data-form=none} mid-low, `e`{data-form=none} mid-high, `u`{data-form=none} high. This page has a drill for each level, and you can use either one at any time. Both drills share your home note, which stays saved on this device.
 
 ## Controls {#controls}
 
@@ -16,7 +16,7 @@ Pick a pattern and a tempo, then press **Play**. A voice sings each vowel and th
 
 | Control | What it does |
 |---------|--------------|
-| **Find my home note** | Listens while you hold a long `a` on a comfortable low note, and picks the nearest home note. |
+| **Find my home note** | Listens while you hold a long `a`{data-form=none} on a comfortable low note, and picks the nearest home note. |
 | **Check me** | Leaves a pause after each note for you to say it back, then marks how you did. |
 | **Strict** | Makes **Check me** stricter. Each level below says how. |
 | **From memory** | Skips the notes, so you say each vowel unprompted. |

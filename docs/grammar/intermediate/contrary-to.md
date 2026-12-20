@@ -64,7 +64,7 @@ pair attitude over sake: data-driven
 *Reach: [the word it attaches to](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
-English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. `uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the side the event goes against, which the stance word names)
+English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. `uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim. (cue: `uo`{data-form=form.vowelSeries.closeBack} is contrary, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the side the event goes against, which the stance word names)
 
 Watch what the plan word is about in these two sentences. Without `uom`, it's your stance on the claim:
 

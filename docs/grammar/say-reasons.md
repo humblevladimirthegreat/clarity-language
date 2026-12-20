@@ -11,7 +11,7 @@ Recipes for English *because* / *if* / *would have*, habits, *start* / *stop* do
 ## Reasons and conditions {#reasons}
 
 ### English → Ageben {#english-cues}
-<!-- Agent summary: Link word → pick by where the second claim sits. Inside one sentence: hinge + `blarl` + the clause (`zazozon vowurol thahum blarl zalazun vezuvel.`); hinge + `bl-` noun when the second part is one noun (`zazozon vowurol thohem blerulal.`). `/h/` hinges: `herom` while, `harum` until, `habam` before, `halam` after, `hezem` whereas. `/th/` hinges: `thezem` although, `thohem` if, `thebem` only if, `thewum` iff, `thovam` so that, `thahum` because; grounds = `theyom` / `thubom` + `blarl`. `thezem` = speaker expected otherwise vs `hezem` = two facts side by side: `zalazun vehohel thezem blarl zagayul veruvol.` / `zalazun vehohel hezem blarl zagayul veruvol.` After a finished sentence: an `/x/` continue word, not a hinge, starts the next sentence: `xahom` therefore, `xahol` it follows, `xezem` however, `xugorom` meanwhile (`zodozel vowurol. xahom zogozel veruvol.`). Between two clauses: `xam` and (no order claimed: `zazozon vowurol xam zalazun veruvol.`), `xan` and then, only when the order is meant (`zazozon vehohel xan zazozor vowurol.`), `xen` or else. Hooks: `uom` + the stance gone against; discourse hooks `aol`, `al`, `er`. The table has every row. -->
+<!-- Agent summary: Link word → pick by where the second claim sits. Inside one sentence: hinge + `blarl` + the clause (`zazozon vowurol thahum blarl zalazun vezuvel.`); hinge + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun when the second part is one noun (`zazozon vowurol thohem blerulal.`). `/h/` hinges: `herom` while, `harum` until, `habam` before, `halam` after, `hezem` whereas. `/th/` hinges: `thezem` although, `thohem` if, `thebem` only if, `thewum` iff, `thovam` so that, `thahum` because; grounds = `theyom` / `thubom` + `blarl`. `thezem` = speaker expected otherwise vs `hezem` = two facts side by side: `zalazun vehohel thezem blarl zagayul veruvol.` / `zalazun vehohel hezem blarl zagayul veruvol.` After a finished sentence: an `/x/` continue word, not a hinge, starts the next sentence: `xahom` therefore, `xahol` it follows, `xezem` however, `xugorom` meanwhile (`zodozel vowurol. xahom zogozel veruvol.`). Between two clauses: `xam` and (no order claimed: `zazozon vowurol xam zalazun veruvol.`), `xan` and then, only when the order is meant (`zazozon vehohel xan zazozor vowurol.`), `xen` or else. Hooks: `uom` + the stance gone against; discourse hooks `aol`, `al`, `er`. The table has every row. -->
 
 **Needs:** [Dependent clauses](/dependents#dependent-clauses) · [Contrary to a stance](/contrary-to#contrary-to-stance) · [Continue](/speech-moves#continue-x) · [Linking sentences](/sentence-linkers#sentence-linkers) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Because](/because-and-iff#choosing-a-hinge) · [Discourse hooks with -r](/discourse-hooks#discourse) · [Clause sequence](/clause-sequence#clause-sequence) · [If](/causation#if) · [Only if](/causation#only-if) · [Closed hinges](/because-and-iff#closed-hinges) · [Clause joins](/joins#clause-joins)
 
@@ -35,12 +35,12 @@ Between two clauses of one sentence, plain *and* is **`xam`**, which claims no o
 
 | English | Ageben |
 |---------|---------|
-| *while* / *whilst* / *until* / *till* / *before* / *after* (time) | same hinge + **`blarl`** shape on adverb `/h/`, `-m` ([dependent clauses](/dependents#dependent-clauses)): **`herom`** / **`harum`** / **`habam`** / **`halam`** |
+| *while* / *whilst* / *until* / *till* / *before* / *after* (time) | same hinge + **`blarl`** shape on adverb `/h/`, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ([dependent clauses](/dependents#dependent-clauses)): **`herom`** / **`harum`** / **`habam`** / **`halam`** |
 | *although* / *even though* / *though* | **`thezem blarl`** + the sentence, on adverb `/th/`: the speaker expected otherwise ([hinges](/dependents#hinges)). Someone else's expectation adds a [holder](/holder#what-the-holder-covers) on a channel before it: **`theyomalazun thezem blarl`** (*although, as Alazun saw it*) |
 | *even if* | **`thezem thohem blarl`** ([even if](/because-and-iff#unless-and-even-if)) |
-| *if* | **`thohem blarl`** + the sentence, or **`thohem`** + `bl-` noun: enough for the outcome, other routes left open, even where English hints *only then* ([if](/causation#if)) |
-| *only if* / *needs* | **`thebem blarl`** + the sentence, or **`thebem`** + `bl-` noun: the outcome needs it, and other things may be needed too ([only if](/causation#only-if)) |
-| *if and only if* | **`thewum blarl`** + the sentence, or **`thewum`** + `bl-` noun: both ways, neither side first ([only if](/causation#only-if)); the [closed hinges](/because-and-iff#closed-hinges) say the same from one side |
+| *if* | **`thohem blarl`** + the sentence, or **`thohem`** + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun: enough for the outcome, other routes left open, even where English hints *only then* ([if](/causation#if)) |
+| *only if* / *needs* | **`thebem blarl`** + the sentence, or **`thebem`** + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun: the outcome needs it, and other things may be needed too ([only if](/causation#only-if)) |
+| *if and only if* | **`thewum blarl`** + the sentence, or **`thewum`** + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun: both ways, neither side first ([only if](/causation#only-if)); the [closed hinges](/because-and-iff#closed-hinges) say the same from one side |
 | *so that* / *in order to* / *my aim is for* | same shape: **`thovam`** ([so that](/dependents#so-that)), your own aim; NP intended get = **`thovam`** + `/b/` noun. Someone else's aim adds a [holder](/holder#holder-plans-and-motives) |
 | *despite* (NP) | same **`thezem`** (or **`gezem`**) + `/b/` noun, not a second hinge: `zazozon vowurol thezem blalazun.` |
 | *against the rules* / *against their will* / *contrary to the plan* / *against my decision* / *contrary to what I was told* | hook **`uom`** + the stance it goes against: `uom hwuvul` / `uom hwudum` / `uom thagom` / `uom thogel` / `uom thebam` ([contrary to a stance](/contrary-to#contrary-to-stance)) |
@@ -50,7 +50,7 @@ Between two clauses of one sentence, plain *and* is **`xam`**, which claims no o
 | *therefore* / *thus* / *hence* / *consequently* / *as a result* / *accordingly* (discourse) | **`xahom`** ([continue](/speech-moves#continue-x)) |
 | *it follows that* / *necessarily, then* (a deduction from the last sentence) | **`xahol`** ([sentence linkers](/sentence-linkers#sentence-linkers)) |
 | *that doesn't follow* / *non sequitur* | **`thanam thohem thul blarl`** ([arguments](#arguments)) |
-| *thus* (*in this way*) | the same adverb again: `/h/` with `-r` ([English words for *the same one again*](/resume-sense#how-english-approximates-r)) |
+| *thus* (*in this way*) | the same adverb again: `/h/` with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ([English words for *the same one again*](/resume-sense#how-english-approximates-r)) |
 | *the fact that* / *the idea that* / *it is a fact that* | a predicate with a `/z/` stand-in: `gunugem zarl zazozon vowurol.`; or two sentences, then `zarth` ([stand-in vowels](/stand-in-vowels#stand-in)): `zazozon vowurol. zarth gunugem.` A clause never modifies a noun |
 | *due to* / *owing to* / *because of* (NP) | **`thahum`** + `/b/` noun (`thahum blerulal`) |
 | *not because* (clause) | **`thahum thul blarl`** ([stance join before `blarl`](/verb-and-stance-joins#stance-join-before-barl)) |
@@ -70,7 +70,7 @@ The table is long, so learn it by the shape of the Ageben. Most rows are one of 
 - A clause join between two clauses: `xam`, `xan`, `xen`.
 - A hook: `uom` before the stance that something goes against, and the discourse hooks `aol`, `al` and `er`.
 
-When the second part is one noun and not a whole sentence, the hinge takes a `bl-` noun in place of `blarl`: `zazozon vowurol thohem blerulal.` (*Azozon walks if it rains*). *Despite* and *because of* work the same way, with `thezem` and `thahum`.
+When the second part is one noun and not a whole sentence, the hinge takes a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl`: `zazozon vowurol thohem blerulal.` (*Azozon walks if it rains*). *Despite* and *because of* work the same way, with `thezem` and `thahum`.
 
 *Although* and *whereas* are the pair to tell apart. `thezem` says you expected otherwise, and `hezem` only sets two facts side by side:
 
@@ -87,11 +87,11 @@ When the second part is one noun and not a whole sentence, the hinge takes a `bl
 > "Alazun sits, whereas a guard runs."
 
 ### Obviously, apparently, perhaps, guess, assume {#stance-adverbs}
-<!-- Agent summary: *obviously / apparently / presumably* → a channel on the clause; its ending grades the evidence (`-l` solid, `-m` ordinary and the one to use when unsure of the strength, `-r` thin). LIVE `thugel` / `thuger`, CLUES `theyol` / `theyom` / `theyor`, PATTERN `thubol` / `thubom`, REPORTED `thebam`, DEDUCED `thanam`, INTUITION `thaber` (gut hunch). `zalazun theyom vezuvel.` (clues) vs `zalazun thubom vezuvel.` (pattern). Guess with nothing behind it → MAY `thomam` / `thomar`; *assume* → NOTIONAL `theyur`; *unfortunately* → attitude `thudathum` (`thudathul` = final). *I think* → the bare claim; `thomam` if unsure, `thevemem` doubt, `thugem` watching. Someone else's view → never bare: holder = their name joined onto the channel or MAY (`theyomazozon`, `thebamazozon`, `thomamazozon`): `zalazun theyom vudurul.` = I gather Alazun left vs `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left. After the holder, a word for the kind of view: `thrawal` sure, `thomam` suspects, `thevemem` doubts, `blral` expects, `thugem` watching; a motive word goes before the holder. Not evidence: *personally* / *overall* = topic `hehugom`, *by the way* = aside, *basically* = `hadelem`, *automatically* = CAUSE with the doer resumed, *increasingly* = `helam` + rank. The tables have every row. -->
+<!-- Agent summary: *obviously / apparently / presumably* → a channel on the clause; its ending grades the evidence (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} solid, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ordinary and the one to use when unsure of the strength, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} thin). LIVE `thugel` / `thuger`, CLUES `theyol` / `theyom` / `theyor`, PATTERN `thubol` / `thubom`, REPORTED `thebam`, DEDUCED `thanam`, INTUITION `thaber` (gut hunch). `zalazun theyom vezuvel.` (clues) vs `zalazun thubom vezuvel.` (pattern). Guess with nothing behind it → MAY `thomam` / `thomar`; *assume* → NOTIONAL `theyur`; *unfortunately* → attitude `thudathum` (`thudathul` = final). *I think* → the bare claim; `thomam` if unsure, `thevemem` doubt, `thugem` watching. Someone else's view → never bare: holder = their name joined onto the channel or MAY (`theyomazozon`, `thebamazozon`, `thomamazozon`): `zalazun theyom vudurul.` = I gather Alazun left vs `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left. After the holder, a word for the kind of view: `thrawal` sure, `thomam` suspects, `thevemem` doubts, `blral` expects, `thugem` watching; a motive word goes before the holder. Not evidence: *personally* / *overall* = topic `hehugom`, *by the way* = aside, *basically* = `hadelem`, *automatically* = CAUSE with the doer resumed, *increasingly* = `helam` + rank. The tables have every row. -->
 
 **Needs:** [Evidence strength](/evidentiality#evidence-strength) · [Deduction](/evidentiality#deduction) · [MAY](/knowing#may) · [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) · [Hopefully and other attitudes](/feelings#speaker-attitude) · [Unmet](/sakes#sake-changeability) · [As for](say-people-places.md#as-for) · [Asides](/spans#asides) · [CAUSE](/cause#mechanism) · [Every bar](/stance-bars#which-bar)
 
-English adverbs like *obviously*, *apparently* and *presumably* say how you know a claim. Ageben has no word for each one. You put a channel on the clause, a `/th/` word that names how the claim reached you, and its ending grades the evidence: `-l` solid, `-m` ordinary, `-r` thin. Before you pick a row, ask what you're going by: the scene in your senses as you speak (LIVE), clues about this case (CLUES), similar cases (PATTERN), what someone else said or wrote (REPORTED), what must hold if the premises hold (DEDUCED), or a gut sense (INTUITION).
+English adverbs like *obviously*, *apparently* and *presumably* say how you know a claim. Ageben has no word for each one. You put a channel on the clause, a `/th/` word that names how the claim reached you, and its ending grades the evidence: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} solid, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ordinary, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} thin. Before you pick a row, ask what you're going by: the scene in your senses as you speak (LIVE), clues about this case (CLUES), similar cases (PATTERN), what someone else said or wrote (REPORTED), what must hold if the premises hold (DEDUCED), or a gut sense (INTUITION).
 
 English *apparently* and *presumably* don't tell you which, so here is one claim on two channels:
 
@@ -135,7 +135,7 @@ A guess with nothing behind it is no channel at all: it is a *could be* (MAY). A
 
 To learn the table, sort its rows by what the English word is doing:
 
-- How you know: a channel, graded by its ending. LIVE is `thugel` and `thuger`, CLUES is `theyol`, `theyom` and `theyor`, PATTERN is `thubol` and `thubom`, REPORTED is `thebam`, DEDUCED is `thanam`, and INTUITION is `thaber`. When you can't tell how strong the evidence is, use the `-m` form.
+- How you know: a channel, graded by its ending. LIVE is `thugel` and `thuger`, CLUES is `theyol`, `theyom` and `theyor`, PATTERN is `thubol` and `thubom`, REPORTED is `thebam`, DEDUCED is `thanam`, and INTUITION is `thaber`. When you can't tell how strong the evidence is, use the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} form.
 - A guess or a supposition: MAY `thomam` and `thomar`, and NOTIONAL `theyur`.
 - How you feel about it: `thudathum`, and `thudathul` when it is final.
 - The other six rows are not about evidence or feeling, and each uses a form with a job of its own: a topic for *personally* and *overall* (`hehugom bluwen`, `hehugom blual`), an aside `th( … )` for *by the way*, a manner adverb for *basically* (`hadelem`), CAUSE with the doer resumed as its own cause for *automatically* (`thewom blanar`), and `helam zol` (*more than it used to be*) for *increasingly*.
@@ -208,7 +208,7 @@ Compare a claim of your own with the same claim as Azozon's view:
 **Compare with:** *hopefully* and *worryingly* are the other speaker attitudes ([hopefully](/feelings#speaker-attitude)). *Assuming that Q, P* keeps the condition open: P with `thohem blarl` ([if](/causation#if)).
 
 ### Reason, purpose, guilty {#reason-purpose-guilty}
-<!-- Agent summary: *reason* → three jobs: what made it happen = `thahum` + `bl-` (`zazozon vudurul thahum blerulal.`); what it is done for = motive `thawethom` on a sake (someone else's takes a holder); the faculty = `zebobem`. `thawethem` = justified: the act ought to serve the sake. *purpose* → `thovam` + the aim (`zuwen vowurol thovam blarl zalazun vehohel.`); for a noun, `gawethom` after it. *guilty / to blame* → `thahul`: the reason broke a norm the actor could have kept; the act goes in the `bl-` word, not the person (`zazozon vudurul thahul blarl zalazun vezuyol.`). Guilt feeling = feeling word + `thahul` + your own act (`thawethumam thahul blarl zuwen vezuyol.`); the same feeling + `thahum` + someone else's act = hurt (`thawethumar thahum blarl zalazun vezuyol.`). *ashamed* → `gubamom`, no hinge. *I'm sorry* for a harm ≠ guilt feeling. -->
+<!-- Agent summary: *reason* → three jobs: what made it happen = `thahum` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zazozon vudurul thahum blerulal.`); what it is done for = motive `thawethom` on a sake (someone else's takes a holder); the faculty = `zebobem`. `thawethem` = justified: the act ought to serve the sake. *purpose* → `thovam` + the aim (`zuwen vowurol thovam blarl zalazun vehohel.`); for a noun, `gawethom` after it. *guilty / to blame* → `thahul`: the reason broke a norm the actor could have kept; the act goes in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, not the person (`zazozon vudurul thahul blarl zalazun vezuyol.`). Guilt feeling = feeling word + `thahul` + your own act (`thawethumam thahul blarl zuwen vezuyol.`); the same feeling + `thahum` + someone else's act = hurt (`thawethumar thahum blarl zalazun vezuyol.`). *ashamed* → `gubamom`, no hinge. *I'm sorry* for a harm ≠ guilt feeling. -->
 
 **Needs:** [Because](/because-and-iff#choosing-a-hinge) · [Fault](/fault#fault) · [Motive](/for-a-sake#sake-preference) · [Prescription](/ought-for-a-sake#sake-force) · [Where the sake word goes](/for-a-sake#attachment-sites) · [So that](/dependents#so-that) · [Why?](/fill-ask-jobs#why) · [A feeling word](/how-you-feel#feeling-word) · [The four urges](/how-you-feel#urges) · [How long the feeling lasts](/feelings#feeling-duration) · [Feeling with no object](/how-you-feel#feeling-no-object)
 
@@ -270,16 +270,16 @@ What makes the feeling guilt is the fault hinge on *your own* act. The feeling w
 >
 > "A pang of hurt that Alazun spoke; it will pass."
 
-Put the *act* in a `bl-` word after a fault hinge, not the person ([fault](/fault#fault)). *Guilty* is then *the wrong rests on that act*, and it leaves room for *Alazun did a wrong thing* without *Alazun is bad*.
+Put the *act* in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a fault hinge, not the person ([fault](/fault#fault)). *Guilty* is then *the wrong rests on that act*, and it leaves room for *Alazun did a wrong thing* without *Alazun is bad*.
 
 **Compare with:** owning a harm to someone else (*I'm sorry*) is [thanks and sorry](/thanks-and-sorry#saying-sorry), not a guilt feeling.
 
 ### Kill, feed, remove, prevent, persuade, introduce, show, create, excite {#cause-verbs}
-<!-- Agent summary: *make someone do X* verbs (*kill*, *feed*, *show*, *ensure* …) → the ordinary verb, the one it happens to as subject, the causer in a `bl-` word right after `thewom`: `zalazun vuzobul thewom blazozon.` = Azozon kills Alazun. Names swapped = causer swapped (`zalazun vezuyol thewom blazozon.` / `zazozon vezuyol thewom blalazun.`). Per English verb, the verb root changes; some rows add words (`vul`, a decision). *prevent*: `vul` on the verb + `thewom` = made it not happen (`zalazun vudurul vul thewom blazozon.`) vs your aim (`zuwen vowurol thovam blurl zalazun vudurul.`). *persuade* / *encourage* → holder + decision `thogem` / intention `thagor` + `thewom` (`zalazun theyomalazun thogem vowurol thewom blazozon.`). No `thewom`: *feed* a child `vevuyal`, *create* by work `vomodal`; a state during (*arrived tired*) = its own clause. *get someone to* by asking = tell + a stand-in, not `thewom`. The table has every row. -->
+<!-- Agent summary: *make someone do X* verbs (*kill*, *feed*, *show*, *ensure* …) → the ordinary verb, the one it happens to as subject, the causer in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `thewom`: `zalazun vuzobul thewom blazozon.` = Azozon kills Alazun. Names swapped = causer swapped (`zalazun vezuyol thewom blazozon.` / `zazozon vezuyol thewom blalazun.`). Per English verb, the verb root changes; some rows add words (`vul`, a decision). *prevent*: `vul` on the verb + `thewom` = made it not happen (`zalazun vudurul vul thewom blazozon.`) vs your aim (`zuwen vowurol thovam blurl zalazun vudurul.`). *persuade* / *encourage* → holder + decision `thogem` / intention `thagor` + `thewom` (`zalazun theyomalazun thogem vowurol thewom blazozon.`). No `thewom`: *feed* a child `vevuyal`, *create* by work `vomodal`; a state during (*arrived tired*) = its own clause. *get someone to* by asking = tell + a stand-in, not `thewom`. The table has every row. -->
 
 **Needs:** [Make someone do it](/cause#make) · [Decision](/want-and-decide#decision) · [So that](/dependents#so-that) · [Extra nouns](/hooks#extra-noun)
 
-English has a separate verb for *make someone do X* in many common cases: *kill* is *make die*, *feed* is *make eat*. Ageben has one way to say all of them. Keep the ordinary verb for what happens, with the one it happens to as its subject, and put the one who makes it happen in a `bl-` word right after **`thewom`** ([make](/cause#make)). Swap the two names and you swap who makes whom:
+English has a separate verb for *make someone do X* in many common cases: *kill* is *make die*, *feed* is *make eat*. Ageben has one way to say all of them. Keep the ordinary verb for what happens, with the one it happens to as its subject, and put the one who makes it happen in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after **`thewom`** ([make](/cause#make)). Swap the two names and you swap who makes whom:
 
 > `zalazun vezuyol thewom blazozon.`
 >
@@ -429,7 +429,7 @@ Two rows are stance words, which English says as a noun: an *assumption* is NOTI
 **Compare with:** a sake word names the sake that is met, so pick the one you mean: relatedness, competence, pleasure ([sakes](/sakes#sake-inventory)). A noun that says what someone did is a [free relative](say-people-places.md#free-relative-what).
 
 ### Biased, wishful thinking, overconfident {#biased}
-<!-- Agent summary: *biased* → a motive on the thinking: `zuwen thomam vevemel thudathom.` = I may be biased; name the sake if known, else unspecified `uda`. Someone else: `zazozon vevemel thudathom blwuzor.`; `blwuzor` (themself) = the stake is the thinker's own, and with no `bl-` word the stake is yours. *wishful thinking* → a want on the thinking: `zuwen thalom vevemel darl zalazun vowurol.` *overconfident* → CLUES bar on trust: `zuwen theyom zol gegowom.`; *underconfident* = `zuol` in place of `zol`. `thavewom` = to be honest. The motive says why the view is held, not how sure you are → MAY for a guess. -->
+<!-- Agent summary: *biased* → a motive on the thinking: `zuwen thomam vevemel thudathom.` = I may be biased; name the sake if known, else unspecified `uda`. Someone else: `zazozon vevemel thudathom blwuzor.`; `blwuzor` (themself) = the stake is the thinker's own, and with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word the stake is yours. *wishful thinking* → a want on the thinking: `zuwen thalom vevemel darl zalazun vowurol.` *overconfident* → CLUES bar on trust: `zuwen theyom zol gegowom.`; *underconfident* = `zuol` in place of `zol`. `thavewom` = to be honest. The motive says why the view is held, not how sure you are → MAY for a guess. -->
 
 **Needs:** [Motive](/for-a-sake#sake-preference) · [Want](/want-and-decide#want) · [MAY](/knowing#may) · [Speech manner](/tone-marks#speech-manner) · [Every bar](/stance-bars#which-bar) · [Whose stake](/for-a-sake#whose-stake) · [Themself](/pronouns#themself)
 
@@ -445,7 +445,7 @@ English *biased* says someone may hold a view because of what they want from it.
 | *underconfident* | `zazozon theyom zuol gegowom.` | less sure than the clues warrant |
 | *to be honest*, before owning a bias | `thavewom` | [speech manner](/tone-marks#speech-manner) |
 
-In the *someone else* rows, `blwuzor` says whose stake it is. A motive word with no `bl-` word is about your own stake, so `zazozon vevemel thudathom.` would say Azozon's view serves a stake of yours. `blwuzor` is the *themself* pointer: it points back to Azozon, the one doing the thinking ([whose stake](/for-a-sake#whose-stake)).
+In the *someone else* rows, `blwuzor` says whose stake it is. A motive word with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is about your own stake, so `zazozon vevemel thudathom.` would say Azozon's view serves a stake of yours. `blwuzor` is the *themself* pointer: it points back to Azozon, the one doing the thinking ([whose stake](/for-a-sake#whose-stake)).
 
 > `zazozon vevemel thudathom blwuzor.`
 >
@@ -491,7 +491,7 @@ English *because* and *if* can hide whether you claim the *if* / *because* part 
 
 English *If he'd left, the door would still be locked* is not this hinge. Write it with `hunom`, the [*as-of*](/as-of#as-of) word for a moment you don't claim as real. Its gloss is *as-of.bookmark*: like a bookmark, it holds a place without recording anything there, and this page calls such a moment a bookmark. Add [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*).
 
-A sentence can need both: *If it rains, the 22 July tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
+A sentence can need both: *If it rains, the 22 July tab still stands* has `thohem`, and a date in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word of an *as-of* word.
 
 > `zohel galewul haram theyom blral hunom blarl zalazun vudurul.`
 >
@@ -653,11 +653,11 @@ You can add more than one of these words to a sentence. Start with how often, th
 **Compare with:** to say how you know a general claim, put a channel on it ([channels on a generalization](/usually-vs-must#general-claims)). English *habit* when a cue produces the act is [habit](#habit).
 
 ### Habit, triggered by {#habit}
-<!-- Agent summary: *habit / triggered by* → several jobs; say which. Cue produces the act → `thewom` right before the hinge, cue in the hinge's `bl-` word: `thahum` = the cue is a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = cue not claimed (`zazozon vowurol thewom thohem blerulal.`). No `thewom` = the reason only, nothing on how it leads to the act (`zazozon vowurol thahum blerulal.`). Other jobs: how often `hual` / `huam`; only when = occasion + `hal`; kind of person = reach vowel on the label, not CAUSE; used to = `hual` + `helam`; no outside cue = CAUSE with the doer resumed; a chosen if-then = `thagom` + `thohem`. -->
+<!-- Agent summary: *habit / triggered by* → several jobs; say which. Cue produces the act → `thewom` right before the hinge, cue in the hinge's `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `thahum` = the cue is a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = cue not claimed (`zazozon vowurol thewom thohem blerulal.`). No `thewom` = the reason only, nothing on how it leads to the act (`zazozon vowurol thahum blerulal.`). Other jobs: how often `hual` / `huam`; only when = occasion + `hal`; kind of person = reach vowel on the label, not CAUSE; used to = `hual` + `helam`; no outside cue = CAUSE with the doer resumed; a chosen if-then = `thagom` + `thohem`. -->
 
 **Needs:** [CAUSE](/cause#mechanism) · [Because](/because-and-iff#choosing-a-hinge) · [If](/causation#if) · [Always](/restrictors) · [Only when](/restrictors) · [How a label holds](/label-reach#how-firmly-a-kind-holds) · [Used to](say-tense.md#used-to) · [PLAN](/intention#plan-predict)
 
-English *habit*, *I have a habit of* and *triggered by* cover several things, among them how often the act repeats, what cues it, and whether that is who you are. Say the one you mean. When a cue is how the act is produced, put **`thewom`** (CAUSE) right before the hinge, and the cue in the hinge's `bl-` word. The hinge is `thahum` when the cue is a fact, and `thohem` when you don't claim it holds.
+English *habit*, *I have a habit of* and *triggered by* cover several things, among them how often the act repeats, what cues it, and whether that is who you are. Say the one you mean. When a cue is how the act is produced, put **`thewom`** (CAUSE) right before the hinge, and the cue in the hinge's `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. The hinge is `thahum` when the cue is a fact, and `thohem` when you don't claim it holds.
 
 | English | Ageben |
 |---------|---------|
@@ -717,7 +717,7 @@ English *I hope X will happen* is two claims: you want it, and you expect it. **
 ## Judging and helping {#judging}
 
 ### Important, useful, helpful, benefit, satisfy, upset {#sake-words}
-<!-- Agent summary: *useful* / *important* / *benefit* → name the sake served. Sake word on `/ɡ/` after a noun that is yours (`zanal guwatham.`); on `/w/` before `goyom` for a thing that isn't (`zanal wuwatham goyom.`). Met ending = how long the payoff lasts: `-l` lasting (`wurothal goyom` important), `-m` for a while (`wurotham goyom` meaningful; `-m` when unsure), `-r` immediate. Unmet: `wurothum goyom` pointless. On `/th/` with no noun, an act met a sake of yours: `thewatham.` glad to help, `thawetham.` thanks; a `bl-` word right after names whose sake when it isn't yours (`zazozon vowurol thawetham blalazun.` benefits Alazun; `thawetham blawan` satisfies the listener). Ranks: `zol` for *more important than* / *advantage* (`zonal zezuyol zol gurothal.`, `zazozon zalazun zol gozuyel.`); ties with `zoel`: `hwuvol zoel` + scale meets a requirement, `thudatham zoel` enough for a need. *Upset* = feeling word `wawethumar goyom` (`zonal wawethumar goyom.`); for someone else, keep urge `a` and add a `bl-` word after `goyom` for whose stake it is; the feeling stays yours (`zonal wawethumam goyom blazozon.`). *Too* / *enough* → sake bar. Bare *good* / *nice*: no root → a met sake. -->
+<!-- Agent summary: *useful* / *important* / *benefit* → name the sake served. Sake word on `/ɡ/` after a noun that is yours (`zanal guwatham.`); on `/w/` before `goyom` for a thing that isn't (`zanal wuwatham goyom.`). Met ending = how long the payoff lasts: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} lasting (`wurothal goyom` important), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for a while (`wurotham goyom` meaningful; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} immediate. Unmet: `wurothum goyom` pointless. On `/th/` with no noun, an act met a sake of yours: `thewatham.` glad to help, `thawetham.` thanks; a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after names whose sake when it isn't yours (`zazozon vowurol thawetham blalazun.` benefits Alazun; `thawetham blawan` satisfies the listener). Ranks: `zol` for *more important than* / *advantage* (`zonal zezuyol zol gurothal.`, `zazozon zalazun zol gozuyel.`); ties with `zoel`: `hwuvol zoel` + scale meets a requirement, `thudatham zoel` enough for a need. *Upset* = feeling word `wawethumar goyom` (`zonal wawethumar goyom.`); for someone else, keep urge `a`{data-form=form.vowelSeries.open} and add a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `goyom` for whose stake it is; the feeling stays yours (`zonal wawethumam goyom blazozon.`). *Too* / *enough* → sake bar. Bare *good* / *nice*: no root → a met sake. -->
 
 **Needs:** [Sake inventory](/sakes#sake-inventory) · [Met](/sakes#time-horizon-endings-on-met) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [How long the feeling lasts](/feelings#feeling-duration) · [Whose stake](/feelings#feeling-whose-stake) · [Thanks and sorry](/thanks-and-sorry#saying-thanks) · [Bars](/bars#bars)
 
@@ -737,7 +737,7 @@ Where the word goes depends on whose the thing is. For something of yours, put i
 >
 > "The book serves competence."
 
-On a met word, the ending says when the payoff comes: `-l` is lasting, `-m` is *for a while*, and `-r` is immediate. Use `-m` when you aren't sure. The ending is the difference between *important*, `wurothal goyom`, and *meaningful*, `wurotham goyom`. With the unmet vowel, `wurothum goyom` says the thing detracts from purpose, which is *pointless*.
+On a met word, the ending says when the payoff comes: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is lasting, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *for a while*, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is immediate. Use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you aren't sure. The ending is the difference between *important*, `wurothal goyom`, and *meaningful*, `wurotham goyom`. With the unmet vowel, `wurothum goyom` says the thing detracts from purpose, which is *pointless*.
 
 > `zonal wurothal goyom.`
 >
@@ -760,9 +760,9 @@ On a met word, the ending says when the payoff comes: `-l` is lasting, `-m` is *
 | *suitable* / *appropriate* (for a need) | `guwatham` or `thudatham zoel` | met, or enough for the need |
 | *more important than* | `zol` between the nouns, then `gurothal` | rank on the lasting met sake |
 | *upset* | `wawethumar goyom` | relatedness, unmet; you stay with it; a wave that will pass |
-| *upset for someone* | `wawethumam goyom` + a `bl-` word | their relatedness, unmet; you stay with it ([whose stake](/feelings#feeling-whose-stake)) |
+| *upset for someone* | `wawethumam goyom` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | their relatedness, unmet; you stay with it ([whose stake](/feelings#feeling-whose-stake)) |
 
-A sake word on `/th/` with no noun beside it says an act met a sake of yours: `thewatham.` is beneficence (*glad to help*), and `thawetham.` is the thanks. When the sake is someone else's, put that person in `/b/`, in a `bl-` word right after the sake word. That gives *benefit*, and it gives *satisfy* with the listener in the `bl-` word (`thawetham blawan`).
+A sake word on `/th/` with no noun beside it says an act met a sake of yours: `thewatham.` is beneficence (*glad to help*), and `thawetham.` is the thanks. When the sake is someone else's, put that person in `/b/`, in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word. That gives *benefit*, and it gives *satisfy* with the listener in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`thawetham blawan`).
 
 > `zazozon vowurol thawetham blalazun.`
 >
@@ -786,7 +786,7 @@ A sake word on `/th/` with no noun beside it says an act met a sake of yours: `t
 
 *Satisfy* a requirement and the second form of *suitable* are ties with `zoel` against a bar. `hwuvol zoel` ties the thing with what the rules require: `zohahal hwuvol zoel gabobem.` is *the house is as strong as the rules require*. `thudatham zoel` ties it with what a need calls for.
 
-*Upset* is a feeling word: a sake word with an urge and a duration added at its end. `wawethumar goyom` is unmet relatedness with the urge `a`, staying with it, and `-r` for a wave that will pass:
+*Upset* is a feeling word: a sake word with an urge and a duration added at its end. `wawethumar goyom` is unmet relatedness with the urge `a`{data-form=form.vowelSeries.open}, staying with it, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a wave that will pass:
 
 > `zonal wawethumar goyom.`
 >
@@ -794,7 +794,7 @@ A sake word on `/th/` with no noun beside it says an act met a sake of yours: `t
 >
 > "Upset about the memo, a wave that will pass."
 
-For *upset for someone*, keep the urge `a` and add a `bl-` word after `goyom` for the person whose relatedness is unmet: after `a` the `bl-` word names whose stake it is, and the feeling is still yours ([whose stake](/feelings#feeling-whose-stake)).
+For *upset for someone*, keep the urge `a`{data-form=form.vowelSeries.open} and add a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `goyom` for the person whose relatedness is unmet: after `a`{data-form=form.vowelSeries.open} the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names whose stake it is, and the feeling is still yours ([whose stake](/feelings#feeling-whose-stake)).
 
 > `zonal wawethumam goyom blazozon.`
 >
@@ -829,7 +829,7 @@ For *incorrect*, say the positive word, `gegugel` (*correct*), and close it with
 >
 > "What was said is wrong." (it isn't correct)
 
-For *morally wrong*, use fault. `thahul` is the *because* hinge with `-l`, and it says the reason after it broke a rule that whoever acted could have kept: `zazozon vudurul thahul blarl zalazun vezuyol.` is *Azozon left because Alazun spoke, and Alazun was wrong to*. For *bad for someone*, put an unmet sake word after the act, with a `bl-` word for whose sake it is. `thawethum blalazun` says the act detracted from Alazun's sake.
+For *morally wrong*, use fault. `thahul` is the *because* hinge with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and it says the reason after it broke a rule that whoever acted could have kept: `zazozon vudurul thahul blarl zalazun vezuyol.` is *Azozon left because Alazun spoke, and Alazun was wrong to*. For *bad for someone*, put an unmet sake word after the act, with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word for whose sake it is. `thawethum blalazun` says the act detracted from Alazun's sake.
 
 *Badly* ranks the manner under a bar: the doer, then `thubom zuol hegugel`, *less correctly than usual*.
 
@@ -846,7 +846,7 @@ For *morally wrong*, use fault. `thahul` is the *because* hinge with `-l`, and i
 **Compare with:** *bad*, *terrible* and the other bare words of judgment have no root. For them, use an unmet sake, a rank against a bar, or a specific content root.
 
 ### Deserve, earn, entitled {#deserve}
-<!-- Agent summary: *deserve* → name the ground. Fair: the giving sentence + `hulurom thudathem` (`zalazun demebol vewal bazozon hulurom thudathem.`); the one who deserves is the receiver on `/b/`, not the subject. By right to a thing: the same giving sentence + `hwuvol`, the rules require (`zalazun demebol vewal bazozon hwuvol.`). Entitled to an act: the person as subject + `hwuval`, the rules allow (`zazozon vowurol hwuval.`). Earned: the effort as the verb, then `heham` + `bl-` what it was exchanged for (`zazozon veruvol heham blemebol.`). *Deserving* with no ground: no word. *Fair* alone: `gulurom`. -->
+<!-- Agent summary: *deserve* → name the ground. Fair: the giving sentence + `hulurom thudathem` (`zalazun demebol vewal bazozon hulurom thudathem.`); the one who deserves is the receiver on `/b/`, not the subject. By right to a thing: the same giving sentence + `hwuvol`, the rules require (`zalazun demebol vewal bazozon hwuvol.`). Entitled to an act: the person as subject + `hwuval`, the rules allow (`zazozon vowurol hwuval.`). Earned: the effort as the verb, then `heham` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} what it was exchanged for (`zazozon veruvol heham blemebol.`). *Deserving* with no ground: no word. *Fair* alone: `gulurom`. -->
 
 **Needs:** [Prescription](/ought-for-a-sake#sake-force) · [Requirement](/permission-consent#requirement) · [Permission](/permission-consent#permission) · [Exchange](/relations#exchange) · [Adverbs `/h/`](/clause#adverbs-h)
 
@@ -869,7 +869,7 @@ The first two rows are one giving sentence with two different endings. English m
 
 Here `hulurom` (*fairly*) and `thudathem` say the giving ought to happen, in fairness. End the sentence with `hwuvol` in their place, and the rules require the giving: `zalazun demebol vewal bazozon hwuvol.` is *deserves* by right. For *entitled to* do something, the person is the subject and the word is `hwuval`: `zazozon vowurol hwuval.` is *the rules allow Azozon to walk*.
 
-*Earned* names the effort and what it was exchanged for. The effort is the verb, and `heham` (*in exchange for*) takes the thing in a `bl-` word:
+*Earned* names the effort and what it was exchanged for. The effort is the verb, and `heham` (*in exchange for*) takes the thing in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word:
 
 > `zazozon veruvol heham blemebol.`
 >
@@ -932,7 +932,7 @@ With `thomamalazun` in place of `theyomalazun`, you are guessing that Alazun kne
 
 *Mock* and *scorn* both start from the ridicule, `zazozon dalazun vadomum.` *Mock* adds that Azozon means it to hurt, and *scorn* adds Azozon's contempt for Alazun.
 
-Other rows add a verdict. *Neglect* and *crime* (which rule) end in `uom` and a rule word, for an act that goes against the rules. *Crime* (to blame) and *abuse* use the fault hinge `thahul`. *Greedy* ranks the person over a sake bar with `zol`. *Exploit* puts an unmet sake word after an exchange, with a `bl-` word for the person it costs:
+Other rows add a verdict. *Neglect* and *crime* (which rule) end in `uom` and a rule word, for an act that goes against the rules. *Crime* (to blame) and *abuse* use the fault hinge `thahul`. *Greedy* ranks the person over a sake bar with `zol`. *Exploit* puts an unmet sake word after an exchange, with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word for the person it costs:
 
 > `zalazun demebol vewal bazozon heham blodel thudathum blalazun.`
 >
@@ -940,7 +940,7 @@ Other rows add a verdict. *Neglect* and *crime* (which rule) end in `uom` and a 
 >
 > "Azozon exploited Alazun." (Alazun gave Azozon the medal for a strawberry, at a cost to Alazun)
 
-A verdict on a person is a label with a reach vowel: the vowel after a mid-word `th` that says how much of a person's scenes the label covers, where a scene is one situation the person is in. The rows read *as a type* have it: `vudayutham`, `venemutham`, `vuvuvuthal`, `guhuyetham`, `gavozutham`. Compare `zazozon vudayum.`, which says only that Azozon breaks the law, with `zazozon vudayutham.`, *Azozon breaks the law, as a type*.
+A verdict on a person is a label with a reach vowel: the vowel after a mid-word `th`{data-form=form.wordMark.reachSeam} that says how much of a person's scenes the label covers, where a scene is one situation the person is in. The rows read *as a type* have it: `vudayutham`, `venemutham`, `vuvuvuthal`, `guhuyetham`, `gavozutham`. Compare `zazozon vudayum.`, which says only that Azozon breaks the law, with `zazozon vudayutham.`, *Azozon breaks the law, as a type*.
 
 The remaining rows have no holder and no verdict. *Break the law* and *betray* are plain verbs. *Truthful* denies the untruth: `zezuyol genumul gul.` for what was said, and `zazozon venumul hal.` for a person who never says anything untrue.
 
@@ -1128,35 +1128,35 @@ A DECISION with `thenam` is the choice as it stood then:
 ## Feelings: when and why {#feelings}
 
 ### From an English emotion word {#emotion-lookup}
-<!-- Agent summary: English emotion word → a feeling word built from the need (sake), met / unmet, and the pull (urge); last letter = duration. Rows are typical builds, not definitions: another sake or urge may fit. Forms have no object; duration stays `-m` unless it is the point. `thomam` first for what hasn't happened yet: `thomam thobathumum` afraid, `thomam thuwathurur` anxious, `thomam thurothamem` hopeful. Six rows are unmet relatedness (`awe`); one letter apart: `thawethumel` resentful (urge `e`, at someone) vs `thawethumul` contempt (urge `u`, away from them). `+ bl-` rows usually name someone after the word: `thawethumel blazozon.` resentful, `thewathumom blazozon.` guilty, `thawethumaom blazozon.` appeasing, `thawethamom blazozon.` grateful. Someone else's need: the `bl-` word after `a`, `ae`, `ue` names whose stake, not a landmark. The table has every row. -->
+<!-- Agent summary: English emotion word → a feeling word built from the need (sake), met / unmet, and the pull (urge); last letter = duration. Rows are typical builds, not definitions: another sake or urge may fit. Forms have no object; duration stays `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unless it is the point. `thomam` first for what hasn't happened yet: `thomam thobathumum` afraid, `thomam thuwathurur` anxious, `thomam thurothamem` hopeful. Six rows are unmet relatedness (`awe`); one letter apart: `thawethumel` resentful (urge `e`{data-form=form.vowelSeries.front}, at someone) vs `thawethumul` contempt (urge `u`{data-form=form.vowelSeries.close}, away from them). `+ bl-` rows usually name someone after the word: `thawethumel blazozon.` resentful, `thewathumom blazozon.` guilty, `thawethumaom blazozon.` appeasing, `thawethamom blazozon.` grateful. Someone else's need: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, `ue`{data-form=form.vowelSeries.closeFront} names whose stake, not a landmark. The table has every row. -->
 
 **Needs:** [A feeling word](/how-you-feel#feeling-word) · [The four urges](/how-you-feel#urges) · [Who the urge points at](/how-you-feel#urge-landmark) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration)
 
-English names a feeling with one word. In Ageben you build the word from the need (a sake), whether it is met, and the pull (an urge), and its last letter says how long the feeling lasts. Read `thawethumel` in that order: relatedness (`awe`), unmet (`u`), able to change (`m`), aimed at someone (`e`), settled in (`-l`).
+English names a feeling with one word. In Ageben you build the word from the need (a sake), whether it is met, and the pull (an urge), and its last letter says how long the feeling lasts. Read `thawethumel` in that order: relatedness (`awe`), unmet (`u`{data-form=form.vowelSeries.close}), able to change (`m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}), aimed at someone (`e`{data-form=form.vowelSeries.front}), settled in (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}).
 
-Each row below is a *typical* build, not a definition: the same English word can take another sake or another urge, so pick the one that fits. The forms have no object, and they leave the duration at `-m` unless the duration is part of the point. A row marked `+ bl-` usually names someone in a `bl-` word after it.
+Each row below is a *typical* build, not a definition: the same English word can take another sake or another urge, so pick the one that fits. The forms have no object, and they leave the duration at `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unless the duration is part of the point. A row marked `+ bl-` usually names someone in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it.
 
 | English | Typical build | Ageben |
 |---------|---------------|--------|
 | *angry* | autonomy unmet, can be changed; push back | `thunathumuom` |
-| *resentful* | relatedness unmet; aimed at someone; settled in | `thawethumel` + `bl-` |
-| *contempt*, *scornful* | relatedness unmet; move away from someone; settled in | `thawethumul` + `bl-` |
+| *resentful* | relatedness unmet; aimed at someone; settled in | `thawethumel` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
+| *contempt*, *scornful* | relatedness unmet; move away from someone; settled in | `thawethumul` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *afraid* | MAY + physical unmet; move away | `thomam thobathumum` |
 | *anxious* | MAY + competence unmet, passing; move away; a wave | `thomam thuwathurur` |
 | *frozen* | physical unmet; held on the spot; a wave | `thobathumaer` |
 | *sad*, *grieving* | relatedness unmet for good; let go; settled in | `thawethulual` |
 | *lonely* | relatedness unmet, can be changed; turn to someone | `thawethumoem` |
 | *ashamed* | relatedness unmet; move away | `thawethumum` |
-| *guilty* | beneficence unmet, can be changed; make it right | `thewathumom` + `bl-` |
-| *appeasing* | relatedness unmet; keep the peace | `thawethumaom` + `bl-` |
+| *guilty* | beneficence unmet, can be changed; make it right | `thewathumom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
+| *appeasing* | relatedness unmet; keep the peace | `thawethumaom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *uneasy* | a sake unmet; cannot tell which way it pulls | `thudathumuem` |
 | *proud* | competence met; turn to someone to show it, or stay in it | `thuwathamoem`, `thuwathamam` |
-| *grateful* | relatedness met; thank someone, or give back | `thawethamem`, `thawethamom` + `bl-` |
+| *grateful* | relatedness met; thank someone, or give back | `thawethamem`, `thawethamom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *content* | pleasure met; stay in it; settled in | `thodethamal` |
 | *moved* | relatedness met; stay in it; a wave | `thawethamar` |
 | *hopeful* | MAY + purpose met; go after it | `thomam thurothamem` |
 
-To learn the table, group the rows by what they share. Six are unmet relatedness: *resentful*, *contempt*, *sad*, *lonely*, *ashamed*, and *appeasing*. Two of those are one letter apart: `thawethumel` (*resentful*) has the urge `e`, at someone, and `thawethumul` (*contempt*) has `u`, away from them. Three rows start with `thomam`, [MAY](/knowing#may), because fear, worry, and hope are about something that hasn't happened yet: *afraid*, *anxious*, and *hopeful*.
+To learn the table, group the rows by what they share. Six are unmet relatedness: *resentful*, *contempt*, *sad*, *lonely*, *ashamed*, and *appeasing*. Two of those are one letter apart: `thawethumel` (*resentful*) has the urge `e`{data-form=form.vowelSeries.front}, at someone, and `thawethumul` (*contempt*) has `u`{data-form=form.vowelSeries.close}, away from them. Three rows start with `thomam`, [MAY](/knowing#may), because fear, worry, and hope are about something that hasn't happened yet: *afraid*, *anxious*, and *hopeful*.
 
 Here are four of the `+ bl-` rows as sentences:
 
@@ -1184,14 +1184,14 @@ Here are four of the `+ bl-` rows as sentences:
 >
 > "I feel connected, and I want to give back to Azozon." (grateful)
 
-**Compare with:** when the need is someone else's, the `bl-` word after `a`, `ae`, or `ue` names [whose stake](/feelings#feeling-whose-stake) it is, not a landmark.
+**Compare with:** when the need is someone else's, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, or `ue`{data-form=form.vowelSeries.closeFront} names [whose stake](/feelings#feeling-whose-stake) it is, not a landmark.
 
 ### Mixed feelings {#mixed-feelings}
-<!-- Agent summary: An urge names the stronger pull. Two strong pulls (*torn*, *mixed feelings*) → two feeling words, one per urge, each with its own `bl-` word: `thawethumem blazozon thawethumum blazozon.` (urge `e` then urge `u`). One feeling word alone reports only the stronger pull; one word with `ue` = cannot tell which way it pulls. -->
+<!-- Agent summary: An urge names the stronger pull. Two strong pulls (*torn*, *mixed feelings*) → two feeling words, one per urge, each with its own `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `thawethumem blazozon thawethumum blazozon.` (urge `e`{data-form=form.vowelSeries.front} then urge `u`{data-form=form.vowelSeries.close}). One feeling word alone reports only the stronger pull; one word with `ue`{data-form=form.vowelSeries.closeFront} = cannot tell which way it pulls. -->
 
 **Needs:** [The four urges](/how-you-feel#urges) · [Who the urge points at](/how-you-feel#urge-landmark)
 
-An urge names the stronger pull. When two pulls are both strong, as in *torn* or *mixed feelings*, use two feeling words, one per urge. Each takes its own `bl-` word.
+An urge names the stronger pull. When two pulls are both strong, as in *torn* or *mixed feelings*, use two feeling words, one per urge. Each takes its own `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word.
 
 > `thawethumem blazozon thawethumum blazozon.`
 >
@@ -1199,9 +1199,9 @@ An urge names the stronger pull. When two pulls are both strong, as in *torn* or
 >
 > "Things with Azozon are strained. I want to have it out with them, and I want to get away from them."
 
-The two feeling words are one letter apart: the urge is `e` in the first, for having it out, and `u` in the second, for getting away. With one feeling word, you'd report only the stronger pull.
+The two feeling words are one letter apart: the urge is `e`{data-form=form.vowelSeries.front} in the first, for having it out, and `u`{data-form=form.vowelSeries.close} in the second, for getting away. With one feeling word, you'd report only the stronger pull.
 
-**Compare with:** one feeling word with `ue` says you cannot tell which way it pulls ([six more urges](/feelings#emotion-compose)).
+**Compare with:** one feeling word with `ue`{data-form=form.vowelSeries.closeFront} says you cannot tell which way it pulls ([six more urges](/feelings#emotion-compose)).
 
 ### When the stimulus happens {#emotion-stimulus-time}
 <!-- Agent summary: A feeling word = how you feel now; the stimulus can sit anywhere in time. Channel + offset right after `goyom`: the offset dates the stimulus (`blral` coming, `blrul` over), the channel says how you know it. Cost or payoff not yet happened → `thomam` before the feeling word. `zezuyol thomam wuwathurur goyom thebal blral.` (a reliable source) vs `zezuyol thomam wuwathurur goyom thaber blral.` (a hunch); over, no `thomam`: `zezuyol wawethumel goyom thevum blrul.` Over, its outcome still in effect → the stimulus as a clause, RESIDUE `haram` before its verb, the feeling word on the clause (`zalazun haram vudurul thawethumam.`); recurring → `hual` last, after `goyom` (`zezuyol wuwathurur goyom hual.`); did not happen → deny the event, feeling word on the clause: `zalazun vudurul vul thawethamam.`; only imagined → feeling word on `/w/` + `goyom`, then `zarl` + the sentence with NOTIONAL inside, which covers that sentence alone: `wawethumam goyom zarl zalazun theyum vudurul.` No object: `thomam thuwathurur thaber blral.` = the stimulus is real but unnamed (when it is, not what it is). -->
@@ -1315,7 +1315,7 @@ For a feeling you *would* have, as in *I'd be sad if Alazun left*, change `thena
 **Compare with:** [a stimulus you only imagine](#emotion-stimulus-time), where the feeling is real and you have it now.
 
 ### Cause is not target {#emotion-blame}
-<!-- Agent summary: The urge (with its `bl-` word) says where the feeling pulls, not who caused it; target and cause may differ. Cause → the because hinge after the feeling: `zezuyol wawethumem goyom blazozon thahum blerulal.` (aimed at Azozon, caused by the rain). `thahum` blames no one (`zonal wawethumel goyom blalazun thahum blarl zalazun vezuyol.`); fault `thahul` only when meant (`zonal wawethumel goyom blalazun thomam thahul blarl zalazun vezuyol.` = maybe Alazun was wrong to speak). After the hinge put an act, not the person. -->
+<!-- Agent summary: The urge (with its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word) says where the feeling pulls, not who caused it; target and cause may differ. Cause → the because hinge after the feeling: `zezuyol wawethumem goyom blazozon thahum blerulal.` (aimed at Azozon, caused by the rain). `thahum` blames no one (`zonal wawethumel goyom blalazun thahum blarl zalazun vezuyol.`); fault `thahul` only when meant (`zonal wawethumel goyom blalazun thomam thahul blarl zalazun vezuyol.` = maybe Alazun was wrong to speak). After the hinge put an act, not the person. -->
 
 **Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [Who the urge points at](/how-you-feel#urge-landmark) · [How long the feeling lasts](/feelings#feeling-duration) · [Because](/because-and-iff#choosing-a-hinge) · [Fault](/fault#fault) · [MAY](/knowing#may)
 
@@ -1344,7 +1344,7 @@ An urge says where the feeling *pulls* you. It doesn't say who *caused* it, and 
 After the hinge, put an *act*, as in `thahul blarl zalazun vezuyol`, not the person. A feeling can be aimed at Alazun, and blame goes on what Alazun did.
 
 ### Curious, confused, bored, awed, surprised {#understanding-feelings}
-<!-- Agent summary: *curious*, *interested*, *fascinated*, *confused*, *bored*, *awe* → feeling words on the understanding sake `owe`: on `/w/` before `goyom` about a thing (`zagalal wowethalael goyom.`), on `/th/` with no object (`thowetharar.` it clicked, `thowethural.` bored). *Bored by* a thing has urge `u` (wanting away); *bored* with no object has `a` (no pull to move). Surprise = the mirative on the clause, not a sake: `themem` it turns out (ordinary expectation; the form when unsure), `themel` amazed (firm expectation): `zalazun themem vudurul.` / `zalazun themel vudurul.` *Pleasantly surprised* = a met feeling + `themem` (`zewal wodethamar goyom themem.`). Novelty for its own sake → the pleasure sake; *bored* = unmet pleasure (nothing new to enjoy) or unmet understanding (nothing new to learn). The table has every row. -->
+<!-- Agent summary: *curious*, *interested*, *fascinated*, *confused*, *bored*, *awe* → feeling words on the understanding sake `owe`: on `/w/` before `goyom` about a thing (`zagalal wowethalael goyom.`), on `/th/` with no object (`thowetharar.` it clicked, `thowethural.` bored). *Bored by* a thing has urge `u`{data-form=form.vowelSeries.close} (wanting away); *bored* with no object has `a`{data-form=form.vowelSeries.open} (no pull to move). Surprise = the mirative on the clause, not a sake: `themem` it turns out (ordinary expectation; the form when unsure), `themel` amazed (firm expectation): `zalazun themem vudurul.` / `zalazun themel vudurul.` *Pleasantly surprised* = a met feeling + `themem` (`zewal wodethamar goyom themem.`). Novelty for its own sake → the pleasure sake; *bored* = unmet pleasure (nothing new to enjoy) or unmet understanding (nothing new to learn). The table has every row. -->
 
 **Needs:** [Sake inventory](/sakes#sake-inventory) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration) · [Feeling with no object](/how-you-feel#feeling-no-object) · [It turns out](/mirative#mirative)
 
@@ -1372,7 +1372,7 @@ The first eight rows are feeling words on the understanding root, `owe`. Six of 
 >
 > "In awe of the galaxy, held still by it, and the feeling has settled in."
 
-*It clicked* and *bored* with no object are on `/th/`, and each is a whole sentence. The two *bored* rows also differ in the urge: `wowethurul goyom` has `u`, wanting away from the thing, and `thowethural.` has `a`, no pull to move.
+*It clicked* and *bored* with no object are on `/th/`, and each is a whole sentence. The two *bored* rows also differ in the urge: `wowethurul goyom` has `u`{data-form=form.vowelSeries.close}, wanting away from the thing, and `thowethural.` has `a`{data-form=form.vowelSeries.open}, no pull to move.
 
 The last three rows use the mirative, a `/th/` word on the clause. Its ending says how firm the expectation was that the news overturned: `themem` for an ordinary expectation, and `themel` for a firm one. Use `themem` when you're unsure how firm it was.
 

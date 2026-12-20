@@ -49,7 +49,7 @@ A *by* phrase can name who acts, a tool, a place, something you pass, a deadline
 > "Azozon walks past a house."
 
 ### *for*
-<!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Who or what the act is meant for (a person: who benefits) = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho` on /th/; a noun's purpose = sake `tho` on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha` / `thu` on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
+<!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Who or what the act is meant for (a person: who benefits) = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} on /th/; a noun's purpose = sake `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
 
 *for* can mark who receives something, a swap, who or what an act is meant for, an outcome you aim at, a sake (something good for a person), a length of time, or what a sentence concerns.
 
@@ -59,10 +59,10 @@ A *by* phrase can name who acts, a tool, a place, something you pass, a deadline
 | swap (*a book for a hammer*) | **`heham`** + `/b/` | [Exchange](/relations#exchange) |
 | who or what the act is meant for (*cooks for Alazun*, *works for a money-bag*) | hook **`ol`** + `/b/` | [Hooks](/hooks#extra-noun) |
 | intended outcome, your own aim (*I practice for a race*) | **`thovam`** + `/b/` | [So that](/dependents#so-that) |
-| sake as reason (*I walk to feel connected*) | sake **`tho`** on `/th/` | [Motive](/for-a-sake#sake-preference) |
-| noun’s purpose (*my gift for relatedness*) | sake **`tho`** on `/ɡ/` | [Motive](/for-a-sake#sake-preference) |
+| sake as reason (*I walk to feel connected*) | sake **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** on `/th/` | [Motive](/for-a-sake#sake-preference) |
+| noun’s purpose (*my gift for relatedness*) | sake **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** on `/ɡ/` | [Motive](/for-a-sake#sake-preference) |
 | someone's sake (*for Alazun's sake*, *good for Alazun*) | sake word + `/b/` | [Whose stake](/for-a-sake#whose-stake) |
-| *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha` / `thu`** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
+| *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
 | duration (*for three hours*) | measure phrase | [Measure phrases](/measures-and-percent#measure-phrases) |
 | what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 
@@ -121,7 +121,7 @@ With a verb, ask whether the *to* part is the content of what someone tells or w
 > "I walk so that Alazun sits."
 
 ### *'s* / *of* {#of}
-<!-- Agent summary: *'s* / *of* → name the connection. In B's use, or B's turn or occasion = hook `om` + /b/ (`zodozel om blazozon veruvol.`); a family's = `om bluvayal golowon`; *personal* / *private* = `om bluwen`. Care of a person = `gabolem` + /b/. Legal ownership = `gegunum` + a `bl-` word. Social tie = tie root on /ɡ/ `-m` + /b/. Part / contents / material = `gobom` / `gadam` / `gulom` + /b/ (`zazozon dahebal gobom blalazun vayebel.`). Origin, or made from it = `gaham` + /b/. Someone's act = the act as a sentence, then its verb root in `-r`. *My* belonging + sake = sake `tha` / `thu` on /ɡ/. -->
+<!-- Agent summary: *'s* / *of* → name the connection. In B's use, or B's turn or occasion = hook `om` + /b/ (`zodozel om blazozon veruvol.`); a family's = `om bluvayal golowon`; *personal* / *private* = `om bluwen`. Care of a person = `gabolem` + /b/. Legal ownership = `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. Social tie = tie root on /ɡ/ `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + /b/. Part / contents / material = `gobom` / `gadam` / `gulom` + /b/ (`zazozon dahebal gobom blalazun vayebel.`). Origin, or made from it = `gaham` + /b/. Someone's act = the act as a sentence, then its verb root in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. *My* belonging + sake = sake `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} on /ɡ/. -->
 
 English *'s* and *of* join two nouns and cover many connections. In Ageben you name the connection: use, care, legal ownership, a social tie, a part, contents, material, origin, or an act.
 
@@ -129,15 +129,15 @@ English *'s* and *of* join two nouns and cover many connections. In Ageben you n
 |--------------|------------|-------|
 | in B's use (*Azozon's dog*, *my house*, *my seat*), B's turn or occasion (*Azozon's birthday*) | hook **`om`** + `/b/` | [Whose](/social-ties#genitive) |
 | care of a person (*Azozon's patient*) | **`gabolem`** + `/b/` | [Social relations](/social-ties#social-relations) |
-| legal ownership (*the dog Azozon owns*) | **`gegunum`** + a `bl-` word | [Whose](/social-ties#genitive) |
-| social tie (*Azozon's friend*) | tie root on `/ɡ/` `-m` + `/b/` | [Social relations](/social-ties#social-relations) |
+| legal ownership (*the dog Azozon owns*) | **`gegunum`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | [Whose](/social-ties#genitive) |
+| social tie (*Azozon's friend*) | tie root on `/ɡ/` `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + `/b/` | [Social relations](/social-ties#social-relations) |
 | part / contents / material (*a hand of Alazun*, *a teapot of tea*) | **`gobom`** / **`gadam`** / **`gulom`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | origin (*Alazun of the city*, *the sound of the drums*) | **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | made from it, not about it (*a transcript of the speech*) | origin **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
-| someone's act (*Azozon's walk*, *the monkey's tricks*) | the act as a sentence, then its verb root in `-r` | [Someone's act](say-people-places.md#someones-act) |
+| someone's act (*Azozon's walk*, *the monkey's tricks*) | the act as a sentence, then its verb root in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | [Someone's act](say-people-places.md#someones-act) |
 | a family's (*the Olowon family's house*) | hook **`om`** + the family with its name: `om bluvayal golowon` | [Whose](/social-ties#genitive), [multipart names](/proper-names#multipart-names) |
 | *personal* / *private* (*a personal matter*) | hook **`om`** + the owner: `om bluwen` | [Whose](/social-ties#genitive) |
-| *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha` / `thu`** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
+| *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
 
 *Azozon's dog* and *Alazun's hand* look alike in English. The dog is in Azozon's use, so it takes `om`. The hand is a part of Alazun, so it takes `gobom`:
 
@@ -153,7 +153,7 @@ English *'s* and *of* join two nouns and cover many connections. In Ageben you n
 >
 > "Azozon sees one of Alazun's hands."
 
-When the point is who legally owns the dog, use `gegunum` with the owner in a `bl-` word:
+When the point is who legally owns the dog, use `gegunum` with the owner in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word:
 
 > `zodozel gegunum blazozon veruvol.`
 >
@@ -162,7 +162,7 @@ When the point is who legally owns the dog, use `gegunum` with the owner in a `b
 > "The dog Azozon owns runs."
 
 ### *about*
-<!-- Agent summary: *about* → pick the job. What one sentence concerns (*talks about*, *as for*) = `hehugom` + /b/ (`zazozon vezuyol hehugom blalazun bahelan.`). A thing about X = `gehugom` + /b/ right after the noun (`zazozon danal gehugom blalazun vayebel.`). *Now, about X* = /x/ + the noun (`xazozon`). What was said = stand-in `darl`. Approximate amount = number `-m`; approximate clock = clock `-m`; roughly the words = approximate quote, span `~`. Place (*walks about the house*) = hook `am` (*amid*) or `uel` (*through*), not topic. -->
+<!-- Agent summary: *about* → pick the job. What one sentence concerns (*talks about*, *as for*) = `hehugom` + /b/ (`zazozon vezuyol hehugom blalazun bahelan.`). A thing about X = `gehugom` + /b/ right after the noun (`zazozon danal gehugom blalazun vayebel.`). *Now, about X* = /x/ + the noun (`xazozon`). What was said = stand-in `darl`. Approximate amount = number `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; approximate clock = clock `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; roughly the words = approximate quote, span `~`. Place (*walks about the house*) = hook `am` (*amid*) or `uel` (*through*), not topic. -->
 
 *about* has three kinds of job. In the first four rows it names a subject: what a sentence concerns, what a thing is about, a new topic, or what was said. In the next three it means *roughly*, and in the last it names a place.
 
@@ -172,12 +172,12 @@ When the point is who legally owns the dog, use `gegunum` with the owner in a `b
 | a thing about X (*a book about Azozon*) | **`gehugom`** + `/b/` right after the noun | [Of relations](/of-relations#of-relations), [about and as for](say-people-places.md#as-for) |
 | now, about (*now, about Azozon*; *speaking of Azozon*) | `/x/` + the noun: **`xazozon`** | [Topic](/topic#topic) |
 | what was said (*tells that the dog runs*) | stand-in **`darl`** (often `/d/`) | [Dependent clauses](/dependents#dependent-clauses) |
-| approximate amount (*about three*) | number `-m` (`~`) | [Number endings](/number-markers#number-endings) |
-| approximate clock (*around 15:30*) | clock `-m` | [Time](/digit-strings#time) |
+| approximate amount (*about three*) | number `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`~`) | [Number endings](/number-markers#number-endings) |
+| approximate clock (*around 15:30*) | clock `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | [Time](/digit-strings#time) |
 | roughly the words (*something like “…”*) | approximate quote: span **`~`** | [Exact, approximate, proper](/spans#when-required) |
 | place (*walks about the house*) | hook **`am`** (*amid*) or **`uel`** (*through*), not topic | [Hooks](/hooks#extra-noun) |
 
-`hehugom` and `gehugom` have the same root and different first letters. With `h`, the word says what the sentence concerns. With `g`, it comes right after a noun and says what that thing is about:
+`hehugom` and `gehugom` have the same root and different first letters. With `h`{data-form=form.roleLetter.adverb}, the word says what the sentence concerns. With `g`{data-form=form.roleLetter.adjective}, it comes right after a noun and says what that thing is about:
 
 > `zazozon vezuyol hehugom blalazun bahelan.`
 >
@@ -192,7 +192,7 @@ When the point is who legally owns the dog, use `gegunum` with the owner in a `b
 > "Azozon sees a book about Alazun."
 
 ### *as*
-<!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`; falls short = reverse rank `ue`; *as … as possible* = ABIL bar `hodaxal` + tie `oe`. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; graded = /w/ before `hewem`, exact match = `wuhuram hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
+<!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`{data-form=parser.RANK_SERIES.equalRank}; falls short = reverse rank `ue`{data-form=none}; *as … as possible* = ABIL bar `hodaxal` + tie `oe`{data-form=parser.RANK_SERIES.equalRank}. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; graded = /w/ before `hewem`, exact match = `wuhuram hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
 
 Find the job *as* does in your sentence. The rows go in this order: what someone is (a kind, or the same one); *as* before a second sentence (same time, reason, grounds); degree; *as for*; a role; resemblance; and last *as if* and *as of*.
 
@@ -203,12 +203,12 @@ Find the job *as* does in your sentence. The rows go in this order: what someone
 | same time (*as Alazun walks*) | **`herom blarl`** | [Dependent clauses](/dependents#dependent-clauses) |
 | reason / since (*as Alazun walks*) | **`thahum blarl`** | [Because](/because-and-iff#choosing-a-hinge) |
 | grounds (*as the sky is gray, it will rain*) | **`theyom blarl`** / **`thubom blarl`** | [Evidence clause](/evidentiality#evidence-clause) |
-| equal degree (*as sleepy as*) | equative **`oe`** | [Equatives](/comparatives#equatives) |
-| falls short (*not as sleepy as*) | reverse rank **`ue`** | [Reverse rank](/comparative-arity#full-comparative-arity) |
-| most that can be done (*as fast as possible*, *as small as you can*) | ABIL bar **`hodaxal`** + tie **`oe`** | [Every bar](/stance-bars#limits-and-hopes) |
+| equal degree (*as sleepy as*) | equative **`oe`{data-form=parser.RANK_SERIES.equalRank}** | [Equatives](/comparatives#equatives) |
+| falls short (*not as sleepy as*) | reverse rank **`ue`{data-form=none}** | [Reverse rank](/comparative-arity#full-comparative-arity) |
+| most that can be done (*as fast as possible*, *as small as you can*) | ABIL bar **`hodaxal`** + tie **`oe`{data-form=parser.RANK_SERIES.equalRank}** | [Every bar](/stance-bars#limits-and-hopes) |
 | what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 | role one acts in (*as a teacher, I …*) | role compound on `/h/`: `hwozeduyol` | [Acting as](/role-parts#acting-as) |
-| not in that role (*not as a teacher*, off duty) | reach `uo` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
+| not in that role (*not as a teacher*, off duty) | reach `uo`{data-form=form.vowelSeries.closeBack} on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
 | resemblance (*walks as / like a duck*) | **`hewem`** + `/b/` | [Likeness](/relations#likeness) |
 | how close (*exactly like*, *a bit like*) | `/w/` before **`hewem`**: `wuhuram hewem bladozal` (*exactly*), `wamezem hewem bladozal` (*a bit*) | [Exactly like](/relations#exactly-like), [likeness](/relations#likeness), [degree words](/very-and-slightly#grading-a-quality) |
 | resemblance to an event (*walks the way a duck swims*, *as a hand moves through hair*) | **`hewem blarl`** + the event | [Likeness](/relations#likeness) |
@@ -289,7 +289,7 @@ A guard you fight is an opponent, so *against a guard* takes `uol`. Rain is a no
 Each row in the tables below is one English word, with the form that says it and the section that teaches it.
 
 ### Place and path {#place-path}
-<!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual blohahal veruvol al bledavol.` runs into; `zagayul al blabahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th` + `o` + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al blohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el blar` / `el blal` / `el blual` / `el blur`; anywhere = `el bler`. -->
+<!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual blohahal veruvol al bledavol.` runs into; `zagayul al blabahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th`{data-form=form.wordMark.reachSeam} + `o`{data-form=form.forceVowel.rankMore} + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al blohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el blar` / `el blal` / `el blual` / `el blur`; anywhere = `el bler`. -->
 
 Three kinds of word appear many times in this table. A hook with the place in `/b/` says in, on, near, among, through or off (`al`, `ael`, `em`, `am`, `uel`, `ul`). A gravity or direction word says above, under, behind or in front. A word for a path or a far side, with its landmark, says along, past, opposite or beyond (`herahom`, `hegalom`, `havunam`, `huzurum`).
 
@@ -303,7 +303,7 @@ Three kinds of word appear many times in this table. A hook with the place in `/
 | *over* (*a cloth over the table*: the landmark's face as the setting) | hook **`aem`** + `/b/`; plain height (*above the table*) is gravity **`habuhol`** | [Hooks](/extra-noun-hooks#extra-noun-intermediate), [Gravity](/viewpoint#gravity) |
 | *under* / *below* / *beneath* / *underneath* (*sleeps under the tree*) | gravity down **`hoduhol`** (on a noun, **`goduhol`**) + `/b/` | [Gravity](/viewpoint#gravity) |
 | *above* / *upper* (*the book above the tree*) | gravity up **`habuhol`** (on a noun, **`gabuhol`**) + `/b/` | [Gravity](/viewpoint#gravity) |
-| *left side* / *right side* / *behind* / *in front of* (*behind the house*) | a direction with `th` + `o` + `/b/` landmark, such as `gazuhothel blohahal` | [Landmark's own front](/viewpoint#landmark-facing) |
+| *left side* / *right side* / *behind* / *in front of* (*behind the house*) | a direction with `th`{data-form=form.wordMark.reachSeam} + `o`{data-form=form.forceVowel.rankMore} + `/b/` landmark, such as `gazuhothel blohahal` | [Landmark's own front](/viewpoint#landmark-facing) |
 | *with* / *alongside* / *along with* (*runs with Alazun*) | **`han`** + `/b/` | [Join-relations](/join-relations#join-relations) |
 | *without* / *apart from* (*walks apart from the house*) | **`huan`** + `/b/` | [Join-relations](/join-relations#join-relations) |
 | *via* / *by way of* / *through* (*goes via the station*) | hook **`uel`** + `/b/` (**`uem`** for a setting) | [Hooks](/hooks#extra-noun) |
@@ -356,7 +356,7 @@ These hooks sit between two phrases in the **same role**, so the second phrase k
 | *instead of* / *rather than* (*coffee instead of tea*) | hook **`el`**, with what you expected first: `dedudal el dogudal` | [Instead](/hooks#instead) |
 | *or rather* (*tired, or rather, sleepy*) | hook **`ol`** between the two wordings | [Rather](/hooks#rather) |
 
-Here are `al` and `ul` in whole sentences. In both, Azozon keeps the family's `z`:
+Here are `al` and `ul` in whole sentences. In both, Azozon keeps the family's `z`{data-form=form.roleLetter.subject}:
 
 > `zuvayal al zazozon vowurol.`
 >
@@ -404,17 +404,17 @@ When both phrases play the same role (both walk, or one doer does both acts), a 
 For *like*, ask whether B is a separate member (`ewem`) or one example of A (the hook `am`).
 
 ### *and maybe more* {#and-maybe-more}
-<!-- Agent summary: *and maybe more* = the open `-m` ending on the word that marks the piece: a list's join (`zodozel zogozel zam`), an including or except hook (`am` / `um`), a stand-in on `-rm` (`dorm`, `darm`, `derm`, `durm`). Closed `-l` = these are the only items (`zodozel zogozel zal`). -->
+<!-- Agent summary: *and maybe more* = the open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ending on the word that marks the piece: a list's join (`zodozel zogozel zam`), an including or except hook (`am` / `um`), a stand-in on `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} (`dorm`, `darm`, `derm`, `durm`). Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = these are the only items (`zodozel zogozel zal`). -->
 
-English adds *and maybe more* after whatever might not be complete. In Ageben you put the open `-m` ending on the word that marks that piece: the list's join, the including or except hook, or the stand-in before the clause.
+English adds *and maybe more* after whatever might not be complete. In Ageben you put the open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ending on the word that marks that piece: the list's join, the including or except hook, or the stand-in before the clause.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
-| *and maybe more* / *and possibly more* / *among other things* after a list (*a dog and a cat, and maybe more*) | the list's join on `-m`: `zodozel zogozel zam` | [Join vowels and endings](/joins#join-type-vowel-series) |
-| *and maybe more* / *and maybe others* after an including or except hook (*the family, including Azozon and maybe more*) | the hook on `-m`: **`am`** / **`um`** | [Closed and open endings](/hooks#closed-open) |
-| *and maybe more* / *among other things* after a to-clause, that-clause or whether-clause (*tells Alazun to dance, and maybe more*) | the stand-in on `-rm`: **`dorm`**, **`darm`**, **`derm`**, **`durm`** | [Stand-in vowels](/stand-in-vowels#stand-in) |
+| *and maybe more* / *and possibly more* / *among other things* after a list (*a dog and a cat, and maybe more*) | the list's join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `zodozel zogozel zam` | [Join vowels and endings](/joins#join-type-vowel-series) |
+| *and maybe more* / *and maybe others* after an including or except hook (*the family, including Azozon and maybe more*) | the hook on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: **`am`** / **`um`** | [Closed and open endings](/hooks#closed-open) |
+| *and maybe more* / *among other things* after a to-clause, that-clause or whether-clause (*tells Alazun to dance, and maybe more*) | the stand-in on `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}: **`dorm`**, **`darm`**, **`derm`**, **`durm`** | [Stand-in vowels](/stand-in-vowels#stand-in) |
 
-The pair below changes the ending of a list's join. Closed `-l` means these are the only items, and open `-m` means there may be others:
+The pair below changes the ending of a list's join. Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} means these are the only items, and open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} means there may be others:
 
 > `zodozel zogozel zal`
 >
@@ -484,7 +484,7 @@ Without `wubam`, `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean e
 The last row is a separate job: *as a last resort* puts `huol` after the occasion.
 
 ### *some-* and *any-* words {#some-any}
-<!-- Agent summary: unnamed one = `zar` (*something* / *someone*; with a kind, `zeyel zar`); any one of the options = `zer` (`zeyel zer`); more than one, unnamed = `zarx`; *somehow* = `hewem bler`. *A certain someone* = `zar`, then `zuwen vanam derl zar.`; *I don't know who* = `zuwen vanam vul derl zar.` *You know the one* = `-r` with nothing earlier (`zeyer`). Everyone = `zual`, nobody = `zal`, narrowed by a kind (`zual geyel`), a hooked join (`zexual blohahal`, `zexar blovahal`; `zerxual` = everyone there), `gwedanam blayan` (we know), or an of-relation (`zual gobom bluvayal`). People in general = `zuam geyel`, or `eyen`. Never / always in the times we both know = `hal thevumayan` / `hual thevumayan`; over a stretch you name = `huxal` / `hoexual` / `hemxual` + the time. *Where was it again?* = MEMORY on the question; *where shall we …?* = PLAN on the question. -->
+<!-- Agent summary: unnamed one = `zar` (*something* / *someone*; with a kind, `zeyel zar`); any one of the options = `zer` (`zeyel zer`); more than one, unnamed = `zarx`; *somehow* = `hewem bler`. *A certain someone* = `zar`, then `zuwen vanam derl zar.`; *I don't know who* = `zuwen vanam vul derl zar.` *You know the one* = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with nothing earlier (`zeyer`). Everyone = `zual`, nobody = `zal`, narrowed by a kind (`zual geyel`), a hooked join (`zexual blohahal`, `zexar blovahal`; `zerxual` = everyone there), `gwedanam blayan` (we know), or an of-relation (`zual gobom bluvayal`). People in general = `zuam geyel`, or `eyen`. Never / always in the times we both know = `hal thevumayan` / `hual thevumayan`; over a stretch you name = `huxal` / `hoexual` / `hemxual` + the time. *Where was it again?* = MEMORY on the question; *where shall we …?* = PLAN on the question. -->
 
 Four short words recur in this table, each on the role letter its sentence needs: `zar` (*someone*, *something*), `zer` (*anyone*, *anything*), `zal` (*nobody*) and `zual` (*everyone*). Many rows add a kind, a place or a time to one of them to say which people or times count.
 
@@ -496,7 +496,7 @@ Four short words recur in this table, each on the role letter its sentence needs
 | *some of them* / *some people* (more than one, unnamed) | **`zarx`**; with a kind, `zeyel zarx` | [Unspecified member](/joins#unspecified-member-r-phrase) |
 | *a certain someone* / *someone I won't name* | **`zar`**, then *I know who*: `zuwen vanam derl zar.` | [Unspecified member](/joins#unspecified-member-r-phrase), [dependent clauses](/dependents#dependent-clauses) |
 | *someone, I don't know who* | **`zar`**, then `zuwen vanam vul derl zar.` | [Unspecified member](/joins#unspecified-member-r-phrase), [dependent clauses](/dependents#dependent-clauses) |
-| *you know the one* / *that person* (we both know) | `-r` with nothing earlier: `zeyer` | [Resume](/pronouns#resume-r) |
+| *you know the one* / *that person* (we both know) | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with nothing earlier: `zeyer` | [Resume](/pronouns#resume-r) |
 | *everyone here* | **`zual geyel`**; near me, **`zemxual bluwen`** | [Universals](/universals-domains#universals-domains-generics), [hooked joins](/hooked-joins#hooked-joins-hooks) |
 | *everyone at the house* / *someone at the office* (who counts, not where it happens) | hooked join: **`zexual blohahal`** / **`zexar blovahal`** | [Hook plus a join](/hooked-joins#hooked-joins) |
 | *anything for me?* / *something for me* | **`yel doxar bluwen vuzuvem.`** / **`doxar bluwen`** | [Hook plus a join](/hooked-joins#hooked-joins-endings) |
@@ -519,11 +519,11 @@ Four short words recur in this table, each on the role letter its sentence needs
 > "some person" (unknown who)
 
 ### Adjectives made from a noun (*golden*, *royal*, *solar*) {#noun-adjectives}
-<!-- Agent summary: noun → adjective = the noun's root on /ɡ/, no added ending: *of that kind* (`zazozon dohahal gugulol vayebel.` = sees a golden house). A root whose sense is an event reads as an act in progress instead. `-l` = the everyday thing (stuff you can touch), `-m` = the abstract quality or field. *Made of* = the of-relation `gulom` with the stuff in /b/ (`gulom blugulol`; `zazozon dohahal gulom blulol vayebel.` = a house made of wood). -->
+<!-- Agent summary: noun → adjective = the noun's root on /ɡ/, no added ending: *of that kind* (`zazozon dohahal gugulol vayebel.` = sees a golden house). A root whose sense is an event reads as an act in progress instead. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the everyday thing (stuff you can touch), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the abstract quality or field. *Made of* = the of-relation `gulom` with the stuff in /b/ (`gulom blugulol`; `zazozon dohahal gulom blulol vayebel.` = a house made of wood). -->
 
 English often makes an adjective from a noun by adding an ending (*golden* from *gold*, *solar* from *sun*). In Ageben no ending is needed for that. Put the noun's root on `/ɡ/` ([adjectives](/clause#adjectives-ɡ)): the adjective means *of that kind*. A root whose sense is an event reads as an act [in progress](#participles) instead.
 
-With `-l` the root is the everyday thing, and with `-m` it is the abstract quality. Use `-l` for stuff you can touch (*gold*, *sun*) and `-m` for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it directly.
+With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the root is the everyday thing, and with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} it is the abstract quality. Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for stuff you can touch (*gold*, *sun*) and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it directly.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -560,9 +560,9 @@ Here is the of-relation, `gulom`, with wood as the material:
 > "Azozon sees a house made of wood."
 
 ### *anti-*, *pro-*, *trans-*, *-ward* words {#relation-prefixes}
-<!-- Agent summary: relation + noun in one word = hook prefix: an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root. On /ɡ/ = the adjective (`zazozon guoxuvuvul.`); on /z/ /d/ /b/ = someone or something with that stance (`zuoxuvuvul vowurol.`); on /h/ = how the clause stands to the noun (`hoexohahal`). Rows: for or against the noun (`guoxonam`, `goxonam`, `guomxonam`); in, amid, near, across, toward it (`gaxohahal`, `gamxohalal`, `gemxobevam`, `guexohalal`, `goexohahal`); powered by or based on, free of, derived from (`gaoxowulal`, `guaxaram`, `guxuzobam`). -->
+<!-- Agent summary: relation + noun in one word = hook prefix: an extra-noun hook's vowels, `x`{data-form=form.wordMark.compoundSeam} (or `mx`{data-form=form.wordMark.approximateSeam} for the hook's zone), and the noun's root. On /ɡ/ = the adjective (`zazozon guoxuvuvul.`); on /z/ /d/ /b/ = someone or something with that stance (`zuoxuvuvul vowurol.`); on /h/ = how the clause stands to the noun (`hoexohahal`). Rows: for or against the noun (`guoxonam`, `goxonam`, `guomxonam`); in, amid, near, across, toward it (`gaxohahal`, `gamxohalal`, `gemxobevam`, `guexohalal`, `goexohahal`); powered by or based on, free of, derived from (`gaoxowulal`, `guaxaram`, `guxuzobam`). -->
 
-English has many words made from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. In Ageben you make them the same way, from an extra-noun hook's vowels, `x` (or `mx` for the hook's zone: *amid* where plain `x` is *in*), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). The first four rows are for or against the noun. The next five place something in, amid, near, across or toward it. The last three say what something is powered by or based on, is free of, or is derived from.
+English has many words made from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. In Ageben you make them the same way, from an extra-noun hook's vowels, `x`{data-form=form.wordMark.compoundSeam} (or `mx`{data-form=form.wordMark.approximateSeam} for the hook's zone: *amid* where plain `x`{data-form=form.wordMark.compoundSeam} is *in*), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). The first four rows are for or against the noun. The next five place something in, amid, near, across or toward it. The last three say what something is powered by or based on, is free of, or is derived from.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -594,9 +594,9 @@ The role letter says what kind of word the result is. On `/ɡ/` it is the adject
 > "An opponent of fighting walks."
 
 ### *quasi-*, *proto-*, *multi-*, *tri-* words {#number-prefixes}
-<!-- Agent summary: number idea + noun in one word = numeric prefix: a number body, `x` (or `mx` for *roughly* that number), and the noun's root. The word is a kind of the noun, never a count of things in the sentence (`zazozon dragexezuyol vayebel.` = a three-part dialogue; `zazozon dezuyolx gragel vayebel.` = three dialogues). Quasi = `gruwuxezazem`. A kind at its limit: essence / grain / proto- = `zrawaxolamal` / `zrawuxolamal` / `zrowuxolamal`; multi- = `zraxehaham`; de- = `vruxonom`. Parts = `zrabaxadowem`, `gradoxabewom`, `zragexezuyol`; one-sided = `grudoxabewom`. Rank = `drobaxobewom`, `grodoxumunom`, `zrogexobevam`. Null = `vramoxodoram`. Label = `zrebaxubewal`, `zrebadoxurahal`. Hyperbole = `zrabawaxazulam`. Roughly three-part = `dragemxezuyol`. -->
+<!-- Agent summary: number idea + noun in one word = numeric prefix: a number body, `x`{data-form=form.wordMark.compoundSeam} (or `mx`{data-form=form.wordMark.approximateSeam} for *roughly* that number), and the noun's root. The word is a kind of the noun, never a count of things in the sentence (`zazozon dragexezuyol vayebel.` = a three-part dialogue; `zazozon dezuyolx gragel vayebel.` = three dialogues). Quasi = `gruwuxezazem`. A kind at its limit: essence / grain / proto- = `zrawaxolamal` / `zrawuxolamal` / `zrowuxolamal`; multi- = `zraxehaham`; de- = `vruxonom`. Parts = `zrabaxadowem`, `gradoxabewom`, `zragexezuyol`; one-sided = `grudoxabewom`. Rank = `drobaxobewom`, `grodoxumunom`, `zrogexobevam`. Null = `vramoxodoram`. Label = `zrebaxubewal`, `zrebadoxurahal`. Hyperbole = `zrabawaxazulam`. Roughly three-part = `dragemxezuyol`. -->
 
-English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. Ageben builds each one as a single word: a number body (a number without its own role letter and ending), then `x` (or `mx` for *roughly* that number), then the noun's root. That's a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence. The Teach column groups the rows: a kind at its limit, how many parts it has, which rank it holds, and single senses such as *quasi-*, *null* and a label.
+English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. Ageben builds each one as a single word: a number body (a number without its own role letter and ending), then `x`{data-form=form.wordMark.compoundSeam} (or `mx`{data-form=form.wordMark.approximateSeam} for *roughly* that number), then the noun's root. That's a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence. The Teach column groups the rows: a kind at its limit, how many parts it has, which rank it holds, and single senses such as *quasi-*, *null* and a label.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -612,7 +612,7 @@ English names many kinds with a number idea in front: *quasi-friend*, *proto-lov
 | *null* / *to zero out* a kind (*null the score*) | numeric prefix **`ramox…`**: `vramoxodoram` | [Wiped clean or left over](/numeric-derivation#null-anti-null) |
 | *specimen #1*, *room-12* as a kind | numeric prefix **`rebax…`** / **`rebadox…`**: `zrebaxubewal`, `zrebadoxurahal` | [Label / code sense](/numeric-derivation#label-code-sense) |
 | *mega-* / *a gazillion-* (*a gazillion-mess*) | numeric prefix **`rabawax…`**: `zrabawaxazulam` | [Hyperbole](/numeric-derivation#hyperbole-sense) |
-| *roughly three-part* | `mx` for the seam: `dragemxezuyol` | [Numeric prefixes](/numeric-derivation#numeric-derivation) |
+| *roughly three-part* | `mx`{data-form=form.wordMark.approximateSeam} for the seam: `dragemxezuyol` | [Numeric prefixes](/numeric-derivation#numeric-derivation) |
 
 A number as its own word counts, ranks, or labels something in the sentence, and a numeric prefix says what kind the thing is. In this pair the *three* is first its own word after the noun, and then a prefix inside the noun:
 
@@ -629,38 +629,38 @@ A number as its own word counts, ranks, or labels something in the sentence, and
 > "Azozon sees a three-part dialogue."
 
 ### *-ing*, *-er*, and *-ed* words (*walking*, *teacher*, *seen*) {#participles}
-<!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); when the root names a thing, not an event (`ehohe` chair), a role compound with reach `u` (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u` (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o` (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r` (`zwuzeduyor`). *Seen* = the undergoer `d` (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu` this time, `tho` as a craft, `tha` a type, `the` + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w` in a role compound, after `th` on a root; `u` = one time, `o` = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
+<!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); when the root names a thing, not an event (`ehohe` chair), a role compound with reach `u`{data-form=form.vowelSeries.close} (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u`{data-form=form.vowelSeries.close} (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o`{data-form=form.vowelSeries.back} (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zwuzeduyor`). *Seen* = the undergoer `d`{data-form=form.roleLetter.object} (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} this time, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} as a craft, `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} a type, `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w`{data-form=form.wordMark.roleMarker} in a role compound, after `th`{data-form=form.wordMark.reachSeam} on a root; `u`{data-form=form.vowelSeries.close} = one time, `o`{data-form=form.vowelSeries.back} = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
 
 English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone whose role it is, or someone it happens to.
 
-Many of the later rows vary the reach, which says how much of a person's scenes a label covers. Its vowels come after `w` in a role compound, a word that names a participant in an act (`zwuzeduyol`, `zwozeduyol`), and after `th` on a plain root (`thu`, `tho`, `tha`). In both places `u` is for one time and `o` is for a practice.
+Many of the later rows vary the reach, which says how much of a person's scenes a label covers. Its vowels come after `w`{data-form=form.wordMark.roleMarker} in a role compound, a word that names a participant in an act (`zwuzeduyol`, `zwozeduyol`), and after `th`{data-form=form.wordMark.reachSeam} on a plain root (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}, `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}). In both places `u`{data-form=form.vowelSeries.close} is for one time and `o`{data-form=form.vowelSeries.back} is for a practice.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
 | *walking* (*a walking dog*, *Azozon is walking*) | the event root on `/ɡ/`: `dodozel gowurol` | [In progress](/predication#in-progress) |
-| *sitting* (*a sitting guard*), when the root names a thing and not an event (`ehohe` is *chair*) | a role compound with reach `u`: `dagayul gwuzehohel` (*a guard who sits*); the plain root stays a kind (`gehohel`, *is a chair*) | [In progress](/predication#in-progress), [role compounds](/roles#role-compounds) |
-| *someone who teaches*, *whoever teaches* | a role compound with reach `u`: `zwuzeduyol` | [Role compounds](/roles#role-compounds) |
-| *a teacher*, *a fighter*, *a dog walker* (a practiced role or job) | the role compound with reach `o`: `zwozeduyol` | [One time or a practice](/roles#one-time-or-a-practice) |
-| *the one teaching* (this event) | the role compound on `-r`: `zwuzeduyor` | [This instance](/roles#this-instance-r) |
+| *sitting* (*a sitting guard*), when the root names a thing and not an event (`ehohe` is *chair*) | a role compound with reach `u`{data-form=form.vowelSeries.close}: `dagayul gwuzehohel` (*a guard who sits*); the plain root stays a kind (`gehohel`, *is a chair*) | [In progress](/predication#in-progress), [role compounds](/roles#role-compounds) |
+| *someone who teaches*, *whoever teaches* | a role compound with reach `u`{data-form=form.vowelSeries.close}: `zwuzeduyol` | [Role compounds](/roles#role-compounds) |
+| *a teacher*, *a fighter*, *a dog walker* (a practiced role or job) | the role compound with reach `o`{data-form=form.vowelSeries.back}: `zwozeduyol` | [One time or a practice](/roles#one-time-or-a-practice) |
+| *the one teaching* (this event) | the role compound on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `zwuzeduyor` | [This instance](/roles#this-instance-r) |
 | *often says untrue things*, *usually walks* | a [restrictor](/restrictors): `huam`, `war` | [Always](/restrictors#always-hual) |
-| *this time*, *this once* (angry this time, said something untrue this once) | **`thu`** on the root: `gonumuthul`, `venumuthul` | [This episode](/label-seams#reach-occasion) |
-| *as their craft*, *as a practice* | **`tho`** on the root: `venumuthol` | [Practiced role](/label-seams#reach-occupation) |
-| *in dealings with*, *a stranger to Alazun* | **`the`** plus `/b/`: `gulayethem blalazun` | [This pair](/label-seams#reach-relative) |
+| *this time*, *this once* (angry this time, said something untrue this once) | **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** on the root: `gonumuthul`, `venumuthul` | [This episode](/label-seams#reach-occasion) |
+| *as their craft*, *as a practice* | **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** on the root: `venumuthol` | [Practiced role](/label-seams#reach-occupation) |
+| *in dealings with*, *a stranger to Alazun* | **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** plus `/b/`: `gulayethem blalazun` | [This pair](/label-seams#reach-relative) |
 | *lie*, *liar*, *deceive*, *ignore*, *mock*, *exploit*, *crime*, *criminal*, *abuse*, *villain*, *aggressive*, *scheme*, *plot* | the act root; what they knew or meant through a holder; a verdict as fault, a say word, or label reach: `venumul` | [Lie, ignore, mock, exploit, crime](say-reasons.md#accusation-words) |
-| *type*, *kind of person* (a type who says untrue things, an anxious type) | **`tha`** on the root: `zazozon venumuthal` | [Type across scenes](/label-seams#reach-type) |
-| *said something untrue to Alazun, this once* | **`thu`** on the verb, recipient as usual: `venumuthul balazun` | [This episode](/label-seams#reach-occasion) |
-| *it's the situation*, *it was the situation*, *by circumstance* | **`thae`**: `gonumuthael`, `gwaezeduyol` | [Stacked reach](/label-seams#reach-stacks) |
-| *becoming a teacher* | reach `oe`: `gwoezeduyol` | [Reach across scenes](/role-parts#reach) |
-| *becoming* (becoming one who misstates) | **`thoe`** on the root: `venumuthoel` | [Stacked reach](/label-seams#reach-stacks) |
+| *type*, *kind of person* (a type who says untrue things, an anxious type) | **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** on the root: `zazozon venumuthal` | [Type across scenes](/label-seams#reach-type) |
+| *said something untrue to Alazun, this once* | **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** on the verb, recipient as usual: `venumuthul balazun` | [This episode](/label-seams#reach-occasion) |
+| *it's the situation*, *it was the situation*, *by circumstance* | **`thae`{data-form=form.wordMark.reachSeam+form.vowelSeries.openFront}**: `gonumuthael`, `gwaezeduyol` | [Stacked reach](/label-seams#reach-stacks) |
+| *becoming a teacher* | reach `oe`{data-form=form.vowelSeries.backFront}: `gwoezeduyol` | [Reach across scenes](/role-parts#reach) |
+| *becoming* (becoming one who misstates) | **`thoe`{data-form=form.wordMark.reachSeam+form.vowelSeries.backFront}** on the root: `venumuthoel` | [Stacked reach](/label-seams#reach-stacks) |
 | *as a teacher, I …* | role compound on `/h/`: `hwozeduyol` | [Acting as](/role-parts#acting-as) |
-| *not as a teacher* (off duty) | reach `uo` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
-| *not as a teacher* (the label) | reach `uo`: `gwuozeduyol` | [Reach across scenes](/role-parts#reach) |
-| *playing the teacher* (for a purpose) | reach `ao`: `gwaozeduyol` | [Reach across scenes](/role-parts#reach) |
-| *as a tool*, *for a purpose* (using misstatement as a tool) | **`thao`** on the root: `venumuthaol` | [Stacked reach](/label-seams#reach-stacks) |
-| *as myself*, *not in my role*, *off duty* | **`thuo`** on the verb: `vezuyothuol` | [Stacked reach](/label-seams#reach-stacks) |
-| *except this time*, *except this once* | **`thua`**: `venumuthual` | [Stacked reach](/label-seams#reach-stacks) |
-| *except with* (angry as a type, except with Alazun) | **`thue`** plus `/b/`: `gonumuthuel blalazun` | [Stacked reach](/label-seams#reach-stacks) |
-| *seen*, *the one seen* | the undergoer `d`: `zwudayebel`, `zwudayeber` | [The undergoer](/roles#the-undergoer-d) |
+| *not as a teacher* (off duty) | reach `uo`{data-form=form.vowelSeries.closeBack} on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
+| *not as a teacher* (the label) | reach `uo`{data-form=form.vowelSeries.closeBack}: `gwuozeduyol` | [Reach across scenes](/role-parts#reach) |
+| *playing the teacher* (for a purpose) | reach `ao`{data-form=form.vowelSeries.openBack}: `gwaozeduyol` | [Reach across scenes](/role-parts#reach) |
+| *as a tool*, *for a purpose* (using misstatement as a tool) | **`thao`{data-form=form.wordMark.reachSeam+form.vowelSeries.openBack}** on the root: `venumuthaol` | [Stacked reach](/label-seams#reach-stacks) |
+| *as myself*, *not in my role*, *off duty* | **`thuo`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeBack}** on the verb: `vezuyothuol` | [Stacked reach](/label-seams#reach-stacks) |
+| *except this time*, *except this once* | **`thua`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeOpen}**: `venumuthual` | [Stacked reach](/label-seams#reach-stacks) |
+| *except with* (angry as a type, except with Alazun) | **`thue`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeFront}** plus `/b/`: `gonumuthuel blalazun` | [Stacked reach](/label-seams#reach-stacks) |
+| *seen*, *the one seen* | the undergoer `d`{data-form=form.roleLetter.object}: `zwudayebel`, `zwudayeber` | [The undergoer](/roles#the-undergoer-d) |
 | *visible* / *invisible* (*can be seen*) | the undergoer with ability: `zodozel gwudayebexal` | [Can be](/can-and-cant#role-ability) |
 | *walked* (past) | no participle: pick how you know | [Tense](say-tense.md#tense-jobs) |
 | *the guard who fought (that time)* | two sentences | [Resume](/pronouns#resume-r) |
@@ -688,9 +688,9 @@ Reach is the difference between *someone who teaches* and *a teacher*:
 > "Azozon sees a walking dog."
 
 ### Topic and talk {#topic-talk}
-<!-- Agent summary: set a topic = /x/ + the noun (`xazozon`); a mentioned word or a cited work = /x/ on the span (`glegol x[odoze]`, `x@[onuren alazun]`). Return to a topic = /x/ + whole stem + `-r` (`xazozor`); after a side topic, `er xazozor …` (`xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.`). Paraphrase = stand-in `darl` + the sentence; `derl` for what they asked. *What are we talking about?* = `zazozon vezuyol. yel hehugom blar.` Generic *one* / *you* / *people* = `eyen`. *The latter* / *the other one* = role pointers `zwuzer` / `zwuzar`; *call it A* = tag + `-l` after the phrase (`zodozel zwal`), then `zwar`. -->
+<!-- Agent summary: set a topic = /x/ + the noun (`xazozon`); a mentioned word or a cited work = /x/ on the span (`glegol x[odoze]`, `x@[onuren alazun]`). Return to a topic = /x/ + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`xazozor`); after a side topic, `er xazozor …` (`xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.`). Paraphrase = stand-in `darl` + the sentence; `derl` for what they asked. *What are we talking about?* = `zazozon vezuyol. yel hehugom blar.` Generic *one* / *you* / *people* = `eyen`. *The latter* / *the other one* = role pointers `zwuzer` / `zwuzar`; *call it A* = tag + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after the phrase (`zodozel zwal`), then `zwar`. -->
 
-To set a topic, put `/x/` on the noun or the span, as the first four rows do. To return to an earlier topic, add `-r`, as the next two do. The remaining rows are separate jobs.
+To set a topic, put `/x/` on the noun or the span, as the first four rows do. To return to an earlier topic, add `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, as the next two do. The remaining rows are separate jobs.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -698,13 +698,13 @@ To set a topic, put `/x/` on the noun or the span, as the first four rows do. To
 | *now, about Sam* (a foreign name) | <code>x@&lt;Sam&gt;</code> | [Topic](/topic#topic), [spans](/quote-contents#topic-quotes) |
 | *now, about the word “odoze”* | `glegol x[odoze]` | [Topic](/topic#topic), [mention](/spans-as-words#mention) |
 | *now, about Onuren Alazun* (the work) | `x@[onuren alazun]` | [Topic](/topic#topic), [cite](/spans#writing) |
-| *back to Azozon*, *as I was saying about Azozon* | `/x/` + whole stem + `-r`: **`xazozor`** | [Return](/topic#topic-return) |
+| *back to Azozon*, *as I was saying about Azozon* | `/x/` + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: **`xazozor`** | [Return](/topic#topic-return) |
 | *anyway, Azozon …* (after a side topic) | **`er xazozor …`** | [Return](/topic#topic-return), [resume hooks](/discourse-hooks#discourse) |
 | *paraphrase*, *gist*, *in other words* (what someone said, in your own words) | stand-in **`darl`** + the sentence; **`derl`** for what they asked | [Dependent clauses](/dependents#dependent-clauses) |
 | *what are we talking about?* | **`zazozon vezuyol. yel hehugom blar.`** | [Asking about the topic](/topic#topic-question) |
 | *one*, generic *you*, *people* (in general) | **`eyen`** | [Generic pronoun](/pronouns#generic-pronoun) |
 | *the latter* / *the former* (of two just named in the same role) | role pointer **`zwuzer`** (*the latter*) / **`zwuzar`** (*the other one*); to keep two apart for longer, tag them when you name them (`zodozel zwal`, then `zwar`) | [Role pointers](/pronouns#role-pointers), [tag pronouns](/tag-pronouns#naming-with-a-tag) |
-| *call it A*, *let A be a dog*, *suppose A tells O* | tag + `-l` after the phrase (**`zodozel zwal`**) or alone for a placeholder (**`zwal`**); then **`zwar`** | [Tag pronouns](/tag-pronouns#naming-with-a-tag) |
+| *call it A*, *let A be a dog*, *suppose A tells O* | tag + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after the phrase (**`zodozel zwal`**) or alone for a placeholder (**`zwal`**); then **`zwar`** | [Tag pronouns](/tag-pronouns#naming-with-a-tag) |
 
 This passage sets Azozon as the topic, leaves for a side topic, and returns:
 
@@ -715,7 +715,7 @@ This passage sets Azozon as the topic, leaves for a side topic, and returns:
 > "Now, about Azozon: Azozon walks. By the way, a dog runs. Back to Azozon: Azozon sits."
 
 ### Greetings {#greetings}
-<!-- Agent summary: *hi* / *hello* / *goodbye* = your own name said with a period (`SELFn.`). A country = its name (`azabanan`). A foreign name with its English spelling kept = an opaque span; its Ageben spelling = type the English name in the lexicon. Full name = given name, then the family name on /ɡ/ + `-n` (`zalon golowon vowurol.`); a hyphenated name is one `x` word. Business or product name = maker on /ɡ/ + `-n`, a compact `x` word, or a titled phrase / span when the name has grammar inside. -->
+<!-- Agent summary: *hi* / *hello* / *goodbye* = your own name said with a period (`SELFn.`). A country = its name (`azabanan`). A foreign name with its English spelling kept = an opaque span; its Ageben spelling = type the English name in the lexicon. Full name = given name, then the family name on /ɡ/ + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`zalon golowon vowurol.`); a hyphenated name is one `x`{data-form=form.wordMark.compoundSeam} word. Business or product name = maker on /ɡ/ + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, a compact `x`{data-form=form.wordMark.compoundSeam} word, or a titled phrase / span when the name has grammar inside. -->
 
 A greeting is your own name said with a period. The other rows are about writing names: a country, a foreign name, a full name, a business or product.
 
@@ -725,8 +725,8 @@ A greeting is your own name said with a period. The other rows are about writing
 | *Japan* (the country) | `azabanan` | [Countries](/proper-names#countries-traditions) |
 | *Sam* (keep the English spelling) | <code>@&lt;Sam&gt;</code> | [Opaque](/spans#loans) |
 | *Sam* (Ageben spelling of the sound) | type the English name in the lexicon | [Respell an English name](lexicon.md#respell) |
-| full name (*Alon Olowon*), family-first name, *Mary-Kate* | given name, then the family name on `/ɡ/` + `-n` (`zalon golowon`); a hyphenated name is one `x` word | [Multipart names](/proper-names#multipart-names) |
-| business or product name (*Ford Mustang*, *Coffee-Tea*, *Coffee-Instead-of-Tea*) | maker on `/ɡ/` + `-n`, a compact `x` word, or a titled phrase / span when the name has grammar inside | [Multipart names](/proper-names#multipart-names) |
+| full name (*Alon Olowon*), family-first name, *Mary-Kate* | given name, then the family name on `/ɡ/` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`zalon golowon`); a hyphenated name is one `x`{data-form=form.wordMark.compoundSeam} word | [Multipart names](/proper-names#multipart-names) |
+| business or product name (*Ford Mustang*, *Coffee-Tea*, *Coffee-Instead-of-Tea*) | maker on `/ɡ/` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, a compact `x`{data-form=form.wordMark.compoundSeam} word, or a titled phrase / span when the name has grammar inside | [Multipart names](/proper-names#multipart-names) |
 
 The same word says *hello* and *goodbye*:
 
@@ -736,7 +736,7 @@ The same word says *hello* and *goodbye*:
 >
 > "Hello." / "Goodbye." (said by you)
 
-In a full name the given name comes first, and the family name follows on `/ɡ/` with `-n`:
+In a full name the given name comes first, and the family name follows on `/ɡ/` with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}:
 
 > `zalon golowon vowurol.`
 >

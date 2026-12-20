@@ -468,7 +468,7 @@ z-Alazun | v-sleep . anyway | z-Ahelan | v-walk
 
 y-question | [d-cookie-x | g-how-many] | z-Azozon | v-see
 
-**`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}** on the count marker asks *how many?*; **`ro`** would ask *which place?*
+**`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}** on the count marker asks *how many?*; **`ro`{data-form=form.numberMarker.rank}** would ask *which place?*
 
 **Rule:** [How many?](digitless-exponents.md#how-many)
 :::
@@ -720,7 +720,7 @@ The last root is the thing; the root before **`x`{data-form=form.roleLetter.join
 
 z-Azozon | v-walk | h-3rd
 
-A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`{data-form=form.numberMarker.plus}** would be *three times*.
+A rank on `/h/` (**`ro`{data-form=form.numberMarker.rank}**) counts which time the event happens; **`ra`{data-form=form.numberMarker.plus}** would be *three times*.
 
 **Rule:** [Number as adverb (by marker)](number-roles.md#number-as-adverb-by-marker)
 :::

@@ -226,7 +226,7 @@ z-Azozon | v-command | z-Alazun | v-cook
 
 [z-baguette | g-2nd-from-end] | v-exist
 
-**`ruo`{data-form=form.numberMarker.rankFromEnd}** counts from the end; **`ro`** would be the second baguette from the start.
+**`ruo`{data-form=form.numberMarker.rankFromEnd}** counts from the end; **`ro`{data-form=form.numberMarker.rank}** would be the second baguette from the start.
 
 **Rule:** [From the end](stacked-markers.md#from-the-end)
 :::

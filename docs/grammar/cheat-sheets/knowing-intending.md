@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/knowing-intending.md
 
 # Knowing and intending cheat sheet {#knowing-intending-cheat-sheet}
 
-This sheet summarizes [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l` firm, `-m` middle, `-r` for now.
+This sheet summarizes [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now.
 
 ## How you know {#how-you-know}
 
@@ -34,10 +34,10 @@ Pick one channel. LIVE and MEMORY place the event in time; the others don't.
 
 ### Evidence strength {#strength}
 
-The ending grades evidence, not how sure you feel or how likely the event is: `-l` show, `-m` describe, `-r` gesture.
+The ending grades evidence, not how sure you feel or how likely the event is: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} show, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} describe, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} gesture.
 
 <!-- cheat-sheet: knowing-intending -->
-| Channel | Graded on | `-l` show | `-m` describe | `-r` gesture | Stage |
+| Channel | Graded on | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} show | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} describe | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} gesture | Stage |
 |---------|-----------|-------------|-----------------|----------------|-------|
 | [LIVE](/evidentiality#evidence-strength) | clarity of view | `thugel` a clear view | `thugem` | `thuger` a glimpse | I |
 | [MEMORY](/evidentiality#evidence-strength) | vividness | `thevul` a vivid memory | `thevum` | `thevur` a hazy memory | I |
@@ -53,7 +53,7 @@ The ending grades evidence, not how sure you feel or how likely the event is: `-
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Name the source](/evidentiality#source): a noun in a `bl-` word right after | `zalazun thebam blazozon vudurul.` | *Alazun left, according to Azozon.* | I |
+| [Name the source](/evidentiality#source): a noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after | `zalazun thebam blazozon vudurul.` | *Alazun left, according to Azozon.* | I |
 | [A device as the source](/evidentiality#source) | `zalazun thugem blugewel vezuvel.` | *Alazun is asleep, going by the camera.* | I |
 | [A source you don't name](/evidentiality#source): `thebam bleyel blar`, then say whether you know who | `zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` | *Alazun left, according to someone. I know who.* | I |
 | [How many hands](/evidentiality#hand-depth): `th#N` after a channel | `zalazun thebam throgel vudurul.` | *Alazun left, so they say, third-hand.* | I |
@@ -69,7 +69,7 @@ The ending grades evidence, not how sure you feel or how likely the event is: `-
 | [`thugem` LIVE](/dated-channel#counting-from-now) | zero only | I |
 | [`thubom` PATTERN](/dated-channel#counting-from-now) | `-` or `+` | I |
 
-After a channel, a `bl-` person or thing is the [source](/evidentiality#source); a time measure is the [offset](/dated-channel#counting-from-now). `blarl` takes only CLUES, PATTERN, and DEDUCED.
+After a channel, a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person or thing is the [source](/evidentiality#source); a time measure is the [offset](/dated-channel#counting-from-now). `blarl` takes only CLUES, PATTERN, and DEDUCED.
 
 <!-- cheat-sheet: knowing-intending -->
 | You say | Clause after `blarl` is | Form | Stage |
@@ -94,7 +94,7 @@ What sits before `blarl` is what you assert: the channel alone asserts the premi
 
 ### Whose view {#holder}
 
-Join the name to a channel, MAY, or NOTIONAL: keep the word's last letter and write the name straight after it. The name keeps its own `-n`, which is never the seam (the joining letter: the word's own last letter that you kept).
+Join the name to a channel, MAY, or NOTIONAL: keep the word's last letter and write the name straight after it. The name keeps its own `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, which is never the seam (the joining letter: the word's own last letter that you kept).
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -153,10 +153,10 @@ Neither MAY nor MIRATIVE can be a [comparison bar](/bars#channel-bars).
 
 ### Already, still, not yet, no longer {#phasal}
 
-Each compares what is true now with a change, and none is a tense. `-l` is settled, `-m` could change back, and `-r` holds only for now. *Not yet* is a `/th/` stance, since it depends on an expectation; its ending says how firmly you expect the change.
+Each compares what is true now with a change, and none is a tense. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} could change back, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} holds only for now. *Not yet* is a `/th/` stance, since it depends on an expectation; its ending says how firmly you expect the change.
 
 <!-- cheat-sheet: knowing-intending -->
-| Meaning | `-l` | `-m` | `-r` | Stage |
+| Meaning | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | Stage |
 |---------|--------|--------|--------|-------|
 | *already* | [`havel`](/already-still-yet#stage-of-change) *for good* | `havem` | `haver` *for now* | I |
 | *still* | [`hawul`](/already-still-yet#stage-of-change) *and will keep on* | `hawum` | `hawur` *about to end* | I |
@@ -209,21 +209,21 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | [Try, failing that](/try#fallback): `xen` | `zazozon howar vowurol xen zazozor vozuyel.` | *Azozon gives walking a try; failing that, Azozon sings.* | I |
 | [A plan with backups](/try#fallback) | `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` | *walk; failing that, sing; failing that, sleep* | I |
 
-The `bl-` word right after PLAN is always a time. WANT, PLAN, and DECISION take no `bl-` word for whose they are.
+The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after PLAN is always a time. WANT, PLAN, and DECISION take no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word for whose they are.
 
 <PageBreak />
 
 ### Ability {#ability}
 
-After the root, write `x`, a vowel, and the ending the word would have anyway. Only a verb or adjective takes it; with no single verb, use `oda`.
+After the root, write `x`{data-form=form.wordMark.compoundSeam}, a vowel, and the ending the word would have anyway. Only a verb or adjective takes it; with no single verb, use `oda`.
 
 <!-- cheat-sheet: knowing-intending -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
-| [`xa`](/can-and-cant#can) | they can | *can* | B |
-| [`xo`](/can-and-cant#ability-stance) | can't, just for now | *can't right now* | B |
-| [`xe`](/can-and-cant#ability-stance) | can't yet | *can't yet* | B |
-| [`xu`](/can-and-cant#ability-stance) | can never | *can never* | B |
+| [`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}](/can-and-cant#can) | they can | *can* | B |
+| [`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}](/can-and-cant#ability-stance) | can't, just for now | *can't right now* | B |
+| [`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}](/can-and-cant#ability-stance) | can't yet | *can't yet* | B |
+| [`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}](/can-and-cant#ability-stance) | can never | *can never* | B |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|

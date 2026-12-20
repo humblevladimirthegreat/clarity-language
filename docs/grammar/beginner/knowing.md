@@ -286,7 +286,7 @@ The traits are separate from the [content scale](word-endings.md#named-n-beginne
 <a id="record-past"></a>
 <a id="live"></a>
 <a id="reconstructive-catch"></a>
-<!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-` partner (`thugem blugewel` / `thevum blugewel`). -->
+<!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} partner (`thugem blugewel` / `thevum blugewel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #live-vs-memory | rows 927c46b866e5 | prose 6257b92c9da5 | first stamp by agent 2026-12-17
 rows: 1 (src/grammar/knowing/core.ts)
@@ -351,7 +351,7 @@ English *I see it* and *I saw it* both report watching. They differ in when you 
 
 Here the seeing is Azozon's and part of the claim, so it's the verb `vayebel`. How you know the claim is a separate matter, and `thevum` says that: you remember Azozon seeing the boot.
 
-A screen or a recording extends your senses. While you watch footage, it's LIVE with the device as the source; once you've watched it, it's MEMORY, because your memory of the footage can be wrong in the same ways as a memory of the scene. In the examples below, the device is the `bl-` word right after the channel word.
+A screen or a recording extends your senses. While you watch footage, it's LIVE with the device as the source; once you've watched it, it's MEMORY, because your memory of the footage can be wrong in the same ways as a memory of the scene. In the examples below, the device is the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the channel word.
 
 > `zazozon thugem blugewel vowurol.`
 >

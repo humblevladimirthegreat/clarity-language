@@ -8,7 +8,7 @@ checkpoint:
   notes: >-
     Top up the existing checkpoint: its degree-word, *again*, and no-subject items moved off with their H3s to
     `very-and-slightly.md` and Beginner `no-subject.md`, so it is short of English → Ageben, Ageben → English, and
-    decision items. **`gl-`** is Beginner on `left-bound-adjectives.md`
+    decision items. **`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}** is Beginner on `left-bound-adjectives.md`
 movedFrom:
   - from: /left-bound.html
     note: Public URL after renaming left-bound.md to longer-chains.md.
@@ -27,9 +27,9 @@ Inbound links: npm run page-refs -- longer-chains.md
 # Longer chains {#longer-chains}
 
 ### Complex chaining {#complex-chaining}
-<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-` word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-` noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-` noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A second relation word after the unit attaches to the `bl-` noun → no two relation words after one noun: put one before the noun with `gl-`, its `bl-` word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit. Near miss: hook + `bl-` word = a landmark (*in* / *at* / *for* it); a hook has no role letter, so it is no `/h/` unit. -->
+<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A second relation word after the unit attaches to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun → no two relation words after one noun: put one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (+ any `/w/` before the host) = one unit. Near miss: hook + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = a landmark (*in* / *at* / *for* it); a hook has no role letter, so it is no `/h/` unit. -->
 
-A relation word and the `bl-` word that completes it stay side by side, as in `gorel blazozon` (*the same as Azozon*) from [Identity](/predication#identity). After a noun, the two work as one unit that describes it. You can add three kinds of word around that unit: a `/w/` word, an adjective, and a second relation word. (cue: same root as `orel` *coin*: two faces of one thing)
+A relation word and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that completes it stay side by side, as in `gorel blazozon` (*the same as Azozon*) from [Identity](/predication#identity). After a noun, the two work as one unit that describes it. You can add three kinds of word around that unit: a `/w/` word, an adjective, and a second relation word. (cue: same root as `orel` *coin*: two faces of one thing)
 
 A `/w/` word that grades the relation goes right before the relation word, as usual, so the pair stays together:
 
@@ -39,7 +39,7 @@ A `/w/` word that grades the relation goes right before the relation word, as us
 >
 > "a guard who is the very same person as Azozon"
 
-A plain adjective after the pair describes the extra noun, the one on `bl-`. Here *sleepy* comes after `blazozon`, so it describes Azozon:
+A plain adjective after the pair describes the extra noun, the one on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. Here *sleepy* comes after `blazozon`, so it describes Azozon:
 
 > `zagayul gorel blazozon guzemel`
 >
@@ -71,7 +71,7 @@ The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` descr
 >
 > "Tired Azozon sleeps like a dog."
 
-For a `/th/` host, take `thezem`, which with a `bl-` noun is *despite*. The adjective after that noun describes it:
+For a `/th/` host, take `thezem`, which with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun is *despite*. The adjective after that noun describes it:
 
 > `zazozon vowurol thezem blozulul gelazem.`
 >
@@ -79,7 +79,7 @@ For a `/th/` host, take `thezem`, which with a `bl-` noun is *despite*. The adje
 >
 > "Azozon walks despite a big thunderstorm."
 
-A label or a rank on the `bl-` noun goes in the same spot. *During 1962* with the noun *year* kept puts the year's label after `blovuvam`, and a month takes its rank after `blamalom`:
+A label or a rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun goes in the same spot. *During 1962* with the noun *year* kept puts the year's label after `blovuvam`, and a month takes its rank after `blamalom`:
 
 > `zazozon vowurol herom blovuvam g_1962.`
 >
@@ -101,7 +101,7 @@ A second relation word after the pair attaches to the extra noun as well. In thi
 >
 > "a guard who is the same person as Azozon, who is the same person as the police officer"
 
-That's why you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`, the form of an adjective that describes the next noun; its `bl-` word still follows it. Otherwise use [another sentence](/pronouns#resume-r): give the second relation its own sentence, and pick the noun up there with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
+That's why you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, the form of an adjective that describes the next noun; its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word still follows it. Otherwise use [another sentence](/pronouns#resume-r): give the second relation its own sentence, and pick the noun up there with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
 
 > `glorel blazozon zagayul gorel blebayol`
 >
@@ -123,7 +123,7 @@ A verb can take several `/h/` or `/th/` units. Each plain word counts as one uni
 >
 > "Azozon hastily walks like a dog."
 
-**Compare with:** a [hook](/hooks#extra-noun) is a short word such as `al` right before a `bl-` word, as in `al blohahal` (*in a house*). The `bl-` noun after a hook is a landmark (*in* / *at* / *for* it), and the hook has no role letter, so it is not one of the verb's `/h/` units.
+**Compare with:** a [hook](/hooks#extra-noun) is a short word such as `al` right before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, as in `al blohahal` (*in a house*). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun after a hook is a landmark (*in* / *at* / *for* it), and the hook has no role letter, so it is not one of the verb's `/h/` units.
 
 ### Practice {#intermediate-practice}
 

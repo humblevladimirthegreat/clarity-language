@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a shelter tent
   introduces: >-
-    Six needs; `/ɡ/` on a belonging vs `/th/` on the clause; **`tha`** met + contact **-l / -m / -r**; **`thu`** unmet
+    Six needs; `/ɡ/` on a belonging vs `/th/` on the clause; **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** met + contact **-l / -m / -r**; **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** unmet
     changeability; unowned **`goyom`** + `/w/` need
   notes: >-
     **Not** prescription **`the`{data-form=form.numberWord.groupSeparator}** or motive **`tho`{data-form=form.letterName.dentalFricative}** (Intermediate). Not ability (non-sake + `x`{data-form=form.roleLetter.joiner} vowel). Not MAY.
@@ -61,7 +61,7 @@ Nine roots are the sakes you can name, and no other root takes the sake form. Ea
 
 One way to learn the nine is to sort them by what the payoff is about. Four are about your own activity: autonomy, competence, understanding and purpose. Relatedness and beneficence are about other people, and pleasure and physical are about feeling good and being well. The ninth, `uda`, names a sake without picking among the other eight. The **Cue** column gives each root a picture, which is the everyday object and the reason it fits the sake.
 
-**Compare with:** `zunal` is a *ballot*, and `gunal` is *ballot-like*. With mid-word `tha` or `thu`, `una` is the *autonomy* sake.
+**Compare with:** `zunal` is a *ballot*, and `gunal` is *ballot-like*. With mid-word `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} or `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}, `una` is the *autonomy* sake.
 
 ### Which sake? {#which-sake}
 <!-- Agent summary: Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*. No pick among the eight → `uda`. An act that serves two sakes: name both. Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters). -->
@@ -93,7 +93,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 
 **Compare with:** autonomy is *I chose it*, and purpose is *it matters*. Being handed a task you believe in serves purpose and can still detract from autonomy.
 
-### Met (`tha`): serves the sake {#met}
+### Met (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}): serves the sake {#met}
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.roleLetter.stance} + `a`{data-form=form.forceVowel.and} + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #met | rows 3b23b8800e5c | prose 54119a759dc5 | first stamp by agent 2026-12-12
@@ -132,7 +132,7 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 
 ### Time horizon (endings on met) {#time-horizon-endings-on-met}
 <a id="sake-contact"></a>
-<!-- Agent summary: Ending on a `tha` word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the lasting end, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the passing end (the settled-to-passing scale from MAY). Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
+<!-- Agent summary: Ending on a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the lasting end, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the passing end (the settled-to-passing scale from MAY). Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose 30ee9b9da3b4 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
@@ -188,9 +188,9 @@ An immediate payoff is often exactly what is needed:
 >
 > "My strawberry is a pleasure right now."
 
-### Unmet (`thu`): detracts from the sake
+### Unmet (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}): detracts from the sake
 <a id="sake-changeability"></a>
-<!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.roleLetter.stance} + `u`{data-form=form.forceVowel.not} + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how long the harm lasts, the same *how long the effect lasts* scale as met (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `…thul` irreversible (fixed as far as you can tell), `…thum` can be changed (effort or circumstance may soften it; the open ending, knowing.md#when-unsure), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). -->
+<!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.roleLetter.stance} + `u`{data-form=form.forceVowel.not} + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word = changeability, how long the harm lasts, the same *how long the effect lasts* scale as met (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `…thul` irreversible (fixed as far as you can tell), `…thum` can be changed (effort or circumstance may soften it; the open ending, knowing.md#when-unsure), `…thur` passing (no lasting impact). One noun can carry a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word and a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #unmet-thu-detracts-from-the-sake | rows f588369b80cc | prose d9f6560dbb8e | confirmed by agent 2026-12-17, prose changed
 rows: 4 (src/grammar/sakes/core.ts)
@@ -246,7 +246,7 @@ At the settled end, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, t
 >
 > "My book does lasting harm to competence."
 
-One noun can take both a `tha` word and a `thu` word. The pair can go either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word. A closing `gal` joins the two, so that both say what the book is:
+One noun can take both a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word and a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word. The pair can go either way: *good now, costly later* (an immediate `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word and a lasting `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word), or *costly now, good later*, as here with a passing `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word and a lasting `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word. A closing `gal` joins the two, so that both say what the book is:
 
 > `zanal godethur guwathal gal.`
 >
@@ -340,8 +340,8 @@ Every sake word has the same four parts: a sake root, mid-word `th`{data-form=fo
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`tha`** | the belonging or event pays off this sake | *serves* / *met* | `a`{data-form=form.forceVowel.and} ≈ the payoff is in |
-| **`thu`** | the belonging or event subtracts from this sake | *detracts from* / *unmet* | `u`{data-form=form.forceVowel.not} ≈ none of the sake |
+| **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** | the belonging or event pays off this sake | *serves* / *met* | `a`{data-form=form.forceVowel.and} ≈ the payoff is in |
+| **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** | the belonging or event subtracts from this sake | *detracts from* / *unmet* | `u`{data-form=form.forceVowel.not} ≈ none of the sake |
 
 To remember the two vowels, think of how much of the sake is in: with `a`{data-form=form.forceVowel.and} the payoff is in, and with `u`{data-form=form.forceVowel.not} none of it is.
 
@@ -381,7 +381,7 @@ Without mid-word `th`{data-form=form.roleLetter.stance}, the root keeps its ever
 
 ### Personal possession {#personal-possession}
 <a id="stimulus"></a>
-<!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-` word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
+<!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #personal-possession | rows 6f87d5769026 | prose 49a6410aa346 | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
@@ -426,7 +426,7 @@ A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my
 >
 > "The book serves competence."
 
-To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` *owned by* plus a `bl-` word for the owner, and never a sake word alone on `/ɡ/`:
+To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` *owned by* plus a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word for the owner, and never a sake word alone on `/ɡ/`:
 
 > `zanal gegunum blazozon.`
 >
@@ -623,7 +623,7 @@ z-night | [w-understanding-met-for-a-while | g-stimulus]
 
 z-knife | g-competence-unmet-modifiable
 
-**`thu`** detracts from the sake; **`tha`** serves it.
+**`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** detracts from the sake; **`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** serves it.
 :::
 
 **2.** *Ahelan sings, and I enjoy it.* `zahelan vozuyel thodetham.` or `zahelan godetham vozuyel.`

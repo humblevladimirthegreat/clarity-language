@@ -39,7 +39,7 @@ Take an office whose full title is *Book-Courage*. The title is one word, `zanax
 >
 > "Book-Courage announces."
 
-The first consonant of `ana` is `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and the first consonant of `alazu` is `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, so the initials are `nl`, written `z@_nl`. In a sentence, the initials go where the full title would go:
+The first consonant of `ana` is `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and the first consonant of `alazu` is `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, so the initials are `nl`{data-form=none}, written `z@_nl`. In a sentence, the initials go where the full title would go:
 
 > `z@_nl vezuyol.`
 >
@@ -49,7 +49,7 @@ The first consonant of `ana` is `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.n
 >
 > "The NL announces." (the office whose full title is *Book-Courage*)
 
-You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu`{data-form=form.letterName.alveolarNasal} for *n* and `la`{data-form=form.letterName.lateral} for *l*, then the ending. That gives `z`{data-form=form.roleLetter.subject} + `re` + `nu`{data-form=form.letterName.alveolarNasal} + `la`{data-form=form.letterName.lateral} + `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}.
+You say the initials as you say any letter code: the marker `re`{data-form=form.numberMarker.label}, then each consonant by its letter name, `nu`{data-form=form.letterName.alveolarNasal} for *n* and `la`{data-form=form.letterName.lateral} for *l*, then the ending. That gives `z`{data-form=form.roleLetter.subject} + `re`{data-form=form.numberMarker.label} + `nu`{data-form=form.letterName.alveolarNasal} + `la`{data-form=form.letterName.lateral} + `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -165,7 +165,7 @@ z-Ahelan | d-_wd.named | v-see
 
 z-_dh.named | d-Azozon | v-see
 
-Initials take each root's first **consonant** (*d* in *train*, *h* in *bridge*). Every root starts with a vowel, so first letters (`eo`) would tell almost nothing.
+Initials take each root's first **consonant** (*d* in *train*, *h* in *bridge*). Every root starts with a vowel, so first letters (`eo`{data-form=none}) would tell almost nothing.
 :::
 
 #### Fix it {#advanced-fix-it}

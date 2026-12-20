@@ -33,7 +33,7 @@ Put the drop-in where English would put *probably*: at the end of the clause, at
 Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out. When your *I think* rests on reasons (you worked it out, you heard it, or you sense it), say how you know instead. That takes a different drop-in, one for each of those ways of knowing.
 
 ## What the ending says {#endings}
-<!-- Agent summary: ending = follow-up on the guess: `-l` you will find out, `-m` we'll see (take the answer if it comes, don't go looking for it), `-r` a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l` most settled (≈ lasting), `-m` the middle and most common, `-r` most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->
+<!-- Agent summary: ending = follow-up on the guess: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you will find out, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} we'll see (take the answer if it comes, don't go looking for it), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} most settled (≈ lasting), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle and most common, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->
 
 The last letter of the drop-in is its ending. On this word, the ending says whether you will follow up on the guess. For example, here is the same worry with each ending:
 
@@ -45,9 +45,9 @@ With `thomal`, you will find out, for example by asking her tonight. With `thoma
 
 No ending is better than the others. Checking, waiting to see, and not following it up are all reasonable, so choose the ending that matches what you will do.
 
-The same three endings, `-l`, `-m`, and `-r`, appear on many other drop-ins. Together they form the **settled-to-passing scale**, which runs from most settled to most passing. `-l` is the settled end, and on this word it means the question will be settled. `-m` is the middle and the most common: on this word, *we'll see*. `-r` is the passing end, and on this word it means a thought that applies only to right now.
+The same three endings, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, appear on many other drop-ins. Together they form the **settled-to-passing scale**, which runs from most settled to most passing. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is the settled end, and on this word it means the question will be settled. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle and the most common: on this word, *we'll see*. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is the passing end, and on this word it means a thought that applies only to right now.
 
-Each drop-in gives the three endings its own meaning, but the direction is always the same, and later lessons rely on it. Think of `-l` as *lasting* and `-r` as *right now*. When a later drop-in takes an ending, ask what lasting and right now mean for that word.
+Each drop-in gives the three endings its own meaning, but the direction is always the same, and later lessons rely on it. Think of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*. When a later drop-in takes an ending, ask what lasting and right now mean for that word.
 
 ## Examples {#examples}
 
@@ -85,11 +85,11 @@ Every drop-in in this course is a real Ageben word, so pronounce it as Ageben do
 
 | Letter | Sounds like |
 |--------|-------------|
-| `a` | *spa* |
-| `e` | *bet* |
-| `o` | *no*, without the glide |
-| `u` | *you*, without the *y* |
-| `th` | the sound in *this* |
+| `a`{data-form=none} | *spa* |
+| `e`{data-form=none} | *bet* |
+| `o`{data-form=none} | *no*, without the glide |
+| `u`{data-form=none} | *you*, without the *y* |
+| `th`{data-form=none} | the sound in *this* |
 
 Stress the first beat lightly, saying it slightly louder than the rest. Pronounce the other vowels fully as well. English reduces unstressed vowels to *uh*, like the second *a* in *banana*, but an Ageben vowel keeps its sound at any speed.
 

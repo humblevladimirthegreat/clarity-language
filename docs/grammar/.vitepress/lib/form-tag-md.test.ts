@@ -20,6 +20,12 @@ const SOURCE = [
   '| text `-r`{data-form=a.r} | [`-m`{data-form=a.m}](/x) |',
   '',
   '- item `o`{data-form=a.o}',
+  '',
+  "A sequence `bl-`{data-form=form.roleLetter.extraNoun+'l'} and `-rx`{data-form=a.r+form.roleLetter.joiner}.",
+  '',
+  '| Front |',
+  '|---|',
+  "| `gl-`{data-form=form.roleLetter.adjective+'l'} |",
 ].join('\n')
 
 const TAGS = [
@@ -33,9 +39,12 @@ const TAGS = [
   ['-r', 'a.r'],
   ['-m', 'a.m'],
   ['o', 'a.o'],
+  ['bl-', "form.roleLetter.extraNoun+'l'"],
+  ['-rx', 'a.r+form.roleLetter.joiner'],
+  ['gl-', "form.roleLetter.adjective+'l'"],
 ]
 
-test('a tagged page renders as the untagged one, each code span carrying its data-form', async () => {
+test('a tagged page renders as the untagged one, each code span carrying its data-form, a sequence tag whole', async () => {
   const srcDir = fileURLToPath(new URL('../..', import.meta.url))
   const md = await createMarkdownRenderer(srcDir, { config: formTagSpans }, '/')
   const env = () => ({ path: 'x.md', relativePath: 'x.md' })

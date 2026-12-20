@@ -22,10 +22,10 @@ Inbound links: npm run page-refs -- digit-strings.md
 
 # Digits and time {#digit-strings-and-time}
 
-English writes some numbers as codes rather than amounts, such as a phone or room number, and writes clock times and dates in digits too. A code takes the digit-string marker `re` (written `_`), so it stays a code rather than an amount and can stand in any role. A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.
+English writes some numbers as codes rather than amounts, such as a phone or room number, and writes clock times and dates in digits too. A code takes the digit-string marker `re`{data-form=form.numberMarker.label} (written `_`), so it stays a code rather than an amount and can stand in any role. A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.
 
 ### Digit-strings {#digit-strings}
-<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`{data-form=form.numberMarker.plus}: role letter + `re` + digit syllables + ending; a comma is spoken `the`{data-form=form.numberWord.groupSeparator}. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x`{data-form=form.roleLetter.joiner} = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`{data-form=form.roleLetter.joiner}. -->
+<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`{data-form=form.numberMarker.label}, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re`{data-form=form.numberMarker.label} for `ra`{data-form=form.numberMarker.plus}: role letter + `re`{data-form=form.numberMarker.label} + digit syllables + ending; a comma is spoken `the`{data-form=form.numberWord.groupSeparator}. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a relation word. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x`{data-form=form.roleLetter.joiner} = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #digit-strings | rows bb2895bd9589 | prose 744e7b195023 | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
@@ -43,7 +43,7 @@ row number.groups | word | allowed
   reject: zogozelx gratheluvomol vuzuvem.
 -->
 
-When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
+When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`{data-form=form.numberMarker.label}** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
 
 > `zazozon d_555,123,4567 vayebel.`
 >
@@ -53,7 +53,7 @@ When English uses a number as a **code** (a phone, room, channel, or serial numb
 >
 > "Azozon sees 555-123-4567."
 
-The 🔊 line is how you say it. The word is built like a [count](numbers.md#counts) word, with `re` where a count has `ra`{data-form=form.numberMarker.plus}: the role letter `d`{data-form=form.roleLetter.object}, the marker `re`, one syllable for each digit, and the ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. Each comma is said as `the`{data-form=form.numberWord.groupSeparator}. A code takes no exponent (power of ten) and no percent.
+The 🔊 line is how you say it. The word is built like a [count](numbers.md#counts) word, with `re`{data-form=form.numberMarker.label} where a count has `ra`{data-form=form.numberMarker.plus}: the role letter `d`{data-form=form.roleLetter.object}, the marker `re`{data-form=form.numberMarker.label}, one syllable for each digit, and the ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. Each comma is said as `the`{data-form=form.numberWord.groupSeparator}. A code takes no exponent (power of ten) and no percent.
 
 The marker is how a listener tells a code from an amount. With `ra`{data-form=form.numberMarker.plus} the number says how many books there are, and with `_` it's the label on one book:
 
@@ -71,7 +71,7 @@ The marker is how a listener tells a code from an amount. With `ra`{data-form=fo
 >
 > "Azozon sees book 3."
 
-In *book 3* the code sits on the noun it labels, as `/ɡ/`. Do that whenever you keep the noun (*channel* `g_7`). To place an event by a code (*on channel 7*), put the code in a `bl-` word after a relation word (`/h/` *on* + `bl_7`).
+In *book 3* the code sits on the noun it labels, as `/ɡ/`. Do that whenever you keep the noun (*channel* `g_7`). To place an event by a code (*on channel 7*), put the code in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a relation word (`/h/` *on* + `bl_7`).
 
 Pick the ending by what the code does:
 
@@ -121,7 +121,7 @@ English makes a label plural to name the whole run of labels that start with it:
 Only a label with digits takes `-x`{data-form=form.roleLetter.joiner}; a count does not. For *three books* the `-x`{data-form=form.roleLetter.joiner} goes on the noun and the number word stays as it is: `danalx gragel`.
 
 ### Time {#time}
-<!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-` word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fuzzy, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
+<!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`{data-form=form.numberMarker.label}, spoken `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`{data-form=form.vowelSeries.backFront}, spoken `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fuzzy, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time | rows 1f1828a276bc | prose 58df1bba4cec | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/core.ts)
@@ -151,7 +151,7 @@ row reading.fromTo | word | allowed
   teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->
 
-To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.
+To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`{data-form=form.numberMarker.label}, so it's spoken **`hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.
 
 > `h_15,30 zazozon vowurol.`
 >
@@ -161,7 +161,7 @@ To say when something happens by the clock or the calendar (*at 15:30*, *on 22 J
 >
 > "At 15:30 Azozon walks."
 
-A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`). `oe` takes the place of the `e`{data-form=form.forceVowel.orExactlyOne} in `re`, so a date starts `hroe…` where a clock time starts `hre…`. Its fields are the day and then the month:
+A date takes the calendar-ordinal **`oe`{data-form=form.vowelSeries.backFront}**, which marks the digits as a calendar date (spoken **`hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}**, written `h_#…`). `oe`{data-form=form.vowelSeries.backFront} takes the place of the `e`{data-form=form.forceVowel.orExactlyOne} in `re`{data-form=form.numberMarker.label}, so a date starts `hroe…` where a clock time starts `hre…`. Its fields are the day and then the month:
 
 > `h_#22,7 zazozon vowurol.`
 >
@@ -171,7 +171,7 @@ A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar
 >
 > "On 22 July Azozon walks."
 
-In writing, the `#` tells a date from a clock time, and in speech it's `hroe` against `hre`. Here the digit is an hour:
+In writing, the `#` tells a date from a clock time, and in speech it's `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank} against `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}. Here the digit is an hour:
 
 > `h_9 zazozon vowurol.`
 >
@@ -195,13 +195,13 @@ The first two rows below gather the clock and the date, and the rest add the wee
 
 | Job | How |
 |-----|-----|
-| **Clock / schedule** | Digit-string `re` as bare `/h/`. Default 24h. Fields left to right: hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). |
-| **Calendar date** | Digit-string `_` with `oe` (spoken `hroe`, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to. |
+| **Clock / schedule** | Digit-string `re`{data-form=form.numberMarker.label} as bare `/h/`. Default 24h. Fields left to right: hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). |
+| **Calendar date** | Digit-string `_` with `oe`{data-form=form.vowelSeries.backFront} (spoken `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to. |
 | **Day of the week** | Ordinal on **`olero`** *weekday*, counting from Monday: `zolerom grobal` is *Monday*, `zolerom grorel` is *Sunday* (the seventh). |
-| **Month or year alone** | A month is an ordinal on **`amalo`** *month*, counting from January, the same way as weekdays: *March* is the third month (`zamalom grogel`). A year is a label on **`ovuva`** *year* (`zovuvam g_1962`). To place an event in a year, put the year's label in a `bl-` word after **`herom`** *during*, as the decade does (`herom bl_1962`). |
+| **Month or year alone** | A month is an ordinal on **`amalo`** *month*, counting from January, the same way as weekdays: *March* is the third month (`zamalom grogel`). A year is a label on **`ovuva`** *year* (`zovuvam g_1962`). To place an event in a year, put the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after **`herom`** *during*, as the decade does (`herom bl_1962`). |
 | **When-frame** (a word or phrase that says when the event happens) | Ordinary lexicon `/h/` (*until*, *before*, recency), clock/date above, or a signed offset, an amount of time counted back or forward from now (*three hours ago* / *in three hours*). There is no past or future ending. An amount of time (*for 3 days*) is a relation word plus a measure phrase, a number with its unit (*3 days*). |
 
-The weekday and month rows use the [rank](numbers.md#ordinals) words with `ro`: `zolerom grobal` is word for word *the first weekday*, and `zamalom grogel` is *the third month*. The year row puts a code on a noun, the way *book 3* does. To place an event in a year, the bare label is enough, as it is for a [decade](#plural-labels):
+The weekday and month rows use the [rank](numbers.md#ordinals) words with `ro`{data-form=form.numberMarker.rank}: `zolerom grobal` is word for word *the first weekday*, and `zamalom grogel` is *the third month*. The year row puts a code on a noun, the way *book 3* does. To place an event in a year, the bare label is enough, as it is for a [decade](#plural-labels):
 
 > `zazozon vowurol herom bl_1962.`
 >
@@ -245,9 +245,9 @@ With one verb, the two halves may also sit on either side of it, as two extra no
 
 For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x`{data-form=form.roleLetter.joiner} on it (`bl_90x`).
 
-**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*, not a clock time: a clock time starts `hre`.
+**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*, not a clock time: a clock time starts `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}.
 
-**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra`{data-form=form.numberMarker.plus} and `ro` where a clock time has `re`. Here are a count and a clock time with the same digit:
+**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra`{data-form=form.numberMarker.plus} and `ro`{data-form=form.numberMarker.rank} where a clock time has `re`{data-form=form.numberMarker.label}. Here are a count and a clock time with the same digit:
 
 > `hragel zazozon vowurol.`
 >
@@ -362,7 +362,7 @@ z-Azozon | [from | bl-_9] | v-walk | [toward | bl-_17]
 
 z-Alazun | [d-pill | g-_3.spelled] | v-see
 
-A label is a digit string, marker **`re`**; **`ra`{data-form=form.numberMarker.plus}** counts three pills.
+A label is a digit string, marker **`re`{data-form=form.numberMarker.label}**; **`ra`{data-form=form.numberMarker.plus}** counts three pills.
 :::
 
 #### Fix it {#beginner-fix-it}

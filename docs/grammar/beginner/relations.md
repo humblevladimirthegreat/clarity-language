@@ -40,10 +40,10 @@ Inbound links: npm run page-refs -- relations.md
 
 Some English prepositions need a content root of their own (*like*, *for* in a swap, *on behalf of*). You write each one as a **relation** word on `/h/` (or `/ɡ/` on a noun), followed by an extra noun in `/b/` that completes it. Everyday *in* / *at* / *from* / *for* (who an act is meant for) / *using* are [hooks](hooks.md#extra-noun) instead.
 
-You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation word, then a `bl-` word right after it that names the other person or thing. The other prepositions on this page have the same shape, so for each one you learn its relation root and put a `bl-` word after it. A `/w/` word that grades the relation (*very much like*) goes right before the `/h/` or `/ɡ/` word.
+You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation word, then a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it that names the other person or thing. The other prepositions on this page have the same shape, so for each one you learn its relation root and put a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it. A `/w/` word that grades the relation (*very much like*) goes right before the `/h/` or `/ɡ/` word.
 
 ### Likeness (*like*) {#likeness}
-<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-` word, its model; no `bl-` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
+<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it (hosted pair); the event or thing is real, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, its model; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #likeness | rows f4b8d842e65a | prose 9e378410859f | confirmed by agent 2026-12-17, prose changed
 rows: 8 (src/grammar/relations/core.ts)
@@ -100,7 +100,7 @@ row overlay.ewel.g | word | allowed
   teach: zohahal gewel blazozon
 -->
 
-When English says something resembles a model (*walks like a duck*, *a house like Azozon’s*), use the relation word **`hewem`** and put the model in a `bl-` word right after it. This is the hosted pair from the [clause](clause.md#extra-nouns) page, where a `bl-` word completes the relation word right before it. The event or thing itself is real, and the `bl-` word only names what you compare it to. (cue: same root as `ewel` *mirror*: you see a reflection, not the same object twice)
+When English says something resembles a model (*walks like a duck*, *a house like Azozon’s*), use the relation word **`hewem`** and put the model in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it. This is the hosted pair from the [clause](clause.md#extra-nouns) page, where a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word completes the relation word right before it. The event or thing itself is real, and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word only names what you compare it to. (cue: same root as `ewel` *mirror*: you see a reflection, not the same object twice)
 
 > `zazozon hewem bladozal vowurol.`
 >
@@ -132,7 +132,7 @@ With `gewem` and no verb, the sentence says what Azozon is like, where the first
 >
 > "Azozon is like a duck."
 
-A plain `/b/` word is always the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on. One sentence can have both. Here the `bl-` word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
+A plain `/b/` word is always the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on. One sentence can have both. Here the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
 
 > `zazozon hewem blahelan vezuyol balazun.`
 >
@@ -150,7 +150,7 @@ When the model is an event (*walks the way a duck swims*), put [`blarl`](depende
 
 As a plain noun, `zewel` is *a mirror*.
 
-When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation follows this rule.
+When the subject is a joined list and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation follows this rule.
 
 > `zazozon zalazun zal gewem.`
 >
@@ -164,7 +164,7 @@ When the subject is a joined list and no `bl-` word follows, the model is the ot
 >
 > "Azozon and Alazun walk alike."
 
-Put a `bl-` word after `hewem` again, and the model is that noun:
+Put a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `hewem` again, and the model is that noun:
 
 > `zazozon zalazun zal hewem bladozal vowurol.`
 >
@@ -172,7 +172,7 @@ Put a `bl-` word after `hewem` again, and the model is that noun:
 >
 > "Azozon and Alazun walk like a duck."
 
-When English says a thing has a quality about as much as a model has it (*a dog about as big as a house*), grade the adjective with the same root on `/w/`. Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun. Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective. Leave the `bl-` model out and what's left is not a sentence.
+When English says a thing has a quality about as much as a model has it (*a dog about as big as a house*), grade the adjective with the same root on `/w/`. Write **`wewem`**, then the model as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, then the `/ɡ/` adjective, all right after the noun. Unlike other `/w/` words, `wewem` hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: its model, which sits between `wewem` and the adjective. Leave the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model out and what's left is not a sentence.
 
 > `zodozel wewem blohahal gelazem vowurol.`
 >
@@ -190,7 +190,7 @@ With `gewem` in the same place, the dog resembles a house and no quality is name
 >
 > "A dog like a house walks."
 
-English *as … as* is about how far two things have a quality, and you already have one form for it. The [equative](comparatives.md#equatives) `zoel` / `zoem` ties two list items in a clause: both names, then the tie, then the adjective they share. Use the equative when the match is all the sentence says, as in the example below. Use `wewem` with a `bl-` word when the sentence is about one thing and the other is only what you measure it against. The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk.
+English *as … as* is about how far two things have a quality, and you already have one form for it. The [equative](comparatives.md#equatives) `zoel` / `zoem` ties two list items in a clause: both names, then the tie, then the adjective they share. Use the equative when the match is all the sentence says, as in the example below. Use `wewem` with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word when the sentence is about one thing and the other is only what you measure it against. The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk.
 
 > `zodozel zohahal zoem gelazem.`
 >
@@ -205,7 +205,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | *in a house* | a [hook](hooks.md#extra-noun) (`al blohahal`) |
 | *using* a tool | also a [hook](hooks.md#extra-noun) |
 | giving *one* person two labels | not resemblance, so not this pair |
-| *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `bl-` word |
+| *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word |
 | *as if they walk* | the walk may not be real, so it is not likeness; a later page covers imagined scenes |
 
 <!-- table-source: overlay@relations.md#likeness column=Ageben complete -->
@@ -215,9 +215,9 @@ English *as … as* is about how far two things have a quality, and you already 
 | **`hewem` / `gewem`** | resemblance to a model | *like* | `ewel` *mirror* | 🪞: the image is of the model |
 
 #### Exactly like (`wuhuram hewem`) {#exactly-like}
-<!-- Agent summary: *exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes: `wuhuram hewem` on the event (`zazozon wuhuram hewem bladozal vowurol.` = Azozon walks exactly like a duck), `wuhuram gewem` on a noun (`zohahal wuhuram gewem blazozon` = a house just like Azozon's). Model = the `bl-` word right after `hewem` / `gewem`; the event or thing is still real. *Exactly as … as* = `wuhuram` before `wewem`, the `bl-` model still right after `wewem` (`zodozel wuhuram wewem bladozal gelazem vowurol.` = a dog exactly as big as a duck walks). A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck). -->
+<!-- Agent summary: *exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes: `wuhuram hewem` on the event (`zazozon wuhuram hewem bladozal vowurol.` = Azozon walks exactly like a duck), `wuhuram gewem` on a noun (`zohahal wuhuram gewem blazozon` = a house just like Azozon's). Model = the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `hewem` / `gewem`; the event or thing is still real. *Exactly as … as* = `wuhuram` before `wewem`, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model still right after `wewem` (`zodozel wuhuram wewem bladozal gelazem vowurol.` = a dog exactly as big as a duck walks). A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck). -->
 
-When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), grade the likeness word with [`wuhuram`](very-and-slightly.md#grading-a-quality) *completely*. It goes right before `hewem` or `gewem`, where `welazem` went above, and it says the resemblance holds in full. The model still sits in a `bl-` word right after the likeness word, and the event or thing is still real.
+When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), grade the likeness word with [`wuhuram`](very-and-slightly.md#grading-a-quality) *completely*. It goes right before `hewem` or `gewem`, where `welazem` went above, and it says the resemblance holds in full. The model still sits in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the likeness word, and the event or thing is still real.
 
 > `zazozon wuhuram hewem bladozal vowurol.`
 >
@@ -231,7 +231,7 @@ When English says the match is exact (*walks exactly like a duck*, *a house just
 >
 > "A house just like Azozon's."
 
-English *exactly as … as* is built the same way. `wuhuram` goes before `wewem`, and the `bl-` model still sits right after `wewem`.
+English *exactly as … as* is built the same way. `wuhuram` goes before `wewem`, and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model still sits right after `wewem`.
 
 > `zodozel wuhuram wewem bladozal gelazem vowurol.`
 >
@@ -256,7 +256,7 @@ row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
   reject: zodozel wewel bladozal gelazem vowurol.
 -->
 
-With `hewem`, the `bl-` word names one model, and the event or thing may resemble other models too. End the same relation word in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-` word)
+With `hewem`, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names one model, and the event or thing may resemble other models too. End the same relation word in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the only model: **`hewel`** on the event, **`gewel`** on a noun. Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model. It says nothing about how close the match is; for that, use `wuhuram` (above). (cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word)
 
 > `zazozon hewel bladozal vowurol.`
 >
@@ -274,7 +274,7 @@ On `/w/`, `wewel` is not a word. A dog as big as a duck is as big as everything 
 
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>
-<!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
+<!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #exchange | rows 4feb0e01ac22 | prose 0064d987381c | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
@@ -294,7 +294,7 @@ row overlay.eham.g | word | allowed
   teach: danal geham blohowel
 -->
 
-When English names the other side of a swap (*a book for a hammer*), use the same hosted pair as *like*: a relation word, then a `bl-` word right after it. The relation word is **`heham`**, and its `bl-` word names what is given in return. (cue: same root as `ehal` *currency exchange*: one thing is swapped for another, and the `bl-` word is the other side)
+When English names the other side of a swap (*a book for a hammer*), use the same hosted pair as *like*: a relation word, then a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it. The relation word is **`heham`**, and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names what is given in return. (cue: same root as `ehal` *currency exchange*: one thing is swapped for another, and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the other side)
 
 > `zazozon danal heham blohowel veham.`
 >
@@ -328,7 +328,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 | **`heham` / `geham`** | consideration / countervalue | *in exchange for* | `ehal` *currency-exchange* | 💱: the arrows swap one side for the other |
 
 ### Proxy (*on behalf of*) {#proxy}
-<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word (#likeness, linked) (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol blalazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
+<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the person they act for; who hears the telling = the recipient, a plain `/b/` word (#likeness, linked) (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol blalazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #proxy | rows deefa5dac16e | prose 6536d20260e1 | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/relations/core.ts)
@@ -348,7 +348,7 @@ row overlay.anem.g | word | allowed
   teach: danal ganem blalazun
 -->
 
-English *on behalf of* says someone acts as another person’s agent (*tells on behalf of Alazun*). Write the relation word **`hanem`**, then the person the subject acts for as the `bl-` word right after it, the hosted pair you used for [*like*](#likeness). The subject still does the act. (cue: same root as `anel` *id*: an id card stands as an authorized face, and the `bl-` word is that person)
+English *on behalf of* says someone acts as another person’s agent (*tells on behalf of Alazun*). Write the relation word **`hanem`**, then the person the subject acts for as the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the hosted pair you used for [*like*](#likeness). The subject still does the act. (cue: same root as `anel` *id*: an id card stands as an authorized face, and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is that person)
 
 > `zazozon hanem blalazun vezuyol.`
 >
@@ -394,7 +394,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *hammer* | `ohowel` | 🔨 |
 | *duck* | `adozal` | 🦆 |
-| *mirror* / *like* / *like, and nothing else* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-` word |
+| *mirror* / *like* / *like, and nothing else* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ends the list of models at the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word |
 | *in-exchange-for* | `heham` | 💱 from *currency-exchange*: the arrows swap one side for the other |
 | *on-behalf-of* | `hanem` | 🪪 from *id*: the card stands as their face |
 
@@ -462,7 +462,7 @@ z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 
 z-Ahelan | [d-mirror | [w-completely | [w-like | bl-hammer] | g-big]] | v-find
 
-**`wuhuram`** says the sizes match in full (`wewem` alone would be *about as big*); the model right after `wewem` is a `bl-` word.
+**`wuhuram`** says the sizes match in full (`wewem` alone would be *about as big*); the model right after `wewem` is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word.
 
 **Also correct:** `zahelan vumewel dewel wuhuram wewem blohowel gelazem.`
 :::
@@ -536,7 +536,7 @@ z-Azozon | [[w-very | g-like] | bl-duck]
 
 z-Azozon | [h-on-behalf-of | bl-Alazun] | v-tell | b-Ahelan
 
-The `bl-` word right after **`hanem`** is the one acted for; the plain `/b/` is who hears it.
+The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after **`hanem`** is the one acted for; the plain `/b/` is who hears it.
 :::
 
 **2.** *Alazun walks like a guard.* (resembles it) `zalazun hewem blagayul vowurol.` or `zalazun hewel blagayul vowurol.`
@@ -558,5 +558,5 @@ z-Alazun | [h-like | bl-guard] | v-walk
 
 z-Azozon | d-money | [h-in-exchange-for | bl-hammer] | v-pay
 
-Without **`heham`**, the hammer is the one paid; *for* a swap puts it in a `bl-` word after **`heham`**.
+Without **`heham`**, the hammer is the one paid; *for* a swap puts it in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after **`heham`**.
 :::

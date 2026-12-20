@@ -15,73 +15,73 @@ Inbound links: npm run page-refs -- claritish/feelings.md
 *I'm always anxious* makes a mood that has settled in sound like who you are, and *for a second I was furious* is soon remembered as plain fury. *I'm scared it'll go wrong* sounds as if the danger is already here, when it may never come. Ageben says how long a feeling lasts and whether its cause is real or only predicted, and it adds six more urges, such as freezing or keeping the peace.
 
 ## The forms {#forms}
-<!-- Agent summary: extends the feeling word from What a feeling wants (thanks/sorry word + urge vowel + last ending) in three ways: six more urges, a meaning for the last ending (how long the feeling lasts), and a way to say a cost has not come yet. Parts (table): `thuna` autonomy, `thu` unmet, middle `m` (the thanks/sorry ending: how lasting the harm is; `-m` = can still change), `uo` push back, last `l` settled in. Placement unchanged: after the English clause the feeling is about. -->
+<!-- Agent summary: extends the feeling word from What a feeling wants (thanks/sorry word + urge vowel + last ending) in three ways: six more urges, a meaning for the last ending (how long the feeling lasts), and a way to say a cost has not come yet. Parts (table): `thuna` autonomy, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet, middle `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (the thanks/sorry ending: how lasting the harm is; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = can still change), `uo`{data-form=form.vowelSeries.closeBack} push back, last `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled in. Placement unchanged: after the English clause the feeling is about. -->
 
-In *What a feeling wants*, you built a feeling word from a thanks or sorry word, which names a sake (the need involved) and says whether it was met. After it come one vowel for the urge, which is what the feeling makes you want to do, and a last `-m`. This lesson adds three things to that word: six more urges, a meaning for the last ending, and a way to say that a cost has not come yet.
+In *What a feeling wants*, you built a feeling word from a thanks or sorry word, which names a sake (the need involved) and says whether it was met. After it come one vowel for the urge, which is what the feeling makes you want to do, and a last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. This lesson adds three things to that word: six more urges, a meaning for the last ending, and a way to say that a cost has not come yet.
 
 Here is a feeling word that uses two of the additions, read from left to right:
 
-| `thuna` | `thu` | `m` | `uo` | `l` |
+| `thuna` | `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} | `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `uo`{data-form=form.vowelSeries.closeBack} | `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} |
 |---------|-------|-----|------|-----|
 | autonomy | unmet | default ending | push back (urge) | settled in (how long) |
 
-`thuna` names the sake autonomy, your say in what you do, and `thu` says it went unmet. The `m` after it is the ending from *Thanks and sorry*, which on a sorry word says how lasting the harm is. At the default `-m`, the harm could still change. Then come `uo`, one of the new urges, which means *push back*, and a last `-l`, which says the feeling has settled in. So `thunathumuol` says *my say was taken, I want to push back, and the feeling has settled in*.
+`thuna` names the sake autonomy, your say in what you do, and `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} says it went unmet. The `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} after it is the ending from *Thanks and sorry*, which on a sorry word says how lasting the harm is. At the default `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the harm could still change. Then come `uo`{data-form=form.vowelSeries.closeBack}, one of the new urges, which means *push back*, and a last `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, which says the feeling has settled in. So `thunathumuol` says *my say was taken, I want to push back, and the feeling has settled in*.
 
 The feeling word goes where it went in *What a feeling wants*: after the English clause the feeling is about, as in *He rewrote my memo again `thunathumuol`*.
 
 ## Six more urges {#urges}
-<!-- Agent summary: six two-vowel urges (table), in the same place as `a` `e` `o` `u`; they name pulls those four blur together. Small English words: `oe` toward, `uo` against, `ua` out of, `ao` using, `ae` on, `ue` through. `oe` `uo` `ua` `ao` move you in relation to someone (like `e` `o` `u`); `ae` `ue` point at no one (like `a`). `oe`: met sake = want to tell someone, unmet = want someone with you. No urge is the right one to have. Two mix → name the stronger, or use two feeling words to say both. -->
+<!-- Agent summary: six two-vowel urges (table), in the same place as `a`{data-form=form.vowelSeries.open} `e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close}; they name pulls those four blur together. Small English words: `oe`{data-form=form.vowelSeries.backFront} toward, `uo`{data-form=form.vowelSeries.closeBack} against, `ua`{data-form=form.vowelSeries.closeOpen} out of, `ao`{data-form=form.vowelSeries.openBack} using, `ae`{data-form=form.vowelSeries.openFront} on, `ue`{data-form=form.vowelSeries.closeFront} through. `oe`{data-form=form.vowelSeries.backFront} `uo`{data-form=form.vowelSeries.closeBack} `ua`{data-form=form.vowelSeries.closeOpen} `ao`{data-form=form.vowelSeries.openBack} move you in relation to someone (like `e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close}); `ae`{data-form=form.vowelSeries.openFront} `ue`{data-form=form.vowelSeries.closeFront} point at no one (like `a`{data-form=form.vowelSeries.open}). `oe`{data-form=form.vowelSeries.backFront}: met sake = want to tell someone, unmet = want someone with you. No urge is the right one to have. Two mix → name the stronger, or use two feeling words to say both. -->
 
 The four urges from *What a feeling wants* are one vowel each: stay in it, act on someone, do something for someone, and move off. Six more urges are two vowels each, and they go in the same place in the word. They name urges for which the first four have no separate vowel, such as freezing in place or calming someone down to stay safe.
 
 | Urge | Goes with | It makes you want to | Belongs when |
 |------|-----------|----------------------|--------------|
-| `oe` | *toward* | turn to someone: for comfort, or to share it | company would help, or you have good news to tell |
-| `uo` | *against* | push back on an outcome or a demand | a limit is being crossed |
-| `ua` | *out of* | step out of the fight: let go, yield | it can't be changed, or it isn't worth the cost |
-| `ao` | *using* | use yourself to keep the peace | calming things down keeps someone safe |
-| `ae` | *on* | stay on the spot: frozen, or keeping a lid on it | acting now would cost more than waiting |
-| `ue` | *through* | do something, but you can't tell what | you don't know yet |
+| `oe`{data-form=form.vowelSeries.backFront} | *toward* | turn to someone: for comfort, or to share it | company would help, or you have good news to tell |
+| `uo`{data-form=form.vowelSeries.closeBack} | *against* | push back on an outcome or a demand | a limit is being crossed |
+| `ua`{data-form=form.vowelSeries.closeOpen} | *out of* | step out of the fight: let go, yield | it can't be changed, or it isn't worth the cost |
+| `ao`{data-form=form.vowelSeries.openBack} | *using* | use yourself to keep the peace | calming things down keeps someone safe |
+| `ae`{data-form=form.vowelSeries.openFront} | *on* | stay on the spot: frozen, or keeping a lid on it | acting now would cost more than waiting |
+| `ue`{data-form=form.vowelSeries.closeFront} | *through* | do something, but you can't tell what | you don't know yet |
 
-Each of the first four urges goes with a small English word: `a` with *in*, `e` with *at*, `o` with *for*, and `u` with *from*. The new urges follow the same pattern. With `oe` you turn *toward* someone, and with `uo` you push *against* something. With `ua` you step *out of* the fight, and with `ao` you keep the peace *using* yourself. With `ae` you stay *on* the spot, or keep a lid *on* the feeling, and with `ue` the feeling goes *through* you and you can't tell which way it pulls.
+Each of the first four urges goes with a small English word: `a`{data-form=form.vowelSeries.open} with *in*, `e`{data-form=form.vowelSeries.front} with *at*, `o`{data-form=form.vowelSeries.back} with *for*, and `u`{data-form=form.vowelSeries.close} with *from*. The new urges follow the same pattern. With `oe`{data-form=form.vowelSeries.backFront} you turn *toward* someone, and with `uo`{data-form=form.vowelSeries.closeBack} you push *against* something. With `ua`{data-form=form.vowelSeries.closeOpen} you step *out of* the fight, and with `ao`{data-form=form.vowelSeries.openBack} you keep the peace *using* yourself. With `ae`{data-form=form.vowelSeries.openFront} you stay *on* the spot, or keep a lid *on* the feeling, and with `ue`{data-form=form.vowelSeries.closeFront} the feeling goes *through* you and you can't tell which way it pulls.
 
-The ten urges also fall into two groups. `oe`, `uo`, `ua`, and `ao` move you in relation to someone, as `e`, `o`, and `u` do. `ae` and `ue` point at no one, as `a` does, because holding still and not knowing which way to go are not aimed at anybody.
+The ten urges also fall into two groups. `oe`{data-form=form.vowelSeries.backFront}, `uo`{data-form=form.vowelSeries.closeBack}, `ua`{data-form=form.vowelSeries.closeOpen}, and `ao`{data-form=form.vowelSeries.openBack} move you in relation to someone, as `e`{data-form=form.vowelSeries.front}, `o`{data-form=form.vowelSeries.back}, and `u`{data-form=form.vowelSeries.close} do. `ae`{data-form=form.vowelSeries.openFront} and `ue`{data-form=form.vowelSeries.closeFront} point at no one, as `a`{data-form=form.vowelSeries.open} does, because holding still and not knowing which way to go are not aimed at anybody.
 
 The same event can bring either of two new urges:
 
 > He rewrote my memo again `thunathumuom`.  
 > He rewrote my memo again `thunathumuam`.
 
-Both say your say was taken. With `uo`, you want to push back on the rewrite, which fits when a limit is being crossed. With `ua`, you want to step out of the fight and let the memo go, which fits when a fight over it isn't worth the cost.
+Both say your say was taken. With `uo`{data-form=form.vowelSeries.closeBack}, you want to push back on the rewrite, which fits when a limit is being crossed. With `ua`{data-form=form.vowelSeries.closeOpen}, you want to step out of the fight and let the memo go, which fits when a fight over it isn't worth the cost.
 
-The urge `oe` covers two ways of turning toward someone, and whether the sake was met says which one:
+The urge `oe`{data-form=form.vowelSeries.backFront} covers two ways of turning toward someone, and whether the sake was met says which one:
 
 > The exam results came in `thuwathamoem`.  
 > The exam results came in `thuwathumoem`.
 
-With `tha`, your competence was met, so you want to tell someone the news. With `thu`, it went unmet, so you want someone with you.
+With `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}, your competence was met, so you want to tell someone the news. With `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}, it went unmet, so you want someone with you.
 
 As with the first four, no urge is the right one to have, and the *Belongs when* column names some times when each one fits. When two urges mix, name the stronger one, or use two feeling words to say both.
 
 ## How long the feeling lasts {#duration}
-<!-- Agent summary: last ending = how long the feeling itself lasts: `-l` settled in (hours, days, a mood), `-m` lingering (it stays a while, then passes), the most common, `-r` a flash or a wave that will pass. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). `-r` → a feeling you can wait out; `-l` → a feeling that needs attention of its own. Can't tell how long: `-l` and `-r` say more than you know; use `-m`. -->
+<!-- Agent summary: last ending = how long the feeling itself lasts: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled in (hours, days, a mood), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} lingering (it stays a while, then passes), the most common, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a flash or a wave that will pass. Same direction as How sure are you? (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ right now). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → a feeling you can wait out; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} → a feeling that needs attention of its own. Can't tell how long: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} say more than you know; use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. -->
 
-The last letter of a feeling word is its ending, and it says how long the feeling itself lasts. These are the three endings from *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They run in the same direction here.
+The last letter of a feeling word is its ending, and it says how long the feeling itself lasts. These are the three endings from *How sure are you?*, where you could think of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*. They run in the same direction here.
 
 | Ending | The feeling |
 |--------|-------------|
-| `-l` | has settled in for hours or days, as a mood |
-| `-m` | lingers: it stays a while, then passes (the most common) |
-| `-r` | comes as a flash or a wave, and will pass |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | has settled in for hours or days, as a mood |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | lingers: it stays a while, then passes (the most common) |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | comes as a flash or a wave, and will pass |
 
 Here is the same feeling with each end of the scale:
 
 > He rewrote my memo again `thunathumuol`.  
 > He rewrote my memo again `thunathumuor`.
 
-Both say your say was taken and you want to push back. With `-l`, the feeling has settled in, and it may last for days. With `-r`, it is a wave that will pass. That difference suggests what to do next, because a feeling marked `-r` is one you can wait out, and a feeling marked `-l` needs attention of its own.
+Both say your say was taken and you want to push back. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, the feeling has settled in, and it may last for days. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, it is a wave that will pass. That difference suggests what to do next, because a feeling marked `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is one you can wait out, and a feeling marked `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} needs attention of its own.
 
-When you can't tell how long the feeling will last, `-l` and `-r` each say more than you know, so use `-m`, the middle: the feeling lingers a while and then passes.
+When you can't tell how long the feeling will last, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} each say more than you know, so use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the middle: the feeling lingers a while and then passes.
 
 ## A cost that may come {#may-come}
 <!-- Agent summary: a feeling word alone says its cost or payoff is real. For fear, worry, or hope about what hasn't happened, put `thomam` (could be) right before the feeling word: the event may cost you or pay off. `thomam` keeps its endings: `thomal` adds that you'll find out whether the cost is real. Omit `thomam` when the cost or payoff has happened. -->
@@ -111,32 +111,32 @@ The first sentence says you are in danger. The second says only that you may be.
 | `thobathumaor` | I'm in danger, and I want to calm him down; a flash | *scared* | physical unmet; keep the peace; a flash |
 | `thuwathumael` | I can't keep up, and I'm frozen; it has settled in | *overwhelmed* | competence unmet; stay on the spot; settled in |
 
-In the review sentence, `thomam` says the review may cost you competence, so the sentence does not say it has gone badly, and `-r` says the wish to get away will pass. `thawethuluar` pairs a loss that is for good with a feeling that comes and goes. `thobathumaor` names the urge to calm your boss down before you follow it, so you can still choose whether to follow it.
+In the review sentence, `thomam` says the review may cost you competence, so the sentence does not say it has gone badly, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} says the wish to get away will pass. `thawethuluar` pairs a loss that is for good with a feeling that comes and goes. `thobathumaor` names the urge to calm your boss down before you follow it, so you can still choose whether to follow it.
 
 ## Telling the parts apart {#telling-apart}
-<!-- Agent summary: near misses. `a` = no pull; `ae` = a pull, holding still; `ue` = a pull, direction unknown. Middle ending = the situation (sorry word: `-l` for good, `-m` can still change, `-r` passed); last ending = the feeling; when they disagree (settled feeling over a passed cost) the feeling no longer matches the situation. Last ending = how long, never how strong: a strong flash takes `-r`, a mild lasting feeling `-l`; the word has no part for strength, so the English strength word (*a little*, *furious*) stays in the sentence. -->
+<!-- Agent summary: near misses. `a`{data-form=form.vowelSeries.open} = no pull; `ae`{data-form=form.vowelSeries.openFront} = a pull, holding still; `ue`{data-form=form.vowelSeries.closeFront} = a pull, direction unknown. Middle ending = the situation (sorry word: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for good, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} can still change, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passed); last ending = the feeling; when they disagree (settled feeling over a passed cost) the feeling no longer matches the situation. Last ending = how long, never how strong: a strong flash takes `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, a mild lasting feeling `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; the word has no part for strength, so the English strength word (*a little*, *furious*) stays in the sentence. -->
 
 Three things in a feeling word are easily confused: the three urges that leave you where you are, the middle and last endings, and how long a feeling lasts against how strong it is.
 
 ### Three ways to stay put {#staying-put}
 
-The urges `a`, `ae`, and `ue` all leave you where you are, for different reasons:
+The urges `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, and `ue`{data-form=form.vowelSeries.closeFront} all leave you where you are, for different reasons:
 
 > The deadline moved up `thuwathumam`.  
 > The deadline moved up `thuwathumaem`.  
 > The deadline moved up `thuwathumuem`.
 
-All three say the new deadline costs you competence. With `a`, nothing pulls you to move, and you sit with the feeling. With `ae`, something pulls you, and you are holding still: frozen, or keeping a lid on it. With `ue`, something pulls you, and you can't tell which way yet. So when something pulls you and you can't say which way, the urge is `ue`.
+All three say the new deadline costs you competence. With `a`{data-form=form.vowelSeries.open}, nothing pulls you to move, and you sit with the feeling. With `ae`{data-form=form.vowelSeries.openFront}, something pulls you, and you are holding still: frozen, or keeping a lid on it. With `ue`{data-form=form.vowelSeries.closeFront}, something pulls you, and you can't tell which way yet. So when something pulls you and you can't say which way, the urge is `ue`{data-form=form.vowelSeries.closeFront}.
 
 ### The situation or the feeling {#situation-or-feeling}
 
-The middle ending describes the situation: `-l` says the cost is for good, `-m` says it could still change, and `-r` says it has passed. The last ending describes the feeling, so the two can differ:
+The middle ending describes the situation: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} says the cost is for good, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says it could still change, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} says it has passed. The last ending describes the feeling, so the two can differ:
 
 > We stopped speaking years ago `thawethulual`.  
 > We stopped speaking years ago `thawethuluar`.  
 > We made up last week `thawethurual`.
 
-All three pair unmet connection with `ua`, the urge to let go. In the first two the loss is for good. With `thawethulual` the grief has settled in as well, and with `thawethuluar` it comes in waves. In the third, the middle `-r` says the cost has passed, and the last `-l` says the feeling has not. When the two endings disagree like this, the feeling no longer matches the situation, which is a reason to look at it again.
+All three pair unmet connection with `ua`{data-form=form.vowelSeries.closeOpen}, the urge to let go. In the first two the loss is for good. With `thawethulual` the grief has settled in as well, and with `thawethuluar` it comes in waves. In the third, the middle `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} says the cost has passed, and the last `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} says the feeling has not. When the two endings disagree like this, the feeling no longer matches the situation, which is a reason to look at it again.
 
 ### How long or how strong {#long-or-strong}
 

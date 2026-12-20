@@ -10,12 +10,12 @@ Recipes for English comparisons, percentages, degree, manner and frequency words
 
 ## Comparing {#comparing}
 
-### Sorted lists (`ao`) {#route-scale}
-<!-- Agent summary: *from least to most ADJ* = the names in that order, the route join `zaol` (vowels `ao`), then the shared adjective: `zazozon zalazun zahelan zaol gamahum.` First name = the start of the scale, last = the far end; no winner is named. Near miss: rank `zol` in the same place puts the first name at the top (`zazozon zalazun zahelan zol gamahum` = Azozon the most challenging). -->
+### Sorted lists (`ao`{data-form=parser.RANK_SERIES.inOrder}) {#route-scale}
+<!-- Agent summary: *from least to most ADJ* = the names in that order, the route join `zaol` (vowels `ao`{data-form=parser.RANK_SERIES.inOrder}), then the shared adjective: `zazozon zalazun zahelan zaol gamahum.` First name = the start of the scale, last = the far end; no winner is named. Near miss: rank `zol` in the same place puts the first name at the top (`zazozon zalazun zahelan zol gamahum` = Azozon the most challenging). -->
 
-**Needs:** [Route `ao`](/rank-joins#route-ao) · [Comparatives](/comparatives#comparatives)
+**Needs:** [Route `ao`{data-form=parser.RANK_SERIES.inOrder}](/rank-joins#route-ao) · [Comparatives](/comparatives#comparatives)
 
-When English would say *from least to most ADJ* (*easiest to hardest*, a syllabus order), you are not naming a winner. You are listing items along the scale from its low end. Write the names in that order, then the [route](/rank-joins#route-ao) join **`zaol`** (vowels `ao`, *A, then B*), then the shared adjective. A route puts items in sequence and does not say which is better, and with a shared quality after it, it sorts the list from low to high: the first name is the *start* of the scale, the last is the far end.
+When English would say *from least to most ADJ* (*easiest to hardest*, a syllabus order), you are not naming a winner. You are listing items along the scale from its low end. Write the names in that order, then the [route](/rank-joins#route-ao) join **`zaol`** (vowels `ao`{data-form=parser.RANK_SERIES.inOrder}, *A, then B*), then the shared adjective. A route puts items in sequence and does not say which is better, and with a shared quality after it, it sorts the list from low to high: the first name is the *start* of the scale, the last is the far end.
 
 > `zazozon zalazun zahelan zaol gamahum.`
 >
@@ -23,15 +23,15 @@ When English would say *from least to most ADJ* (*easiest to hardest*, a syllabu
 >
 > "Azozon, Alazun, Ahelan, from least to most challenging."
 
-**Compare with:** English *the most challenging first* ranks the names from the top down, and that is rank `o`. `zazozon zalazun zahelan zol gamahum` puts Azozon at the *top* (*most* challenging first). Rank `o` starts its list at the top of the scale, and route `ao` starts at the low end.
+**Compare with:** English *the most challenging first* ranks the names from the top down, and that is rank `o`{data-form=parser.RANK_SERIES.rankMore}. `zazozon zalazun zahelan zol gamahum` puts Azozon at the *top* (*most* challenging first). Rank `o`{data-form=parser.RANK_SERIES.rankMore} starts its list at the top of the scale, and route `ao`{data-form=parser.RANK_SERIES.inOrder} starts at the low end.
 
 ### Distributive *both are ADJ*
 <a id="distributive-both"></a>
-<!-- Agent summary: *both are ADJ* / *A and B are ADJ* = the names, the and-join `zal`, then one shared singular adjective: `zazozon zalazun zal gamahum.` Each name gets the adjective; no ranking, no claim that they match. Near misses: *as ADJ as* = the tie `zoel` in the same place (two or more names with a shared scale; with no shared scale = a tie among the names, equal rank); *more ADJ than* = rank `zol` (`zazozon zalazun zol gamahum`); the quality of the list as one unit = `-x` on the shared adjective under `a`. Shared comparative and equative adjectives are singular. -->
+<!-- Agent summary: *both are ADJ* / *A and B are ADJ* = the names, the and-join `zal`, then one shared singular adjective: `zazozon zalazun zal gamahum.` Each name gets the adjective; no ranking, no claim that they match. Near misses: *as ADJ as* = the tie `zoel` in the same place (two or more names with a shared scale; with no shared scale = a tie among the names, equal rank); *more ADJ than* = rank `zol` (`zazozon zalazun zol gamahum`); the quality of the list as one unit = `-x`{data-form=form.pluralMark.plural} on the shared adjective under `a`{data-form=parser.JOIN_SERIES.and}. Shared comparative and equative adjectives are singular. -->
 
 **Needs:** [And-lists](/joins#and-lists-a) · [Equatives](/comparatives#equatives-oe-shared-scale)
 
-English *both are challenging* (or *Azozon and Alazun are challenging*) says *each* has the quality. It doesn't rank them, and it doesn't say they are equally challenging. Write the names, then the and-join `zal` (join vowel `a`), then one shared singular adjective (`/ɡ/`). Each name gets that adjective.
+English *both are challenging* (or *Azozon and Alazun are challenging*) says *each* has the quality. It doesn't rank them, and it doesn't say they are equally challenging. Write the names, then the and-join `zal` (join vowel `a`{data-form=parser.JOIN_SERIES.and}), then one shared singular adjective (`/ɡ/`). Each name gets that adjective.
 
 > `zazozon zalazun zal gamahum.`
 >
@@ -39,24 +39,24 @@ English *both are challenging* (or *Azozon and Alazun are challenging*) says *ea
 >
 > "Azozon and Alazun are both challenging."
 
-**Compare with:** *as challenging as* does say they match, and it takes the tie `oe` (`zoel`) where `zal` stood. With a shared scale, the tie needs two or more names:
+**Compare with:** *as challenging as* does say they match, and it takes the tie `oe`{data-form=parser.RANK_SERIES.equalRank} (`zoel`) where `zal` stood. With a shared scale, the tie needs two or more names:
 
 | Ageben | Reading |
 |--------|---------|
 | `zazozon zalazun zahelan zoel gamahum` | *Azozon, Alazun, and Ahelan are equally challenging* |
 | `zodozel zogozel zoel gamahum` | *the dog is as challenging as the cat* |
 
-`oe` with no shared scale is a tie among the names (equal rank). *More challenging than* is rank `o`: `zazozon zalazun zol gamahum` is *Azozon is more challenging than Alazun*.
+`oe`{data-form=parser.RANK_SERIES.equalRank} with no shared scale is a tie among the names (equal rank). *More challenging than* is rank `o`{data-form=parser.RANK_SERIES.rankMore}: `zazozon zalazun zol gamahum` is *Azozon is more challenging than Alazun*.
 
-**Related form:** *ADJ as a unit* puts `-x` on the shared `/ɡ/` word under `a`, after its ending. The quality then applies to the list as one unit, where the plain adjective applies to each name ([collective adjectives](/collectives#adjectives-g)). Shared comparative and equative adjectives are singular.
+**Related form:** *ADJ as a unit* puts `-x`{data-form=form.pluralMark.plural} on the shared `/ɡ/` word under `a`{data-form=parser.JOIN_SERIES.and}, after its ending. The quality then applies to the list as one unit, where the plain adjective applies to each name ([collective adjectives](/collectives#adjectives-g)). Shared comparative and equative adjectives are singular.
 
 ### Measured differentials {#measured-differentials}
 <a id="measure-gap"></a>
-<!-- Agent summary: *two meters taller* = the rank join + the shared scale adjective, then a measure phrase after the adjective: the unit as a `/b/` measure noun in abstract `-m`, then the amount as a `/ɡ/` number on the unit (`zazozon zalazun zol gadahom blozerom gradol.`). Near miss: vague *far* / *slightly* = a `/w/` degree word immediately before the scale adjective, no counted `/b/` (`zazozon zalazun zol wohalal gamahum.`). -->
+<!-- Agent summary: *two meters taller* = the rank join + the shared scale adjective, then a measure phrase after the adjective: the unit as a `/b/` measure noun in abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, then the amount as a `/ɡ/` number on the unit (`zazozon zalazun zol gadahom blozerom gradol.`). Near miss: vague *far* / *slightly* = a `/w/` degree word immediately before the scale adjective, no counted `/b/` (`zazozon zalazun zol wohalal gamahum.`). -->
 
 **Needs:** [Comparatives](/comparatives#comparatives) · [Measure phrases](/measures-and-percent#measure-phrases)
 
-English *two meters taller* still ranks two people on one quality, and it also names how large the gap is. Keep the rank join and the shared scale adjective. After that adjective, write a [measure phrase](/measures-and-percent#measure-phrases). Its **measure noun** (`/b/`) is the *unit*, the abstract `-m` sense of an ordinary root (`ozerom` *meter*), and the `/ɡ/` number on the unit is the *amount*.
+English *two meters taller* still ranks two people on one quality, and it also names how large the gap is. Keep the rank join and the shared scale adjective. After that adjective, write a [measure phrase](/measures-and-percent#measure-phrases). Its **measure noun** (`/b/`) is the *unit*, the abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} sense of an ordinary root (`ozerom` *meter*), and the `/ɡ/` number on the unit is the *amount*.
 
 > `zazozon zalazun zol gadahom blozerom gradol.`
 >
@@ -104,11 +104,11 @@ The unit and its amount go in whatever slot the relation needs: after the scale 
 ### Denominator (portion “of what”)
 <a id="percent-denominators"></a>
 <a id="percent-of-what"></a>
-<!-- Agent summary: *N% of the Xs* = the group noun, then the percent right after it as an adjective, a number with `yo` (written `%`): `zogozelx g+25%`; the same in any role (`dowalx g+95%`, `beyelx g+5%`). Noun = the whole the share is taken from; `yo` = a portion of it; no `yo` = a count (`zogozelx g+25 vehohel` = 25 cats sit). A count out of a group already named = resume the group with `-r` + the count (`zogozelx vehohel. zogozerx gragel veruvol.`). The percent word takes the number endings (`-m` = about). `25%` and `0.25` = the same magnitude, `yo` = the percent-scale reading; `yu` = also ÷100, framed as points. -->
+<!-- Agent summary: *N% of the Xs* = the group noun, then the percent right after it as an adjective, a number with `yo`{data-form=form.numberWord.percent} (written `%`): `zogozelx g+25%`; the same in any role (`dowalx g+95%`, `beyelx g+5%`). Noun = the whole the share is taken from; `yo`{data-form=form.numberWord.percent} = a portion of it; no `yo`{data-form=form.numberWord.percent} = a count (`zogozelx g+25 vehohel` = 25 cats sit). A count out of a group already named = resume the group with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + the count (`zogozelx vehohel. zogozerx gragel veruvol.`). The percent word takes the number endings (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = about). `25%` and `0.25` = the same magnitude, `yo`{data-form=form.numberWord.percent} = the percent-scale reading; `yu`{data-form=form.numberWord.percentagePoints} = also ÷100, framed as points. -->
 
-**Needs:** [Percent](/measures-and-percent#percent-and-percentage-points) · [Associative `-x`](/plurality#associative) · [Resume](/pronouns#resume-r)
+**Needs:** [Percent](/measures-and-percent#percent-and-percentage-points) · [Associative `-x`{data-form=form.pluralMark.plural}](/plurality#associative) · [Resume](/pronouns#resume-r)
 
-English *25% of the cats* takes a share of a named group. Write the group as the noun and the percent right after it, as an adjective. The noun names the whole the share is taken from, and **`yo`** (written `%`) after the digits makes the number a portion of that whole. The noun takes whatever role letter its job in the clause needs, and the percent follows it.
+English *25% of the cats* takes a share of a named group. Write the group as the noun and the percent right after it, as an adjective. The noun names the whole the share is taken from, and **`yo`{data-form=form.numberWord.percent}** (written `%`) after the digits makes the number a portion of that whole. The noun takes whatever role letter its job in the clause needs, and the percent follows it.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -116,18 +116,18 @@ English *25% of the cats* takes a share of a named group. Write the group as the
 | `dowalx g+95%` | same, object slot | *95% of the tests* |
 | `beyelx g+5%` under a host relation | same, `/b/` | *5% of the people* |
 
-Leave `yo` off and the number is a count: `zogozelx g+25 vehohel` is *25 cats sit*, and `zogozelx g+25% vehohel` is *25% of the cats sit*.
+Leave `yo`{data-form=form.numberWord.percent} off and the number is a count: `zogozelx g+25 vehohel` is *25 cats sit*, and `zogozelx g+25% vehohel` is *25% of the cats sit*.
 
-For a count out of a group already named (*three of them*), [resume](/pronouns#resume-r) the group with `-r` on the same root, and give the count.
+For a count out of a group already named (*three of them*), [resume](/pronouns#resume-r) the group with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the same root, and give the count.
 
 > `zogozelx vehohel. zogozerx gragel veruvol.`
 > z-cat-x | v-sit . [z-←cat-x | g-three] | v-run
 >
 > "The cats sit. Three of them run."
 
-The percent word takes the same endings as other numbers: with `-m` it is *about 25% of …*.
+The percent word takes the same endings as other numbers: with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} it is *about 25% of …*.
 
-**Related form:** `25%` (`…yo`) and `0.25` (plain scalar) name the same magnitude, and `yo` gives it the percent-scale reading. `yu` also divides the number by 100, and the result is read as *points*.
+**Related form:** `25%` (`…yo`) and `0.25` (plain scalar) name the same magnitude, and `yo`{data-form=form.numberWord.percent} gives it the percent-scale reading. `yu`{data-form=form.numberWord.percentagePoints} also divides the number by 100, and the result is read as *points*.
 
 ### *Most* {#most}
 <!-- Agent summary: *most of the Xs* = *more than half* = the band from 100% down to 50%, with 50% left out: `zogozelx g+100% uel g+50% vehohel.` `uel` leaves out the end said second. *Minority* (*fewer than half*) = the band from the other end, `zogozelx g+0% uel g+50%`. -->
@@ -162,11 +162,11 @@ The percent word takes the same endings as other numbers: with `-m` it is *about
 **Compare with:** the plus number `g+3` (`gragel`) in the same place is a count, *three cats*. On `/h/`, `h-3` is *every third time*: it counts repeats of the event, not members of a group.
 
 ### *Per hour* and *3 to 1* {#per-unit}
-<!-- Agent summary: *N times per unit* = the count on `/h/`, then the divider `hrubal` (÷1), then the unit as a `bl-` word right after it: `zazozon vowurol hragel hrubal blugorum.` The divider hosts the unit → the `bl-` word is structural, not a recipient. A ratio (*three cats to one dog*) = a factor on the equative amount scale: `zogozelx zodozelx zoel gral hragel` = three times as many cats as dogs. -->
+<!-- Agent summary: *N times per unit* = the count on `/h/`, then the divider `hrubal` (÷1), then the unit as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zazozon vowurol hragel hrubal blugorum.` The divider hosts the unit → the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is structural, not a recipient. A ratio (*three cats to one dog*) = a factor on the equative amount scale: `zogozelx zodozelx zoel gral hragel` = three times as many cats as dogs. -->
 
 **Needs:** [Number as adverb](/number-roles#number-as-adverb-by-marker) · [Measure phrases](/measures-and-percent#measure-phrases) · [Factor](/comparative-arity#factor)
 
-*Three times an hour* is a count per unit. Write the count, then the divider **`hrubal`** (*÷1*), then the unit as a `bl-` word right after it. The divider hosts the unit: the `bl-` word belongs to the divider's phrase, so it is not a recipient of the verb.
+*Three times an hour* is a count per unit. Write the count, then the divider **`hrubal`** (*÷1*), then the unit as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it. The divider hosts the unit: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word belongs to the divider's phrase, so it is not a recipient of the verb.
 
 | English | Ageben |
 |---------|--------|
@@ -181,11 +181,11 @@ The percent word takes the same endings as other numbers: with `-m` it is *about
 A ratio (*three cats to one dog*) is a different recipe. It is a [factor](/comparative-arity#factor), an `/h/` number placed after the scale of an equative, here the amount scale `gral`: `zogozelx zodozelx zoel gral hragel` is *three times as many cats as dogs*.
 
 ### Percent points, factors, and other wholes
-<!-- Agent summary: `yu` (written `%*`) = percentage points, a point-scale amount or change (`gradoyul` = two percentage points; `gradoyol` = two percent); often on `/v/`, where `ra` / `ru` = increase / decrease by that point amount. *From A% to B%* = a range. *+50% relative to baseline* = a multiplicative `/h/` factor (`h+1.5`) or ordinary *relative-to* wording. Whole ≠ the modified head → a complex `/ɡ/` or `/h/` of relation (`gobom` *part of*) + `/b/` whole, with the percent elsewhere in the clause. `…yu` point amounts, `h+…` factor change, *top / bottom N%* rank bands and *N% done* take their whole from context or a separately named class. Bare `…yo` with no named whole = grammatical, but prefer an explicit whole; bare `…yu` = fine when the quantity being moved is clear. Rates outside everyday percent talk = a plain scalar (`ye` / `e-N`). Numbers take no `/w/`. -->
+<!-- Agent summary: `yu`{data-form=form.numberWord.percentagePoints} (written `%*`) = percentage points, a point-scale amount or change (`gradoyul` = two percentage points; `gradoyol` = two percent); often on `/v/`, where `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} = increase / decrease by that point amount. *From A% to B%* = a range. *+50% relative to baseline* = a multiplicative `/h/` factor (`h+1.5`) or ordinary *relative-to* wording. Whole ≠ the modified head → a complex `/ɡ/` or `/h/` of relation (`gobom` *part of*) + `/b/` whole, with the percent elsewhere in the clause. `…yu` point amounts, `h+…` factor change, *top / bottom N%* rank bands and *N% done* take their whole from context or a separately named class. Bare `…yo` with no named whole = grammatical, but prefer an explicit whole; bare `…yu` = fine when the quantity being moved is clear. Rates outside everyday percent talk = a plain scalar (`ye`{data-form=form.numberWord.decimalPoint} / `e-N`). Numbers take no `/w/`. -->
 
 **Needs:** [Percent](/measures-and-percent#percent-and-percentage-points) · [Number as adverb](/number-roles#number-as-adverb-by-marker) · [Of relations](/of-relations#of-relations)
 
-English *two percentage points* moves a percent by points, not by a share of itself. **`yu`** (written `%*`) after the digits writes that point-scale amount or change, where `yo` writes a share: `gradoyul` is *two percentage points*, and `gradoyol` is *two percent*. `yu` is often on `/v/`, where `ra` / `ru` increase or decrease by that point amount. *From A% to B%* uses [ranges](/ranges#number-ranges).
+English *two percentage points* moves a percent by points, not by a share of itself. **`yu`{data-form=form.numberWord.percentagePoints}** (written `%*`) after the digits writes that point-scale amount or change, where `yo`{data-form=form.numberWord.percent} writes a share: `gradoyul` is *two percentage points*, and `gradoyol` is *two percent*. `yu`{data-form=form.numberWord.percentagePoints} is often on `/v/`, where `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} increase or decrease by that point amount. *From A% to B%* uses [ranges](/ranges#number-ranges).
 
 **For *+50% relative to baseline*, use:** a multiplicative `/h/` factor (`h+1.5`, …) or ordinary *relative-to* wording.
 
@@ -195,15 +195,15 @@ Three more points cover where the whole comes from when it is not the noun the p
 - `…yu` point amounts, factor change (`/h/` `h+…`), *top / bottom N%* rank bands, and *N% done* take their “whole” from context or a separately named class.
 - A bare `/z/` (or other freestanding) `…yo` percent with no named whole is grammatical, but prefer an explicit whole (*percent of what*). Bare `…yu` point amounts are fine when the percent-scale quantity being moved is already clear.
 
-Rates outside everyday percent talk use a plain scalar (`ye` / `e-N`).
+Rates outside everyday percent talk use a plain scalar (`ye`{data-form=form.numberWord.decimalPoint} / `e-N`).
 
 ### Some value in a range, not saying which {#unspecified-value-in-the-range-r}
 <a id="unspecified-value-in-the-range--r"></a>
-<!-- Agent summary: *some value from A to B*, not saying which = `-r` on the range hook; the band stays, the value inside it is left open: `z+3 oer z+5` (inclusive), `z+3 uer z+5` (5 left out), `zrazal oer zrawal` (5 or more), `z+3 uar z+5` (outside the band). Closed `zragel oel zrazal` = the band itself. Under question force = a fill-ask (*which value from 3 to 5?*). Same shape under `/d/` `/b/` `/ɡ/` (`d+10 uer d+20`). Near misses: a hook in `-r` with nothing on the right points back (`uer` = *through there*); one of two listed values = a join, `zragel zrazal zar`. -->
+<!-- Agent summary: *some value from A to B*, not saying which = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the range hook; the band stays, the value inside it is left open: `z+3 oer z+5` (inclusive), `z+3 uer z+5` (5 left out), `zrazal oer zrawal` (5 or more), `z+3 uar z+5` (outside the band). Closed `zragel oel zrazal` = the band itself. Under question force = a fill-ask (*which value from 3 to 5?*). Same shape under `/d/` `/b/` `/ɡ/` (`d+10 uer d+20`). Near misses: a hook in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with nothing on the right points back (`uer` = *through there*); one of two listed values = a join, `zragel zrazal zar`. -->
 
 **Needs:** [Ranges](/ranges#number-ranges) · [Named and unknown ranges](/open-ranges#named-ranges)
 
-English *some value from 3 to 5* names one value in a range without saying which. Put `-r` on the range hook: the band stays, and the value inside it is left open. With the closed hook, `zragel oel zrazal` is the band from 3 to 5 itself, and with `oer` it is some value in that band.
+English *some value from 3 to 5* names one value in a range without saying which. Put `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the range hook: the band stays, and the value inside it is left open. With the closed hook, `zragel oel zrazal` is the band from 3 to 5 itself, and with `oer` it is some value in that band.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -212,11 +212,11 @@ English *some value from 3 to 5* names one value in a range without saying which
 | `zrazal oer zrawal` | some value on the ray | *some value of 5 or more* |
 | `z+3 uar z+5` | some value outside the band | *some value below 3 or above 5* |
 
-Read the hook's vowels off the rows: `oe` takes in both ends, `ue` leaves out the end said second, and `ua` is outside the band.
+Read the hook's vowels off the rows: `oe`{data-form=parser.SPAN_VOWELS.bothEndsIn} takes in both ends, `ue`{data-form=parser.SPAN_VOWELS.secondEndOut} leaves out the end said second, and `ua`{data-form=parser.SPAN_VOWELS.outsideOnly} is outside the band.
 
 Under [question](/questions#fill-ask-r) force, these are fill-asks (*which value from 3 to 5?*). The same shape works under `/d/` `/b/` `/ɡ/` as the slot needs: `d+10 uer d+20` is *some value from 10 up to 20* as an object.
 
-**Not the same job as:** a hook in `-r` with nothing on the right, which points back (`uer` *through there*), and *one of two listed values*, which is a join (`zragel zrazal zar`).
+**Not the same job as:** a hook in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with nothing on the right, which points back (`uer` *through there*), and *one of two listed values*, which is a join (`zragel zrazal zar`).
 
 ## Degree, manner and frequency words {#degree-manner}
 
@@ -262,11 +262,11 @@ The first five rows are `/w/` words, and each goes right before the word it grad
 > "Azozon almost sits."
 
 ### How: *carefully*, *properly*, *gently*, *hard to* {#manner-words}
-<!-- Agent summary: *-ly* manner adverb = `/h/` + the root + abstract `-m` (`hadurom` hastily; `zazozon huyulom vowurol.`); `-l` when the quality is the root's everyday sense (`hegugel` properly: `eguge` = correct, abstract sense = inclusion). An *-ly* word on an adjective = `/w/` right before the `/ɡ/` word (`wemem` surprisingly; a `/w/` sake word, `wodetham gohamul`). Easy / hard on a quality = effort ranked against the PATTERN bar: `zanal thubom zuol guzubam` = the book is easy, `zol` = hard. *Hard to* / *easy to* + a verb = the doer, `thubom zol huzubam` / `thubom zuol huzubam`, then the verb with *can* `xa` (`zazozon thubom zol huzubam danal varuyoxal.`); *easily* = `thubom zuol huzubam` before the verb. *Properly* (*up to standard*) = the doer, the REQUIRE bar `hwuvol` (the rule; `hwuvor` = what is customary), the tie `zoel`, then `hegugel` (`zazozon hwuvol zoel hegugel varuyol.`). -->
+<!-- Agent summary: *-ly* manner adverb = `/h/` + the root + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`hadurom` hastily; `zazozon huyulom vowurol.`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when the quality is the root's everyday sense (`hegugel` properly: `eguge` = correct, abstract sense = inclusion). An *-ly* word on an adjective = `/w/` right before the `/ɡ/` word (`wemem` surprisingly; a `/w/` sake word, `wodetham gohamul`). Easy / hard on a quality = effort ranked against the PATTERN bar: `zanal thubom zuol guzubam` = the book is easy, `zol` = hard. *Hard to* / *easy to* + a verb = the doer, `thubom zol huzubam` / `thubom zuol huzubam`, then the verb with *can* `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} (`zazozon thubom zol huzubam danal varuyoxal.`); *easily* = `thubom zuol huzubam` before the verb. *Properly* (*up to standard*) = the doer, the REQUIRE bar `hwuvol` (the rule; `hwuvor` = what is customary), the tie `zoel`, then `hegugel` (`zazozon hwuvol zoel hegugel varuyol.`). -->
 
 **Needs:** [Adverbs `/h/`](/clause#adverbs-h) · [Manner scale](/comparative-arity#manner-scale) · [Every bar](/stance-bars#limits-and-hopes) · [Can](/can-and-cant#can)
 
-English *-ly* adverbs say how an action is done. Write `/h/`, the root, and the abstract ending `-m`, as in `hadurom` *hastily*. When the quality is the root's everyday sense and the abstract sense is something else, use `-l`: `eguge` is *correct* and its abstract sense is *inclusion*, so *properly* is `hegugel`.
+English *-ly* adverbs say how an action is done. Write `/h/`, the root, and the abstract ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, as in `hadurom` *hastily*. When the quality is the root's everyday sense and the abstract sense is something else, use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `eguge` is *correct* and its abstract sense is *inclusion*, so *properly* is `hegugel`.
 
 | English | Ageben |
 |---------|--------|
@@ -290,7 +290,7 @@ English *-ly* adverbs say how an action is done. Write `/h/`, the root, and the 
 | *widely* / *broadly* | `horahom` |
 | *deeply* | `hebowum` |
 | *easily* (*with less effort than usual*) | `thubom zuol huzubam` before the verb |
-| *hard to* / *easy to* + a verb (*hard to ignore*) | the doer, then `thubom zol huzubam` / `thubom zuol huzubam`, and the verb with *can* (`-xal`) |
+| *hard to* / *easy to* + a verb (*hard to ignore*) | the doer, then `thubom zol huzubam` / `thubom zuol huzubam`, and the verb with *can* (`-xal`{data-form=form.wordMark.compoundSeam+form.letter.openVowel+parser.WORD_ENDING_CONSTRUCTIONS.concrete}) |
 
 Most rows are one `/h/` word built that way, so each of them is a root to learn. The other rows are of three kinds. In the two *+ adjective* rows the word grades an adjective, so it goes on `/w/` right before the `/ɡ/` word. *Easily* and *hard to* compare effort with a bar, and *properly* as *up to standard* compares correctness with a rule. Both comparisons are shown below.
 
@@ -302,7 +302,7 @@ Most rows are one `/h/` word built that way, so each of them is a root to learn.
 
 A bar is what a comparison measures against, written in the second name's place. PATTERN `thubom`, the stance word for what you know from similar cases, is *than usual* as a bar. The easy / hard pair on a quality ranks effort against a bar ([vague amounts](/vague-amounts#vague-amounts)): `zanal thubom zuol guzubam` is *the book is easy* (less effort than usual), and `zol` in place of `zuol` is *hard*.
 
-*Hard to* + a verb puts the same effort scale on whoever would do it: they can, but only with more effort than usual. Write the doer as the ranked item, the bar, the rank word and **`huzubam`**, then the verb with [*can*](/can-and-cant#can) `xa`. With `zuol` in place of `zol` it is *easy to*, and *easily* is `thubom zuol huzubam` before the verb.
+*Hard to* + a verb puts the same effort scale on whoever would do it: they can, but only with more effort than usual. Write the doer as the ranked item, the bar, the rank word and **`huzubam`**, then the verb with [*can*](/can-and-cant#can) `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}. With `zuol` in place of `zol` it is *easy to*, and *easily* is `thubom zuol huzubam` before the verb.
 
 > `zazozon thubom zol huzubam danal varuyoxal.`
 >
@@ -340,7 +340,7 @@ English *always*, *usually*, *often* and *sometimes* sit on a scale from every t
 | *monthly* | `herom blual gamalom` |
 | *annually* | `herom blual govuvam` |
 
-The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m` adds *as far as I know*: `huam` is *always, as far as I know*, which English usually says as *usually* or *as a rule*, and `ham` is *never, as far as I know*. The ending `-r` is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
+The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know*: `huam` is *always, as far as I know*, which English usually says as *usually* or *as a rule*, and `ham` is *never, as far as I know*. The ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
 
 *Often* is a comparison against the usual: the PATTERN bar `thubom`, the rank word `zol`, then the frequency scale `hral`.
 
@@ -409,7 +409,7 @@ English has many words for an amount that is not a plain count: *many*, *enough*
 >
 > "There is too much tea."
 
-**A number** (*single*, *a dozen*, *exactly*, *several*, *secondary*): the plain number is exact, so `g+5` is already *exactly five*. The ending `-m` makes it *about*: `gram` is *about five*, which is also how to say *several*. *Second* is the rank number `g#2`.
+**A number** (*single*, *a dozen*, *exactly*, *several*, *secondary*): the plain number is exact, so `g+5` is already *exactly five*. The ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} makes it *about*: `gram` is *about five*, which is also how to say *several*. *Second* is the rank number `g#2`.
 
 **A part** (*a quarter*, *two thirds*, *a third of an hour*): a fraction `g-N` is one part in N, and a count before the fraction takes that many parts.
 
@@ -424,11 +424,11 @@ English has many words for an amount that is not a plain count: *many*, *enough*
 **Elsewhere in the sentence**: *twice* is the `/h/` number `h+2` before the verb, an *estimate* is a stance number such as `th+40`, and *the second biggest* is an ordinal on `/w/` before the adjective of a superlative. A *ratio* is the factor from [*3 to 1*](#per-unit), and *quantity* is the amount scale `gral` itself. *Decade*, *century* and *unit* are measure phrases, a unit noun and its amount. *Whole* is an ordinary adjective, `guhuram`, and *literally* is an exact quote.
 
 ### Expensive, cheap, weak, remarkable {#bar-words}
-<!-- Agent summary: *expensive*, *cheap*, *weak* … = a comparison with a stated bar: PATTERN `thubom` (*than usual*), the rank word (`zol` more than, `zuol` less than), then the quality as an adjective, the root for what is measured in abstract `-m` (`zanal thubom zol guderem.` = expensive). `thubom` with no `/b/` = the item's own usual level or the usual case in the situation (`zazozon thubom zuol gabobem.` = weaker than usual); a trait compared with other people → name them in the bar's `/b/`: `thubom bleyelx` = than most people (`zazozon thubom bleyelx zuol gabobem.`). Against what you need = the sake bar `thudatham` (`zazozon thudatham zuol gabobem.` = not strong enough; `thudatham zol guderem` = too expensive); *more expensive than I expected* = INTUITION, `thabem zol guderem`. *Thick* = `gabedel gul` (not flat). Bare *good* / *bad* have no root. -->
+<!-- Agent summary: *expensive*, *cheap*, *weak* … = a comparison with a stated bar: PATTERN `thubom` (*than usual*), the rank word (`zol` more than, `zuol` less than), then the quality as an adjective, the root for what is measured in abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zanal thubom zol guderem.` = expensive). `thubom` with no `/b/` = the item's own usual level or the usual case in the situation (`zazozon thubom zuol gabobem.` = weaker than usual); a trait compared with other people → name them in the bar's `/b/`: `thubom bleyelx` = than most people (`zazozon thubom bleyelx zuol gabobem.`). Against what you need = the sake bar `thudatham` (`zazozon thudatham zuol gabobem.` = not strong enough; `thudatham zol guderem` = too expensive); *more expensive than I expected* = INTUITION, `thabem zol guderem`. *Thick* = `gabedel gul` (not flat). Bare *good* / *bad* have no root. -->
 
 **Needs:** [Many and few](/vague-amounts#vague-amounts) · [Every bar](/stance-bars#who-sets-the-bar) · [Adjectives](/clause#adjectives-ɡ) · [Important](say-reasons.md#sake-words)
 
-English *expensive*, *cheap*, *weak* and *remarkable* compare a quality with an unstated usual. Ageben always states the bar. Write the PATTERN bar **`thubom`** (*than usual*), then the rank word (`zol` for *more than*, `zuol` for *less than*), then the quality as an adjective. The quality is the root that names what is measured, in its abstract sense (`-m`): cost, strength, effort.
+English *expensive*, *cheap*, *weak* and *remarkable* compare a quality with an unstated usual. Ageben always states the bar. Write the PATTERN bar **`thubom`** (*than usual*), then the rank word (`zol` for *more than*, `zuol` for *less than*), then the quality as an adjective. The quality is the root that names what is measured, in its abstract sense (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): cost, strength, effort.
 
 With no `/b/`, `thubom` is the item's own usual level or the usual case in the situation, so `zazozon thubom zuol gabobem` is *Azozon is weaker than usual* (today, compared with themself). When English means a trait, compared with other people (*a rich family*, *a weak swimmer*), put the people you compare against in the bar's `/b/`: **`thubom bleyelx`** is *than most people*.
 
@@ -488,7 +488,7 @@ The next three sentences all end in `zuol gabobem`. Watch the bar, which says wh
 
 **Needs:** [One item or none](/joins#standalone-phrase) · [Join vowels and endings](/joins#join-type-vowel-series) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Dated channel](/dated-channel#now) · [Just and soon](/special-values#just-short)
 
-English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say how that item stands. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o` with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to put on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
+English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say how that item stands. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o`{data-form=parser.RANK_SERIES.rankMore} with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to put on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
 
 | English | Ageben |
 |---------|--------|
@@ -522,11 +522,11 @@ English *just*, *only*, *especially* and *also* point at one item and say how it
 ## Units and dates {#units-dates}
 
 ### Group, crowd, bunch, pair, list, range, member {#group-words}
-<!-- Agent summary: no noun for a set itself: mark the kind as a group in this situation with `-x` after the ending (`zodozelx`), and say how big with a number or a vague amount: *pair* = `zodozelx g+2`; *crowd* = `zeyelx thubom zol gral`. *Couple* = `zagayal`; a titled group = one named thing in plain `-n` (`zuhunan`; `-nx` would add the people around it). *Member* of a group = `gobom` + the group in `/b/` (`zazozon gobom bluhunan vowurol.`); an unspecified member of a menu or list = `zer`. *List* = an and-list (`zogozel zodozel zal`), a written one = `zugowal`. *Range* of numbers = `zragel oel zrazal`; of things (how far it reaches) = `zaham`. *A few* / *several* = an approximate number. -->
+<!-- Agent summary: no noun for a set itself: mark the kind as a group in this situation with `-x`{data-form=form.pluralMark.plural} after the ending (`zodozelx`), and say how big with a number or a vague amount: *pair* = `zodozelx g+2`; *crowd* = `zeyelx thubom zol gral`. *Couple* = `zagayal`; a titled group = one named thing in plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`zuhunan`; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} would add the people around it). *Member* of a group = `gobom` + the group in `/b/` (`zazozon gobom bluhunan vowurol.`); an unspecified member of a menu or list = `zer`. *List* = an and-list (`zogozel zodozel zal`), a written one = `zugowal`. *Range* of numbers = `zragel oel zrazal`; of things (how far it reaches) = `zaham`. *A few* / *several* = an approximate number. -->
 
 **Needs:** [Associative group](/plurality#associative) · [Many and few](/vague-amounts#vague-amounts) · [Unspecified member](/joins#unspecified-member-r-phrase) · [Ranges](/ranges#number-ranges) · [Of relations](/of-relations#of-relations)
 
-English has many nouns for a set of things (*group*, *crowd*, *bunch*, *pair*). Ageben has no noun for the set itself. It marks the kind as a *group in this situation* with `-x` after the ending (`-lx` for everyday things), and a number or a vague amount says how big. A set of people, flowers or cats is the kind plus `-x`, not a separate word.
+English has many nouns for a set of things (*group*, *crowd*, *bunch*, *pair*). Ageben has no noun for the set itself. It marks the kind as a *group in this situation* with `-x`{data-form=form.pluralMark.plural} after the ending (`-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} for everyday things), and a number or a vague amount says how big. A set of people, flowers or cats is the kind plus `-x`{data-form=form.pluralMark.plural}, not a separate word.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -534,7 +534,7 @@ English has many nouns for a set of things (*group*, *crowd*, *bunch*, *pair*). 
 | *crowd* | `zeyelx thubom zol gral` | people, more than usual |
 | *pair* (two of a kind) | `zodozelx g+2` | two dogs |
 | *couple* (two people who are together) | `zagayal` | the everyday sense of `agaya` |
-| *titled group* (the group named Uhunan) | `zuhunan` | one named thing, `-n` |
+| *titled group* (the group named Uhunan) | `zuhunan` | one named thing, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} |
 | *member* (of a group) | `gobom` + `/b/` group | part of the group |
 | *member* (unspecified, of a menu or list) | `zer` | anything among the listed |
 | *list* (*a list of cats and dogs*) | `zogozel zodozel zal` | an and-list |
@@ -542,7 +542,7 @@ English has many nouns for a set of things (*group*, *crowd*, *bunch*, *pair*). 
 | *range* (of numbers) | `zragel oel zrazal` | the band from 3 to 5 |
 | *range* (of things: how far it reaches) | `zaham` | *scope*, the abstract sense of `aha` |
 
-The first three rows are that recipe: the kind with `-x`, alone or with its size after it. The other rows are for English nouns that mean something else. A *member* is part of the group (`gobom`) or anything among the listed (`zer`), a *list* is the and-list itself, and a *range* of numbers is a range. *Couple*, a written *list* and a *range* of things are ordinary nouns, and a titled group is a name.
+The first three rows are that recipe: the kind with `-x`{data-form=form.pluralMark.plural}, alone or with its size after it. The other rows are for English nouns that mean something else. A *member* is part of the group (`gobom`) or anything among the listed (`zer`), a *list* is the and-list itself, and a *range* of numbers is a range. *Couple*, a written *list* and a *range* of things are ordinary nouns, and a titled group is a name.
 
 > `zodozelx vowurol.`
 >
@@ -562,15 +562,15 @@ The first three rows are that recipe: the kind with `-x`, alone or with its size
 >
 > "Azozon, a member of the group Uhunan, walks."
 
-**Compare with:** a named group is one named thing, so it takes plain `-n`; `-nx` would add the people around it. *A few* or *several* is an approximate number ([how many](#quantity-words)).
+**Compare with:** a named group is one named thing, so it takes plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} would add the people around it. *A few* or *several* is an approximate number ([how many](#quantity-words)).
 
 ### Named standards and derived units
 <a id="unit-short-form"></a>
-<!-- Agent summary: everyday measure = a stock unit root in a measure phrase (`bozerom gradol`); to cite the standard itself (*the meter*) = `-n` on the unit root, so it reads as a proper name. Resume a prior unit phrase with `-r` on the same root (`bozeror gradol`). Derived units with an optional root of their own, used in `-m` like a stock unit (`bavavam g+10`): newton `avava`, pascal `edowa`, joule `ezalo`, watt `umavo`, hertz `uzula`, ohm `obewe`, coulomb `uzeve`, radian `odugu`; the quantity they measure stays on its own root (`abuvu` force, `egewa` pressure, …). General `+1xROOT` (*primary / singleton of a kind*) = a numeric prefix, not an SI alias. -->
+<!-- Agent summary: everyday measure = a stock unit root in a measure phrase (`bozerom gradol`); to cite the standard itself (*the meter*) = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on the unit root, so it reads as a proper name. Resume a prior unit phrase with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the same root (`bozeror gradol`). Derived units with an optional root of their own, used in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} like a stock unit (`bavavam g+10`): newton `avava`, pascal `edowa`, joule `ezalo`, watt `umavo`, hertz `uzula`, ohm `obewe`, coulomb `uzeve`, radian `odugu`; the quantity they measure stays on its own root (`abuvu` force, `egewa` pressure, …). General `+1xROOT` (*primary / singleton of a kind*) = a numeric prefix, not an SI alias. -->
 
-**Needs:** [Measure phrases](/measures-and-percent#measure-phrases) · [Proper name `-n`](/proper-names#proper-name--n)
+**Needs:** [Measure phrases](/measures-and-percent#measure-phrases) · [Proper name `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}](/proper-names#proper-name--n)
 
-English *the meter* or *the pascal* cites a unit as a named standard. Everyday measure puts a stock unit root in a measure phrase (`bozerom gradol`). To cite the standard itself, use `-n` on that unit root ([named handles](/word-endings#named-n-beginner)), so it reads as a proper name. To point back to a unit phrase already said, resume it with `-r` on the same root: `bozeror gradol` after `bozerom gradol`.
+English *the meter* or *the pascal* cites a unit as a named standard. Everyday measure puts a stock unit root in a measure phrase (`bozerom gradol`). To cite the standard itself, use `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on that unit root ([named handles](/word-endings#named-n-beginner)), so it reads as a proper name. To point back to a unit phrase already said, resume it with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the same root: `bozeror gradol` after `bozerom gradol`.
 
 Some derived units have an optional root of their own, which goes in a measure phrase like any stock unit. The quantity they measure stays on its own root:
 
@@ -620,11 +620,11 @@ A clock time, *before* or *after* may sit beside *as-of*, since the two say diff
 ### Numbered alternatives (problem / solution / goal)
 <a id="numbered-alternatives"></a>
 <a id="ideation"></a>
-<!-- Agent summary: brainstorming = number the candidates: the ordinary noun + a free ordinal `g#N` (`zobevam grobal`, `zegewom grodol`, `zoval grobal`; `zazozon degewom grodol vezuyol.` = Azozon names solution 2). *Problem* `obevam` and *solution* `egewom` = the published `-m` senses; *goal* `oval` = the `-l` literal. Prefer at least `grobal`, and often name a second candidate. Soft `g~#N` = a tentative ranking. Unnumbered `zobevam` = just *a problem*, not a candidate in a set. Reframing the same situation = one frame, no second digit. Near misses: discourse *point N:* = free `x#N`, a continue; clause *so that* = `thovam`, not `oval`. -->
+<!-- Agent summary: brainstorming = number the candidates: the ordinary noun + a free ordinal `g#N` (`zobevam grobal`, `zegewom grodol`, `zoval grobal`; `zazozon degewom grodol vezuyol.` = Azozon names solution 2). *Problem* `obevam` and *solution* `egewom` = the published `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} senses; *goal* `oval` = the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} literal. Prefer at least `grobal`, and often name a second candidate. Soft `g~#N` = a tentative ranking. Unnumbered `zobevam` = just *a problem*, not a candidate in a set. Reframing the same situation = one frame, no second digit. Near misses: discourse *point N:* = free `x#N`, a continue; clause *so that* = `thovam`, not `oval`. -->
 
 **Needs:** [Ordinals](/numbers#ordinals)
 
-When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*) so the first frame (your first way of putting the problem, the solution or the goal) does not look like the only one. Use the ordinary nouns plus a free [ordinal](/numbers) (`g#N`). *Problem* and *solution* are the abstract `-m` senses the lexicon lists for their roots, and *goal* is the everyday `-l` sense of its root. Prefer at least **`grobal`**, and often name a second candidate, so the ranking itself shows that there is more than one frame.
+When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*) so the first frame (your first way of putting the problem, the solution or the goal) does not look like the only one. Use the ordinary nouns plus a free [ordinal](/numbers) (`g#N`). *Problem* and *solution* are the abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} senses the lexicon lists for their roots, and *goal* is the everyday `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} sense of its root. Prefer at least **`grobal`**, and often name a second candidate, so the ranking itself shows that there is more than one frame.
 
 > `zazozon degewom grodol vezuyol.`
 > z-Azozon | [d-solution | g-2nd] | v-tell
@@ -637,11 +637,11 @@ When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*)
 | **`egewom`** | numbered-alternative solution | *solution* (what unlocks it) | `egewol` *key* | 🔑: opens what was locked |
 | **`oval`** | numbered-alternative goal | *goal* (net you aim at) | | 🥅: the net you shoot for |
 | free **`g#N`** | rank in *this* numbered-alternative series | *candidate N* | | `#` = ordinal place |
-| soft **`g~#N`** | tentative ranking | *maybe candidate N* | | `-m` leaves the order open |
+| soft **`g~#N`** | tentative ranking | *maybe candidate N* | | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the order open |
 
 **Recipe:** `zobevam grobal` / `zegewom grodol` / `zoval grobal`
 
-Unnumbered `zobevam` is just *a problem* and names no candidate in a set, so write `g#N` when brainstorming. `-l` on the first two roots keeps the everyday sense (`zobeval` *a puzzle piece*; `zegewol` *a key*; `vegewol` *to unlock*). Reframing the *same* situation is different wording of one frame and takes no second digit.
+Unnumbered `zobevam` is just *a problem* and names no candidate in a set, so write `g#N` when brainstorming. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on the first two roots keeps the everyday sense (`zobeval` *a puzzle piece*; `zegewol` *a key*; `vegewol` *to unlock*). Reframing the *same* situation is different wording of one frame and takes no second digit.
 
 **Compare with:** discourse *point N:* uses free `x#N` ([number as discourse](/number-roles#number-as-discourse-marker-by-marker)), a label on the point that stands outside the sentence's own roles. Numbered alternatives are problem / solution / goal nouns plus `g#N`. Clause *so that* is [`thovam`](/dependents#so-that), not `oval`.
 

@@ -43,7 +43,7 @@ row token.greeting | word | allowed
 
 English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x`{data-form=form.roleLetter.joiner} and one vowel before `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). A name with this vowel is a **bid**: your offer of how much time you have. The vowel is about the conversation, not a grade of the person.
 
-Put `xa` before the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} of your own name, and your greeting also says you have open-ended time:
+Put `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} before the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} of your own name, and your greeting also says you have open-ended time:
 
 > `SELFxan.`
 >

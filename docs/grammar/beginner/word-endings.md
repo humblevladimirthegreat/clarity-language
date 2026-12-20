@@ -8,7 +8,7 @@ checkpoint:
     Choose **-l** vs **-m** vs **-n** on a **citation** (prefix-less); named person vs kind vs metaphor; **greeting**
     named citation with period (`azozon.`)
   notes: >-
-    No sentences with role letters. No **-r**. Pointers to **-x** / **`gl-`**: do **not** make those the item. No
+    No sentences with role letters. No **-r**. Pointers to **-x** / **`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}**: do **not** make those the item. No
     vocative `/y/`
 movedFrom:
   - from: /word-endings.html#beginner

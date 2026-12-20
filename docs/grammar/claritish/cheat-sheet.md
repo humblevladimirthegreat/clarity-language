@@ -17,28 +17,28 @@ Inbound links: npm run page-refs -- claritish/cheat-sheet.md
 
 | Letter | Like | Letter | Like |
 |--------|------|--------|------|
-| `u` | *you*, without the *y* | `a` | *spa* |
-| `o` | *Cambodia*, no glide | `e` | *bet* |
-| `x` | the *si* in *vision* (not English *x*) | | |
+| `u`{data-form=none} | *you*, without the *y* | `a`{data-form=none} | *spa* |
+| `o`{data-form=none} | *Cambodia*, no glide | `e`{data-form=none} | *bet* |
+| `x`{data-form=none} | the *si* in *vision* (not English *x*) | | |
 
 Each vowel always sounds the same; two vowels in a row are two beats. All other letters sound like English.
 
 ## Sure, decided, wanted {#settled}
 
-| Word | `-l` lasting | `-m` middle | `-r` right now |
+| Word | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} lasting | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} right now |
 |------|----------------|----------------|------------------|
 | [could be](could-be.md) | `thomal` and I'll find out | `thomam` we'll see | `thomar` who knows |
 | [decided](decisions-and-tries.md) | `thogel` for good | `thogem` how final unsaid | `thoger` for now |
 | [tries](decisions-and-tries.md) | `howal` committed to trying | `howam` a real go | `howar` a trial run |
 | [wants](wants-and-plans.md) | `thalol` for a long time | `thalom` these days | `thalor` feels like it now |
 
-| How worked out | `-l` | `-m` | `-r` |
+| How worked out | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |----------------|------|------|------|
 | [planned](wants-and-plans.md) | `thagol` backups ready | `thagom` steps laid out | `thagor` only the direction |
 
 ## [How you know](how-you-know.md) {#how-you-know}
 
-| Evidential channel | `-l` strong | `-m` fair | `-r` weak |
+| Evidential channel | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} strong | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fair | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} weak |
 |--------------------|---------------|----------------|-------------|
 | live: seeing, hearing, feeling it now | `thugel` | `thugem` | `thuger` |
 | from memory | `thevul` | `thevum` | `thevur` |
@@ -50,13 +50,13 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 
 ## [Allowed and required](allowed-required-agreed.md) {#allowed}
 
-| | `-l` by a rule | `-m` by a person | `-r` no one's word |
+| | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} by a rule | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} by a person | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} no one's word |
 |-|------------------|--------------------|----------------------|
 | allowed | `hwuval` | `hwuvam` | `hwuvar` tolerated |
 | forbidden | `hwuvul` | `hwuvum` | `hwuvur` frowned on |
 | required | `hwuvol` | `hwuvom` | `hwuvor` by custom |
 
-| How firmly | `-l` | `-m` | `-r` |
+| How firmly | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |------------|------|------|------|
 | they agreed | `hwudal` in advance | `hwudam` said yes, can take it back | `hwudar` assumed OK |
 
@@ -78,40 +78,40 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 | `uwa` competence | `awe` relatedness | `oba` physical: health, rest, safety |
 | `owe` understanding | `ewa` beneficence | `uda` a sake, unspecified |
 
-Sake word: `th` + sake + stance + ending.
+Sake word: `th`{data-form=form.roleLetter.stance} + sake + stance + ending.
 
-| Stance | Says | Example | `-l` | `-m` | `-r` |
+| Stance | Says | Example | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |--------|------|---------|--------|--------|--------|
-| `tha` met | [thanks](thanks-and-sorry.md) | `thawetham` | it will stay with me | thank you | got me through right now |
-| `thu` unmet | [sorry](thanks-and-sorry.md), with `blawan` for *yours* | `thawethum`, `thawethum blawan` | deeply sorry | I'm sorry | my bad |
-| `tho` motive | [being done](oughts-and-motives.md) for it | `thawethom` | over time | for a while | right away |
+| `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met | [thanks](thanks-and-sorry.md) | `thawetham` | it will stay with me | thank you | got me through right now |
+| `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet | [sorry](thanks-and-sorry.md), with `blawan` for *yours* | `thawethum`, `thawethum blawan` | deeply sorry | I'm sorry | my bad |
+| `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} motive | [being done](oughts-and-motives.md) for it | `thawethom` | over time | for a while | right away |
 
 On an ought word, the ending says why the advice is welcome:
 
-| Stance | Says | Example | `-l` | `-m` | `-r` |
+| Stance | Says | Example | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |--------|------|---------|--------|--------|--------|
-| `the` prescription | [ought to be done](oughts-and-motives.md) for it | `thawethem` | they invited it | your own offer | worth a try |
+| `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} prescription | [ought to be done](oughts-and-motives.md) for it | `thawethem` | they invited it | your own offer | worth a try |
 
-Thanks for a thing you own: `g` for `th`, after the noun: *my coat* `gobathal`.
+Thanks for a thing you own: `g`{data-form=form.roleLetter.adjective} for `th`{data-form=form.roleLetter.stance}, after the noun: *my coat* `gobathal`.
 
 ## Feelings {#feelings}
 
 Feeling word: a thanks or sorry word + urge + how long it lasts. The first four urges are from [What a feeling wants](what-a-feeling-wants.md); the other six, the last ending, and `thomam` are from [Feelings in full](feelings.md).
 
-| `thuna` | `thu` | `m` | `uo` | `l` |
+| `thuna` | `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} | `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `uo`{data-form=form.vowelSeries.closeBack} | `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} |
 |---------|-------|-----|------|-----|
 | autonomy | unmet | default ending | push back (urge) | settled in (how long) |
 
 | [Urge](what-a-feeling-wants.md) | [Pulls you to](what-a-feeling-wants.md) | [Urge](feelings.md) | [Pulls you to](feelings.md) |
 |---------------------------------|-----------------------------------------|----------------------|------------------------------|
-| `a` | stay in it | `oe` | turn to someone |
-| `e` | act on someone | `uo` | push back |
-| `o` | do something for someone | `ua` | let go |
-| `u` | move off | `ao` | keep the peace |
-| | | `ae` | stay on the spot |
-| | | `ue` | go, but can't tell which way |
+| `a`{data-form=form.vowelSeries.open} | stay in it | `oe`{data-form=form.vowelSeries.backFront} | turn to someone |
+| `e`{data-form=form.vowelSeries.front} | act on someone | `uo`{data-form=form.vowelSeries.closeBack} | push back |
+| `o`{data-form=form.vowelSeries.back} | do something for someone | `ua`{data-form=form.vowelSeries.closeOpen} | let go |
+| `u`{data-form=form.vowelSeries.close} | move off | `ao`{data-form=form.vowelSeries.openBack} | keep the peace |
+| | | `ae`{data-form=form.vowelSeries.openFront} | stay on the spot |
+| | | `ue`{data-form=form.vowelSeries.closeFront} | go, but can't tell which way |
 
-How long it lasts: `-l` settled in, `-m` lingering, `-r` a wave that will pass.
+How long it lasts: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled in, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} lingering, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a wave that will pass.
 
 A cost or payoff that may come: `thomam` right before the feeling word.
 
@@ -119,9 +119,9 @@ A cost or payoff that may come: `thomam` right before the feeling word.
 
 | [Label reach](labels.md) | | [Ability](can-and-cant.md) | |
 |--------------------------|-|----------------------------|-|
-| `-thu` | this episode | `-xa` | can |
-| `-tho` | a practiced role | `-xo` | can't, just for now |
-| `-the` | this pair: one relationship | `-xe` | can't yet (the default) |
-| `-tha` | a type across scenes | `-xu` | can never |
+| `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} | this episode | `-xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} | can |
+| `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} | a practiced role | `-xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} | can't, just for now |
+| `-the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} | this pair: one relationship | `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} | can't yet (the default) |
+| `-tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} | a type across scenes | `-xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} | can never |
 
 <!-- Claritish track, cheat sheet: every drop-in from the lessons, condensed. Adds no forms and links only to lessons (docs/meta/claritish-style.md#claritish-track). scripts/lint-cheat-sheets.ts checks it against the lessons' tables, and the journal editor (editor.md) reads its forms from these tables. -->

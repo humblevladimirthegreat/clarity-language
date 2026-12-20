@@ -181,7 +181,7 @@ The cat is the newer doer, and the last `zwar` is still the dog. A [role pointer
 
 The two kinds of word look alike, because both have `w`{data-form=form.roleLetter.nextDescriber} after the role letter. A role pointer has a consonant after `wu`{data-form=form.numberWord.exponentDown} (`zwuzer`), and a tag has only vowels between `w`{data-form=form.roleLetter.nextDescriber} and its ending (`zwur`). The vowels work differently too: in a role pointer the vowel says where to look, and in a tag it's only the label you chose.
 
-A tag can't be mistaken for an ordinary word either. Roots start with a vowel, so a consonant right after the role letter, or after the `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} of a [hosted](/clause#extra-nouns) `bl-` word, is always a marker: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} starts a [number word](/numbers), and `w`{data-form=form.roleLetter.nextDescriber} followed by vowels and an ending is a tag. So `blwar` is tag A as a hosted extra noun, the `/b/` word that completes the relation word right before it. Its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a [syllabic `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}](phonotactics.md#syllabic-l), said as a beat of its own.
+A tag can't be mistaken for an ordinary word either. Roots start with a vowel, so a consonant right after the role letter, or after the `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} of a [hosted](/clause#extra-nouns) `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is always a marker: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} starts a [number word](/numbers), and `w`{data-form=form.roleLetter.nextDescriber} followed by vowels and an ending is a tag. So `blwar` is tag A as a hosted extra noun, the `/b/` word that completes the relation word right before it. Its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a [syllabic `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}](phonotactics.md#syllabic-l), said as a beat of its own.
 
 You don't need a tag for everyone. A name already resumes from anywhere (`zazozor`), and two people rarely share a name. Use a tag when the person or thing has no name, when its stem is a long compound, when you're talking about two of the same kind, or when a role pointer would pick someone newer.
 
@@ -233,7 +233,7 @@ A tag takes `-x`{data-form=form.roleLetter.joiner} as a noun does, on every endi
 >
 > "A person (A) walks. A and associates sit. A sees a dog."
 
-With no phrase before it, `zwalx` brings in a group as a placeholder, as `-lx` does on a noun: *some new ones, call them A*.
+With no phrase before it, `zwalx` brings in a group as a placeholder, as `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} does on a noun: *some new ones, call them A*.
 
 > `zwalx vowurol. zwar veruvol.`
 >

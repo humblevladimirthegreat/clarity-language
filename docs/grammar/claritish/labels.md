@@ -16,29 +16,29 @@ Inbound links: npm run page-refs -- claritish/labels.md
 *He's a liar* turns one act into someone's nature. English needs a whole extra clause to take a label back (*well, he lied this one time*). Ageben puts the **label reach**, how far a label applies, inside the word itself.
 
 ## The forms {#forms}
-<!-- Agent summary: label reach = English word + hyphen + `th` + reach vowel (table): `-thu` this episode, `-the` one relationship, `-tho` a practiced role, `-tha` a type across scenes; vowels small → big: `u`, `e`, `o`, `a`. Goes on the word that carries the label: verb for an act, adjective for a quality, noun for a role. Hyphen only marks the English host; letters after it as in Ageben; no `-l` / `-m` / `-r` ending. Omit when the reach doesn't matter (a bare label says nothing about reach). Unsure → the reach you've actually seen; one episode → `-thu`. -->
+<!-- Agent summary: label reach = English word + hyphen + `th`{data-form=form.wordMark.reachSeam} + reach vowel (table): `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} this episode, `-the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} one relationship, `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} a practiced role, `-tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} a type across scenes; vowels small → big: `u`{data-form=form.vowelSeries.close}, `e`{data-form=form.vowelSeries.front}, `o`{data-form=form.vowelSeries.back}, `a`{data-form=form.vowelSeries.open}. Goes on the word that carries the label: verb for an act, adjective for a quality, noun for a role. Hyphen only marks the English host; letters after it as in Ageben; no `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ending. Omit when the reach doesn't matter (a bare label says nothing about reach). Unsure → the reach you've actually seen; one episode → `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}. -->
 
-To mark the label reach, add a hyphen to the English word, then `th` and the **reach vowel**, which says how far the label reaches:
+To mark the label reach, add a hyphen to the English word, then `th`{data-form=form.wordMark.reachSeam} and the **reach vowel**, which says how far the label reaches:
 
 | Suffix | Reach | English often says |
 |--------|-------|--------------------|
-| `-thu` | this episode: this stretch of doing | *this time*, *just this once* |
-| `-the` | this pair: true in one relationship | *with him*, *to her at least* |
-| `-tho` | a practiced role: the position they hold | *as her job*, *a nurse* |
-| `-tha` | a type across scenes | *an anxious type*, *that kind of person* |
+| `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} | this episode: this stretch of doing | *this time*, *just this once* |
+| `-the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} | this pair: true in one relationship | *with him*, *to her at least* |
+| `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} | a practiced role: the position they hold | *as her job*, *a nurse* |
+| `-tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} | a type across scenes | *an anxious type*, *that kind of person* |
 
-The rows run from the smallest reach to the biggest, so the vowel says how big the claim is. With `u`, the label covers a short span of time, one stretch of doing. With `e`, it covers one person: how someone is toward that one other person. With `o`, it covers a role they practice, such as a job or a part they play. With `a`, it covers their scenes in general, because the quality shows across their scenes.
+The rows run from the smallest reach to the biggest, so the vowel says how big the claim is. With `u`{data-form=form.vowelSeries.close}, the label covers a short span of time, one stretch of doing. With `e`{data-form=form.vowelSeries.front}, it covers one person: how someone is toward that one other person. With `o`{data-form=form.vowelSeries.back}, it covers a role they practice, such as a job or a part they play. With `a`{data-form=form.vowelSeries.open}, it covers their scenes in general, because the quality shows across their scenes.
 
 The suffix goes directly onto the word that carries the label. For an act, that's the verb, as in *he `lied-thu`*. For a quality it's the adjective (*I was `lazy-thu`*), and for a role it's the noun (*she's a `nurse-tho`*). The hyphen only shows that the word in front is English. The letters after it are spelled exactly as in Ageben.
 
-You met the endings `-l`, `-m`, and `-r` in *How sure are you?*, where they run from settled to passing, with `-l` as *lasting* and `-r` as *right now*. A reach suffix takes none of them. It ends at its vowel, because the vowel already carries the whole meaning.
+You met the endings `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in *How sure are you?*, where they run from settled to passing, with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*. A reach suffix takes none of them. It ends at its vowel, because the vowel already carries the whole meaning.
 
 You don't need a suffix on every label. When the reach doesn't matter, as in *I'm tired* after a long flight, leave it off, since a bare word makes no claim about how far it reaches. Add the suffix when the reach does matter: when you would otherwise add *this time* or *a teacher*, for example, or when one act could be taken as a whole nature.
 
-When you can't tell which reach fits, choose the reach you have seen. If all you have seen is one episode, use `-thu`, which claims that one episode and nothing more.
+When you can't tell which reach fits, choose the reach you have seen. If all you have seen is one episode, use `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}, which claims that one episode and nothing more.
 
 ## One label, four reaches {#four-reaches}
-<!-- Agent summary: any label takes any reach vowel; the English word stays, the claim's size changes. `strict-thu` one occasion; `strict-the` toward one person (name them in English after it, or leave them unstated); `strict-tho` the role they practice, which stays in its scenes; `strict-tha` a type, the quality holds across scenes. On a verb, `-tho` = the act as their practice (`lies-tho`), vs one act `lied-thu`. -->
+<!-- Agent summary: any label takes any reach vowel; the English word stays, the claim's size changes. `strict-thu` one occasion; `strict-the` toward one person (name them in English after it, or leave them unstated); `strict-tho` the role they practice, which stays in its scenes; `strict-tha` a type, the quality holds across scenes. On a verb, `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} = the act as their practice (`lies-tho`), vs one act `lied-thu`. -->
 
 Any label can take any of the four vowels, and the English word stays the same. What changes is how much of the person you're making a claim about. Picture a soccer coach and four people who each want to say *she's strict*:
 
@@ -54,7 +54,7 @@ The third is about the role she practices. Strictness is part of how she coaches
 A verb works the same way. *He `lied-thu`* is one lie. *He `lies-tho`* says lying is his practice, as it is for a con artist, so it claims much more than one lie.
 
 ## Telling reaches apart {#telling-apart}
-<!-- Agent summary: near misses. `-thu` = one occasion vs `-the` = one relationship, both may take *to him*. *always* / *often* / *only at work* stay English and say on which occasions; the reach vowel says what kind of claim; `-tha` allows exceptions, *always* claims every time; *often* is not `-tho`; *always* + `-tha` makes both claims. -->
+<!-- Agent summary: near misses. `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} = one occasion vs `-the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} = one relationship, both may take *to him*. *always* / *often* / *only at work* stay English and say on which occasions; the reach vowel says what kind of claim; `-tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} allows exceptions, *always* claims every time; *often* is not `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}; *always* + `-tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} makes both claims. -->
 
 Two mix-ups are common here, because the English around the suffix sounds alike. One is between the two smallest reaches, and the other is between a reach and an English word such as *always*.
 
@@ -66,7 +66,7 @@ Both reaches are small, and both can come with *to him*. *She was `rude-thu` to 
 
 English words like *always*, *often*, and *only at work* say on which occasions something holds, and they stay in English. The reach vowel says what kind of claim the label is. For example, *he's always late* claims every single time, while *he's `late-tha`* treats him as a late type and still allows for the morning he showed up early.
 
-In the same way, *often* is a count of occasions and isn't what `-tho` means. *He often lies* says it happens a lot, and *he `lies-tho`* names a practice. You can also use both kinds of word at once: *he's always `late-tha`* says both that he is a late type and that he is late every time.
+In the same way, *often* is a count of occasions and isn't what `-tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} means. *He often lies* says it happens a lot, and *he `lies-tho`* names a practice. You can also use both kinds of word at once: *he's always `late-tha`* says both that he is a late type and that he is late every time.
 
 ## Examples {#examples}
 

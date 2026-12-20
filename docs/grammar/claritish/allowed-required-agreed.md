@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/allowed-required-agreed.md
 English *can*, *may*, *should*, and *OK* do not say who allowed something, or whether the person it's done to agreed or was only assumed to agree. When nobody says whose yes it is, a habit everyone follows can be mistaken for a rule, and a guess that a friend won't mind can be mistaken for their actual yes. Ageben has separate words for **permission** (someone allowing or forbidding an act), **requirement** (someone demanding it), and **consent** (the yes of the person the act is done to), and the ending of each word says where the yes or no comes from.
 
 ## The forms {#forms}
-<!-- Agent summary: four drop-ins (table), ending `-m` by default: `hwuvam` allowed, `hwuvum` forbidden, `hwuvom` required (someone with authority over the act); `hwudam` agreed (consent of the person it's done to). Placement: after the clause, before it, or beside the word it's about; covers the whole clause. `-m` with no one named: the person with the say is the speaker. Unsure of the source → `-m`. Leave out when the English already says whose say it is. -->
+<!-- Agent summary: four drop-ins (table), ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} by default: `hwuvam` allowed, `hwuvum` forbidden, `hwuvom` required (someone with authority over the act); `hwudam` agreed (consent of the person it's done to). Placement: after the clause, before it, or beside the word it's about; covers the whole clause. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} with no one named: the person with the say is the speaker. Unsure of the source → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Leave out when the English already says whose say it is. -->
 
 Each drop-in below says what someone said about an act. The first three come from someone outside the act, such as a rule or a person with the standing to decide, and they say it's allowed, forbidden, or required. The fourth is consent, which comes from the person the act is done to. It says that this person said yes: the one examined, hugged, photographed, or signed up.
 
@@ -29,16 +29,16 @@ Each drop-in below says what someone said about an act. The first three come fro
 
 The drop-in goes where English would put an adverb: after the clause, before it, or beside the word it's about. Wherever it goes, it applies to the whole clause, so *you can leave early `hwuvam`* gives permission for the leaving, not only for the word next to it.
 
-All four are shown with `-m`, the default ending, which means a person said so. When nobody else is named, that person is you, the speaker. So *you can leave early `hwuvam`* means you're the one letting them go, and *no phones at dinner `hwuvum`* means you're the one saying no. The next section shows how the ending changes to name a rule or no one at all. If you can't tell where the yes or no comes from, keep `-m`.
+All four are shown with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the default ending, which means a person said so. When nobody else is named, that person is you, the speaker. So *you can leave early `hwuvam`* means you're the one letting them go, and *no phones at dinner `hwuvum`* means you're the one saying no. The next section shows how the ending changes to name a rule or no one at all. If you can't tell where the yes or no comes from, keep `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 You don't need a drop-in when the English already says whose say it is. *The rules say we can park here* and *she said it's fine* already name the source, so leave them as they are. Use the drop-in when the English leaves the source out, as in a bare *you can*, *you have to*, or *it's OK* that someone may later act on.
 
 ## Where the yes or no comes from {#source}
-<!-- Agent summary: ending grades the source, not the settled-to-passing scale: `-l` a rule or binding agreement (≈ law), `-m` (default) a person said so (≈ mouth), `-r` nobody said: tolerated, disapproved of, customary, or assumed (≈ read the room). All twelve: table (rows = what was said, columns = source). Consent endings = how binding the yes is: `hwudal` agreed in advance, binding; `hwudam` a yes they can take back; `hwudar` nobody asked, taken as given (allowed; says *I assumed* openly). Different sources never clash: `hwuval` beside `hwuvur`. -->
+<!-- Agent summary: ending grades the source, not the settled-to-passing scale: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or binding agreement (≈ law), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (default) a person said so (≈ mouth), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said: tolerated, disapproved of, customary, or assumed (≈ read the room). All twelve: table (rows = what was said, columns = source). Consent endings = how binding the yes is: `hwudal` agreed in advance, binding; `hwudam` a yes they can take back; `hwudar` nobody asked, taken as given (allowed; says *I assumed* openly). Different sources never clash: `hwuval` beside `hwuvur`. -->
 
-You met three endings in *How sure are you?*, where they formed a scale from settled to passing: think of `-l` as *lasting* and `-r` as *right now*. These drop-ins use the same three letters for something else, so here the ending says where the yes or no comes from, not how settled anything is.
+You met three endings in *How sure are you?*, where they formed a scale from settled to passing: think of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*. These drop-ins use the same three letters for something else, so here the ending says where the yes or no comes from, not how settled anything is.
 
-`-l` is a rule (think *law*). `-m` is a person's word, and it's the default (think *mouth*). `-r` is no one's word at all, only what people tolerate, disapprove of, or expect without anyone saying so (think *read the room*). Take one requirement, said three ways:
+`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a rule (think *law*). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is a person's word, and it's the default (think *mouth*). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is no one's word at all, only what people tolerate, disapprove of, or expect without anyone saying so (think *read the room*). Take one requirement, said three ways:
 
 > Guests take their shoes off `hwuvol`.  
 > Guests take their shoes off `hwuvom`.  
@@ -48,7 +48,7 @@ With `hwuvol`, a rule requires it, such as a sign by the door or the building's 
 
 Each row of the table below is one thing that can be said about an act, and each column is one source. So once you know the four rows and the three sources, you can find all twelve words, and every word in a column ends in the same letter.
 
-| What was said | `-l` a rule | `-m` a person's word | `-r` no one's word |
+| What was said | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person's word | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} no one's word |
 |---------------|-------------|----------------------|--------------------|
 | allowed | `hwuval` *the rules allow it* | `hwuvam` *I'm letting you* | `hwuvar` *no one's stopping it* |
 | forbidden | `hwuvul` *the rules forbid it* | `hwuvum` *you may not* | `hwuvur` *people won't like it* |
@@ -70,7 +70,7 @@ With `hwudal`, she signed on in advance, perhaps with a release form, and withdr
 You may use `hwudar`, but it marks a weaker yes than the other two. It states *I assumed* in the sentence, while English *she was fine with it* leaves the assumption unsaid.
 
 ## Telling them apart {#telling-apart}
-<!-- Agent summary: near misses. Rule vs custom: `hwuvol` / `hwuvor`, `hwuvul` / `hwuvur`. Permission (`hwuvam`, someone with authority over the act) vs consent (`hwudam`, the person it's done to); both can hold. Act done to someone's things or time (*your car*, *a photo of us*): `hwudam` would be the thing's yes → say the owner's yes in English and leave the drop-in out; recast when it's really done to them (*I tagged her*). `-m` on `hwuvam` / `hwuvum` / `hwuvom` = the speaker's say, so no reading on a sentence about the speaker (*I have to …*): use `hwuvol`, `hwuvor`, or name the person in English and leave the drop-in out. *can* = able (*I can swim*) involves no one's yes → no drop-in. -->
+<!-- Agent summary: near misses. Rule vs custom: `hwuvol` / `hwuvor`, `hwuvul` / `hwuvur`. Permission (`hwuvam`, someone with authority over the act) vs consent (`hwudam`, the person it's done to); both can hold. Act done to someone's things or time (*your car*, *a photo of us*): `hwudam` would be the thing's yes → say the owner's yes in English and leave the drop-in out; recast when it's really done to them (*I tagged her*). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `hwuvam` / `hwuvum` / `hwuvom` = the speaker's say, so no reading on a sentence about the speaker (*I have to …*): use `hwuvol`, `hwuvor`, or name the person in English and leave the drop-in out. *can* = able (*I can swim*) involves no one's yes → no drop-in. -->
 
 A few pairs get confused, usually because English uses the same words for both.
 
@@ -90,7 +90,7 @@ The consent drop-in is only ever the yes of the one the act is done to. In *I bo
 
 ### A sentence about yourself {#about-yourself}
 
-Because `-m` with nobody named means the say is yours, `hwuvam`, `hwuvum`, and `hwuvom` don't fit a sentence about what you yourself do. *I have to work late `hwuvom`* would make you the outside person demanding it of yourself, and that sentence makes no sense. When something is required of you, name where the demand comes from instead. Use `hwuvol` when a rule requires it and `hwuvor` when it's custom, or name the person in English (*my manager says I have to work late*) and leave the drop-in out.
+Because `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} with nobody named means the say is yours, `hwuvam`, `hwuvum`, and `hwuvom` don't fit a sentence about what you yourself do. *I have to work late `hwuvom`* would make you the outside person demanding it of yourself, and that sentence makes no sense. When something is required of you, name where the demand comes from instead. Use `hwuvol` when a rule requires it and `hwuvor` when it's custom, or name the person in English (*my manager says I have to work late*) and leave the drop-in out.
 
 ### Allowed or able {#allowed-or-able}
 

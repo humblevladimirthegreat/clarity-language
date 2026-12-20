@@ -282,7 +282,7 @@ With `erom`, the walking may not be the only time Azozon talks.
 **Compare with:** [closed hinges](/because-and-iff#closed-hinges) close the same way. The *while* hinge `herol` is *during B and at no other time* (`zazozon vowurol herol blozulul.` *Azozon walks only while the thunderstorm lasts.*). Closing *if* keeps *enough* and adds *no other route*, so `thohel` is *if and only if*. A condition that is only needed, English *only if*, is `thebem`.
 
 ### Like (`ewem`) {#same-role-like}
-<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-` model has the same closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
+<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `hewel` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model has the same closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else). Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #same-role-like | rows d435c6e70550 | prose 25959f0aa1ab | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
@@ -319,7 +319,7 @@ With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `ewel` is *like 
 >
 > "Azozon, like Ahelan, walks." (Ahelan alone, no others)
 
-[`hewel`](/relations#like-nothing-else) has the same `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and also shuts out every model but B. It takes a `bl-` model, though, and describes how Azozon walks. Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:
+[`hewel`](/relations#like-nothing-else) has the same `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and also shuts out every model but B. It takes a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model, though, and describes how Azozon walks. Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:
 
 > `zazozon hewel blahelan vowurol.`
 >
@@ -329,7 +329,7 @@ With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `ewel` is *like 
 
 Neither word says *exactly like*. For that, grade `hewem` with *completely*: [`wuhuram hewem`](/relations#exactly-like).
 
-To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h`{data-form=form.roleLetter.adverb} and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`{data-form=form.roleLetter.subject}.
+To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h`{data-form=form.roleLetter.adverb} and a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`{data-form=form.roleLetter.subject}.
 
 A reply to a fill-ask may use the word too. As in any [reply of more than one noun](/questions#fill-ask), both members keep the blank's role letter:
 

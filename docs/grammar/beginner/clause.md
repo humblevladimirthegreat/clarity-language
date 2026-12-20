@@ -430,7 +430,7 @@ Doubling is what two words of the same kind do:
 - **free**: either order says the same, as with two remarks, or two words that call people by name.
 
 ### Extra nouns (`/b/`) {#extra-nouns}
-<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
+<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 9445eac5f2aa | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
@@ -545,7 +545,7 @@ The thing given or said is still the direct object. Here the money is `/d/`, and
 >
 > "Azozon pays Alazun money."
 
-Some words name a relation that needs a second person or thing (*like …*: like whom?). Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after the `b`{data-form=form.roleLetter.extraNoun}. The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation. (cue: think of `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lock*: the word is locked to the host right before it)
+Some words name a relation that needs a second person or thing (*like …*: like whom?). Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} after the `b`{data-form=form.roleLetter.extraNoun}. The relation word is then the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word's **host**, and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word completes the relation. (cue: think of `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lock*: the word is locked to the host right before it)
 
 > `hewem blazozon`
 >
@@ -553,7 +553,7 @@ Some words name a relation that needs a second person or thing (*like …*: like
 >
 > "like Azozon"
 
-A `/w/` word still goes before the host, so the host and its `bl-` word stay side by side.
+A `/w/` word still goes before the host, so the host and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word stay side by side.
 
 > `welazem hewem blazozon`
 >
@@ -569,12 +569,12 @@ A `/w/` word still goes before the host, so the host and its `bl-` word stay sid
 >
 > "A dog sleeps like Azozon."
 
-A `bl-` word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`{data-form=form.roleLetter.extraNoun}, and if it completes the relation word before it, use `bl`.
+A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`{data-form=form.roleLetter.extraNoun}, and if it completes the relation word before it, use `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}.
 
 **Compare with:** in <!-- lint: moved -->`zazozon hadurom balazun varal.` (*Azozon hastily pays Alazun*), `balazun` sits right after an `/h/` word and is still the one paid. `hewem blalazun` is *like Alazun*.
 
 ### Role letters {#role-letters}
-<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-` = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
+<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} with no host). The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #role-letters | rows 5d792a186c41 | prose d9296fda70f8 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/clause/core.ts)
@@ -594,7 +594,7 @@ The role letters you've used so far:
 |--------|-----|--------|-----|
 | `/z/` | subject (who acts) | head | `z`{data-form=form.roleLetter.subject} ≈ star (who the sentence is about) |
 | `/d/` | direct object (who is acted on) | head | `d`{data-form=form.roleLetter.object} ≈ done to (sound of *acted on*) |
-| `/b/` | extra noun: recipient of the verb; with `bl-`, the piece after a relation word | free; `bl-` binds left, to its host | `b`{data-form=form.roleLetter.extraNoun} ≈ bolted on (the extra piece) |
+| `/b/` | extra noun: recipient of the verb; with `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, the piece after a relation word | free; `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} binds left, to its host | `b`{data-form=form.roleLetter.extraNoun} ≈ bolted on (the extra piece) |
 | `/v/` | verb (the action) | head | `v`{data-form=form.roleLetter.verb} ≈ *verb* (the English name for the job starts with it) |
 | `/ɡ/` | adjective (a property of the noun) | binds left, to the noun before it | `ɡ` ≈ grade (a rating of the noun) |
 | `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | binds right, to that word | `w`{data-form=form.roleLetter.nextDescriber} ≈ with (stuck to that host) |
@@ -605,11 +605,11 @@ The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, th
 
 The **Attach** column says where a word may sit. The nouns and the verb are *heads*: the words the others attach to. A *free* word can sit anywhere in the clause. A word that *binds left* attaches to a suitable word before it, and one that *binds right* attaches to the word right after it.
 
-The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-` marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
+The `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
 
-A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-` word with no host right before it ([extra nouns](#extra-nouns)).
+A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word with no host right before it ([extra nouns](#extra-nouns)).
 
-A word hosts a `bl-` word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A verb relates its own nouns, so it names no relation for a `bl-` word to complete: after a verb, the one paid is a plain `/b/`.
+A word hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A verb relates its own nouns, so it names no relation for a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word to complete: after a verb, the one paid is a plain `/b/`.
 
 ### Practice {#beginner-practice}
 
@@ -767,5 +767,5 @@ The person paid takes plain `/b/`. `blazozon` would lock Azozon to `hadurom` as 
 
 [z-Ahelan | g-angry] | v-pay | b-Alazun
 
-A `bl-` word completes the `/ɡ/`, `/h/`, or `/th/` word right before it. After the verb there is no host, so the one paid takes plain `/b/`.
+A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word completes the `/ɡ/`, `/h/`, or `/th/` word right before it. After the verb there is no host, so the one paid takes plain `/b/`.
 :::

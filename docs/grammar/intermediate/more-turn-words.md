@@ -6,7 +6,7 @@ checkpoint:
   setting: a music rehearsal
   introduces: >-
     Doubled and stacked act words; rhetorical **`yal yel`**; quiz **`yel yal`**; stacked questions **`yel yol`** /
-    **`yel yul`**; commands to be ADJ (**`yol`** / **`yul`** + `/ɡ/`); describing a call or reaction (**`gl-`** before
+    **`yel yul`**; commands to be ADJ (**`yol`** / **`yul`** + `/ɡ/`); describing a call or reaction (**`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}** before
     it)
   notes: >-
     Speech manner is Intermediate on `tone-marks.md`. Soft/firm twins and **-r** acts are Beginner on
@@ -366,7 +366,7 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 > "Don't be angry!"
 
 ### Describing a call or reaction {#describe-turn-word}
-<!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
+<!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #describe-turn-word | rows 34059f1c6c47 | prose 2343d02f1c8e | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/speech/more-turns.ts)
@@ -416,7 +416,7 @@ row reserved.bOnTurnWord | predicate | closed | rejects shortReplyNoSentence
   reject: yohumal bazozon.
 -->
 
-English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does. A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would. The brackets in the gloss show the two words as one phrase.
+English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}](/left-bound-adjectives#left-bound-adjectives), the way a noun does. A `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective describes the noun that follows it, and here the call or the reaction stands where that noun would. The brackets in the gloss show the two words as one phrase.
 
 > `glolamam yalazun.`
 >

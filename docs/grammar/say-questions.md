@@ -100,11 +100,11 @@ To ask someone else whether they know such an answer (*Do you know who walks?*),
 ## Listening and hedged replies {#listening}
 
 ### *Mm-hm* while someone talks {#continuer}
-<!-- Agent summary: continuer *mm-hm* / *I see* = `yaor` after each point: `yaol` (*true*) with `-r` (*for now*); takes the point on board for now, without committing to it. Contrast after `zazozon vowurol.`: `yaor` *Mm-hm* (neither agrees nor disagrees), `yaom` *Yeah* (agrees with the claim), `yem.` *Hm?* (asks about what was just said, so the speaker stops to explain). -->
+<!-- Agent summary: continuer *mm-hm* / *I see* = `yaor` after each point: `yaol` (*true*) with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (*for now*); takes the point on board for now, without committing to it. Contrast after `zazozon vowurol.`: `yaor` *Mm-hm* (neither agrees nor disagrees), `yaom` *Yeah* (agrees with the claim), `yem.` *Hm?* (asks about what was just said, so the speaker stops to explain). -->
 
 **Needs:** [Three endings](/polar-inventory#polar-endings) · [Polar particle](/questions#polar-particle) · [Ask](/questions#question)
 
-While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So with `yaor` you take the point in for now, without committing to it.
+While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor`** after each point. It's `yaol` (*true*) with the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So with `yaor` you take the point in for now, without committing to it.
 
 > `zazozon vowurol. yaor.`
 >
@@ -230,7 +230,7 @@ English *What a big dog!* and *How big the dog is!* say the dog is very big and 
 
 Without the mark, `zodozel welazem gelazem.` is the plain claim *The dog is very big.* Use `!!` for more feeling.
 
-For a bare *So big!*, give the reaction as an interjection with `!`. The interjection is `gelazem` (*big*) with `y` as its first letter, and the mark is attached to it:
+For a bare *So big!*, give the reaction as an interjection with `!`. The interjection is `gelazem` (*big*) with `y`{data-form=form.roleLetter.act} as its first letter, and the mark is attached to it:
 
 > `!yelazem.`
 >
@@ -263,7 +263,7 @@ Put the same aside at the end of the sentence, and it's the remark English write
 
 ### Confirming or offering a choice (*How about X?*) {#single-item-and-standalone-inventory}
 <a id="single-item-standalone-inventory"></a>
-<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` = confirm a reading (`zal`: this one item alone is meant), single-item `-m` = offer one (`zam`: the item) (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?*; standalone endings read as in a statement, and the question asks the listener to confirm that: `-l` = the reading as a fact, `-m` adds *as far as I know* (`…am` *Got nothing?*); the one standalone `-m` that offers = `…uem`. In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or-exactly-one, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
+<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = confirm a reading (`zal`: this one item alone is meant), single-item `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = offer one (`zam`: the item) (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → fill-ask; rows marked stock / as usual end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?*; standalone endings read as in a statement, and the question asks the listener to confirm that: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the reading as a fact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know* (`…am` *Got nothing?*); the one standalone `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that offers = `…uem`. In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o`{data-form=parser.JOIN_SERIES.rank/more} rank/more, `ao`{data-form=parser.JOIN_SERIES.in-order} in order, `uo`{data-form=parser.JOIN_SERIES.rank/less} rank/less, `oe`{data-form=parser.JOIN_SERIES.equal-rank} equal rank; Set `a`{data-form=parser.JOIN_SERIES.and} and, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} or-exactly-one, `ua`{data-form=parser.JOIN_SERIES.everything-but} everything but, `ue`{data-form=parser.JOIN_SERIES.anything-but} anything but, `ae`{data-form=parser.JOIN_SERIES.and/or} and/or, `u`{data-form=parser.JOIN_SERIES.not} not. List of two or more, no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} picks from that closed menu, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} allows another name (with `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, also *or none*), `u`{data-form=parser.JOIN_SERIES.not} none of the listed, `ua`{data-form=parser.JOIN_SERIES.everything-but} / `ue`{data-form=parser.JOIN_SERIES.anything-but} everything except the listed, `uo`{data-form=parser.JOIN_SERIES.rank/less} ranks the listed in reverse, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} the stock or usual answer. Not proper-name `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; fill-ask length uses join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. The four tables give every reading. -->
 
 **Needs:** [Ask](/questions#question) · [Fill-ask](/questions#fill-ask-r) · [How many items](/joins#standalone-phrase) · [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone)
 
@@ -271,7 +271,7 @@ English checks and offers such as *How about X?* ask about a choice. Put a join 
 
 The tables below give the reading of each join, so you can choose between confirming a reading and offering one.
 
-The join's ending says what you ask. After a single item, `-l` asks the listener to confirm a reading, and `-m` offers one for them to take up. With `zal`, the reading to confirm is that this one item alone is meant, and `zam` offers the item. Watch the ending in this pair:
+The join's ending says what you ask. After a single item, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} asks the listener to confirm a reading, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} offers one for them to take up. With `zal`, the reading to confirm is that this one item alone is meant, and `zam` offers the item. Watch the ending in this pair:
 
 > `yel zarx vowurol. yel zahelan zam.`
 >
@@ -303,27 +303,27 @@ A standalone join has no items before it, so there is no X to name:
 
 Each of the four tables below covers one kind of join, Rank or Set, either after a single item or standalone. A row writes the join as `…` plus its vowels and ending. The `…` is the join's role letter, so `…ol` in the first table is the `zol` above, and X is the item before it.
 
-To learn the rows, read a row's ending first. The two single-item tables follow the pair above: each `-l` row asks the listener to confirm, and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
+To learn the rows, read a row's ending first. The two single-item tables follow the pair above: each `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} row asks the listener to confirm, and each `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} row is an offer. In all four tables `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}.
 
-In the two standalone tables the endings read as they do in a statement: `-l` gives the reading as a fact, and `-m` adds *as far as I know* to it ([how many items](/joins#standalone-phrase)). The question asks the listener to confirm that reading. So `…al` is *Nothing?* and `…am` is *Got nothing?* The one standalone `-m` row that offers is `…uem`, *anything offered*.
+In the two standalone tables the endings read as they do in a statement: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} gives the reading as a fact, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know* to it ([how many items](/joins#standalone-phrase)). The question asks the listener to confirm that reading. So `…al` is *Nothing?* and `…am` is *Got nothing?* The one standalone `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} row that offers is `…uem`, *anything offered*.
 
-Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or-exactly-one*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
+Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o`{data-form=parser.JOIN_SERIES.rank/more} *rank/more*, `ao`{data-form=parser.JOIN_SERIES.in-order} *in order*, `uo`{data-form=parser.JOIN_SERIES.rank/less} *rank/less* and `oe`{data-form=parser.JOIN_SERIES.equal-rank} *equal rank*. For Set they are `a`{data-form=parser.JOIN_SERIES.and} *and*, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} *or-exactly-one*, `ua`{data-form=parser.JOIN_SERIES.everything-but} *everything but*, `ue`{data-form=parser.JOIN_SERIES.anything-but} *anything but*, `ae`{data-form=parser.JOIN_SERIES.and/or} *and/or* and `u`{data-form=parser.JOIN_SERIES.not} *not*.
 
-After a list of two or more, with no `-r`, the endings and vowels read as follows. Join `-n` here is the stock or usual answer.
+After a list of two or more, with no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the endings and vowels read as follows. Join `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} here is the stock or usual answer.
 
 | Ending or vowel | Meaning |
 |-----------------|---------|
-| `-l` | picks from that closed menu |
-| `-m` | allows another name (with `e`, also *or none*) |
-| `u` | *none of* the listed |
-| `ua` / `ue` | everything except the listed |
-| `uo` | ranks the listed in reverse |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | picks from that closed menu |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | allows another name (with `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, also *or none*) |
+| `u`{data-form=parser.JOIN_SERIES.not} | *none of* the listed |
+| `ua`{data-form=parser.JOIN_SERIES.everything-but} / `ue`{data-form=parser.JOIN_SERIES.anything-but} | everything except the listed |
+| `uo`{data-form=parser.JOIN_SERIES.rank/less} | ranks the listed in reverse |
 
 For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.` asks *Azozon ahead of Alazun?* about just those two, and with `zom` in place of `zol` the answer may add another name.
 
-**Not the same job as:** the `-n` that ends a proper name ([word ending](/proper-names#proper-name--n)).
+**Not the same job as:** the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} that ends a proper name ([word ending](/proper-names#proper-name--n)).
 
-**Related form:** a join that ends in `-r` asks the listener to fill a blank, and the number of items you list before it changes what it asks ([join `-r`](/fill-ask-roles#fill-ask-arity)).
+**Related form:** a join that ends in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} asks the listener to fill a blank, and the number of items you list before it changes what it asks ([join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/fill-ask-roles#fill-ask-arity)).
 
 #### Rank: single-item (under question)
 
@@ -459,11 +459,11 @@ The two rows with `thalom` (WANT) ask about a wish. Alone in a question, WANT or
 The next four rows are the report and the tellings shown above. The last three are about talk as a whole. `alazuxen.` (*Alazun here. I only have time for one thing.*) is a bid for the time to ask one question. For an *interview*, call the person by name (`yalazun.`), then ask a run of `yel` questions. A conversation has no verb of its own: it is *speech*, `zezuyom`, with the abstract sense for the social practice.
 
 ### Offer, suggest, recommend, invite {#offer-words}
-<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
+<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel` (*…, or would you rather not?*) offers them the refusal. Prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a sake = the act ought to serve it; ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the person invited it (`thawethel`), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
 
 **Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Resume](/pronouns#resume-r)
 
-English *offer*, *suggest*, *propose*, *recommend* and *advise* all put something forward that the other person may take or leave. In Ageben you choose how firmly you put it. A soft act word (`-m`) leaves the choice open, and a soft request with *we* proposes a joint act:
+English *offer*, *suggest*, *propose*, *recommend* and *advise* all put something forward that the other person may take or leave. In Ageben you choose how firmly you put it. A soft act word (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) leaves the choice open, and a soft request with *we* proposes a joint act:
 
 > `yom vowurol zayan.`
 >
@@ -485,7 +485,7 @@ A [check-back](/polar-inventory#check-backs) after a suggestion or a request ask
 >
 > "Please walk, or would you rather not?"
 
-To *recommend* or *advise*, use a prescription. A prescription **`the`** on a sake, a named thing that is good for a person, says the act ought to serve it, and its ending says whether the person invited it (`-l`) or you are offering it unasked (`-m`). Here the sake is relatedness, and the advice is unasked:
+To *recommend* or *advise*, use a prescription. A prescription **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** on a sake, a named thing that is good for a person, says the act ought to serve it, and its ending says whether the person invited it (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) or you are offering it unasked (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}). Here the sake is relatedness, and the advice is unasked:
 
 > `zawan vowurol thawethem blawan.`
 >
@@ -531,7 +531,7 @@ An offer of a thing is a soft question about a giving. For example, an offer of 
 > "Shall I give you some tea, I wonder?" (*Would you like some tea?*)
 
 ### Hello, sir, yeah, quote, mention {#reply-words}
-<!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l` firm, `-m` soft (`yaol` / `yaom`, `yuol` / `yuom`); to an offer, `yael` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->
+<!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft (`yaol` / `yaom`, `yuol` / `yuom`); to an offer, `yael` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->
 
 **Needs:** [Greeting](/word-endings#greeting) · [Polar particle](/questions#polar-particle) · [Three endings](/polar-inventory#polar-endings) · [Cite](/spans#writing) · [Dependent clauses](/dependents#dependent-clauses) · [Mention](/spans-as-words#mention) · [Asides](/spans#asides)
 
@@ -553,7 +553,7 @@ These everyday English words each map to a form taught elsewhere: a greeting, a 
 
 *Hello* is your own name said with a period, so write your name where the table has `SELF`. It names you, not the person you greet. For *sir* or *madam*, call the person by name: `yalazun.`
 
-For *yes* and *no*, the ending says how firm you are: `-l` is firm and `-m` is soft. `yaol` and `yuol` answer a claim. To take up an offer or a suggestion, the word is `yael`:
+For *yes* and *no*, the ending says how firm you are: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is firm and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is soft. `yaol` and `yuol` answer a claim. To take up an offer or a suggestion, the word is `yael`:
 
 > `yom vowurol zayan. yael.`
 >

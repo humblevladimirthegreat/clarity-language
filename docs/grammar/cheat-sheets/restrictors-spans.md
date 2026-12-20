@@ -42,7 +42,7 @@ Two manner adverbs in a row, with no restrictor, both describe the walk: `zazozo
 
 ### Which restrictor {#which}
 
-The vowel picks the reading and the ending says how open the list is: `-l` closed, `-m` open, `-r` an unspecified member. The same map works on `/w/` (`wal`, `wam`, `wual`, and so on).
+The vowel picks the reading and the ending says how open the list is: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} closed, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} an unspecified member. The same map works on `/w/` (`wal`, `wam`, `wual`, and so on).
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English (with occasions) | English (bare) | Stage |
@@ -70,7 +70,7 @@ With several occasions before `huol`, the last listed is the first choice.
 
 ### Some member, unlisted {#unspecified}
 
-`-r` points at some time without saying which, so nothing needs to come before it.
+`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points at some time without saying which, so nothing needs to come before it.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English (with occasions) | English (bare) | Stage |
@@ -121,7 +121,7 @@ When the lexicon has a matching root, write the ordinary word, not a span. An as
 | [`^@`](/spans-as-words#one-of-a-title) | one thing under the name | *an iPhone* / *a copy of* | `d^@[onuren alazun]` | I |
 | [`~^@`](/spans-as-words#one-of-a-title) | one copy, title roughly | *a copy of something like* | `d~^@[onuren alazun]` | I |
 
-A one-word name is an ordinary `-n` word (`donuren`), not a span.
+A one-word name is an ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} word (`donuren`), not a span.
 
 ### Which role a span fills {#slot}
 
@@ -212,6 +212,6 @@ Braces `{ … }` group one chunk so a binder inside reaches only it. The edges a
 | `her` *anytime* ([any one will do](/restrictors#sometimes-anytime-some-other-time)) | | `hual` *always* ([at all times](/restrictors#always-hual)) |
 | `hur` *some other time* ([a leftover occasion](/more-occasions#more-occasions)) | | `huel` *anytime except when…* ([leftover times in general](/more-occasions#more-occasions)) |
 | `herulal hal` *only when it rains* ([a restrictor list](/more-occasions#occasions-vs-a-dependent-when)) | | `thohem blarl` *if a whole sentence* ([a dependent](/more-occasions#occasions-vs-a-dependent-when)) |
-| `d[azozon]` *what was said* ([a cite](/spans#writing)) | | `donuren` *the one-word name* ([an ordinary `-n` word](/spans#exact-approximate-proper)) |
+| `d[azozon]` *what was said* ([a cite](/spans#writing)) | | `donuren` *the one-word name* ([an ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} word](/spans#exact-approximate-proper)) |
 | `d@[onuren alazun]` *the work* ([a proper span](/spans#exact-approximate-proper)) | | `glegon` *the name as spelling* ([a mention](/spans-as-words#mention)) |
 | `th(…)` *an aside* ([a comment](/spans#asides)) | | `{ … }` *a scope island* ([a chunk for a binder](/scope-islands#scope-islands)) |

@@ -21,30 +21,30 @@ This sheet summarizes [role compounds](/roles) and [viewpoint](/viewpoint). Noth
 
 ## Naming a part of an event {#roles}
 
-Write a thing letter (`/z/` `/d/` `/b/`), `w`, a reach vowel, a part consonant, the event root, then the ending. The part consonant is the role letter the participant had in the event. `-l` / `-m` / `-n` mean anyone in that part; `-r` means this instance, from the latest matching event.
+Write a thing letter (`/z/` `/d/` `/b/`), `w`{data-form=form.wordMark.roleMarker}, a reach vowel, a part consonant, the event root, then the ending. The part consonant is the role letter the participant had in the event. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} mean anyone in that part; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} means this instance, from the latest matching event.
 
 | Part | Names | Example | English | Stage |
 |------|-------|---------|---------|-------|
-| [`z`](/roles#role-compounds) | the doer | `zwuzeduyol` | *someone who teaches* | B |
-| [`d`](/roles#the-undergoer-d) | what it acts on or makes | `zwudayeber` | *the one seen* | B |
-| [`b`](/roles#the-extra-b-party-b) | the extra `/b/` party | `zwubezuyor` | *the one told* | B |
+| [`z`{data-form=form.roleLetter.subject}](/roles#role-compounds) | the doer | `zwuzeduyol` | *someone who teaches* | B |
+| [`d`{data-form=form.roleLetter.object}](/roles#the-undergoer-d) | what it acts on or makes | `zwudayeber` | *the one seen* | B |
+| [`b`{data-form=form.roleLetter.extraNoun}](/roles#the-extra-b-party-b) | the extra `/b/` party | `zwubezuyor` | *the one told* | B |
 
 | Vowel | Reach | Example | English | Stage |
 |-------|-------|---------|---------|-------|
-| [`u`](/roles#one-time-or-a-practice) | this episode | `zwuzeduyol` | *someone who teaches* | B |
-| [`o`](/roles#one-time-or-a-practice) | practiced role | `zwozeduyol` | *a teacher* | B |
-| [`e`](/role-parts#reach) | toward one party | `gwezeduyol blalazun` | *is a teacher to Alazun* | I |
-| [`a`](/role-parts#reach) | a type across scenes | `zwazeduyol` | *a teacher type* | I |
+| [`u`{data-form=form.vowelSeries.close}](/roles#one-time-or-a-practice) | this episode | `zwuzeduyol` | *someone who teaches* | B |
+| [`o`{data-form=form.vowelSeries.back}](/roles#one-time-or-a-practice) | practiced role | `zwozeduyol` | *a teacher* | B |
+| [`e`{data-form=form.vowelSeries.front}](/role-parts#reach) | toward one party | `gwezeduyol blalazun` | *is a teacher to Alazun* | I |
+| [`a`{data-form=form.vowelSeries.open}](/role-parts#reach) | a type across scenes | `zwazeduyol` | *a teacher type* | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [The one, from an earlier event](/roles#this-instance-r): `-r` | `zazozon vehohel. zwuzehoher vowurol.` | *Azozon sits. The one who sat walks.* | B |
-| [A noun in the stem](/compounds#two-roots-one-word): another `x` | `zwuzodozexowurol veruvol.` | *Someone who walks dogs runs.* | B |
+| [The one, from an earlier event](/roles#this-instance-r): `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | `zazozon vehohel. zwuzehoher vowurol.` | *Azozon sits. The one who sat walks.* | B |
+| [A noun in the stem](/compounds#two-roots-one-word): another `x`{data-form=form.wordMark.compoundSeam} | `zwuzodozexowurol veruvol.` | *Someone who walks dogs runs.* | B |
 | [Is one who](/roles#saying-someone-is-a-teacher): on `/ɡ/` | `zazozon gwuzeduyol.` | *Azozon is someone who teaches.* | B |
-| [A practiced role](/roles#one-time-or-a-practice): reach `o` | `zwozeduyol veruvol.` | *A teacher runs.* | B |
+| [A practiced role](/roles#one-time-or-a-practice): reach `o`{data-form=form.vowelSeries.back} | `zwozeduyol veruvol.` | *A teacher runs.* | B |
 | [Is a teacher](/roles#saying-someone-is-a-teacher) | `zazozon gwozeduyol.` | *Azozon is a teacher.* | B |
-| [The event itself](/roles#the-event-itself): no `w` | `duvuvul` | *a fight* | B |
-| [What it makes](/roles#the-undergoer-d): `d` | `dwudoguyol` | *something built* | B |
+| [The event itself](/roles#the-event-itself): no `w`{data-form=form.wordMark.roleMarker} | `duvuvul` | *a fight* | B |
+| [What it makes](/roles#the-undergoer-d): `d`{data-form=form.roleLetter.object} | `dwudoguyol` | *something built* | B |
 | [A kind of tool, place, or time](/role-parts#places-tools-times): a compound with a head root | `daruyoxuwal` | *a writing tool* | I |
 | [Acting as](/role-parts#acting-as): on `/h/` | `zazozon vezuyol hwozeduyol.` | *Azozon speaks as a teacher.* | I |
 
@@ -58,17 +58,17 @@ A part consonant can name a quality of the event, not a person in it. Pointers d
 
 | Part | Names | Compound | Pointer | Stage |
 |------|-------|----------|---------|-------|
-| [`h`](/role-parts#content-of-the-event) | how, when, or where | `dwuhowurol` | `dwuher` | I |
-| [`g`](/role-parts#content-of-the-event) | the state it leaves | `dwuguguyol` | `dwuger` | I |
-| [`th`](/role-parts#content-of-the-event) | a reason or feeling | `dwuthowurol` | `dwuther` | I |
-| [`w`](/role-parts#content-of-the-event) | how much | `dwuwowurol` | `dwuwer` | I |
-| [`y`](/role-parts#content-of-the-event) | the turn that said it | `dwuyowurol` | `dwuyer` | I |
-| [`x`](/role-parts#content-of-the-event) | what followed | `dwuxowurol` | `dwuxer` | I |
-| [`v`](/role-parts#content-of-the-event) | the event itself | (the event noun: `dowurol`) | `dwuver` | I |
+| [`h`{data-form=form.roleLetter.adverb}](/role-parts#content-of-the-event) | how, when, or where | `dwuhowurol` | `dwuher` | I |
+| [`g`{data-form=form.roleLetter.adjective}](/role-parts#content-of-the-event) | the state it leaves | `dwuguguyol` | `dwuger` | I |
+| [`th`{data-form=form.roleLetter.stance}](/role-parts#content-of-the-event) | a reason or feeling | `dwuthowurol` | `dwuther` | I |
+| [`w`{data-form=form.roleLetter.nextDescriber}](/role-parts#content-of-the-event) | how much | `dwuwowurol` | `dwuwer` | I |
+| [`y`{data-form=form.roleLetter.act}](/role-parts#content-of-the-event) | the turn that said it | `dwuyowurol` | `dwuyer` | I |
+| [`x`{data-form=form.roleLetter.joiner}](/role-parts#content-of-the-event) | what followed | `dwuxowurol` | `dwuxer` | I |
+| [`v`{data-form=form.roleLetter.verb}](/role-parts#content-of-the-event) | the event itself | (the event noun: `dowurol`) | `dwuver` | I |
 
 ### Without the stem {#pointers}
 
-A role pointer drops the stem. The pointer vowel picks the event by position: `e` the latest, `a` the other, `o` this sentence's own, `u` the one that left the part unsaid. `-r` is the participant, `-l` a new one of its kind, `-m` its part.
+A role pointer drops the stem. The pointer vowel picks the event by position: `e`{data-form=form.letter.frontVowel} the latest, `a`{data-form=form.letter.openVowel} the other, `o`{data-form=form.letter.backVowel} this sentence's own, `u`{data-form=form.letter.closeVowel} the one that left the part unsaid. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is the participant, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a new one of its kind, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its part.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -99,17 +99,17 @@ A role pointer drops the stem. The pointer vowel picks the event by position: `e
 
 <PageBreak />
 
-Bare arrow words are compass headings. With mid-word `th` and a facing person they become that direction from the person's body. Gravity words need no facing person.
+Bare arrow words are compass headings. With mid-word `th`{data-form=form.wordMark.reachSeam} and a facing person they become that direction from the person's body. Gravity words need no facing person.
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
 | [Bare DIR](/viewpoint#viewpoint-vs-landmark) | compass / gravity | `gewuhol` *west*; `gabuhol` *up* | I |
 | [`DIR th ANCHOR`](/viewpoint#viewpoint-vs-landmark) | that point on ANCHOR's facing rose | `gewuhothawan` *listener-left* | I |
-| [DIR + `th` + `e` + `/b/`](/viewpoint#landmark-facing) | that point on the landmark's own rose | `gazuhothel blohahal` *behind the house* | I |
+| [DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} + `/b/`](/viewpoint#landmark-facing) | that point on the landmark's own rose | `gazuhothel blohahal` *behind the house* | I |
 | [complex `/ɡ/` + `/b/`](/viewpoint#viewpoint-vs-landmark) | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon's view* | I |
 
-The anchor can be `uwe` *speaker*, `awa` *listener*, a name, or a role pointer on `-r`. The ending applies to the anchor, not the direction.
+The anchor can be `uwe` *speaker*, `awa` *listener*, a name, or a role pointer on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. The ending applies to the anchor, not the direction.
 
 <!-- cheat-sheet: roles -->
 | Ageben | English | Stage |

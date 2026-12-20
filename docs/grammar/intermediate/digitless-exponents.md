@@ -50,7 +50,7 @@ Everyday *three cats* and *the second book* stay in [numbers](/numbers).
 ### A number with no digits {#a-number-with-no-digits}
 <a id="digitless-numbers"></a>
 <a id="bare-marker"></a>
-<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra`{data-form=form.numberMarker.plus} unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru`{data-form=form.numberMarker.minus} some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} leave the amount, rank, or label unspecified; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x`{data-form=form.roleLetter.joiner} on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x`{data-form=form.roleLetter.joiner} alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed (`zazozon thevum blrul vowurol.` = I saw Azozon walk earlier); written `bl+`; its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
+<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra`{data-form=form.numberMarker.plus} unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru`{data-form=form.numberMarker.minus} some negative amount (`zrul`); `ro`{data-form=form.numberMarker.rank} some rank (`grol`); `re`{data-form=form.numberMarker.label} some code (`drel`); an exact value keeps its digits. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} leave the amount, rank, or label unspecified; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x`{data-form=form.roleLetter.joiner} on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x`{data-form=form.roleLetter.joiner} alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed (`zazozon thevum blrul vowurol.` = I saw Azozon walk earlier); written `bl+`; its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
 
 You already use `gral` for *more than one*: it is the count marker `ra`{data-form=form.numberMarker.plus} with no digits after it ([more than one](/numbers#more-than-one)). Any marker may drop every digit group the same way, leaving only the role letter, the marker, and the ending. The word still says what kind of number it is, but gives no value. So you can mention an amount, a rank, or a code without stating it, or ask for one.
 
@@ -59,14 +59,14 @@ You already use `gral` for *more than one*: it is the count marker `ra`{data-for
 |--------|---------|---------|-----|
 | `ra`{data-form=form.numberMarker.plus} (`…+`) | unspecified positive scalar, specialized to plural count / amount `>1` | complements `…+0` (zero), `…+1` (one), `…+N` (exact N≥2) | `a`{data-form=form.forceVowel.and} ≈ add |
 | `ru`{data-form=form.numberMarker.minus} (`…-`) | unspecified negative scalar | *some negative amount*; exact negatives keep digits (`…-N`) | `u`{data-form=form.forceVowel.not} ≈ undo |
-| `ro` (`…#`) | unspecified rank from the start | *some nth* / *some place*; exact ranks keep digits (`…#N`) | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
-| `re` (`…_`) | unspecified digit-string / label | *some code*; *a label*; exact labels keep digits (`…_…`) | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice (one string) |
+| `ro`{data-form=form.numberMarker.rank} (`…#`) | unspecified rank from the start | *some nth* / *some place*; exact ranks keep digits (`…#N`) | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
+| `re`{data-form=form.numberMarker.label} (`…_`) | unspecified digit-string / label | *some code*; *a label*; exact labels keep digits (`…_…`) | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice (one string) |
 
 The table has one row for each marker, with the marker's written symbol in parentheses. `zrul` is *some negative amount*, `grol` is *some rank*, and `drel` is *some code*. Look at the `ra`{data-form=form.numberMarker.plus} row again: with no digits it means *more than one*, and it stands beside the digit forms for zero (`gramol`), one (`grabal`), and an exact count (`gragel`). On the other rows too, an exact value keeps its digits, as in `drugel` *−3*, `grogel` *the third*, or `g_3`.
 
 **Compare with:** noun [`-x`{data-form=form.roleLetter.joiner}](/plurality) names a group of things. Digitless `ra`{data-form=form.numberMarker.plus} names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`). For plain English *some cats*, `-x`{data-form=form.roleLetter.joiner} on the noun is enough (`zogozelx vuzuvem.`); add `gral` when the amount being more than one is what you mean.
 
-A digitless number can also be [hosted](/clause#extra-nouns): a `bl` word placed right after its host, the word it completes. The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed: the positive marker `ra`{data-form=form.numberMarker.plus} gives **`blral`** *later*, and the negative marker `ru`{data-form=form.numberMarker.minus} gives **`blrul`** *earlier*. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a [beat of its own](phonotactics.md#syllabic-l).
+A digitless number can also be [hosted](/clause#extra-nouns): a `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word placed right after its host, the word it completes. The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed: the positive marker `ra`{data-form=form.numberMarker.plus} gives **`blral`** *later*, and the negative marker `ru`{data-form=form.numberMarker.minus} gives **`blrul`** *earlier*. A hosted number keeps its `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} in writing too (`bl+` for `blral`), and its `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a [beat of its own](phonotactics.md#syllabic-l).
 
 > `zazozon thevum blrul vowurol.`
 >
@@ -143,14 +143,14 @@ To ask for a number, write a [number word](/numbers) with no digits and the `-r`
 | `g=#` (`gror`) | fill a place in order | *Which place?* (*which floor, which chapter*) | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
 | `g=_` (`grer`) | fill a code or label | *What number?* (*phone, room*) | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice |
 
-The question above used the count marker. With `ro` you ask for a place in an order instead. Here the blank is on `/b/`, after `el` *at*:
+The question above used the count marker. With `ro`{data-form=form.numberMarker.rank} you ask for a place in an order instead. Here the blank is on `/b/`, after `el` *at*:
 
 > `yel el blror zalazun vehohel.`
 > y-question | [at | bl-which-place] | z-Alazun | v-sit
 >
 > "Which place does Alazun sit in?" (first, second, and so on)
 
-With `re` you ask for a code or label, such as a phone number or a room number:
+With `re`{data-form=form.numberMarker.label} you ask for a code or label, such as a phone number or a room number:
 
 > `yel drer zazozon vayebel.`
 >
@@ -194,7 +194,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 > "When does the dog run?"
 
 ### Exponents {#exponents}
-<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.forceVowel.orExactlyOne} for `wa` / `e-`{data-form=form.forceVowel.orExactlyOne} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa` + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a`{data-form=form.forceVowel.and} ≈ add, `u`{data-form=form.forceVowel.not} ≈ undo. -->
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa`{data-form=form.numberWord.exponentUp} (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.forceVowel.orExactlyOne} for `wa`{data-form=form.numberWord.exponentUp} / `e-`{data-form=form.forceVowel.orExactlyOne} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a`{data-form=form.forceVowel.and} ≈ add, `u`{data-form=form.forceVowel.not} ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #exponents | rows 5f4bb084a7de | prose b2da69b39e5c | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/numbers/exponents.ts)
@@ -228,7 +228,7 @@ row number.reserved.we | word | closed
 
 To write a large or tiny amount in one word (*27 million*, *5.2e-4*, *25%*), put an exponent in the digit group, before the ordinary digits (the mantissa). The exponent is the **order of magnitude** (the power of ten): `27e12` is 27 × 10¹². You never need a separate *times ten to the …* phrase: the size is part of the number word.
 
-In speech, say `wa` for a positive exponent or `wu`{data-form=form.numberWord.exponentDown} for a negative one, then the exponent's digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow. Preferred writing is `e`{data-form=form.forceVowel.orExactlyOne} for `wa` and `e-`{data-form=form.forceVowel.orExactlyOne} for `wu`{data-form=form.numberWord.exponentDown}, and it puts the mantissa first, the way English writes *27e12*.
+In speech, say `wa`{data-form=form.numberWord.exponentUp} for a positive exponent or `wu`{data-form=form.numberWord.exponentDown} for a negative one, then the exponent's digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow. Preferred writing is `e`{data-form=form.forceVowel.orExactlyOne} for `wa`{data-form=form.numberWord.exponentUp} and `e-`{data-form=form.forceVowel.orExactlyOne} for `wu`{data-form=form.numberWord.exponentDown}, and it puts the mantissa first, the way English writes *27e12*.
 
 > `g+27e12`
 >
@@ -242,19 +242,19 @@ Syllable by syllable: `g`{data-form=form.roleLetter.adjective} + `ra`{data-form=
 
 | Marker | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`wa`** | positive exponent, then its digits | *e12* | `a`{data-form=form.forceVowel.and} ≈ add |
+| **`wa`{data-form=form.numberWord.exponentUp}** | positive exponent, then its digits | *e12* | `a`{data-form=form.forceVowel.and} ≈ add |
 | **`wu`{data-form=form.numberWord.exponentDown}** | negative exponent, then its digits | *e-6* | `u`{data-form=form.forceVowel.not} ≈ undo |
 | **`ya`{data-form=form.numberWord.exponentEnd}** | after exponent digits when a mantissa follows | (not a digit) | |
 | **`ye`{data-form=form.numberWord.decimalPoint}** | decimal point | *5.2* | |
 | **`yo`{data-form=form.numberWord.percent}** | percent closer | *25%* | |
-| **`yu`** | percentage-point closer | *+2 pp* | |
+| **`yu`{data-form=form.numberWord.percentagePoints}** | percentage-point closer | *+2 pp* | |
 
-Learn the six as two sets. The two `w`{data-form=form.roleLetter.nextDescriber} syllables open an exponent, and their vowels have the cues you know from the markers `ra`{data-form=form.numberMarker.plus} and `ru`{data-form=form.numberMarker.minus}. The four `y`{data-form=form.roleLetter.act} syllables each mark a place in the number: `ya`{data-form=form.numberWord.exponentEnd} where the exponent ends and the mantissa starts, `ye`{data-form=form.numberWord.decimalPoint} the decimal point, and `yo`{data-form=form.numberWord.percent} or `yu` the end of a percent or percentage-point figure. Each is used like this:
+Learn the six as two sets. The two `w`{data-form=form.roleLetter.nextDescriber} syllables open an exponent, and their vowels have the cues you know from the markers `ra`{data-form=form.numberMarker.plus} and `ru`{data-form=form.numberMarker.minus}. The four `y`{data-form=form.roleLetter.act} syllables each mark a place in the number: `ya`{data-form=form.numberWord.exponentEnd} where the exponent ends and the mantissa starts, `ye`{data-form=form.numberWord.decimalPoint} the decimal point, and `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints} the end of a percent or percentage-point figure. Each is used like this:
 
-- `wa` and `wu`{data-form=form.numberWord.exponentDown}: the exponent comes before that group's mantissa digits. A tiny amount takes `wu`{data-form=form.numberWord.exponentDown}: `g+5e-6` is said `grawuvoyazal`.
-- `ya`{data-form=form.numberWord.exponentEnd}: if a mantissa follows, say `ya`{data-form=form.numberWord.exponentEnd} after the last exponent digit, then the mantissa. Example: `27e12` is `wa` + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `do`{data-form=form.digit.two} + `re`. With an exponent only and no mantissa, say `wa` / `wu`{data-form=form.numberWord.exponentDown} and the exponent digits, with no `ya`{data-form=form.numberWord.exponentEnd}. Example: *e9* is `wa` + `na`{data-form=form.digit.nine}.
+- `wa`{data-form=form.numberWord.exponentUp} and `wu`{data-form=form.numberWord.exponentDown}: the exponent comes before that group's mantissa digits. A tiny amount takes `wu`{data-form=form.numberWord.exponentDown}: `g+5e-6` is said `grawuvoyazal`.
+- `ya`{data-form=form.numberWord.exponentEnd}: if a mantissa follows, say `ya`{data-form=form.numberWord.exponentEnd} after the last exponent digit, then the mantissa. Example: `27e12` is `wa`{data-form=form.numberWord.exponentUp} + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `do`{data-form=form.digit.two} + `re`{data-form=form.digit.seven}. With an exponent only and no mantissa, say `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} and the exponent digits, with no `ya`{data-form=form.numberWord.exponentEnd}. Example: *e9* is `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}.
 - `ye`{data-form=form.numberWord.decimalPoint}: for a decimal point, say `ye`{data-form=form.numberWord.decimalPoint} after the digit(s) left of the point; digits after `ye`{data-form=form.numberWord.decimalPoint} are the fractional part. With an exponent too, `g+5.2e-4` is said `grawuhuyazayedol`.
-- `yo`{data-form=form.numberWord.percent} and `yu`: each closes its figure, `yo`{data-form=form.numberWord.percent} a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*.
+- `yo`{data-form=form.numberWord.percent} and `yu`{data-form=form.numberWord.percentagePoints}: each closes its figure, `yo`{data-form=form.numberWord.percent} a percent such as *25%* and `yu`{data-form=form.numberWord.percentagePoints} a count of percentage points such as *+2 pp*.
 
 > `g+5.2`
 >
@@ -300,7 +300,7 @@ When you write an exponent, the default is **engineering notation**: exponents a
 
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>
-<!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya`{data-form=form.numberWord.exponentEnd} (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`{data-form=form.numberMarker.minus}, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
+<!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa`{data-form=form.numberWord.exponentUp} + exponent digits, no `ya`{data-form=form.numberWord.exponentEnd} (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`{data-form=form.numberMarker.minus}, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #bare-oom | rows 6c2693ca1f30 | prose bd8dc71084bd | confirmed by agent 2026-12-20, prose unchanged
 rows: 1 (src/grammar/numbers/exponents.ts)
@@ -313,7 +313,7 @@ row number.exp.bareOom | word | allowed
   reject: zazozon grawageyal vayebel.
 -->
 
-English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa` and the exponent digit with no `ya`{data-form=form.numberWord.exponentEnd}: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.
+English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa`{data-form=form.numberWord.exponentUp} and the exponent digit with no `ya`{data-form=form.numberWord.exponentEnd}: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.
 
 <!-- cheat-sheet: numbers -->
 | Form | Band | Gloss |
@@ -510,7 +510,7 @@ z-Ahelan | [d-cereal-grain-x | g-some-amount] | v-see
 
 y-question | [d-truck-x | g-how-many] | z-Alazun | v-see
 
-**-r** on the count marker asks *how many?*; **`ro`** would ask *which place?*
+**-r** on the count marker asks *how many?*; **`ro`{data-form=form.numberMarker.rank}** would ask *which place?*
 :::
 
 #### Fix it {#intermediate-fix-it}

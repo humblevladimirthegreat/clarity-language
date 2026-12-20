@@ -4,7 +4,7 @@ checkpoint:
   path: 39
   status: exists
   setting: a gift table
-  introduces: Thanks (lone `/th/` met) and sorry (`thu` + `bl-` whose)
+  introduces: Thanks (lone `/th/` met) and sorry (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} whose)
   notes: >-
     Recycle = all earlier Beginner. Not feeling words (sake word + urge), which are Beginner on `how-you-feel.md`,
     after this sitting; not speaker attitude or say words
@@ -26,7 +26,7 @@ Inbound links: npm run page-refs -- thanks-and-sorry.md
 
 # Thanks and sorry {#thanks-and-sorry}
 
-You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say the met sake word alone: your own sake is met. For sorry, you say the unmet sake word with the other person in a `bl-` word: their sake went unmet. Neither adds endings of its own: both use the sake word's endings.
+You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say the met sake word alone: your own sake is met. For sorry, you say the unmet sake word with the other person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: their sake went unmet. Neither adds endings of its own: both use the sake word's endings.
 
 ### Saying thanks {#saying-thanks}
 <!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a`{data-form=form.forceVowel.and} (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met): `…thal` the help lasts, `…tham` *for a while* (the most common; the open ending when unsure, knowing#when-unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
@@ -92,9 +92,9 @@ To say who you're thanking, call them first. A [call](speech-moves.md#vocative) 
 > "Alazun, thank you, that meant a lot to me."
 
 ### Saying sorry {#saying-sorry}
-<!-- Agent summary: Sorry = a `/th/` sake word with stance vowel `u`{data-form=form.forceVowel.not} (an unmet word) + a `bl-` word right after it naming whose sake was hurt; the person you're talking to = `blawan`: `thawethum blawan.` No `bl-` word → your own sake unmet: `thawethum.` (that hurt my sense of connection). Sake root = the sake that was hurt: `thuwathum blawan.` Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability): `…thul blawan` irreversible (*I'm deeply sorry*), `…thum blawan` can be changed (the open ending when unknown), `…thur blawan` passing (*my bad*). The `bl-` word can name anyone: `thawethum blalazun.` = a harm to Alazun, even told to someone else. Met word + `bl-` person ≠ thanks: `thawetham blalazun.` = the act met Alazun's sake (*Alazun appreciated it*). -->
+<!-- Agent summary: Sorry = a `/th/` sake word with stance vowel `u`{data-form=form.forceVowel.not} (an unmet word) + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it naming whose sake was hurt; the person you're talking to = `blawan`: `thawethum blawan.` No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → your own sake unmet: `thawethum.` (that hurt my sense of connection). Sake root = the sake that was hurt: `thuwathum blawan.` Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability): `…thul blawan` irreversible (*I'm deeply sorry*), `…thum blawan` can be changed (the open ending when unknown), `…thur blawan` passing (*my bad*). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word can name anyone: `thawethum blalazun.` = a harm to Alazun, even told to someone else. Met word + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person ≠ thanks: `thawetham blalazun.` = the act met Alazun's sake (*Alazun appreciated it*). -->
 
-*Sorry* is about *their* sake, not yours: you say that it went unmet. The word for that is the sake word on `/th/` with the stance vowel `u`{data-form=form.forceVowel.not}, followed right away by a `bl-` word that names the person. For the person you're talking to, the `bl-` word is `blawan`. (cue: sorry = *that detracted from your sake*)
+*Sorry* is about *their* sake, not yours: you say that it went unmet. The word for that is the sake word on `/th/` with the stance vowel `u`{data-form=form.forceVowel.not}, followed right away by a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that names the person. For the person you're talking to, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is `blawan`. (cue: sorry = *that detracted from your sake*)
 
 > `thawethum blawan.`
 >
@@ -102,7 +102,7 @@ To say who you're thanking, call them first. A [call](speech-moves.md#vocative) 
 >
 > "I'm sorry; that hurt your sense of connection."
 
-Don't leave the `bl-` word out. You saw with [advice for a sake](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) that a sake word with no `/b/` is about *your* sake, and that holds here too. The lone word reports a harm to you:
+Don't leave the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word out. You saw with [advice for a sake](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) that a sake word with no `/b/` is about *your* sake, and that holds here too. The lone word reports a harm to you:
 
 > `thawethum.`
 >
@@ -143,9 +143,9 @@ Here is the first apology at the two ends. With `-l`{data-form=parser.WORD_ENDIN
 
 If you don't know how lasting the harm is, say `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, as on any unmet word ([changeability](sakes.md#sake-changeability)).
 
-The `bl-` word can name anyone. With `thawethum blalazun.` you admit a harm to Alazun's sense of connection, even when you're telling someone else.
+The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word can name anyone. With `thawethum blalazun.` you admit a harm to Alazun's sense of connection, even when you're telling someone else.
 
-A met word with a `bl-` person isn't your thanks. `thawetham blalazun.` says the act met Alazun's sake: *Alazun appreciated it*. Your own thanks is the lone word, `thawetham.`
+A met word with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person isn't your thanks. `thawetham blalazun.` says the act met Alazun's sake: *Alazun appreciated it*. Your own thanks is the lone word, `thawetham.`
 
 ### Practice {#beginner-practice}
 

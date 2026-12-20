@@ -18,6 +18,8 @@ const PAGE = [
   "",
   "The ending `-n` names; `u` is one form, `ua` two; `a`{data-form=form.forceVowel.and} is tagged; `bl-`{data-form=none} is an onset.",
   "`yol` is a word, `ROOT` a slot, `ogoze` a root, `e`{data-form=parser.ENDINGS.named} is mistagged, `o`{data-form=no.such} names nothing.",
+  "Sequences: `bl-`{data-form=form.roleLetter.extraNoun+'l'}, `gl-`{data-form=form.roleLetter.extraNoun+'l'}, `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such}, `-vz`{data-form='v'+'z'}, `-rd`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+'D'}.",
+  "Written parts: `-e-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}, `-e`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}.",
   "",
   "```ageben",
   "u",
@@ -36,12 +38,19 @@ describe("pageFragments", () => {
       ["bl-", "section", "no-set", "", "none"],
       ["e", "section", "resolved", "form.forceVowel.orExactlyOne", "parser.ENDINGS.named"],
       ["o", "section", "resolved", "form.forceVowel.rankMore", "no.such"],
+      ["bl-", "section", "no-set", "", "form.roleLetter.extraNoun+'l'"],
+      ["gl-", "section", "no-set", "", "form.roleLetter.extraNoun+'l'"],
+      ["-rx", "section", "no-set", "", "parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such"],
+      ["-vz", "section", "no-set", "", "'v'+'z'"],
+      ["-rd", "section", "no-set", "", "parser.WORD_ENDING_CONSTRUCTIONS.resume+'D'"],
+      ["-e-", "section", "resolved", "form.forceVowel.orExactlyOne", "form.writtenMarker.minus+form.writtenExponent.exponentDown"],
+      ["-e", "section", "resolved", "form.forceVowel.orExactlyOne", "form.writtenMarker.minus+form.writtenExponent.exponentDown"],
     ]);
   });
 });
 
 describe("fragmentIssues", () => {
-  it("fails a fragment with no tag, a tag spelled otherwise, and a tag that names no member", () => {
+  it("fails a fragment with no tag, a tag spelled otherwise, a tag that names no member, and a sequence tag's bad part or join", () => {
     const issues = fragmentIssues(PAGE, "docs/grammar/page.md", RULE).map((issue) => [issue.line, issue.span, issue.detail]);
     assert.deepEqual(issues, [
       [9, "-n", "fragment -n has no tag; candidates {data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}"],
@@ -49,6 +58,11 @@ describe("fragmentIssues", () => {
       [9, "ua", "fragment ua has no tag; candidates {data-form=parser.JOIN_JOB_STANDALONE.everything}, {data-form=parser.SPAN_VOWELS.outsideOnly}"],
       [10, "e", "data-form=parser.ENDINGS.named is spelled n, not e"],
       [10, "o", "data-form=no.such names no member of a spelling set"],
+      [11, "gl-", "data-form=form.roleLetter.extraNoun+'l' is spelled bl, not gl"],
+      [11, "-rx", "data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such: no.such names no member of a spelling set"],
+      [11, "-vz", "data-form='v'+'z' names no member; a fragment that names no form is tagged none"],
+      [11, "-rd", "data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+'D': the literal part 'D' is no native letters"],
+      [12, "-e", "data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown is spelled -e-, not -e"],
     ]);
   });
 });
