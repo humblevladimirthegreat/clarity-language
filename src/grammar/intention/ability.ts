@@ -232,6 +232,21 @@ export const grammar = {
       accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }, { text: "zazozon vodaxol.", teach: true }],
       reject: ["zodaxol vowurol.", "zazozon dodaxol vayebel.", "zazozon thodaxol vowurol.", "zazozon godaxal.", "odaxon.", "yodaxon."],
     },
+    // Which endings `oda` takes (`enforceWord`, enforce-word.ts): `-l`, `-m` and `-r` on each of its three letters, never
+    // `-n` (the user's ruling of story rulings-replies-ability-restrictors, 2026-12-20).
+    {
+      id: "odaEnding",
+      shape: "word",
+      rejection: "odaEnding",
+      slots: [{ endings: ["n"] }],
+      slotsList: "rejected",
+      status: "allowed",
+      message: "the special word oda (ABIL) ends in -l, -m or -r, never -n",
+      messageAt: "can-and-cant.md#ability-fallback",
+      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`, and works as a verb's does." }, { anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`." }],
+      accept: ["zazozon hodaxal.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "zazozon vodaxol. zalazun vodaxor.", teach: true }],
+      reject: ["zazozon hodaxan.", "zazozon vodaxan.", "zazozon dogozel wodaxan guzemel vayebel."],
+    },
     // ---- intention adverbs ----
     // `TOKEN_TABLE.clauseAdverb` (classes.ts) names ability's class key for every intention adverb (try, a say word,
     // RESIDUE, FORMER); the frame each opens comes from its overlay id (Fields in R4.md).
@@ -291,6 +306,20 @@ export const grammar = {
       site: "can-and-cant.md#ability-fallback",
       accept: ["zazozon hodaxol.", "zazozon vodaxol."],
       reject: ["zodaxol vowurol.", "zazozon dodaxol vayebel.", "zazozon bodaxol vahuyal.", "zazozon godaxal.", "zazozon thodaxol vowurol.", "xodaxal zazozon vowurol.", "yodaxal zazozon vowurol.", "odaxon."],
+    },
+    // The user's ruling of story rulings-replies-ability-restrictors (2026-12-20): `-n` on `oda`, on all three letters.
+    {
+      id: "reserved.odaEnding",
+      shape: "word",
+      complementOf: "odaEnding",
+      slots: [{ endings: ["n"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "`oda` names no activity, and `-n` would make it the name of one, which has no reading yet.",
+      advice: "End `oda` in `-l`, `-m` or `-r` (`hodaxal`), or name the activity with its own verb.",
+      site: "can-and-cant.md#ability-fallback",
+      accept: ["zazozon hodaxal.", "zazozon vodaxol."],
+      reject: ["zazozon hodaxan.", "zazozon vodaxan.", "zazozon dogozel wodaxan guzemel vayebel."],
     },
     // § Vowel series and tone marks, the ability half: two vowels after ability `x` fail in the word grammar.
     {
