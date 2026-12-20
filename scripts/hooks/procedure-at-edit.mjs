@@ -29,7 +29,7 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
-import { maskCommand } from "./deny-run-queue.mjs";
+import { handedCommands, maskCommand } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
 
@@ -266,7 +266,8 @@ function inPlaceOperands(words, spec) {
 
 /**
  * The words a Bash command writes to, read with each heredoc's body dropped and quoted text masked (`maskCommand`):
- * each `>` or `>>` target, each `tee` operand, and the file operands of `sed -i` and `perl -i`.
+ * each `>` or `>>` target, each `tee` operand, and the file operands of `sed -i` and `perl -i`, and those of each
+ * command it hands a shell or npx (`bash -c "sed -i … f"`, `handedCommands`), read the same way.
  */
 export function writeTargets(command) {
   const masked = maskCommand(command);
@@ -277,6 +278,7 @@ export function writeTargets(command) {
     if (name === "tee") targets.push(...words.slice(1).filter((w) => !w.startsWith("-")).map(unquoteWord));
     else if (Object.hasOwn(IN_PLACE, name)) targets.push(...inPlaceOperands(words, IN_PLACE[name]));
   }
+  for (const handed of handedCommands(command)) targets.push(...writeTargets(handed));
   return targets;
 }
 

@@ -91,6 +91,16 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(absoluteWrites("cat /w/docs/a.md > /w/docs/b.md"), ["/w/docs/b.md"]);
   });
 
+  it("reads the command a Bash write hands a shell or npx with -c the same way", () => {
+    const edits = (command: string) => bashEdits(command, "/w");
+    assert.deepEqual(edits('bash -c "sed -i s/a/b/ docs/x.md"'), ["docs/x.md"]);
+    assert.deepEqual(edits("sh -c 'echo x > docs/a.md' && cat docs/b.md"), ["docs/a.md"]);
+    assert.deepEqual(edits("bash -o pipefail -c \"grep x docs/c.md | tee scripts/b.ts\""), ["scripts/b.ts"]);
+    assert.deepEqual(edits("bash -c \"sh -c 'perl -pi -e s/a/b/ src/a.ts'\""), ["src/a.ts"], "a shell's own -c string too");
+    assert.deepEqual(edits('bash -c "grep x docs/y.md"'), [], "a read in the string edits nothing");
+    assert.deepEqual(edits('echo "bash -c sed -i x docs/z.md"'), [], "a quoted mention hands no shell a command");
+  });
+
   it("takes a phase-owner subagent's calls in its run worktree from a leading cd or the path, not its session's folder", () => {
     const { result, root } = replay(SCENES, "worktree");
     const wt = join(root, ".claude", "worktrees", "r");

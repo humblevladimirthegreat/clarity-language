@@ -139,6 +139,41 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("reads npx's -c string, passes a shell's -o value and a manager's flag values before exec, and stops at node -p", () => {
+    for (const command of [
+      'npx -c "npm run run-queue"',
+      "npx --yes --call 'npm run run-queue'",
+      'npx --call="npm run run-queue"',
+      "npx -p tsx -c 'tsx scripts/run-queue.ts'",
+      'bash -o pipefail -c "npm run run-queue"',
+      "bash +O extglob -eo pipefail -c 'npm run run-queue'",
+      "bash -c -o pipefail 'npm run run-queue'",
+      "npm --prefix . exec tsx scripts/run-queue.ts",
+      "pnpm -C . x tsx scripts/run-queue.ts",
+      "npm -s exec tsx scripts/run-queue.ts",
+    ]) {
+      assert.ok(runsQueue(command), command);
+      assert.equal(denial({ tool_input: { command } }), REASON, command);
+    }
+    assert.equal(denial({ tool_input: { command: 'npx -c "npm run runner-ui"' } }), UI_REASON);
+    for (const command of [
+      "node -p \"require('./package.json').scripts['run-queue']\" scripts/run-queue.ts",
+      "node -p scripts/run-queue.ts",
+      "node --print scripts/run-queue.ts",
+      "tsx -p scripts/run-queue.ts",
+      'npx -c "grep run-queue x"',
+      "npx eslint -c scripts/run-queue.ts x",
+      "bash -o pipefail -c 'grep run-queue x'",
+      "npm --prefix . exec eslint scripts/run-queue.ts",
+      "npm --prefix . test -- exec tsx scripts/run-queue.ts",
+      'bash -c "grep run-queue x"',
+      "npx --no-install eslint scripts/runner-ui.ts",
+      "node --import tsx scripts/runner-ui.ts --read-only",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
   it("lets --help and -h through for run-queue, run-story and runner-ui, each of which prints and exits before any lock", () => {
     for (const command of [
       "npm run -s run-queue -- --help",

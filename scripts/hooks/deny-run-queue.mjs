@@ -77,8 +77,11 @@ const WRAPPER_VALUE_FLAGS = new Map([
 /** A runner's flags that take the next word as their value (`node -r tsx/cjs`, `--env-file .env`). */
 const RUNNER_VALUE_FLAG = /^(?:-r|--require|--import|--loader|--env-file)$/;
 
-/** A runner's flags that evaluate their value as the program, so no word after them is the script. */
-const RUNNER_EVAL_FLAGS = new Set(["-e", "--eval"]);
+/**
+ * A runner's flags that evaluate their value as the program (`-p`, `--print` also print its result), so no word after
+ * them is the script. Not on a package runner's line, where `-p` names a package (`npx -p tsx …`).
+ */
+const RUNNER_EVAL_FLAGS = new Set(["-e", "--eval", "-p", "--print"]);
 
 /** The shells whose `-c` argument is a command, read as one more command line. */
 const SHELLS = new Set(["bash", "sh", "zsh", "dash"]);
@@ -148,6 +151,24 @@ function plainWordAfter(words, at) {
   return -1;
 }
 
+/** True when a word is a flag with no `=value` in it, so the word after it may be its value (`--prefix .`, `-w x`). */
+const mayTakeValue = (word) => /^-[^=]*$/.test(unquote(word));
+
+/**
+ * The index of a package manager's `exec` or `x` on its line (`words[at]` the manager), or -1. Its flags are passed
+ * over, and so is a plain word after one of them, which may be its value (`npm --prefix . exec …`), as
+ * `managerScriptIndex` reads them; `exec` and `x` count where they stand. Any other word ends the search.
+ */
+function execSubcommandIndex(words, at) {
+  for (let j = at + 1; j < words.length; j++) {
+    const word = unquote(words[j]);
+    if (word.startsWith("-")) continue;
+    if (EXEC_SUBCOMMANDS.has(word)) return j;
+    if (!mayTakeValue(words[j - 1])) return -1;
+  }
+  return -1;
+}
+
 /** True when a word starts a command that may run a script: a package manager, a runner, or the script's path. */
 const startsRun = (word, name) => PACKAGE_MANAGERS.has(word) || SCRIPT_RUNNERS.has(word) || isScriptPath(word, name);
 
@@ -165,8 +186,8 @@ function commandScriptIndex(words, i, name) {
   if (PACKAGE_MANAGERS.has(head)) {
     const at = managerScriptIndex(words, i, name);
     if (at >= 0) return at;
-    const sub = plainWordAfter(words, i);
-    if (sub >= 0 && EXEC_SUBCOMMANDS.has(unquote(words[sub]))) {
+    const sub = execSubcommandIndex(words, i);
+    if (sub >= 0) {
       const next = plainWordAfter(words, sub);
       if (next >= 0 && startsRun(unquote(words[next]), name)) return commandScriptIndex(words, next, name);
     }
@@ -179,7 +200,7 @@ function commandScriptIndex(words, i, name) {
   if (!SCRIPT_RUNNERS.has(head)) return -1;
   for (let j = i + 1; j < words.length; j++) {
     const word = unquote(words[j]);
-    if (RUNNER_EVAL_FLAGS.has(word)) return -1;
+    if (RUNNER_EVAL_FLAGS.has(word) && !PACKAGE_RUNNERS.has(head)) return -1;
     if (word.startsWith("-") || word === "tsx" || EXEC_SUBCOMMANDS.has(word) || (word === "run" && head === "bun")) continue;
     if (RUNNER_VALUE_FLAG.test(unquote(words[j - 1]))) continue;
     return isScript(word) ? j : -1;
@@ -271,16 +292,34 @@ export const maskCommand = (command) => maskedWithSources(command).text;
 const SEPARATOR = /&&|\|\||[;|&\n()]|\$\(|`/g;
 
 /**
- * The index of the command text a segment hands a shell (`bash -c "…"`, also `sh`, `zsh` or `dash`, and `-lc`, `-ic`
- * or `-l -c`): the first word after the shell's flags once one of them holds `c`, or -1.
+ * Where a segment hands a command text to a shell or to npx, or null: `{ at, skip }`, the word `words[at]` that holds
+ * it and the characters before the text in that word. A shell (`bash -c "…"`, also `sh`, `zsh` or `dash`, and `-lc`,
+ * `-ic` or `-l -c`) hands the first word after its flags once one of them holds `c`; a flag ending in `o` or `O`
+ * (`-o pipefail`, `+O extglob`, `-eo pipefail`) takes the next word as its value. npx hands its `-c` or `--call` value
+ * (`npx -c "…"`, `--call=…`); before it, a plain word after a flag may be that flag's value and is passed over, as
+ * `managerScriptIndex` reads them, and any other plain word is the package's command, which ends the search.
  */
-function shellCommandIndex(words) {
+function handedCommandAt(words) {
   const i = commandStart(words);
-  if (i >= words.length || !SHELLS.has(unquote(words[i]).replace(/^.*\//, ""))) return -1;
+  if (i >= words.length) return null;
+  const head = unquote(words[i]).replace(/^.*\//, "");
+  if (head === "npx") {
+    for (let j = i + 1; j < words.length; j++) {
+      const word = unquote(words[j]);
+      if (word === "-c" || word === "--call") return j + 1 < words.length ? { at: j + 1, skip: 0 } : null;
+      if (words[j].startsWith("--call=")) return { at: j, skip: "--call=".length };
+      if (!word.startsWith("-") && !mayTakeValue(words[j - 1])) return null;
+    }
+    return null;
+  }
+  if (!SHELLS.has(head)) return null;
   let command = false;
   let j = i + 1;
-  for (; j < words.length && /^-[A-Za-z]+$/.test(words[j]); j++) if (words[j].includes("c")) command = true;
-  return command && j < words.length ? j : -1;
+  for (; j < words.length && /^[-+][A-Za-z]+$/.test(words[j]); j++) {
+    if (words[j].startsWith("-") && words[j].includes("c")) command = true;
+    if (/[oO]$/.test(words[j])) j++;
+  }
+  return command && j < words.length ? { at: j, skip: 0 } : null;
 }
 
 /** A shell word's text as the shell reads it: its outer quotes removed, and in double quotes, its escapes. */
@@ -291,11 +330,12 @@ function shellWordText(word) {
 }
 
 /**
- * The words of each command segment of a shell command, split at the separators outside quotes. A segment that hands
- * a shell a command (`bash -c "npm run x"`, `shellCommandIndex`) is followed by that command's own segments: its word
- * is the same slice of the unmasked command, since `maskCommand` keeps a quoted word's characters where they stand.
+ * The top-level command segments of a shell command, split at the separators outside quotes: each one's words, and
+ * the command text it hands a shell or npx (`bash -c "npm run x"`, `handedCommandAt`) as the shell reads it, or null.
+ * That text is the same slice of the unmasked command, since `maskCommand` keeps a quoted word's characters where
+ * they stand.
  */
-export function segments(command) {
+function topSegments(command) {
   const { text, from } = maskedWithSources(command);
   const bounds = [];
   let start = 0;
@@ -304,18 +344,29 @@ export function segments(command) {
     start = m.index + m[0].length;
   }
   bounds.push([start, text.length]);
-  const out = [];
-  for (const [a, b] of bounds) {
+  return bounds.map(([a, b]) => {
     const found = [...text.slice(a, b).matchAll(/\S+/g)];
     const words = found.map((m) => m[0]);
-    out.push(words);
-    const at = shellCommandIndex(words);
-    if (at < 0) continue;
-    const first = a + found[at].index;
-    const word = command.slice(from[first], from[first + words[at].length - 1] + 1);
-    out.push(...segments(shellWordText(word)));
-  }
-  return out;
+    const handed = handedCommandAt(words);
+    if (handed === null || handed.skip >= words[handed.at].length) return { words, handed: null };
+    const first = a + found[handed.at].index;
+    const word = command.slice(from[first + handed.skip], from[first + words[handed.at].length - 1] + 1);
+    return { words, handed: shellWordText(word) };
+  });
+}
+
+/**
+ * The command texts a shell command hands a shell or npx (`bash -c "sed -i … f"`, `npx -c "…"`), each as the shell
+ * reads it; only the top level's, so a caller reads a text's own handed commands by calling this on it.
+ */
+export const handedCommands = (command) => topSegments(command).flatMap(({ handed }) => (handed === null ? [] : [handed]));
+
+/**
+ * The words of each command segment of a shell command, split at the separators outside quotes. A segment that hands
+ * a shell or npx a command (`bash -c "npm run x"`, `npx -c "…"`) is followed by that command's own segments.
+ */
+export function segments(command) {
+  return topSegments(command).flatMap(({ words, handed }) => [words, ...(handed === null ? [] : segments(handed))]);
 }
 
 /** True when one of `words` is `--help` or `-h`, which each guarded script answers before any other work. */
