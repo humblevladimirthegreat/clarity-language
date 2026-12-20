@@ -3,8 +3,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { codeTables } from "../forms/code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
-import { parseOverlayCsv } from "../lexicon-search.js";
+import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { readData } from "../repo-paths.js";
 import { createClassifyTablesFromRows } from "./classify.js";
@@ -181,6 +182,36 @@ describe("bareGlossIndex: hooked joins filled on lookup", () => {
     assert.equal(new Set(keys).size, keys.length);
     const forms = (index: GlossIndex) => [...keys, "z-through-x-no-such-join"].map((key) => [key, [...(index.forms.get(key) ?? [])]]);
     assert.deepEqual(forms(lazy), forms(eager));
+  });
+});
+
+/** A whole map as a walk lists it. */
+const walk = (map: Map<string, Set<string>>) => [...map].map(([key, set]) => [key, [...set]]);
+
+describe("bareGlossIndex: shared across tables with the same code tables", () => {
+  it("answers as an index built whole under each of two traded sets, each with its own pronouns", () => {
+    const overlays = parseOverlayCsv(readData("lexicon-overlays.csv"));
+    // The roots the pronouns begin with, whose rows give a resumed pronoun its sense.
+    const hosts = parsePublishedCsv(readData("lexicon-published.csv")).filter((row) => ["uwen", "awan"].some((form) => form.startsWith(row.root)));
+    const tradedTables = (set: string, a: string, b: string) => {
+      const inventory = movedFormInventory(defaultFormInventory(), set, new Map([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+      return createClassifyTablesFromRows(hosts, overlays, [], inventory, wordParserFor(inventory));
+    };
+    // Two drill sets: the pronouns `uwen` and `awan` traded, and the hooks `el` and `uel`; neither moves a code row.
+    const pronouns = tradedTables("closed.pronoun", "uwen", "awan");
+    const hooks = tradedTables("parser.HOOK_EXTRA_NOUN", "el", "uel");
+    assert.equal(codeTables(pronouns), codeTables(hooks));
+    // Each bare index walked or asked before the next is made, so a pronoun form one adds to a shared map would reach the other.
+    const lazyPronouns = bareGlossIndex(pronouns);
+    const walked = [walk(lazyPronouns.forms), walk(lazyPronouns.roots)];
+    const lazyHooks = bareGlossIndex(hooks);
+    const [eagerPronouns, eagerHooks] = [buildGlossIndex(pronouns), buildGlossIndex(hooks)];
+    // The senses whose resumed root is `awa` only where the pronouns are traded (`speaker`: `uwen`, written `awan`).
+    const moved = [...eagerPronouns.roots].filter(([key, roots]) => roots.has("awa") && !eagerHooks.roots.get(key)?.has("awa")).map(([key]) => key);
+    assert.ok(moved.includes("speaker"));
+    assert.deepEqual(moved.map((key) => [[...lazyHooks.roots.get(key)!], [...lazyPronouns.roots.get(key)!]]), moved.map((key) => [[...eagerHooks.roots.get(key)!], [...eagerPronouns.roots.get(key)!]]));
+    assert.deepEqual(walked, [walk(eagerPronouns.forms), walk(eagerPronouns.roots)]);
+    assert.deepEqual([walk(lazyHooks.forms), walk(lazyHooks.roots)], [walk(eagerHooks.forms), walk(eagerHooks.roots)]);
   });
 });
 
