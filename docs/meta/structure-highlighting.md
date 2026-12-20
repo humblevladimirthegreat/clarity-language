@@ -1,6 +1,6 @@
 # Structure highlighting
 
-The code is `src/highlight/`; `npm run highlight -- '<text>'` prints a passage's annotations, one line each. No page draws them yet.
+The code is `src/highlight/`; `npm run highlight -- '<text>'` prints a passage's annotations, one line each. Grammar pages draw them at build time ([grammar pages](#grammar-pages)).
 
 The interpreter's readings are the authority, as for the [mind map](mind-map.md): the reader's classes are owned by the [classification table](interpreter.md#classification-table). This page owns the marks, what each annotation says, and where each comes from; it decides no reading.
 
@@ -34,3 +34,34 @@ A join that opens a sentence (`xal` after a period) draws no fence across the pe
 A word's index is its `LexWord`'s `at`, counted over the passage's words, end marks left out. `wordRanges` (`src/highlight/ranges.ts`) fills each `SELF` slot as the parser reads it (`fillSelf`), splits the filled text into words with the tokenizer, finds each word in turn, and maps it back to the text as written, so a range over a `SELF` word covers the slot. A span (`d[…]`, `d<…>`) is one word. When a word is not found where it should be, there are no ranges, and so no annotations (`src/highlight/annotate.test.ts`).
 
 Nothing reachable from `src/highlight/index.ts` may import a `node:` module or a `load*()` helper, since the Inspect page will load it; `src/browser-entries.test.ts` bundles it as an entry ([browser entries](code-layout.md#browser-entries)).
+
+## Grammar pages
+<a id="grammar-pages"></a>
+
+The docs build marks grammar pages as it renders them: `structureMarks` (`docs/grammar/.vitepress/lib/highlight-md.ts`), registered in the `markdown.config` hook of `docs/grammar/.vitepress/config.ts`, reads each span with the default tables and leaves its marks in the page as static elements, so a page loads no parser or interpreter for them.
+
+**Which spans.** Each inline code span, and each `<code>…</code>` of plain text (a span holding `<…>`), gets the class the docs lint gives it (`classifyAgebenSpan`, with its `SELF` slots filled):
+
+| Span | Marks |
+|------|-------|
+| sentence, or one marked `<!-- lint: moved -->` | read with the other sentences of its blockquote |
+| phrase | read alone |
+| fragment (`<!-- lint: fragment -->`) | read inside the first sample context that parses (`fragmentContext`, `src/lint/template-trace.ts`); only marks wholly inside its own words are drawn, and a pronoun keeps only antecedents there (`clipAnnotations`) |
+| word, English, template, unclassified, `<!-- lint: error -->` | none: the span renders as it did |
+
+Morph-gloss lines, English and prose are never touched, and neither is an `ageben` fence: the site's fences hold only span cites, which draw nothing.
+
+**One passage per blockquote.** The sentence spans of one blockquote, the innermost when they nest, are joined by a space in page order and read as one text (`passageMarks`), so a topic stretch or a pronoun link runs from one span to the next and never past the blockquote. When the joined text reads to nothing while a span alone reads to something, each span is read alone. A sentence span outside any blockquote is its own passage.
+
+**The markup.** `markupText` (`src/highlight/markup.ts`) wraps each mark's characters in a `<span>` and adds no text, so a marked span's text, its spacing and what a copy yields are the unmarked span's (`docs/grammar/.vitepress/lib/highlight-md.test.ts`). A marked span is `<code class="ab-marked">`. Each annotation becomes elements by `annotationMarks` (`src/highlight/passage.ts`):
+
+| Annotation | Element |
+|------------|---------|
+| `fence` | `ab-fence`, with `data-list`, `data-series`, `data-line` (`open` or `closed`) and `data-depth` |
+| `clauseFence` | one `ab-fence ab-clause` per segment, so the underline breaks at each join word |
+| `topic` | `ab-topic` on the opening word, with `data-opening`; `ab-topic-line` on each sentence of the stretch, except after a clearing linker, which leaves no topic |
+| `pronoun` | `ab-pronoun`, with `data-sort` and `data-to`, the ids of its antecedents; each antecedent stretch is one `ab-antecedent` with a page-unique `data-ab-id` |
+
+A span with a `SELF` slot keeps the site's name filling: each stretch of text between two mark edges that holds a slot is a `<SelfCode bare>`, inside the marks that cover it.
+
+**The drawing.** `docs/grammar/.vitepress/theme/highlight.css` draws the marks, in light and dark mode, with no padding, border or margin on a mark. A fence is an underline whose hue is its series' first vowel, solid when closed and dashed when open, lower by its depth so an outer fence sits under an inner one. A topic's opening word has a line above it, solid to introduce, double for a change, dotted for a return and wavy for a clear; each sentence it governs has a rule at its left edge. The topic pronoun keeps a colour and a bold weight, a tag another colour and a slant. Hovering any pronoun outlines its antecedents: `installPronounHover` (`docs/grammar/.vitepress/theme/highlight-hover.ts`) reads the ids the build wrote.
