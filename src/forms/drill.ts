@@ -309,20 +309,30 @@ function movedOverlayRows(from: FormInventory, to: FormInventory, overlays: Over
   return rows;
 }
 
-/** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */
+/**
+ * The first stage at which the respelled text's values differ from the original's carried forward, or undefined.
+ * `respelledValues` holds one set's stage values of respelled texts, keyed by stage and text, so a text the corpus
+ * holds several times runs through the engines once per set.
+ */
 async function firstDifference(
   item: FormsText,
   respelled: string,
   to: Inventory,
   tables: ClassifyTables,
   ctx: DrillContext,
+  respelledValues: Map<string, string>,
 ): Promise<Pick<DrillDiff, "stage" | "expected" | "got"> | undefined> {
   const defaults = ctx.defaults.get(item.text) ?? {};
   ctx.defaults.set(item.text, defaults);
   const trade = wordTrade(item.text, to);
   for (const stage of DRILL_STAGES) {
     const before = (defaults[stage] ??= await stageValue(stage, item.text, ctx.tables));
-    const after = await stageValue(stage, respelled, tables);
+    const key = `${stage}\u0000${respelled}`;
+    let after = respelledValues.get(key);
+    if (after === undefined) {
+      after = await stageValue(stage, respelled, tables);
+      respelledValues.set(key, after);
+    }
     const expected = forward(before, item.text, trade, to);
     if (expected !== after) return { stage, expected, got: after };
     if (stage === "parse" && (item.kind === "reject" || before.startsWith("reject "))) return undefined;
@@ -341,11 +351,13 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   if (!inventory) return result;
   if (all) result.rest = [];
   const tables = tradedTables(set, cycleOf(traded), ctx);
+  // One set's memo: another set trades other tables, so its respelled values differ.
+  const respelledValues = new Map<string, string>();
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
     if (respelled === item.text || hasUnreadWord(item.text) || madeActHomograph(item.text, inventory, tables.inventory)) continue;
     result.texts += 1;
-    const diff = await firstDifference(item, respelled, inventory, tables, ctx);
+    const diff = await firstDifference(item, respelled, inventory, tables, ctx, respelledValues);
     if (!diff) continue;
     result.differ += 1;
     const entry = { source: formsSource(item), text: item.text, respelled, ...diff };

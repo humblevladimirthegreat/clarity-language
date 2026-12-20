@@ -242,6 +242,18 @@ describe("forms drill", () => {
     assert.equal(resultLines(all).filter((line) => line.startsWith("  parse ")).length, 4);
   });
 
+  it("counts a text the corpus holds twice once per source, and lists it under each when it differs", async () => {
+    // The same differing text as above, as a doc example and as a row's accept witness: its respelled values are
+    // computed once for the set, and each source still counts and is listed.
+    const text = "zazozon henam bl_#22,7 vehohel al blohahal.";
+    const ctx = drillContext([
+      { kind: "doc", text, page: "p.md", line: 1 },
+      { kind: "accept", text, row: "someRow", file: "src/grammar/some.ts" },
+    ]);
+    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
+    assert.deepEqual([result.texts, result.differ, result.first.map((d) => d.source)], [2, 2, ["p.md:1", "accept someRow"]]);
+  });
+
   it("keeps a restrictor's series and ending when its role letter is traded onto a longer one", async () => {
     // The role-letter trade writes `h` as `th`: `parser.TIME_JOINS` keeps `ual`, so `hual` is spelled `thual`, not `thhual`.
     const texts = ["thubor zazozon hual vowurol.", "zezuyol wuwathurur goyom hual.", "zazozon varn hual balazun varal.", "zazozon vowurol dodozel."];
