@@ -15,7 +15,7 @@ import { SCENES } from "../lib/git-scenes/deny-run-queue.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, startsUi, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -86,6 +86,54 @@ describe("deny-run-queue", () => {
       "npm --prefix . test -- scripts/run-queue.test.ts",
       "npm run -w x build -- run-queue",
       "npm --prefix=. run run-queue-report",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
+  it("reads a start through a runner's value flags, a wrapper's, an exec, a yarn workspace, a shell's -c and npm's aliases", () => {
+    for (const command of [
+      "node -r tsx/cjs scripts/run-queue.ts",
+      "bun run scripts/run-queue.ts",
+      "timeout -s KILL 60 npm run run-queue",
+      "env -u X npm run run-queue",
+      'bash -c "npm run run-queue"',
+      "npx npm run run-queue",
+      "npm exec tsx scripts/run-queue.ts",
+      "yarn workspace x run-queue",
+      "npm rum run-queue",
+      "npm urn run-queue",
+      // The same passes in other spellings.
+      "timeout --signal KILL --kill-after 5 60 npm run run-queue",
+      "nice -n 5 npm run run-queue",
+      "node --require tsx/cjs --env-file .env scripts/run-queue.ts",
+      "npm exec -- tsx scripts/run-queue.ts",
+      "pnpm x tsx scripts/run-queue.ts",
+      "bunx npm run run-queue",
+      "yarn workspaces foreach -A run run-queue",
+      "sh -lc 'cd /tmp && npm run run-queue'",
+      "/bin/bash -l -c 'npm run run-queue'",
+      'zsh -c "echo \\"x\\" && npm run run-queue"',
+      'bash -c "bash -c \'npm run run-queue\'"',
+    ]) {
+      assert.ok(runsQueue(command), command);
+      assert.equal(denial({ tool_input: { command } }), REASON, command);
+    }
+    for (const command of ["node --env-file .env scripts/runner-ui.ts", 'bash -c "npm run runner-ui"', "npx node scripts/runner-ui.ts"]) {
+      assert.ok(startsUi(command), command);
+      assert.equal(denial({ tool_input: { command } }), UI_REASON, command);
+    }
+    for (const command of [
+      "npx --no-install eslint scripts/runner-ui.ts",
+      "npx --no-install eslint scripts/run-queue.ts",
+      "timeout 90 npm test -- scripts/run-queue.test.ts",
+      'bash -c "grep run-queue x"',
+      "node -e \"require('./scripts/run-queue.ts')\" scripts/run-queue.ts",
+      "npm exec eslint scripts/run-queue.ts",
+      "yarn workspace x test -- run-queue",
+      "bash -c 'npm run run-queue -- --status'",
+      "node --import tsx scripts/runner-ui.ts --read-only",
+      "npm rum runner-ui -- --read-only",
     ]) {
       assert.equal(denial({ tool_input: { command } }), null, command);
     }
