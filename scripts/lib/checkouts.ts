@@ -66,8 +66,3 @@ export function mainOf(root: Checkout, git: GitRun): MainCheckout {
   if (!r.ok || !r.out) throw new Error(`git cannot say which clone ${root} is in: ${r.out}`);
   return mainCheckout(dirname(r.out.trim()));
 }
-
-/** The main checkout of the clone `root` is in: `root` itself when it is one, else `mainOf`'s, from git. */
-export function mainCheckoutOf(root: Checkout, git: GitRun): MainCheckout {
-  return gitKind(root) === "folder" ? (root as MainCheckout) : mainOf(root, git);
-}

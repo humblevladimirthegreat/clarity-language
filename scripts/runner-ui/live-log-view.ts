@@ -6,8 +6,8 @@
 
 import type { LiveSession, LiveTurn } from "../lib/runner-api.ts";
 
-/** A slot's live session and one of its turns, as `/api/live` gives them: the API's (scripts/lib/runner-api.ts). */
-export type { LiveSession, LiveTurn };
+/** A slot's live session, as `/api/live` gives it: the API's (scripts/lib/runner-api.ts). */
+export type { LiveSession };
 
 /** The mark a turn's line starts with, by kind. */
 const MARK: Record<LiveTurn["kind"], string> = { text: "›", tool: "⚙", result: "↳" };

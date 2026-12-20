@@ -10,14 +10,9 @@ import type { Backlog } from "./backlog.ts";
 import { rebaseStep } from "./backlog-schemas.ts";
 import { type PhaseName, runStateDir } from "./plan-paths.ts";
 import { phaseDecisions, phaseDepartures } from "./run-queue-blocked.ts";
-import { type Life, type StoryRun, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
+import { type Life, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import type { RunCheckout } from "./checkouts.ts";
-
-/** Whether a parked story's decisions are settled: once each decision of its park is answered (`lifted`). */
-export function settled(r: StoryRun): boolean {
-  return parkOf(r.life)?.lifted !== undefined;
-}
 
 /** Whether `life` has a park with a decision still unanswered. */
 export function openPark(life: Life): boolean {

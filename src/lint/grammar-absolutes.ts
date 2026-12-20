@@ -269,12 +269,7 @@ const TRIGGER = /\b(before|after|must|cannot|instead|default)\b/gi;
 /** A sentence's trigger words, when it also holds a backticked form or letter; none otherwise. */
 const triggers = (sentence: string): string[] => (/`[^`\n]+`/.test(sentence) ? wordsOf(sentence, TRIGGER) : []);
 
-/** Whether a quote and a sentence quote each other, compared as the cite check compares them. */
-export function quotes(quote: string | undefined, norm: string): boolean {
-  return quote !== undefined && quotesNormalized(normalizeQuote(quote), norm);
-}
-
-/** {@link quotes} on a quote already normalized (`q`, from {@link normalizedQuotes}). */
+/** Whether a quote already normalized (`q`, from {@link normalizedQuotes}) and a sentence quote each other, compared as the cite check compares them. */
 export function quotesNormalized(q: string | undefined, norm: string): boolean {
   return q !== undefined && q.length > 0 && (norm.includes(q) || q.includes(norm));
 }
