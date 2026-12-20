@@ -24,6 +24,8 @@ import { couldBe, follows } from "./solve-questions.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { askView, nameKey, view, type ViewMatch } from "./view.js";
+import { formatSearch } from "../search/format.js";
+import { search } from "../search/search.js";
 
 const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");
@@ -324,6 +326,7 @@ function conversation(line: CommandLine<"log" | "ask">, io: CliIo): void {
   const as = asked?.as;
   const actionsPath = asked?.actions;
   if (actionsPath !== undefined && as === undefined) cli.refuse("--actions needs --as", io, line.command);
+  if (asked?.grouped && as !== undefined) cli.refuse("--grouped asks the whole log; it takes no --as", io, line.command);
   const tables = loadDefaultTables();
   const log = conversationLog(line.args.file, tables, window);
   const plain = (e: Turn): Turn => ({ speaker: e.speaker, at: e.at, text: e.text, ...(e.witnesses ? { witnesses: e.witnesses } : {}) });
@@ -341,6 +344,12 @@ function conversation(line: CommandLine<"log" | "ask">, io: CliIo): void {
     process.exit(1);
   }
   if (!question) (console.error("query: holds no sentence"), process.exit(1));
+  if (asked?.grouped) {
+    const result = search(query, [{ id: line.args.file, log }], { tables });
+    if (json) console.log(circularJson(result));
+    else for (const l of formatSearch(result)) console.log(l);
+    return;
+  }
   const host = { lexicon: tables, switches: { widen: line.flags.widen, infer: line.flags.infer } };
   let matches: Match[];
   if (as === undefined) matches = ask(question, log, host);

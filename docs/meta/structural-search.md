@@ -1,0 +1,50 @@
+# Structural search
+
+The code is `src/search/`, reached in the browser through `src/search/browser.ts` (the `@search-browser` alias, [browser entries](code-layout.md#browser-entries)); the interpreter CLI's `ask --grouped` prints its grouped view.
+
+**Structural search** asks an Ageben query of one or more passages and groups every clause whose reading fits the query's by how the clause is put forward: asserted, denied, asked, supposed, told by a source, held by a holder. It is a surface over the interpreter. The query is read against each passage with `readQuestion`, so its pronouns bind to the passage's terms, and asked with `ask` with `widen` and `infer` on ([matching](interpreter.md#matching), which owns every matching rule). Every heading, label, filter and count is read from what `ask`, `standingOf`, `commitment`, `evidenceOf` and `inForceReport` return. The search adds no matching rule and no frame rule of its own, so a fix to what a clause matches or how it stands goes to the interpreter, never here.
+
+## What it never does
+
+- **Rank.** A clause matches or it does not; within a heading, matches keep their place in the passage.
+- **Guess.** A field the sentence does not state shows as *not stated*, and every match is explained by two readings: no model takes part.
+- **Read English.** Passages and queries are Ageben only. Paraphrase through other roots (a WordNet near-synonym) is not a match.
+- **Hide a miss.** A sentence the interpreter does not read is listed under *Not read*, so a silent miss never looks like *no match*.
+
+## Result
+
+A **passage** is one log. Each match shows the clause with its place (sentence through the passage, and turn), the **answer** (for a fill question, the term each blank binds; for a yes/no question, whether any match exists and under which headings), the **steps** of its standing outermost first, its **evidence** in words or *evidence not stated*, whether it is **in force** or **former** (a later reading withdraws it, or a `former` step holds it), and a label for each **switch** it went through. A switch names its kind only, so `infer` has one label for a list member, an instance of *every K* and a value in a range.
+
+**Not read** lists each turn that does not parse, with the parser's error, and each sentence with a construction the reader left unread, with the construction and its reason.
+
+## Headings
+
+A heading is a [standing](interpreter.md#standing):
+
+- **Asserted** when `commitment` gives the speaker `yes`; **Denied** when it gives `denial`.
+- **Not settled** for a path with a pair no rule orders or a frame no standing row holds. Such a match is never filed under *Asserted*.
+- Otherwise the heading names the steps that hold the claim back, innermost first: an owner step reads *told by X* (a sourced report, a quote) or *held by X* (a holder's view), and a mode step names its mode. *Denied, told by azozon* is an owner step, then a `denied` step.
+
+Headings come in this order: Asserted, Denied, the headings of steps, Not settled last. The headings of steps sort by their steps outermost first, an owner step before any mode and the modes in the order of `Mode` in `standing.ts`, so an owner heading comes before the mode headings beneath it. A party is shown as a bare citation (`azozon`), whatever role or seam word named it. Evidence is a label on the match, not a heading: an unsourced hearsay channel is no step, so a hearsay claim is Asserted, labelled *by hearsay*.
+
+## Filters
+
+- **Source** keeps the matches whose evidence gives a channel, a hand, or both. A hand is *first-hand* for a channel of the speaker's own, *by report* for a REPORTED channel or a hand count past `#1` ([second-hand and further](../grammar/intermediate/evidentiality.md#hand-depth)), else *not stated*.
+- **Holder** keeps the matches that a holder, named by root, commits to: `commitment` with that holder's owner step as the owner gives `yes`.
+- **Shape.** A query that carries a frame (*if*, a plan, a list) keeps only paths that carry it, as `ask`'s question filters already do; the search builds no filter of its own.
+- **Counts.** Each heading counts its matches, and a tally counts the matches by owner (the innermost owner step's party, else the turn's speaker), by hand, and in force against former.
+
+## Where it runs
+
+- **The interpreter CLI.** `npm run -s reading -- ask --grouped FILE QUERY` prints the grouped view of a conversation file's log in place of the flat match list; `--json` prints the result as JSON.
+- **The site.** `src/search/browser.ts` is the entry a site page bundles; it takes the parser's tables as an argument, as the reader's entry does.
+
+## Invariants
+
+- Each mode `standing.ts` gives a row has its heading, as do *told by* and *held by* (`src/search/search.test.ts`).
+- A pair no rule orders, or a frame no row holds, files a match under *Not settled*, never *Asserted* (`src/search/search.test.ts`).
+- The acceptance test is a five-sentence passage asked *who paid Azozon?*: two Asserted payers (one by hearsay, its *her* resolved), one *Denied, told by azozon*, one *Supposed*, and no match for the reversed roles (`src/search/worked-example.test.ts`).
+
+## How to change it
+
+A new heading, label or count reads what the interpreter returns; when the interpreter does not return it, change the interpreter first ([how to change it](interpreter.md#how-to-change-it)). Check with `npm test -- src/search/` and `src/interpret/cli.test.ts`.

@@ -140,6 +140,17 @@ describe("reading CLI: log and ask", () => {
     assert.equal(none.stdout.trim(), "no match");
   });
 
+  it("ask --grouped prints the structural search's headings, answers, labels and counts", async () => {
+    const out = await run("ask", "--grouped", file, query);
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /^Asserted \(1\)\n {2}sentence 1, turn 0 \(Sam\): zalazun bazozon varal\.\n {4}answer z = alazun\n {4}steps none\n {4}labels evidence not stated; in force$/m);
+    assert.match(out.stdout, /^Denied, held by azozon \(1\)$/m);
+    assert.match(out.stdout, /^by owner: Sam 1, azozon 1$/m);
+    assert.match(out.stdout, /^in force 2, former 0$/m);
+    assert.equal(JSON.parse((await run("ask", "--grouped", "--json", file, query)).stdout).headings.length, 2);
+    assert.equal((await run("ask", "--grouped", "--as", "ahelan", file, query)).status, 2);
+  });
+
   it("scripts/reading.mjs runs the same CLI from its bundle", async () => {
     const spawned = spawnSync("node", [join(rootDir, "scripts", "reading.mjs"), "log", file], { encoding: "utf8", cwd: rootDir });
     assert.equal(spawned.status, 0, spawned.stderr);

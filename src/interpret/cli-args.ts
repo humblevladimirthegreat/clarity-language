@@ -67,6 +67,10 @@ ${conversationText}`,
         json: { type: "boolean", help: "print the matches as JSON" },
         widen: { type: "boolean", help: "switch on widening (each match names the switches it used)" },
         infer: { type: "boolean", help: "switch on inference (each match names the switches it used)" },
+        grouped: {
+          type: "boolean",
+          help: "print the structural search's grouped view instead: each heading with its count, each\nmatch's sentence, answer, steps and labels, then Not read and the counts by owner,\nby hand and in force (docs/meta/structural-search.md; widen and infer on)",
+        },
         window: windowFlag,
         as: {
           type: "string",

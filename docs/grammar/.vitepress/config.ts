@@ -80,6 +80,7 @@ export default defineConfig({
         '@interpret-browser': `${srcDir}/interpret/browser.ts`,
         '@mind-map': `${srcDir}/mind-map/map.ts`,
         '@parse-browser': `${srcDir}/parse/browser.ts`,
+        '@search-browser': `${srcDir}/search/browser.ts`,
         '@tts-browser': `${srcDir}/tts/browser.ts`,
         '@vowel-pitch': `${srcDir}/vowel-pitch.ts`,
       },
