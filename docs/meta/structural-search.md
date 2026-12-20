@@ -37,7 +37,15 @@ Headings come in this order: Asserted, Denied, the headings of steps, Not settle
 ## Where it runs
 
 - **The interpreter CLI.** `npm run -s reading -- ask --grouped FILE QUERY` prints the grouped view of a conversation file's log in place of the flat match list; `--json` prints the result as JSON.
-- **The site.** `src/search/browser.ts` is the entry a site page bundles; it takes the parser's tables as an argument, as the reader's entry does. On the [Inspect page](../grammar/inspect.md#search), `PassageSearch.vue` asks the query of the pasted passage as one passage of one turn by `speaker` (`passageOf`), and choosing a match marks its clause in the gloss: `matchWords` gives the matched clause's words without its dependent, or for a match inside a quote the words of the clause that holds it, since a quote's word positions are its own parse's.
+- **The site.** `src/search/browser.ts` is the entry a site page bundles; it takes the parser's tables as an argument, as the reader's entry does. On the [Inspect page](../grammar/inspect.md#search), `PassageSearch.vue` asks the query of the pasted passage as one passage of one turn by `speaker` (`passageOf`), and choosing a match marks its clause in the gloss: `matchWords` gives the matched clause's words without its dependent, or for a match inside a quote the words of the clause that holds it, since a quote's word positions are its own parse's. The same box can ask the grammar's examples instead ([corpus](#corpus)); a match there links to its example's section and marks nothing, since its clause is not in the gloss.
+
+## Corpus
+
+The grammar's examples are the search's second corpus. At build time the data loader `docs/grammar/.vitepress/lib/search-examples.data.ts` runs `collectExampleSpans` (`src/search/corpus.ts`), which reads every page under `docs/grammar/` with the doc example reader (`collectPageSpans` in `src/find/examples.ts`) and keeps each span it classes as a sentence, a span the parser rejects included. It leaves out phrases, single words and struck-out spans (`~~…~~`), since a struck-out span is a deliberately wrong example and would be filed as a claim.
+
+The loader ships **text**: each span as an `ExampleSpan`, its text as the parser reads it (`SELF` filled with the default name, a teaching stub's slots dropped), its page as the site serves it (`clause.md` for `beginner/clause.md`), and the id and title of the nearest heading before it. The page loads the spans on its first search over them, makes each one passage of one turn (`examplePassages`, its id the span's index), and keeps the passages for later searches. A span the reader does not read is listed under *Not read* with its page and section.
+
+Text was chosen over readings by measure (5,586 spans, 2026-12-20, in Node). The text is about 0.7 MB, 60 kB gzipped, and the first search reads every passage's log first, which takes 2 to 4 s. The logs serialized come to 13.5 MB by `v8.serialize` (0.96 MB gzipped) or 58.7 MB as JSON, and JSON loses their Sets and Maps. Shipping readings saves only the log build, since each search still parses every passage's window again with the query (`readQuestion`), which takes 4 to 6 s over all of them.
 
 ## Invariants
 
