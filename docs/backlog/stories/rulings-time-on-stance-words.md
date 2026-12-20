@@ -66,6 +66,8 @@ All three ideas meet one gap: no general rule says what a time measure or a date
 
 4. **A digit exponent on a date.** (a) Reserve it beside `number.reserved.dateSpecial`; (b) rule what it scales (the year, the last field, the whole date). (a) gives a learner an error that names the rule; (b) gives a reading no example needs yet. **Recommended:** (a), medium.
 
+   **User decision (2026-12-20):** (a), widened: one reserved row refuses any exponent with digits on the date marker `roe`, whatever the date's fields (`g_#5e3`, `g_#0e3`, `h_#22e3`, `h_#22,7e3`, `bl_#22,7e3` all parse today), beside `number.reserved.dateSpecial`, with an open entry in `unassigned-reserved.md`.
+
 **The change.** Written for the recommended picks.
 
 1. Run `npm run engine-diff -- --save --reuse` first.
