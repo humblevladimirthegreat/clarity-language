@@ -54,6 +54,7 @@ row sentence.npJoinClose.joinLandmark | partner | allowed
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
+  solve: fn Translator.body | holds(T[X]) :- holds(B[X]), on(Id).
   also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.
