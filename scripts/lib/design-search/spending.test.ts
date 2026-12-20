@@ -5,12 +5,21 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { INPUT_USD_PER_TOKEN } from "../token-report-story.js";
-import { guardSpend, logCall, OverCapError, priceUsd, SPENDING_CAP_USD, spentLine } from "./spending.js";
+import { callTokens, estimateCallUsd, guardSpend, logCall, OverCapError, SPENDING_CAP_USD, spentLine } from "./spending.js";
 
 describe("design-search spending guard", () => {
-  it("prices input and output at the token report's rates", () => {
-    assert.equal(priceUsd("claude-sonnet-5-5", 1000, 100), 1500 * INPUT_USD_PER_TOKEN["sonnet"]!);
-    assert.throws(() => priceUsd("claude-newmodel-1", 1, 1), /no price for model/);
+  it("prices a call's input as a 1 h cache write and its output at its weight, at the token report's rates", () => {
+    const { input } = callTokens(4000, 100);
+    const price = INPUT_USD_PER_TOKEN["sonnet"]!;
+    const one = estimateCallUsd("claude-sonnet-5-5", [{ promptChars: 4000, output: 100 }]);
+    assert.ok(Math.abs(one - ((2 * input + 5 * 100) * price + 0.0004)) < 1e-12);
+    assert.ok(Math.abs(estimateCallUsd("claude-sonnet-5-5", [{ promptChars: 4000, output: 100 }, { promptChars: 4000, output: 100 }]) - 2 * one) < 1e-12);
+    assert.throws(() => estimateCallUsd("claude-newmodel-1", [{ promptChars: 1, output: 1 }]), /no price for model/);
+  });
+
+  it("estimates the logged fixture at no less than it spent", () => {
+    // The 2026-12-20 fixture: 5 calls of 6,373 prompt characters and 260 output tokens guessed, $0.0911 spent.
+    assert.ok(estimateCallUsd("claude-sonnet-5-5", Array.from({ length: 5 }, () => ({ promptChars: 6373, output: 260 }))) >= 0.0911);
   });
 
   it("prints the estimate first, proceeds under the cap, and refuses above it without --over-cap", () => {

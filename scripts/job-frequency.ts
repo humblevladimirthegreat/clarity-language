@@ -5,7 +5,7 @@
  * keeps the median and the spread. The spending guard prints the estimate before any call and refuses above the cap
  * unless given `--over-cap`; `--dry-run` calls no model.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -82,7 +82,8 @@ async function run(argv: string[]): Promise<void> {
   const { estimates } = await runCalls(calls, call);
   const fresh = summarize(estimates, model, today());
   const out = flags.out ?? join(REPO_ROOT, FREQUENCY_FILE);
-  const kept = keys.length ? parseFrequency(readFileSync(out, "utf8"), out).filter((r) => !estimates.has(r.key)) : [];
+  // A fixture's --out may name a file not yet written: then it keeps no rows. The default file must exist.
+  const kept = keys.length && (flags.out === undefined || existsSync(out)) ? parseFrequency(readFileSync(out, "utf8"), out).filter((r) => !estimates.has(r.key)) : [];
   writeFileSync(out, formatFrequency([...kept, ...fresh]));
   console.log(`wrote ${fresh.length} rows to ${out}${kept.length ? ` (${kept.length} kept)` : ""}`);
   console.log(spentLine(step, estimate, spent));

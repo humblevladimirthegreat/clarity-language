@@ -1,7 +1,8 @@
 /**
  * The spending guard every paid step of the design search calls (docs/meta/design-search.md#spending): it prints the
  * step's estimated cost in dollars before any call, proceeds under the cap, and refuses above it unless the caller
- * passes `--over-cap`. The estimate is priced at the model's rates from the table `npm run token-report` uses.
+ * passes `--over-cap`. One estimator (`estimateCallUsd`) prices every prompt-priced step's calls at the model's rates
+ * from the table `npm run token-report` uses, fitted from the per-call log `logCall` writes.
  */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -17,11 +18,11 @@ export const SPENDING_CAP_USD = 100;
 /** A paid step's estimate above the cap, refused because the call carried no `--over-cap`. */
 export class OverCapError extends Error {}
 
-/** Dollars for some input and output tokens at a model's rates: the token report's input price, output at its weight. */
-export function priceUsd(model: string, input: number, output: number): number {
+/** A model's price per weighted token: the token report's input price; a model it does not price throws. */
+function pricePerToken(model: string): number {
   const price = INPUT_USD_PER_TOKEN[modelFamily(model)];
   if (price === undefined) throw new Error(`no price for model ${model}: the token report prices ${Object.keys(INPUT_USD_PER_TOKEN).join(", ")}`);
-  return weight({ input_tokens: input, output_tokens: output }) * price;
+  return price;
 }
 
 const usd = (n: number): string => `$${n.toFixed(2)}`;
@@ -45,10 +46,16 @@ export function spentLine(step: string, estimateUsd: number, spentUsd: number): 
   return `${step}: spent ${usd(spentUsd)}, estimated ${usd(estimateUsd)}`;
 }
 
+// Fitted from the 2026-12-20 fixture's call log (5 calls, 6,373 prompt characters each): each call billed 4,193 input
+// tokens, all but 2 of them a 1 h cache write, 108 output tokens with no thinking, one iteration though `num_turns` was
+// 2, and about $0.0004 on a helper model besides.
+
 /** Input tokens a `claude -p` call carries besides its system prompt and prompt. */
-const CALL_OVERHEAD = 2500;
+const CALL_OVERHEAD = 2600;
 /** Characters a token, for a prompt's length. */
 const CHARS_PER_TOKEN = 4;
+/** Dollars a call spends on the CLI's helper model besides the model asked for. */
+const HELPER_USD_PER_CALL = 0.0004;
 
 /** A call's estimated tokens: its prompt's characters (system prompt included) as input with the overhead, and the step's output guess. */
 export function callTokens(promptChars: number, output: number): { input: number; output: number } {
@@ -58,16 +65,19 @@ export function callTokens(promptChars: number, output: number): { input: number
 /** One planned call, as the estimator reads it: its prompt's characters, system prompt included, and the step's output guess. */
 export type PlannedCall = { promptChars: number; output: number };
 
-/** The estimated dollars of some planned calls at the model's rates: the one estimator every prompt-priced step calls. */
+/**
+ * The estimated dollars of some planned calls: the one estimator every prompt-priced step calls. A cold `claude -p`
+ * call writes its whole input to the 1 h cache, so the input is priced as that write (`weight`'s 2×), the output at
+ * its weight, at the model's token-report rate, with the helper model's share per call.
+ */
 export function estimateCallUsd(model: string, calls: readonly PlannedCall[]): number {
-  let input = 0;
-  let output = 0;
+  const price = pricePerToken(model);
+  let usdTotal = 0;
   for (const c of calls) {
     const t = callTokens(c.promptChars, c.output);
-    input += t.input;
-    output += t.output;
+    usdTotal += weight({ cache_creation: { ephemeral_1h_input_tokens: t.input }, output_tokens: t.output }) * price + HELPER_USD_PER_CALL;
   }
-  return priceUsd(model, input, output);
+  return usdTotal;
 }
 
 /** The per-call usage log the estimator is fitted from (docs/meta/design-search.md#spending). */
