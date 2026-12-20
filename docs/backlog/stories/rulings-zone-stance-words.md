@@ -44,11 +44,29 @@ The zone frame holds only the stance word, so every hosted word after `uom` is l
 
 **Open decisions:**
 
-1. **What the grounds are to the expectation.** After `uom` the grounds are the fact the expectation rested on (`contrary-to.md#channel-zone`), and the event goes against that expectation. (a) `grounds(G, T)` beside `against(T, channel(..))`, as the unit list writes them; (b) grounds of the expectation, `grounds(G, channel(..))`, with `holds(G)` claimed; (c) left, as today. **Recommended:** (b), medium: (a) would say the fact supports the event it went against, the reverse of the page's reading, and nothing needs the grounds on `T`, since no solver rule reads them. `G` is claimed, as it is without `uom`: the page calls it the fact.
+1. **What the grounds are to the expectation.** After `uom` the grounds are the fact the expectation rested on (`contrary-to.md#channel-zone`), and the event goes against that expectation.
+   - (a) `grounds(G, T)` beside `against(T, channel(..))`, as the unit list writes them.
+   - (b) Grounds of the expectation, `grounds(G, channel(..))`, with `holds(G)` claimed.
+   - (c) Left, as today.
 
-2. **A channel's `bl-` source after `uom`.** (a) A new source term inside `channel(..)`, for the zone alone; (b) the reader, the zone frame and the realizer keep the source, and the solver leaves it `noRow`, as it leaves a channel's source without `uom`; (c) dropped, as today. **Recommended:** (b), medium: without `uom` the solver has no term for a channel's source either, so (a) would give the zone a term the plain channel lacks; a term for both is a follow-up in `docs/backlog/follow-ups.md` (2026-12-20). (c) loses the source while the round trip says `ok`. The source never changes whose expectation it is: that is the holder word's job (`uom thebamalazun`).
+   **Class:** review later, Meanings.
+   **Recommendation (medium):** (b). (a) would say the fact supports the event it went against, the reverse of the page's reading, and nothing needs the grounds on `T`, since no solver rule reads them. `G` is claimed, as it is without `uom`: the page calls it the fact.
 
-3. **An offset or a date after `uom` and a channel or PLAN.** (a) Either dates the event, as after any channel, and the zone frame keeps it as the channel's hosted word; (b) it dates what the event goes against; (c) refused. **Recommended:** (a), medium: it is the reading `dated-channel.md` gives after any channel. Its one counter-case, an offset on a channel used as a comparison bar dating the bar (`zazozon thevum blazurom grubal zol guzemel.`), does not carry over: a bar is another situation, while the expectation after `uom` is about this event, so dating the event and dating what it goes against give one time.
+2. **A channel's `bl-` source after `uom`.** The solver has no term for a channel's source without `uom` either.
+   - (a) A new source term inside `channel(..)`, for the zone alone.
+   - (b) The reader, the zone frame and the realizer keep the source, and the solver leaves it `noRow`, as it leaves a channel's source without `uom`.
+   - (c) Dropped, as today.
+
+   **Class:** autonomous, Combining readings.
+   **Recommendation (medium):** (b). (a) would give the zone a term the plain channel lacks; a term for both is a follow-up in `docs/backlog/follow-ups.md` (2026-12-20). (c) loses the source while the round trip says `ok`. The source never changes whose expectation it is: that is the holder word's job (`uom thebamalazun`).
+
+3. **An offset or a date after `uom` and a channel or PLAN.** `dated-channel.md` puts an offset and a date in one place after a channel.
+   - (a) Either dates the event, as after any channel, and the zone frame keeps it as the channel's hosted word.
+   - (b) It dates what the event goes against.
+   - (c) Refused.
+
+   **Class:** review later, New learning.
+   **Recommendation (medium):** (a). It is the reading `dated-channel.md` gives after any channel. Its one counter-case, an offset on a channel used as a comparison bar dating the bar (`zazozon thevum blazurom grubal zol guzemel.`), does not carry over: a bar is another situation, while the expectation after `uom` is about this event, so dating the event and dating what it goes against give one time.
 
 **The change.** Written for the user's picks (2026-12-20); the party fix needs no decision.
 
