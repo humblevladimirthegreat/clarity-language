@@ -114133,5 +114133,402 @@
       "id": "forms-drill-follow-ups-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T17:09:33.955Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:09:33.947Z",
+      "id": "forms-fragment-trial",
+      "kind": "taken-up"
+    },
+    "seq": 6034,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:09:34.579Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6035,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:09:34.604Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "run-started"
+    },
+    "seq": 6036,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:27.310Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6037,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:28.861Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.83
+      },
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 3.83
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.83
+      }
+    },
+    "seq": 6038,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:28.904Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-20T17:29:28.866Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1.",
+            "text": "**A trade committed to the tree moves the job codes.** The story's premise is that a tree trade plus `retie-docs --forms --write` leaves a build that fails only on checks of the trade itself. The oracle passes in memory (202407 same), but the engines read code-table sets by the default inventory's spelling and test those codes as letters (`src/parse/resolve.ts` `word.ending === \"l\"`, `SAY_ENDING` keyed `l`/`m`/`r`, `word.peggy` rules), so in the traded tree every such test reads the other job (`zazozol` parsed as *swan*), and the build fails in 13 jobs.\n   - (a) Fix the codes first: a new story makes the codes independent of the tree's spellings (each code-table member keeps a fixed code, or the engines test jobs, never letters), and this story waits on it, then reruns the trial.\n   - (b) Respell the code literals too: the trial's retie also respells the engines' code literals and the data cells (`data/claritish-flows.json`), by hand in the scratch worktree, to see what else breaks.\n   - (c) Take the oracle as the trial: reword D1 to the in-memory oracle result plus the retie's dry-run counts, land the two tool fixes, and log the tree-trade failures as follow-ups.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      }
+    },
+    "seq": 6039,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:30.296Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:29:30.289Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "taken-up"
+    },
+    "seq": 6040,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:31.161Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6041,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:29:31.185Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "run-started"
+    },
+    "seq": 6042,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:33.384Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "phase-started"
+    },
+    "seq": 6043,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:34.813Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.5
+      },
+      "finished": "1",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 2.5
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.5
+      }
+    },
+    "seq": 6044,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:34.938Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "finishing"
+    },
+    "seq": 6045,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:34.968Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:34.959Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "step-begun",
+      "main": "1ea83c6558d9b790e6cf6dc58e2d7626475a0823",
+      "step": "retro",
+      "tip": "a9c2ac3c31b602a7fe20cc4234cdc3fb6cb16441"
+    },
+    "seq": 6046,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:35.000Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 6047,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:35.023Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:35.015Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "step-begun",
+      "main": "1ea83c6558d9b790e6cf6dc58e2d7626475a0823",
+      "step": "rebase",
+      "tip": "a9c2ac3c31b602a7fe20cc4234cdc3fb6cb16441"
+    },
+    "seq": 6048,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:35.124Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:35.115Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "step-begun",
+      "main": "1ea83c6558d9b790e6cf6dc58e2d7626475a0823",
+      "step": "merge",
+      "tip": "3677676838e423f31cca3ccca46fd41242b3b6da"
+    },
+    "seq": 6049,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:35.250Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:35.241Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "step-begun",
+      "main": "4aac65a765ae8a56df51b71d9810c0b7fa1f4a79",
+      "step": "fold",
+      "tip": "3677676838e423f31cca3ccca46fd41242b3b6da"
+    },
+    "seq": 6050,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:35.627Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:35.618Z",
+      "id": "drill-shared-code-gloss-index",
+      "kind": "step-begun",
+      "main": "4aac65a765ae8a56df51b71d9810c0b7fa1f4a79",
+      "step": "cleanup",
+      "tip": "3677676838e423f31cca3ccca46fd41242b3b6da"
+    },
+    "seq": 6051,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:36.020Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 82,
+            "moved": 1,
+            "removed": 28
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 32,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 116,
+        "lines_modified": 18,
+        "lines_removed": 31
+      },
+      "id": "drill-shared-code-gloss-index",
+      "kind": "done"
+    },
+    "seq": 6052,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
   }
 ]
