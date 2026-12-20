@@ -15,7 +15,7 @@ import { familyOf } from "../../../src/grammar/render-reserved.js";
 import { membersOf } from "../../../src/grammar/sets.generated.js";
 import type { ConstructionRow, GrammarFile, Slot } from "../../../src/grammar/types.js";
 import { loadParadigmBlocks } from "../../../src/english-helper/load.js";
-import { grammarExceptions } from "../../grammar-exceptions.js";
+import { grammarExceptions, type GrammarException } from "../../grammar-exceptions.js";
 import { familyRuleCounts } from "./count-rows.js";
 import { departures, familyDimensions } from "./dimensions.js";
 import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
@@ -165,36 +165,51 @@ function setsNamed(row: ConstructionRow): string[] {
   return slots.flatMap((s) => (s?.set ? [s.set] : []));
 }
 
+/** A set row's member the row does not predict, and whether it has a row of its own or only a `to`. */
+export type UnpredictedCell = { row: string; set: string; member: string; ownRow: boolean };
+
 /** A set row's members the row does not predict: written out under a member id, or given a `to` of their own. */
-function unpredictedCells(file: GrammarFile): number {
+export function unpredictedCells(file: GrammarFile): UnpredictedCell[] {
   const rows = file.constructions ?? [];
   const ids = new Set(rows.map((r) => r.id));
-  let n = 0;
+  const out: UnpredictedCell[] = [];
   for (const row of rows) {
     if (!row.eachMember) continue;
     const set = row.slots?.find((s) => s.set !== undefined && s.root === undefined)?.set;
     if (!set) throw new Error(`grammar row ${row.id}: eachMember, but no slot names a set`);
     const own = new Set(Object.keys(row.reads?.toByMember ?? {}));
     const memberId = (member: string) => (row.memberId ? row.memberId.split(MEMBER).join(member) : `${row.id}.${member}`);
-    n += membersOf(set).filter((member) => own.has(member) || ids.has(memberId(member))).length;
+    for (const member of membersOf(set)) if (own.has(member) || ids.has(memberId(member))) out.push({ row: row.id, set, member, ownRow: ids.has(memberId(member)) });
   }
-  return n;
+  return out;
 }
 
+/** A trait key where a member row's traits differ from its family's. */
+export type TraitDiff = { family: string; member: string; key: string };
+
 /** Trait keys where a member row's traits differ from its family's. */
-function traitDiffs(file: GrammarFile): number {
-  let n = 0;
+export function traitDiffs(file: GrammarFile): TraitDiff[] {
+  const out: TraitDiff[] = [];
   for (const family of file.families ?? []) {
     for (const member of family.members ?? []) {
       for (const [key, value] of Object.entries(member.traits ?? {})) {
-        if (JSON.stringify(value) !== JSON.stringify((family.traits as unknown as Record<string, unknown>)[key])) n++;
+        if (JSON.stringify(value) !== JSON.stringify((family.traits as unknown as Record<string, unknown>)[key])) out.push({ family: family.family, member: member.id, key });
       }
     }
   }
-  return n;
+  return out;
 }
 
 const ZERO_PARTS: Parts = { listed: 0, traitDiffs: 0, unpredicted: 0, departures: 0, rows: 0, wordRules: 0, predicates: 0, closedWords: 0, pairings: 0 };
+
+/** The entries of grammar exceptions the cost counts: an exception the list writes twice (the same row, place and words) is one line of the page, and counts once. */
+export function listedExceptions(files: readonly GrammarFile[]): GrammarException[] {
+  const seen = new Set<string>();
+  return grammarExceptions(files).filter((e) => {
+    const key = [e.kind, e.site, e.file, e.row, e.what].join("\u0000");
+    return seen.has(key) ? false : (seen.add(key), true);
+  });
+}
 
 /** The inventory sets each family's rows name in a slot, a partner or a count: the sets its inventory and speaker terms count. */
 export function namedSets(design: Design): Map<string, Set<string>> {
@@ -239,8 +254,8 @@ export function designCost(design: Design, table: RateTable = treeRates(), base:
   for (const file of design.files) {
     const fam = famOf(file.file);
     const p = partOf(fam);
-    p.traitDiffs += traitDiffs(file);
-    p.unpredicted += unpredictedCells(file);
+    p.traitDiffs += traitDiffs(file).length;
+    p.unpredicted += unpredictedCells(file).length;
     if (named.get(fam)!.size || (file.constructions ?? []).some((r) => r.eachMember) || (file.families ?? []).some((f) => f.traits || f.members?.some((m) => m.traits))) searchable.add(fam);
   }
   const paradigmDepartures = new Map<string, number>();
@@ -251,13 +266,7 @@ export function designCost(design: Design, table: RateTable = treeRates(), base:
       partOf(f.family).departures += n;
     }
   }
-  // An exception the list writes twice (the same row, place and words) is one line of the page, and counts once.
-  const listed = new Set<string>();
-  for (const e of grammarExceptions(design.files)) {
-    const key = [e.kind, e.site, e.file, e.row, e.what].join("\u0000");
-    if (!listed.has(key)) partOf(famOf(e.file)).listed++;
-    listed.add(key);
-  }
+  for (const e of listedExceptions(design.files)) partOf(famOf(e.file)).listed++;
   const ruleCounts = familyRuleCounts(design.files);
   for (const [fam, r] of ruleCounts) Object.assign(partOf(fam), { rows: r.rows, wordRules: r.wordRules, predicates: r.predicates.size });
   const cost = (name: string, p: Parts, sets: Iterable<string>, isSearchable: boolean): Cost => {
