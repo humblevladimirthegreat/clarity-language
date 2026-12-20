@@ -126,6 +126,14 @@ export const cheatSheetParadigms: PageContract = {
   requires: "each table is a paradigm block whose rows hold code-span forms, italic English and section links, for the English helper",
 };
 
+// ---------------------------------------------------------------- recipe pages
+
+export const recipeTables: PageContract = {
+  pages: { kind: "pages", pages: ["say-amounts.md", "say-people-places.md", "say-questions.md", "say-reasons.md", "say-tense.md"] },
+  part: "tables",
+  requires: "a recipe table has an Ageben column of code-span forms and an English or Reading column, italic English, for the design search's long recipes",
+};
+
 // ---------------------------------------------------------------- flashcard letters
 
 export const rootTailTables: PageContract = {
