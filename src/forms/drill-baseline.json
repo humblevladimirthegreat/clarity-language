@@ -251,7 +251,7 @@
     },
     "parser.BINDER_SERIES": {
       "verdict": "row-driven",
-      "texts": 383,
+      "texts": 386,
       "differ": 0,
       "madeOf": "slot series 2/2, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 5 more",
       "held": []
@@ -278,9 +278,9 @@
       "held": []
     },
     "parser.ENDINGS": {
-      "verdict": "row-driven",
-      "texts": 8106,
-      "differ": 0,
+      "verdict": "differs",
+      "texts": 8109,
+      "differ": 592,
       "madeOf": "slot ending 3/3, shared with parser.RESPECTIVELY_ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
     },
@@ -349,8 +349,8 @@
     },
     "parser.JOIN_BY_POS": {
       "verdict": "differs",
-      "texts": 8027,
-      "differ": 6964,
+      "texts": 8034,
+      "differ": 143,
       "madeOf": "slot pos 9/9, shared with parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
         "x"
@@ -358,7 +358,7 @@
     },
     "parser.JOIN_JOB_STANDALONE": {
       "verdict": "row-driven",
-      "texts": 1970,
+      "texts": 1973,
       "differ": 0,
       "madeOf": "slot series 5/5, shared with parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS, parser.JOIN_SERIES and 5 more",
       "held": []
@@ -372,21 +372,21 @@
     },
     "parser.JOIN_SERIES": {
       "verdict": "row-driven",
-      "texts": 2540,
+      "texts": 2543,
       "differ": 0,
       "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 8 more",
       "held": []
     },
     "parser.JOIN_SERIES_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 2540,
+      "texts": 2543,
       "differ": 0,
       "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 8 more",
       "held": []
     },
     "parser.KIND_SERIES": {
       "verdict": "row-driven",
-      "texts": 336,
+      "texts": 339,
       "differ": 0,
       "madeOf": "slot series 2/2, shared with parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 2 more",
       "held": []
@@ -483,9 +483,9 @@
       "held": []
     },
     "parser.RESPECTIVELY_ENDINGS": {
-      "verdict": "row-driven",
-      "texts": 7969,
-      "differ": 0,
+      "verdict": "differs",
+      "texts": 7972,
+      "differ": 452,
       "madeOf": "slot ending 2/2, shared with parser.ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
     },
@@ -546,9 +546,9 @@
       "held": []
     },
     "parser.STACKED_JOIN_R_POS": {
-      "verdict": "differs",
-      "texts": 7966,
-      "differ": 6916,
+      "verdict": "row-driven",
+      "texts": 7973,
+      "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
         "x"
@@ -583,9 +583,9 @@
       "held": []
     },
     "parser.WORD_ENDING_CONSTRUCTIONS": {
-      "verdict": "row-driven",
-      "texts": 8117,
-      "differ": 0,
+      "verdict": "differs",
+      "texts": 8120,
+      "differ": 716,
       "madeOf": "slot ending 9/9, shared with parser.ENDINGS, parser.RESPECTIVELY_ENDINGS",
       "held": [
         "ln",
@@ -603,9 +603,9 @@
       "held": []
     },
     "parser.WORD_PLURAL_CONSTRUCTIONS": {
-      "verdict": "differs",
-      "texts": 8137,
-      "differ": 7056,
+      "verdict": "row-driven",
+      "texts": 8144,
+      "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS",
       "held": [
         "x"

@@ -19,11 +19,15 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
  * form, less a `gl-` / `bl-` word's `l` (`habal`), to the sense form this inventory gives it (`abam`), the role letter
  * kept. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
+ * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
+ * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
+ * holder's host keeps its ending as its code (`seamHosts`, classify.ts), which an ending trade does not move.
  */
 export type Inventory = {
   readonly name: string;
   readonly words: ReadonlyMap<string, string>;
   readonly senses: ReadonlyMap<string, string>;
+  readonly hosts?: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
 };
 
@@ -33,7 +37,7 @@ export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", wor
 /** Whether `inventory` gives every spelling itself, as the default inventory does. */
 export function isDefaultInventory(inventory: Inventory): boolean {
   const same = (map: ReadonlyMap<string, string>) => [...map].every(([from, to]) => from === to);
-  return same(inventory.words) && same(inventory.senses) && Object.values(inventory.slots).every((map) => same(map));
+  return same(inventory.words) && same(inventory.senses) && same(inventory.hosts ?? new Map()) && Object.values(inventory.slots).every((map) => same(map));
 }
 
 /** The parser reads the default inventory only (a later story runs it on a given one), so `from` must be it. */
@@ -126,6 +130,27 @@ export function respellWord(raw: string, from: Inventory, to: Inventory): string
   requireDefault(from);
   const word = parseWord(raw);
   return spellParts(wordParts(word), word, to);
+}
+
+/**
+ * One word as `to` spells it, parsed under `from` (the default inventory), by every rule a text's word takes that
+ * reads the word alone ({@link respelledWords}): its parts (`spellParts`), else a holder compound's traded host
+ * (`spellHolder`), else a holder's or a lateral's traded anchor (`spellAnchor`). A resume, which reads the words before
+ * it, keeps its parts' spelling. Throws as {@link respellWord} does.
+ */
+export function respellWordAlone(raw: string, from: Inventory, to: Inventory): string {
+  requireDefault(from);
+  return spellAlone(parseWord(raw), to);
+}
+
+/** A parsed word as `to` spells it by the rules that read it alone, as {@link respellWordAlone} gives them. */
+function spellAlone(parsed: MorphWord, to: Inventory): string {
+  const parts = wordParts(parsed);
+  const { prefix } = splitWord(parts);
+  let next = spellParts(parts, parsed, to);
+  if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
+  if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
+  return next;
 }
 
 /**
@@ -222,16 +247,18 @@ function stemOf(raw: string): string | undefined {
 
 /**
  * A holder compound (holder.md#naming-whose-view-a-sentence-gives) as `to` spells it: a host the inventory trades
- * (role letter + sense form, by the sense or whole-word rule) whose own last letter is followed by the holder as its
- * noun would be written without a role letter (`theyom` + `azozon`). Undefined for a word that opens with no traded host.
+ * (role letter + sense form, by `hosts` when the inventory gives them, else the sense rule) whose own last letter is
+ * followed by the holder as its noun would be written without a role letter (`theyom` + `azozon`). Undefined for a
+ * word that opens with no traded host.
  */
 function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
   // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
   if (prefix !== "th") return undefined;
+  const hosts = to.hosts ?? to.senses;
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
     if (!/[lmr]$/.test(host) || !/^[aeou]/.test(raw.slice(k))) continue;
-    const sense = to.senses.get(host);
+    const sense = hosts.get(host);
     const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
     if (tryParseWord(`z${raw.slice(k)}`)) return next + raw.slice(k);
@@ -288,9 +315,7 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
     const parts = wordParts(parsed);
     const { prefix, stem, tail, ending } = splitWord(parts);
     const content = parsed.family.kind === "content";
-    let next = spellParts(parts, parsed, to);
-    if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
-    if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
+    let next = spellAlone(parsed, to);
     if (next === parsed.raw && ending === "r" && stem && content) {
       const resumed = latest.get(stem);
       if (resumed !== undefined) next = prefix + resumed + tail;

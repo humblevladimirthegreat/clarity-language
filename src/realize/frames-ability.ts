@@ -4,7 +4,6 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
-import { spellCode, spellFront } from "../parse/word-codes.js";
 import type { MeaningFrame } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 
@@ -15,10 +14,10 @@ export function isHostlessAbility(frame: MeaningFrame, pos: string): boolean {
   return Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
 }
 
-/** The word's gloss, read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending. */
+/** The word's gloss, read off the gloss index by its form in codes: the hostless ability root, `x`, the ability vowel and the ending. */
 export function hostlessAbilityGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const { pos, stanceVowel, ending } = frame.values;
-  const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${spellFront(pos, tables.inventory)}${tables.hostlessAbilityRoot}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables) : undefined;
+  const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${ending}`, tables) : undefined;
   if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
   return able;
 }

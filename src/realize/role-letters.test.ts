@@ -1,7 +1,8 @@
 /**
  * The role letters written through the code table (`roleLetter`, src/parse/code-table.ts): under an inventory that
  * trades two role letters, the realizer and the glosser write each word with the letter the inventory gives its job
- * (`spellFront`, src/parse/word-codes.ts), and the gloss, which names the role by its code, is the default's.
+ * (each built in codes and spelled once, `spellBuilt`, src/forms/code-respell.ts), and the gloss, which names the role
+ * by its code, is the default's.
  */
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";

@@ -5,7 +5,6 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
-import { spellCode } from "../parse/word-codes.js";
 import type { MeaningFrame, MeaningReading } from "./meaning.js";
 import { landmarkOf, ownFrames, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
@@ -29,8 +28,7 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
   void source;
   if (Object.keys(rest).length || frame.content || frame.details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
   if (!reach || !part || !answer || !ending) throw new Unrealized("missingValue", "a say word with no reach, part, answer or ending in the view");
-  // The ending is its code, written as the tables' inventory spells it.
-  const gloss = seamGloss(`hw${reach}${part}${answer}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables);
+  const gloss = seamGloss(`hw${reach}${part}${answer}${ending}`, tables);
   if (!gloss) throw new Unrealized("noSpell", `a say word ${reach}-${part}-${answer} on -${ending}`);
   return gloss;
 }

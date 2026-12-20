@@ -24,7 +24,7 @@ The realizer never reads a reading directly. It reads the **meaning view**: a co
 
 The realizer takes each leaf's English label from where the glosser takes it, so the two never label one shape two ways:
 
-- A word's root gloss comes from the gloss index (`src/realize/words.ts`).
+- A word's root gloss comes from the gloss index (`src/realize/words.ts`). The realizer builds each word it looks up in codes, from the codes the view holds, and the index glosses it under the code tables; the glosser spells the line, so the realizer never spells a part of a word ([where a built word is spelled](grammar-tables.md#forms-drill)).
 - A number word's label is the glosser's `numberLabel` (`src/parse/morph-gloss-labels.ts`), called with the stem the realizer rebuilds from the view's number and marker (`numberStem` in `src/realize/numbers.ts`). Its ending's suffix, a blank, a scale word and a fraction are the glosser's `numberEndingSuffix`, `numberBlankLabel`, `scaleLabel` and `fractionLabel` (`src/parse/morph-gloss-tables.ts`).
 - A hook's label is the glosser's table for its series (`extraNoun`, `hookInClause`, `spanHookGloss`), a hooked join's hook is `hookedJoinHookLabel`, and a join's label is `fenceJoinLabel`.
 - Inside a titled phrase (`NAME[…]`), `namedInPackage` drops the `.named` a hook's label carries alone.

@@ -5,7 +5,7 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { codeInventory, codeSets, spellCode } from "../parse/word-codes.js";
+import { codeInventory } from "../parse/word-codes.js";
 import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
@@ -111,15 +111,14 @@ function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: Cl
 
 /**
  * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by
- * the glosser's `hookedJoinHookLabel` in the tables' inventory. The hook is its code, as the reader read it (`hookShape`,
- * src/parse/classify.ts), so it is read as the tables' inventory spells it.
+ * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`hookShape`, src/parse/classify.ts),
+ * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
 export function hookFront(pos: string, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return pos;
-  const spelled = spellCode(codeSets("hook"), hook, tables.inventory);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
-  if (jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", spelled) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
-  return `${pos}-${hookedJoinHookLabel(spelled, pos as GlossPos, tables.inventory)}-x`;
+  if (jobOfFormIn(codeInventory(), "parser.HOOK_EXTRA_NOUN", hook) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
+  return `${pos}-${hookedJoinHookLabel(hook, pos as GlossPos, codeInventory())}-x`;
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */

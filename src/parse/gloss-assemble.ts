@@ -57,7 +57,8 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
   const type = parts.shift()!;
   const about = parts.includes("about");
   const instance = parts.includes("instance");
-  // The group's role letter is a code (`d-QUOTE[…]`), written as the inventory spells it.
+  // The group's role letter is a code (`d-QUOTE[…]`), written as the inventory spells it: a span's front is no word
+  // the word step (`spellBuilt`) reads, and its payload is a line of words already spelled.
   const pos = spellFront(prefix.replace(/-$/, ""), index.inventory);
 
   const [lb, rb] = WRITTEN_BRACKET[type]!;

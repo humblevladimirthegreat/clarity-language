@@ -6,12 +6,12 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed, spellCode, spellFront } from "../parse/word-codes.js";
+import { hookCodeKeyed } from "../parse/word-codes.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { leaf, listedLeaf, restrictorLeaf, rootOf, spelledOverlayCode, wordLeaf, type Ending } from "./words.js";
+import { leaf, listedLeaf, restrictorLeaf, rootOf, wordLeaf, type Ending } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -377,7 +377,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // letter, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && series && ending ? fillAskGloss(`${spellFront(pos, tables.inventory)}${spellCode("parser.TIME_JOINS", series + ending, tables.inventory, { pos })}`, tables) : undefined;
+    const gloss = pos && series && ending ? fillAskGloss(`${pos}${series}${ending}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -504,29 +504,23 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
-    const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables);
+    const say = seamGloss(`hw${reach}${part}${answer}${ending ?? ""}`, tables);
     if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
     return say;
   }
   if (!isEnding(ending)) {
     // A bar on an ending no plain content word takes (an overlay on **-r**, overlay-kinds: `thagor` when the rows put
-    // a plan there) is its written form, when the gloss index glosses that form as the bar's gloss. The root and
-    // ending are the overlay word's code, written as the tables' inventory spells it (`spelledOverlayCode`).
+    // a plan there) is its form, when the gloss index glosses that form as the bar's gloss. The root and ending are
+    // the overlay word's code, as the reader read it, and the form is built in codes.
     const [part] = term.stem;
     const root = term.stem.length === 1 && part?.length === 1 ? rootOf(part[0]!, tables) : undefined;
-    const spell = (p: string): string => {
-      const spelled = spelledOverlayCode(p, root!, ending!, tables);
-      // The ending is its code, written as the inventory spells it, unless an overlay spelling gave it (as in `leaf`).
-      const written = spelled.root === root && spelled.ending === ending ? spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending!, tables.inventory) : spelled.ending;
-      return `${spellFront(p, tables.inventory)}${spelled.root}${written}`;
-    };
-    const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(spell(p), tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
+    const written = root && gloss && ending && !built ? (pos ? [pos] : ["th", "h"]).map((p) => wordLeaf(`${p}${root}${ending}`, tables)).filter((l) => l?.slice(l.indexOf("-") + 1) === gloss) : [];
     if (written.length === 1) return written[0]!;
     throw new Unrealized("missingValue", "a bar with no ending in the view");
   }
   const root = oneRoot(term, tables);
   if (built === "ability") {
-    const able = pos && stanceVowel ? seamGloss(`${spellFront(pos, tables.inventory)}${root}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending ?? "", tables.inventory)}`, tables) : undefined;
+    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${ending ?? ""}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
     return able;
   }

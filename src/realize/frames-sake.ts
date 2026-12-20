@@ -8,7 +8,6 @@
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { sakeGloss } from "../parse/gloss-inverse.js";
-import { spellCode, spellFront } from "../parse/word-codes.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
@@ -89,10 +88,9 @@ function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
 export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): string {
   const { root, pos, stanceVowel, ending, horizon, locus } = frame.values;
   if (!root || !pos || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
-  // The ending and a feeling word's horizon are codes, written as the tables' inventory spells them.
-  const written = spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory);
-  const tail = horizon ? `${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", horizon, tables.inventory)}${locus ?? ""}${written}` : written;
-  const gloss = sakeGloss(`${spellFront(pos, tables.inventory)}${root}th${stanceVowel}${tail}`, tables);
+  // The word in codes: the ending and a feeling word's horizon as the reader read them.
+  const tail = horizon ? `${horizon}${locus ?? ""}${ending}` : ending;
+  const gloss = sakeGloss(`${pos}${root}th${stanceVowel}${tail}`, tables);
   if (!gloss) throw new Unrealized("noSpell", `a sake word ${pos}-${root}-${stanceVowel}-${tail}`);
   return gloss;
 }

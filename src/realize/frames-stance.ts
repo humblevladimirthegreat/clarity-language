@@ -16,7 +16,6 @@ import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
-import { spellCode, spellFront } from "../parse/word-codes.js";
 import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
@@ -122,6 +121,7 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
   if (!holder.party) throw new Unrealized("missingValue", "a holder frame with no party");
   const word = roleTerm(holder.party, "z", undefined, tables);
   if (!word.startsWith("z-") || /[\s|[\]]/.test(word)) throw new Unrealized("noRule", "a holder that is more than one word");
+  // The word is a gloss, whose role letter is its code whatever the inventory spells it as, so its `z-` is cut by letters.
   return word.slice(2);
 }
 
@@ -180,9 +180,9 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     return numberStanceGloss(frame, asked);
   }
   if (frame.family === "ability") {
-    // Read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending.
+    // Read off the gloss index by its form in codes: the hostless ability root, `x`, the ability vowel and the ending.
     const { pos, stanceVowel, ending } = frame.values;
-    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${spellFront(pos, tables.inventory)}${tables.hostlessAbilityRoot}x${stanceVowel}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`, tables) : undefined;
+    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${ending}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
     return able;
   }
