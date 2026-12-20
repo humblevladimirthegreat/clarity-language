@@ -20,6 +20,22 @@ export function passageOf(id: string, text: string, tables: ClassifyTables): Pas
   return { id, log: buildLog([{ speaker: PASSAGE_SPEAKER, at: 0, text }], tables) };
 }
 
+/**
+ * One sentence example of the grammar (src/search/corpus.ts collects them at build time): its text as the parser reads
+ * it, its page as the site serves it (`clause.md`), and the id and title of the section it sits in.
+ */
+export type ExampleSpan = { page: string; anchor: string; section: string; text: string };
+
+/** The grammar's examples as passages: each span one passage of one turn, its id the span's index in `spans`. */
+export function examplePassages(spans: readonly ExampleSpan[], tables: ClassifyTables): Passage[] {
+  return spans.map((span, i) => passageOf(String(i), span.text, tables));
+}
+
+/** The site path of an example's section, before the site's base: `/clause.html#default-order`. */
+export function exampleLink(span: ExampleSpan): string {
+  return `/${span.page.replace(/\.md$/, ".html")}${span.anchor ? `#${span.anchor}` : ""}`;
+}
+
 /** A quote's readings point into the quote's own parse, so their word positions are not the text's. */
 const inQuote = (reading: Reading): boolean => reading.id.includes("/q");
 
