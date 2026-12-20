@@ -315,6 +315,7 @@ const ROWS: Row[] = [
   { invalid: "zevelal thohem blerulal.", rejection: "shortReplyNoSentence", valid: "zevelal gohem blerulal." },
   { invalid: "yel zazozon vowurol bar. zalazun.", rejection: "replyLetterMismatch", valid: "yel zazozon vowurol bar. balazun." },
   { invalid: "yel war guzemel zazozon. hanurul.", rejection: "replyLetterMismatch", valid: "yel var zazozon. vowurol." },
+  { invalid: "yel zodozel om blar vowurol. el blohahal.", rejection: "replyHookMismatch", valid: "yel zodozel om blar vowurol. om blazozon." },
   { invalid: "alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel.", rejection: "pointerUnbound", valid: "alazuxan. zazozon vowurol. zwuzer vehohel." },
   { invalid: "zwuzer vowurol.", rejection: "pointerUnbound", valid: "zazozon vowurol. zwuzer vehohel." },
   { invalid: "zazozon vowurol. vwuzer.", rejection: "pointerSlot", valid: "zazozon vowurol. zalazun vowuror." },
