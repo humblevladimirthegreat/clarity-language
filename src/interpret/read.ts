@@ -256,7 +256,9 @@ const PLAN_KEY = "overlay:plan:th";
  */
 function channelDate(frame: Frame, here: Here): void {
   const label = frame.hosted;
-  if ((frame.member !== "channel" && frame.key !== PLAN_KEY) || label?.kind !== "number" || label.stem.marker !== "_") return;
+  // A channel after `uom` is a stance word in the zone's `inner`, with no member of its own (contrary-to.md#channel-zone).
+  const channel = frame.member === "channel" || frame.key === "overlay:evidential:th";
+  if ((!channel && frame.key !== PLAN_KEY) || label?.kind !== "number" || label.stem.marker !== "_") return;
   const values = { ...(label.values ?? {}) };
   here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], values });
 }
@@ -400,14 +402,15 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
           stance = frameOf(wordKey(zone, unit.zone.closes), zone, here);
           // Hope (`theguyom`, contrary-to.md#contrary-to-stance) is a stance word on an ordinary root: it keeps its root, as `fromScope` writes one.
           if (stance.key === "slot:th" && zone.family.kind === "content") stance.values["root"] = zone.family.roots.join("");
-          sayParty(stance, zone);
           inner.push(stance);
         }
-        // A grounds channel's `blarl` opens its sentence as it does in the unit list (`readH`'s frame branch;
-        // contrary-to.md#channel-zone). Any other hosted word of the stance (a source, a say word's party) is not read here.
-        const stand = unit.zone.hosted && (unit.zone.hosted.grounds ?? unit.zone.hosted.bound);
-        const grounds = stand?.reading === "standIn" ? hostedTerm(unit.zone.hosted, here, clause, stance) : undefined;
-        if (grounds) stance.hosted = grounds;
+        // Every hosted word of the stance reads as it does in the unit list (`readH`'s frame branch): a grounds channel's
+        // `blarl` opens its sentence (contrary-to.md#channel-zone), a say word's `bl-` word is who says it, and a channel's
+        // source, offset or date stays its hosted term, the date also dating the event (dated-channel.md#counting-from-now).
+        const hosted = hostedTerm(unit.zone.hosted, here, clause, stance);
+        if (hosted) stance.hosted = hosted;
+        sayParty(stance, zone);
+        channelDate(stance, here);
       }
       if (unit.heldIntention) inner.push(frameOf(wordKey(unit.heldIntention), unit.heldIntention, here));
       if (inner.length) frame.inner = inner;

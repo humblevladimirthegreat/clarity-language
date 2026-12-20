@@ -13,7 +13,8 @@ export const grammar = {
     // classify.ts: an evidential, PLAN, DECISION or WANT overlay, a say word with answer `u` or `o`, hope `theguyom`
     // (`isZoneHope`)), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
     // The stance hosts a stand-in by the unit list's rule (`enforceHostedStandIn`, the row `standInHost`): a grounds
-    // channel takes `blarl`, which the reader gives the channel as its hosted clause; the solver has no row for it yet.
+    // channel takes `blarl`, which the reader gives the channel as its hosted clause. Every other hosted word reads as in
+    // the unit list too (`readHook`'s zone case, read.ts): a say word's `bl-` party, a channel's source, offset or date.
     {
       id: "sentence.hookUnit.zone",
       shape: "placement",
@@ -39,7 +40,7 @@ export const grammar = {
           keys: "`hookJob:zone` (frame:contrary) with one channel, PLAN, WANT, DECISION, hope or say word inside, or a holder on a channel or an intention",
           anchors: "`contrary-to.md#contrary-to-stance`",
           program:
-            "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, a second stance inside, and a channel with grounds after `blarl` (`uom theyom blarl …`) stay left. **Beside another word of yours** the pair is written the same way and the word is read as it is without the pair: your own channel, stated or carried, goes to the notes (row 30, `zazozon vowurol uom thagom thebam.`), as do an attitude (row 54, `zazozon theguyom vowurol uom thagom.`) and MIRATIVE (row 71, `zazozon vowurol uom thagom themem.`), and your own motive word adds row 58's term (`zazozon vowurol uom thagom thudathum blalazun.`). Beside your own intention (row 56, `zazozon vowurol uom thebam thagom.`) no act is claimed, so the mark needs the act, as it does beside MAY: `holds(plan(T))` and `holds(against(T, Z)) :- holds(T), on(Id).` A question with `uom` asks only about the claim (`yel zazozon vowurol uom thagom.`), since the pair stays the asker's, whatever follows `uom` (a say word, `yel zazozon vowurol uom hwuvul.`, hope or a holder too): for the asked reading (`TranslateOptions.asked`) the translator writes the pair to `Translation.notes` and no `against` term. A command with it (`yol vowurol uom thagom.`) claims nothing, as any command, so the solver writes nothing for it: the host passes the pair through (`PASS_THROUGH`, `host.ts`)",
+            "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word, its `Who` the say word's `bl-` party (`zazozon vowurol uom hwuvum blalazun.`: `against(owuro(z(azozo)),say(alazu,v,u,u,m))`); `W` the speaker, or the holder's term. A channel's grounds after `blarl` are the fact the expectation rested on: claimed as row 1, with `holds(grounds(G, Z)) :- on(Id).` on the zone's term (`zazozon vowurol uom theyom blarl zalazun vezuvel.`: `grounds(ezuve(z(alazu)),channel(clues,W))`), under row 31's checks. A channel's source, offset or date, and PLAN's date, are row 93's facts, as without `uom` (`zazozon vowurol uom thevum bl_#22,7.`: the date dates the event). A holder with no channel or intention after it, and a second stance inside, stay left. **Beside another word of yours** the pair is written the same way and the word is read as it is without the pair: your own channel, stated or carried, goes to the notes (row 30, `zazozon vowurol uom thagom thebam.`), as do an attitude (row 54, `zazozon theguyom vowurol uom thagom.`) and MIRATIVE (row 71, `zazozon vowurol uom thagom themem.`), and your own motive word adds row 58's term (`zazozon vowurol uom thagom thudathum blalazun.`). Beside your own intention (row 56, `zazozon vowurol uom thebam thagom.`) no act is claimed, so the mark needs the act, as it does beside MAY: `holds(plan(T))` and `holds(against(T, Z)) :- holds(T), on(Id).` A question with `uom` asks only about the claim (`yel zazozon vowurol uom thagom.`), since the pair stays the asker's, whatever follows `uom` (a say word, `yel zazozon vowurol uom hwuvul.`, hope or a holder too): for the asked reading (`TranslateOptions.asked`) the translator writes the pair to `Translation.notes` and no `against` term. A command with it (`yol vowurol uom thagom.`) claims nothing, as any command, so the solver writes nothing for it: the host passes the pair through (`PASS_THROUGH`, `host.ts`)",
         },
       },
       status: "allowed",
@@ -78,6 +79,10 @@ export const grammar = {
         { anchor: "contrary-to.md#channel-zone", quote: "After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut." },
         { anchor: "contrary-to.md#channel-zone", quote: "A channel that takes grounds keeps them after `uom`" },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: not something the event could go against." },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its `bl-` source as it does without `uom`" },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its [source](/evidentiality#source) too, as it does without `uom`" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After `uom` and a channel or PLAN, an offset or a date still dates the event, under the channel's own sign rule" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "an offset or a date still dates the event, and the channel's own sign rule still holds" },
       ],
       accept: [
         { text: "zazozon vowurol uom thagom.", teach: true },
@@ -106,6 +111,14 @@ export const grammar = {
         "zazozon vowurol uom theyom.",
         "zazozon vowurol uom thanam.",
         { text: "zazozon vezuyol balazun uom hwubum.", teach: true },
+        // The stance's hosted words (contrary-to.md#channel-zone, dated-channel.md#counting-from-now): a say word's party, a
+        // channel's source, offset or date, PLAN's date.
+        "zazozon vowurol uom hwuvum blalazun.",
+        { text: "zazozon vowurol uom thebam blalazun.", teach: true },
+        "zazozon vowurol uom thebam blawan.",
+        { text: "zazozon vowurol uom thevum blazurom grubal.", teach: true },
+        "zazozon vowurol uom thevum bl_#22,7.",
+        "zazozon vowurol uom thagom bl_#22,7.",
       ],
       reject: [
         { text: "zazozon vowurol uom thomam.", rejection: "zoneKind" },

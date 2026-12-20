@@ -98,6 +98,8 @@ fired("t:0.0",uduru(z(alazu))) :- on("t:0.0").
 on("t:0.1").
 holds(uduru(z(alazu))) :- on("t:0.1").
 fired("t:0.1",uduru(z(alazu))) :- on("t:0.1").
+source("t:0.1",unona) :- on("t:0.1").
+fired("t:0.1",source("t:0.1",unona)) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(isa(azozo,uzeme)) :- on("t:0.2").

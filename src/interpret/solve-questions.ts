@@ -359,6 +359,9 @@ const bodyOf = (rule: string): string[] => {
   return at < 0 ? [] : splitAtom(`b(${rule.slice(at + 4, -1)})`).args.map((a) => a.trim());
 };
 
+/** The facts a channel writes on the asked reading (rows 57 and 93), which no question asks for. */
+const CHANNEL_DATA = ["via", "source", "at"];
+
 /**
  * One rule of the goal, as its parts.
  * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
@@ -366,14 +369,14 @@ const bodyOf = (rule: string): string[] => {
  * - A rule that reads an atom of the goal (a hinge's rules over its conditional) is what that atom brings: no part of
  *   its own.
  * - Row 57's channel, `via(Qid, Channel)`, is data on the reading: the question asks inside the holder's view, whatever
- *   the channel.
+ *   the channel. So are row 93's `source(Qid, S)` and `at(Qid, When)`, a channel's source and the event's date.
  * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id. A
  *   reading under MAY (knowing.md#may) states its rule behind its gate, `maybe(Id)`: it holds the rule in the worlds
  *   where the gate does, so a question with its own MAY, which runs without it, is answered by `couldBe`.
  */
 function ruleHits(model: Model, p: Ready, rule: string, at: { goal: Goal; wrap: Wrap | undefined; lines: ReadonlySet<string> }): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
-  if (rule.startsWith(`via(${JSON.stringify(p.qid)},`)) return [];
+  if (CHANNEL_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
   if (bodyOf(rule).some((b) => b.startsWith("holds(") && at.goal.atoms.includes(b.slice("holds(".length, -1)))) return [];
   const qid = JSON.stringify(p.qid);
   const states = (id: string): boolean => {

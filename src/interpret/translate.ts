@@ -32,7 +32,7 @@ import { dropAsides } from "./translate-aside.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm } from "./translate-helpers.js";
 import { inRange, type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
-import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
+import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, only, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
@@ -493,7 +493,7 @@ export class Translator {
    * One rule with its `fired` twin and a `used` line per premise. `head` is the `holds` argument (or the whole atom when
    * `pred` is not `holds`); `C`, the conclusion `fired` names, is the `holds` argument or the atom.
    */
-  rule(ctx: Ctx, head: string, body: Literal[], kind: "holds" | "choice" | "clash" | "count" | "detail" | "via" | "always" | "never" | "likely" | "some" | "gate" = "holds", conclusion?: string): void {
+  rule(ctx: Ctx, head: string, body: Literal[], kind: "holds" | "choice" | "clash" | "count" | "detail" | "via" | "source" | "at" | "always" | "never" | "likely" | "some" | "gate" = "holds", conclusion?: string): void {
     const on = `on(${ctx.id})`;
     const pred = kind === "holds" && ctx.choice ? "choice" : kind;
     if (ctx.gate && pred !== "gate") body = [...body, { atom: ctx.gate }];
@@ -787,7 +787,7 @@ export class Translator {
     // (holder.md#what-the-holder-covers): so are those on a holder's seam word, beside the holder's view alone.
     const seam = !own && frames.holder && frames.channel?.hosted?.kind === "clause" && only(frames, ["holder", "channel"]) ? frames.channel : undefined;
     const groundsHost = own?.channel ?? seam;
-    const grounds = groundsHost?.hosted && groundsHost.hosted.kind !== "thing" ? groundsOf(this, reading, groundsHost, ctx) : undefined;
+    const grounds = groundsHost?.hosted?.kind === "clause" ? groundsOf(this, reading, groundsHost, ctx) : undefined;
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
     const motive = motiveOf(reading, frames, ctx, !!own);
     if (motive && "reason" in motive) return this.leave(reading, motive);
@@ -810,6 +810,9 @@ export class Translator {
       reading.claim.details = details;
     }
     if (done !== true) return this.leave(reading, done);
+    // Row 93: your own channel's source, offset or date, as data beside the claim.
+    const facts = own && !grounds ? channelFacts(this, own.channel, ctx) : undefined;
+    if (facts && facts !== true) return this.leave(reading, facts);
     if (motive) motiveRow(this, reading, motive, ctx, usual);
     if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {

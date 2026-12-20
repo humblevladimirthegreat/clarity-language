@@ -21,7 +21,7 @@ import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
 import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
-import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
+import { channelFacts, groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
 /** Any function, whatever it takes. */
 type SolveFn = (...args: never[]) => unknown;
@@ -48,6 +48,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   although,
   bidRow,
   causeOf,
+  channelFacts,
   clauseList,
   climateOf,
   dropAsides,
