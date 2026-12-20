@@ -483,11 +483,15 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   };
   /**
    * The world's git, a mocked `GitRun`: `gitHook`'s answer, else the scene's runner `real` (`WorldOptions.repo`)
-   * and the writes git made, else the fake's, with its stdout as the hook gives it.
+   * and the writes git made, else the fake's, with its stdout as the hook gives it. The clone's common git directory
+   * is the world's to answer, on a scene too, and is not logged: the retro pack asks it to find the main checkout and
+   * the memory guard's log (`guardPackSection`), and a scene's recording would otherwise hold an answer that depends
+   * on the machine's heavy-lock settings.
    */
   const answer = (real: GitRun | null, cwd: string, args: string[]): GitResult => {
     const hooked = w.gitHook?.(cwd, args);
     if (hooked) return hooked;
+    if (args.length === 3 && args[0] === "rev-parse" && args[1] === "--path-format=absolute" && args[2] === "--git-common-dir") return { ok: true, out: join(root, ".git") };
     w.git.push({ cwd, args });
     if (cwd === root) w.mainGit.push(args);
     if (args[0] === "commit") w.commits.push(args[2]!);
