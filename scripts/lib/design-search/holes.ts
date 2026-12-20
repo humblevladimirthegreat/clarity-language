@@ -89,3 +89,9 @@ export function paradigmHoles(paradigm: Paradigm, spaces: readonly SetSpace[], t
 export function findHoles(families: readonly FamilyDimensions[], spaces: ReadonlyMap<string, readonly SetSpace[]>, table: RateTable): Hole[] {
   return families.flatMap((f) => f.paradigms.flatMap((p) => paradigmHoles(p, spaces.get(f.family) ?? [], table)));
 }
+
+/** One hole's line: the cell, its predicted reading and job, what it adds to each ranked term, and the rate it is weighed by. */
+export function holeLine(h: Hole): string {
+  const terms = RANKED_TERMS.map((t) => `${t} +${h.terms[t]}`).join(", ");
+  return `  ${h.spelling} (${h.state}${h.row ? ` ${h.row}` : ""}, ${h.position}): "${h.reading}"${h.job ? ` (${h.job})` : ""}; ${terms}; rate ${h.rate}, its set's`;
+}

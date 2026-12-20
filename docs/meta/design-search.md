@@ -8,6 +8,8 @@ The design search is a helper that measures what the grammar costs a learner and
 - `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
 - `--backtest` holds the cost order to the choices already made, the [backtest](#backtest).
 - `--moves FAMILY [FAMILY]` prints the searched [moves](#moves) of one family, or two that share a position: its improvements, its trades, the improvements that are not robust, and those a pin or a closed cell blocked, at most `--limit N` of each (10 by default).
+- `--audit [FAMILY…]`, the main mode, takes no input and puts the other modes' passes over the grammar as it stands into one report, the [audit](#audit); `--structural` adds the paid [structural](#structural) pass.
+- `--gaps` lists the jobs that could become features, the [gaps](#gaps).
 
 What a candidate breaks on the real engines is the [oracle](#oracle)'s to judge, `npm run engine-diff -- --forms FILE`.
 
@@ -229,6 +231,64 @@ Each entry under *Rejected alternatives* of [design decisions](design-decisions.
 - **A miss** is printed with both lists of terms. It means one of two things, and the report does not pick: the cost lacks a term, or the decision deserves a second look. A miss changes neither the cost nor the decision nor the tag: it is a finding for the user. A collision, for one, is a hard constraint of the [program](#program) and no term, so an alternative turned down for one can cost less.
 
 The tags are judgments, each a line of the agent decisions ledger. A new heading under *Rejected alternatives* takes its tag in the same change.
+
+## The audit
+<a id="audit"></a>
+
+`npm run design-search -- --audit` takes no input: it reads the grammar as it stands and recommends changes nobody asked about. Its code is `scripts/lib/design-search/audit.ts` (`runAudit`, `auditLines`). It runs these passes, and each recommendation names its pass:
+
+| Pass | Recommends |
+|------|------------|
+| **slots** | each [move](#moves) `searchMoves` finds on each searchable family alone, in its four lists, at most `--limit N` of each (10 by default) |
+| **exceptions** | each change that would remove an exception the [cost](#cost) counts ([below](#audit-exceptions)) |
+| **holes** | each [hole](#holes) whose rate is at least the rate table's median, the rate a key with no row takes; the holes below it are counted and left out |
+| **gaps** | each [gap](#gaps) |
+| **structural** | only with `--structural`, and paid: a model's proposals ([below](#structural)) |
+
+**Scope.** With no family the audit takes every searchable family, and its exceptions and gaps passes read the whole language. `--audit FAMILY…` takes only those families in every pass, and refuses one that is not searchable, with why. A full audit names each family it skipped as *not searchable*, with the reason, at the end of the report.
+
+**The report**, in order:
+
+1. The backtest's agreement, as `--backtest` prints it first ([backtest](#backtest)).
+2. The families audited, and how many were skipped; the frequency note `--cost` opens with; and what is new against the run before.
+3. **One ranking** of the slots and exceptions passes over every family together: improvements, then trades, then moves that are not [robust](#frequency), then what a pin or a closed cell blocked. Within each, a recommendation comes by the highest term it changes (a trade by the term it lowers), then by how much, then by id. Each line gives its id, its family, what it does and the terms it changes.
+4. **Where the cost sits:** the families ranked by each learner term (exceptions, rules, inventory), each with its count.
+5. The holes and the gaps, each a list of its own with ids: they lower no term, so they are not ranked.
+6. The exceptions a closed row keeps, those no change removes, the count of changes the check before a build refused, the structural proposals when asked for, and the families not searchable.
+
+**Ids.** An id is the pass and a hash of its key: `slots-` the move as the program names it, `exceptions-` the change and the exception's key (and the slot move it takes, or the route a *drop* names), `holes-` the spelling and set, `gaps-` the source and key. The same tree gives the same ids, and a key two families find is listed once, under the first.
+
+**What is new.** The audit saves its ids to `tmp/state/design-search/audit.json`, under its scope (`all`, or the families named), with the ids of the run before. A run marks *new* each recommendation that the scope's last run did not make; a run whose ids equal the saved ones compares against the run before those, so the audit is repeatable: the same tree and the same frequency file give the same report. A structural proposal is not saved, since a model's reply differs from run to run.
+
+### Removing an exception
+<a id="audit-exceptions"></a>
+
+The exceptions pass (`scripts/lib/design-search/exceptions.ts`, `exceptionsPass`) takes each exception the whole language's exceptions term counts, once (`countedExceptions`): an entry of the generated exceptions list, a member trait that differs from its family's, a set row's member written out, and a paradigm's departing cell. A paradigm several families name is counted under the first. It tries three changes:
+
+- **Move it**, for a departing cell: respell it to the spelling its paradigm predicts (a swap when that spelling is live), or take a slot move the search found after which the paradigm predicts it.
+- **Allow it**, for the other three kinds: remove the listed exception so its rule holds, give the member its family's trait, or read the written-out member as its set row predicts. Each lowers the exceptions term by one, and a member with a row of its own the rules term too. Allowing a departing cell would evict its job, which is the slots pass's eviction, so the pass does not try it.
+- **Drop it**, for a departing cell: remove it when another set of the family holds the same job and its paradigm predicts it, naming that route.
+
+Every change lowers the exceptions term, which reads no rate, so each is an improvement and robust. Each goes to the check before a build: one that only a pin or a closed cell refuses is listed as blocked, with what blocked it, and one that another hard constraint refuses is left out and counted. An exception whose row is `closed` is never a recommendation: the report says which decision keeps it, and that it costs one exception. A departure whose job no tuple of its paradigm names has no change, and is listed as such.
+
+### Gaps
+<a id="gaps"></a>
+
+`npm run design-search -- --gaps` lists jobs that could become feature specs (`scripts/lib/design-search/gaps.ts`, `treeGaps`), each line naming its source, sorted by source and then key:
+
+| Source | A gap |
+|--------|-------|
+| `realizer` | a construction row's `gap`, and each key of the round trip's gap table, `tmp/state/round-trip-gaps.json`, which `npm run round-trip -- --all-gaps --json` writes |
+| `english-helper` | each case the last [English helper eval](procedures/english-helper-eval.md) failed (`wrong`, `no-parse`, `unreadable`; `partly` is no failure), from `tmp/state/english-helper-eval/report.md`, else its latest dated report |
+| `recipe` | a recipe on a page of the `recipeTables` contract (`src/page-contracts.ts`) whose Ageben runs longer, in syllables, than twice its English and 4 more |
+| `open-row` | an *open* reservation row, with its note |
+
+A missing round-trip table or eval report is a note in the report, not an error: its source then lists nothing.
+
+### Structural moves
+<a id="structural"></a>
+
+A move that changes order, hosting, reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With `--structural`, the audit asks a model for such moves (`scripts/lib/design-search/structural.ts`) on the three families in its scope that cost most by the ranked terms in order, among those with construction rows. Each call reads one family's terms, its construction rows trimmed to their shape, slots and first witnesses, and its exceptions. The calls go through the [spending guard](#spending): the estimate is printed first, and over the cap the audit refuses and exits 1 unless `--over-cap` is given. Nothing builds a proposal, so each is printed as *unverified*. The tests read a recorded reply, `scripts/lib/design-search/structural-reply.json`, and call no model.
 
 ## Spending
 <a id="spending"></a>

@@ -1,0 +1,22 @@
+{
+  "text": "",
+  "structured": {
+    "proposals": [
+      {
+        "title": "one paradigm for evidence and holder",
+        "move": "merge the evidentiality paradigm into the holder paradigm, so a channel is a holder slot's ending rather than a word of its own class",
+        "why": "the two paradigms share their slots and differ only in the word class that carries the feature, and three word-rule exceptions name the gap between them",
+        "lowers": ["exceptions", "rules"]
+      },
+      {
+        "title": "mood words host on the clause",
+        "move": "let a mood word reach its whole clause from the turn, instead of hosting on one adjective with its own scope-order exception",
+        "why": "the one-adjective reading is the family's only scope-order exception, and a clause reach states it with the family's general rule",
+        "lowers": ["exceptions"]
+      }
+    ]
+  },
+  "models": ["claude-sonnet-5-5"],
+  "cost": 0.0412,
+  "tokens": { "input": 9120, "output": 640 }
+}

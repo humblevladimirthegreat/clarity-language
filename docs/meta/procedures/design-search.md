@@ -1,10 +1,25 @@
-# Design search frequency run (editors)
+# Design search (editors)
 
-For whoever runs the paid frequency estimates of the design search. What the file holds and how `--cost` reads it is on [design search](../design-search.md#frequency); the spending guard every paid step shares is [spending](../design-search.md#spending); the script's `--help` gives its flags.
+For whoever runs the design search's audit or its paid frequency estimates. What the audit's passes do and what its report holds is on [the audit](../design-search.md#audit); what the frequency file holds and how `--cost` reads it is on [frequency](../design-search.md#frequency); the spending guard every paid step shares is [spending](../design-search.md#spending); each script's `--help` gives its flags.
 
 | Task | Load it with `npm run -s procedure -- design-search <task>` when you |
 |------|------|
+| `run-audit` | run an audit or `--gaps` and read the report, or ask for structural moves (paid) |
 | `run-frequency` | run the paid frequency estimates, rerun them, or estimate a job not yet in the language |
+
+## Running an audit
+<a id="audit-run"></a>
+<!-- when: task=run-audit; runs=design-search -->
+
+`npm run design-search -- --audit` audits every searchable family in about 20 seconds, calls no model and needs no input; `--audit FAMILY…` audits only those. It changes no form: a recommendation reaches the language only as an [idea](ideas.md) the user decides on, which names the recommendation's id.
+
+- **Read the first line first.** It gives how many of the backtest's measurable entries agree. Each miss is a place where the cost order and a past decision disagree, so weigh the ranking with it; `--backtest` prints the misses with their terms.
+- **The ranking** is the report's body. An *improvement* lowers the first term that differs; a *trade* lowers a later term by raising an earlier one, and is the user's call; *not robust* is an improvement that does not hold on the low and high frequency estimates; *blocked* names the pin or the closed decision that stops it. An exceptions line says which of *move*, *allow* and *drop* it is: *allow* removes an exception so the rule holds, which needs no reason beyond the form being guessable.
+- **Where the cost sits** ranks the families by each learner term, so you see where the exceptions are before reading what to do about them.
+- **The lists after it** rank nothing: holes are forms the rules already predict, gaps are jobs that could become feature specs, and the lines a closed row keeps are never recommendations.
+- **New** marks each recommendation the last run of the same scope did not make, so run the audit before a grammar change and again after it to see what the change opened.
+- **Gaps alone.** `npm run design-search -- --gaps` prints only the gaps. Its realizer and English helper sources read reports under `tmp/state/`; when one is missing the report says so in a note and names the command that writes it (the eval is paid, by [its procedure](english-helper-eval.md)).
+- **Structural moves (paid).** `--audit --structural` also asks a model for structural moves on the three families that cost most. It prints the estimate before any call; under the cap it runs without asking, a phase owner's run included, and above it refuses, and only the user passes `--over-cap`. Each proposal is printed *unverified*, since nothing has built it.
 
 ## Frequency run (paid)
 <a id="frequency-run"></a>
