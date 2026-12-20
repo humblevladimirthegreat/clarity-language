@@ -31,7 +31,7 @@ With no host `verdict`, the loop's `defaultVerdict` counts a match only when it 
 5. **Give a `verdict`** only to count framed matches. It picks no order for an unsettled pair.
 6. **Give `accepts`** to refuse parts the host cannot act on yet; it cannot make a command run that the loop holds `beyond`.
 7. **Set `window`** when the transcript grows long, and `switches` when a match may widen or infer.
-8. **Walk no parse tree** for meaning. If a reading lacks what the host needs, the fix is a classification row on a grammar row ([classification table](interpreter.md#classification-table)), not a local walker.
+8. **Walk no parse tree** for meaning: [parse or reading](interpreter.md#parse-or-reading).
 
 The wizard's engine is a host: `createGameHost` in `src/game/host.ts`.
 
