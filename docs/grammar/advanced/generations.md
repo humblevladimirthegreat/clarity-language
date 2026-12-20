@@ -42,7 +42,7 @@ The exponent's sign gives the direction. `eK` names the generation K steps deepe
 >
 > 🔊 `zeyel growadoyagel vowurol.`
 >
-> [z-person | g-#-3e2] | v-walk
+> [z-person | g-#3e2] | v-walk
 >
 > "The third person in the generation two steps down walks."
 
@@ -50,7 +50,7 @@ The exponent's sign gives the direction. `eK` names the generation K steps deepe
 >
 > 🔊 `zeyel growudoyagel vowurol.`
 >
-> [z-person | g-#-3e-2] | v-walk
+> [z-person | g-#3e-2] | v-walk
 >
 > "The third person in the generation two steps up walks."
 
@@ -143,7 +143,7 @@ Add a mantissa and you pick one member of the cohort by birth order. `g#1e0` is 
 >
 > 🔊 `zalazun growamoyabal blazozon vowurol.`
 >
-> [z-Alazun | [g-#-1e0 | bl-Azozon]] | v-walk
+> [z-Alazun | [g-#1e0 | bl-Azozon]] | v-walk
 >
 > "Alazun, the eldest in Azozon's generation, walks."
 
@@ -151,7 +151,7 @@ Add a mantissa and you pick one member of the cohort by birth order. `g#1e0` is 
 >
 > 🔊 `zohoyol growabayadol blazozon vowurol.`
 >
-> [z-child | [g-#-2e1 | bl-Azozon]] | v-walk
+> [z-child | [g-#2e1 | bl-Azozon]] | v-walk
 >
 > "Azozon's second child walks."
 
@@ -161,7 +161,7 @@ For a side branch, go in steps: first from the person to a close relative, then 
 >
 > 🔊 `zalazun growamol bleyel growubayabal blazozon vowurol.`
 >
-> [z-Alazun | [g-#-e0 | [bl-person | [g-#-1e-1 | bl-Azozon]]]] | v-walk
+> [z-Alazun | [g-#-e0 | [bl-person | [g-#1e-1 | bl-Azozon]]]] | v-walk
 >
 > "Alazun, Azozon's aunt or uncle, walks." (a sibling of the first of Azozon's parents)
 
@@ -202,7 +202,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 
 🔊 `zalazun gruowamoyabal blazozon vozedal.`
 
-[z-Alazun | [g-#--1e0 | bl-Azozon]] | v-eat
+[z-Alazun | [g-#-1e0 | bl-Azozon]] | v-eat
 :::
 
 **2.** *Alazun's third child sits.*
@@ -212,7 +212,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 
 🔊 `zohoyol growabayagel blalazun vehohel.`
 
-[z-child | [g-#-3e1 | bl-Alazun]] | v-sit
+[z-child | [g-#3e1 | bl-Alazun]] | v-sit
 :::
 
 **3.** *Alazun sees Ahelan's parents.*
@@ -230,7 +230,7 @@ z-Alazun | [d-parent-x | [g-#-e-1 | bl-Ahelan]] | v-see
 ::: details Show answer
 🔊 `zazozon growamoyabal blalazun vehohel.`
 
-[z-Azozon | [g-#-1e0 | bl-Alazun]] | v-sit
+[z-Azozon | [g-#1e0 | bl-Alazun]] | v-sit
 
 *Azozon, the eldest in Alazun's generation, sits.*
 :::
@@ -248,7 +248,7 @@ z-Alazun | [d-parent-x | [g-#-e-1 | bl-Ahelan]] | v-see
 ::: details Show answer
 🔊 `zeyel growamol bleyel growubayabal blahelan vehohel.`
 
-[z-person | [g-#-e0 | [bl-person | [g-#-1e-1 | bl-Ahelan]]]] | v-sit
+[z-person | [g-#-e0 | [bl-person | [g-#1e-1 | bl-Ahelan]]]] | v-sit
 
 *Ahelan's aunt or uncle sits.* (a sibling of Ahelan's first parent)
 :::
@@ -270,11 +270,11 @@ z-Alazun | [d-parent-x | [g-#-e-1 | bl-Ahelan]] | v-see
 **1.** `zalazun g#1e0 blazozon vowurol.` / `zalazun g#-1e0 blazozon vowurol.`
 
 ::: details Show answer
-[z-Alazun | [g-#-1e0 | bl-Azozon]] | v-walk
+[z-Alazun | [g-#1e0 | bl-Azozon]] | v-walk
 
 🔊 `zalazun growamoyabal blazozon vowurol.`
 
-[z-Alazun | [g-#--1e0 | bl-Azozon]] | v-walk
+[z-Alazun | [g-#-1e0 | bl-Azozon]] | v-walk
 
 🔊 `zalazun gruowamoyabal blazozon vowurol.`
 

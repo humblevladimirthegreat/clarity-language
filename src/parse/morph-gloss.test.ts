@@ -96,6 +96,12 @@ const LINES: [string, string][] = [
   ["zazozon vowurol herulal hal", "z-Azozon | v-walk | h-rain | h-only-when"],
   ["grabadol", "g-twelve.spelled"],
   ["g+3 g+12", "g-three | g-twelve"],
+  // a rank the ordinals do not spell keeps `#` with no hyphen, so it never reads as one from the end (digitless-exponents.md#group-separator)
+  ["drobathemomomoxobewom", "d-#1,000-x-draft"],
+  ["grobathemomomol", "g-#1,000.spelled"],
+  ["g#2,3 g#-2,3", "g-#2,3 | g-#-2,3"],
+  ["g#12 g#-12 g#3e2", "g-12th | g-12th-from-end | g-#3e2"],
+  ["growamol", "g-#-e0"],
   // glosses a tag pronoun by its letter name, never the referent (glosses.md § Anaphors)
   ["zodozel zwal dogozel dwol vayebel. zwor vowurol.", "[z-dog | z-tag.A] | [d-cat | d-tag.O] | v-see . z-←tag.O | v-walk"],
   ["zazozon zwal vowurol. zalazun dwam vayebel.", "[z-Azozon | z-tag.A] | v-walk . z-Alazun | d-←tag.A.part | v-see"],

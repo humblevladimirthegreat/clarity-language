@@ -397,7 +397,7 @@ The `e`{data-form=form.forceVowel.orExactlyOne} of `the`{data-form=form.numberWo
 >
 > 🔊 `zuzohel grodothegel vuzuvem.`
 >
-> [z-seat | g-#-2,3] | v-exist
+> [z-seat | g-#2,3] | v-exist
 >
 > "There is seat 2 in row 3."
 

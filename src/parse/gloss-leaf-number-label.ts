@@ -107,10 +107,15 @@ function writtenNumbers(label: string, pos: string): Written[] {
   if (date) return [{ marker: "_#", body: date[1]! }];
   const code = label.match(/^_(?!-)(.+)$/);
   if (code) return [{ marker: "_", body: code[1]! }];
-  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`, `+--e-`); a
+  // A rank with its marker and no hyphen (`#2,3`, `#-2,3`); `#-e-2,3` may also be the fallback's below, so both are
+  // candidates and the re-gloss check keeps the one it is.
+  const rank = label.match(/^(#-?)([\d.e][\d.,e-]*)$/);
+  const ranks = rank ? [{ marker: rank[1]!, body: rank[2]! }] : [];
+  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e-2,3`, `+-1e`, `+--e-`); a
   // two-letter marker first, so `+--e-` is `rua` with `e-`.
   const joined = label.match(/^(_-|\+-|#-|[#+-])-(.+)$/);
-  if (joined) return [{ marker: joined[1]!, body: bodyOf(joined[2]!) }];
+  if (joined) return [...ranks, { marker: joined[1]!, body: bodyOf(joined[2]!) }];
+  if (rank) return ranks;
   if (/^\d[\d.,e%-]*(?:yo|yu)?$/.test(label)) return [{ marker: "+", body: bodyOf(label) }];
   return [];
 }
@@ -164,7 +169,7 @@ export function spokenNumberStems(label: string, inventory: FormInventory, pos =
 
 /**
  * A number word whose label is not a plain count or rank: a digitless exponent (`g-plus-infinity` → `grawal`, `g+e`), a
- * marker and body (`g-#-e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
+ * marker and body (`g-#e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
  * The word is built in codes, but for its marker, digits and number words, which no code table row trades
  * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.

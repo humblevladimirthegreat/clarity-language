@@ -472,7 +472,7 @@ function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos
   return null;
 }
 
-/** The digit groups after their marker's label, else marker, exponent and digits joined. */
+/** The digit groups after their marker's label (`#2,3`, `#-2,3`), else marker, exponent and digits joined. */
 function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined, inventory: FormInventory | undefined): string {
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
@@ -491,6 +491,10 @@ function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | u
     if (pos === "h") return body ? `divided-by-${body}` : "divided-by";
     return body ? `minus-${body}` : "minus";
   }
+  // A rank the ordinals do not spell keeps its marker, with no hyphen, so it never reads as one from the end (`#2,3`,
+  // seat 3 of row 2; `#-2,3`).
+  if (job === "rank" && !exp && body) return `#${body}`;
+  if (job === "rankFromEnd" && !exp && body) return `#-${body}`;
   return [String(stem.marker), exp, body].filter(Boolean).join("-");
 }
 
