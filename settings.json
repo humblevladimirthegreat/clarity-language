@@ -5,7 +5,7 @@
   "focusEpic": "forms-from-rows.md",
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 3,
+  "parallel": 2,
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
