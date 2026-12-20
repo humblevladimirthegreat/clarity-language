@@ -1415,7 +1415,7 @@
     "tracked": true
   },
   "scripts/lib/live-activity.test.ts": {
-    "hash": "94ca9441915f",
+    "hash": "266808f29b00",
     "reads": [
       "tsconfig.json"
     ],
@@ -1431,7 +1431,7 @@
     "tracked": true
   },
   "scripts/lib/live-stats.test.ts": {
-    "hash": "6ef329b15801",
+    "hash": "3b2bc63b808b",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

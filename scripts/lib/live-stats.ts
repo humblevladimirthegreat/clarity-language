@@ -1,6 +1,6 @@
 // The runner UI's live readouts of a slot's phase from its transcripts (docs/meta/procedures/queues.md#the-runner-ui):
-// what the phase owner is doing now and for how long (`activityOf` of its open call, and its open subagent's beside
-// it), its last finished check, when any of the story's transcripts was last written, and its context against the
+// what the phase owner is doing now and for how long (`activityOf` and `callLabel` of its open call, and its open
+// subagent's beside it), its last closed call and how it ended, its last line of text, its last finished check, when any of the story's transcripts was last written, and its context against the
 // context hook's threshold. The owner's transcript is the one the **Live log** fold finds (`sessionTranscript`); its
 // subagents' sit in `subagents/` beside it. Each transcript is read from its tail, as the context hook reads it, and
 // its summary kept while the file's size stands, since the status poll reads it every few seconds. Runs no process.
@@ -12,7 +12,7 @@ import { contextTokens, DEFAULT_THRESHOLD } from "../hooks/count-calls.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "../hooks/context-threshold.mjs";
 import { parseJsonl } from "./jsonl.ts";
-import { activityOf, checkVerdict, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
+import { activityOf, agentTitle, callLabel, checkVerdict, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
 import { openSession, ownEntries, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
 import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCheckouts, type LockWait } from "./live-locks.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -26,22 +26,35 @@ export const QUIET_MS = 15 * 60_000;
 /** A finished check: its activity word, whether it passed (`checkVerdict`: null when its output does not say), when it ended, and the subagent type that ran it (null for the owner). */
 export type LiveCheck = { word: Activity; passed: boolean | null; at: string; agent: string | null };
 
-/** An open call, or none: its activity word, since when, and its title (an Agent call's type and description). */
-export type LiveActivity = { word: Activity; since: string | null; title: string | null };
+/** An open call, or none: its activity word, since when, its title (an Agent call's type and description) and its label (`callLabel`; null with none). */
+export type LiveActivity = { word: Activity; since: string | null; title: string | null; label: string | null };
 
-/** What one transcript's tail tells: its open call (the latest, null with none), its last entry's time, its last check, its context. */
-export type TailSummary = { open: (LiveActivity & { description: string | null }) | null; lastAt: string | null; lastCheck: Omit<LiveCheck, "agent"> | null; context: number | null };
+/** The last closed call: its activity word, its label, when its result came, and whether it passed (`checkVerdict` for a check; else false when its result is an error, null otherwise). */
+export type LiveLast = { word: Activity; label: string | null; at: string | null; passed: boolean | null };
 
-type Part = { type?: string; id?: string; tool_use_id?: string; name?: string; input?: unknown; content?: unknown; is_error?: boolean };
+/** The last non-empty text block of the assistant, trimmed, and when it was written. */
+export type LiveStep = { text: string; at: string | null };
+
+/**
+ * What one transcript's tail tells: its open call (the latest, null with none), its last closed call, its last text
+ * block, its last entry's time, its last check, its context.
+ */
+export type TailSummary = {
+  open: (LiveActivity & { description: string | null }) | null;
+  last: LiveLast | null;
+  step: LiveStep | null;
+  lastAt: string | null;
+  lastCheck: Omit<LiveCheck, "agent"> | null;
+  context: number | null;
+};
+
+type Part = { type?: string; id?: string; tool_use_id?: string; name?: string; input?: unknown; content?: unknown; is_error?: boolean; text?: unknown };
 type Entry = { type?: string; timestamp?: string; isSidechain?: boolean; message?: { content?: unknown } };
 
-/** An Agent call's title: its agent type and description. */
-function agentTitle(input: unknown): { title: string | null; description: string | null } {
-  const fields = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const type = typeof fields["subagent_type"] === "string" ? fields["subagent_type"] : null;
-  const description = typeof fields["description"] === "string" ? fields["description"] : null;
-  const title = [type, description].filter(Boolean).join(": ");
-  return { title: title || null, description };
+/** An Agent call's description, which its subagent's meta repeats. */
+function agentDescription(input: unknown): string | null {
+  const description = input && typeof input === "object" ? (input as Record<string, unknown>)["description"] : undefined;
+  return typeof description === "string" ? description : null;
 }
 
 /** A tool result's text: its string, or its text blocks joined. */
@@ -56,6 +69,8 @@ export function summarize(text: string): TailSummary {
   const open = new Map<string, { call: ToolCall; at: string | null }>();
   let lastAt: string | null = null;
   let lastCheck: TailSummary["lastCheck"] = null;
+  let last: LiveLast | null = null;
+  let step: LiveStep | null = null;
   // A subagent's own transcript marks every record `isSidechain`: `ownEntries` keeps them there.
   for (const entry of ownEntries(parseJsonl<Entry>(text, "transcript"))) {
     const at = entry.timestamp ?? null;
@@ -63,21 +78,31 @@ export function summarize(text: string): TailSummary {
     const content = entry.message?.content;
     if (!Array.isArray(content)) continue;
     for (const part of content as Part[]) {
-      if (part.type === "tool_use" && part.id) open.set(part.id, { call: { name: part.name ?? "?", input: part.input }, at });
+      if (part.type === "text" && entry.type === "assistant" && typeof part.text === "string" && part.text.trim() !== "") step = { text: part.text.trim(), at };
+      else if (part.type === "tool_use" && part.id) open.set(part.id, { call: { name: part.name ?? "?", input: part.input }, at });
       else if (part.type === "tool_result" && part.tool_use_id) {
         const call = open.get(part.tool_use_id);
         open.delete(part.tool_use_id);
-        const word = call ? activityOf(call.call) : null;
-        if (word && isCheck(word) && at) lastCheck = { word, passed: checkVerdict(resultText(part.content), part.is_error === true), at };
+        if (!call) continue;
+        const word = activityOf(call.call);
+        const failed = part.is_error === true;
+        const passed = isCheck(word) ? checkVerdict(resultText(part.content), failed) : failed ? false : null;
+        last = { word, label: callLabel(call.call), at, passed };
+        if (isCheck(word) && at) lastCheck = { word, passed, at };
       }
     }
   }
   const latest = [...open.values()].at(-1);
   const word = latest ? activityOf(latest.call) : null;
-  const agent = latest && word === "subagent" ? agentTitle(latest.call.input) : null;
+  const agent = latest !== undefined && word === "subagent";
   const context: unknown = contextTokens(text);
   return {
-    open: latest && word ? { word, since: latest.at, title: agent?.title ?? null, description: agent?.description ?? null } : null,
+    open:
+      latest && word
+        ? { word, since: latest.at, title: agent ? agentTitle(latest.call.input) : null, label: callLabel(latest.call), description: agent ? agentDescription(latest.call.input) : null }
+        : null,
+    last,
+    step,
     lastAt,
     lastCheck,
     context: typeof context === "number" ? context : null,
@@ -139,9 +164,16 @@ export function subagentFiles(owner: string, agent: boolean): { file: string; me
   return found;
 }
 
-/** A slot's readouts from its transcripts; `activity` null when no transcript is found (`—`). */
+/** A subagent's open call (`thinking` with none) and its last closed call, with its agent type. */
+export type LiveSub = LiveActivity & { type: string; last: LiveLast | null };
+
+/**
+ * A slot's readouts from its transcripts: its owner's open call (`thinking` with none) with its last closed call and
+ * its open subagent's, and its owner's last text block (`step`); `activity` null when no transcript is found (`—`).
+ */
 export type TranscriptReadouts = {
-  activity: (LiveActivity & { sub: (LiveActivity & { type: string }) | null }) | null;
+  activity: (LiveActivity & { last: LiveLast | null; sub: LiveSub | null }) | null;
+  step: LiveStep | null;
   lastCheck: LiveCheck | null;
   lastWriteMs: number | null;
   context: { tokens: number; limit: number; warned: boolean } | null;
@@ -177,7 +209,7 @@ export function transcriptReadouts(id: string, env: ReadoutEnv): TranscriptReado
   const wt = worktreePath(id, env.mainRoot);
   const open = openSession(join(wt, "tmp", "state", "full-runs.jsonl"), id);
   const file = open && sessionTranscript(open, env.projects ?? projectsDir());
-  if (!open || !file || !existsSync(file)) return { activity: null, lastCheck: null, lastWriteMs: null, context: null };
+  if (!open || !file || !existsSync(file)) return { activity: null, step: null, lastCheck: null, lastWriteMs: null, context: null };
   const own = transcriptSummary(file);
   const subs = subagentFiles(file, open.transport === "session").map(({ file: f, meta }) => ({ meta, ...transcriptSummary(f) }));
   const checks: LiveCheck[] = [
@@ -186,19 +218,28 @@ export function transcriptReadouts(id: string, env: ReadoutEnv): TranscriptReado
   ];
   const lastCheck = checks.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).at(-1) ?? null;
   const openCall = own.summary.open;
-  const subOf = (): (LiveActivity & { type: string }) | null => {
+  const subOf = (): LiveSub | null => {
     if (openCall?.word !== "subagent") return null;
     const match = subs.filter((s) => s.meta.description === openCall.description).sort((a, b) => a.mtimeMs - b.mtimeMs).at(-1);
     if (!match) return null;
     const call = match.summary.open;
-    return { type: match.meta.agentType ?? "subagent", word: call?.word ?? "thinking", since: call?.since ?? match.summary.lastAt, title: call?.title ?? null };
+    return {
+      type: match.meta.agentType ?? "subagent",
+      word: call?.word ?? "thinking",
+      since: call?.since ?? match.summary.lastAt,
+      title: call?.title ?? null,
+      label: call?.label ?? null,
+      last: match.summary.last,
+    };
   };
+  const last = own.summary.last;
   const activity = openCall
-    ? { word: openCall.word, since: openCall.since, title: openCall.title, sub: subOf() }
-    : { word: "thinking" as const, since: own.summary.lastAt, title: null, sub: null };
+    ? { word: openCall.word, since: openCall.since, title: openCall.title, label: openCall.label, last, sub: subOf() }
+    : { word: "thinking" as const, since: own.summary.lastAt, title: null, label: null, last, sub: null };
   const tokens = own.summary.context;
   return {
     activity,
+    step: own.summary.step,
     lastCheck,
     lastWriteMs: Math.max(own.mtimeMs, ...subs.map((s) => s.mtimeMs)),
     context: tokens === null ? null : { tokens, limit: thresholdOf(open, env), warned: warnedOf(open, file, wt, env) },
@@ -208,6 +249,7 @@ export function transcriptReadouts(id: string, env: ReadoutEnv): TranscriptReado
 /** A slot's live readouts as `/api/status` gives them (`slotLiveSchema` of runner-api.ts). */
 export type SlotLive = {
   activity: TranscriptReadouts["activity"];
+  step: LiveStep | null;
   lastCheck: LiveCheck | null;
   /** When the story's transcripts were last written, once that is `QUIET_MS` ago and none of its checkouts holds or waits on a lock; else null. */
   quietSince: string | null;
@@ -229,6 +271,7 @@ export function slotLive(id: string, lock: RunnerLock | null, now: number, env: 
   const phaseAt = lock?.phaseAt?.[id];
   return {
     activity: read.activity,
+    step: read.step,
     lastCheck: read.lastCheck,
     quietSince: quiet ? new Date(read.lastWriteMs!).toISOString() : null,
     context: read.context,

@@ -153,12 +153,15 @@ export type StatusSlot = z.infer<typeof statusSlotSchema>;
 export const doctorLineSchema = z.object({ check: z.string(), subject: z.string(), problem: z.string(), fix: z.string(), severity: z.enum(["stop", "note"]) });
 export type DoctorLine = z.infer<typeof doctorLineSchema>;
 
-const activitySchema = z.object({ word: z.string(), since: z.string().nullable(), title: z.string().nullable() });
+const activitySchema = z.object({ word: z.string(), since: z.string().nullable(), title: z.string().nullable(), label: z.string().nullable() });
+const lastCallSchema = z.object({ word: z.string(), label: z.string().nullable(), at: z.string().nullable(), passed: z.boolean().nullable() }).nullable();
 const holderSchema = z.object({ checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
 
 /**
  * A slot's live readouts (scripts/lib/live-stats.ts's `SlotLive`): `activity` its owner's open call (`thinking` with
- * none) and its open subagent's (`sub`), null when no transcript is found; `lastCheck` its latest finished check, a
+ * none) with its label, its last closed call (`last`: its word, label, when it closed and whether it passed) and its
+ * open subagent's call and last call (`sub`), null when no transcript is found; `step` its owner's last text block and
+ * when it was written, null with none; `lastCheck` its latest finished check, a
  * subagent's with its type in `agent`; `quietSince` the last write of its transcripts once it is 15 minutes old and no
  * checkout holds or waits on a lock, else null; `context` its owner's latest context, threshold and whether the hook
  * warned it; `memory` its checkouts' memory in kB in the latest load sample, null with none fresh; `waits` the lock
@@ -167,7 +170,8 @@ const holderSchema = z.object({ checkout: z.string().nullable(), command: z.stri
  * is recorded.
  */
 export const slotLiveSchema = z.object({
-  activity: activitySchema.extend({ sub: activitySchema.extend({ type: z.string() }).nullable() }).nullable(),
+  activity: activitySchema.extend({ last: lastCallSchema, sub: activitySchema.extend({ type: z.string(), last: lastCallSchema }).nullable() }).nullable(),
+  step: z.object({ text: z.string(), at: z.string().nullable() }).nullable(),
   lastCheck: z.object({ word: z.string(), passed: z.boolean().nullable(), at: z.string(), agent: z.string().nullable() }).nullable(),
   quietSince: z.string().nullable(),
   context: z.object({ tokens: z.number(), limit: z.number(), warned: z.boolean() }).nullable(),
