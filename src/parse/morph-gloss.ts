@@ -39,6 +39,7 @@ import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
+import { gradesRestrictor } from "./mark-context.js";
 import { parseWords } from "./word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
@@ -321,6 +322,10 @@ function analyzeLine(
     const ctx = contextFor(word, index, words, parsed?.resolve, hookJobs, dependentVerbIndexes.has(index));
     const listed = listedRestrictors.get(index);
     if (listed !== undefined) ctx.restrictorListed = listed;
+    // A degree word or a special number right before a restrictor grades it and lists nothing (`restrictor.degree`:
+    // `welazem hual` *always*, very much so), so the restrictor reads bare, as the reader reads it.
+    const prev = words[index - 1];
+    if (word.reading === "restrictor" && prev && gradesRestrictor(prev, tables.inventory)) ctx.restrictorListed = false;
     if (standaloneIndexes.has(index)) ctx.standaloneJoin = true;
     if (kindIndexes.has(index)) ctx.kindReference = true;
     if (scaleWords.has(index)) ctx.scale = true;

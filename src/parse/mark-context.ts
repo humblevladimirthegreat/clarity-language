@@ -474,6 +474,15 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
 export const degreeWords = formSet("parser.DEGREE_WORDS");
 
 /**
+ * A `/w/` word that grades the restrictor right after it (`restrictor.degree`, very-and-slightly.md#grading-a-quality):
+ * a degree word, or a special number (`wruwul`, special-values.md#special-number-as-verb-and-adverb). Any other `/w/` word
+ * there is an occasion word of a `/w/` restrictor.
+ */
+export function gradesRestrictor(word: LexWord, inventory: FormInventory): boolean {
+  return word.pos === "w" && (word.family.kind === "number" || degreeWords(inventory).has(word.raw));
+}
+
+/**
  * A `/w/` word on a lexicon root that an `/h/` restrictor does not host: an occasion word, which goes before a `/w/`
  * restrictor only (restrictors.md#on-the-following-adjective-w). A degree word grades the restrictor, and a special number
  * (`wruwul`) is no lexicon root.

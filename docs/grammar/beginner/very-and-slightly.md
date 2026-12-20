@@ -36,7 +36,16 @@ Inbound links: npm run page-refs -- very-and-slightly.md
 English grades with words like *very* and *kind of*, and Ageben puts such a word in one of two places. A degree word in `/w/`, right before an adjective or adverb, grades a quality or how something is done. One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.
 
 ### Grading a quality {#grading-a-quality}
-<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). -->
+<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). Before a restrictor (`/h/` or `/w/`) it grades the restrictor as it grades an adverb: the restrictor's claim stands (`welazem hual` = always, very much so; `wamezem hal` still = never). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #grading-a-quality | rows 1a9d6c590ba4 | prose 8676a48f97a5 | first stamp by agent 2026-12-20
+rows: 1 (src/grammar/restrictors/core.ts)
+row restrictor.degree | placement | allowed
+  template: [clause] degree:w restrictor:h|w
+  also cites: very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, special-values.md#special-number-as-verb-and-adverb
+  accept: zazozon vowurol welazem hual.
+  teach: zazozon vowurol welazem hual.
+-->
 
 English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Five more fixed words go in the same place.
 
@@ -99,6 +108,14 @@ Each of the six also goes before an adverb, so you can grade how something is do
 > z-dog | [w-very | h-haste] | v-walk
 >
 > "A dog walks very hastily."
+
+A degree word also goes right before a [restrictor](restrictors.md#only-when-never-hal), on `/h/` or on `/w/`, and grades it as it grades an adverb: the restrictor's claim stands, and the degree word says how strongly. So `zazozon vowurol wamezem hal.` still says Azozon never walks, and `zazozon wamezem wal guzemel.` still says Azozon is never sleepy.
+
+> `zazozon vowurol welazem hual.`
+>
+> z-Azozon | v-walk | [w-very | h-always]
+>
+> "Azozon always walks, very much so."
 
 A degree word grades the word right after it, so you choose what to grade by where you put it. In the pair below, `welazem` comes before `gonumul` *angry* in the first sentence and before `hadurom` *hastily* in the second.
 

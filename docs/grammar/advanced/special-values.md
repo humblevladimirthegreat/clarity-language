@@ -323,6 +323,8 @@ The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *a
 
 With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely angry dog walks*.
 
+The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does: `zazozon vowurol wruwul hual.` is *Azozon almost always walks*, and `zazozon vowurol wrawul har.` is *Azozon hardly ever walks*.
+
 *Almost* can also be about your whole claim. A claim that holds all but a hair is stance, so the word goes on `/th/`: **`thruwul`** is *virtually* or *practically*, and **`thruwum`** is *more or less*. Compare this with *Azozon almost sits* above:
 
 > `zazozon thruwul vehohel.`

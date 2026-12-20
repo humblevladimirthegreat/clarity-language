@@ -13,6 +13,7 @@ import { tokenizeUtterance } from "../parse/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedJoin } from "../parse/scope.js";
+import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
@@ -382,6 +383,13 @@ export function addDetails(term: Term, details: Detail[]): void {
   term.details = [...(term.details ?? []), ...details];
 }
 
+/** A `/w/` word that grades the restrictor right after it (mark-context.ts `gradesRestrictor`), by the read's inventory. */
+export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
+  const inventory = here.ctx.options.tables?.inventory;
+  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the degree words by
+  return inventory ? gradesRestrictor(word, inventory) : word.pos === "w" && word.family.kind === "number";
+}
+
 /** A `/w/` word: a degree detail, or a frame with adjective reach (rule 2). */
 export function modifier(word: LexWord, here: Here, into: Detail): void {
   const aside = asideDetail(word, here);
@@ -395,8 +403,11 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
     const frame = frameOf(key, word, here);
     // A plain degree word right before a `/w/` feeling word (a sake word with its emotion tail) grades the feeling, its
     // sake frame, as on `/th/` (read.ts `frameDetails`), not the stimulus (feelings.md#feeling-strength, `sake.emotion`).
+    // A degree word or a special number right before a `/w/` restrictor grades the restrictor, its occasion frame, not the
+    // adjective (very-and-slightly.md#grading-a-quality, `restrictor.degree`); a `/w/` occasion word there is the restrictor's.
     const before = word.at === undefined ? undefined : word.at - 1;
-    const degree = frame.family === "sake" && frame.values["horizon"] && before !== undefined ? into.details?.find((d) => d.key === "slot:w" && d.kind === "degree" && d.words[0]?.at === before) : undefined;
+    const grades = (frame.family === "sake" && frame.values["horizon"]) || frame.key === "lexReading:restrictor:w";
+    const degree = grades && before !== undefined ? into.details?.find((d) => d.kind === "degree" && d.words[0]?.at === before && (frame.family === "sake" ? d.key === "slot:w" : gradesRestrictorHere(d.words[0]!, here))) : undefined;
     if (degree) {
       into.details = into.details!.filter((d) => d !== degree);
       if (!into.details.length) delete into.details;
