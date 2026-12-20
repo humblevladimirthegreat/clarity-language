@@ -210,8 +210,9 @@ function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, inventory
   if ("code" in value) {
     const { js, part } = bound(value.code);
     if ("capture" in part) return `shapeCode(${js})`;
-    if ("set" in part || "glyph" in part || "joined" in part) return js;
-    return unsupported(at, `the code of ${value.code}, which is no set, glyph, joined or capture`);
+    // A glyph class's letter, as a glyph's, is its text.
+    if ("set" in part || "glyph" in part || "joined" in part || ("letters" in part && Object.hasOwn(GLYPH_CLASS_TEXT, part.letters))) return js;
+    return unsupported(at, `the code of ${value.code}, which is no set, glyph, glyph class, joined or capture`);
   }
   if ("present" in value) return `(${bound(value.present).js} != null)`;
   if ("list" in value) {

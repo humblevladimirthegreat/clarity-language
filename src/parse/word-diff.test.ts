@@ -47,8 +47,10 @@ describe("the word grammar", () => {
   }
 
   // The choices whose order changes how a string is read (an order probe, 2026-12-19): the first choice of each rule,
-  // and `(ClusterRoot / ContentRoot)` in plainContent, which only long words tell apart.
-  const ORDERED = ["WritingNumberStem", "WritingMarker", "WritingCodeField", "WritingNumberBody", "WritingMantissa", "WritingPercent", "WritingDigitlessExp", "SpeechNumberStem", "SpeechDigitGroups", "SpeechCodeBody", "SpeechCodeField", "SpeechDigitGroup", "SpeechMantissa", "PoslessNumberStem", "PrefixedBody", "xWord", "citation", "RolePrefix", "NounEnding"].map((rule) => [rule, 0] as const);
+  // and `(ClusterRoot / ContentRoot)` in plainContent, which only long words tell apart. A rule of one row with a set
+  // part (`WritingMarker`, `WritingPercent`) has its first choice in the part, its members longest first; the spoken
+  // groups and code body are one row each, an optional with no choice.
+  const ORDERED = ["WritingNumberStem", "WritingMarker", "WritingCodeField", "WritingNumberBody", "WritingMantissa", "WritingPercent", "WritingDigitlessExp", "SpeechNumberStem", "SpeechCodeField", "SpeechDigitGroup", "SpeechMantissa", "PoslessNumberStem", "PrefixedBody", "xWord", "citation", "RolePrefix", "NounEnding"].map((rule) => [rule, 0] as const);
   for (const [rule, k] of [...ORDERED, ["plainContent", 1] as const]) {
     it(`reads a string otherwise with choice ${k} of ${rule} reversed`, () => {
       assert.equal(diffWordGrammars(source, reversed(rule, k), { rejections: false, limit: 1 }).differences.length, 1);

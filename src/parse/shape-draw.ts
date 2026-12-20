@@ -80,7 +80,7 @@ function drawPart(part: ShapePart, walk: Walk): string {
     case "root":
       return pick(walk, ROOT_VOWELS) + Array.from({ length: between(walk, 1, 3) }, () => pick(walk, letters()) + pick(walk, ROOT_VOWELS)).join("");
     case "body":
-      // A number body is drawn as the prefix stem: by its rows, or by its samples while it is hand-written.
+      // A number body is drawn as the prefix stem, by its rows.
       return drawPart({ shape: "PoslessNumberStem" }, walk);
     case "rest":
       return Array.from({ length: between(walk, 1, 3) }, () => pick(walk, letters())).join("");

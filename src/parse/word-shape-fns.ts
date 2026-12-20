@@ -1,8 +1,8 @@
-// The named functions of the word shapes (grammar-tables.md#shape-terms): what a shape's `check` part tests and a
-// `fn` field value computes, where no part or field can state it, and the rules of the word grammar that stay
-// hand-written, held as the functions that stay are (grammar-tables.md#functions-that-stay): a key, its code, and one
-// line on why it stays code. A shape names a key; the shape check (src/grammar/check-word-shape.ts) fails a name that
-// is no key.
+// The named functions of the word shapes (grammar-tables.md#shape-terms): what a shape's `check` part tests, a `fn`
+// field value computes and a `rewrite` makes of an analysis, where no part or field can state it, and the rules of the
+// word grammar that stay hand-written, held as the functions that stay are (grammar-tables.md#functions-that-stay): a
+// key, its code, and one line on why it stays code. A shape names a key; the shape check
+// (src/grammar/check-word-shape.ts) fails a name that is no key.
 import { FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { DEFAULT_WORD_PARSER } from "./word.js";
 
@@ -15,7 +15,7 @@ export type PartSpans = Readonly<Record<string, { from: number; to: number }>>;
  * - `ends`, for a rule of `src/parse/word.peggy` that stays hand-written, which a `shape` part names by the rule's own
  *   name (the key): where the rule, started at `from`, ends; and `samples`, texts of it for the strings drawn from a
  *   shape;
- * - neither, for a field's `fn`: the code of the word grammar's template computes it.
+ * - neither, for a field's `fn` or a shape's `rewrite`: the code of the word grammar's template computes it.
  */
 export type WordShapeFn = {
   why: string;
@@ -110,13 +110,19 @@ function tableForms(name: string): Readonly<Record<string, string>> {
 // The endings a join takes under hosted `bl-`, by job: a resume, a concrete or abstract one, or a stand-in coda.
 const BL_JOIN_ENDINGS: readonly string[] = (["resume", "concrete", "abstract", "standInLocked", "standInOpen", "standInNamed", "standInBack"] as const).map((job) => tableForms("parser.WORD_ENDING_CONSTRUCTIONS")[job]!);
 
-const NUMBER_BODY = "the number body, story forms-number-shapes's: its 22 rules stay hand-written in the template until their rows are written";
+/** The written label, which opens a written code (`_b`); a code body after anything else is spoken. */
+const WRITTEN_LABEL = tableForms("form.writtenMarker")["label"]!;
+
+/** The whitespace the frame's `WS` reads, as the template writes it. */
+const WHITESPACE = /^[ \t\n\r]+/;
 
 /** The named functions, by key. */
 export const WORD_SHAPE_FNS: Readonly<Record<string, WordShapeFn>> = {
-  WritingNumberStem: { why: NUMBER_BODY, samples: ["+3", "#2", "-1.5", "+e3", "#-", "_b", "_#1,2", "+3%"], ends: (text, from) => ruleEnds("WritingNumberStem", text, from) },
-  SpeechNumberStem: { why: NUMBER_BODY, samples: ["rage", "robado", "ruba", "rawage", "rebu"], ends: (text, from) => ruleEnds("SpeechNumberStem", text, from) },
-  PoslessNumberStem: { why: NUMBER_BODY, samples: ["rage", "robado", "rawage", "rubaye"], ends: (text, from) => ruleEnds("PoslessNumberStem", text, from) },
+  EOF: { why: "the end of input, a rule of the template's frame that no row states: a number body or a code may stop before a plural at the end of input, which the word's end (`WordEnd`) is not", samples: [""], ends: (text, from) => (from === text.length ? [from] : []) },
+  WS: { why: "whitespace, a rule of the template's frame that no row states: a number body or a code may stop before a space, as a word in a run of words does", samples: [" "], ends: (text, from) => {
+    const run = WHITESPACE.exec(text.slice(from));
+    return run ? [from + run[0].length] : [];
+  } },
   BracketedPayload: { why: "a span's payload is opaque text: any character, nested by bracket pairs, skipping `<>` islands, closed by a close-all `|`, which needs any-character matching and lookahead over character sequences that no part is", samples: ["[azozon]", "(hugowul)", "<Bob>", "[a [b]]", "[a <]> b]", "[azozon |]", "(a |]"], ends: (text, from) => ruleEnds("BracketedPayload", text, from) },
   ForeignPayload: { why: "a foreign payload is any text up to `>`, which needs any-character matching that no part is", samples: ["Bob", "", "New York"], ends: (text, from) => ruleEnds("ForeignPayload", text, from) },
   hookCompound: { why: "the root's end is found by trying each extra-noun hook from the word's end (`splitHookCompound`), and a root part is greedy, so no sequence of parts finds it; the analysis is what the function returns", samples: ["erulal", "abamuel", "erulalx"], ends: (text, from) => ruleEnds("hookCompound", text, from) },
@@ -145,6 +151,19 @@ export const WORD_SHAPE_FNS: Readonly<Record<string, WordShapeFn>> = {
       return !!stem && (hasBody(stem) || partText(text, parts, "mark") === "=");
     },
   },
+  codeFieldsOk: {
+    why: "a separator stands only between two digits or two letters, so it compares the characters on either side of each separator",
+    // The code body as the default grammar reads it: written after the written label, else spoken; the check passes
+    // where the rule, with its own `codeFieldsOk`, reads the part's whole span.
+    test: (text, _at, parts) => {
+      const span = parts["fields"];
+      if (!span) throw new Error("word shape check: codeFieldsOk reads the part fields, which has not been read");
+      const rule = text.slice(span.from - WRITTEN_LABEL.length, span.from) === WRITTEN_LABEL ? "WritingCodeBody" : "SpeechCodeBody";
+      return grammarRead(rule, text, span.from)?.end === span.to;
+    },
+  },
+  foldDigitlessTail: { why: "a `0` or `1` mantissa, or a hyperbole's mantissa, folds into the digitless exponent, which rewrites the analysis by its values" },
+  foldBareExponent: { why: "a lone exponent group becomes the digitless-exponent body" },
   numericBodyOk: {
     why: "refuses the open cells of the numeric-prefix body (marker against exponent, decimal and percent): a test across several fields of the parsed stem",
     test: (text, _at, parts) => {

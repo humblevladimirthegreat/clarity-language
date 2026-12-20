@@ -87,15 +87,12 @@
     return form.charAt(form.length - 1);
   }
 
-  // The written marker of a spoken one, by the spoken marker's job (number-markers.md#body).
-  const WRITTEN_MARKERS = {
-    plus: "+", minus: "-", rank: "#", rankFromEnd: "#-", label: "_", labelRank: "_", negativeLabel: "_-", errorBound: "+-",
-  };
-
   // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
   // any marker, and any mantissa, several digits or a decimal, on a hyperbole's marker `+`, `-`, `#` (`gewa` = `3e`,
-  // `bayebawa` = `1.1e`; special-values.md#hyperbole).
-function foldDigitlessTail(stem, digitless) {
+  // `bayebawa` = `1.1e`; special-values.md#hyperbole). A number stem's rewrite (src/parse/word-shape-fns.ts): it takes
+  // the stem its row's fields give and returns it.
+function foldDigitlessTail(stem) {
+  const digitless = stem.digitlessExp;
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
   const zeroOrOne = only && Object.keys(only).length === 1 && (only.mantissa === "0" || only.mantissa === "1");
   const hyperbole =
@@ -104,7 +101,8 @@ function foldDigitlessTail(stem, digitless) {
   if ((zeroOrOne || hyperbole) && (digitless === "e" || digitless === "e-")) {
     stem.groups = [];
     stem.digitlessExp = only.mantissa + digitless;
-  } else stem.digitlessExp = digitless;
+  }
+  return stem;
 }
 
 // A code's fields (number-markers.md#letter-codes): no comma, spoken `the`, stands between a letter and a digit, in
@@ -149,16 +147,19 @@ function numericBodyOk(stem) {
   return true;
 }
 
-// A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`).
+// A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`), on a stem with no digitless exponent
+// of its own. A number stem's rewrite (src/parse/word-shape-fns.ts): it takes the stem and returns it.
 function foldBareExponent(stem) {
+  if (stem.digitlessExp) return stem;
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
-  if (!only || !only.exponentSign || only.exponentDigits === undefined || only.percent || only.decimal) return;
+  if (!only || !only.exponentSign || only.exponentDigits === undefined || only.percent || only.decimal) return stem;
   const exp = (only.exponentSign === "wa" ? "e" : "e-") + only.exponentDigits;
   const keys = Object.keys(only).filter((k) => k !== "hasJa");
   if (keys.length === 2) {
     stem.groups = [];
     stem.digitlessExp = exp;
   }
+  return stem;
 }
 
   // `^@` is the span's **-ln** (one thing the name applies to), `@` its **-n**, `~` its **-m** (spans.md#when-required).
@@ -167,14 +168,6 @@ function foldBareExponent(stem) {
     if (marks && marks.includes("@")) return "n";
     if (marks && marks.includes("~")) return "m";
     return "l";
-  }
-
-  function compactGroup(group) {
-    const out = {};
-    for (const [key, value] of Object.entries(group)) {
-      if (value !== undefined && value !== null && value !== false && value !== "") out[key] = value;
-    }
-    return out;
   }
 
   // generated: forms EXTRA_NOUN_HOOKS
@@ -228,8 +221,6 @@ EOF = !.
 
 WordEnd = &(WS / EOF)
 
-NumberBodyEnd = &(Ending / PluralSuffix EOF / WS / EOF)
-
 // A PoS-less number stem alone, with no numericBodyOk test: the word-shape matcher reads a rejected body with it.
 probe_numberStem = s:PoslessNumberStem EOF { return s; }
 
@@ -268,254 +259,10 @@ RoundChar
 OpaqueIsland
   = "<" p:$((!">" .)*) ">" { return "<" + p + ">"; }
 
-// ── The number body (writing + speech), hand-written until its rows are written ─────
-
-// Writing-style number stem (mantissa, then exponent — opposite of speech)
-WritingNumberStem
-  // The marker branch comes first, so the negative label `_-` is not read as a code `_`.
-  = marker:WritingMarker body:WritingNumberBody? {
-      const stem = { marker, groups: body && body.groups ? body.groups : [] };
-      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
-      return stem;
-    }
-  / "_" "#" body:WritingNumberBody? {
-      // Calendar-ordinal date (numbers.md § Time): fields read day, month, year.
-      const stem = { marker: "_", calendarOrdinal: true, groups: body && body.groups ? body.groups : [] };
-      if (body && body.digitlessExp) stem.digitlessExp = body.digitlessExp;
-      return stem;
-    }
-  / "_" body:WritingCodeBody? {
-      return { marker: "_", groups: body || [] };
-    }
-
-WritingMarker
-  = "_-" / "+-" / "#-" / "#" / "+" / "-"
-
-// A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
-// always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
-WritingCodeBody
-  = head:WritingCodeField tail:("," f:WritingCodeField { return f; })* &(PluralSuffix EOF / WS / EOF)
-    &{ return codeFieldsOk([head, ...tail]); } {
-      return [head, ...tail];
-    }
-
-WritingCodeField
-  = m:WritingMantissa !CodeLetter { return compactGroup({ mantissa: m.digits, decimal: m.decimal }); }
-  // After the point a code holds letters, as a field after a comma does (`_101.9vm`); a count keeps digits.
-  / chars:$(Digit* "." (CodeLetter / Digit)+) { return { code: chars }; }
-  / chars:$((CodeLetter / Digit)+) { return { code: chars }; }
-
-// generated: forms CodeLetter
-CodeLetter
-  = "th" { return "th"; }
-  / "b" { return "b"; }
-  / "d" { return "d"; }
-  / "g" { return "g"; }
-  / "h" { return "h"; }
-  / "z" { return "z"; }
-  / "v" { return "v"; }
-  / "r" { return "r"; }
-  / "l" { return "l"; }
-  / "n" { return "n"; }
-  / "m" { return "m"; }
-  / "w" { return "w"; }
-  / "y" { return "y"; }
-  / "u" { return "u"; }
-  / "a" { return "a"; }
-  / "o" { return "o"; }
-  / "e" { return "e"; }
-// /generated
-
-WritingNumberBody
-  = digitless:WritingDigitlessExp NumberBodyEnd {
-      return { groups: [], digitlessExp: digitless };
-    }
-  / head:WritingDigitGroup tail:("," g:WritingDigitGroup { return g; })* digitless:WritingDigitlessExp? NumberBodyEnd {
-      const out = { groups: [head, ...tail] };
-      if (digitless) out.digitlessExp = digitless;
-      return out;
-    }
-
-WritingDigitGroup
-  = mantissa:WritingMantissa exp:WritingExponent? percent:WritingPercent? {
-      return compactGroup({
-        mantissa: mantissa.digits,
-        decimal: mantissa.decimal,
-        exponentSign: exp && exp.sign,
-        exponentDigits: exp && exp.digits,
-        percent,
-      });
-    }
-  / exp:WritingExponent percent:WritingPercent? {
-      return compactGroup({
-        exponentSign: exp.sign,
-        exponentDigits: exp.digits,
-        percent,
-      });
-    }
-  / percent:WritingPercent {
-      return compactGroup({ percent });
-    }
-
-WritingExponent
-  = "e-" digits:Digit+ { return { sign: "wu", digits: digits.join("") }; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "e" digits:Digit+ { return { sign: "wa", digits: digits.join("") }; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-
-WritingMantissa
-  = int:Digit+ "." frac:Digit+ {
-      return { digits: int.join("") + "." + frac.join(""), decimal: true };
-    }
-  / int:Digit+ "." {
-      return { digits: int.join("") + ".", decimal: true };
-    }
-  / "." frac:Digit+ {
-      return { digits: "." + frac.join(""), decimal: true };
-    }
-  / digits:Digit+ {
-      return { digits: digits.join("") };
-    }
-
-WritingPercent
-  = "%*" { return "yu"; }
-  / "%" { return "yo"; }
-
-WritingDigitlessExp
-  = "0e-" { return "0e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "0e" { return "0e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "1e-" { return "1e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "1e" { return "1e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "e-" digits:Digit+ { return "e-" + digits.join(""); } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "e-" { return "e-"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "e" digits:Digit+ { return "e" + digits.join(""); } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-  / "e" { return "e"; } // form: the written exponent letter of a numeral is a glyph, as a digit is (number-markers.md)
-
-Digit = [0-9]
-
-// Speech-style: PoS + r + V + groups + ending. Marker normalizes to writing glyphs.
-// A label opens a spoken code only when no longer marker starts there: an inventory may spell the label as the
-// start of another marker (the label `ro` beside the rank `roe`), which the label alternative would cut short.
-SpeechNumberStem
-  = !(m:SpeechMarker &{ return m !== "label"; }) LabelMarker !BackVowel body:SpeechCodeBody {
-      return { marker: "_", groups: body };
-    }
-  / marker:SpeechMarker body:SpeechDigitGroups
-    digitless:SpeechDigitlessTail? {
-      const stem = { marker: WRITTEN_MARKERS[marker], groups: body.groups };
-      if (marker === "labelRank") stem.calendarOrdinal = true;
-      if (digitless) foldDigitlessTail(stem, digitless);
-      else foldBareExponent(stem);
-      return stem;
-    }
-
-// Groups after the first are opened by the separator `the` (digitless-exponents.md#group-separator).
-SpeechDigitGroups
-  = head:SpeechDigitGroup tail:(GroupSeparator g:SpeechDigitGroup { return g; })* {
-      return { groups: [head, ...tail] };
-    }
-  / "" { return { groups: [] }; }
-
-// A spoken code: one syllable per character, fields split by `the`. A vowel character follows a break `'`.
-SpeechCodeBody
-  = head:SpeechCodeField tail:(GroupSeparator f:SpeechCodeField { return f; })* &{ return codeFieldsOk([head, ...tail]); } { return [head, ...tail]; }
-  / "" { return []; }
-
-SpeechCodeField
-  = m:SpeechMantissa !SpeechCodeLetter { return compactGroup({ mantissa: m.digits, decimal: m.decimal }); }
-  // After `ye` a code holds letters (`grebamobayenavemel`), as the written field after its point does.
-  / int:SpeechDigitSeq? DecimalPoint frac:(SpeechCodeLetter / SpeechDigitSyllable)+ {
-      return { code: (int || "") + "." + frac.join("") };
-    }
-  / chars:(SpeechCodeLetter / SpeechDigitSyllable)+ { return { code: chars.join("") }; }
-
-// A letter of a spoken code: its letter name, or a vowel after a break `'` (letter-names.md#letter-names).
-SpeechCodeLetter
-  = LetterName
-  / "'" v:Vowel { return v; }
-
-SpeechDigitGroup
-  = sign:ExponentSign expDigits:SpeechDigitSeq ExponentEnd mantissa:SpeechMantissa percent:SpeechPercent? {
-      return compactGroup({
-        exponentSign: sign,
-        exponentDigits: expDigits,
-        mantissa: mantissa.digits,
-        decimal: mantissa.decimal,
-        hasJa: true,
-        percent,
-      });
-    }
-  / sign:ExponentSign expDigits:SpeechDigitSeq percent:SpeechPercent? {
-      return compactGroup({
-        exponentSign: sign,
-        exponentDigits: expDigits,
-        percent,
-      });
-    }
-  / mantissa:SpeechMantissa percent:SpeechPercent? {
-      return compactGroup({
-        mantissa: mantissa.digits,
-        decimal: mantissa.decimal,
-        percent,
-      });
-    }
-
-SpeechMantissa
-  = int:SpeechDigitSeq DecimalPoint frac:SpeechDigitSeq {
-      return { digits: int + "." + frac, decimal: true };
-    }
-  / DecimalPoint frac:SpeechDigitSeq {
-      return { digits: "." + frac, decimal: true };
-    }
-  / digits:SpeechDigitSeq {
-      return { digits };
-    }
-
-// generated: forms SpeechPercent
-SpeechPercent
-  = "yu" { return "yu"; }
-  / "yo" { return "yo"; }
-// /generated
-
-// The digits of a run of digit syllables.
-SpeechDigitSeq
-  = syll:SpeechDigitSyllable+ { return syll.join(""); }
-
-// generated: forms SpeechDigitSyllable
-SpeechDigitSyllable
-  = "mo" { return "0"; }
-  / "ba" { return "1"; }
-  / "do" { return "2"; }
-  / "ge" { return "3"; }
-  / "hu" { return "4"; }
-  / "za" { return "5"; }
-  / "vo" { return "6"; }
-  / "re" { return "7"; }
-  / "lu" { return "8"; }
-  / "na" { return "9"; }
-// /generated
-
-// After the marker: an exponent sign alone, or the digit 0 or 1 and a sign (zero×exp / hyperbole).
-SpeechDigitlessTail
-  = digit:DigitZeroOrOne? sign:ExponentSign { return (digit || "") + (sign === "wa" ? "e" : "e-"); }
-
-// PoS-less number stem (numeric prefix left half). Spelled CV only:
-// shorthand (`+3`, `#e`) is for free numbers, never inside a numeric prefix. The stacked markers `ua` (±) and `oe`
-// (calendar ordinal) give no prefix (unassigned-reserved.md#numeric-prefixes).
-PoslessNumberStem
-  = !(m:SpeechMarker &{ return m !== "label"; }) LabelMarker !BackVowel body:SpeechCodeBody {
-      return { marker: "_", groups: body };
-    }
-  / marker:SpeechMarker &{ return marker !== "errorBound" && marker !== "labelRank"; } body:SpeechDigitGroups
-    digitless:SpeechDigitlessTail? {
-      const stem = { marker: WRITTEN_MARKERS[marker], groups: body.groups };
-      if (digitless) foldDigitlessTail(stem, digitless);
-      else foldBareExponent(stem);
-      return stem;
-    }
-
 // ── Generated from the shape rows (src/grammar/shape-rows.ts) ──────────────────
 
-// Every rule of the shape rows, each row as the alternative it mirrors, then the probes the ambiguity checker reads
-// (src/parse/word-shape-rules.ts); `npm run grammar-sets -- --write` writes them.
+// Every rule of the shape rows, the number body's among them, each row as one alternative, then the probes the
+// ambiguity checker reads (src/parse/word-shape-rules.ts); `npm run grammar-sets -- --write` writes them.
 // generated: shapes
 Word
   = word:writingSpan
@@ -540,14 +287,10 @@ WritingMarks
     { return marks; }
 
 freeNumber
-  = role:RolePrefix mark:WritingEndingMark? stem:WritingNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix?
+  = role:RolePrefix mark:("~" / "@" / "=")? stem:WritingNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix?
     { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
-  / role:RolePrefix mark:WritingEndingMark? stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
+  / role:RolePrefix mark:("~" / "@" / "=")? stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
     { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending)], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
-
-WritingEndingMark
-  = mark:("~" / "@" / "=")
-    { return mark; }
 
 hook
   = form:HookForm WordEnd
@@ -710,10 +453,150 @@ CitedCompound
     { return body; }
 
 numberCitation
-  = mark:WritingEndingMark? stem:WritingNumberStem &{ return citedNumberHasBody(stem, mark); } ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix? WordEnd
+  = mark:("~" / "@" / "=")? stem:WritingNumberStem &{ return citedNumberHasBody(stem, mark); } ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix? WordEnd
     { return shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]); }
   / stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
     { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem]]); }
+
+WritingNumberStem
+  = marker:WritingMarker body:WritingNumberBody?
+    { return foldDigitlessTail(shapeFields([["marker", marker], ["groups", (shapeGiven(body, "groups") ?? [])], ["digitlessExp", shapeGiven(body, "digitlessExp")]])); }
+  / label:("_") ("#") body:WritingNumberBody?
+    { return shapeFields([["marker", label], ["calendarOrdinal", true], ["groups", (shapeGiven(body, "groups") ?? [])], ["digitlessExp", shapeGiven(body, "digitlessExp")]]); }
+  / label:("_") body:WritingCodeBody?
+    { return shapeFields([["marker", label], ["groups", (body ?? [])]]); }
+
+WritingMarker
+  = marker:("_-" / "+-" / "#-" / "#" / "+" / "-")
+    { return marker; }
+
+WritingCodeBody
+  = fields:(WritingCodeField|1.., ","|) &(PluralSuffix EOF / WS / EOF) &{ return codeFieldsOk(fields); }
+    { return fields; }
+
+WritingCodeField
+  = m:WritingMantissa !("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; })
+    { return shapeFields([["mantissa", shapeGiven(m, "digits")], ["decimal", shapeGiven(m, "decimal")]]); }
+  / chars:((Digit* "." (("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; }) / Digit)+))
+    { return shapeFields([["code", shapeCode(chars)]]); }
+  / chars:((("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; }) / Digit)+)
+    { return shapeFields([["code", shapeCode(chars)]]); }
+
+WritingNumberBody
+  = digitless:WritingDigitlessExp NumberBodyEnd
+    { return shapeFields([["groups", []], ["digitlessExp", digitless]]); }
+  / groups:(WritingDigitGroup|1.., ","|) digitless:WritingDigitlessExp? NumberBodyEnd
+    { return shapeFields([["groups", groups], ["digitlessExp", digitless]]); }
+
+WritingDigitGroup
+  = mantissa:WritingMantissa exp:WritingExponent? percent:WritingPercent?
+    { return shapeFields([["mantissa", shapeGiven(mantissa, "digits")], ["decimal", shapeGiven(mantissa, "decimal")], ["exponentSign", shapeGiven(exp, "sign")], ["exponentDigits", shapeGiven(exp, "digits")], ["percent", percent]]); }
+  / exp:WritingExponent percent:WritingPercent?
+    { return shapeFields([["exponentSign", shapeGiven(exp, "sign")], ["exponentDigits", shapeGiven(exp, "digits")], ["percent", percent]]); }
+  / percent:WritingPercent
+    { return shapeFields([["percent", percent]]); }
+
+WritingExponent
+  = sign:("e-" { return "e-"; }) digits:(Digit+)
+    { return shapeFields([["sign", ({"e-":"wu"})[sign]], ["digits", shapeCode(digits)]]); }
+  / sign:("e" { return "e"; }) digits:(Digit+)
+    { return shapeFields([["sign", ({"e":"wa"})[sign]], ["digits", shapeCode(digits)]]); }
+
+WritingMantissa
+  = digits:((Digit+ "." Digit+))
+    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+  / digits:((Digit+ "."))
+    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+  / digits:(("." Digit+))
+    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+  / digits:(Digit+)
+    { return shapeFields([["digits", shapeCode(digits)]]); }
+
+WritingPercent
+  = percent:("%*" / "%")
+    { return ({"%*":"yu","%":"yo"})[percent]; }
+
+WritingDigitlessExp
+  = exp:("0e-" / "0e" / "1e-" / "1e")
+    { return exp; }
+  / sign:("e-" { return "e-"; }) digits:(Digit+)
+    { return shapeConcat([sign, shapeCode(digits)]); }
+  / sign:("e-" { return "e-"; })
+    { return sign; }
+  / sign:("e" { return "e"; }) digits:(Digit+)
+    { return shapeConcat([sign, shapeCode(digits)]); }
+  / sign:("e" { return "e"; })
+    { return sign; }
+
+Digit
+  = digit:[0-9]
+    { return digit; }
+
+NumberBodyEnd
+  = &(("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) / PluralSuffix EOF / WS / EOF)
+    { return shapeFields([]); }
+
+SpeechNumberStem
+  = !(m:("ruo" { return "ruo"; } / "roe" { return "roe"; } / "rue" { return "rue"; } / "rua" { return "rua"; } / "ra" { return "ra"; } / "ru" { return "ru"; } / "ro" { return "ro"; } / "re" { return "re"; }) &{ return !["re"].includes(m); } { return { m: m }; }) label:("re" { return "re"; }) !("o" { return "o"; }) body:SpeechCodeBody
+    { return shapeFields([["marker", ({"re":"_"})[label]], ["groups", body]]); }
+  / marker:("ruo" { return "ruo"; } / "roe" { return "roe"; } / "rue" { return "rue"; } / "rua" { return "rua"; } / "ra" { return "ra"; } / "ru" { return "ru"; } / "ro" { return "ro"; } / "re" { return "re"; }) body:SpeechDigitGroups digitless:SpeechDigitlessTail?
+    { return foldBareExponent(foldDigitlessTail(shapeFields([["marker", ({"ruo":"#-","roe":"_","rue":"_-","rua":"+-","ra":"+","ru":"-","ro":"#","re":"_"})[marker]], ["groups", body], ["calendarOrdinal", ({"roe":true})[marker]], ["digitlessExp", digitless]]))); }
+
+SpeechDigitGroups
+  = groups:(SpeechDigitGroup|1.., ("the" { return "the"; })|)?
+    { return (groups ?? []); }
+
+SpeechCodeBody
+  = _g1:(fields:(SpeechCodeField|1.., ("the" { return "the"; })|) &{ return codeFieldsOk(fields); } { return { fields: fields }; })?
+    { return (_g1?.fields ?? []); }
+
+SpeechCodeField
+  = m:SpeechMantissa !SpeechCodeLetter
+    { return shapeFields([["mantissa", shapeGiven(m, "digits")], ["decimal", shapeGiven(m, "decimal")]]); }
+  / int:SpeechDigitSeq? ("ye" { return "ye"; }) frac:((SpeechCodeLetter / SpeechDigitSyllable)+)
+    { return shapeFields([["code", shapeConcat([int, ".", shapeCode(frac)])]]); }
+  / chars:((SpeechCodeLetter / SpeechDigitSyllable)+)
+    { return shapeFields([["code", shapeCode(chars)]]); }
+
+SpeechCodeLetter
+  = name:("tho" { return "tho"; } / "bu" { return "bu"; } / "de" { return "de"; } / "go" { return "go"; } / "ha" { return "ha"; } / "zu" { return "zu"; } / "ve" { return "ve"; } / "ro" { return "ro"; } / "la" { return "la"; } / "nu" { return "nu"; } / "me" { return "me"; } / "wa" { return "wa"; } / "yu" { return "yu"; })
+    { return ({"tho":"th","bu":"b","de":"d","go":"g","ha":"h","zu":"z","ve":"v","ro":"r","la":"l","nu":"n","me":"m","wa":"w","yu":"y"})[name]; }
+  / ("'") vowel:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; })
+    { return vowel; }
+
+SpeechDigitGroup
+  = sign:("wa" { return "wa"; } / "wu" { return "wu"; }) expDigits:SpeechDigitSeq ("ya" { return "ya"; }) mantissa:SpeechMantissa percent:("yu" { return "yu"; } / "yo" { return "yo"; })?
+    { return shapeFields([["exponentSign", sign], ["exponentDigits", expDigits], ["mantissa", shapeGiven(mantissa, "digits")], ["decimal", shapeGiven(mantissa, "decimal")], ["hasJa", true], ["percent", percent]]); }
+  / sign:("wa" { return "wa"; } / "wu" { return "wu"; }) expDigits:SpeechDigitSeq percent:("yu" { return "yu"; } / "yo" { return "yo"; })?
+    { return shapeFields([["exponentSign", sign], ["exponentDigits", expDigits], ["percent", percent]]); }
+  / mantissa:SpeechMantissa percent:("yu" { return "yu"; } / "yo" { return "yo"; })?
+    { return shapeFields([["mantissa", shapeGiven(mantissa, "digits")], ["decimal", shapeGiven(mantissa, "decimal")], ["percent", percent]]); }
+
+SpeechMantissa
+  = int:SpeechDigitSeq ("ye" { return "ye"; }) frac:SpeechDigitSeq
+    { return shapeFields([["digits", shapeConcat([int, ".", frac])], ["decimal", true]]); }
+  / ("ye" { return "ye"; }) frac:SpeechDigitSeq
+    { return shapeFields([["digits", shapeConcat([".", frac])], ["decimal", true]]); }
+  / digits:SpeechDigitSeq
+    { return shapeFields([["digits", digits]]); }
+
+SpeechDigitSeq
+  = digits:(SpeechDigitSyllable+)
+    { return shapeCode(digits); }
+
+SpeechDigitSyllable
+  = digit:("mo" { return "mo"; } / "ba" { return "ba"; } / "do" { return "do"; } / "ge" { return "ge"; } / "hu" { return "hu"; } / "za" { return "za"; } / "vo" { return "vo"; } / "re" { return "re"; } / "lu" { return "lu"; } / "na" { return "na"; })
+    { return ({"mo":"0","ba":"1","do":"2","ge":"3","hu":"4","za":"5","vo":"6","re":"7","lu":"8","na":"9"})[digit]; }
+
+SpeechDigitlessTail
+  = digit:("mo" { return "mo"; } / "ba" { return "ba"; })? sign:("wa" { return "wa"; } / "wu" { return "wu"; })
+    { return shapeConcat([({"mo":"0","ba":"1"})[digit], ({"wa":"e","wu":"e-"})[sign]]); }
+
+PoslessNumberStem
+  = !(m:("ruo" { return "ruo"; } / "roe" { return "roe"; } / "rue" { return "rue"; } / "rua" { return "rua"; } / "ra" { return "ra"; } / "ru" { return "ru"; } / "ro" { return "ro"; } / "re" { return "re"; }) &{ return !["re"].includes(m); } { return { m: m }; }) label:("re" { return "re"; }) !("o" { return "o"; }) body:SpeechCodeBody
+    { return shapeFields([["marker", ({"re":"_"})[label]], ["groups", body]]); }
+  / marker:("ruo" { return "ruo"; } / "roe" { return "roe"; } / "rue" { return "rue"; } / "rua" { return "rua"; } / "ra" { return "ra"; } / "ru" { return "ru"; } / "ro" { return "ro"; } / "re" { return "re"; }) &{ return !["roe","rua"].includes(marker); } body:SpeechDigitGroups digitless:SpeechDigitlessTail?
+    { return foldBareExponent(foldDigitlessTail(shapeFields([["marker", ({"ruo":"#-","roe":"_","rue":"_-","rua":"+-","ra":"+","ru":"-","ro":"#","re":"_"})[marker]], ["groups", body], ["digitlessExp", digitless]]))); }
 
 RolePrefix
   = pos:("b" { return "b"; }) ("l" { return "l"; })
@@ -849,18 +732,7 @@ GeneratedHookedJoinHook
   / "o" { return "ol"; }
 // /generated
 
-// ── Lexical primitives ──────────────────────────────────────────────────────
-
-// generated: forms Ending
-Ending
-  = "rl" { return "rl"; }
-  / "rm" { return "rm"; }
-  / "rn" { return "rn"; }
-  / "l" { return "l"; }
-  / "m" { return "m"; }
-  / "n" { return "n"; }
-  / "r" { return "r"; }
-// /generated
+// ── Lexical primitives, the letters a hook compound reads (src/parse/word-blocks.ts) ──────
 
 // generated: forms Onset
 Onset
@@ -878,78 +750,10 @@ Onset
   / "r" { return "r"; }
 // /generated
 
-// ── Generated parts (src/parse/word-blocks.ts) ─────────────────────────────────
-
 // generated: forms Vowel
 Vowel
   = "a" { return "a"; }
   / "e" { return "e"; }
   / "o" { return "o"; }
   / "u" { return "u"; }
-// /generated
-
-// generated: forms BackVowel
-BackVowel
-  = "o" { return "o"; }
-// /generated
-
-// generated: forms LetterName
-LetterName
-  = "tho" { return "th"; }
-  / "bu" { return "b"; }
-  / "de" { return "d"; }
-  / "go" { return "g"; }
-  / "ha" { return "h"; }
-  / "zu" { return "z"; }
-  / "ve" { return "v"; }
-  / "ro" { return "r"; }
-  / "la" { return "l"; }
-  / "nu" { return "n"; }
-  / "me" { return "m"; }
-  / "wa" { return "w"; }
-  / "yu" { return "y"; }
-// /generated
-
-// generated: forms DigitZeroOrOne
-DigitZeroOrOne
-  = "mo" { return "0"; }
-  / "ba" { return "1"; }
-// /generated
-
-// generated: forms SpeechMarker
-SpeechMarker
-  = "ruo" { return "rankFromEnd"; }
-  / "roe" { return "labelRank"; }
-  / "rue" { return "negativeLabel"; }
-  / "rua" { return "errorBound"; }
-  / "ra" { return "plus"; }
-  / "ru" { return "minus"; }
-  / "ro" { return "rank"; }
-  / "re" { return "label"; }
-// /generated
-
-// generated: forms LabelMarker
-LabelMarker
-  = "re" { return "re"; }
-// /generated
-
-// generated: forms ExponentSign
-ExponentSign
-  = "wa" { return "wa"; }
-  / "wu" { return "wu"; }
-// /generated
-
-// generated: forms ExponentEnd
-ExponentEnd
-  = "ya" { return "ya"; }
-// /generated
-
-// generated: forms DecimalPoint
-DecimalPoint
-  = "ye" { return "ye"; }
-// /generated
-
-// generated: forms GroupSeparator
-GroupSeparator
-  = "the" { return "the"; }
 // /generated
