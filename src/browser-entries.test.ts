@@ -21,6 +21,12 @@ const aliases = [...config.matchAll(/'(@[\w-]+)':\s*`\$\{srcDir\}\/([\w./-]+\.ts
   ([, alias, file]) => [alias!, join(root, "src", file!)] as const,
 );
 
+/**
+ * Modules the site will bundle that no alias names yet, checked as entries all the same: the structure highlighting,
+ * which the Inspect page will load (docs/meta/structure-highlighting.md).
+ */
+const UNALIASED = ["src/highlight/index.ts"].map((file) => [file, join(root, file)] as const);
+
 /** Modules for tools and tests only, which no entry may reach: the word grammar built by `peggy` in memory. */
 const DEV_ONLY = ["src/parse/word-grammar.ts"];
 
@@ -32,7 +38,7 @@ describe("browser entries", () => {
     for (const alias of ["@parse-browser", "@interpret-browser"]) assert.ok(names.includes(alias), `${alias} not found in ${names.join(", ")}`);
   });
 
-  for (const [alias, entry] of aliases) {
+  for (const [alias, entry] of [...aliases, ...UNALIASED]) {
     it(`${alias} (${relative(root, entry)}) bundles for the browser with no Node import`, async () => {
       let errors: Message[] = [];
       let inputs: string[] = [];

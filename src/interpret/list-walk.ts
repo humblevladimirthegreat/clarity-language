@@ -22,8 +22,8 @@ export type Part =
   | { kind: "frame"; frame: Frame }
   | { kind: "stance"; list: StanceList };
 
-const readingPart = (reading: Reading): Part => ({ kind: "reading", reading });
-const termPart = (term: Term, role: string | undefined): Part => ({ kind: "term", term, role });
+export const readingPart = (reading: Reading): Part => ({ kind: "reading", reading });
+export const termPart = (term: Term, role: string | undefined): Part => ({ kind: "term", term, role });
 const detailPart = (detail: Detail): Part => ({ kind: "detail", detail });
 const framePart = (frame: Frame): Part => ({ kind: "frame", frame });
 
@@ -115,13 +115,16 @@ export function partHolds(part: Part): Part[] {
 const partObject = (part: Part): object =>
   part.kind === "reading" ? part.reading : part.kind === "term" ? part.term : part.kind === "detail" ? part.detail : part.kind === "frame" ? part.frame : part.list;
 
-/** Every part under the given parts, depth first in the builder's order, each object once; `visit` sees each before its own parts. */
-export function walkParts(parts: Part[], visit: (part: Part) => void, seen = new Set<object>()): void {
+/**
+ * Every part under the given parts, depth first in the builder's order, each object once; `visit` sees each before its
+ * own parts, and returning `false` skips them.
+ */
+export function walkParts(parts: Part[], visit: (part: Part) => void | false, seen = new Set<object>()): void {
   for (const part of parts) {
     const object = partObject(part);
     if (seen.has(object)) continue;
     seen.add(object);
-    visit(part);
+    if (visit(part) === false) continue;
     walkParts(partHolds(part), visit, seen);
   }
 }
@@ -149,10 +152,24 @@ export function partWords(part: Part): LexWord[] {
   }
 }
 
-/** Every word under a reading, its own frames, nested readings and joins included, each once, in text order. */
+/**
+ * `walkParts` over the text the parts are written in: a quote's or a mention's readings point into their own parse, so
+ * the walk takes such a term's own word and goes no further into it.
+ */
+export function walkOwnText(parts: Part[], visit: (part: Part) => void | false): void {
+  walkParts(parts, (part) => {
+    if (visit(part) === false) return false;
+    if (part.kind === "term" && (part.term.kind === "quote" || part.term.kind === "literal")) return false;
+    return undefined;
+  });
+}
+
+/** Every word under a reading in its own text (`walkOwnText`), its frames, nested readings and joins included, each once, in text order. */
 export function readingWords(reading: Reading): LexWord[] {
   const words = new Set<LexWord>();
-  walkParts([readingPart(reading)], (part) => partWords(part).forEach((w) => words.add(w)));
+  walkOwnText([readingPart(reading)], (part) => {
+    partWords(part).forEach((w) => words.add(w));
+  });
   return [...words].sort((a, b) => wordAt(a) - wordAt(b));
 }
 

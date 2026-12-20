@@ -15,7 +15,13 @@ export type StretchTopic = { link: Link; root?: string; label?: string };
  * clearing linker. `pronouns` holds the topic pronouns (`sort: "topic"`) said in the stretch, nested readings included,
  * quotes not (a quoted topic pronoun is the quoted speaker's topic, topic.md#topic-pronoun).
  */
-export type TopicStretch = { topic: StretchTopic | null; readings: Reading[]; pronouns: Term[] };
+export type TopicStretch = { topic: StretchTopic | null; readings: Reading[]; pronouns: Term[]; opened?: StretchOpening };
+
+/**
+ * What opened a stretch: an introducing word, a return, or a clearing linker, with the link of the word that did it.
+ * Absent on a first stretch that opens with no topic word.
+ */
+export type StretchOpening = { kind: "introduce" | "return" | "clear"; link: Link };
 
 /**
  * The topic a link sets, if it sets one: a topic word is a `unit:linker` link that carries its noun's `root` and
@@ -29,7 +35,7 @@ function topicRoot(link: Link): string | undefined {
   return link.kind === "topic" || link.key === "unit:linker" ? root : undefined;
 }
 
-type Effect = { kind: "introduce" | "return"; link: Link } | { kind: "clear" } | undefined;
+type Effect = StretchOpening | undefined;
 
 /**
  * What a top-level reading does to the topic. Its sentence linker decides by its own word (`topicEffect`); a `-r`
@@ -42,7 +48,7 @@ function effectOf(reading: Reading, inventory: FormInventory): Effect {
   if (linker && word) {
     const effect = topicEffect(word, inventory);
     if (effect === "introduce") return { kind: "introduce", link: linker };
-    if (effect === "clear") return { kind: "clear" };
+    if (effect === "clear") return { kind: "clear", link: linker };
     if (effect === "return" && (linker.values?.["root"] !== undefined || linker.values?.["label"] !== undefined)) return { kind: "return", link: linker };
   }
   const marker = reading.links.find((link) => link.kind === "topic" && topicRoot(link) !== undefined);
@@ -151,18 +157,18 @@ function topicPronouns(readings: Reading[]): Term[] {
  */
 export function topicStretches(readings: Reading[], inventory: FormInventory): TopicStretch[] {
   const stretches: TopicStretch[] = [];
-  const open = (topic: StretchTopic | null): void => {
+  const open = (topic: StretchTopic | null, opened: StretchOpening): void => {
     const last = stretches.at(-1);
     // The first stretch takes the first sentence's topic rather than standing empty before it.
-    if (last && last.readings.length === 0) last.topic = topic;
-    else stretches.push({ topic, readings: [], pronouns: [] });
+    if (last && last.readings.length === 0) Object.assign(last, { topic, opened });
+    else stretches.push({ topic, readings: [], pronouns: [], opened });
   };
   for (const reading of readings) {
     const effect = effectOf(reading, inventory);
     if (stretches.length === 0) stretches.push({ topic: null, readings: [], pronouns: [] });
-    if (effect?.kind === "introduce") open(topicFrom(effect.link));
-    else if (effect?.kind === "return") open(returnedTo(stretches, effect.link) ?? topicFrom(effect.link));
-    else if (effect?.kind === "clear") open(null);
+    if (effect?.kind === "introduce") open(topicFrom(effect.link), effect);
+    else if (effect?.kind === "return") open(returnedTo(stretches, effect.link) ?? topicFrom(effect.link), effect);
+    else if (effect?.kind === "clear") open(null, effect);
     stretches.at(-1)!.readings.push(reading);
   }
   for (const stretch of stretches) stretch.pronouns = topicPronouns(stretch.readings);

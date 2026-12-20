@@ -3668,7 +3668,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "7d93651a0473",
+    "hash": "9eed0104ad3d",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -5158,6 +5158,16 @@
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/highlight/annotate.test.ts": {
+    "hash": "8dc6875fc4ff",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "tsconfig.json"
     ],
     "tracked": true
