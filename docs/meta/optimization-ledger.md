@@ -143,7 +143,7 @@ Notified is none until the first notice.
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
 - **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
-- **Status:** open
+- **Status:** queued: worker-lookup-chain-nudge
 
 ### test-leaf-cap-serializes-waves
 
