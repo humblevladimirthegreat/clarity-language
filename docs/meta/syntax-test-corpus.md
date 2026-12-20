@@ -126,7 +126,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 97 | Will you be ready on time? | `yel ? zawan theyom blral vabam hawerom.` | `y-question \| ? \| z-listener \| [th-CLUES \| bl-later] \| v-preparation \| h-punctuality` | covered |
 | 98 | Will you send this message for me? | `yom zawan demunam em bluwen voboham hanem bluwen.` | `y-request \| z-listener \| d-message \| [near \| bl-speaker] \| v-dispatch \| [h-on-behalf-of \| bl-speaker]` | covered |
 | 99 | Are you waiting for me? | `yel ? zawan duwen vabahom.` | y-question \| ? \| z-listener \| d-speaker \| v-wait | covered |
-| 100 | Is this the first kitten of the litter? | `yel ? zeboyoxogozer g#1e0 em bluwen.` | `y-question \| [? \| z-baby-x-cat \| g-#-1e0] \| [near \| bl-speaker]` | covered |
+| 100 | Is this the first kitten of the litter? | `yel ? zeboyoxogozer g#1e0 em bluwen.` | `y-question \| [? \| z-baby-x-cat \| g-#1e0] \| [near \| bl-speaker]` | covered |
 | 101 | Are these shoes too big for you? | `yel ? zuhobarx thudatham blawan zol gelazem.` | `y-question \| [? \| z-←shoe-x \| [th-sake-met-for-a-while \| bl-listener] \| z-rank/more \| g-big]` | covered |
 | 102 | How wide is the River? | `yel zowular wrar gogoram.` | `y-question \| z-←water \| [w-how-many \| g-width]` | covered |
 | 103 | Listen. | `yol vebam.` | `y-command \| v-hearsay` | covered |

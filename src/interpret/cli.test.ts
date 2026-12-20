@@ -82,6 +82,11 @@ describe("reading CLI formatting", () => {
   it("JSON has no cycles and words are position and text", () => {
     assert.deepEqual(JSON.parse(readingsJson(readings))[0].frames[0].words[0], { at: 0, text: "hwuvam" });
   });
+
+  it("plurality.md#associative: a -x pointer over a joined list prints the list as one group", () => {
+    const text = formatReadings(readText("zazozon zalazun zal vowurol. zazozonx veruvol.", tables)).join("\n");
+    assert.match(text, /pronoun zazozonx \(the list as one group\) -> list zal\(/);
+  });
 });
 
 describe("reading CLI: log and ask", () => {

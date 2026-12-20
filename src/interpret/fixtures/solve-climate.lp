@@ -4,6 +4,7 @@
 % t:0.3 = cl4
 % t:0.4 = cl5
 % t:0.5 = cl6
+% t:0.6 = cl7
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -123,3 +124,9 @@ holds(uduru(z(alazu))) :- on("t:0.5").
 fired("t:0.5",uduru(z(alazu))) :- on("t:0.5").
 holds(residue(uduru(z(alazu)))) :- on("t:0.5").
 fired("t:0.5",residue(uduru(z(alazu)))) :- on("t:0.5").
+% t:0.6
+on("t:0.6").
+holds(former(ozuye(z(azozo)))) :- on("t:0.6").
+fired("t:0.6",former(ozuye(z(azozo)))) :- on("t:0.6").
+always(former(ozuye(z(azozo)))) :- on("t:0.6").
+fired("t:0.6",always(former(ozuye(z(azozo))))) :- on("t:0.6").

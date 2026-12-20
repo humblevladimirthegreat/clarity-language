@@ -20,7 +20,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { ask, type Match } from "./ask.js";
 import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
 import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
-import { appendTurn, emptyLog, readQuestion } from "./log.js";
+import { appendTurn, emptyLog, readQuestion, ruleBroken, type RuleBroken } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
 import { checkStanding, emptyStanding, isStanding, withdraws, type Firing } from "./standing-orders.js";
@@ -83,8 +83,8 @@ export type ReadingResult = {
 };
 
 /** What the loop did with one turn: its outcome, each top-level reading's result, and what the turn did and showed as a whole. */
-export type TurnResult = {
-  /** `parse`, `beyond`, `refused` or `ok`, as the file header says. */
+export type TurnResult = RuleBroken & {
+  /** `parse`, `beyond`, `refused` or `ok`, as the file header says. For `parse`, `rejection` and `anchor` name the rule the turn breaks, when its error names one. */
   outcome: Outcome;
   /** The parse error, for `parse`. */
   error?: string;
@@ -383,7 +383,7 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     read = readQuestion(session.log, text, tables, { speaker: session.speaker });
   } catch (error) {
     if (!isParseRejection(error)) throw error;
-    return { outcome: "parse", error: error.message, ...empty };
+    return { outcome: "parse", error: error.message, ...ruleBroken(error), ...empty };
   }
   if (!read.length) return { outcome: "parse", error: "the turn holds no sentence", ...empty };
   const grounded = groundedConditions(read);
@@ -399,7 +399,9 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     const log = appendTurn(session.log, { speaker: session.speaker, at: session.at, text }, tables);
     const entry = log.entries[log.entries.length - 1];
     if (log.rejected.length > session.log.rejected.length || !entry) {
-      return { outcome: "parse", error: log.rejected[log.rejected.length - 1]?.error ?? "not logged", ...empty };
+      const last = log.rejected[log.rejected.length - 1];
+      const broken = log.rejected.length > session.log.rejected.length && last ? { ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}) } : {};
+      return { outcome: "parse", error: last?.error ?? "not logged", ...broken, ...empty };
     }
     logged = log;
     readings = entry.readings;

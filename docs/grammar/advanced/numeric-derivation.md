@@ -481,7 +481,7 @@ A body of a thousand or more is said in groups, with `the`{data-form=form.number
 
 > `zalazun drobathemomomoxobeval vayebel.`
 >
-> z-Alazun | d-#-1,000-x-puzzle | v-see
+> z-Alazun | d-#1,000-x-puzzle | v-see
 >
 > "Alazun sees a thousandth puzzle."
 
@@ -759,7 +759,7 @@ A rank past the ninth takes more digits, said one after another as in a free ran
 
 > `zalazun drobathemomomoxobewom varuyol.`
 >
-> z-Alazun | d-#-1,000-x-draft | v-write
+> z-Alazun | d-#1,000-x-draft | v-write
 >
 > "Alazun writes a thousandth draft."
 

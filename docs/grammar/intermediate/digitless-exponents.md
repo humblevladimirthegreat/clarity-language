@@ -302,7 +302,7 @@ When you write an exponent, the default is **engineering notation**: exponents a
 <a id="bare-oom-bands"></a>
 <!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya`{data-form=form.numberWord.exponentEnd} (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`{data-form=form.numberMarker.minus}, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bare-oom | rows f4c986849a5f | prose bd8dc71084bd | confirmed by agent 2026-12-18, prose unchanged
+stamp: #bare-oom | rows 6c2693ca1f30 | prose bd8dc71084bd | confirmed by agent 2026-12-20, prose unchanged
 rows: 1 (src/grammar/numbers/exponents.ts)
 form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
@@ -397,7 +397,7 @@ The `e`{data-form=form.forceVowel.orExactlyOne} of `the`{data-form=form.numberWo
 >
 > 🔊 `zuzohel grodothegel vuzuvem.`
 >
-> [z-seat | g-#-2,3] | v-exist
+> [z-seat | g-#2,3] | v-exist
 >
 > "There is seat 2 in row 3."
 

@@ -87,12 +87,12 @@ describe("previewPhonemes", () => {
 
 describe("toSpeech parse failures", () => {
   it("skips a word the word grammar rejects as an error", () => {
-    const tokens = toSpeech([{ kind: "word", text: "zzzz" }]);
+    const tokens = toSpeech([{ kind: "word", text: "zzzz", start: 0 }]);
     assert.deepEqual(tokens, [{ kind: "skip", raw: "zzzz", reason: "error" }]);
   });
 
   it("lets a parse error that is not a rejection propagate", () => {
     // A non-string word makes parseWord throw a TypeError, which is a bug, not a rejected word.
-    assert.throws(() => toSpeech([{ kind: "word", text: 42 as unknown as string }]), TypeError);
+    assert.throws(() => toSpeech([{ kind: "word", text: 42 as unknown as string, start: 0 }]), TypeError);
   });
 });

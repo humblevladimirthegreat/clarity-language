@@ -204,6 +204,11 @@ export function createATN(rules: Rule[]): ATN {
         }
         buildRuleHandle(atn, rule, ruleBlock)
     }
+    // Ageben: `removeState` splices states out, so later states took numbers already given; number every state by its
+    // place, so a config key (`getATNConfigKey`, ./dfa.ts) names one state and the numbers stay dense.
+    atn.states.forEach((state, i) => {
+        state.stateNumber = i
+    })
     return atn
 }
 

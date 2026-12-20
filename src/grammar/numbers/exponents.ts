@@ -91,6 +91,8 @@ export const grammar = {
         "zogozelx g+e6 vuzuvem.", "zogozelx g-e3 vuzuvem.", "zogozelx gruwagel vuzuvem.", "zogozelx grawagem vuzuvem.", "zrawagel vowurol.", "zazozon vezuyol brawagel.",
         // On a rank, a whole generation (generations.md#generation-counting); `e0` written out, as bare `grol` is only some rank.
         { text: "growamol", teach: true }, "zeyel growamol vowurol.", "xrowamol zalazun veruvol.",
+        // A negative exponent, one generation up (say-people-places.md): `g#e-1` = `growubal`.
+        "zeyel guvugel growubal blazozon",
       ],
       // `ya` with no mantissa after it: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],

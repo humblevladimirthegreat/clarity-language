@@ -9,7 +9,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
-import type { Reading } from "./types.js";
+import type { Reading, Term } from "./types.js";
 
 /** An example the translator took whole, with its one reading. */
 export type WholeExample = { file: string; text: string; reading: Reading };
@@ -71,10 +71,30 @@ export function beforeBody(text: string, reading: Reading, word: string): string
   return words.join(" ");
 }
 
+/** Hinges whose clause stays asserted, so a denied outcome under them still denies the question (causation.md). */
+const ASSERTING_HINGES: ReadonlySet<string> = new Set(["because", "although"]);
+
+/**
+ * Whether the reading has a frame under which a denial does not deny the question: MAY (*may not* leaves *may*
+ * open), a hinge other than *because* or *although* (a denied outcome of *if* claims nothing for the plain one), a
+ * universal with no member (in the check's one-turn log, *every … not* says nothing of any one), and a likelihood.
+ */
+function denialUndecided(reading: Reading): boolean {
+  const memberless = (t: Term | undefined) => t?.kind === "list" && t.values["series"] === "ua" && t.members.length === 0;
+  const roles = Object.values(reading.claim.roles) as (Term | undefined)[];
+  return reading.frames.some(
+    (f) =>
+      f.key.startsWith("overlay:may:") ||
+      (f.key === "overlay:clause_hinge:th" && !ASSERTING_HINGES.has(String(f.values["gloss"]))) ||
+      (f.key === "joinSeries:ua" && roles.some(memberless)) ||
+      f.key === "lexReading:number:th",
+  );
+}
+
 /**
  * The statement's denial (joins.md#negation-u): `vul` after the verb, which denies the act and leaves the rest
  * standing (`zazozon vowurol vul.`). Undefined when the verb is not one word, or its word is not once in the text: a
- * verb list closed with `u` reads *neither*, not the denial.
+ * verb list closed with `u` reads *neither*, not the denial. The round trip's variants take it as it is.
  */
 export function denialOf(text: string, reading: Reading): string | undefined {
   const verb = reading.claim.verb;
@@ -86,6 +106,15 @@ export function denialOf(text: string, reading: Reading): string | undefined {
   const mark = word.slice(verb.head.raw.length);
   words.splice(at[0]!, 1, verb.head.raw, `vul${mark}`);
   return words.join(" ");
+}
+
+/**
+ * The denial the check's denied half tries: `denialOf`, but none under a frame a denial does not deny the question
+ * under (`denialUndecided`). The check skips the half there rather than expect `unknown`, which would pin the answers
+ * of rows it is not about.
+ */
+export function checkedDenialOf(text: string, reading: Reading): string | undefined {
+  return denialUndecided(reading) ? undefined : denialOf(text, reading);
 }
 
 /**
@@ -121,7 +150,7 @@ export async function checkSelfAnswer(examples: readonly WholeExample[], tables:
     if (asserted === undefined) continue;
     out.tried.asserted++;
     if (asserted !== "yes") out.misses.push({ file, text, check: "asserted", verdict: asserted, key });
-    const denial = denialOf(text, reading);
+    const denial = checkedDenialOf(text, reading);
     const denied = denial === undefined ? undefined : await ask(denial, question, "no", tables);
     if (denied === undefined) continue;
     out.tried.denied++;

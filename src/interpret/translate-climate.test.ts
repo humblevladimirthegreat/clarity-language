@@ -61,6 +61,15 @@ describe("translate: the climate rows (rows 67 to 69, residue-and-former.md#resi
     assert.deepEqual(await clashed("zazozon hual vozuyel helam.", "zazozon hal vozuyel."), []);
   });
 
+  it("a carried channel covers FORMER beside bare `hual` as it covers a plain claim (R4c-8)", async () => {
+    const texts = ["zalazun thevum vudurul.", "zazozon hual vozuyel helam."];
+    const t = tr(...texts);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^always\(former\(ozuye\(z\(azozo\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.equal(await ask(texts, "yel zazozon hual vozuyel helam."), "yes");
+    assert.equal(await ask(texts, "yel zazozon vozuyel."), "unknown");
+  });
+
   it("FORMER as a bar ranks the name against how it used to be", async () => {
     const t = tr("zazozon helam zol guzemel.");
     assert.deepEqual(t.left, []);

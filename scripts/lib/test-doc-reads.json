@@ -2452,7 +2452,7 @@
     "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "2c224d72bc28",
+    "hash": "22387cf8e7b8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4534,7 +4534,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "ff5c4866bb90",
+    "hash": "ff08b7fff224",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4831,7 +4831,7 @@
     "tracked": true
   },
   "src/game/engine.test.ts": {
-    "hash": "1fbaefad4b19",
+    "hash": "a3175e9022bd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5258,7 +5258,7 @@
     "tracked": true
   },
   "src/interpret/cli.test.ts": {
-    "hash": "b7ffd2326fa6",
+    "hash": "628c11337ece",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5548,7 +5548,7 @@
     "tracked": true
   },
   "src/interpret/run.test.ts": {
-    "hash": "2e936d2bace5",
+    "hash": "4a71214be812",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5570,7 +5570,7 @@
     "tracked": true
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "5dacd2f07f2c",
+    "hash": "a34ecea45cc4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5834,7 +5834,7 @@
     "tracked": true
   },
   "src/interpret/translate-climate.test.ts": {
-    "hash": "be4d2c744fde",
+    "hash": "f40649ed49ef",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6005,7 +6005,7 @@
     "tracked": true
   },
   "src/interpret/view-audit.test.ts": {
-    "hash": "6d5b39b5fd99",
+    "hash": "150df2d4d524",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6029,7 +6029,7 @@
     "tracked": true
   },
   "src/interpret/view.test.ts": {
-    "hash": "5f6ecc3dcd57",
+    "hash": "e1e275559139",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6458,7 +6458,7 @@
     "tracked": true
   },
   "src/parse/allstar/fast-first.test.ts": {
-    "hash": "11f9bbec339c",
+    "hash": "2a8d02645edd",
     "reads": [
       "tsconfig.json"
     ],
@@ -6754,7 +6754,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "ab9836ad49a3",
+    "hash": "b194b78302f6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6869,7 +6869,7 @@
     "tracked": true
   },
   "src/parse/tokens.test.ts": {
-    "hash": "e496bedc96ec",
+    "hash": "ca730716e6e5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8061,7 +8061,7 @@
     "tracked": true
   },
   "src/tts/plan.test.ts": {
-    "hash": "c146945b9122",
+    "hash": "559e8469efca",
     "reads": [
       "tsconfig.json"
     ],

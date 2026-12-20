@@ -82,8 +82,13 @@ describe("view audit: dialogue access", () => {
         "alazun ?2 t:0.1 [1] said from alazun, evidence own",
         "alazun ?3 t:0.2 [2] addressed from azozon, evidence REPORTED from azozon",
       ],
-      // three speakers, no call: the third speaker's turn is theirs alone
-      "three speakers": ["ahelan ?1 t:0.2 [2] said from ahelan, evidence own"],
+      // three speakers, no call: turn 1 still goes to the other of two speakers; once the third speaks, each turn is its speaker's alone
+      "three speakers": [
+        "azozon ?1 t:0.1 [1] addressed from alazun, evidence REPORTED from alazun",
+        "azozon ?3 t:0.3 [3] said from azozon, evidence own",
+        "alazun ?1 t:0.1 [1] said from alazun, evidence own",
+        "ahelan ?2 t:0.2 [2] said from ahelan, evidence own",
+      ],
       // group call: the named party is addressed; an associate has only what the host lists them as hearing
       "group call": [
         "azozon ?1 t:1.0 [0] addressed from alazun, evidence REPORTED from alazun",

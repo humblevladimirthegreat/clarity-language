@@ -68,8 +68,8 @@ export type AmbiguityReport = (message: string) => void;
 // and seed another parser's. A DFA is stored under its decision and its predicate string (`PredicateSet.toString`). A
 // state is [prediction, configs, edges]: its prediction, or -1 when it is not an accept state; each config as its alt,
 // its ATN state's place in `atn.states`, its stack's length, then the stack's states' places; each edge as a token type
-// index, then the target's index in `states`, or -1 for the error state. An ATN state is saved by its place, not its
-// `stateNumber`: `removeState` (./atn.ts) splices states out, so later states reuse numbers and a number can name two.
+// index, then the target's index in `states`, or -1 for the error state. An ATN state is saved by its place in
+// `atn.states`, which `createATN` (./atn.ts) also makes its `stateNumber` once the ATN is built.
 export type SavedState = [number, number[], number[]]
 export type SavedDFA = { decision: number; predicates: string; start: number; states: SavedState[] }
 

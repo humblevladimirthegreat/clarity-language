@@ -18,7 +18,7 @@ import { parseWordStream, type WordParser } from "./word.js";
 
 /** One piece of a split utterance: a word's text, an island edge `{` / `}`, a tone mark, or an end mark. */
 export type TokenizeSegment =
-  | { kind: "word"; text: string }
+  | { kind: "word"; text: string; /** Where the word starts in the text as given, before trimming. */ start: number }
   | { kind: "islandEdge"; open: boolean; /** A role letter written against the brace, with no space (`z{`, `}z`). */ letter?: string }
   | { kind: "tone"; mark: string; attached: boolean }
   | { kind: "punct"; punct: PunctKind };
@@ -55,6 +55,7 @@ export function segmentUtterance(text: string, inventory: FormInventory = defaul
   const roleLetter = loneRoleLetters(inventory);
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];
+  const lead = text.length - text.trimStart().length; // the whitespace `trim` drops: word starts are offsets into `text`
 
   const segments: TokenizeSegment[] = [];
   let i = 0;
@@ -87,7 +88,7 @@ export function segmentUtterance(text: string, inventory: FormInventory = defaul
 
     const spanEnd = writingSpanEnd(trimmed, i, inventory);
     if (spanEnd !== undefined) {
-      segments.push({ kind: "word", text: trimmed.slice(i, spanEnd) });
+      segments.push({ kind: "word", text: trimmed.slice(i, spanEnd), start: lead + i });
       i = spanEnd;
       end = i;
       continue;
@@ -99,7 +100,7 @@ export function segmentUtterance(text: string, inventory: FormInventory = defaul
     }
     const { word, punct } = peelTrailingPunct(trimmed.slice(i, j));
     if (glued && last.kind === "islandEdge" && !last.open && roleLetter.has(word)) last.letter = word;
-    if (word) segments.push({ kind: "word", text: word });
+    if (word) segments.push({ kind: "word", text: word, start: lead + i });
     if (punct) segments.push({ kind: "punct", punct });
     i = j;
     end = i;
@@ -110,7 +111,7 @@ export function segmentUtterance(text: string, inventory: FormInventory = defaul
 
 function parseMorphWords(segments: TokenizeSegment[], parser: WordParser): MorphWord[] {
   const wordTexts = segments
-    .filter((s): s is { kind: "word"; text: string } => s.kind === "word")
+    .filter((s): s is Extract<TokenizeSegment, { kind: "word" }> => s.kind === "word")
     .map((s) => s.text);
   return parseWordStream(wordTexts, parser);
 }

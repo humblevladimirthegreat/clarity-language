@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms } from "./retie.js";
+import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
 
 // The concrete and abstract endings trade places: `l` ↔ `m`.
 const MAP: FormsMap = {
@@ -67,6 +67,17 @@ describe("respellSourceForms", () => {
     const source = 'const a = "vawalal";\nconst b = "zazawan vawalal.";\n';
     assert.equal(respellSourceForms(source, "x.ts", CTX).text, 'const a = "vawalal";\nconst b = "zazawan vawalam.";\n');
     assert.equal(respellSourceForms(source, "x.test.ts", CTX).text, 'const a = "vawalam";\nconst b = "zazawan vawalam.";\n');
+  });
+});
+
+describe("respellWords", () => {
+  it("spells a resume as its antecedent is spelled, as the drill's text is", () => {
+    const linker: FormsMap = {
+      ...MAP,
+      sets: [{ set: "closed.linker", madeOf: { kind: "words" }, moved: [{ job: "however", from: "xezem", to: "xugohul" }], added: [], removed: [] }],
+    };
+    const text = "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.";
+    assert.equal(respellWords(text, formsRetieContext(linker, new Set())), "zalazun veruvol. xugohul zazozon vehohel. xugohur zahelan vowurol.");
   });
 });
 

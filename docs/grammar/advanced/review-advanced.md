@@ -142,7 +142,7 @@ z-Ahelan | d-CITE[umbrella]# | v-write
 ::: details Show answer
 🔊 `zohoyol growabayadol blazozon vezuvel.`
 
-[z-child | [g-#-2e1 | bl-Azozon]] | v-sleep
+[z-child | [g-#2e1 | bl-Azozon]] | v-sleep
 
 *Azozon's second child sleeps.*
 

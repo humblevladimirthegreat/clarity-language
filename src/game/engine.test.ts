@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { RejectionId } from "../grammar/ids.generated.js";
+import { REJECTIONS } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -73,6 +75,15 @@ describe("the three failures", () => {
       assert.equal((await engine.turn("zahelan vezuvel.")).outcome, "ok");
       assert.equal((await engine.turn(line)).outcome, "ok", line);
     }
+  });
+
+  it("a first turn that opens with yes is refused by the session, and its card names the rule and links its section", async () => {
+    const result = await fresh().turn("yaol.");
+    const line = result.lines.find((l) => l.kind === "confused");
+    assert.ok(line?.kind === "confused", JSON.stringify(result.lines));
+    const { kind, anchor } = line.card;
+    assert.equal(anchor, "sentence-linkers.md#past-a-period");
+    assert.equal(REJECTIONS[kind as RejectionId]?.anchor, anchor, kind);
   });
 
   it("a word whose shape a reservation row states names the row, and links its page", async () => {

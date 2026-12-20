@@ -45,7 +45,8 @@ export function climateOf(tr: Translator, reading: Reading, frames: Frames): Cli
   const channel = ownChannel(reading)?.channel;
   if (channel && (!over(reading, channel, f) || (channel.hosted && channel.hosted.kind !== "thing"))) return bad;
   const carried = reading.links.filter((l) => l.kind === "carriedFrame");
-  if (carried.some((l) => l.key !== "carry:channel") || (carried.length && restrictor)) return bad;
+  // R4c-8: a carried channel covers the word beside bare `hual` too, as it covers a plain claim; no other carried frame does.
+  if (carried.some((l) => l.key !== "carry:channel")) return bad;
   const claim = reading.claim;
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
   if ([claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
