@@ -41,7 +41,7 @@ Templates: a position that takes what its item takes, except the words a slot pi
 | [hooks.md#discourse-hooks](../grammar/beginner/hooks.md#discourse-hooks) | `sentence.leftEdge.Hook` | call: except act, {closed.polar} |
 | [hooks.md#discourse-hooks](../grammar/beginner/hooks.md#discourse-hooks) | `sentence.leftEdge.Hook` | polar: except root yem {closed.polar} |
 
-### Scope order (13)
+### Scope order (14)
 
 Scope order: a word that does not follow text order (the earlier word covers the later one).
 
@@ -53,6 +53,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | commutes with mirative |
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | commutes with sake |
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | hinge covers it, wherever each sits |
+| [evidentiality.md#hand-depth](../grammar/intermediate/evidentiality.md#hand-depth) | `stance.channel` | commutes with stance |
 | [feelings.md#speaker-attitude](../grammar/intermediate/feelings.md#speaker-attitude) | `attitude` | a remark: commutes with another remark |
 | [for-a-sake.md#whose-stake](../grammar/intermediate/for-a-sake.md#whose-stake) | `sake` | a remark: commutes with another remark |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `holder` | covers its whole clause, wherever it sits |
