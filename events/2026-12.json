@@ -111054,5 +111054,360 @@
       "id": "tooling-follow-ups-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T14:27:12.944Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:27:12.930Z",
+      "id": "unused-results-src-skip",
+      "kind": "taken-up"
+    },
+    "seq": 5892,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:27:14.012Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-src-skip",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5893,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:27:14.048Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-src-skip",
+      "kind": "run-started"
+    },
+    "seq": 5894,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:31:20.510Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-zone-stance-words",
+      "kind": "phase-started"
+    },
+    "seq": 5895,
+    "subject": {
+      "id": "rulings-zone-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:31:22.230Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.86
+      },
+      "finished": "1",
+      "id": "rulings-zone-stance-words",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 7.86
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.86
+      }
+    },
+    "seq": 5896,
+    "subject": {
+      "id": "rulings-zone-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:31:22.362Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-zone-stance-words",
+      "kind": "finishing"
+    },
+    "seq": 5897,
+    "subject": {
+      "id": "rulings-zone-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:31:22.395Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:31:22.387Z",
+      "id": "rulings-zone-stance-words",
+      "kind": "step-begun",
+      "main": "75caae399c9219ee0dde1e961f7b0269a3cc4e00",
+      "step": "retro",
+      "tip": "96cb450930a454524e6f296adf7029bc46674757"
+    },
+    "seq": 5898,
+    "subject": {
+      "id": "rulings-zone-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:47.708Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-src-skip",
+      "kind": "phase-started"
+    },
+    "seq": 5899,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.557Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.8
+      },
+      "finished": "1",
+      "id": "unused-results-src-skip",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 0.8
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.8
+      }
+    },
+    "seq": 5900,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.703Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-src-skip",
+      "kind": "finishing"
+    },
+    "seq": 5901,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.736Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:34:51.727Z",
+      "id": "unused-results-src-skip",
+      "kind": "step-begun",
+      "main": "75caae399c9219ee0dde1e961f7b0269a3cc4e00",
+      "step": "retro",
+      "tip": "0fe6b519f72e02759b3ad784a38cfa87cc9b376d"
+    },
+    "seq": 5902,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.767Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-src-skip",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 5903,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.790Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:34:51.781Z",
+      "id": "unused-results-src-skip",
+      "kind": "step-begun",
+      "main": "75caae399c9219ee0dde1e961f7b0269a3cc4e00",
+      "step": "rebase",
+      "tip": "0fe6b519f72e02759b3ad784a38cfa87cc9b376d"
+    },
+    "seq": 5904,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:51.902Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:34:51.893Z",
+      "id": "unused-results-src-skip",
+      "kind": "step-begun",
+      "main": "75caae399c9219ee0dde1e961f7b0269a3cc4e00",
+      "step": "merge",
+      "tip": "8e3ba05a217e09c1866431482b3ba7d84b75fac0"
+    },
+    "seq": 5905,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:52.033Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:34:52.024Z",
+      "id": "unused-results-src-skip",
+      "kind": "step-begun",
+      "main": "6c9ad8f5748a0e57ecd5607dc1fb066bfb3a0642",
+      "step": "fold",
+      "tip": "8e3ba05a217e09c1866431482b3ba7d84b75fac0"
+    },
+    "seq": 5906,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:52.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:34:52.408Z",
+      "id": "unused-results-src-skip",
+      "kind": "step-begun",
+      "main": "6c9ad8f5748a0e57ecd5607dc1fb066bfb3a0642",
+      "step": "cleanup",
+      "tip": "8e3ba05a217e09c1866431482b3ba7d84b75fac0"
+    },
+    "seq": 5907,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:34:52.772Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 2,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 2,
+        "lines_modified": 1,
+        "lines_removed": 2
+      },
+      "id": "unused-results-src-skip",
+      "kind": "done"
+    },
+    "seq": 5908,
+    "subject": {
+      "id": "unused-results-src-skip",
+      "kind": "story"
+    }
   }
 ]

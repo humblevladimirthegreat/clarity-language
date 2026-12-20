@@ -1,7 +1,99 @@
 {
   "created": "2026-12-20T13:11:16.853Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 4,
+      "files_changed": 2,
+      "lines": {
+        "backlog": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 2,
+          "moved": 0,
+          "removed": 2
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 2,
+      "lines_modified": 1,
+      "lines_removed": 2
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.8
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 0.8
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.8
+      },
+      {
+        "id": "runner-2",
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-20T14:27:12.930Z"
   },
   "priority": {
     "at": "2026-12-20T12:55:51.042Z",
