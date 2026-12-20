@@ -106253,5 +106253,306 @@
       "id": "highlight-inspect",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T03:01:38.951Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "phase-started"
+    },
+    "seq": 5660,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:01:40.574Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 11.75
+      },
+      "finished": "1",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 11.75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 11.75
+      }
+    },
+    "seq": 5661,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:01:40.698Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "finishing"
+    },
+    "seq": 5662,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:01:40.733Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:01:40.725Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "9d76cef6d8f075d73b879fb3e6f2f562dbbdb696",
+      "step": "retro",
+      "tip": "3f21396f51519d8cd9ae606164933c4684a90139"
+    },
+    "seq": 5663,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:08:28.938Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 1.76
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.76
+      }
+    },
+    "seq": 5664,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:08:28.983Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:08:28.965Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "9d76cef6d8f075d73b879fb3e6f2f562dbbdb696",
+      "step": "rebase",
+      "tip": "e727dac011127194905ab182016739cf0b9c95b8"
+    },
+    "seq": 5665,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:08:29.108Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:08:29.097Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "9d76cef6d8f075d73b879fb3e6f2f562dbbdb696",
+      "step": "rebase",
+      "tip": "27ab1df3fa7c4de07ea1f4e5567a66c544783a6c"
+    },
+    "seq": 5666,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:08:30.993Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:08:30.974Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "9d76cef6d8f075d73b879fb3e6f2f562dbbdb696",
+      "step": "verify",
+      "tip": "7a4caf4a8556329468ca0dc7a8fed672d364f55f"
+    },
+    "seq": 5667,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:11:12.321Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5668,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:11:12.392Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:11:12.381Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "9d76cef6d8f075d73b879fb3e6f2f562dbbdb696",
+      "step": "merge",
+      "tip": "7a4caf4a8556329468ca0dc7a8fed672d364f55f"
+    },
+    "seq": 5669,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:11:12.641Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:11:12.633Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "1bd224618449fcf2db078a027cf46a463bac33db",
+      "step": "fold",
+      "tip": "7a4caf4a8556329468ca0dc7a8fed672d364f55f"
+    },
+    "seq": 5670,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:11:13.002Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T03:11:12.990Z",
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "step-begun",
+      "main": "1bd224618449fcf2db078a027cf46a463bac33db",
+      "step": "cleanup",
+      "tip": "7a4caf4a8556329468ca0dc7a8fed672d364f55f"
+    },
+    "seq": 5671,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T03:11:13.400Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 19,
+        "files_changed": 48,
+        "lines": {
+          "backlog": {
+            "added": 85,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 174,
+            "moved": 13,
+            "removed": 101
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 16,
+            "moved": 1,
+            "removed": 16
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 13,
+            "moved": 0,
+            "removed": 13
+          },
+          "test": {
+            "added": 109,
+            "moved": 0,
+            "removed": 26
+          }
+        },
+        "lines_added": 398,
+        "lines_modified": 94,
+        "lines_removed": 158
+      },
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "done"
+    },
+    "seq": 5672,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-17",
+      "kind": "story"
+    }
   }
 ]
