@@ -5738,7 +5738,7 @@
     "tracked": true
   },
   "src/interpret/read-carried.test.ts": {
-    "hash": "c7b082644491",
+    "hash": "6eddb413e7b7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
