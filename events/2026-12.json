@@ -114530,5 +114530,290 @@
       "id": "drill-shared-code-gloss-index",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T17:45:40.490Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:45:40.482Z",
+      "id": "hygiene-split-translate",
+      "kind": "taken-up"
+    },
+    "seq": 6053,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:41.062Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6054,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:45:41.082Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate",
+      "kind": "run-started"
+    },
+    "seq": 6055,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:53:44.038Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate",
+      "kind": "phase-started"
+    },
+    "seq": 6056,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:53:45.402Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.31
+      },
+      "finished": "1",
+      "id": "hygiene-split-translate",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 1.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.31
+      }
+    },
+    "seq": 6057,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:53:45.549Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate",
+      "kind": "finishing"
+    },
+    "seq": 6058,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:53:45.586Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:53:45.577Z",
+      "id": "hygiene-split-translate",
+      "kind": "step-begun",
+      "main": "4aac65a765ae8a56df51b71d9810c0b7fa1f4a79",
+      "step": "retro",
+      "tip": "187df888df01c6d5df354d095fe69a619dd594b5"
+    },
+    "seq": 6059,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:50.729Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 0.63
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.63
+      }
+    },
+    "seq": 6060,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:50.754Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:55:50.745Z",
+      "id": "hygiene-split-translate",
+      "kind": "step-begun",
+      "main": "4aac65a765ae8a56df51b71d9810c0b7fa1f4a79",
+      "step": "rebase",
+      "tip": "f8f3a0580ef7538d20cbc45ef7c90b7bff9a6605"
+    },
+    "seq": 6061,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:50.856Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:55:50.844Z",
+      "id": "hygiene-split-translate",
+      "kind": "step-begun",
+      "main": "4aac65a765ae8a56df51b71d9810c0b7fa1f4a79",
+      "step": "merge",
+      "tip": "857324c4e56318f8c8eb4c0d7e9ad0d166f8bd47"
+    },
+    "seq": 6062,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:50.988Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:55:50.979Z",
+      "id": "hygiene-split-translate",
+      "kind": "step-begun",
+      "main": "e82215fe564a39b2fe6c228eaa68d6150deec45c",
+      "step": "fold",
+      "tip": "857324c4e56318f8c8eb4c0d7e9ad0d166f8bd47"
+    },
+    "seq": 6063,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:51.373Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:55:51.363Z",
+      "id": "hygiene-split-translate",
+      "kind": "step-begun",
+      "main": "e82215fe564a39b2fe6c228eaa68d6150deec45c",
+      "step": "cleanup",
+      "tip": "857324c4e56318f8c8eb4c0d7e9ad0d166f8bd47"
+    },
+    "seq": 6064,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:51.663Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 68,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 146,
+            "moved": 0,
+            "removed": 132
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 214,
+        "lines_modified": 10,
+        "lines_removed": 132
+      },
+      "id": "hygiene-split-translate",
+      "kind": "done"
+    },
+    "seq": 6065,
+    "subject": {
+      "id": "hygiene-split-translate",
+      "kind": "story"
+    }
   }
 ]
