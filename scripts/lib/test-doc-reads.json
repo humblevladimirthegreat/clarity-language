@@ -414,7 +414,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "098bf15a544e",
+    "hash": "48228ae3e5ba",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -598,7 +598,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "b5fa5d2987c7",
+    "hash": "e3f2a95e4d1d",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
