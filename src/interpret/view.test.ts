@@ -40,17 +40,6 @@ describe("view: access", () => {
     assert.deepEqual(short(view(log, "b", { calledAs: (t) => (nameKey(t) === "alazun" ? "b" : undefined) })), ["0:addressed<a"]);
     assert.deepEqual(short(view(log, "alazun", { calledAs: () => undefined })), []);
   });
-
-  it("a log of three speakers with no call: once the third speaks, each turn is its speaker's alone", () => {
-    const log = buildLog(
-      turns(["azozon", "zazozon vowurol."], ["alazun", "zalazun vowurol."], ["ahelan", "zahelan vowurol."], ["azozon", "zodozel vowurol."]),
-      tables,
-    );
-    // Turn 1 has two speakers so far, so it is Azozon's too; from turn 2 on, no one is named.
-    assert.deepEqual(short(view(log, "azozon")), ["0:said<azozon", "1:addressed<alazun", "3:said<azozon"]);
-    assert.deepEqual(short(view(log, "alazun")), ["1:said<alazun"]);
-    assert.deepEqual(short(view(log, "ahelan")), ["2:said<ahelan"]);
-  });
 });
 
 describe("partyEvidence: evidentiality.md#hand-depth", () => {

@@ -35,11 +35,13 @@ const words = (ws: LexWord[]): string => ws.map(word).join(" ");
 const sharePart = (share: { of: Term; event?: Reading }): string => ` part of ${formatTerm(share.of)}${share.event ? ` in ${share.event.id}` : ""}`;
 
 /**
- * What a word's `-x` says where its values name it: an indefinite group on a first mention of a kind
- * (plurality.md#associative), and the unnamed co-agents of a collective act (collectives.md#verbs-v).
+ * What a word's `-x` says where its values name it: an indefinite group on a first mention of a kind, the list
+ * as one group on a pointer over a joined list (plurality.md#associative), and the unnamed co-agents of a
+ * collective act (collectives.md#verbs-v).
  */
 const groupMarks = (values: Record<string, string> | undefined): string =>
-  (values?.["group"] === "indefinite" ? " (indefinite group)" : "") + (values?.["coAgents"] === "unnamed" ? " (with unnamed others)" : "");
+  (values?.["group"] === "indefinite" ? " (indefinite group)" : values?.["group"] === "list" ? " (the list as one group)" : "") +
+  (values?.["coAgents"] === "unnamed" ? " (with unnamed others)" : "");
 
 export function formatTerm(term: Term | undefined): string {
   if (!term) return "-";

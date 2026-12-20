@@ -25,7 +25,10 @@ azozon: zalazun vozuyel.
 azozon: zahelan vowurol.
 alazun: zodozel veruvol.
 ahelan: zalazun vozuyel.
+azozon: zodozel vowurol.
+? yel zodozel veruvol.
 ? yel zalazun vozuyel.
+? yel zodozel vowurol.
 
 --- group call: the named party, and an associate only as a witness
 alazun: yazozonx. zahelan vowurol.
