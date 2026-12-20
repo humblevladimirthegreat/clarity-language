@@ -252,24 +252,51 @@ function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, invento
  * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
  * words under the trade `to`: such a set spells each member whole, but its words are made of parts a trade of another
  * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
- * and no traded word on `/h/` is spelled as one of them.
+ * and no traded word on `/h/` is spelled as one of them. So does each set of whole content words (`contentWordSet`):
+ * `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does any content word's.
  */
 function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {
   if (!to) return inventory;
   let out = inventory;
   for (const placed of Object.keys(inventory.sets)) {
-    const letters = hosts.has(placed) ? undefined : placedAfter(placed);
-    if (!letters) continue;
+    if (hosts.has(placed)) continue;
+    const letters = placedAfter(placed);
+    if (!letters && !contentWordSet(placed)) continue;
     const moves = new Map<string, string>();
     for (const form of Object.values(membersByJob(inventory, placed))) {
-      const next = new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos)));
-      invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters.join(", ")}`);
+      const next = letters ? new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos))) : new Set([respellWord(form, DEFAULT_INVENTORY, to)]);
+      invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters?.join(", ")}`);
       const [spelled] = next;
       if (spelled !== form) moves.set(form, spelled!);
     }
     if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
   }
   return out;
+}
+
+const contentWordSets = new Map<string, boolean>();
+
+/**
+ * Whether a `parser.*` set spells each member itself (no `same`) as a whole content word on its role letter
+ * (`parser.DEGREE_WORDS`: `welazem` is `w`, the root `elaze` and **-m**, very-and-slightly.md#grading-a-quality): the
+ * word parser reads such a word by its parts, so a trade of a part moves its spelling.
+ */
+function contentWordSet(set: string): boolean {
+  let known = contentWordSets.get(set);
+  if (known === undefined) {
+    const inventory = defaultFormInventory();
+    const byJob = set.startsWith("parser.") ? membersByJob(inventory, set) : {};
+    const jobs = Object.keys(byJob);
+    known =
+      jobs.length > 0 &&
+      jobs.every((job) => spellingRoot(inventory, set, job).set === set) &&
+      Object.values(byJob).every((form) => {
+        const word = tryParseWord(form);
+        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(word.pos);
+      });
+    contentWordSets.set(set, known);
+  }
+  return known;
 }
 
 /**

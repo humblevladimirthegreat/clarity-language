@@ -1514,6 +1514,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/forms-drill-run.test.ts": {
+    "hash": "700d531b0e8a",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/fresh-reader.test.ts": {
     "hash": "5f5aee202833",
     "reads": [
@@ -4770,7 +4777,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "2e7911ba8c68",
+    "hash": "cec92a6c3a2b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6966,13 +6973,14 @@
     "tracked": true
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "a1dc4a42e46f",
+    "hash": "b368303151fa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true

@@ -20,13 +20,13 @@ import { codeTables, spellBuilt } from "../forms/code-respell.js";
 import { type FormInventory, formsOfJobs, membersByJob, perInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
-import { hyphenEnglish, rootSense, sameRoleLabel } from "./morph-gloss-labels.js";
+import { hookedJoinHookLabel, hyphenEnglish, rootSense, sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
-import type { ParseResult } from "./types.js";
+import type { ParseResult, Pos } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { codeInventory, hookedJoinHookSpellings } from "./word-codes.js";
+import { codeInventory, codeSets, hookedJoinHookSpellings, spellCode } from "./word-codes.js";
 import { pointBackHooks, timeHooks, timeJoins } from "./series.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
@@ -179,12 +179,19 @@ export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
   return index;
 }
 
-/** The bare index: the closed forms in buildGlossIndex's order, and the two maps that hold root forms filled on lookup. */
+/**
+ * The bare index: the closed forms in buildGlossIndex's order, the hooked joins among them filled on lookup
+ * ({@link HookedJoinFills}), and the two maps that hold root forms filled on lookup.
+ */
 function lazyGlossIndex(tables: ClassifyTables): GlossIndex {
-  const closed = buildSeriesGlossIndex(tables);
-  indexPronounForms(closed, codeTables(tables), tables.inventory);
+  const { before, hooked, after } = seriesParts(tables);
+  indexPronounForms(after, codeTables(tables), tables.inventory);
   const fills = new RootFills(codeTables(tables));
-  return { ...closed, forms: new FilledOnLookup(fills, "forms", closed.forms), roots: new FilledOnLookup(fills, "roots", closed.roots) };
+  return {
+    ...before,
+    forms: new FilledOnLookup(fills, "forms", [before.forms, hooked, after.forms]),
+    roots: new FilledOnLookup(fills, "roots", [before.roots, after.roots]),
+  };
 }
 
 // ── The bare index's root forms, filled on lookup ──
@@ -325,9 +332,13 @@ function rowLabels(root: string, tables: ClassifyTables): Set<string> {
   return labels;
 }
 
+/** Closed entries by key, one part of the closed forms in buildGlossIndex's order: a map, or the hooked joins filled on lookup. */
+type ClosedEntries = Pick<ReadonlyMap<string, ReadonlySet<string>>, "get" | typeof Symbol.iterator>;
+
 /**
  * The bare index's `forms` or `roots`: a key's root entries are merged in the first time it is looked up, in walk
- * order, then the closed entries, as buildGlossIndex lists them; a walk over the map fills every root first. Read-only.
+ * order, then the closed entries, part by part, as buildGlossIndex lists them; a walk over the map fills every root
+ * and every hooked join first. Read-only.
  */
 class FilledOnLookup extends Map<string, Set<string>> {
   private readonly settled = new Set<string>();
@@ -336,7 +347,7 @@ class FilledOnLookup extends Map<string, Set<string>> {
   constructor(
     private readonly fills: RootFills,
     private readonly part: keyof RootEntries,
-    private readonly closed: ReadonlyMap<string, Set<string>>,
+    private readonly closed: readonly ClosedEntries[],
   ) {
     super();
   }
@@ -391,7 +402,7 @@ class FilledOnLookup extends Map<string, Set<string>> {
     if (this.whole || this.settled.has(key)) return super.get(key);
     const merged = new Set<string>();
     for (const root of this.fills.rootsFor(key)) for (const value of this.fills.entries(root)[this.part].get(key) ?? []) merged.add(value);
-    for (const value of this.closed.get(key) ?? []) merged.add(value);
+    for (const part of this.closed) for (const value of part.get(key) ?? []) merged.add(value);
     const found = merged.size ? merged : undefined;
     if (shapeRowsOverridden()) return found;
     this.settled.add(key);
@@ -404,11 +415,99 @@ class FilledOnLookup extends Map<string, Set<string>> {
     if (this.whole) return;
     const sets = new Map<string, Set<string>>();
     for (const root of this.fills.all()) for (const [key, values] of this.fills.entries(root)[this.part]) for (const value of values) add(sets, key, value);
-    for (const [key, values] of this.closed) for (const value of values) add(sets, key, value);
+    for (const part of this.closed) for (const [key, values] of part) for (const value of values) add(sets, key, value);
     super.clear();
     for (const [key, set] of sets) super.set(key, set);
     if (!shapeRowsOverridden()) this.whole = true;
   }
+}
+
+// ── The series index's hooked joins, filled on lookup ──
+
+const hookedJoinFillsOf = new WeakMap<ClassifyTables, HookedJoinFills>();
+
+/**
+ * The hooked joins of `tables`, made once per tables object and shared by its bare and series indexes; made afresh and
+ * stored nowhere while `withWordShapeRows` swaps the shape rows.
+ */
+function hookedJoinFills(tables: ClassifyTables): HookedJoinFills {
+  if (shapeRowsOverridden()) return new HookedJoinFills(codeTables(tables));
+  let fills = hookedJoinFillsOf.get(tables);
+  if (!fills) hookedJoinFillsOf.set(tables, (fills = new HookedJoinFills(codeTables(tables))));
+  return fills;
+}
+
+/**
+ * The hooked join forms of one tables object ({@link indexHookedJoinForms}), each hook's under one front glossed the
+ * first time a lookup may need them. A hooked join glosses as its front, its hook's label off the extra-noun grid
+ * ({@link hookedJoinHookLabel}, which needs no parse), then `-x-` and its join's label (`z-by-x-wh`): a key may need a
+ * hook's joins when it starts with that front and label. A hook the grid gives no label is glossed at once and found
+ * by its keys. `codes` are code tables. Read-only: a lookup returns the forms in indexHookedJoinForms's order.
+ */
+class HookedJoinFills implements ClosedEntries {
+  private readonly groups: HookedJoinGroup[];
+  /** A front and hook label (`z-by`) → the groups whose glosses start with it, in order. */
+  private readonly byLabel = new Map<string, number[]>();
+  /** A key → the groups the grid gives no label whose entries hold it, in order. */
+  private readonly unlabeledByKey = new Map<string, number[]>();
+  private readonly filled = new Map<number, Map<string, Set<string>>>();
+  private whole: Map<string, Set<string>> | undefined;
+
+  constructor(private readonly codes: ClassifyTables) {
+    this.groups = hookedJoinGroups(codes);
+    this.groups.forEach((group, at) => {
+      let label: string;
+      try {
+        label = hookedJoinHookLabel(spellCode(codeSets("hook"), group.hook, codes.inventory), group.pos, codes.inventory);
+      } catch (error) {
+        // A hook with no hooked-join label glosses no surface as a hooked join: its forms, if any, are found by their keys.
+        if (!(error instanceof GlossLabelError)) throw error;
+        for (const key of this.entries(at).keys()) push(this.unlabeledByKey, key, at);
+        return;
+      }
+      push(this.byLabel, `${group.front}-${label}`, at);
+    });
+  }
+
+  /** `key`'s forms, in indexHookedJoinForms's order; `undefined` when no hooked join glosses as it. */
+  get(key: string): Set<string> | undefined {
+    const groups = new Set(this.unlabeledByKey.get(key));
+    // The key up to each `-` or `.`, and whole: `z-by-x-wh` may need the hooks labeled `by` under `/z/`.
+    for (let end = 1; end <= key.length; end++) {
+      if (end < key.length && key[end] !== "-" && key[end] !== ".") continue;
+      for (const at of this.byLabel.get(key.slice(0, end)) ?? []) groups.add(at);
+    }
+    const found = new Set<string>();
+    for (const at of [...groups].sort((a, b) => a - b)) for (const value of this.entries(at).get(key) ?? []) found.add(value);
+    return found.size ? found : undefined;
+  }
+
+  /** Every key, as indexHookedJoinForms adds them: every group glossed first. */
+  *[Symbol.iterator](): MapIterator<[string, Set<string>]> {
+    let whole = this.whole;
+    if (!whole) {
+      whole = new Map();
+      for (let at = 0; at < this.groups.length; at++) for (const [key, values] of this.entries(at)) for (const value of values) add(whole, key, value);
+      if (!shapeRowsOverridden()) this.whole = whole;
+    }
+    yield* whole;
+  }
+
+  /** A group's forms by gloss, glossed the first time; kept only while the grammar's shape rows are in place. */
+  private entries(at: number): Map<string, Set<string>> {
+    const kept = this.filled.get(at);
+    if (kept) return kept;
+    const index = emptyIndex(this.codes);
+    indexHookedJoins(index, this.groups[at]!.surfaces, this.codes);
+    if (!shapeRowsOverridden()) this.filled.set(at, index.forms);
+    return index.forms;
+  }
+}
+
+function push<T>(map: Map<string, T[]>, key: string, value: T): void {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
 }
 
 const seriesIndexes = new WeakMap<ClassifyTables, GlossIndex>();
@@ -438,15 +537,28 @@ function copyGlossIndex(index: GlossIndex): GlossIndex {
   };
 }
 
+/** The series index whole: its parts merged in buildGlossIndex's order, every hooked join glossed. */
 function buildSeriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  const codes = codeTables(tables);
-  const index: GlossIndex = { ...emptyIndex(tables), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
-  indexSeriesForms(index, codes);
-  indexHookedJoinForms(index, codes);
-  indexSayForms(index, codes);
-  indexSameRoleForms(index, codes);
-  indexOverlayForms(index, codes);
+  const { before, hooked, after } = seriesParts(tables);
+  const index: GlossIndex = { ...before, forms: new Map(), roots: new Map() };
+  for (const part of [before.forms, hooked, after.forms]) for (const [key, values] of part) for (const value of values) add(index.forms, key, value);
+  for (const part of [before.roots, after.roots]) for (const [key, values] of part) for (const value of values) add(index.roots, key, value);
   return index;
+}
+
+/**
+ * The closed join / hook forms in buildGlossIndex's order, in three parts: the join series before the hooked joins,
+ * the hooked joins, glossed on lookup ({@link HookedJoinFills}), and the say, same-role and overlay forms after them.
+ */
+function seriesParts(tables: ClassifyTables): { before: GlossIndex; hooked: HookedJoinFills; after: GlossIndex } {
+  const codes = codeTables(tables);
+  const before: GlossIndex = { ...emptyIndex(tables), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
+  indexSeriesForms(before, codes);
+  const after = emptyIndex(tables);
+  indexSayForms(after, codes);
+  indexSameRoleForms(after, codes);
+  indexOverlayForms(after, codes);
+  return { before, hooked: hookedJoinFills(tables), after };
 }
 
 /** Each sake root under its sake label (lexicon-overlays.csv, sakes.md#word-shape): `competence` → `uwa`. */
@@ -526,6 +638,31 @@ const HOOK_VOWELS = ["a", "ao", "o", "oe", "u", "ua", "uo", "e", "ae", "ue"];
  * the code tables `codes`.
  */
 function indexHookedJoinForms(index: GlossIndex, codes: ClassifyTables): void {
+  for (const group of hookedJoinGroups(codes)) indexHookedJoins(index, group.surfaces, codes);
+}
+
+/** The contexts a hooked join is glossed in: alone, as a fill-ask blank, and standing alone. */
+const HOOKED_JOIN_CONTEXTS: MorphGlossContext[] = [{}, { fillAsk: true }, { standaloneJoin: true }];
+
+/** Each of `surfaces`, hooked joins in codes, in its three contexts, glossed under the code tables `codes`. */
+function indexHookedJoins(index: GlossIndex, surfaces: readonly string[], codes: ClassifyTables): void {
+  for (const surface of surfaces) {
+    for (const ctx of HOOKED_JOIN_CONTEXTS) {
+      const gloss = glossOne(surface, codes, ctx);
+      if (gloss) add(index.forms, gloss, surface);
+    }
+  }
+}
+
+/** One hook under one front with every join it takes, as {@link indexHookedJoinForms} spells them, in its order. */
+type HookedJoinGroup = { front: string; pos: Pos; hook: string; surfaces: string[] };
+
+/**
+ * The hooked joins {@link indexHookedJoinForms} glosses, by front and hook in its order: every hook on **-l**, **-m**,
+ * and point-back **-r** × every join on **-l**, **-m**, **-r**, **-rx** under `/z/` `/d/` `/b/` and `bl-`; under `/h/`,
+ * the time hooks × the bare restrictors. `codes` are code tables.
+ */
+function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
   const hooks = [...new Set([
     ...HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
       (hook) => !hook.endsWith("r") || pointBackHooks(codes.inventory).has(hook),
@@ -533,18 +670,13 @@ function indexHookedJoinForms(index: GlossIndex, codes: ClassifyTables): void {
     ...hookedJoinHookSpellings(codes.inventory),
   ])];
   const joins = indexSeries(codes.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
-  const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
-  const surfaces = [
+  const spell = (front: string, hook: string, join: string) => `${front}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
+  const group = (front: string, pos: Pos, hook: string, joins: readonly string[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => spell(front, hook, join)) });
+  return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
-    ...["z", "d", "b", "bl"].flatMap((pos) => hooks.flatMap((hook) => joins.map((join) => spell(pos, hook, join)))),
-    ...[...timeHooks(codes.inventory)].flatMap((hook) => [...timeJoins(codes.inventory)].map((join) => spell("h", hook, join))),
+    ...(["z", "d", "b", "bl"] as const).flatMap((front) => hooks.map((hook) => group(front, front === "bl" ? "b" : front, hook, joins))),
+    ...[...timeHooks(codes.inventory)].map((hook) => group("h", "h", hook, [...timeJoins(codes.inventory)])),
   ];
-  for (const surface of surfaces) {
-    for (const ctx of [{}, { fillAsk: true }, { standaloneJoin: true }] as MorphGlossContext[]) {
-      const gloss = glossOne(surface, codes, ctx);
-      if (gloss) add(index.forms, gloss, surface);
-    }
-  }
 }
 
 /** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`, in codes. */

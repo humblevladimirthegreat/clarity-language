@@ -782,14 +782,17 @@ function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["
 /**
  * A hook word of a `hook` set of the code table takes its job's code (`readCode`), its form and its ending. Every
  * rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so, against
- * the default inventory, and a trade that respells it changes no reading. A hooked join's hook needs no shape: the
- * word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
- * undefined for any other word, or one already written as its code.
+ * the default inventory, and a trade that respells it changes no reading. The hook sets spell a hook word whole, so its
+ * code is read from the word as written (`raw`), not from the form the word parser gives: that form is the row
+ * `HookForm.1`'s code, whose ending the parser of an inventory that trades the endings already reads as its code (`al`
+ * as `ar` when **-r** is written **-l**), which read again as written would name another hook. A hooked join's hook
+ * needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps
+ * the word as written; undefined for any other word, or one already written as its code.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "hook") return undefined;
-  const code = readCode(codeSets("hook"), family.form, tables.inventory);
+  const code = readCode(codeSets("hook"), word.raw, tables.inventory);
   return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
 }
 
