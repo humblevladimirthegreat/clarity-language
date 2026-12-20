@@ -34,6 +34,17 @@
     ],
     "tracked": true
   },
+  "docs/grammar/.vitepress/lib/highlight-md.test.ts": {
+    "hash": "c3756c0bb09f",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "docs/grammar/.vitepress/lib/map-node-tokens.test.ts": {
     "hash": "0fe2f8c46a12",
     "reads": [

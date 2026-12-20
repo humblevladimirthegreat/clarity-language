@@ -5,8 +5,10 @@ import { defineConfig } from 'vitepress'
 import { llmsDevPlugin } from '../../../scripts/lib/llms-txt.ts'
 import { ensureCmuDict } from '../../../src/echo-pronunciation.ts'
 import { EDITOR_KEYS } from '../../../src/lint/page-front-matter.ts'
+import { loadDefaultTables } from '../../../src/parse/default-tables.ts'
 import { buildStampIso, formatBuildStampEt } from './lib/build-stamp.ts'
 import { formTagSpans } from './lib/form-tag-md.ts'
+import { structureMarks } from './lib/highlight-md.ts'
 import { injectInArticleToc } from './lib/inject-in-article-toc.ts'
 import { learnerNameSlots } from './lib/learner-name-md.ts'
 import { cheatSheetSidebar, claritishLessons, orientation, recipePages, sidebarGroups } from './lib/reading-order.ts'
@@ -149,10 +151,14 @@ export default defineConfig({
   },
   markdown: {
     toc: { level: [2, 3] },
+    // ```ageben fences are plain text to the highlighter: a grammar with no rules, so the tag is known.
+    languages: [{ name: 'ageben', scopeName: 'source.ageben', patterns: [], repository: {} }],
     config(md) {
       injectInArticleToc(md)
       learnerNameSlots(md)
       formTagSpans(md)
+      // After learnerNameSlots: a span with no marks still renders through its SelfCode rule.
+      structureMarks(md, loadDefaultTables())
     },
   },
 })
