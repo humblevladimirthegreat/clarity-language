@@ -91,7 +91,7 @@ export function evidenceOf(path: FramePath): Evidence[] {
 
 /**
  * The channel a stance number goes with: of the channels in its reading with the same owner, the nearest before it
- * ("with the rank marker after the channel", evidentiality.md#hand-depth), else the first after it. A seam word is the
+ * (the count goes before or after the channel with one reading, evidentiality.md#hand-depth), else the first after it. A seam word is the
  * speaker's, and a number under a holder is the holder's, so a number never pairs with the seam host.
  */
 function pairOf(number: Placed, channels: readonly Placed[]): Placed | undefined {
