@@ -1,8 +1,9 @@
 /**
  * The cost of a design (docs/meta/design-search.md#cost): its terms, compared in a fixed order and never summed. A design is the
  * grammar rows and the inventories' spellings by set and job; a candidate is a respelling of members by job and a row
- * change, counted by the same function as its base. The speaker and listener cost weigh each member by its rate
- * (frequency.ts), and a move is robust only when it stays an improvement at every estimate's `low` and `high`.
+ * change, counted by the same function as its base, and against the base's paradigms (dimensions.ts). The speaker and
+ * listener cost weigh each member by its rate (frequency.ts), and a move is robust only when it stays an improvement at
+ * every estimate's `low` and `high`.
  */
 import { readFileSync } from "node:fs";
 
@@ -16,6 +17,7 @@ import type { ConstructionRow, GrammarFile, Slot } from "../../../src/grammar/ty
 import { loadParadigmBlocks } from "../../../src/english-helper/load.js";
 import { grammarExceptions } from "../../grammar-exceptions.js";
 import { familyRuleCounts } from "./count-rows.js";
+import { departures, familyDimensions } from "./dimensions.js";
 import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
 
 /** The terms a design is ranked by, in the order they are compared: the learner's three, then the speaker's. */
@@ -43,6 +45,7 @@ export type Parts = {
   listed: number;
   traitDiffs: number;
   unpredicted: number;
+  departures: number;
   rows: number;
   wordRules: number;
   predicates: number;
@@ -146,8 +149,8 @@ export function clusters(form: string): number {
   return n;
 }
 
-/** Every form a letter cheat sheet's tables write in backticks. */
-function letterSheetForms(): Set<string> {
+/** Every form a letter cheat sheet's tables write in backticks: a member spelled so is no new pairing. */
+export function letterSheetForms(): Set<string> {
   const forms = new Set<string>();
   for (const block of loadParadigmBlocks()) {
     if (!LETTER_SHEETS.includes(block.sheet.replace(/^.*\//, ""))) continue;
@@ -191,10 +194,21 @@ function traitDiffs(file: GrammarFile): number {
   return n;
 }
 
-const ZERO_PARTS: Parts = { listed: 0, traitDiffs: 0, unpredicted: 0, rows: 0, wordRules: 0, predicates: 0, closedWords: 0, pairings: 0 };
+const ZERO_PARTS: Parts = { listed: 0, traitDiffs: 0, unpredicted: 0, departures: 0, rows: 0, wordRules: 0, predicates: 0, closedWords: 0, pairings: 0 };
+
+/** The inventory sets each family's rows name in a slot, a partner or a count: the sets its inventory and speaker terms count. */
+export function namedSets(design: Design): Map<string, Set<string>> {
+  const named = new Map<string, Set<string>>();
+  for (const file of design.files) {
+    const fam = familyOf({ file: file.file } as GrammarFile);
+    const sets = named.get(fam) ?? (named.set(fam, new Set()), named.get(fam)!);
+    for (const row of file.constructions ?? []) for (const set of setsNamed(row)) if (design.sets.has(set)) sets.add(set);
+  }
+  return named;
+}
 
 /** The inventory, speaker, listener and singability counts of some sets. */
-function setTerms(design: Design, sets: Iterable<string>, taught: ReadonlySet<string>, table: RateTable): Pick<Parts, "closedWords" | "pairings"> & Pick<Terms, "speaker" | "listener" | "singability"> {
+export function setTerms(design: Design, sets: Iterable<string>, taught: ReadonlySet<string>, table: RateTable): Pick<Parts, "closedWords" | "pairings"> & Pick<Terms, "speaker" | "listener" | "singability"> {
   const out = { closedWords: 0, pairings: 0, speaker: 0, listener: 0, singability: 0 };
   const keys = memberKeys();
   for (const set of sets) {
@@ -210,12 +224,16 @@ function setTerms(design: Design, sets: Iterable<string>, taught: ReadonlySet<st
   return { ...out, speaker: round(out.speaker), listener: round(out.listener) };
 }
 
-/** The cost of a design, for the whole language and for each family (`familyOf`), families sorted by name, its speaker and listener cost weighed by `table`. */
-export function designCost(design: Design, table: RateTable = treeRates()): { whole: Cost; families: Cost[] } {
+/**
+ * The cost of a design, for the whole language and for each family (`familyOf`), families sorted by name, its speaker
+ * and listener cost weighed by `table`. Departures are counted against the paradigms of `base` (the design itself
+ * when it is the base), each paradigm once in the whole-language line.
+ */
+export function designCost(design: Design, table: RateTable = treeRates(), base: Design = design): { whole: Cost; families: Cost[] } {
   const taught = letterSheetForms();
   const famOf = (path: string) => familyOf({ file: path } as GrammarFile);
   const parts = new Map<string, Parts>();
-  const named = new Map<string, Set<string>>();
+  const named = namedSets(design);
   const searchable = new Set<string>();
   const partOf = (fam: string) => parts.get(fam) ?? (parts.set(fam, { ...ZERO_PARTS }), parts.get(fam)!);
   for (const file of design.files) {
@@ -223,9 +241,15 @@ export function designCost(design: Design, table: RateTable = treeRates()): { wh
     const p = partOf(fam);
     p.traitDiffs += traitDiffs(file);
     p.unpredicted += unpredictedCells(file);
-    const sets = named.get(fam) ?? (named.set(fam, new Set()), named.get(fam)!);
-    for (const row of file.constructions ?? []) for (const set of setsNamed(row)) if (design.sets.has(set)) sets.add(set);
-    if (sets.size || (file.constructions ?? []).some((r) => r.eachMember) || (file.families ?? []).some((f) => f.traits || f.members?.some((m) => m.traits))) searchable.add(fam);
+    if (named.get(fam)!.size || (file.constructions ?? []).some((r) => r.eachMember) || (file.families ?? []).some((f) => f.traits || f.members?.some((m) => m.traits))) searchable.add(fam);
+  }
+  const paradigmDepartures = new Map<string, number>();
+  for (const f of familyDimensions(base)) {
+    for (const paradigm of f.paradigms) {
+      const n = paradigmDepartures.get(paradigm.name) ?? departures(paradigm, design).members.length;
+      paradigmDepartures.set(paradigm.name, n);
+      partOf(f.family).departures += n;
+    }
   }
   // An exception the list writes twice (the same row, place and words) is one line of the page, and counts once.
   const listed = new Set<string>();
@@ -238,7 +262,7 @@ export function designCost(design: Design, table: RateTable = treeRates()): { wh
   for (const [fam, r] of ruleCounts) Object.assign(partOf(fam), { rows: r.rows, wordRules: r.wordRules, predicates: r.predicates.size });
   const cost = (name: string, p: Parts, sets: Iterable<string>, isSearchable: boolean): Cost => {
     const s = setTerms(design, sets, taught, table);
-    const unpredicted = isSearchable ? p.traitDiffs + p.unpredicted : 0;
+    const unpredicted = isSearchable ? p.traitDiffs + p.unpredicted + p.departures : 0;
     const all = { ...p, closedWords: s.closedWords, pairings: s.pairings };
     const terms: Terms = { exceptions: p.listed + unpredicted, rules: p.rows + p.wordRules + p.predicates, inventory: s.closedWords + s.pairings, speaker: s.speaker, listener: s.listener, singability: s.singability };
     return { name, searchable: isSearchable, terms, parts: all };
@@ -247,6 +271,7 @@ export function designCost(design: Design, table: RateTable = treeRates()): { wh
   const total = { ...ZERO_PARTS };
   for (const f of families) for (const k of ["listed", "traitDiffs", "unpredicted", "rows", "wordRules"] as const) total[k] += f.searchable || (k !== "traitDiffs" && k !== "unpredicted") ? f.parts[k] : 0;
   total.predicates = new Set([...ruleCounts.values()].flatMap((r) => [...r.predicates])).size;
+  total.departures = [...paradigmDepartures.values()].reduce((a, b) => a + b, 0);
   return { whole: cost("whole language", total, design.sets.keys(), true), families };
 }
 
@@ -283,5 +308,5 @@ export function robustness(score: (table: RateTable) => { before: Terms; after: 
 /** A candidate's robustness against its base, each scored whole under the tree's median, lowest and highest rates. */
 export function candidateRobustness(base: Design, after: Design): Robustness {
   const tables = { rate: treeRates("rate"), low: treeRates("low"), high: treeRates("high") };
-  return robustness((t) => ({ before: designCost(base, t).whole.terms, after: designCost(after, t).whole.terms }), tables);
+  return robustness((t) => ({ before: designCost(base, t).whole.terms, after: designCost(after, t, base).whole.terms }), tables);
 }

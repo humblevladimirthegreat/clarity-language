@@ -17,14 +17,25 @@ export const DIMENSION_TABLES: Readonly<Record<string, readonly DimensionTable[]
 /** One dimension: the exponents it reads, and each value its exponents spell, in English; `job` is the job's part. */
 export type Dimension = { name: string; exponents: Exponent[]; values: Record<string, { english: string; job?: string }> };
 
-/** A paradigm of a family: the sets whose members it holds, its dimensions, and the live members it does not predict. */
-export type Paradigm = { family: string; name: string; sets: string[]; source: "jobs" | "table"; dimensions: Dimension[]; departs: string[] };
+/**
+ * A paradigm of a family: the sets whose members it holds, its dimensions, and the live members it does not predict.
+ * `names` gives the job each tuple of values names (`tupleOf`): a jobs paradigm's stem and suffix where the set has
+ * that job, a table's member whose spelling has those values. A table's member its rules do not describe departs too
+ * (`strict`); a jobs paradigm's lies outside it.
+ */
+export type Paradigm = { family: string; name: string; sets: string[]; source: "jobs" | "table"; dimensions: Dimension[]; departs: string[]; names: Record<string, string>; strict: boolean };
 
 /** What one family states: its paradigms, or why it is not searchable. */
 export type FamilyDimensions = { family: string; paradigms: Paradigm[]; notSearchable?: string };
 
 /** The part of a spelling a dimension reads: its exponents' spellings, run together. */
 export const keyOf = (parts: Exponents, exponents: readonly Exponent[]): string => exponents.map((x) => parts[x]).join("");
+
+/** A value's identity: its job's part where it has one (`""` the plain suffix), else its English. */
+export const valueId = (v: Dimension["values"][string]): string => v.job ?? v.english;
+
+/** The key of a tuple of values in `Paradigm.names`. */
+export const tupleOf = (ids: readonly string[]): string => ids.join(" + ");
 
 /** A camelCase job id as English words. */
 export const wordsOf = (job: string): string => job.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
@@ -84,6 +95,8 @@ export function inferFromJobs(family: string, set: string, byJob: ReadonlyMap<st
       const suffix = values[m.parts[x]]?.job;
       return stem !== undefined && suffix !== undefined && stem + suffix !== m.job;
     });
+    const names: Record<string, string> = {};
+    for (const stem of Object.values(stems)) for (const v of Object.values(values)) if (byJob.has(stem.job! + v.job!)) names[tupleOf([stem.job!, v.job!])] = stem.job! + v.job!;
     out.push({
       family,
       name: `${set} by ${x}`,
@@ -94,6 +107,8 @@ export function inferFromJobs(family: string, set: string, byJob: ReadonlyMap<st
         { name: x, exponents: [x], values },
       ],
       departs: departs.map((m) => `${set}.${m.job}`),
+      names,
+      strict: false,
     });
   }
   return out;
@@ -103,13 +118,69 @@ export function inferFromJobs(family: string, set: string, byJob: ReadonlyMap<st
 export function tableParadigm(design: Design, family: string, table: DimensionTable): Paradigm {
   const dimensions: Dimension[] = table.dimensions.map((d) => ({ name: d.name, exponents: [...d.exponents], values: Object.fromEntries(Object.entries(d.values).map(([k, english]) => [k, { english }])) }));
   const departs: string[] = [];
+  const names: Record<string, string> = {};
   for (const set of table.sets) {
     for (const [job, form] of design.sets.get(set) ?? []) {
       const parts = splitForm(form);
-      if (!parts || dimensions.some((d) => !d.values[keyOf(parts, d.exponents)])) departs.push(`${set}.${job}`);
+      const vals = parts && dimensions.map((d) => d.values[keyOf(parts, d.exponents)]);
+      if (!vals || vals.some((v) => !v)) departs.push(`${set}.${job}`);
+      else names[tupleOf(vals.map((v) => valueId(v!)))] ??= job;
     }
   }
-  return { family, name: table.paradigm, sets: [...table.sets], source: "table", dimensions, departs };
+  return { family, name: table.paradigm, sets: [...table.sets], source: "table", dimensions, departs, names, strict: true };
+}
+
+/** One way to describe a paradigm: its rules (each dimension's values by key), and the two keys of one dimension it transposes from the base's. */
+export type RuleVariant = { rules: Dimension["values"][]; swap?: { dimension: number; keys: [string, string] } };
+
+/**
+ * The descriptions a search may choose (docs/meta/design-search.md#dimensions): the paradigm's own rules, and each with
+ * two keys of one dimension transposed, where the two give different values. A one-move neighbourhood needs no other:
+ * an exponent swap is the move whose members follow such a transposition.
+ */
+export function ruleVariants(p: Paradigm): RuleVariant[] {
+  const base = p.dimensions.map((d) => d.values);
+  const out: RuleVariant[] = [{ rules: base }];
+  p.dimensions.forEach((d, i) => {
+    const keys = Object.keys(d.values).sort();
+    for (let a = 0; a < keys.length; a++) {
+      for (let b = a + 1; b < keys.length; b++) {
+        const [k1, k2] = [keys[a]!, keys[b]!];
+        if (valueId(d.values[k1]!) === valueId(d.values[k2]!)) continue;
+        const rules = base.map((r, j) => (j === i ? { ...r, [k1]: r[k2]!, [k2]: r[k1]! } : r));
+        out.push({ rules, swap: { dimension: i, keys: [k1, k2] } });
+      }
+    }
+  });
+  return out;
+}
+
+/** The members of a paradigm's sets that one description does not predict, as `set.job`. */
+export function departuresUnder(p: Paradigm, rules: readonly Dimension["values"][], design: Design): string[] {
+  const out: string[] = [];
+  for (const set of p.sets) {
+    for (const [job, form] of design.sets.get(set) ?? []) {
+      const parts = splitForm(form);
+      const vals = parts && p.dimensions.map((d, i) => rules[i]![keyOf(parts, d.exponents)]);
+      const described = vals !== undefined && vals.every((v) => v !== undefined);
+      const predicted = described && p.names[tupleOf(vals!.map((v) => valueId(v!)))] === job;
+      if (p.strict ? !predicted : described && !predicted) out.push(`${set}.${job}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * A paradigm's departures in a design: the fewest over its rule variants, the paradigm (its values and the job each
+ * tuple names) being the base's, so a move that breaks a pattern is never paid for it with fewer exceptions.
+ */
+export function departures(p: Paradigm, design: Design): { members: string[]; variant: RuleVariant } {
+  let best: { members: string[]; variant: RuleVariant } | undefined;
+  for (const variant of ruleVariants(p)) {
+    const members = departuresUnder(p, variant.rules, design);
+    if (!best || members.length < best.members.length) best = { members, variant };
+  }
+  return best!;
 }
 
 /**

@@ -38,6 +38,19 @@ describe("design-search cost", () => {
     assert.equal(compounds.terms.exceptions, compounds.parts.listed);
   });
 
+  it("counts a paradigm's departures under exceptions, once in the whole language, and a candidate's against the base", () => {
+    const residue = cost.families.find((f) => f.name === "residue")!;
+    assert.equal(residue.parts.departures, 2);
+    assert.equal(residue.terms.exceptions, residue.parts.listed + residue.parts.traitDiffs + residue.parts.unpredicted + 2);
+    const hinge = ["causation", "dependents", "relations"].map((n) => cost.families.find((f) => f.name === n)!.parts.departures);
+    assert.deepEqual(hinge, [6, 6, 6]);
+    assert.ok(cost.whole.parts.departures < cost.families.reduce((n, f) => n + f.parts.departures, 0));
+    const swap = applyCandidate(base, { name: "swap", trade: { "overlay.phasal": { already: "aver", alreadyForNow: "avem" } } });
+    const after = designCost(swap, treeRates(), base);
+    assert.equal(after.families.find((f) => f.name === "residue")!.parts.departures, 4);
+    assert.equal(after.whole.terms.exceptions, cost.whole.terms.exceptions + 2);
+  });
+
   it("respells a traded member, weighs its syllables by its rate, and drops a removed row", () => {
     const [set, byJob] = [...base.sets].find(([name]) => name.startsWith("closed."))!;
     const [job, form] = [...byJob][0]!;
