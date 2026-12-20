@@ -157,7 +157,7 @@ export const SCENES = defineScenes("backlog-store-startup", {
   },
   /**
    * A store at version 4 on a repo of the old layout, an epic in each old folder: the move fails on an epic with a
-   * change, leaving the store at 4; then, the change undone, the move and the store's steps run to version 9.
+   * change, leaving the store at 4; then, the change undone, the move and the store's steps run to the code's version.
    */
   epicsMove: {
     repo: { files: { ".gitignore": "tmp/\n", [`${STORIES_DIR}/a.md`]: storyText({}), [READY_ALPHA.path]: READY_ALPHA.text, "docs/backlog/epics/refining/beta.md": "# Beta\n\n**Status:** REFINING\n" }, message: "the old layout" },
