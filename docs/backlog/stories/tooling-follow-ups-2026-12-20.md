@@ -2,7 +2,6 @@
 {
   "epic": "follow-ups.md",
   "after": [
-    "recall-write-gate-decision",
     "parent-lock-wait-count"
   ],
   "related": [],
