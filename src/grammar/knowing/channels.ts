@@ -210,7 +210,7 @@ export const grammar = {
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
       advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
-      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "evidentiality.md#hand-depth", quote: "digitless `thror` under a question = *how many hands?*" }, { anchor: "evidentiality.md#hand-depth", quote: "(`yel zalazun thebam thror vudurul.`, answered with a `th#N` word)." }],
+      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "evidentiality.md#hand-depth", quote: "digitless `thror` under a question = *how many hands?*" }, { anchor: "evidentiality.md#hand-depth", quote: "(`yel zalazun thebam thror vudurul.`, answered with a `th#N` word)." }],
       accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol.", { text: "yel zalazun thebam thror vudurul.", teach: true }, "yel zalazun thebam thror vudurul. throdol."],
       reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },

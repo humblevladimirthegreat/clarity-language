@@ -506,7 +506,6 @@ export const grammar = {
       { anchor: "word-endings.md#named-n", quote: "Cue: `n` ≈ name.", why: "a memory cue" },
       { anchor: "word-endings.md#greeting", quote: "Said on arriving = hello; on leaving = goodbye.", why: "the scene, not the form, tells a hello from a goodbye" },
       { anchor: "word-endings.md#greeting", quote: "In a text, a name's first greeting = its hello, the same name's greeting again = its goodbye, and what follows starts a new conversation.", why: "a reading claim: the resolve stage tells a goodbye by the names that already greeted (resolve.ts `greeted`); no form is ruled out" },
-      { anchor: "word-endings.md#greeting", quote: "In a written text, the first time a name greets is its hello.", why: "a reading claim: the resolve stage tells a goodbye by the names that already greeted (resolve.ts `greeted`); no form is ruled out" },
       { anchor: "word-endings.md#greeting", quote: "Same form to a stranger or a group (`SELFn.` to a group = *hi, all*).", why: "follows from the greeting naming the speaker (reading.greeting): no form names the hearer, so none changes with them" },
       { anchor: "word-endings.md#citation-forms", quote: "English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*.", why: "English translation advice" },
       { anchor: "word-endings.md#citation-forms", quote: "Table: the three endings on `azozo`.", why: "a pointer to the section's table" },
