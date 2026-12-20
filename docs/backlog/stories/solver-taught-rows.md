@@ -46,7 +46,7 @@ The two hinge quotes settle the idea's question of whether `thovam` and `hezem` 
 **Settled by the pages** (reviewed with the user, 2026-12-20; neither is a decision left open):
 
 1. **What a bare speech-act verb claims** (`varn zalazun vehohel.`): the act, with who made it left open, as for any verb with no `/z/` word (`stand-in-roles.md#speech-act-verbs`, quoted above; `no-subject.md#no-subject`). The solver gives a verb with no `/z/` no subject term at all (`unnamed(…)` is minted only for the ability fallback, `src/interpret/translate-ability.ts:104-106`), so today's `holds(varn(d(cl(…))))` is already this reading: no row changes, and an unnamed speaker on this verb alone would give it an encoding no other verb has.
-2. **How a resumed ability word finds its activity**: by the ordinary `-r` resume, since `can-and-cant.md#ability-fallback` says the `-r` form "[resumes](pronouns.md#resume-r) an earlier one". So the key is the whole stem, the selector the latest word with it, and the window the conversation since the last goodbye, across turns and speakers; not a new search for the latest hostless ability word.
+2. **How a resumed ability word finds its activity**: by the ordinary `-r` resume, since `can-and-cant.md#ability-fallback` says the `-r` form "resumes an earlier one" (linking `pronouns.md#resume-r`). So the key is the whole stem, the selector the latest word with it, and the window the conversation since the last goodbye, across turns and speakers; not a new search for the latest hostless ability word.
 
 **The change.** Each row follows `docs/meta/solver.md#adding-a-row`, with a reading probe as its witness.
 
