@@ -236,11 +236,11 @@ export const grammar = {
       ],
       accept: [
         { text: "zazozon vowurol welazem hual.", teach: true },
-        "zazozon vowurol wamezem hal.",
+        { text: "zazozon vowurol wamezem hal.", teach: true },
         "zazozon vowurol welazem har.",
-        "zazozon wamezem wal guzemel.",
-        "zazozon vowurol wruwul hual.",
-        "zazozon vowurol wrawul har.",
+        { text: "zazozon wamezem wal guzemel.", teach: true },
+        { text: "zazozon vowurol wruwul hual.", teach: true },
+        { text: "zazozon vowurol wrawul har.", teach: true },
       ],
       reject: [],
       differ: [
