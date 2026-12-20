@@ -5111,7 +5111,7 @@
     "tracked": true
   },
   "src/grammar/shape-rows.test.ts": {
-    "hash": "396eb965243d",
+    "hash": "00821b044b1a",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -6891,7 +6891,7 @@
     "tracked": true
   },
   "src/parse/word-blocks.test.ts": {
-    "hash": "0d5bf2da4b4e",
+    "hash": "07bcddbaba63",
     "reads": [
       "src/parse/word.peggy",
       "tsconfig.json"
@@ -6906,9 +6906,19 @@
     "tracked": true
   },
   "src/parse/word-diff.test.ts": {
-    "hash": "f6b20b4a8b6e",
+    "hash": "1c33b8aabdce",
     "reads": [
       "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/word-generated.test.ts": {
+    "hash": "976953883020",
+    "reads": [
+      "package.json",
+      "src/parse/word-kept.peggy",
       "src/parse/word.peggy",
       "tsconfig.json"
     ],
@@ -6935,7 +6945,7 @@
     "tracked": true
   },
   "src/parse/word-shape-rules.test.ts": {
-    "hash": "d90759f6e6aa",
+    "hash": "d1f24731c8e2",
     "reads": [
       "tsconfig.json"
     ],
