@@ -636,6 +636,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `src/find/entries-cache.ts`
 - `src/find/pass.ts`
 - `src/flashcards.ts`
+- `src/forms/fragments.ts`
 - `src/game/build.ts`
 - `src/grammar-check/corpus.ts`
 - `src/interpret/accounting-walk.ts`
