@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #evidentiality: 1 rejection, 5 overlay rows, 19 grammar row cites (src/grammar/)
 - #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/)
-- #hand-depth: 2 rejections, 17 grammar row cites (src/grammar/)
+- #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/)
 - #source: 6 grammar row cites (src/grammar/)
 - #forecast: 12 grammar row cites (src/grammar/)
 - #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 23 grammar row cites (src/grammar/)
