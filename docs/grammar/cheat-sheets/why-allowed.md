@@ -71,7 +71,7 @@ The ending on the because hinge says whether anyone did wrong.
 
 ## The sakes {#sakes}
 
-A sake is a kind of payoff. A sake word is a sake root, mid-word `th`, a stance vowel, and an ending. It takes only `-l`, `-m`, `-r`, never `-n`. Put it on `/ɡ/` after a noun that is yours, or on `/th/` for the event.
+A sake is a kind of payoff. A sake word is a sake root, mid-word `th`{data-form=form.wordMark.reachSeam}, a stance vowel, and an ending. It takes only `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, never `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Put it on `/ɡ/` after a noun that is yours, or on `/th/` for the event.
 
 ### Which sake {#which-sake}
 
@@ -94,19 +94,19 @@ A sake is a kind of payoff. A sake word is a sake root, mid-word `th`, a stance 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Ending says | Stage |
 |--------|-----|---------|-------------|-------|
-| [`tha`](/sakes#met) | the belonging or event pays off this sake | *serves* / *met* | [time horizon](/sakes#time-horizon-endings-on-met) | B |
-| [`thu`](/sakes#word-shape) | it subtracts from this sake | *detracts from* / *unmet* | [changeability](/sakes#sake-changeability) | B |
-| [`the`](/ought-for-a-sake#sake-force) | the act ought to serve this sake | *ought this act for* | [why it is welcome](/ought-for-a-sake#sake-force) | I |
-| [`tho`](/for-a-sake#sake-preference) | the act is done for this sake | *doing for this sake* | [time horizon](/for-a-sake#sake-preference) | I |
+| [`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}](/sakes#met) | the belonging or event pays off this sake | *serves* / *met* | [time horizon](/sakes#time-horizon-endings-on-met) | B |
+| [`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}](/sakes#word-shape) | it subtracts from this sake | *detracts from* / *unmet* | [changeability](/sakes#sake-changeability) | B |
+| [`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}](/ought-for-a-sake#sake-force) | the act ought to serve this sake | *ought this act for* | [why it is welcome](/ought-for-a-sake#sake-force) | I |
+| [`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}](/for-a-sake#sake-preference) | the act is done for this sake | *doing for this sake* | [time horizon](/for-a-sake#sake-preference) | I |
 
 <!-- cheat-sheet: why-allowed -->
-| Ending | Met `tha` | Unmet `thu` | Ought `the` | Motive `tho` | Stage |
+| Ending | Met `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} | Unmet `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} | Ought `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} | Motive `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} | Stage |
 |--------|---------------|-----------------|-----------------|------------------|-------|
-| `-l` | [`…thal`](/sakes#time-horizon-endings-on-met) *lasting* | [`…thul`](/sakes#sake-changeability) *irreversible* | [`…thel`](/ought-for-a-sake#sake-force) *invited* | [`…thol`](/for-a-sake#sake-preference) *lasting* | B / I |
-| `-m` | [`…tham`](/sakes#time-horizon-endings-on-met) *for a while* | [`…thum`](/sakes#sake-changeability) *can be changed* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *for a while* | B / I |
-| `-r` | [`…thar`](/sakes#time-horizon-endings-on-met) *immediate* | [`…thur`](/sakes#sake-changeability) *passing* | [`…ther`](/ought-for-a-sake#sake-force) *tryout* | [`…thor`](/for-a-sake#sake-preference) *immediate* | B / I |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | [`…thal`](/sakes#time-horizon-endings-on-met) *lasting* | [`…thul`](/sakes#sake-changeability) *irreversible* | [`…thel`](/ought-for-a-sake#sake-force) *invited* | [`…thol`](/for-a-sake#sake-preference) *lasting* | B / I |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | [`…tham`](/sakes#time-horizon-endings-on-met) *for a while* | [`…thum`](/sakes#sake-changeability) *can be changed* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *for a while* | B / I |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | [`…thar`](/sakes#time-horizon-endings-on-met) *immediate* | [`…thur`](/sakes#sake-changeability) *passing* | [`…ther`](/ought-for-a-sake#sake-force) *tryout* | [`…thor`](/for-a-sake#sake-preference) *immediate* | B / I |
 
-The scale runs `-l` most settled, `-m` the middle, `-r` most passing. When unsure, use `-m`.
+The scale runs `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} most settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} most passing. When unsure, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 <PageBreak />
 
@@ -146,7 +146,7 @@ A lone met word is a whole sentence about you: *my sake is met*. Sorry is about 
 
 ### Speaker attitude {#attitude}
 
-Speaker attitude is your feeling about the whole claim, on `/th/` with `-m`. It is never the subject's.
+Speaker attitude is your feeling about the whole claim, on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. It is never the subject's.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Stage |
@@ -160,32 +160,32 @@ Speaker attitude is your feeling about the whole claim, on `/th/` with `-m`. It 
 
 ## Feelings {#feelings}
 
-A [feeling word](/how-you-feel#feeling-word) is one word: the sake word, an urge vowel, then a duration ending. Example: `guwatham` + `oe` + `-r` is `guwathamoer`.
+A [feeling word](/how-you-feel#feeling-word) is one word: the sake word, an urge vowel, then a duration ending. Example: `guwatham` + `oe`{data-form=form.vowelSeries.backFront} + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is `guwathamoer`.
 
 ### Urge: what it pulls you to do {#urge}
 
 | Urge | Hook | Use | English | Stage |
 |------|------|-----|---------|-------|
-| [`a`](/how-you-feel#urges) | *in* | STAYING | *stay in it*: savor it, sit with it | B |
-| [`e`](/how-you-feel#urges) | *at* | AIMED | *act on a target*: confront, thank | B |
-| [`o`](/how-you-feel#urges) | *for* | GIVING | *do something for someone*: give back, make amends | B |
-| [`u`](/how-you-feel#urges) | *from* | AWAY | *move off*: avoid, leave, hide | B |
-| [`oe`](/feelings#emotion-compose) | *toward* | TOWARD | *turn to someone*: for comfort, or to share it | I |
-| [`uo`](/feelings#emotion-compose) | *against* | RESISTING | *push back* on an outcome or a demand | I |
-| [`ua`](/feelings#emotion-compose) | *out of* | RELEASING | *step out of the fight*: let go, yield | I |
-| [`ao`](/feelings#emotion-compose) | *using* | PLACATING | *use yourself to keep the peace* | I |
-| [`ae`](/feelings#emotion-compose) | *on* | HELD | *stuck on the spot*: frozen, or keeping a lid on it | I |
-| [`ue`](/feelings#emotion-compose) | *through* | UNPLACED | *you cannot tell which way it pulls* | I |
+| [`a`{data-form=form.vowelSeries.open}](/how-you-feel#urges) | *in* | STAYING | *stay in it*: savor it, sit with it | B |
+| [`e`{data-form=form.vowelSeries.front}](/how-you-feel#urges) | *at* | AIMED | *act on a target*: confront, thank | B |
+| [`o`{data-form=form.vowelSeries.back}](/how-you-feel#urges) | *for* | GIVING | *do something for someone*: give back, make amends | B |
+| [`u`{data-form=form.vowelSeries.close}](/how-you-feel#urges) | *from* | AWAY | *move off*: avoid, leave, hide | B |
+| [`oe`{data-form=form.vowelSeries.backFront}](/feelings#emotion-compose) | *toward* | TOWARD | *turn to someone*: for comfort, or to share it | I |
+| [`uo`{data-form=form.vowelSeries.closeBack}](/feelings#emotion-compose) | *against* | RESISTING | *push back* on an outcome or a demand | I |
+| [`ua`{data-form=form.vowelSeries.closeOpen}](/feelings#emotion-compose) | *out of* | RELEASING | *step out of the fight*: let go, yield | I |
+| [`ao`{data-form=form.vowelSeries.openBack}](/feelings#emotion-compose) | *using* | PLACATING | *use yourself to keep the peace* | I |
+| [`ae`{data-form=form.vowelSeries.openFront}](/feelings#emotion-compose) | *on* | HELD | *stuck on the spot*: frozen, or keeping a lid on it | I |
+| [`ue`{data-form=form.vowelSeries.closeFront}](/feelings#emotion-compose) | *through* | UNPLACED | *you cannot tell which way it pulls* | I |
 
 ### Duration: how long it lasts {#duration}
 
 | Ending | Use | English | Stage |
 |--------|-----|---------|-------|
-| [`-l`](/feelings#feeling-duration) | SETTLED | *it has settled in*: hours, days, a mood | I |
-| [`-m`](/how-you-feel#feeling-word) | LINGERING | *it stays a while, then passes* | B |
-| [`-r`](/feelings#feeling-duration) | FLEETING | *a flash or a wave*: it will pass | I |
+| [`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}](/feelings#feeling-duration) | SETTLED | *it has settled in*: hours, days, a mood | I |
+| [`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}](/how-you-feel#feeling-word) | LINGERING | *it stays a while, then passes* | B |
+| [`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/feelings#feeling-duration) | FLEETING | *a flash or a wave*: it will pass | I |
 
-Duration is how long the feeling lasts, not how strong it is. For strength, put a [degree word](/feelings#feeling-strength) on `/w/` before it. A feeling word takes one `bl-` word: after `e`, `oe`, `o`, `uo`, `u`, `ua`, or `ao` it names the [landmark](/how-you-feel#urge-landmark); after `a`, `ae`, or `ue` it names [whose stake](/feelings#feeling-whose-stake).
+Duration is how long the feeling lasts, not how strong it is. For strength, put a [degree word](/feelings#feeling-strength) on `/w/` before it. A feeling word takes one `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: after `e`{data-form=form.vowelSeries.front}, `oe`{data-form=form.vowelSeries.backFront}, `o`{data-form=form.vowelSeries.back}, `uo`{data-form=form.vowelSeries.closeBack}, `u`{data-form=form.vowelSeries.close}, `ua`{data-form=form.vowelSeries.closeOpen}, or `ao`{data-form=form.vowelSeries.openBack} it names the [landmark](/how-you-feel#urge-landmark); after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, or `ue`{data-form=form.vowelSeries.closeFront} it names [whose stake](/feelings#feeling-whose-stake).
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | English | Stage |
@@ -209,13 +209,13 @@ Duration is how long the feeling lasts, not how strong it is. For strength, put 
 
 ## Allowed and required {#deontic}
 
-A [say word](/permission-consent#say-words) goes on `/h/`: `h`, `w`, a reach vowel, whose say, the answer, and an ending. Say words are all Intermediate.
+A [say word](/permission-consent#say-words) goes on `/h/`: `h`{data-form=form.roleLetter.adverb}, `w`{data-form=form.wordMark.roleMarker}, a reach vowel, whose say, the answer, and an ending. Say words are all Intermediate.
 
 | Part | Letters |
 |------|---------|
-| Whose say | `v` someone over the act (the speaker, or the `bl-` word after); `z` the doer; `d` the one it's done to; `b` the recipient |
-| Answer | `a` allow; `u` forbid; `o` require; `e` their call |
-| Ending | `-l` a rule or binding agreement; `-m` a person said so; `-r` nobody said. When unsure, use `-m` |
+| Whose say | `v`{data-form=form.roleLetter.verb} someone over the act (the speaker, or the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after); `z`{data-form=form.roleLetter.subject} the doer; `d`{data-form=form.roleLetter.object} the one it's done to; `b`{data-form=form.roleLetter.extraNoun} the recipient |
+| Answer | `a`{data-form=form.letter.openVowel} allow; `u`{data-form=form.letter.closeVowel} forbid; `o`{data-form=form.letter.backVowel} require; `e`{data-form=form.letter.frontVowel} their call |
+| Ending | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or binding agreement; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said. When unsure, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -230,25 +230,25 @@ A [say word](/permission-consent#say-words) goes on `/h/`: `h`, `w`, a reach vow
 | [Assumed consent, several people](/permission-consent#consent) | `zazozon vezuyol bahelan balazun bal hwubar.` | *assuming Ahelan and Alazun are OK* | I |
 | [Letting yourself](/permission-consent#consent) | `zalazun vezuvel hwuzam.` | *Alazun lets themself sleep.* | I |
 | [A promise](/permission-consent#consent) | `zuwen vowurol hwuzal.` | *I promise to walk.* (to you) | I |
-| [Promise to someone else](/permission-consent#say-reach): pair reach `e` | `zuwen vowurol hwezal blahelan.` | *I promise Ahelan I'll walk.* | I |
+| [Promise to someone else](/permission-consent#say-reach): pair reach `e`{data-form=form.vowelSeries.front} | `zuwen vowurol hwezal blahelan.` | *I promise Ahelan I'll walk.* | I |
 | [Check in](/permission-consent#consent) | `yem zuwen vezuyol bawan hwubam.` | *Are you still OK with me telling you?* | I |
 | [Against the rules](/contrary-to#contrary-to-say): `uom` first | `zazozon vowurol uom hwuvul.` | *Azozon walks against the rules.* | I |
 
 <PageBreak />
 
-| Answer | [`v` someone over the act](/permission-consent#permission) | [`z` the doer](/permission-consent#consent) | [`d` the one it's done to](/permission-consent#consent) | [`b` the recipient](/permission-consent#consent) | Stage |
+| Answer | [`v`{data-form=form.roleLetter.verb} someone over the act](/permission-consent#permission) | [`z`{data-form=form.roleLetter.subject} the doer](/permission-consent#consent) | [`d`{data-form=form.roleLetter.object} the one it's done to](/permission-consent#consent) | [`b`{data-form=form.roleLetter.extraNoun} the recipient](/permission-consent#consent) | Stage |
 |--------|-------------------|------------------|------------------------------|-----------------------|-------|
-| `a` | `hwuvam` *you may* | `hwuzam` *lets themself* | `hwudam` *they agreed* | `hwubam` *the recipient agreed* | I |
-| `u` | `hwuvum` *you may not* | `hwuzum` *won't let themself* | `hwudum` *they refused* | `hwubum` *the recipient refused* | I |
-| `o` | `hwuvom` *you have to* | `hwuzom` *makes themself* | `hwudom` *at their request* | `hwubom` *at the recipient's request* | I |
-| `e` | `hwuvem` *it's up to you* | `hwuzem` *their own choice* | `hwudem` *it's their call* | `hwubem` *the recipient's call* | I |
+| `a`{data-form=form.letter.openVowel} | `hwuvam` *you may* | `hwuzam` *lets themself* | `hwudam` *they agreed* | `hwubam` *the recipient agreed* | I |
+| `u`{data-form=form.letter.closeVowel} | `hwuvum` *you may not* | `hwuzum` *won't let themself* | `hwudum` *they refused* | `hwubum` *the recipient refused* | I |
+| `o`{data-form=form.letter.backVowel} | `hwuvom` *you have to* | `hwuzom` *makes themself* | `hwudom` *at their request* | `hwubom` *at the recipient's request* | I |
+| `e`{data-form=form.letter.frontVowel} | `hwuvem` *it's up to you* | `hwuzem` *their own choice* | `hwudem` *it's their call* | `hwubem` *the recipient's call* | I |
 
 | [Reach](/permission-consent#say-reach) | Example | English | Stage |
 |-------|---------|---------|-------|
-| `u` this act | `hwudam` | *they agreed to this* | I |
-| `o` standing | `hwodam` / `hwovam` | *they're generally fine with it* / *you may, any time* | I |
-| `e` toward one party | `hwevam blalazun` | *fine as far as Alazun is concerned* | I |
-| `a` a type | `hwadam` | *they're the type who's fine with it* | I |
+| `u`{data-form=form.vowelSeries.close} this act | `hwudam` | *they agreed to this* | I |
+| `o`{data-form=form.vowelSeries.back} standing | `hwodam` / `hwovam` | *they're generally fine with it* / *you may, any time* | I |
+| `e`{data-form=form.vowelSeries.front} toward one party | `hwevam blalazun` | *fine as far as Alazun is concerned* | I |
+| `a`{data-form=form.vowelSeries.open} a type | `hwadam` | *they're the type who's fine with it* | I |
 
 ## Don't mix up {#dont-mix-up}
 

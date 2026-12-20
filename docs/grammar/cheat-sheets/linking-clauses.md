@@ -21,15 +21,15 @@ Ageben has no *who / that / which*. For a noun, write [two sentences](/pronouns#
 
 ### Stand-ins {#stand-ins}
 
-The vowel is the kind of content, the same four vowels as the act words. `-rl` is the whole content, `-rm` leaves it open.
+The vowel is the kind of content, the same four vowels as the act words. `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} is the whole content, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} leaves it open.
 
 <!-- cheat-sheet: linking-clauses -->
-| Stand-in | Content | `-rl` pinned | `-rm` open | Stage |
+| Stand-in | Content | `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} pinned | `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} open | Stage |
 |----------|---------|----------------|--------------|-------|
-| [`a`](/stand-in-vowels#stand-in) | a statement | `darl` *that …* | `darm` *that …* (gist) | B |
-| [`o`](/stand-in-vowels#stand-in) | an instruction | `dorl` *to …* | `dorm` *to …* (open) | I |
-| [`e`](/stand-in-vowels#stand-in) | a question | `derl` *whether …* | `derm` *whether …* (open) | B |
-| [`u`](/stand-in-vowels#stand-in) | something to avoid | `durl` *that not / lest …* | `durm` *lest …* (open) | I |
+| [`a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that}](/stand-in-vowels#stand-in) | a statement | `darl` *that …* | `darm` *that …* (gist) | B |
+| [`o`{data-form=parser.STAND_IN_CONSTRUCTIONS.to}](/stand-in-vowels#stand-in) | an instruction | `dorl` *to …* | `dorm` *to …* (open) | I |
+| [`e`{data-form=parser.STAND_IN_CONSTRUCTIONS.whether}](/stand-in-vowels#stand-in) | a question | `derl` *whether …* | `derm` *whether …* (open) | B |
+| [`u`{data-form=parser.STAND_IN_CONSTRUCTIONS.lest}](/stand-in-vowels#stand-in) | something to avoid | `durl` *that not / lest …* | `durm` *lest …* (open) | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -48,7 +48,7 @@ After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence 
 
 ### Pointing back {#back}
 
-`-rth` points back at content already said, so nothing follows it. The vowel picks the kind, and the word stands for the most recent content of that kind.
+`-rth`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInBack} points back at content already said, so nothing follows it. The vowel picks the kind, and the word stands for the most recent content of that kind.
 
 <!-- cheat-sheet: linking-clauses -->
 | Stand-in | Points back to | English | Stage |
@@ -66,7 +66,7 @@ Other role letters work the same: `blarth` after a hinge, `zarth` as the subject
 
 ### Verbs and subjects that take a sentence {#stand-in-roles}
 
-A stand-in with `-rn` is a fixed word for the kind of content its vowel names. On `/v/` the next sentence is the content.
+A stand-in with `-rn`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInNamed} is a fixed word for the kind of content its vowel names. On `/v/` the next sentence is the content.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Takes | English | Stage |
@@ -92,7 +92,7 @@ A stand-in with `-rn` is a fixed word for the kind of content its vowel names. O
 
 ### Times with a noun {#time-nouns}
 
-Put an event or period in a `bl-` word after the time hinge. *Until*: lasts up to the endpoint; *by*: done at the endpoint or sooner. On a noun, swap `/h/` for `/ɡ/`.
+Put an event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after the time hinge. *Until*: lasts up to the endpoint; *by*: done at the endpoint or sooner. On a noun, swap `/h/` for `/ɡ/`.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -107,7 +107,7 @@ On a noun: `gerom` *during*, `gabam` *before*, `galam` *after*, `garum` *until*,
 
 ## Because, if, although {#hinges}
 
-A **hinge** names the link and takes the stand-in `blarl` as its `/b/`. Keep the pair last, then the dependent sentence. Hinges use the abstract `-m`. *Because* and *if* are stance, so `/th/`; the rest describe the event, so `/h/`. A noun in `/b/` in place of `blarl` works too (*despite Alazun*); on a noun, swap the letter to `/ɡ/`.
+A **hinge** names the link and takes the stand-in `blarl` as its `/b/`. Keep the pair last, then the dependent sentence. Hinges use the abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. *Because* and *if* are stance, so `/th/`; the rest describe the event, so `/h/`. A noun in `/b/` in place of `blarl` works too (*despite Alazun*); on a noun, swap the letter to `/ɡ/`.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | English | Stage |
@@ -141,7 +141,7 @@ A **hinge** names the link and takes the stand-in `blarl` as its `/b/`. Keep the
 
 ## Keep the same speech move going {#continue}
 
-A **linker** is an `/x/` word that opens the next sentence under the same speech act, with no act word of its own. Linkers use the abstract `-m`. Any other `/x/` word sets the [topic](/topic#topic). A linker and a topic word don't share a sentence.
+A **linker** is an `/x/` word that opens the next sentence under the same speech act, with no act word of its own. Linkers use the abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Any other `/x/` word sets the [topic](/topic#topic). A linker and a topic word don't share a sentence.
 
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Stage |
@@ -153,7 +153,7 @@ A **linker** is an `/x/` word that opens the next sentence under the same speech
 | [*but*](/sentence-linkers#sentence-linkers): a harder push-back than *however* | `xugohum` | I |
 | [*by the way*](/sentence-linkers#sentence-linkers): clears the topic | `xavedam` | I |
 
-Three take `-l` for a firm link.
+Three take `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for a firm link.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Stage |
@@ -173,7 +173,7 @@ Linkers come only at the start of a sentence. They never follow a [clause join](
 
 ## Hosted relations {#relations}
 
-The relation word takes the other noun as a `bl-` word right after it. Use `/h/` on an event and `/ɡ/` on a noun, and an optional `/w/` degree word right before the relation word. With no `bl-` word after a joined subject, the other members are the target (*alike*).
+The relation word takes the other noun as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it. Use `/h/` on an event and `/ɡ/` on a noun, and an optional `/w/` degree word right before the relation word. With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a joined subject, the other members are the target (*alike*).
 
 ### Like, for, on behalf of {#like-for}
 
@@ -253,7 +253,7 @@ English *of* names how one noun relates to another. The `/b/` is what comes afte
 
 ### Social ties {#social}
 
-Put the tie root on `/ɡ/` with `-m`, then the other person in `/b/`.
+Put the tie root on `/ɡ/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, then the other person in `/b/`.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Stage |
@@ -273,7 +273,7 @@ Put the tie root on `/ɡ/` with `-m`, then the other person in `/b/`.
 
 ### As of {#as-of}
 
-Whose-now, the "now" a clause is measured from, is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair (the *as-of* word and the moment in the `/b/` after it); to keep the same whose-now, repeat the word with `-r` and no `/b/`.
+Whose-now, the "now" a clause is measured from, is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair (the *as-of* word and the moment in the `/b/` after it); to keep the same whose-now, repeat the word with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and no `/b/`.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Stage |

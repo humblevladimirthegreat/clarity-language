@@ -34,11 +34,11 @@ Ordinary roots and [dictionary compounds](/compounds#dictionary-compounds) are n
 | vowel(s) + ending, no role letter | [hook](/hooks) | `al`, `el` | B |
 | root + ending, no role letter, mid-clause | [same-role word](/same-role-words#same-role-words) | `abam` | I |
 | role letter + vowel(s) + ending, no root | [join](/joins) | `zal`, `vul` | B |
-| `y` + vowel + ending, no root | [speech act](/firm-soft#firm-or-soft-act) | `yal` | B |
-| role letter + vowel + `-rn` | [stand-in word](/stand-in-roles#speech-act-verbs) | `darn` *a statement* | I |
-| role letter + `w` + vowel + part + vowel + ending | [role pointer](/pronouns#role-pointers) | `zwuzer` *the latest doer* | B |
-| role letter + `w` + vowel + ending | [tag](/tag-pronouns#naming-with-a-tag) | `zwar` *A* | I |
-| a name's root + `-r` | [resume](/pronouns#resume-r) | `zazozor` *Azozon again* | B |
+| `y`{data-form=form.roleLetter.act} + vowel + ending, no root | [speech act](/firm-soft#firm-or-soft-act) | `yal` | B |
+| role letter + vowel + `-rn`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInNamed} | [stand-in word](/stand-in-roles#speech-act-verbs) | `darn` *a statement* | I |
+| role letter + `w`{data-form=form.wordMark.roleMarker} + vowel + part + vowel + ending | [role pointer](/pronouns#role-pointers) | `zwuzer` *the latest doer* | B |
+| role letter + `w`{data-form=form.wordMark.roleMarker} + vowel + ending | [tag](/tag-pronouns#naming-with-a-tag) | `zwar` *A* | I |
+| a name's root + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | [resume](/pronouns#resume-r) | `zazozor` *Azozon again* | B |
 
 Every join and hook, with its English: [Joins and hooks cheat sheet](joins-hooks.md).
 
@@ -432,7 +432,7 @@ A [same-role word](/same-role-words#same-role-words) has no role letter and sits
 
 ## Sake words {#sakes}
 
-A [sake word](/sakes#word-shape) is a sake root, mid-word `th`, `a` (*serves*) or `u` (*detracts from*), and an ending. Shown on `/th/` with `-m`.
+A [sake word](/sakes#word-shape) is a sake root, mid-word `th`{data-form=form.wordMark.reachSeam}, `a`{data-form=form.vowelSeries.open} (*serves*) or `u`{data-form=form.vowelSeries.close} (*detracts from*), and an ending. Shown on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 <!-- generated: sakes -->
 | Serves | Detracts from | Sake | Taught in | Stage |

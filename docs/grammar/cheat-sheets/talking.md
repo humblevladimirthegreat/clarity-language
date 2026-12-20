@@ -21,17 +21,17 @@ A `/y/` word starts a new turn and goes before the body of the clause. A `/y/` w
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Call someone](/speech-moves#vocative): `/y/` + name (`-n`) | `yalazun.` | *Alazun!* | B |
-| [Call a kind](/speech-moves#vocative): `/y/` + kind with `-n` | `yagayun` | *Guard!* (come here) | B |
-| [Reaction](/speech-moves#interjections-reactions): `/y/` + root with `-l` / `-m` | `yemel.` / `yemem.` | *What a surprise!* / *Amazing!* | B |
-| [Reaction, not a call](/speech-moves#interjections-reactions): `-l` vs `-n` | `yagayul` | *Guard!* (an alarm) | B |
+| [Call someone](/speech-moves#vocative): `/y/` + name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) | `yalazun.` | *Alazun!* | B |
+| [Call a kind](/speech-moves#vocative): `/y/` + kind with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | `yagayun` | *Guard!* (come here) | B |
+| [Reaction](/speech-moves#interjections-reactions): `/y/` + root with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `yemel.` / `yemem.` | *What a surprise!* / *Amazing!* | B |
+| [Reaction, not a call](/speech-moves#interjections-reactions): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} vs `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | `yagayul` | *Guard!* (an alarm) | B |
 | [Call a group](/collectives#vocatives-y) | `yawanx` | *hey, you all* | I |
 
 ## Speech acts {#acts}
 
-The vowel picks the act: `a` statement, `o` command, `e` question, `u` prohibition. A period already marks a statement, so `yal` is usually left out.
+The vowel picks the act: `a`{data-form=form.forceVowel.and} statement, `o`{data-form=form.forceVowel.rankMore} command, `e`{data-form=form.forceVowel.orExactlyOne} question, `u`{data-form=form.forceVowel.not} prohibition. A period already marks a statement, so `yal` is usually left out.
 
-| Act | Firm `-l` | Soft `-m` | For now `-r` | Stage |
+| Act | Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | Soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | For now `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | Stage |
 |-----|-------------|-------------|----------------|-------|
 | statement | [`yal`](/speech-moves#speech-act-beginner) *(often omitted)* | [`yam`](/firm-soft#firm-or-soft-act) *for what it's worth* | [`yar`](/firm-soft#act-for-now) *as things stand* | B |
 | question | [`yel`](/speech-moves#speech-act-beginner) | [`yem`](/firm-soft#firm-or-soft-act) *I wonder* | [`yer`](/firm-soft#act-for-now) *just checking* | B |
@@ -119,7 +119,7 @@ A stance word says in words how you are speaking, where a tone mark only changes
 | [Yes/no question](/questions#question) | `yel zazozon vowurol.` | *Does Azozon walk?* | B |
 | [Gentler](/questions#question) | `yem zalazun vezuvel.` | *Is Alazun sleeping, I wonder?* | B |
 | [No body: ask about what was just said](/questions#question) | `yel.` | *Huh?* | B |
-| [Fill one blank](/questions#fill-ask-r): join `-r` in the slot | `yel zar vowurol.` | *Who walks?* | B |
+| [Fill one blank](/questions#fill-ask-r): join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the slot | `yel zar vowurol.` | *Who walks?* | B |
 | [Fill every blank](/questions#fill-all) | `yel zar dar vayebel.` | *Who sees what?* | B |
 | [One blank, one known](/questions#fill-all) | `yel zar dodozel vayebel.` | *Who sees a dog?* | B |
 | [Rise on the blank](/questions#question-tone) | `yel ?zar vowurol.` | *Who walks?* | B |
@@ -155,7 +155,7 @@ The reply to a fill-ask is the fill as a [citation](/word-endings#citation-forms
 
 ### Fill-ask by vowel and count {#arity}
 
-The blank `-r` takes a vowel; the count is how many items you listed before it ([fill-ask vowels and how many items you list](/fill-ask-roles#fill-ask-arity)).
+The blank `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes a vowel; the count is how many items you listed before it ([fill-ask vowels and how many items you list](/fill-ask-roles#fill-ask-arity)).
 
 <!-- cheat-sheet: talking -->
 | Items listed | `…ar` | `…er` | `…or` | `…ur` | Stage |
@@ -191,17 +191,17 @@ The blank `-r` takes a vowel; the count is how many items you listed before it (
 
 ## Answering {#answering}
 
-Write `y`, two vowels, then an ending. A turn holds one polar word; an answer followed by a question is two turns.
+Write `y`{data-form=form.roleLetter.act}, two vowels, then an ending. A turn holds one polar word; an answer followed by a question is two turns.
 
 <!-- cheat-sheet: talking -->
-| Stance | `-l` firm | `-m` soft | `-r` for now | Stage |
+| Stance | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now | Stage |
 |--------|-------------|-------------|----------------|-------|
-| [`ao`](/polar-inventory#polar-endings) accept, match | `yaol` *yes* / *will do* | `yaom` *I think so* | `yaor` *true, for now* | B / I |
-| [`uo`](/polar-inventory#polar-endings) refuse, mismatch | `yuol` *no* / *I won't* | `yuom` *I don't think so* | `yuor` *not so, for now* | B / I |
-| [`ae`](/polar-inventory#polar-endings) take up an option | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* | B / I |
-| [`ue`](/polar-inventory#polar-endings) reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* | I |
-| [`ua`](/polar-inventory#polar-endings) reject the premise | `yual` *the question doesn't apply* | `yuam` *it's more complicated* | `yuar` *it doesn't apply, for now* | I |
-| [`oe`](/polar-inventory#polar-endings) decline to answer | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* | I |
+| [`ao`{data-form=parser.JOIN_SERIES.in-order}](/polar-inventory#polar-endings) accept, match | `yaol` *yes* / *will do* | `yaom` *I think so* | `yaor` *true, for now* | B / I |
+| [`uo`{data-form=parser.JOIN_SERIES.rank/less}](/polar-inventory#polar-endings) refuse, mismatch | `yuol` *no* / *I won't* | `yuom` *I don't think so* | `yuor` *not so, for now* | B / I |
+| [`ae`{data-form=parser.JOIN_SERIES.and/or}](/polar-inventory#polar-endings) take up an option | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* | B / I |
+| [`ue`{data-form=parser.JOIN_SERIES.anything-but}](/polar-inventory#polar-endings) reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* | I |
+| [`ua`{data-form=parser.JOIN_SERIES.everything-but}](/polar-inventory#polar-endings) reject the premise | `yual` *the question doesn't apply* | `yuam` *it's more complicated* | `yuar` *it doesn't apply, for now* | I |
+| [`oe`{data-form=parser.JOIN_SERIES.equal-rank}](/polar-inventory#polar-endings) decline to answer | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -227,7 +227,7 @@ After your sentence, write `yel` and a polar word as a turn of its own. It asks 
 
 | This | vs | That |
 |------|----|------|
-| `yalazun` *Alazun!* ([a call, `-n`](/speech-moves#vocative)) | | `zalazun vowurol` *Alazun walks* ([a subject](/speech-moves#vocative)) |
+| `yalazun` *Alazun!* ([a call, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}](/speech-moves#vocative)) | | `zalazun vowurol` *Alazun walks* ([a subject](/speech-moves#vocative)) |
 | `yagayun` *Guard!* ([call the guard](/speech-moves#interjections-reactions)) | | `yagayul` *Guard!* ([an alarm](/speech-moves#interjections-reactions)) |
 | `yel` *question* ([asks](/questions#question)) | | `?` *unsure voice* ([only raises the voice](/tone-marks#showing-your-tone)) |
 | `yul` *don't* ([prohibition](/speech-moves#speech-act-beginner)) | | `yuol` *no, false* ([answers a claim](/questions#polar-particle)) |

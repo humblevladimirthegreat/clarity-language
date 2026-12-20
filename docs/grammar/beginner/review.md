@@ -387,7 +387,7 @@ The first name before **`zol`** ranks higher.
 
 z-helmet | g-physical-met-lasting
 
-**`tha`** serves the sake; **`thu`** would make the helmet a lasting harm to it.
+**`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** serves the sake; **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** would make the helmet a lasting harm to it.
 
 **Rule:** [Met](sakes.md#met)
 :::
@@ -447,7 +447,7 @@ z-Alazun | v-fight | [against | bl-guard]
 
 z-Alazun | v-sing-unable-modifiable
 
-**`xe`** is *can't yet*; **`xo`** is *can't right now* when they usually can.
+**`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}** is *can't yet*; **`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}** is *can't right now* when they usually can.
 
 **Rule:** [Ability and incapability](can-and-cant.md#ability)
 :::
@@ -459,7 +459,7 @@ z-Alazun | v-sing-unable-modifiable
 
 z-Alazun | g-angry-th-episode
 
-**`tha`** is this episode; **`thu`** would make Alazun an angry type.
+**`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}** is this episode; **`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}** would make Alazun an angry type.
 
 **Rule:** [Four reach vowels](label-seams.md#reach-vowels)
 :::
@@ -561,7 +561,7 @@ eraser
 
 magnify
 
-The first is *an eraser*, the second *a magnifier*. Both end in `w`{data-form=form.roleLetter.nextDescriber} plus a vowel, so both are tools. `wu`{data-form=form.numberWord.exponentDown} takes something away (an eraser rubs out marks); `we` is one compact tool.
+The first is *an eraser*, the second *a magnifier*. Both end in `w`{data-form=form.roleLetter.nextDescriber} plus a vowel, so both are tools. `wu`{data-form=form.numberWord.exponentDown} takes something away (an eraser rubs out marks); `we`{data-form=form.letter.labialGlide+form.letter.frontVowel} is one compact tool.
 
 **Rule:** [Root tails](root-tails.md#root-tails)
 :::
