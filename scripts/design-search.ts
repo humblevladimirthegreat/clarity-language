@@ -365,14 +365,14 @@ async function buildReport(nArgs: readonly string[], flags: { structural: boolea
 
 /**
  * The doc examples a built candidate respells and the commands that rewrite them: a searched move's `find.mjs` count
- * and `--map … --write` per traded member; a structural move's lines its branch changes under `docs/grammar/`.
+ * and `--map … --write` per traded member; a structural move's lines its worktree changes under `docs/grammar/`.
  */
 function exampleRewrite(record: BuildRecord, design: ReturnType<typeof treeDesign>): ExampleRewrite {
   if (record.kind === "structural") {
     const wt = record.worktree!;
-    const numstat = execFileSync("git", ["-C", wt.path, "diff", "--numstat", "main...HEAD", "--", "docs/grammar"], { encoding: "utf8" });
+    const numstat = execFileSync("git", ["-C", wt.path, "diff", "--numstat", "main", "--", "docs/grammar"], { encoding: "utf8" });
     const count = numstat.trim().split("\n").filter(Boolean).reduce((n, l) => n + Number(l.split("\t")[0]), 0);
-    return { count, commands: [`git diff main...${wt.branch} -- docs/grammar   # the worker's branch carries the respelled examples; merging it rewrites them`] };
+    return { count, commands: [`git -C ${wt.path} diff main -- docs/grammar   # the worker's tree on ${wt.branch} holds the respelled examples; taking its change rewrites them`] };
   }
   const members = tradedMembers(familyInput([record.family], { design }), record.candidate);
   const counts = findCounts([...new Set(members.map((m) => exampleQuery(m.set, m.position, m.from)))]);

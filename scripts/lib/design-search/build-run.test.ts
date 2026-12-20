@@ -63,6 +63,7 @@ describe("build-run", () => {
     let workers = 0;
     const shell: Shell = (cwd, command, args) => {
       if (command === "git") return { code: 0, out: args[0] === "rev-parse" ? "unit/build-structural-1\n" : "" };
+      assert.notEqual(args[0], "commit");
       mkdirSync(join(cwd, "tmp/logs"), { recursive: true });
       writeFileSync(join(cwd, "tmp/logs/engine-diff.txt"), "");
       return { code: 0, out: "0 differences" };

@@ -160,6 +160,7 @@ const WHOLE_SITE = [
   "scripts/cheat-sheet-blocks.ts",
   "scripts/checkpoint-pack.mjs",
   "scripts/core-vocabulary.ts",
+  "scripts/design-search.ts",
   "scripts/engine-diff.ts",
   "scripts/english-helper-eval.ts",
   "scripts/english-helper-recall.ts",

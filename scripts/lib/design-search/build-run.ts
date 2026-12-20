@@ -6,11 +6,13 @@
  * worker's candidate. Its estimate goes through the spending guard before any worker starts, and each build records
  * what it really cost, so the next estimate uses that in place of the prior.
  */
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
+import { addUnits } from "../../unit-worktree.js";
 import type { SavedCandidates } from "./audit.js";
 import type { BuildKind, BuildRecord, OracleSummary } from "./build-record.js";
 import { applyCandidate, designCost, readCandidate, verdictOf, type Candidate, type Design, type Terms } from "./cost.js";
@@ -190,19 +192,17 @@ export function workerBrief(item: BuildItem): string {
     ``,
     `Make the move as a change to the grammar rows (src/grammar/), the engine code that carries them out, and the grammar pages and doc examples that teach and use them, so the tree reads the move everywhere. Keep every check you run green.`,
     `Then write the candidate file ${STRUCTURAL_CANDIDATE} (a candidate as docs/meta/design-search.md#candidate gives it): "name": "${item.id}", any "trade" of closed spellings, the "rows" it removes and adds, and under "declare" each sentence whose reading the move means to change, with its verdict ("changed", "lost" or "gained") and its text as the base spells it.`,
-    `Never merge, rebase or push, and never touch the main checkout. Leave your changes in this worktree; the oracle commits them on its branch.`,
+    `Never commit, merge, rebase or push, and never touch the main checkout. Leave your changes uncommitted in this worktree: the oracle judges the tree as you leave it, and the dossier reads it there.`,
   ].join("\n");
 }
 
 /**
- * Builds one structural move: the worker in a fresh unit worktree, its changes committed on the unit branch, then the
- * oracle there and the scorer on the worker's candidate. A worker that writes no candidate file fails the build.
+ * Builds one structural move: the worker in a fresh unit worktree, its changes left uncommitted there, then the oracle
+ * there and the scorer on the worker's candidate. A worker that writes no candidate file fails the build.
  */
 export async function buildStructural(item: BuildItem, deps: { worktree: (id: string) => string; worker: WorkerRun; shell: Shell; score: Scorer; now?: () => Date }): Promise<{ record: BuildRecord; spent: number }> {
   const wt = deps.worktree(item.id);
   const { cost } = await deps.worker(wt, workerBrief(item));
-  deps.shell(wt, "git", ["add", "-A", "--", ".", ":!tmp"]);
-  deps.shell(wt, "git", ["commit", "-q", "-m", `design search: build ${item.id} (${item.move})`]);
   const branch = deps.shell(wt, "git", ["rev-parse", "--abbrev-ref", "HEAD"]).out.trim();
   const file = join(wt, STRUCTURAL_CANDIDATE);
   const base = { id: item.id, kind: "structural" as const, family: item.family, move: item.move, route: item.route, worktree: { path: wt, branch }, builtAt: (deps.now ?? (() => new Date()))().toISOString() };
@@ -252,10 +252,9 @@ export function buildLine(r: BuildRecord): string {
 
 // ── The real processes ──
 
-/** A fresh unit worktree for a build, from `npm run unit-worktree -- add`, which prints its path. */
+/** A fresh unit worktree for a build, as `npm run unit-worktree -- add build-<id>` makes it; its path. */
 export function unitWorktree(id: string): string {
-  const out = execFileSync("npm", ["run", "-s", "unit-worktree", "--", "add", `build-${id}`], { encoding: "utf8" });
-  return out.trim().split("\n").at(-1)!;
+  return addUnits(REPO_ROOT, [`build-${id}`])[0]!;
 }
 
 /** Runs a command in a checkout, its output and error output together. */
