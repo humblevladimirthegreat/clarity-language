@@ -10,7 +10,8 @@ checkpoint:
   notes: >-
     Moved from Intermediate to sit before `comparatives.md`. Recycle Beginner **`welazem`** and **`herugom`**. Of its
     three short-reply items, *very sleepy* → *slightly* replaced a `fill-ask-jobs.md` item (that page's directions
-    were full) and the other two were dropped, so top up English → Ageben and Ageben → English.
+    were full) and the other two were dropped, so top up English → Ageben and Ageben → English. English → Ageben 5
+    practices a degree word on a restrictor (`wuhuram hal`).
 movedFrom:
   - from: /longer-chains.html#degree-w
     to: grading-a-quality
@@ -190,6 +191,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *Ahelan* | `ahelan` |
 | *very* | `welazem` |
 | *again* | `herugom` |
+| *never* | `hal` |
 | *wine* | `owudal` |
 | *drink* | `vududal` |
 | *pour* | `vobuvul` |
@@ -232,6 +234,14 @@ z-Azozon | d-wine | h-kind-of | v-drink
 `zazozon wadowem guzemel dowudal herugom vobuvul.`
 
 [z-Azozon | [w-quite | g-sleepy]] | d-wine | h-again | v-pour
+:::
+
+**5.** *Ahelan never drinks the wine at all.*
+
+::: details Show answer
+`zahelan dowudal vududal wuhuram hal.`
+
+z-Ahelan | d-wine | v-drink | [w-completely | h-never]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
