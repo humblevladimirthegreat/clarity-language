@@ -85,7 +85,7 @@ import {
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
-import { barSeries, isScaleStem, rankSeries } from "./series.js";
+import { barSeries, formSet, isScaleStem, rankSeries } from "./series.js";
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
@@ -470,11 +470,27 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
   ["GlCitation", [GGlBefore.Citation]],
 ];
 
+/** The degree words (very-and-slightly.md#grading-a-quality): the `/w/` words on a lexicon root that an `/h/` restrictor hosts. */
+export const degreeWords = formSet("parser.DEGREE_WORDS");
+
+/**
+ * A `/w/` word on a lexicon root that an `/h/` restrictor does not host: an occasion word, which goes before a `/w/`
+ * restrictor only (restrictors.md#on-the-following-adjective-w). A degree word grades the restrictor, and a special number
+ * (`wruwul`) is no lexicon root.
+ */
+function isOccasionBeforeH(token: IToken, head: IToken, inventory: FormInventory): boolean {
+  const word = token.payload as LexWord | undefined;
+  const restrictor = head.payload as LexWord | undefined;
+  if (restrictor?.pos !== "h" || restrictor.reading !== "restrictor") return false;
+  return tokenIs(token, W) && word?.family.kind === "content" && !degreeWords(inventory).has(word.raw);
+}
+
 /**
  * A `/w/` word grades the word after its run (past an as-of or likeness pair's `/b/`), so its type names that word ({@link WLeaf}):
- * the grammar then knows at the first `/w/` which word the run belongs to.
+ * the grammar then knows at the first `/w/` which word the run belongs to. A `/w/` occasion word before an `/h/` restrictor
+ * names no host ({@link isOccasionBeforeH}).
  */
-function wTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+function wTypeAt(tokens: IToken[], at: number, inventory: FormInventory): TokenType | undefined {
   const token = tokens[at]!;
   if (!tokenIs(token, W)) return undefined;
   let next = at;
@@ -484,7 +500,9 @@ function wTypeAt(tokens: IToken[], at: number): TokenType | undefined {
     if (asOf && tokens[next]?.tokenType === B) next += 1;
   }
   const head = tokens[next];
-  const target = (head && W_TARGET_HEADS.find(([, types]) => tokenIs(head, ...types))?.[0]) ?? "Other";
+  // The run names no host when a word of it from here on is an occasion word before an `/h/` restrictor.
+  const hosted = head && !tokens.slice(at, next).some((word) => isOccasionBeforeH(word, head, inventory)) ? head : undefined;
+  const target = (hosted && W_TARGET_HEADS.find(([, types]) => tokenIs(hosted, ...types))?.[0]) ?? "Other";
   const kind = tokenIs(token, WAsOf) ? "AsOf" : tokenIs(token, WLikeness) ? "Likeness" : tokenIs(token, WPairing) ? "Pairing" : "Plain";
   return WLeaf[kind][target];
 }

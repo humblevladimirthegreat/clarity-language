@@ -55,6 +55,7 @@ import { NUMBER_ENDING_MARK_FORMS } from "../grammar/forms/number-ending-mark.js
 import { WRITTEN_PERCENT_FORMS } from "../grammar/forms/written-percent.js";
 import { WRITTEN_EXPONENT_FORMS } from "../grammar/forms/written-exponent.js";
 import { CODE_BREAK_FORMS } from "../grammar/forms/code-break.js";
+import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */
@@ -111,6 +112,7 @@ export const FORM_TABLES: readonly FormTable[] = [
   JOIN_BY_POS_FORMS,
   STACKED_JOIN_R_POS_FORMS,
   WORD_PLURAL_CONSTRUCTIONS_FORMS,
+  DEGREE_WORDS_FORMS,
 ];
 
 /** The form tables by name: what a `same`, `drop` or `dropStart` reference resolves against. */

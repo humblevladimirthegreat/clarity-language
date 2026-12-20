@@ -365,6 +365,13 @@ const ROWS: Row[] = [
   { invalid: "yel zar vowurol. azozon. welazem.", rejection: "wReplyHostless", valid: "yel zar vowurol hadurom. azozon. welazem." },
   { invalid: "zazozon vowurol xam zalazun guzemel veruvol. zalazun. welazem.", rejection: "wReplyHostless", valid: "zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem." },
   { invalid: "zazozon zol wrodol.", rejection: "wNoHost", valid: "zazozon zol wrodol gelazem." },
+  // A `/w/` occasion word goes before a `/w/` restrictor only; a degree word and a special number stay on an `/h/` one.
+  { invalid: "zazozon vowurol werulal hal.", rejection: "wNoHost", valid: "zazozon vowurol herulal hal." },
+  { invalid: "zazozon vowurol werulal hual.", rejection: "wNoHost", valid: "zazozon vowurol welazem hual." },
+  { invalid: "zazozon vowurol werulal har.", rejection: "wNoHost", valid: "zazozon vowurol wrawul har." },
+  { invalid: "zazozon vowurol welazem werulal hal.", rejection: "wNoHost", valid: "zazozon vowurol wamezem hal." },
+  { invalid: "zazozon vowurol werulal hual.", rejection: "wNoHost", valid: "zazozon vowurol wruwul hual." },
+  { invalid: "zazozon vowurol werulal hal.", rejection: "wNoHost", valid: "zazozon werulal wal guzemel." },
   { invalid: "zazozon vowurol yol zazozon vowurol.", rejection: "turnMidSentence", valid: "zazozon vowurol. yel zazozon vowurol." },
   { invalid: "zazozon yol vowurol.", rejection: "turnMidSentence", valid: "yel zazozon vowurol." },
   { invalid: "zazozon vowurol yazozon.", rejection: "turnMidSentence", valid: "zazozon vowurol. yazozon." },

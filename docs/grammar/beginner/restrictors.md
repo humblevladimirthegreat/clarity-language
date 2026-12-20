@@ -261,7 +261,7 @@ To say the same thing happens once more, use the fixed word **`herugom`** *again
 > "The dog runs at some other time."
 
 ### On the following adjective (`/w/`)
-<!-- Agent summary: a restrictor on `w`{data-form=form.roleLetter.nextDescriber} right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`{data-form=form.roleLetter.adverb}: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`). Its occasion words take `w`{data-form=form.roleLetter.nextDescriber} too, right before the restrictor (`zazozon werulal wal guzemel.` = sleepy only when it rains). An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs). Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds. Table: `/h/` vs `/w/`. -->
+<!-- Agent summary: a restrictor on `w`{data-form=form.roleLetter.nextDescriber} right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`{data-form=form.roleLetter.adverb}: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`). Its occasion words take `w`{data-form=form.roleLetter.nextDescriber} too, right before the restrictor (`zazozon werulal wal guzemel.` = sleepy only when it rains). A `/w/` occasion goes before a `/w/` restrictor only; before `hal` the occasion is on `/h/` (`herulal hal`). An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs). Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds. Table: `/h/` vs `/w/`. -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the word it attaches to](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
 <!-- /trait-badge -->
@@ -288,7 +288,7 @@ The bare restrictors mean what they mean on `h`{data-form=form.roleLetter.adverb
 >
 > "Ahelan is sometimes sleepy."
 
-An occasion goes in front of the restrictor, on `w`{data-form=form.roleLetter.nextDescriber} like it:
+An occasion goes in front of the restrictor, on `w`{data-form=form.roleLetter.nextDescriber} like it. An occasion takes `/w/` only before a `/w/` restrictor: before `hal` the occasion is on `/h/`, as in `herulal hal`.
 
 > `zazozon werulal wal guzemel.`
 >

@@ -162,6 +162,8 @@ export const grammar = {
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it." },
         { anchor: "very-and-slightly.md#grading-the-action", quote: "A `/w/` degree word grades the adjective or adverb after it and never the verb" },
         { anchor: "digitless-exponents.md#how-big", quote: "immediately before the adjective or adverb" },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "An occasion takes `/w/` only before a `/w/` restrictor: before `hal` the occasion is on `/h/`, as in `herulal hal`." },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "A `/w/` occasion goes before a `/w/` restrictor only; before `hal` the occasion is on `/h/` (`herulal hal`)." },
       ],
       accept: [{ text: "zodozel welazem gonumul vowurol.", teach: true }, "zodozel welazem hadurom vowurol."],
       reject: [
@@ -173,6 +175,10 @@ export const grammar = {
         "zazozon wamezem vowurol.",
         "welazem zodozel vowurol.",
         "glonumul welazem zodozel vowurol.",
+        // A `/w/` occasion word before an `/h/` restrictor: it goes before a `/w/` restrictor only (`isOccasionBeforeH`, mark-context.ts).
+        "zazozon vowurol werulal hal.",
+        "zazozon vowurol werulal hual.",
+        "zazozon vowurol werulal har.",
       ],
     },
 
