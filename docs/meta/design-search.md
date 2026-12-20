@@ -7,6 +7,7 @@ The design search is a helper that measures what the grammar costs a learner and
 - `--holes [FAMILY…]` lists the [paradigm holes](#holes).
 - `--check FILE` checks a [candidate file](#candidate) against the hard constraints of the [program](#program). It prints each one the candidate breaks, a closed cell as *blocked by* its decision, and exits 1 when it breaks any.
 - `--backtest` holds the cost order to the choices already made, the [backtest](#backtest).
+- `--moves FAMILY [FAMILY]` prints the searched [moves](#moves) of one family, or two that share a position: its improvements, its trades, the improvements that are not robust, and those a pin or a closed cell blocked, at most `--limit N` of each (10 by default).
 
 What a candidate breaks on the real engines is the [oracle](#oracle)'s to judge, `npm run engine-diff -- --forms FILE`.
 
@@ -17,7 +18,7 @@ A design's cost is a list of terms, compared in a fixed order and never summed. 
 
 | Order | Term | Counted from |
 |-------|------|--------------|
-| 1 | **Exceptions** | each line of [grammar exceptions](grammar-exceptions.md); each trait key where a member row's `traits` differ from its family's; each unpredicted cell: a member of a set row that is written out by hand under its member id, or that the row gives its own `reads.toByMember` |
+| 1 | **Exceptions** | each line of [grammar exceptions](grammar-exceptions.md); each trait key where a member row's `traits` differ from its family's; each unpredicted cell: a member of a set row that is written out by hand under its member id, or that the row gives its own `reads.toByMember`; each member that **departs** from a paradigm of its family ([dimensions](#dimensions)), counted against the base's paradigms, so a candidate is never paid for a pattern it breaks with fewer exceptions |
 | 2 | **Rules** | each construction row as written whose status is `allowed` or `unruled`, so a set row that writes out a paradigm counts once; each word rule; each predicate function an allowed row names. A reservation row teaches no rule |
 | 3 | **Inventory** | each closed word (a `closed.*` member); each member of every other inventory set ([inventories](grammar-tables.md#inventories): the `overlay.*` sets and the form tables but the `form.*` parts) whose spelling the letter cheat sheets (vowels, consonants) do not already teach |
 | 4 | **Speaker cost** | the syllables of each member's spelling (one per vowel letter, one per syllabic `l`), times its rate ([frequency](#frequency)) |
@@ -108,6 +109,8 @@ A paradigm's dimensions say which exponent marks which value ([not searchable](#
 
 A family with no paradigm either way is *not searchable*, and `familyDimensions` names why: its rows name no inventory set, or no job suffix and no table marks a value in its sets.
 
+**The departure rule** (`departuresUnder`), which the [moves](#moves) program encodes word for word: a member is **described** when each dimension gives its spelling's exponents a value, and **predicted** when described and the tuple of those values names its job. Under a literal table every member that is not predicted departs; under a paradigm read off the jobs, only a described member that is not predicted. The rules a paradigm may be described by are its **rule variants** (`ruleVariants`): its own, and each with two values of one dimension trading the exponents that mark them. Its departures are the fewest over its variants (`departures`), so `--cost` and the moves program agree on every assignment, not only the current one.
+
 ### Pins
 <a id="pins"></a>
 
@@ -150,6 +153,39 @@ A **hole** is an *open* or *free* cell that a paradigm's rules already predict, 
 - its set spells no member with the job it predicts.
 
 Each line gives the cell, its state (an *open* cell with its row) and position, and the **reading**: its values' English in the paradigm's order (`out of, there`). Where every value is a part of a job, as in a paradigm read off the jobs, it also gives the predicted job, the stem's job and the suffix (`outOfThere`). The cell's cost terms follow. A predicted cell adds no exception, no rule and no inventory. To the speaker cost it adds its syllables times its **rate**, which is the rate a new member of its set would get: the largest rate of the keys every live member of the set has ([frequency](#frequency)). Whether a hole is worth having is the user's call. A job's own estimate, made from its English with a model, is the paid `npm run job-frequency -- --job ENGLISH --band BAND`, which no mode of `design-search` calls.
+
+## Moves
+<a id="moves"></a>
+
+`scripts/lib/design-search/moves.ts` searches the moves that only respell members, one family at a time, or two that share a position. Clingo searches four:
+
+| Move | Does |
+|------|------|
+| **Cell swap** | two live members of one set trade spellings |
+| **Exponent swap** | every member of a paradigm whose key on one dimension is one of two values takes the cell with the other's key there, the rest of its spelling unchanged; a missing target cell rules the swap out |
+| **Evict** | a live member takes a *free* cell of its set, and another member (or a fill job) takes its cell; that member's own cell is left free |
+| **Fill** | a new job, with its rate and the tuple of values that names it, takes an *open* or *free* cell; only feature mode supplies one, so `--moves` searches no fill |
+
+**The program** (`movesProgram`) is the form space's [program](#program) for the family's sets with these parts:
+
+- **The facts:** each set's cells, each member's spelling, each paradigm's sets, its rule variants as the base rules and what each variant changes, each spelling's key on each dimension, and the tuple each job's name holds; each spelling's syllables and whether it is taught; each counted member's rate in thousandths, so the speaker term is exact.
+- **The move:** one kind is chosen, then its set, its jobs and its cell, each a choice of its own, so the solver refutes a whole slice of the neighbourhood at once; `move/1` names it, `at/3` is each job's cell after it and `cand/3` each new spelling, from which the hard constraints derive their refusals. A spelling new to a set that a member of another set at the same position holds is a `collision` too.
+- **The description:** one rule variant is chosen for each paradigm the move touches, and each other keeps its fewest-departures variant. A move that respells two members changes a variant's departures by at most two each way, so it chooses among the variants within four of the fewest; an exponent swap chooses among all. The departure rule of [dimensions](#dimensions) gives each departing member.
+- **The levels:** every cost is an atom `cost(Level, Weight, Term)` under one `#minimize`: exceptions at level 4, rules at 3, inventory at 2, speaker cost at 1, which is Clingo's own lexicographic order. Each departure, closed word and pairing weighs 1; a member's speaker cost is its syllables times its rate.
+- **The constants:** what no move changes is one atom per term: the listed exceptions, trait differences and unpredicted cells, the rules, and the inventory, speaker cost and departures of the sets and paradigms outside the run.
+
+A test holds the program's terms for each searchable family's current assignment to what `--cost` prints for that family, and every listed move's terms are checked against `--cost`'s for the families after it, so a mismatch stops the run.
+
+**The neighbourhood.** A run searches one family, or two families that share a position, with every other cell fixed. `clingo-wasm` fails on a program over about 1 MiB (`MAX_PROGRAM_BYTES`), so a run whose program would pass it is split (`splitRuns`): its sets are grouped so that every set of a paradigm stays together, the groups are packed into runs that each fit, each run holds the rest as constants, and the report's line after its count says so. A group that alone passes the limit stops the run.
+
+**The loop** (`searchMoves`). Each list is solved for its optimum again and again. Each optimum goes to the oracle's check before any build (`checkCandidate`): a refusal goes back to the solver as a constraint on that spelling of that job, and a pin or closed-cell refusal also lists the move as blocked; a move that stands is kept and ruled out, until no move is left or the list is full. The lists:
+
+- **Improvements:** moves below the current terms in the [order](#verdict). Each is then scored on the low and high estimates ([frequency](#frequency)), and one that does not stay an improvement on both is listed apart as *not robust*.
+- **Trades:** for each term below exceptions, moves that lower it but are no improvement, each listed once.
+- **Blocked:** improvements that only a pin or a closed cell refuses, each with what blocked it, such as *blocked by D-38*.
+- **Fills**, given a fill job: its placements, best first.
+
+Migration is no term: a move is never ranked lower for respelling many examples. `--moves` prints, for information, the count of doc examples each move respells, from one `node scripts/find.mjs --batch --count` over its members' old forms, each queried by where its set sits (`exampleQuery`): an overlay's sense form, a join word's series, a hook form at a word's end, or the whole word.
 
 ## The oracle
 <a id="oracle"></a>
