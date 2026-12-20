@@ -17,9 +17,9 @@
   "audit": "review"
 }
 ---
-Makes the 26 test files that no `TEST_PATTERNS` entry matches run in `npm test`, and closes the eleven runner starts `deny-run-queue.mjs` lets through, two checks that pass when they should fail; it also fixes the test cache's key, a slow design-search test, the git recordings' report, the paths a procedure hook takes as edited by a Bash command, the sets `--cost` reads, and two lines of the retro pack.
+Makes the 26 test files that no `TEST_PATTERNS` entry matches run in `npm test`, and closes the eleven runner starts `deny-run-queue.mjs` lets through, two checks that pass when they should fail; it also fixes the test cache's key, a slow design-search test, the git recordings' report, the paths a procedure hook takes as edited by a Bash command, the sets `--cost` reads, two lines of the retro pack, NUL bytes the run-state fold leaves in the hook fire log, and a baseline snapshot's links that dangle once the run worktree they came from is gone.
 
-Parts, in order: 1, Tests: patterns, cache, recordings and timing; 2, Hooks; 3, Design-search cost; 4, Token report.
+Parts, in order: 1, Tests: patterns, cache, recordings and timing; 2, Hooks; 3, Design-search cost; 4, Token report; 5, Hook fire log; 6, Verify snapshot links.
 
 ## Part 1: Tests: patterns, cache, recordings and timing
 
@@ -101,6 +101,38 @@ Parts, in order: 1, Tests: patterns, cache, recordings and timing; 2, Hooks; 3, 
 
 **Files:** `scripts/lib/token-report-story.ts`, `scripts/lib/token-report-story.test.ts`, `scripts/lib/token-report-meta-reads.ts`, `scripts/lib/token-report-misses.ts`, `scripts/lib/token-report-misses.test.ts`.
 
+## Part 5: Hook fire log
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-20 (retro of `follow-ups-refill-2026-12-20.md`): line 1 of the main checkout's `tmp/state/hook-fires.jsonl` starts with 173 NUL bytes before its record, so a plain `grep` calls the file binary and prints nothing, and `JSON.parse` of that line fails; probably a hole left when the file was cut while a writer (`scripts/hooks/fire-log.mjs`) still held its offset, or by the fold (`scripts/fold-run-state.ts`). Make the cut and the append agree (rewrite through a temp file and rename, or append with `O_APPEND` only), and strip the NULs.
+
+**State at the refill (2026-12-20, added after it):** holds: line 1 of the main checkout's `tmp/state/hook-fires.jsonl` starts with 173 NUL bytes before `{"t"`. It has two writers. `appendFileSync` (`scripts/hooks/fire-log.mjs:33`) opens the file in append mode, so an append alone cannot leave a hole. `foldFile` (`scripts/fold-run-state.ts:60`) reads the target (`readLines`, 58), merges the run's lines in, and rewrites the target in place with `writeFileSync` (63) while live sessions' hooks may append to it. `readJsonl` (`scripts/lib/jsonl.ts`, used by `scripts/lib/token-report-parse.ts:775`) already drops NUL bytes, so the token report reads the line; `grep`, and any reader that does not use `readJsonl`, do not.
+
+**The change.**
+
+1. In `foldFile` (`scripts/fold-run-state.ts:60`), write the merged lines to a temp file beside the target and `renameSync` it over the target, so no reader or appender ever meets a file cut part way. Way chosen: change the cut, since the append is already in append mode; an append that races the rename lands in the old file and is lost, which the fold accepts for a log of hook fires, but it never leaves a hole.
+2. In `readLines` (`fold-run-state.ts:58`), strip NUL bytes from each line, so a fold that meets a hole writes the file back without it: the next fold of a run into the main checkout cleans today's file.
+3. Test in `scripts/fold-run-state.test.ts`: a target whose first line starts with NUL bytes folds to lines with none, each of which `JSON.parse` reads.
+
+**Files:** `scripts/fold-run-state.ts`, `scripts/fold-run-state.test.ts`.
+
+## Part 6: Verify snapshot links
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-20 (`follow-ups-refill-2026-12-20`, phase 1, checker of area 4): `seedWorktree` (`scripts/lib/verify-snapshot.ts:96`) links `.venv` (and the other seeded paths) through the source checkout's own link rather than its real path, so a baseline snapshot made from a run worktree keeps a link to a link, and once that run worktree is removed the snapshot's `.venv` points at nothing (`tmp/worktrees/approach-check.baseline` shows it today); resolve the link (`realpathSync`) before linking. It may be why runs still report baseline-only `flashcards` and `docs:publish` keys.
+
+**State at the refill (2026-12-20, added after it):** holds. `seedWorktree` (`scripts/lib/verify-snapshot.ts:96`) links `join(from, link)` for `node_modules` and `.venv` (97), so a worktree seeded from a run worktree links to that worktree's link: `tmp/worktrees/approach-check.baseline/.venv` → `/workspaces/clarity-language/.claude/worktrees/approach-check/.venv` today, which dangles once that worktree is removed. Its callers are the baseline snapshot (`verify-snapshot.ts:133`) and `makeWorktree` (`scripts/lib/run-queue-procs.ts:616`). `scripts/unit-worktree.ts:183` has its own `seedWorktree`, which this part leaves alone.
+
+**The change.**
+
+1. In `seedWorktree` (`scripts/lib/verify-snapshot.ts:96`), link `realpathSync(join(from, link))` (add `realpathSync` to the `node:fs` import, line 27), so a seeded link always names the real folder.
+2. Test in `scripts/lib/verify-snapshot.test.ts`: seeding from a checkout whose `.venv` is itself a link gives a link whose target is the real folder, not the first link.
+3. Whether this explains the baseline-only `flashcards` and `docs:publish` keys a run's full `verify` reports is not part of the Definition of Done; say in the phase report what the next full `verify` of a run shows.
+
+**Files:** `scripts/lib/verify-snapshot.ts`, `scripts/lib/verify-snapshot.test.ts`.
+
 ## Definition of Done
 
 - Part 1: `npm test -- scripts/lib/test-files.test.ts scripts/lib/test-cache.test.ts scripts/lib/git-record.test.ts`
@@ -110,4 +142,6 @@ Parts, in order: 1, Tests: patterns, cache, recordings and timing; 2, Hooks; 3, 
 - Part 2: `npm test -- scripts/hooks/procedure-at-edit.test.ts scripts/hooks/deny-run-queue.test.ts`
 - Part 3: `npm test -- --test-timeout=20000 scripts/lib/design-search/cost.test.ts scripts/lib/design-search/form-space.test.ts scripts/lib/design-search/dossier.test.ts scripts/lib/design-search/moves.test.ts`
 - Part 4: `npm test -- scripts/lib/token-report-story.test.ts scripts/lib/token-report-misses.test.ts scripts/lib/token-report-meta-reads.test.ts`
+- Part 5: `npm test -- scripts/fold-run-state.test.ts scripts/hooks/fire-log.test.ts`
+- Part 6: `npm test -- scripts/lib/verify-snapshot.test.ts`
 - `npm run verify -- --changed`

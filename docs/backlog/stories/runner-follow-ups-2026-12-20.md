@@ -17,10 +17,10 @@
   "audit": "review"
 }
 ---
-Fixes the runner's records and waits (a `takenUp` lost after an abort, a driver wait that reads no mark, a merge-lock test that races), the phase owner's prompt when a handoff exists, three runner UI gaps, a GET that writes a backlog store ref, and a standing epic step that names a `--size` flag `new` lacks.
+Fixes the runner's records and waits (a `takenUp` lost after an abort, a driver wait that reads no mark, a merge-lock test that races), the phase owner's prompt when a handoff exists, three runner UI gaps, a GET that writes a backlog store ref, a standing epic step that names a `--size` flag `new` lacks, and `decide` refusing the decision stories, whose decisions sit under another heading.
 It runs at `xhigh` for Part 1: the driver wait and the merge-lock race are runner machinery on the always-review list, where a mistake in locks and waits passes the checks unseen.
 
-Parts, in order: 1, Runner slots and records; 2, Phase owner prompt; 3, Runner UI; 4, Backlog store; 5, Standing epic steps.
+Parts, in order: 1, Runner slots and records; 2, Phase owner prompt; 3, Runner UI; 4, Backlog store; 5, Standing epic steps; 6, Decide on a decision story.
 
 ## Part 1: Runner slots and records
 
@@ -108,6 +108,22 @@ Parts, in order: 1, Runner slots and records; 2, Phase owner prompt; 3, Runner U
 
 **Files:** `docs/backlog/epics/agent-ideas.md`
 
+## Part 6: Decide on a decision story
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-20 (user): `npm run backlog -- decide` refuses a `kind: "decision"` story, whose decisions sit under a bold **Decisions:** line, not an **Open decisions** section: `hasDecisionSection` (`scripts/lib/backlog-decisions.ts:299`) finds no section, so `decisions-agent-context` and `decisions-fork-point-and-merge` had their **User decision** lines written by hand, against `backlog.md#decide`. Either `decide` reads a decision story's **Decisions:** block, or decision stories use the **Open decisions** heading.
+
+**State at the refill (2026-12-20, added after it):** holds. `decideInFile` (`scripts/lib/backlog-decide.ts:161`) refuses a target with no **Open decisions** section (164), through `hasDecisionSection` (`scripts/lib/backlog-decisions.ts:299`), whose heading and lead patterns (`HEAD` and `LEAD`, lines 70-71) match only *Open decisions*. Four open stories hold their decisions under a bold **Decisions:** lead instead: `decisions-agent-context.md:40`, `decisions-fork-point-and-merge.md:57`, `rulings-knowing-channels.md:36` and `rulings-placement-and-cites.md:46`, all from `agent-ideas.md` refills. The `npm test` shape check of **Open decisions** (`backlog.md#story-checks`) skips those blocks for the same reason. Nothing in `docs/backlog/epics/agent-ideas.md` names the heading: *The stories*, step 3 (line 62), says only to write each story.
+
+**The change.**
+
+1. Make decision stories use the one heading, rather than teach `decide` a second one: then `decide`, the shape check and every reader of `fileDecisions` cover them with no new code. In `docs/backlog/epics/agent-ideas.md`, *The stories*, step 3 (line 62), add that a story's questions for the user go under an **Open decisions** section in [their shape](../../meta/procedures/conducting.md#open-decisions), never under another heading.
+2. In each of the four stories above that is still in `docs/backlog/stories/` and not under way (`npm run -s backlog -- show <id>`), replace the `**Decisions:**` lead with `**Open decisions:**`, and fix any departure from the shape that `npm test -- scripts/backlog.test.ts` then names. A **User decision** line written by hand stays as it is.
+3. Test in `scripts/lib/backlog-decide.test.ts`: a story whose questions sit under a `**Decisions:**` lead is still refused, with the reason naming *Open decisions*, so the refusal says what to rename.
+
+**Files:** `docs/backlog/epics/agent-ideas.md`, the story files step 2 edits, `scripts/lib/backlog-decide.test.ts`.
+
 ## Definition of Done
 
 - Part 1: `npm test -- scripts/run-queue.test.ts`
@@ -118,4 +134,5 @@ Parts, in order: 1, Runner slots and records; 2, Phase owner prompt; 3, Runner U
 - Part 4: `npm test -- scripts/lib/backlog-store-clone.test.ts scripts/lib/backlog-snapshot.test.ts`
 - Part 4: `npm run record-git -- backlog-store-clone backlog-snapshot --check`
 - Part 5: `npm run lint:meta-docs`
+- Part 6: `npm test -- scripts/backlog.test.ts scripts/lib/backlog-decide.test.ts`
 - `npm run verify -- --changed`
