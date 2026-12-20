@@ -44,9 +44,12 @@ Asks the user what an act word with no body means (`yer.` alone, a pair of act w
 
 **State at the refill (2026-12-19):** all hold. `yal yal.` → `y-statement | y-statement`, `yal yel.` → `y-statement | y-question`, `yer.` → `y-working-question`, each with an empty claim; `yal.` → `ERROR [actNoBody]`; `yel zazozon vowurol` → `y-question | z-Azozon | v-walk`. The comment above `actNoBody` still says a bodiless pair is left alone because of the lint (`src/grammar/speech/turns.ts:350-353`). The mention count was not measured again. Page text: `questions.md#question` (line 111): "With no body at all, the question is about what was just said. `yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*"; `more-turn-words.md` gives a pair a meaning only over a body; and `questions.md#question` (line 109) states item 5: "End a written question with a period, like any sentence."
 
-**Decisions:**
+**Open decisions:**
 
 1. **What `yer.` alone means.** (a) The bare question with the for-now ending, *Huh, for now?*, as `yel.` and `yem.` are, by widening `reading.bareQuestion`'s endings; (b) refused, as `yar.` is, under `actNoBody`'s rule. **Recommended:** (a), medium: the page words the bare-question rule for any question word, and `yer` is one.
+
+   **User decision (2026-12-20):** (a), with its English reading taken from the for-now question's own wording (`firm-soft.md#act-for-now`: a working question, *just checking*, asked so the talk can go on), not *Huh, for now?*: `yer.` alone is *Just checking?* or *Wait, really?*, about what was just said.
+
 2. **What a pair of act words with no body is.** (a) Refused, under `actNoBody` or a row of its own; (b) a reading (a turn of two acts, each empty). **Recommended:** (a), medium: no page gives two empty acts a meaning, and the one-word rule's reason (*alone it states, orders or forbids nothing*) holds for each word of the pair.
 3. **How the docs lint reads a mention** (needed under 2(a)). (a) A backticked form with no final period is a mention, checked as words only; (b) the page marks mentions. **Recommended:** (a), low, if a count with `node scripts/find.mjs` shows it leaves no sentence-shaped example unchecked; measure first.
 4. **A question with no final period at the end of a text.** (a) A question ends as a statement does there, whatever the pages say of a statement; (b) a question needs its period. **Recommended:** (b), high: `questions.md#question` already says "End a written question with a period, like any sentence.", so the parser is what differs from the page.
