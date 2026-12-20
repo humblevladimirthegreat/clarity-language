@@ -6,7 +6,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { unfillSelfChange } from "../learner-name.js";
 import { invariant } from "../assert.js";
 import { peelWordChunk } from "../parse/peel.js";
-import type { LexWord, MorphWord } from "../parse/types.js";
+import type { LexWord } from "../parse/types.js";
 import { reglossMarkdown } from "../regloss.js";
 import { reparseSpan, type Example } from "./examples.js";
 import {
@@ -18,6 +18,7 @@ import {
   seriesValue,
   stanceValue,
 } from "./query.js";
+import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
 export type MapField = (typeof MAP_FIELDS)[number];
@@ -76,20 +77,6 @@ export function mergeMaps(into: FieldMaps, add: FieldMaps): FieldMaps {
     into[field] = table;
   }
   return into;
-}
-
-/** The PoS prefix as written: the letter, with its `l` on a `gl-` / `bl-` word. */
-export function posPrefix(word: MorphWord): string {
-  if (!word.pos) return "";
-  return word.gl || word.bl ? `${word.pos}l` : word.pos;
-}
-
-/**
- * Written extra-noun hook: **-l** is the `x` seam; any other last letter is written (**-m**, **-r**, and under an
- * inventory that spells a hook so, any other letter).
- */
-export function writtenHookForm(hook: string): string {
-  return hook.endsWith("l") ? hook.slice(0, -1) : hook;
 }
 
 function mapped(maps: FieldMaps, field: MapField, value: string | undefined): string | undefined {

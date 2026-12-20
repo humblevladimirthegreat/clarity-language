@@ -17,9 +17,19 @@ function lex(text: string) {
 describe("segmentUtterance", () => {
   it("peels trailing period from a word", () => {
     assert.deepEqual(segmentUtterance("gululul."), [
-      { kind: "word", text: "gululul" },
+      { kind: "word", text: "gululul", start: 0 },
       { kind: "punct", punct: "period" },
     ]);
+  });
+
+  it("gives each word its start in the text as given, past the leading whitespace", () => {
+    assert.deepEqual(
+      segmentUtterance("  zazozon  veyol.").flatMap((segment) => (segment.kind === "word" ? [[segment.text, segment.start]] : [])),
+      [
+        ["zazozon", 2],
+        ["veyol", 11],
+      ],
+    );
   });
 });
 
@@ -55,12 +65,12 @@ describe("tone marks", () => {
   it("emits attached and free-standing marks as tone segments", () => {
     assert.deepEqual(segmentUtterance("?! zazozon !!veyol ?{ hal }."), [
       { kind: "tone", mark: "?!", attached: false },
-      { kind: "word", text: "zazozon" },
+      { kind: "word", text: "zazozon", start: 3 },
       { kind: "tone", mark: "!!", attached: true },
-      { kind: "word", text: "veyol" },
+      { kind: "word", text: "veyol", start: 13 },
       { kind: "tone", mark: "?", attached: true },
       { kind: "islandEdge", open: true },
-      { kind: "word", text: "hal" },
+      { kind: "word", text: "hal", start: 22 },
       { kind: "islandEdge", open: false },
       { kind: "punct", punct: "period" },
     ]);

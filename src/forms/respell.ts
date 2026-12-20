@@ -2,8 +2,9 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
-import { writtenHookForm } from "../find/rewrite.js";
-import { lowerNative, spanFrontAt, toneRunLength, writingSpanEnd } from "../parse/span-scan.js";
+import { writtenHookForm } from "../parse/written-forms.js";
+import { lowerNative, spanFrontAt, writingSpanEnd } from "../parse/span-scan.js";
+import { segmentUtterance } from "../parse/tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
@@ -184,42 +185,24 @@ function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
 export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
   const lowered = lowerNative(text);
   const words: TextWord[] = [];
-  let i = 0;
-  while (i < lowered.length) {
-    if (/\s/.test(lowered[i]!)) {
-      i += 1;
+  for (const segment of segmentUtterance(text)) {
+    if (segment.kind !== "word") continue;
+    const { text: word, start } = segment;
+    const spanEnd = writingSpanEnd(lowered, start);
+    if (spanEnd === undefined) {
+      words.push({ word, start });
       continue;
     }
-    if (lowered[i] === "{" || lowered[i] === "}") {
-      i += 1;
-      continue;
+    // A cite or aside span (`d[…]`, `th(…)`) holds Ageben words, the parser's own; an opaque payload (`<…>`) is one word.
+    const open = start + word.search(/[[(<]/);
+    if (lowered[open] === "<") words.push({ word, start });
+    else {
+      const front = spanFrontAt(lowered, start);
+      if (front !== undefined) fronts?.push({ word: front, start });
+      const inner: TextWord[] = [];
+      for (const inWord of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...inWord, start: open + 1 + inWord.start });
+      for (const inWord of inner) fronts?.push({ ...inWord, start: open + 1 + inWord.start, inSpan: true });
     }
-    const tone = toneRunLength(lowered, i);
-    if (tone) {
-      i += tone;
-      continue;
-    }
-    const spanEnd = writingSpanEnd(lowered, i);
-    if (spanEnd !== undefined) {
-      // A cite or aside span (`d[…]`, `th(…)`) holds Ageben words, the parser's own; an opaque payload (`<…>`) is one word.
-      const open = i + lowered.slice(i, spanEnd).search(/[[(<]/);
-      if (lowered[open] === "<") words.push({ word: lowered.slice(i, spanEnd), start: i });
-      else {
-        const front = spanFrontAt(lowered, i);
-        if (front !== undefined) fronts?.push({ word: front, start: i });
-        const inner: TextWord[] = [];
-        for (const word of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...word, start: open + 1 + word.start });
-        for (const word of inner) fronts?.push({ ...word, start: open + 1 + word.start, inSpan: true });
-      }
-      i = spanEnd;
-      continue;
-    }
-    let j = i;
-    while (j < lowered.length && !/\s/.test(lowered[j]!) && lowered[j] !== "{" && lowered[j] !== "}") j += 1;
-    const chunk = lowered.slice(i, j);
-    const word = ".?!".includes(chunk.at(-1)!) ? chunk.slice(0, -1) : chunk;
-    if (word) words.push({ word, start: i });
-    i = j;
   }
   return words;
 }
@@ -308,22 +291,32 @@ export type RespelledWord = TextWord & { next: string };
 export function respelledWords(text: string, from: Inventory, to: Inventory): RespelledWord[] {
   requireDefault(from);
   const out: RespelledWord[] = [];
-  const latest = new Map<string, string>(); // a stem as written to that stem as the trade spells it, latest word first
+  const latest = new Map<string, string>();
   for (const { word, start } of textWords(text)) {
     const parsed = tryParseWord(word);
     if (!parsed) continue;
-    const parts = wordParts(parsed);
-    const { prefix, stem, tail, ending } = splitWord(parts);
-    const content = parsed.family.kind === "content";
-    let next = spellAlone(parsed, to);
-    if (next === parsed.raw && ending === "r" && stem && content) {
-      const resumed = latest.get(stem);
-      if (resumed !== undefined) next = prefix + resumed + tail;
-    }
-    if (stem && content) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
-    out.push({ word, start, next });
+    out.push({ word, start, next: respellTextWord(parsed, to, latest) });
   }
   return out;
+}
+
+/**
+ * One word of a text as `to` spells it, by the rules {@link respelledWords} gives: those that read the word alone
+ * (`spellAlone`), and for a resume, the stem of the latest word before it with the same stem as `latest` holds it.
+ * `latest` maps a stem as written to that stem as the trade spells it, the latest word's first; the word's own stem is
+ * set in it. Throws `UnspelledWord` for a word whose parts cannot be placed, leaving `latest` as it was.
+ */
+export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<string, string>): string {
+  const parts = wordParts(parsed);
+  const { prefix, stem, tail, ending } = splitWord(parts);
+  const content = parsed.family.kind === "content";
+  let next = spellAlone(parsed, to);
+  if (next === parsed.raw && ending === "r" && stem && content) {
+    const resumed = latest.get(stem);
+    if (resumed !== undefined) next = prefix + resumed + tail;
+  }
+  if (stem && content) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
+  return next;
 }
 
 /**

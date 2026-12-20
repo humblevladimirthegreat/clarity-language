@@ -16,8 +16,8 @@ import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableC
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
 import { fragmentLetters, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
-import { UnspelledWord, wordParts } from "./parts.js";
-import { spellParts, textWords, type Inventory } from "./respell.js";
+import { UnspelledWord } from "./parts.js";
+import { respellTextWord, textWords, type Inventory } from "./respell.js";
 
 /** How a line of the dry run weighs: `blocking` stops `--write`, `warning` and `review` are read after it. */
 export type FormsRetieLevel = "blocking" | "warning" | "review";
@@ -92,18 +92,20 @@ export function mapProblems(map: FormsMap, ctx: FormsRetieContext): string[] {
 }
 
 /**
- * Each word of `text` respelled under the context's inventory, words that parse as no word kept as written; a word
+ * Each word of `text` respelled under the context's inventory as the drill's text is (`respellTextWord`: a resume, a
+ * holder compound and a lateral with the word they are built on), words that parse as no word kept as written; a word
  * whose parts cannot be placed is kept too, with a review line when `lines` is given.
  */
 export function respellWords(text: string, ctx: FormsRetieContext, at = 0, changes: FormsRetieChange[] = [], lines?: FormsRetieLine[]): string {
   let out = "";
   let from = 0;
+  const latest = new Map<string, string>(); // each stem as the trade spells it, for a resume (`respellTextWord`)
   for (const { word, start } of textWords(text)) {
     const parsed = tryParseWord(word);
     if (!parsed) continue;
     let next: string;
     try {
-      next = spellParts(wordParts(parsed), parsed, ctx.inventory);
+      next = respellTextWord(parsed, ctx.inventory, latest);
     } catch (error) {
       if (!(error instanceof UnspelledWord)) throw error;
       lines?.push({ level: "review", index: at + start, text: word, detail: `its parts cannot be placed, so it is not respelled: ${error.message}` });

@@ -10,6 +10,7 @@ import { peelWordChunk } from "../parse/peel.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
 import type { MorphWord, MorphWordFamily, WritingBracket } from "../parse/types.js";
+import { posPrefix } from "../parse/written-forms.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import type { ResumeScope } from "./resume.js";
 
@@ -48,13 +49,6 @@ export function retieCore(
   const parsed = tryParseWord(core);
   if (!parsed) return null;
   return rewriteParsedWord(scope?.reshape?.(parsed) ?? parsed, map, scope);
-}
-
-function posPrefix(word: MorphWord): string {
-  if (!word.pos) {
-    return "";
-  }
-  return word.gl || word.bl ? `${word.pos}l` : word.pos;
 }
 
 function mapRoots(roots: string[], map: ReadonlyMap<string, string>): string[] {

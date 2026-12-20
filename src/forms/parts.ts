@@ -3,7 +3,7 @@
  * parts' letters joined give the word back exactly. The respeller (respell.ts) spells a word from these parts.
  */
 import { assertNever } from "../assert.js";
-import { posPrefix, writtenHookForm } from "../find/rewrite.js";
+import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
 

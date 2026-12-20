@@ -17,7 +17,6 @@ import {
   MAP_FIELDS,
   mapSlot,
   patchWordsFromEnd,
-  posPrefix,
   replacePositionCore,
   spliceWord,
   type ExampleRewrite,
@@ -25,6 +24,7 @@ import {
   type MapField,
   type WordReplacement,
 } from "./rewrite.js";
+import { posPrefix } from "../parse/written-forms.js";
 
 /** One `--insert-before` / `--insert-after` flag: `text` goes next to the hit's term `index` (1-based). */
 export type IndexedText = { index: number; text: string };
