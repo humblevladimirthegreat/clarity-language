@@ -127,8 +127,14 @@ const tally = computed(() => {
   <div class="passage-search">
     <fieldset class="corpus-row">
       <legend>Search in</legend>
-      <label><input v-model="corpus" type="radio" value="passage" /> The passage above</label>
-      <label><input v-model="corpus" type="radio" value="examples" /> The grammar's examples</label>
+      <label for="search-corpus-passage">
+        <input id="search-corpus-passage" v-model="corpus" type="radio" name="search-corpus" value="passage" />
+        The passage above
+      </label>
+      <label for="search-corpus-examples">
+        <input id="search-corpus-examples" v-model="corpus" type="radio" name="search-corpus" value="examples" />
+        The grammar's examples
+      </label>
     </fieldset>
     <form class="query-row" role="search" @submit.prevent="run">
       <input

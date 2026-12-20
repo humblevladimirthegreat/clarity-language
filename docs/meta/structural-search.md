@@ -45,7 +45,7 @@ The grammar's examples are the search's second corpus. At build time the data lo
 
 The loader ships **text**: each span as an `ExampleSpan`, its text as the parser reads it (`SELF` filled with the default name, a teaching stub's slots dropped), its page as the site serves it (`clause.md` for `beginner/clause.md`), and the id and title of the nearest heading before it. The page loads the spans on its first search over them, makes each one passage of one turn (`examplePassages`, its id the span's index), and keeps the passages for later searches. A span the reader does not read is listed under *Not read* with its page and section.
 
-Text was chosen over readings by measure (5,586 spans, 2026-12-20, in Node). The text is about 0.7 MB, 60 kB gzipped, and the first search reads every passage's log first, which takes 2 to 4 s. The logs serialized come to 13.5 MB by `v8.serialize` (0.96 MB gzipped) or 58.7 MB as JSON, and JSON loses their Sets and Maps. Shipping readings saves only the log build, since each search still parses every passage's window again with the query (`readQuestion`), which takes 4 to 6 s over all of them.
+Text was chosen over readings by measure (5,586 spans, 2026-12-20, in Node). The text is about 0.7 MB, 60 kB gzipped, and the first search reads every passage's log first, which takes 2 to 4 s. The logs serialized come to 13.5 MB by Node's V8 serializer (0.96 MB gzipped) or 58.7 MB as JSON, and JSON loses their Sets and Maps. Shipping readings saves only the log build, since each search still parses every passage's window again with the query (`readQuestion`), which takes 4 to 6 s over all of them.
 
 ## Invariants
 
