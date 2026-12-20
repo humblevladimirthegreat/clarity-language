@@ -71,6 +71,7 @@ row overlay.evidential.th | word | allowed | each member of overlay.evidential
   prefer: implied when absent: carried | realizer sourceOf
   solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
   solve: fn groundsOf
+  solve: fn channelFacts | [source] source(Id, S) :- on(Id). [at] at(Id, When) :- on(Id).
   solve: takes overlay:evidential:th | no rule of its own
   also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, evidentiality.md#deduction
   accept: zazozon th{member} vowurol.
