@@ -30,7 +30,7 @@ describe("renderShapeRules", () => {
     const rules = renderShapeRules(base).split("\n\n").map((text) => text.split("\n")[0]);
     const probes = ["writingSpan", "freeNumber", "hook", "prefixedWord", "citation", "prefixedX", "prefixedPlain", "prefixedJoin"];
     assert.deepEqual(rules, [...GENERATED_SHAPE_RULES, ...probes.map((name) => `probe_${name}`)]);
-    assert.equal(GENERATED_SHAPE_RULES.length, 37);
+    assert.equal(GENERATED_SHAPE_RULES.length, 59);
   });
 
   it("gives a top-level word its raw, and writes a prefixed probe on one body family, less the checks it makes true", () => {
@@ -83,11 +83,42 @@ describe("renderShapeRules", () => {
     assert.match(ruleText(rows), /\["roots", roots\], \["tail", shapeCode\(tail\)\]/);
   });
 
+  it("writes a glyph class, a letterless member plain, a joined atom, job tests (one in a lookahead), values by code and the rewrites", () => {
+    const rows: ShapeRow[] = [{
+      id: "NumberTest.1",
+      shape: {
+        parts: [
+          { notFollowedBy: { seq: [{ name: "m", set: "form.numberMarker" }, { jobOf: "m", notJobs: ["label"] }] } },
+          { name: "marker", set: "form.numberMarker" },
+          { jobOf: "marker", notJobs: ["errorBound", "labelRank"] },
+          { name: "written", set: "form.writtenMarker", jobs: ["rank", "plus", "minus"] },
+          { name: "digits", capture: { repeat: { letters: "digit" } } },
+          { optional: { name: "exp", joined: [{ glyph: ["0", "1"] }, { set: "form.writtenExponent" }] } },
+        ],
+        fields: {
+          marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "label" } },
+          calendarOrdinal: { carried: "marker", values: { labelRank: true } },
+          job: { job: "written" },
+          exp: { code: "exp" },
+        },
+        rewrite: ["foldDigitlessTail", "foldBareExponent"],
+      },
+    }];
+    const text = ruleText(rows);
+    assert.match(text, /^NumberTest\n {2}= !\(m:\("ruo" \{ return "ruo"; \} \/ .*\) &\{ return !\["re"\]\.includes\(m\); \} \{ return \{ m: m \}; \}\) marker:/);
+    assert.match(text, / &\{ return !\["roe","rua"\]\.includes\(marker\); \} written:\("#" \/ "\+" \/ "-"\) digits:\(\[0-9\]\+\) exp:\("0e-" \/ "0e" \/ "1e-" \/ "1e"\)\?\n/);
+    assert.match(text, /\{ return foldBareExponent\(foldDigitlessTail\(shapeFields\(\[\["marker", \(\{"ruo":"#-","roe":"_",.*"re":"_"\}\)\[marker\]\], \["calendarOrdinal", \(\{"roe":true\}\)\[marker\]\], \["job", \(\{"#":"rank","\+":"plus","-":"minus"\}\)\[written\]\], \["exp", exp\]\]\)\)\); \}$/);
+    // A glyph class's letter gives its text as its code, as a glyph does.
+    assert.equal(ruleText([{ id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { code: "digit" } } }]), "Digit\n  = digit:[0-9]\n    { return digit; }");
+  });
+
   it("refuses a rule with no rows, a row out of its place, priorities out of order and a term it does not write yet", () => {
     assert.throws(() => renderShapeRules(base, []), /no rows of Word/);
     const row = (id: string, priority?: number): ShapeRow => ({ id, shape: { parts: [{ name: "x", shape: "Ending" }], value: { given: "x" }, ...(priority !== undefined && { priority }) } });
     assert.throws(() => renderShapeRules(base, only([row("xWord.2")])), /xWord.2 stands at xWord.1/);
     assert.throws(() => renderShapeRules(base, only([row("xWord.1", 1), row("xWord.2", 2)])), /xWord.2 has priority 2, above a row before it/);
-    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }], fields: { y: { job: "x" } } } }]), /xWord.1: the value job is not generated yet/);
+    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }], fields: { y: { job: "x" } } } }]), /xWord.1: the job of x, which is no set part is not generated yet/);
+    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", root: true }], value: { code: "x" } } }]), /xWord.1: the atom name, root is not generated yet/);
+    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }, { jobOf: "x", jobs: ["concrete"] }], value: { given: "x" } } }]), /the job test of x, which is no set part bound before it/);
   });
 });

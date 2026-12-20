@@ -4471,7 +4471,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "8ecf11266852",
+    "hash": "2e7911ba8c68",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5023,7 +5023,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "629e59a6f7bd",
+    "hash": "3471647cbdae",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5111,7 +5111,7 @@
     "tracked": true
   },
   "src/grammar/shape-rows.test.ts": {
-    "hash": "396eb965243d",
+    "hash": "00821b044b1a",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -6891,7 +6891,7 @@
     "tracked": true
   },
   "src/parse/word-blocks.test.ts": {
-    "hash": "0d5bf2da4b4e",
+    "hash": "07bcddbaba63",
     "reads": [
       "src/parse/word.peggy",
       "tsconfig.json"
@@ -6906,7 +6906,7 @@
     "tracked": true
   },
   "src/parse/word-diff.test.ts": {
-    "hash": "f6b20b4a8b6e",
+    "hash": "1c33b8aabdce",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -6935,14 +6935,14 @@
     "tracked": true
   },
   "src/parse/word-shape-rules.test.ts": {
-    "hash": "d69ba7f347b5",
+    "hash": "d1f24731c8e2",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/parse/word-shape.test.ts": {
-    "hash": "6b25f243c5ad",
+    "hash": "bb4a2a5df243",
     "reads": [
       "tsconfig.json"
     ],

@@ -10,34 +10,26 @@
  */
 import { defaultFormInventory, formOfJob, type FormInventory } from "../forms/inventory.js";
 import { codeSets } from "./word-codes.js";
-import { type Returns, longestFirst, returned } from "./word-members.js";
+import { longestFirst, returned } from "./word-members.js";
 import { renderShapeRules } from "./word-shape-rules.js";
 
 /** One generated block: a rule of the grammar, or a constant of its preamble, written from an inventory. */
 type WordBlock = { readonly name: string; readonly render: (inventory: FormInventory) => string };
 
-/** The digit each digit syllable's job stands for. */
-const DIGIT_BY_JOB: Readonly<Record<string, string>> = {
-  zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
-};
-
-/** A rule whose alternatives are a table's members (or the jobs named), longest first, each returning its value. */
-function rule(name: string, table: string, jobs?: readonly string[], returns: Returns = "code"): WordBlock {
+/** A rule whose alternatives are a table's members (or the jobs named), longest first, each returning its code. */
+function rule(name: string, table: string, jobs?: readonly string[]): WordBlock {
   return {
     name,
     render: (inventory) => {
       const alternatives = longestFirst(inventory, table, jobs).map(
-        ({ spelling, job }) => `${JSON.stringify(spelling)} { return ${JSON.stringify(returned(table, job, returns))}; }`,
+        ({ spelling, job }) => `${JSON.stringify(spelling)} { return ${JSON.stringify(returned(table, job, "code"))}; }`,
       );
       return `${name}\n  = ${alternatives.join("\n  / ")}\n`;
     },
   };
 }
 
-const ENDING = "parser.WORD_ENDING_CONSTRUCTIONS";
 const LETTER = "form.letter";
-const NUMBER = "form.numberWord";
-const MARKER = "form.numberMarker";
 const VOWELS = ["openVowel", "frontVowel", "backVowel", "closeVowel"] as const;
 const ONSETS = [
   "glottalFricative", "labialGlide", "alveolarStop", "palatalGlide", "labialStop", "velarStop", "alveolarFricative",
@@ -94,21 +86,9 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
       return `  const ROOT_VOWELS = ${JSON.stringify(vowels)};\n  const ROOT_CONS = ${JSON.stringify(onsets)};\n`;
     },
   },
-  rule("Ending", ENDING, ["standInLocked", "standInOpen", "standInNamed", "concrete", "abstract", "named", "resume"]),
+  // The letters a hook compound's citation reads (`HookCompoundCite`): the number body's sets are parts of its rows.
   rule("Vowel", LETTER, VOWELS),
-  rule("BackVowel", LETTER, ["backVowel"]),
   rule("Onset", LETTER, ONSETS),
-  rule("CodeLetter", LETTER, ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"]),
-  rule("LetterName", "form.letterName", undefined, { codeOf: LETTER }),
-  rule("SpeechDigitSyllable", "form.digit", undefined, { byJob: DIGIT_BY_JOB }),
-  rule("DigitZeroOrOne", "form.digit", ["zero", "one"], { byJob: DIGIT_BY_JOB }),
-  rule("SpeechMarker", MARKER, undefined, "job"),
-  rule("LabelMarker", MARKER, ["label"]),
-  rule("ExponentSign", NUMBER, ["exponentUp", "exponentDown"]),
-  rule("ExponentEnd", NUMBER, ["exponentEnd"]),
-  rule("DecimalPoint", NUMBER, ["decimalPoint"]),
-  rule("SpeechPercent", NUMBER, ["percentagePoints", "percent"]),
-  rule("GroupSeparator", NUMBER, ["groupSeparator"]),
 ];
 
 const BLOCK_BY_NAME = new Map(WORD_BLOCKS.map((block) => [block.name, block]));

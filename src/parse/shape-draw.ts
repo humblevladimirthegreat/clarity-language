@@ -53,7 +53,7 @@ function drawPart(part: ShapePart, walk: Walk): string {
     const times = Array.from({ length: count }, () => drawPart(part.repeat, walk));
     return part.separator ? times.reduce((text, time, i) => (i === 0 ? time : text + drawPart(part.separator!, walk) + time), "") : times.join("");
   }
-  if ("followedBy" in part || "notFollowedBy" in part || "check" in part) return "";
+  if ("followedBy" in part || "notFollowedBy" in part || "check" in part || "jobOf" in part) return "";
   if ("capture" in part) return drawPart(part.capture, walk);
   if ("shape" in part) {
     if (walk.depth >= MAX_DEPTH) throw new Error(`shape draw: ${part.shape} is more than ${MAX_DEPTH} shapes deep`);
@@ -75,11 +75,13 @@ function drawPart(part: ShapePart, walk: Walk): string {
     case "set":
     case "letters":
     case "glyph":
+    case "joined":
       return pick(walk, atomSpellings(part)!.filter(Boolean));
     case "root":
       return pick(walk, ROOT_VOWELS) + Array.from({ length: between(walk, 1, 3) }, () => pick(walk, letters()) + pick(walk, ROOT_VOWELS)).join("");
     case "body":
-      return pick(walk, WORD_SHAPE_FNS["PoslessNumberStem"]!.samples!);
+      // A number body is drawn as the prefix stem, by its rows.
+      return drawPart({ shape: "PoslessNumberStem" }, walk);
     case "rest":
       return Array.from({ length: between(walk, 1, 3) }, () => pick(walk, letters())).join("");
     case "shape":

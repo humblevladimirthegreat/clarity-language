@@ -39,7 +39,8 @@ const cli = defineCli({
     "                   The full report, with each first difference's texts, goes to tmp/logs/forms-drill.log.\n" +
     "  --drill SET… --all  writes every differing text of the named sets to the log, not only the first three.\n" +
     "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only).\n" +
-    "  --drill --compare  also prints each set whose result differs from src/forms/drill-baseline.json.\n" +
+    "  --drill --compare  also prints each set whose result differs from src/forms/drill-baseline.json; with sets\n" +
+    "                   named, compares only those sets. A full drill takes about 8 minutes.\n" +
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
     "                   form table, closed-word kind and overlay kind, by job): per changed set, each member moved\n" +
     "                   (job, old and new spelling), the jobs added or removed, and what the members are made of. One\n" +

@@ -11,7 +11,7 @@
  */
 import type { FormInventory } from "../forms/inventory.js";
 import { grammar as shapeRowsFile } from "../grammar/shape-rows.js";
-import type { ShapeAtom, ShapePart, ShapeRow, ShapeValue } from "../grammar/types.js";
+import type { GlyphClass, ShapeAtom, ShapePart, ShapeRow, ShapeValue } from "../grammar/types.js";
 import { jobsOf, longestFirst, returned } from "./word-members.js";
 
 /** The rule a row's id names: the id less its place. */
@@ -60,15 +60,44 @@ function atomJobs(inventory: FormInventory, atom: { set: string; jobs?: readonly
   return undefined;
 }
 
-/** An atom as a primary expression: a set's alternatives, a rule, or a glyph's spellings. */
+/** Each glyph class a `letters` part may name, as the class the word grammar writes. */
+const GLYPH_CLASS_TEXT: Readonly<Record<GlyphClass, string>> = { digit: "[0-9]" };
+
+/**
+ * Whether a member's spelling holds no letter (a written marker `#-`, `%*`): no inventory respells it, so its text is
+ * its code, and it is written as a plain literal with no action, so peggy merges a run of one-character ones into a
+ * class as a hand-written choice of glyphs is merged.
+ */
+const letterless = (spelling: string): boolean => !/\p{L}/u.test(spelling);
+
+/** The spellings an atom of a `joined` atom reads, in the order the word grammar tries them. */
+function joinedSpellings(atom: ShapeAtom, inventory: FormInventory, at: Alternative): string[] {
+  if ("set" in atom) return longestFirst(inventory, atom.set, atomJobs(inventory, atom)).map(({ spelling }) => spelling);
+  if ("glyph" in atom) return atom.glyph;
+  return unsupported(at, `a joined atom of ${Object.keys(atom).join(", ")}`);
+}
+
+/** An atom as a primary expression: a set's alternatives, a rule, a glyph's spellings, a glyph class, or joined spellings. */
 function atomBody(atom: ShapeAtom, inventory: FormInventory, at: Alternative): string {
   if ("set" in atom) {
     const members = longestFirst(inventory, atom.set, atomJobs(inventory, atom));
-    return `(${members.map(({ spelling, job }) => `${lit(spelling)} { return ${lit(returned(atom.set, job, "code"))}; }`).join(" / ")})`;
+    const alternative = ({ spelling, job }: { spelling: string; job: string }) =>
+      (letterless(spelling) ? lit(spelling) : `${lit(spelling)} { return ${lit(returned(atom.set, job, "code"))}; }`);
+    return `(${members.map(alternative).join(" / ")})`;
   }
   if ("shape" in atom) return atom.shape;
   if ("glyph" in atom) return atom.glyph.length === 1 ? lit(atom.glyph[0]!) : `(${atom.glyph.map(lit).join(" / ")})`;
+  if ("letters" in atom && Object.hasOwn(GLYPH_CLASS_TEXT, atom.letters)) return GLYPH_CLASS_TEXT[atom.letters as GlyphClass];
+  if ("joined" in atom) {
+    const spellings = atom.joined.reduce<string[]>((heads, part) => heads.flatMap((head) => joinedSpellings(part, inventory, at).map((tail) => head + tail)), [""]);
+    return spellings.length === 1 ? lit(spellings[0]!) : `(${spellings.map(lit).join(" / ")})`;
+  }
   return unsupported(at, `the atom ${Object.keys(atom).join(", ")}`);
+}
+
+/** The code each member of a set part returns, by its job: the job's code, or its text when it holds no letter. */
+function codesByJob(atom: { set: string; jobs?: readonly string[]; notJobs?: readonly string[] }, inventory: FormInventory): [job: string, code: string][] {
+  return longestFirst(inventory, atom.set, atomJobs(inventory, atom)).map(({ spelling, job }) => [job, letterless(spelling) ? spelling : returned(atom.set, job, "code")]);
 }
 
 /** `body` as a primary, which a suffix or a prefix may take: parenthesized when it is suffixed or prefixed itself. */
@@ -112,7 +141,10 @@ function unnamed(part: ShapePart, inventory: FormInventory, at: Alternative, wha
   return element.body;
 }
 
-/** One part as a sequence element; `scope` holds the names bound before it, which a check reads. */
+/** A lookahead's part: the names bound inside it stay inside it, for its own job tests and checks. */
+const ahead = (part: ShapePart, inventory: FormInventory, at: Alternative, scope: ReadonlyMap<string, Bound>): string => primary(compile(part, inventory, at, scope).body);
+
+/** One part as a sequence element; `scope` holds the names bound before it, which a check or a job test reads. */
 function compile(part: ShapePart, inventory: FormInventory, at: Alternative, scope: ReadonlyMap<string, Bound>): Element {
   if ("check" in part) {
     const args = (part.of ?? []).map((name) => {
@@ -121,12 +153,18 @@ function compile(part: ShapePart, inventory: FormInventory, at: Alternative, sco
     });
     return { body: `&{ return ${part.check}(${args.join(", ")}); }`, names: new Map() };
   }
-  if ("notFollowedBy" in part) {
-    const ahead = part.notFollowedBy;
-    if ("rest" in ahead && ahead.rest === true) return { body: "WordEnd", names: new Map() };
-    return { body: `!${primary(unnamed(ahead, inventory, at, "a lookahead"))}`, names: new Map() };
+  if ("jobOf" in part) {
+    const bound = scope.get(part.jobOf);
+    if (!bound || !("set" in bound.part)) return unsupported(at, `the job test of ${part.jobOf}, which is no set part bound before it`);
+    const codes = codesByJob(bound.part, inventory).filter(([job]) => (part.jobs ? part.jobs.includes(job) : part.notJobs?.includes(job))).map(([, code]) => code);
+    return { body: `&{ return ${part.jobs ? "" : "!"}${JSON.stringify(codes)}.includes(${bound.js}); }`, names: new Map() };
   }
-  if ("followedBy" in part) return { body: `&${primary(unnamed(part.followedBy, inventory, at, "a lookahead"))}`, names: new Map() };
+  if ("notFollowedBy" in part) {
+    const not = part.notFollowedBy;
+    if ("rest" in not && not.rest === true) return { body: "WordEnd", names: new Map() };
+    return { body: `!${ahead(not, inventory, at, scope)}`, names: new Map() };
+  }
+  if ("followedBy" in part) return { body: `&${ahead(part.followedBy, inventory, at, scope)}`, names: new Map() };
   const own = "name" in part ? part.name : undefined;
   if ("optional" in part) {
     if (own !== undefined) unsupported(at, `the named optional ${own}`);
@@ -162,15 +200,19 @@ function compile(part: ShapePart, inventory: FormInventory, at: Alternative, sco
   return own === undefined ? { body, names: new Map() } : { body, label: own, names: new Map([[own, { js: own, part }]]) };
 }
 
+/** A value by the code a set part returned: the JS of a lookup, a code no entry names giving `undefined`. */
+const byCode = (entries: readonly [code: string, value: string | true][], js: string): string => `(${JSON.stringify(Object.fromEntries(entries))})[${js}]`;
+
 /** What a field value reads, as JS over the names bound. */
-function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, at: Alternative): string {
+function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, inventory: FormInventory, at: Alternative): string {
   const bound = (name: string): Bound => names.get(name) ?? unsupported(at, `a value of ${name}, which no part names`);
   if ("constant" in value) return JSON.stringify(value.constant);
   if ("code" in value) {
     const { js, part } = bound(value.code);
     if ("capture" in part) return `shapeCode(${js})`;
-    if ("set" in part || "glyph" in part) return js;
-    return unsupported(at, `the code of ${value.code}, which is no set, glyph or capture`);
+    // A glyph class's letter, as a glyph's, is its text.
+    if ("set" in part || "glyph" in part || "joined" in part || ("letters" in part && Object.hasOwn(GLYPH_CLASS_TEXT, part.letters))) return js;
+    return unsupported(at, `the code of ${value.code}, which is no set, glyph, glyph class, joined or capture`);
   }
   if ("present" in value) return `(${bound(value.present).js} != null)`;
   if ("list" in value) {
@@ -184,18 +226,29 @@ function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, at: Alter
   if ("unset" in value) return "shapeUnset";
   if ("letters" in value) return `shapeLetters(${argJs(bound(value.letters))})`;
   if ("fn" in value) return `${value.fn}(${(value.of ?? []).map((name) => argJs(bound(name))).join(", ")})`;
-  if ("carried" in value && "values" in value) {
+  if ("job" in value) {
+    const { js, part } = bound(value.job);
+    if (!("set" in part)) return unsupported(at, `the job of ${value.job}, which is no set part`);
+    return byCode(codesByJob(part, inventory).map(([job, code]) => [code, job]), js);
+  }
+  if ("carried" in value) {
     const { js, part } = bound(value.carried);
-    if ("set" in part) unsupported(at, `the value carried by the job of ${value.carried}`);
-    return `(${JSON.stringify(value.values)})[${js}]`;
+    if (!("set" in part)) {
+      if ("values" in value) return `(${JSON.stringify(value.values)})[${js}]`;
+      return unsupported(at, `the value carried from ${value.from} by ${value.carried}, which is no set part`);
+    }
+    const codes = codesByJob(part, inventory);
+    if ("values" in value) return byCode(codes.flatMap(([job, code]) => (Object.hasOwn(value.values, job) ? [[code, value.values[job]!] as const] : [])), js);
+    const { from, twin } = value;
+    return byCode(codes.map(([job, code]) => [code, returned(from, twin && Object.hasOwn(twin, job) ? twin[job]! : job, "code")]), js);
   }
   if ("concat" in value) {
-    const parts = value.concat.map((v) => valueJs(v, names, at)).join(", ");
+    const parts = value.concat.map((v) => valueJs(v, names, inventory, at)).join(", ");
     return value.default === undefined ? `shapeConcat([${parts}])` : `shapeConcat([${parts}], ${lit(value.default)})`;
   }
   if ("first" in value) {
-    const values = value.first.map((v) => valueJs(v, names, at));
-    if (value.default !== undefined) values.push(valueJs(value.default, names, at));
+    const values = value.first.map((v) => valueJs(v, names, inventory, at));
+    if (value.default !== undefined) values.push(valueJs(value.default, names, inventory, at));
     return `(${values.join(" ?? ")})`;
   }
   return unsupported(at, `the value ${Object.keys(value).join(", ")}`);
@@ -212,9 +265,9 @@ function alternativeText(row: ShapeRow, inventory: FormInventory, frame: Frame =
   let result: string;
   if (shape.value !== undefined) {
     if (shape.inherit) unsupported(at, "inherit beside a value");
-    result = valueJs(shape.value, names, at);
+    result = valueJs(shape.value, names, inventory, at);
   } else {
-    const fields = Object.entries(shape.fields ?? {}).map(([path, value]) => `[${lit(path)}, ${valueJs(value, names, at)}]`);
+    const fields = Object.entries(shape.fields ?? {}).map(([path, value]) => `[${lit(path)}, ${valueJs(value, names, inventory, at)}]`);
     result = `shapeFields([${fields.join(", ")}])`;
     // An inherited shape's fields come first, as the shape gave them.
     if (shape.inherit) {
@@ -226,6 +279,8 @@ function alternativeText(row: ShapeRow, inventory: FormInventory, frame: Frame =
       result = `{ ${[...inherited, `...${result}`].join(", ")} }`;
     }
   }
+  // Each rewrite takes the analysis and returns it, in order.
+  for (const fn of shape.rewrite ?? []) result = `${fn}(${result})`;
   if (frame.word) result = `makeWord(text(), ${result})`;
   return `${text}${frame.end === undefined ? "" : ` ${frame.end}`}\n    { return ${result}; }`;
 }

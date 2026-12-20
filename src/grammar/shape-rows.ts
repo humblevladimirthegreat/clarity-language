@@ -1,10 +1,14 @@
-// The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 37 rules of
-// src/parse/word.peggy that state a word's shape, as a row in the shape terms, in the rule's order. Two choices whose
-// order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and `CitedCompound`
-// (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written
-// (src/parse/word-shape-fns.ts): the number body's three stems, a span's payload, a hook compound and the hooked join's
-// generated hooks. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. Every rule of these rows is
-// generated from them into the grammar (src/parse/word-shape-rules.ts), with the word's `raw` and the probes.
+// The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 59 rules of
+// src/parse/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
+// Two choices whose order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and
+// `CitedCompound` (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written
+// (src/parse/word-shape-fns.ts): a span's payload, a hook compound, the hooked join's generated hooks, and the frame's
+// end of input and whitespace. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. The number body's
+// glyphs are the written form tables (`form.writtenMarker`, `form.writingMark`, `form.numberEndingMark`,
+// `form.writtenPercent`, `form.writtenExponent`, `form.codeBreak`), each member with the job of the spoken form it
+// writes, so a row names a twin by job; its folds are the rewrites `foldDigitlessTail` and `foldBareExponent`. Every rule
+// of these rows is generated from them into the grammar (src/parse/word-shape-rules.ts), with the word's `raw` and the
+// probes.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -33,27 +37,27 @@ export const grammar = {
         fields: { ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
       },
     },
-    { id: "WritingMarks.1", shape: { parts: [{ name: "marks", repeat: { glyph: ["^@", "@", "~"] } }], value: { list: "marks" } } },
+    { id: "WritingMarks.1", shape: { parts: [{ name: "marks", repeat: { set: "form.writingMark" } }], value: { list: "marks" } } },
 
     // Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels). A written word with
-    // nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body).
+    // nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body). A
+    // writing ending mark gives the ending of its job (`~` **-m**, `@` **-n**, `=` **-r**).
     {
       id: "freeNumber.1",
       shape: {
-        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }],
+        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }],
         inherit: ["role"],
-        fields: { ending: { first: [{ carried: "mark", values: { "~": "m", "@": "n", "=": "r" } }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { given: "mark" } },
+        fields: { ending: { first: [{ carried: "mark", from: "parser.WORD_ENDING_CONSTRUCTIONS" }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
       },
     },
     {
       id: "freeNumber.2",
       shape: {
-        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "SpeechNumberStem" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "SpeechNumberStem" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
         inherit: ["role"],
-        fields: { ending: { first: [{ carried: "mark", values: { "~": "m", "@": "n", "=": "r" } }, { code: "ending" }] }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { given: "mark" } },
+        fields: { ending: { first: [{ carried: "mark", from: "parser.WORD_ENDING_CONSTRUCTIONS" }, { code: "ending" }] }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
       },
     },
-    { id: "WritingEndingMark.1", shape: { parts: [{ name: "mark", glyph: ["~", "@", "="] }], value: { code: "mark" } } },
 
     // Hooks: prefix-less, the ending required; -r on a simplex vowel, an extra-noun point-back, or a range hook; no -x.
     { id: "hook.1", shape: { parts: [{ name: "form", shape: "HookForm" }, { notFollowedBy: { rest: true } }], fields: { ending: { fn: "lastLetter", of: ["form"] }, "family.kind": { constant: "hook" }, "family.form": { given: "form" } } } },
@@ -328,8 +332,8 @@ export const grammar = {
     {
       id: "numberCitation.1",
       shape: {
-        parts: [{ optional: { name: "mark", shape: "WritingEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { check: "citedNumberHasBody", of: ["stem", "mark"] }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { first: [{ carried: "mark", values: { "~": "m", "@": "n", "=": "r" } }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { given: "mark" } },
+        parts: [{ optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { check: "citedNumberHasBody", of: ["stem", "mark"] }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { first: [{ carried: "mark", from: "parser.WORD_ENDING_CONSTRUCTIONS" }, { code: "ending" }], default: { constant: "l" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
       },
     },
     {
@@ -337,6 +341,265 @@ export const grammar = {
       shape: {
         parts: [{ name: "stem", shape: "SpeechNumberStem" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
         fields: { ending: { code: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" } },
+      },
+    },
+
+    // The number body, written (number-markers.md#body): the marker, then the groups, each mantissa before its exponent
+    // (the opposite of speech). The marker row comes first, so the negative label `_-` is not read as a code `_`; `_#`
+    // is the label, then the rank: a calendar-ordinal date, whose fields read day, month, year (numbers.md § Time).
+    {
+      id: "WritingNumberStem.1",
+      shape: {
+        parts: [{ name: "marker", shape: "WritingMarker" }, { optional: { name: "body", shape: "WritingNumberBody" } }],
+        fields: { marker: { given: "marker" }, groups: { first: [{ given: "body", field: "groups" }], default: { constant: [] } }, digitlessExp: { given: "body", field: "digitlessExp" } },
+        rewrite: ["foldDigitlessTail"],
+        priority: 2,
+      },
+    },
+    {
+      id: "WritingNumberStem.2",
+      shape: {
+        parts: [{ name: "label", set: "form.writtenMarker", jobs: ["label"] }, { set: "form.writtenMarker", jobs: ["rank"] }, { optional: { name: "body", shape: "WritingNumberBody" } }],
+        fields: { marker: { code: "label" }, calendarOrdinal: { constant: true }, groups: { first: [{ given: "body", field: "groups" }], default: { constant: [] } }, digitlessExp: { given: "body", field: "digitlessExp" } },
+        priority: 2,
+      },
+    },
+    {
+      id: "WritingNumberStem.3",
+      shape: {
+        parts: [{ name: "label", set: "form.writtenMarker", jobs: ["label"] }, { optional: { name: "body", shape: "WritingCodeBody" } }],
+        fields: { marker: { code: "label" }, groups: { first: [{ given: "body" }], default: { constant: [] } } },
+        priority: 1,
+      },
+    },
+    // Every written marker but the label, which opens a code or a date; the longest first (`#-2`).
+    { id: "WritingMarker.1", shape: { parts: [{ name: "marker", set: "form.writtenMarker", notJobs: ["label"] }], value: { code: "marker" } } },
+    // A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
+    // always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
+    {
+      id: "WritingCodeBody.1",
+      shape: {
+        parts: [{ name: "fields", repeat: { shape: "WritingCodeField" }, separator: { glyph: [","] } }, { followedBy: { choice: [{ seq: [{ shape: "PluralSuffix" }, { shape: "EOF" }] }, { shape: "WS" }, { shape: "EOF" }] } }, { check: "codeFieldsOk", of: ["fields"] }],
+        value: { list: "fields" },
+      },
+    },
+    {
+      id: "WritingCodeField.1",
+      shape: {
+        parts: [{ name: "m", shape: "WritingMantissa" }, { notFollowedBy: { set: "form.letter", jobs: ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"] } }],
+        fields: { mantissa: { given: "m", field: "digits" }, decimal: { given: "m", field: "decimal" } },
+        priority: 3,
+      },
+    },
+    // After the point a code holds letters, as a field after a comma does (`_101.9vm`); a count keeps digits.
+    {
+      id: "WritingCodeField.2",
+      shape: {
+        parts: [{ name: "chars", capture: { seq: [{ repeat: { shape: "Digit" }, min: 0 }, { glyph: ["."] }, { repeat: { choice: [{ set: "form.letter", jobs: ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"] }, { shape: "Digit" }] } }] } }],
+        fields: { code: { code: "chars" } },
+        priority: 2,
+      },
+    },
+    {
+      id: "WritingCodeField.3",
+      shape: {
+        parts: [{ name: "chars", capture: { repeat: { choice: [{ set: "form.letter", jobs: ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"] }, { shape: "Digit" }] } } }],
+        fields: { code: { code: "chars" } },
+        priority: 1,
+      },
+    },
+    // A body: a digitless exponent alone (`+e3`), or digit groups split by `,` and an optional digitless exponent after.
+    { id: "WritingNumberBody.1", shape: { parts: [{ name: "digitless", shape: "WritingDigitlessExp" }, { shape: "NumberBodyEnd" }], fields: { groups: { constant: [] }, digitlessExp: { given: "digitless" } }, priority: 2 } },
+    {
+      id: "WritingNumberBody.2",
+      shape: {
+        parts: [{ name: "groups", repeat: { shape: "WritingDigitGroup" }, separator: { glyph: [","] } }, { optional: { name: "digitless", shape: "WritingDigitlessExp" } }, { shape: "NumberBodyEnd" }],
+        fields: { groups: { list: "groups" }, digitlessExp: { given: "digitless" } },
+        priority: 1,
+      },
+    },
+    {
+      id: "WritingDigitGroup.1",
+      shape: {
+        parts: [{ name: "mantissa", shape: "WritingMantissa" }, { optional: { name: "exp", shape: "WritingExponent" } }, { optional: { name: "percent", shape: "WritingPercent" } }],
+        fields: { mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, exponentSign: { given: "exp", field: "sign" }, exponentDigits: { given: "exp", field: "digits" }, percent: { given: "percent" } },
+      },
+    },
+    {
+      id: "WritingDigitGroup.2",
+      shape: {
+        parts: [{ name: "exp", shape: "WritingExponent" }, { optional: { name: "percent", shape: "WritingPercent" } }],
+        fields: { exponentSign: { given: "exp", field: "sign" }, exponentDigits: { given: "exp", field: "digits" }, percent: { given: "percent" } },
+      },
+    },
+    { id: "WritingDigitGroup.3", shape: { parts: [{ name: "percent", shape: "WritingPercent" }], fields: { percent: { given: "percent" } } } },
+    // A written exponent and its digits; its sign is the spoken exponent word of its job.
+    {
+      id: "WritingExponent.1",
+      shape: {
+        parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }],
+        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { code: "digits" } },
+      },
+    },
+    {
+      id: "WritingExponent.2",
+      shape: {
+        parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }],
+        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { code: "digits" } },
+      },
+    },
+    { id: "WritingMantissa.1", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } }, priority: 3 } },
+    { id: "WritingMantissa.2", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } }, priority: 2 } },
+    { id: "WritingMantissa.3", shape: { parts: [{ name: "digits", capture: { seq: [{ glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } } } },
+    { id: "WritingMantissa.4", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "Digit" } } }], fields: { digits: { code: "digits" } }, priority: 1 } },
+    // A written percent, the longest first (`+%*`); its value is the spoken percent word of its job.
+    { id: "WritingPercent.1", shape: { parts: [{ name: "percent", set: "form.writtenPercent" }], value: { carried: "percent", from: "form.numberWord" } } },
+    // A digitless exponent: a `0` or `1` with the exponent (`0e-`), or the exponent with its digits or alone, the
+    // longest first (`+e0`).
+    { id: "WritingDigitlessExp.1", shape: { parts: [{ name: "exp", joined: [{ glyph: ["0", "1"] }, { set: "form.writtenExponent" }] }], value: { code: "exp" } } },
+    { id: "WritingDigitlessExp.2", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ code: "sign" }, { code: "digits" }] }, priority: 3 } },
+    { id: "WritingDigitlessExp.3", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }], value: { code: "sign" }, priority: 2 } },
+    { id: "WritingDigitlessExp.4", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ code: "sign" }, { code: "digits" }] }, priority: 2 } },
+    { id: "WritingDigitlessExp.5", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }], value: { code: "sign" }, priority: 1 } },
+    { id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { code: "digit" } } },
+    // A body ends where an ending, a plural at the end, a space or the end of input follows.
+    {
+      id: "NumberBodyEnd.1",
+      shape: {
+        parts: [{ followedBy: { choice: [{ set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInLocked", "standInOpen", "standInNamed", "concrete", "abstract", "named", "resume"] }, { seq: [{ shape: "PluralSuffix" }, { shape: "EOF" }] }, { shape: "WS" }, { shape: "EOF" }] } }],
+      },
+    },
+
+    // The number body, spoken: PoS + r + V + groups + ending; the marker gives the stem its written twin, by job. A label
+    // opens a spoken code only when no longer marker starts there: an inventory may spell the label as the start of
+    // another marker (the label `ro` beside the rank `roe`), which the label row would cut short.
+    {
+      id: "SpeechNumberStem.1",
+      shape: {
+        parts: [{ notFollowedBy: { seq: [{ name: "m", set: "form.numberMarker" }, { jobOf: "m", notJobs: ["label"] }] } }, { name: "label", set: "form.numberMarker", jobs: ["label"] }, { notFollowedBy: { set: "form.letter", jobs: ["backVowel"] } }, { name: "body", shape: "SpeechCodeBody" }],
+        fields: { marker: { carried: "label", from: "form.writtenMarker" }, groups: { given: "body" } },
+        priority: 2,
+      },
+    },
+    // The calendar ordinal has no written marker of its own: its written twin is the label's, with `calendarOrdinal`.
+    {
+      id: "SpeechNumberStem.2",
+      shape: {
+        parts: [{ name: "marker", set: "form.numberMarker" }, { name: "body", shape: "SpeechDigitGroups" }, { optional: { name: "digitless", shape: "SpeechDigitlessTail" } }],
+        fields: { marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "label" } }, groups: { given: "body" }, calendarOrdinal: { carried: "marker", values: { labelRank: true } }, digitlessExp: { given: "digitless" } },
+        rewrite: ["foldDigitlessTail", "foldBareExponent"],
+        priority: 1,
+      },
+    },
+    // Groups after the first are opened by the separator `the` (digitless-exponents.md#group-separator).
+    {
+      id: "SpeechDigitGroups.1",
+      shape: {
+        parts: [{ optional: { name: "groups", repeat: { shape: "SpeechDigitGroup" }, separator: { set: "form.numberWord", jobs: ["groupSeparator"] } } }],
+        value: { first: [{ list: "groups" }], default: { constant: [] } },
+      },
+    },
+    // A spoken code: one syllable per character, fields split by `the`. A vowel character follows a break `'`.
+    {
+      id: "SpeechCodeBody.1",
+      shape: {
+        parts: [{ optional: { seq: [{ name: "fields", repeat: { shape: "SpeechCodeField" }, separator: { set: "form.numberWord", jobs: ["groupSeparator"] } }, { check: "codeFieldsOk", of: ["fields"] }] } }],
+        value: { first: [{ list: "fields" }], default: { constant: [] } },
+      },
+    },
+    {
+      id: "SpeechCodeField.1",
+      shape: {
+        parts: [{ name: "m", shape: "SpeechMantissa" }, { notFollowedBy: { shape: "SpeechCodeLetter" } }],
+        fields: { mantissa: { given: "m", field: "digits" }, decimal: { given: "m", field: "decimal" } },
+        priority: 3,
+      },
+    },
+    // After `ye` a code holds letters (`grebamobayenavemel`), as the written field after its point does.
+    {
+      id: "SpeechCodeField.2",
+      shape: {
+        parts: [{ optional: { name: "int", shape: "SpeechDigitSeq" } }, { set: "form.numberWord", jobs: ["decimalPoint"] }, { name: "frac", capture: { repeat: { choice: [{ shape: "SpeechCodeLetter" }, { shape: "SpeechDigitSyllable" }] } } }],
+        fields: { code: { concat: [{ given: "int" }, { constant: "." }, { code: "frac" }] } },
+        priority: 2,
+      },
+    },
+    { id: "SpeechCodeField.3", shape: { parts: [{ name: "chars", capture: { repeat: { choice: [{ shape: "SpeechCodeLetter" }, { shape: "SpeechDigitSyllable" }] } } }], fields: { code: { code: "chars" } }, priority: 1 } },
+    // A letter of a spoken code: its letter name, or a vowel after a break `'` (letter-names.md#letter-names).
+    { id: "SpeechCodeLetter.1", shape: { parts: [{ name: "name", set: "form.letterName" }], value: { carried: "name", from: "form.letter" } } },
+    { id: "SpeechCodeLetter.2", shape: { parts: [{ set: "form.codeBreak" }, { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }], value: { code: "vowel" } } },
+    // A group: an exponent and its digits, then `ya` and the mantissa; an exponent alone; or a mantissa alone; each
+    // with an optional percent.
+    {
+      id: "SpeechDigitGroup.1",
+      shape: {
+        parts: [{ name: "sign", set: "form.numberWord", jobs: ["exponentUp", "exponentDown"] }, { name: "expDigits", shape: "SpeechDigitSeq" }, { set: "form.numberWord", jobs: ["exponentEnd"] }, { name: "mantissa", shape: "SpeechMantissa" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
+        fields: { exponentSign: { code: "sign" }, exponentDigits: { given: "expDigits" }, mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, hasJa: { constant: true }, percent: { code: "percent" } },
+        priority: 2,
+      },
+    },
+    {
+      id: "SpeechDigitGroup.2",
+      shape: {
+        parts: [{ name: "sign", set: "form.numberWord", jobs: ["exponentUp", "exponentDown"] }, { name: "expDigits", shape: "SpeechDigitSeq" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
+        fields: { exponentSign: { code: "sign" }, exponentDigits: { given: "expDigits" }, percent: { code: "percent" } },
+        priority: 1,
+      },
+    },
+    {
+      id: "SpeechDigitGroup.3",
+      shape: {
+        parts: [{ name: "mantissa", shape: "SpeechMantissa" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
+        fields: { mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, percent: { code: "percent" } },
+      },
+    },
+    {
+      id: "SpeechMantissa.1",
+      shape: {
+        parts: [{ name: "int", shape: "SpeechDigitSeq" }, { set: "form.numberWord", jobs: ["decimalPoint"] }, { name: "frac", shape: "SpeechDigitSeq" }],
+        fields: { digits: { concat: [{ given: "int" }, { constant: "." }, { given: "frac" }] }, decimal: { constant: true } },
+        priority: 2,
+      },
+    },
+    {
+      id: "SpeechMantissa.2",
+      shape: {
+        parts: [{ set: "form.numberWord", jobs: ["decimalPoint"] }, { name: "frac", shape: "SpeechDigitSeq" }],
+        fields: { digits: { concat: [{ constant: "." }, { given: "frac" }] }, decimal: { constant: true } },
+      },
+    },
+    { id: "SpeechMantissa.3", shape: { parts: [{ name: "digits", shape: "SpeechDigitSeq" }], fields: { digits: { given: "digits" } }, priority: 1 } },
+    // The digits of a run of digit syllables.
+    { id: "SpeechDigitSeq.1", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "SpeechDigitSyllable" } } }], value: { code: "digits" } } },
+    { id: "SpeechDigitSyllable.1", shape: { parts: [{ name: "digit", set: "form.digit" }], value: { carried: "digit", values: { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9" } } } },
+    // After the marker: an exponent sign alone, or the digit 0 or 1 and a sign (zero×exp / hyperbole), as the written
+    // digitless exponent.
+    {
+      id: "SpeechDigitlessTail.1",
+      shape: {
+        parts: [{ optional: { name: "digit", set: "form.digit", jobs: ["zero", "one"] } }, { name: "sign", set: "form.numberWord", jobs: ["exponentUp", "exponentDown"] }],
+        value: { concat: [{ carried: "digit", values: { zero: "0", one: "1" } }, { carried: "sign", from: "form.writtenExponent" }] },
+      },
+    },
+    // The PoS-less stem, a numeric prefix's left half (numeric-derivation.md), spelled CV only: shorthand (`+3`, `#e`)
+    // is for free numbers, never inside a prefix. The stacked markers `ua` (±) and `oe` (calendar ordinal) give no
+    // prefix (unassigned-reserved.md#numeric-prefixes), by the job the marker reads as, so a marker that only starts
+    // with one is not left out.
+    {
+      id: "PoslessNumberStem.1",
+      shape: {
+        parts: [{ notFollowedBy: { seq: [{ name: "m", set: "form.numberMarker" }, { jobOf: "m", notJobs: ["label"] }] } }, { name: "label", set: "form.numberMarker", jobs: ["label"] }, { notFollowedBy: { set: "form.letter", jobs: ["backVowel"] } }, { name: "body", shape: "SpeechCodeBody" }],
+        fields: { marker: { carried: "label", from: "form.writtenMarker" }, groups: { given: "body" } },
+        priority: 2,
+      },
+    },
+    {
+      id: "PoslessNumberStem.2",
+      shape: {
+        parts: [{ name: "marker", set: "form.numberMarker" }, { jobOf: "marker", notJobs: ["errorBound", "labelRank"] }, { name: "body", shape: "SpeechDigitGroups" }, { optional: { name: "digitless", shape: "SpeechDigitlessTail" } }],
+        fields: { marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "label" } }, groups: { given: "body" }, digitlessExp: { given: "digitless" } },
+        rewrite: ["foldDigitlessTail", "foldBareExponent"],
+        priority: 1,
       },
     },
 

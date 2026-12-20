@@ -257,21 +257,23 @@ const SAME_WORD_SECTION = "number-markers.md#writing-preferred-shorthand";
 const SAME_WORD_QUOTE = "Both writings name the same word, so the choice changes only how the page looks";
 
 /**
- * The members written with no letter of the inventory, held back: the written number markers of
- * `parser.SPAN_ENDPOINT_KIND` (`+`, `#-`, `_`), symbols of the shorthand as a digit is. A written number names the same
- * word as its spoken one and changes only how the page looks, so an inventory, which spells what is said, holds no
- * written marker, and a cycle through one would spell a spoken marker as a symbol. The spoken members trade among
- * themselves. Named with the row that cites the shorthand's sameness.
+ * The written members, held back: every member of a `written` form table (`form.writtenMarker`'s `#-`,
+ * `form.writtenExponent`'s `e-`, even where a glyph holds a letter), and each member of another set written with no
+ * letter of the inventory, the written number markers of `parser.SPAN_ENDPOINT_KIND` (`+`, `#-`, `_`): symbols of the
+ * shorthand as a digit is. A written number names the same word as its spoken one and changes only how the page looks,
+ * so an inventory, which spells what is said, holds no written glyph, and a cycle through one would spell a spoken form
+ * as a symbol. The spoken members trade among themselves. Named with the row that cites the shorthand's sameness.
  */
 export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] {
   const letters = Object.values(membersByJob(inventory, "form.letter"));
+  const writtenSets = new Set<string>(FORM_TABLES.filter((table) => table.written).map((table) => table.name));
   const lettered = (member: string) => letters.some((letter) => member.includes(letter));
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
   const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD_SECTION && cite.quote?.startsWith(SAME_WORD_QUOTE)));
   const out: HeldBack[] = [];
   for (const set of Object.keys(inventory.sets)) {
     for (const member of Object.values(membersByJob(inventory, set))) {
-      if (lettered(member)) continue;
+      if (!writtenSets.has(set) && lettered(member)) continue;
       invariant(own, `forms drill: no row cites ${SAME_WORD_SECTION} for the written member ${member} of ${set}`);
       out.push({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
     }

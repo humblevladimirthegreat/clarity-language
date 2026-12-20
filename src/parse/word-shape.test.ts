@@ -94,6 +94,19 @@ describe("matchWordShape", () => {
     assert.equal(matchWordShape(shape, "abc", { fns }), false);
     assert.throws(() => matchWordShape(shape, "abcd"), /atThree/);
   });
+  it("reads a joined atom's combinations, and a job test of the set part read before it, in a lookahead too", () => {
+    const shape: WordShape = {
+      parts: [
+        { notFollowedBy: { seq: [{ name: "m", set: "form.numberMarker" }, { jobOf: "m", jobs: ["label"] }] } },
+        { name: "marker", set: "form.numberMarker" },
+        { jobOf: "marker", notJobs: ["errorBound"] },
+        { joined: [{ glyph: ["0", "1"] }, { set: "form.writtenExponent" }] },
+      ],
+    };
+    const words = ["ra0e", "rue1e-", "roe0e", "rua0e", "re0e", "ra2e", "ra0"];
+    assert.deepEqual(words.map((word) => matchWordShape(shape, word)), [true, true, true, false, false, false, false]);
+    assert.throws(() => matchWordShape({ parts: [{ name: "x", glyph: ["a"] }, { jobOf: "x", jobs: ["a"] }] }, "a"), /job test of x names no set part/);
+  });
   it("throws on a set or job no table holds, a shape not given, or an atom of no kind", () => {
     assert.throws(() => matchWordShape({ parts: [{ set: "form.none" }] }, "a"), /form\.none/);
     assert.throws(() => matchWordShape({ parts: [{ set: "form.letter", jobs: ["none"] }] }, "a"), /job none/);
@@ -156,5 +169,26 @@ describe("the shape rows of the word grammar (grammar-tables.md#shape-rows)", ()
   it("gives every end of a shape laid from the start", () => {
     const shapes = shapeRules(rows);
     assert.deepEqual(wordShapeEnds(shapes.get("NounEnding")!, "ln", { shapes }), [1, 2]);
+  });
+});
+
+describe("checkWordShape on the number body's terms", () => {
+  it("fails a job test of no set part or of a job its set lacks, a twin its set lacks, a rewrite no function holds, a joined shape", () => {
+    const fails = (shape: WordShape): string[] => {
+      const out: string[] = [];
+      checkWordShape(shape, (message) => out.push(message));
+      return out;
+    };
+    const marker = { name: "marker", set: "form.numberMarker" } as const;
+    assert.deepEqual(fails({ parts: [marker, { jobOf: "marker", notJobs: ["label"] }], fields: { marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "label" } } } }), []);
+    assert.deepEqual(fails({ parts: [{ jobOf: "marker", jobs: ["label"] }, marker, { jobOf: "marker", jobs: ["none"] }] }), [
+      "wordShape job test of marker names no set part read before it",
+      "wordShape job test of marker names the job none, which form.numberMarker has no member with",
+    ]);
+    assert.deepEqual(fails({ parts: [marker], fields: { marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "labelRank" } } }, rewrite: ["none"] }), [
+      "wordShape field marker names the job labelRank, which form.writtenMarker has no member with",
+      "wordShape rewrite names the function none, which is no key of WORD_SHAPE_FNS",
+    ]);
+    assert.deepEqual(fails({ parts: [{ joined: [{ glyph: ["0"] }, { shape: "Ending" }] }] }), ["wordShape joined joins shape, which is no set, letter class or glyph"]);
   });
 });

@@ -323,9 +323,9 @@ describe("grammar row statuses", () => {
     const rest = { name: "rest", rest: true as const };
     const cases: [WordShape["parts"][number], string][] = [
       // An atom of two kinds.
-      [{ name: "PoS", glyph: ["z"], set: "form.roleLetter" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest (has set, glyph)"],
+      [{ name: "PoS", glyph: ["z"], set: "form.roleLetter" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest, joined (has set, glyph)"],
       // An atom of no kind.
-      [{ name: "PoS" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest (has none)"],
+      [{ name: "PoS" } as never, "field: wordShape PoS: one of set, letters, glyph, shape, root, body, rest, joined (has none)"],
       // Both jobs and notJobs.
       [{ name: "PoS", set: "form.roleLetter", jobs: ["subject"], notJobs: ["verb"] }, "field: wordShape PoS names both jobs and notJobs; give one"],
     ];

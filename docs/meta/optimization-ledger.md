@@ -175,9 +175,9 @@ Notified is none until the first notice.
 ### worktree-agents-md-reloaded
 
 - **Cause:** phase owners run as subagents of the driver session, whose cwd is the main checkout, so their first Read or Edit under the run worktree adds that worktree's `AGENTS.md` as nested memory, about 7k to 13k tokens of the same text the system prompt already holds, carried to the phase's end; `tips-from_rulings-compounds-pronouns.md` measured it at about 180k weighted (high confidence on the cause, low on which fix works)
-- **Estimate:** about 160k to 400k weighted tokens per run the driver launches owners for, 4 retros, about 990k weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k, grammar-follow-ups-2026-12-17 160k, runner-idle-and-pause 400k over six phases)
+- **Estimate:** about 120k to 400k weighted tokens per run the driver launches owners for, 5 retros, about 1.11M weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k, grammar-follow-ups-2026-12-17 160k, runner-idle-and-pause 400k over six phases, forms-number-shapes 120k over two phases)
 - **Fix size:** small, a `claudeMdExcludes` pattern for `.claude/worktrees/*/AGENTS.md` in `.claude/settings.json`, once a `claude -p` owner started inside a worktree is shown to keep its own copy; or launching the driver's owners with the run worktree as their cwd (`scripts/lib/launch-requests.ts`), the runner's machinery; either is for the user
-- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_runner-idle-and-pause.md`
+- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_runner-idle-and-pause.md`, `tips-from_forms-number-shapes.md`
 - **Notified:** none
 - **Status:** open
 
@@ -534,6 +534,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, the probe matched a literal `peg$` in a grep and a heredoc template string; no Bash call ran to its timeout
   - forms-role-letter-readers 2026-12-19: not exercised, no Bash call hit its timeout and no owner left a background task running past its report
+  - forms-number-shapes 2026-12-19: not exercised, 6 variable-path commands matched, none ran to its timeout
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -972,6 +973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1066,6 +1068,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1163,6 +1166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1255,6 +1259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1598,6 +1603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1673,6 +1679,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1747,6 +1754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1889,6 +1897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1959,6 +1968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2093,6 +2103,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, 3 heredocs (calls 37, 85, 131) ran clean, no deny-stdin-read or diagnose-background fire
   - forms-role-letter-readers 2026-12-19: not exercised, no deny-stdin-read or diagnose-background fire, and none of ~24 heredoc calls hit its timeout
+  - forms-number-shapes 2026-12-19: not exercised, 16 heredoc calls across both owners and C2, none timed out, no deny-stdin-read or diagnose-background fire
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2376,6 +2387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2471,6 +2483,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2600,6 +2613,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: no effect, the one fire (session build, about call 15) was followed by a 5-turn one-lookup chain at 245-250k context (calls 85-89, 149k weighted)
   - forms-word-gen-compounds 2026-12-19: helped, lookup-chain fired once after chain 14-17 (32k); the owner's next lookups came in parallel batches (calls 18-20, 22-24, 30-31, 34-35)
   - forms-role-letter-readers 2026-12-19: no effect, fired at call 3 in all 3 owners on the fixed opening; later chains cost 24k+48k (P1) and 32k (resume), with no nudge
+  - forms-number-shapes 2026-12-19: no effect, fired once per owner (P1 near call 19, P2 near call 29), and each still made a 3-turn one-lookup chain later (P1 calls 38-40, 62k; P2 calls 72-74, 57k)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2660,6 +2674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2741,6 +2756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2799,6 +2815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2880,6 +2897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: promote, one-lookup chain of 149k weighted after the fire (calls 85-89), over its 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - forms-word-gen-compounds 2026-12-19: promote, after the fire, phase owner P1 ran a four-turn one-lookup chain at 255-257k context (calls 111-114: grep, Read, grep, Read of `check.test.ts`) costing about 111k weighted, over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - forms-role-letter-readers 2026-12-19: promote, P1's one-lookup chains after its call-3 fire cost 72k (calls 14-16 24k, 71-73 48k), over the 50k trigger, not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
+  - forms-number-shapes 2026-12-19: promote, after their fires both owners made one-lookup chains of 50k or more (P1 calls 38-40, 62k; P2 calls 72-74, 57k); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2936,6 +2954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2992,6 +3011,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3047,6 +3067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3102,6 +3123,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3252,6 +3274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3304,6 +3327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3356,6 +3380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3408,6 +3433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3458,6 +3484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3508,6 +3535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, 2 leaves in P2, each run alone
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3558,6 +3586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3607,6 +3636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3656,6 +3686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3705,6 +3736,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3753,6 +3785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3855,6 +3888,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3895,6 +3929,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3934,6 +3969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: no effect, past 150k the session still made one lookup per turn (calls 85-89, 149k) and started no `Explore` subagent
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3973,6 +4009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4008,6 +4045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4042,6 +4080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4076,6 +4115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4121,6 +4161,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, P1's preflight handoff was a HANDOFF, not a park; it ran handoff-check on its draft (calls 50, 52)
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4164,6 +4205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4190,6 +4232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4230,6 +4273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: helped, the C3 leaf ran one `engine-diff -- --diff` (call 124) after its last code edit and wrapped no check in a shell timeout
 
 ### OPT-107 Provisional table numbers in a wave, numbered once at the merge
 
@@ -4253,6 +4297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4276,6 +4321,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4320,6 +4366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4331,7 +4378,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that add or edit a runner UI test: whether a test replaced a global and broke another test in its shard
 - **Harm:** a test that needs its own window forced onto the shared one, or a warning on every runner UI test edit that adds context and no finding
 - **Probe:** `edit scripts/runner-ui*.test.ts`
-- **Status:** deferred: a later retro finds a test that replaced a global and broke another test in its shard
+- **Status:** dormant (was deferred: a later retro finds a test that replaced a global and broke another test in its shard)
 - **Runs:**
   - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
@@ -4342,6 +4389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4353,7 +4401,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners idle on leaves while a cluster that needed only their schemas waited: how long, and whether the schema edits could have gone first
 - **Harm:** a cluster started on a schema alone that then needs the other cluster's code and is redone, or a schema committed early that its own cluster later changes
 - **Probe:** `report /landable once/i`
-- **Status:** deferred: a later retro finds an owner idle for 10 min or more on leaves while a cluster that needed only their schemas waited
+- **Status:** dormant (was deferred: a later retro finds an owner idle for 10 min or more on leaves while a cluster that needed only their schemas waited)
 - **Runs:**
   - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
   - grammar-follow-ups-2026-12-17 2026-12-18: not exercised, probe matched nothing
@@ -4364,6 +4412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4421,6 +4470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, C3's one diff read the phase's base record, with a 2.3 min gap after it, under the 5-minute trigger
 
 ### OPT-116 Phase owner reads the own-phase print once, whole
 
@@ -4458,6 +4508,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: helped, the resume's first procedure call (call 2) named apply-user-decision, and it made no separate conducting#open-decisions pull
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4475,6 +4526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, the test edits (`lint-form-literals.test.ts`, `check.test.ts`) named no epic or story, did no rename, and verify passed
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4492,6 +4544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -4508,6 +4561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -4523,6 +4577,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
+  - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -4536,6 +4591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook lookup-chain`
 - **Status:** trial
 - **Runs:**
+  - forms-number-shapes 2026-12-19: helped, the fires came after each owner's opening (P1 near call 19, P2 near call 29), not at call 3
 
 ### OPT-123 Delegate a large-context owner's reader hunt by turn count
 
@@ -4548,4 +4604,44 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** an owner that delegates a search whose results it needed in context and redoes it, or whose subagent costs more than the turns it replaced
 - **Probe:** `hook lookup-chain`
 - **Status:** deferred: a later retro finds a phase owner past 150k context making 10 or more one-search lookup turns that cost 200k weighted or more
+- **Runs:**
+  - forms-number-shapes 2026-12-19: no effect, P1 made 12 lookup turns past 150k (calls 34-45, about 400k), but most chained several searches into one command, so below the one-search trigger
+
+### OPT-124 Say that --compare takes the named sets, and what a full drill costs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `94f08c97d`, `tips-from_forms-number-shapes.md` #4
+- **Cause:** in `forms-number-shapes` the C2 leaf ran the full `npm run forms -- --drill --compare` to compare six new sets, 8.5 min with the owner waiting on the leaf (about 7.5 critical-path minutes avoidable); `scripts/forms.ts` already compares only the named sets, but neither its help nor `grammar-tables.md#the-baseline` said so, nor how long a full drill takes
+- **Change:** `scripts/forms.ts` (the `--drill --compare` help line: with sets named, compares only those; a full drill takes about 8 minutes), `docs/meta/grammar-tables.md` (*The baseline* bullet, the same clause)
+- **Expected:** about 7 critical-path minutes per run that changes a few forms sets
+- **Watch:** workers that run the forms drill with `--compare`: whether they name the sets they changed, or run the full drill for a change to a few sets
+- **Harm:** a worker that names only the sets it changed and misses a set the change moved elsewhere, caught later by a full drill or the build
+- **Probe:** `worker: bash /forms -- --drill --compare/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-125 Say that a test-doc-reads write drops deleted tests
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `cb5ae5d82`, `tips-from_forms-number-shapes.md` #5
+- **Cause:** in `forms-number-shapes` P2 ran `test-doc-reads -- --write` with no files to drop one deleted test's entry, re-recording all 672 tests in a 5.5 min gap (about 5 critical-path minutes avoidable); every `--write` already drops the entries of tests that no longer exist, but the help said only that a write with no files records every test
+- **Change:** `scripts/test-doc-reads.ts` (the `--write` flag's help: every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted)
+- **Expected:** about 5 critical-path minutes per run that deletes a test file
+- **Watch:** sessions that delete a test file: whether they run `test-doc-reads -- --write` with the changed test files named, or with none
+- **Harm:** a session that names only some changed tests and leaves another changed test's record stale, so its result cache runs it every time or a scoped verify misses it
+- **Probe:** `bash /test-doc-reads -- --write\s*(2>|\||&|;|$)/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-126 Preflight settles decisions, not each item's change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `14038a141`, `tips-from_forms-number-shapes.md` #1
+- **Cause:** in `forms-number-shapes` the phase 1 owner read `word.peggy` lines 1 to 520 and seven source files whole (calls 16 and 23 to 29, about 27k tokens carried for about 129k weighted) to work out how each of the 22 rules becomes rows at preflight; its context reached 251k before any cluster, so P1 handed off with the map alone, and P2 and the C3 leaf read the same files again (about 190k weighted where about 60k would have done)
+- **Change:** `docs/meta/procedures/conducting.md` (*Preflight* paragraph: the map works out an item's exact change only where an open decision turns on it, reading slices and `outline`, and leaves the rest to the cluster that builds it)
+- **Expected:** about 130k weighted tokens per phase 1 whose preflight would read implementation files whole
+- **Watch:** phase 1 owners at preflight: whether they read implementation files whole to derive each item's change, and whether the phase ends with the map alone
+- **Harm:** a map that leaves a design-critical derivation to a cluster, which then reopens a decision or hands back a ruling the preflight should have settled
+- **Probe:** `report /map alone|no cluster (was )?started/i`
+- **Status:** deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole
 - **Runs:**

@@ -76,9 +76,10 @@ const OVERLAY_SETS = [
 /**
  * Every set read by code. Within a part, a code is read and spelled through the rows without `same`, in this order:
  * the act words before the stance and polar words, and the hook sets in the order `hookShape` tries them. The number
- * markers (`form.numberMarker`, `parser.SPAN_ENDPOINT_KIND`) take no row: the word grammar reads a spoken marker as its
- * job and gives the stem its written symbol (`WRITTEN_MARKERS`, word.peggy), which is the marker's code under any
- * inventory, and the glosser spells it back by job (`spokenOfWritten`, number-marker.ts); no part here is a marker.
+ * markers (`form.numberMarker`, `parser.SPAN_ENDPOINT_KIND`) take no row: the word grammar gives the stem a spoken
+ * marker's written twin, the `form.writtenMarker` member of its job (the number body's shape rows, shape-rows.ts), which
+ * is the marker's code under any inventory, and the glosser spells it back by job (`spokenOfWritten`, number-marker.ts);
+ * no part here is a marker.
  */
 export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "closed.turn", part: "word", after: ["y"] },

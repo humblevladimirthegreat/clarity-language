@@ -374,6 +374,7 @@ function partString(part: ShapePart): string {
   if ("notFollowedBy" in part) return `!(${partString(part.notFollowedBy)})`;
   if ("capture" in part) return `${part.name}=(${partString(part.capture)})`;
   if ("check" in part) return `check(${part.check})`;
+  if ("jobOf" in part) return `job(${part.jobOf}${part.jobs ? ` ${part.jobs.join("|")}` : ""}${part.notJobs ? ` not ${part.notJobs.join("|")}` : ""})`;
   if ("body" in part) return named(bodyString(part.body));
   if ("root" in part) return named("root");
   if ("rest" in part) return named("…");

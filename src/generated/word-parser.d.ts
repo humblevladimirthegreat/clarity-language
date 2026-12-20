@@ -169,7 +169,7 @@ export type ParserTracerEvent
       readonly result: unknown;
     };
 
-export type StartRuleNames = "start" | "words" | "probe_writingSpan" | "probe_freeNumber" | "probe_hook" | "probe_prefixedWord" | "probe_citation" | "probe_prefixedX" | "probe_prefixedPlain" | "probe_prefixedJoin" | "probe_numberStem" | "WritingNumberStem" | "SpeechNumberStem" | "PoslessNumberStem" | "BracketedPayload" | "ForeignPayload" | "hookCompound" | "GeneratedHookedJoinHook" | "PrefixedBody";
+export type StartRuleNames = "start" | "words" | "probe_writingSpan" | "probe_freeNumber" | "probe_hook" | "probe_prefixedWord" | "probe_citation" | "probe_prefixedX" | "probe_prefixedPlain" | "probe_prefixedJoin" | "probe_numberStem" | "WritingNumberStem" | "SpeechNumberStem" | "PoslessNumberStem" | "WritingCodeBody" | "SpeechCodeBody" | "BracketedPayload" | "ForeignPayload" | "hookCompound" | "GeneratedHookedJoinHook" | "PrefixedBody";
 export interface ParseOptions<T extends StartRuleNames = "start"> {
   /**
    * String or object that will be attached to the each `LocationRange` object
@@ -263,6 +263,16 @@ declare function ParseFunction<Options extends ParseOptions<"SpeechNumberStem">>
 ): any;
 
 declare function ParseFunction<Options extends ParseOptions<"PoslessNumberStem">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"WritingCodeBody">>(
+  input: string,
+  options?: Options,
+): any;
+
+declare function ParseFunction<Options extends ParseOptions<"SpeechCodeBody">>(
   input: string,
   options?: Options,
 ): any;
