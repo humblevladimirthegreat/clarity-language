@@ -94,13 +94,11 @@ function denialUndecided(reading: Reading): boolean {
 /**
  * The statement's denial (joins.md#negation-u): `vul` after the verb, which denies the act and leaves the rest
  * standing (`zazozon vowurol vul.`). Undefined when the verb is not one word, or its word is not once in the text: a
- * verb list closed with `u` reads *neither*, not the denial. Undefined too under a frame a denial does not deny the
- * question under (`denialUndecided`): the check skips its denied half there rather than expect `unknown`, which would
- * pin the answers of rows it is not about.
+ * verb list closed with `u` reads *neither*, not the denial. The round trip's variants take it as it is.
  */
 export function denialOf(text: string, reading: Reading): string | undefined {
   const verb = reading.claim.verb;
-  if (verb?.kind !== "thing" || denialUndecided(reading)) return undefined;
+  if (verb?.kind !== "thing") return undefined;
   const words = text.trim().split(/\s+/);
   const at = words.flatMap((w, i) => (w.replace(/[.!?,]+$/, "") === verb.head.raw ? [i] : []));
   if (at.length !== 1) return undefined;
@@ -108,6 +106,15 @@ export function denialOf(text: string, reading: Reading): string | undefined {
   const mark = word.slice(verb.head.raw.length);
   words.splice(at[0]!, 1, verb.head.raw, `vul${mark}`);
   return words.join(" ");
+}
+
+/**
+ * The denial the check's denied half tries: `denialOf`, but none under a frame a denial does not deny the question
+ * under (`denialUndecided`). The check skips the half there rather than expect `unknown`, which would pin the answers
+ * of rows it is not about.
+ */
+export function checkedDenialOf(text: string, reading: Reading): string | undefined {
+  return denialUndecided(reading) ? undefined : denialOf(text, reading);
 }
 
 /**
@@ -143,7 +150,7 @@ export async function checkSelfAnswer(examples: readonly WholeExample[], tables:
     if (asserted === undefined) continue;
     out.tried.asserted++;
     if (asserted !== "yes") out.misses.push({ file, text, check: "asserted", verdict: asserted, key });
-    const denial = denialOf(text, reading);
+    const denial = checkedDenialOf(text, reading);
     const denied = denial === undefined ? undefined : await ask(denial, question, "no", tables);
     if (denied === undefined) continue;
     out.tried.denied++;

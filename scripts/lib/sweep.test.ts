@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { buildLog } from "../../src/interpret/log.js";
-import { checkSelfAnswer, denialOf, questionOf, type WholeExample } from "../../src/interpret/self-answer.js";
+import { checkSelfAnswer, checkedDenialOf, denialOf, questionOf, type WholeExample } from "../../src/interpret/self-answer.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, textsFor } from "./sweep.ts";
 
@@ -86,9 +86,10 @@ describe("self-answer counts", () => {
     assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
   });
 
-  it("tries no denial under a frame a denial does not deny the question under", () => {
+  it("tries no denial under a frame a denial does not deny the question under, though the round trip keeps it", () => {
     for (const text of ["zazozon thomam vowurol.", "zazozon vowurol thohem blerulal.", "zual gogozel vehohel.", "zalazun vowurol th+70."]) {
-      assert.equal(denialOf(text, example(text).reading), undefined, text);
+      assert.equal(checkedDenialOf(text, example(text).reading), undefined, text);
+      assert.ok(denialOf(text, example(text).reading), text);
     }
   });
 
