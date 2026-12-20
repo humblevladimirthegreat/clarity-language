@@ -103425,5 +103425,431 @@
       "id": "search-inspect",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T01:05:13.869Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:05:13.855Z",
+      "id": "search-examples",
+      "kind": "taken-up"
+    },
+    "seq": 5529,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:05:14.710Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5530,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:05:14.741Z",
+    "by": "runner",
+    "command": {
+      "id": "search-examples",
+      "kind": "run-started"
+    },
+    "seq": 5531,
+    "subject": {
+      "id": "search-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:10:36.440Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "phase-started"
+    },
+    "seq": 5532,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:10:38.164Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.04
+      },
+      "finished": "2",
+      "id": "design-search-audit",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 3.04
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.04
+      }
+    },
+    "seq": 5533,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:10:38.285Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "finishing"
+    },
+    "seq": 5534,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:10:38.319Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:10:38.312Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "retro",
+      "tip": "174ace0f86b478d221971be05e5114ddc00d7521"
+    },
+    "seq": 5535,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:15:54.662Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/session": 1.78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.78
+      }
+    },
+    "seq": 5536,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:15:54.690Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:15:54.681Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "rebase",
+      "tip": "fa9e8de5122883ba5351fd040e6c3cf8d0a82c2c"
+    },
+    "seq": 5537,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:15:54.881Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:15:54.866Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "rebase",
+      "tip": "5a63e0f89439aa8d564eda8c68c7fd09623a8c9a"
+    },
+    "seq": 5538,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:15:56.703Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:15:56.693Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "verify",
+      "tip": "642481d370784d1e33e90aaacb802df345155c84"
+    },
+    "seq": 5539,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:16:48.468Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inner-role-letters",
+      "kind": "phase-started"
+    },
+    "seq": 5540,
+    "subject": {
+      "id": "forms-inner-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:16:50.530Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.88
+      },
+      "finished": "1",
+      "id": "forms-inner-role-letters",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 2.88
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.88
+      }
+    },
+    "seq": 5541,
+    "subject": {
+      "id": "forms-inner-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:16:50.673Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inner-role-letters",
+      "kind": "finishing"
+    },
+    "seq": 5542,
+    "subject": {
+      "id": "forms-inner-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:16:50.713Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:16:50.702Z",
+      "id": "forms-inner-role-letters",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "retro",
+      "tip": "6f74bd2cdb1997b0154e55a17197055ca1b25beb"
+    },
+    "seq": 5543,
+    "subject": {
+      "id": "forms-inner-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:17:36.498Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 82
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5544,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:17:36.555Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:17:36.544Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "93f900fb769b336951bbe92c377b82309c4b2d08",
+      "step": "merge",
+      "tip": "642481d370784d1e33e90aaacb802df345155c84"
+    },
+    "seq": 5545,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:17:36.762Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:17:36.752Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "215dbc0042c19ec387b536796b2e8b33901486b4",
+      "step": "fold",
+      "tip": "642481d370784d1e33e90aaacb802df345155c84"
+    },
+    "seq": 5546,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:17:35.847Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T01:17:35.835Z",
+      "id": "design-search-audit",
+      "kind": "step-begun",
+      "main": "215dbc0042c19ec387b536796b2e8b33901486b4",
+      "step": "cleanup",
+      "tip": "642481d370784d1e33e90aaacb802df345155c84"
+    },
+    "seq": 5547,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T01:17:40.410Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 25,
+        "lines": {
+          "backlog": {
+            "added": 83,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1049,
+            "moved": 8,
+            "removed": 34
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 10,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 80,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 22,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 337,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1581,
+        "lines_modified": 26,
+        "lines_removed": 39
+      },
+      "id": "design-search-audit",
+      "kind": "done"
+    },
+    "seq": 5548,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
   }
 ]
