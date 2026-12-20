@@ -105,6 +105,7 @@ const SLOTS_DIR = "heavy-slots";
 const TEST_SLOTS_DIR = "test-slots";
 const RUN_LOG_FILE = "heavy-runs.jsonl";
 const SHARED_LOG_FILE = "shared-holds.jsonl";
+const PARENT_LOG_FILE = "parent-waits.jsonl";
 /** The memory guard's log, beside the heavy-run log (memGuardLogPath). */
 const GUARD_LOG_FILE = "mem-guard.jsonl";
 /** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
@@ -294,6 +295,16 @@ export function heavyRunLogPath(root, env = process.env, run = cleanGit.git) {
 export function sharedHoldLogPath(root, env = process.env, run = cleanGit.git) {
   const runs = heavyRunLogPath(root, env, run);
   return runs && sharedLogBeside(runs);
+}
+
+/**
+ * The parent-wait log, one JSON line per wait of a unit worktree on its parent checkout's lock taken with a plain
+ * `flock` (engine-diff's `waitForParentLock`), marked `kind: "parent"`: `parent-waits.jsonl` in the heavy-run log's
+ * folder, so every checkout of the clone writes the one file. Null outside git.
+ */
+export function parentWaitLogPath(root, env = process.env, run = cleanGit.git) {
+  const runs = heavyRunLogPath(root, env, run);
+  return runs && join(dirname(runs), PARENT_LOG_FILE);
 }
 
 /** The shared-hold log for heavy-run log `runs` (sharedHoldLogPath), for a caller that has found that log already. */
@@ -916,9 +927,18 @@ function slotPollMs(env) {
 }
 
 /**
+ * Appends a wait on the parent checkout's lock that ended at `started` (asked at `asked`, both epoch ms) to the
+ * parent-wait log (parentWaitLogPath), as a `kind: "parent"` line with no exit; a log that cannot be written costs only
+ * a warning.
+ */
+export function logParentWait(root, { asked, started }, env = process.env, git = cleanGit.git) {
+  logHeavyRun(root, env, { kind: "parent", asked, started, ended: started }, git, parentWaitLogPath(root, env, git));
+}
+
+/**
  * Appends the ended run's line to `file`, by default the heavy-run log found through `git`, with `run.kind` (`"test"`,
- * `"shared"`) when it is a test run or a shared hold and none when it is a heavy run; a log that cannot be written costs
- * only a warning.
+ * `"shared"`, `"parent"`) when it is a test run, a shared hold or a wait on the parent's lock and none when it is a
+ * heavy run; a log that cannot be written costs only a warning.
  */
 function logHeavyRun(root, env, run, git, file = heavyRunLogPath(root, env, git)) {
   if (!file) return;

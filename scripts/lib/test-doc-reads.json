@@ -301,7 +301,7 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "f801a4f301ff",
+    "hash": "4f8e8654d183",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1363,7 +1363,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "62bc4182c1ae",
+    "hash": "06f8a84f8524",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -2701,7 +2701,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "2619109b45af",
+    "hash": "62aa63ee31ee",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

@@ -58,6 +58,10 @@ export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | 
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 /** The shared-hold log, one line per ended shared hold (a scoped check): `shared-holds.jsonl` beside the heavy-run log; null outside git. */
 export function sharedHoldLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** The parent-wait log, one line per wait of a unit worktree on its parent's lock: `parent-waits.jsonl` beside the heavy-run log; null outside git. */
+export function parentWaitLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** Logs a wait on the parent checkout's lock, asked at `asked` and ended at `started` (epoch ms), as a `kind: "parent"` row of the parent-wait log. */
+export function logParentWait(root: string, wait: { asked: number; started: number }, env?: NodeJS.ProcessEnv, git?: GitRun): void;
 /** The shared-hold log for the heavy-run log `runs`, found already: `shared-holds.jsonl` beside it. */
 export function sharedLogBeside(runs: string): string;
 /** The memory guard's log: MEM_GUARD_LOG, else `mem-guard.jsonl` beside the heavy-run log; null outside git. */

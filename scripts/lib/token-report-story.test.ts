@@ -15,6 +15,7 @@ import {
   phaseLines,
   priceTranscript,
   readHeavyRuns,
+  readParentWaits,
   readTestRuns,
   repoProjectDirs,
   hookFireLogs,
@@ -220,7 +221,7 @@ describe("resolveStory", () => {
       );
       const both = sessionRoles(root2, [root2, wt]);
       assert.deepEqual([both.get("g0000000-2"), both.get("c0000000-2")], ["planner", "phase-owner"]);
-      const phases = phaseLines(two, [], []).filter((l) => l.startsWith("phase "));
+      const phases = phaseLines(two, [], [], [], []).filter((l) => l.startsWith("phase "));
       assert.equal(phases.length, 2);
       assert.match(phases[0]!, /^phase 1: 30 min · 3 launches · /);
       assert.match(phases[1]!, /^phase P2: 10 min · /);
@@ -428,20 +429,31 @@ describe("steps", () => {
 });
 
 describe("phaseLines", () => {
-  it("gives a phase's critical path and the minutes its checkouts waited on the heavy lock", () => {
-    const heavy = (checkout: string, asked: string, waitedMs: number): HeavyRun => ({ checkout, command: "scripts/build.mjs", asked: at(asked), waitedMs, ranMs: 60000, exit: 0, slotsHeld: 1, slots: 2 });
-    const rows = [
-      heavy(join(root, ".claude", "worktrees", ID), "10:30", 120000),
-      heavy(join(root, "tmp", "worktrees", `${ID}.U1`), "10:40", 60000),
+  const heavy = (checkout: string, asked: string, waitedMs: number): HeavyRun => ({ checkout, command: "scripts/build.mjs", asked: at(asked), waitedMs, ranMs: 60000, exit: 0, slotsHeld: 1, slots: 2 });
+  /** Rows of the run worktree and a unit within the phase, and of another story's checkout and after the phase, which are left out. */
+  const rowsOf = (kind: HeavyRun["kind"], [own, unit]: [number, number]): HeavyRun[] =>
+    [
+      heavy(join(root, ".claude", "worktrees", ID), "10:30", own),
+      heavy(join(root, "tmp", "worktrees", `${ID}.U1`), "10:40", unit),
       heavy(join(root, ".claude", "worktrees", `${ID}x`), "10:40", 600000),
+      heavy(join(root, "tmp", "worktrees", `${ID}x.U1`), "10:40", 600000),
       heavy(join(root, ".claude", "worktrees", ID), "11:30", 600000),
-    ];
-    const lines = phaseLines(run, storyAnalyses(run), rows);
+    ].map((row) => (kind ? { ...row, kind } : row));
+  const critical = 'phase 1: 30 min · 2 launches · critical path 25 min (owner 10 min + slowest subagent 15 min, worker "unit u2")';
+
+  it("gives a phase's critical path and the minutes its checkouts waited on the heavy lock, the parent's lock and their shared holds", () => {
+    const lines = phaseLines(run, storyAnalyses(run), rowsOf(undefined, [120000, 60000]), rowsOf("parent", [30000, 90000]), rowsOf("shared", [6000, 0]));
     assert.deepEqual(lines, [
       "## Phases",
       "",
-      'phase 1: 30 min · 2 launches · critical path 25 min (owner 10 min + slowest subagent 15 min, worker "unit u2") · heavy lock: waited 3.0 min over 2 runs (ran 2 min)',
+      `${critical} · heavy lock: waited 3.0 min over 2 runs (ran 2 min) · parent lock: waited 2.0 min over 2 waits · shared holds: waited 0.1 min over 2 holds`,
     ]);
+  });
+
+  it("says no waits and no holds when none of the phase's checkouts waited on the parent's lock or held theirs shared", () => {
+    const late = (kind: HeavyRun["kind"]) => rowsOf(kind, [1, 1]).slice(2);
+    const lines = phaseLines(run, storyAnalyses(run), [], late("parent"), late("shared"));
+    assert.equal(lines[2], `${critical} · heavy lock: no runs · parent lock: no waits · shared holds: no holds`);
   });
 });
 
@@ -475,7 +487,7 @@ describe("sessionGapLines", () => {
     // A phase owner's subagents are listed under it by type; a launch with none gets no such line.
     assert.equal(steps[owner + 1], "    under it: worker $0.00");
     assert.match(steps[owner + 2]!, /^  c2000000 phase-owner 1:/);
-    assert.match(phaseLines(killed, analyses, [])[2]!, /^phase 1: 22 min · 2 launches · /);
+    assert.match(phaseLines(killed, analyses, [], [], [])[2]!,/^phase 1: 22 min · 2 launches · /);
   });
 });
 
@@ -518,6 +530,22 @@ describe("reading what must be read", () => {
       writeFileSync(join(dir, "tmp", "state", "heavy-runs.jsonl"), `${JSON.stringify(heavy)}\n${JSON.stringify(test)}\n`);
       assert.deepEqual(readHeavyRuns(dir), [heavy]);
       assert.deepEqual(readTestRuns(dir), [test]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("gives the parent waits of parent-waits.jsonl, and throws on a row of another kind there", () => {
+    const dir = mkdtempSync(join(tmpdir(), "story-parent-"));
+    try {
+      assert.deepEqual(readParentWaits(dir), [], "no log");
+      mkdirSync(join(dir, "tmp", "state"), { recursive: true });
+      const wait = { kind: "parent", checkout: "/c", command: "scripts/engine-diff.ts --diff", asked: "2026-01-01T10:00:00.000Z", waitedMs: 90000, ranMs: 0 };
+      const file = join(dir, "tmp", "state", "parent-waits.jsonl");
+      writeFileSync(file, `${JSON.stringify(wait)}\n`);
+      assert.deepEqual(readParentWaits(dir), [wait]);
+      writeFileSync(file, `${JSON.stringify({ ...wait, kind: "shared" })}\n`);
+      assert.throws(() => readParentWaits(dir), /parent-waits\.jsonl:1: not a heavy-lock row/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

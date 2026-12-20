@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { substituteLetter, waitForParentLock } from "./engine-diff.js";
+import { type ParentWait, substituteLetter, waitForParentLock } from "./engine-diff.js";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES as GIT, writeRecordIn } from "./lib/git-scenes/engine-diff.ts";
 import {
@@ -387,29 +387,34 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
         assert.deepEqual({ record: r.record, calls: r.calls, lock: r.lock }, { record: { path: recordIn(r.run), parent: true }, calls: ["rev-parse --absolute-git-dir"], lock });
         const errors = t.mock.method(console, "error", () => {});
         const calls: string[][] = [];
+        const waits: ParentWait[] = [];
+        let clock = 1_000;
         // The lock is busy at the try (75); the blocking flock returns once the save has written its record.
         waitForParentLock(lock, (command, args) => {
           calls.push([command, ...args]);
           if (calls.length === 1) return { status: 75 };
           writeRecordIn(r.run, r.fork);
+          clock += 90_000;
           return { status: 0 };
-        });
+        }, () => clock, (wait) => waits.push(wait));
         assert.deepEqual(calls, [
           ["flock", "-s", "-n", "-E", "75", lock, "true"],
           ["flock", "-s", lock, "true"],
         ]);
+        assert.deepEqual(waits, [{ asked: 1_000, started: 91_000 }], "the wait that blocked is logged once, with its time");
         assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), [`waiting for a build or checks in the parent checkout to finish (${lock})`]);
         const saved = JSON.parse(readFileSync(r.record.path, "utf8")) as Parameters<typeof reusable>[0];
         assert.ok(reusable(saved, { head: r.fork, clean: true }, ["parse"]), "the record the save wrote is reused");
       });
     });
 
-    it("waitForParentLock returns at once on a free lock, without flock, and without a lock", (t) => {
+    it("waitForParentLock returns at once on a free lock, without flock, and without a lock, logging no wait", (t) => {
       const errors = t.mock.method(console, "error", () => {});
       let tries = 0;
-      waitForParentLock("heavy.lock", () => (tries++, { status: 0 }));
-      waitForParentLock("heavy.lock", () => (tries++, { status: null, error: new Error("spawn flock ENOENT") }));
-      waitForParentLock(null, () => assert.fail("no lock, no flock"));
+      const noLog = () => assert.fail("no wait to log");
+      waitForParentLock("heavy.lock", () => (tries++, { status: 0 }), () => 0, noLog);
+      waitForParentLock("heavy.lock", () => (tries++, { status: null, error: new Error("spawn flock ENOENT") }), () => 0, noLog);
+      waitForParentLock(null, () => assert.fail("no lock, no flock"), () => 0, noLog);
       assert.equal(tries, 2, "one try each, and no blocking wait");
       assert.equal(errors.mock.callCount(), 0);
     });
