@@ -15,7 +15,7 @@
   "audit": "review"
 }
 ---
-Adds the solver rows for four readings the pages teach (a resumed hostless ability word, the *so that* and *whereas* hinges, a hooked join that points back), pins the speech-act verb with a role of its own with a probe, and asks the user what a bare speech-act verb claims.
+Adds the solver rows for four readings the pages teach (a resumed hostless ability word, the *so that* and *whereas* hinges, a hooked join that points back), and pins the speech-act verb with a role of its own and the bare speech-act verb with probes.
 
 **Ideas:**
 
@@ -39,23 +39,23 @@ Adds the solver rows for four readings the pages teach (a resumed hostless abili
 - `thovam`, `more-hinges.md#result-hinge`: "This sentence doesn't claim that Alazun runs."
 - `hezem`, `dependents.md#hinges`: "*Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence."
 - the point-back join, `hooked-joins.md#hooked-joins-point-back`: "the latest landmark of the hook's kind."
-- the bare speech-act verb: no page states the reading; `stand-in-roles.md#speech-act-verbs` says of the verb in general "so you can make that speech act or report it", and `no-subject.md#no-subject` says a sentence with no `/z/` word says nothing about who acted.
+- the bare speech-act verb, `stand-in-roles.md#speech-act-verbs`: "Without a subject, the verb leaves open who made the act: `varn zalazun vehohel.` is *It is stated that Alazun sits.*" The page's "so you can make that speech act or report it" says what the verb is for, not a reading of the bare form.
 
 The two hinge quotes settle the idea's question of whether `thovam` and `hezem` claim their clause: `thovam` does not, `hezem` claims both facts.
 
-**Decisions:**
+**Settled by the pages** (reviewed with the user, 2026-12-20; neither is a decision left open):
 
-1. **What a bare speech-act verb claims** (`varn zalazun vehohel.`). (a) A possibility over the act (*you can make that speech act*), a modal term such as `may(varn(…))`; (b) the act, made by someone unnamed, as any verb with no `/z/` word; (c) nothing beyond its content, as now. (a) gives a learner a reading only this verb has; (b) applies the rule a learner already knows for every verb. **Recommended:** (b), low: `no-subject.md#no-subject` states it for every verb, and the page's *you can* sentence describes what the verb is for rather than a reading of the bare form.
-2. **How a resumed ability word finds its activity.** (a) The latest hostless ability word in the conversation, across turns; (b) only in the same turn. **Recommended:** (a), medium, as other `-r` resumes reach back across turns.
+1. **What a bare speech-act verb claims** (`varn zalazun vehohel.`): the act, with who made it left open, as for any verb with no `/z/` word (`stand-in-roles.md#speech-act-verbs`, quoted above; `no-subject.md#no-subject`). The solver gives a verb with no `/z/` no subject term at all (`unnamed(…)` is minted only for the ability fallback, `src/interpret/translate-ability.ts:104-106`), so today's `holds(varn(d(cl(…))))` is already this reading: no row changes, and an unnamed speaker on this verb alone would give it an encoding no other verb has.
+2. **How a resumed ability word finds its activity**: by the ordinary `-r` resume, since `can-and-cant.md#ability-fallback` says the `-r` form "[resumes](pronouns.md#resume-r) an earlier one". So the key is the whole stem, the selector the latest word with it, and the window the conversation since the last goodbye, across turns and speakers; not a new search for the latest hostless ability word.
 
 **The change.** Each row follows `docs/meta/solver.md#adding-a-row`, with a reading probe as its witness.
 
 1. Run `npm run engine-diff -- --save --reuse` first.
-2. **Resumed ability word** (decision 2). The reader gives `hodaxor` a resume link to the latest hostless ability word (`src/interpret/read-terms.ts:71`, the `-r` resume); translation row 61 reuses that word's `unnamed(Id)` (`src/interpret/translate.ts:466-468`, `src/interpret/translate-ability.ts:105`), so `zazozon hodaxol. zalazun hodaxor.` gives both one activity.
+2. **Resumed ability word** (settled 2). The reader gives `hodaxor` the resume link any `-r` word gets, to the latest word with its whole stem since the last goodbye (`src/interpret/read-terms.ts:71`, the `-r` resume; check whether the ability vowel is part of that stem, and pin the answer with a probe); translation row 61 reuses that word's `unnamed(Id)` (`src/interpret/translate.ts:466-468`, `src/interpret/translate-ability.ts:105`), so `zazozon hodaxol. zalazun hodaxor.` gives both one activity.
 3. **The hinges.** Rows for `overlay:clause_hinge:th` *so that* (`thovam`: an aim, its clause not claimed) and `overlay:clause_hinge:h` (`hezem`: both facts claimed), beside the existing hinge rows: `HINGE_KEYS` (`src/interpret/translate-helpers.ts:352`, today only `th` and `g`) and the `clause_hinge:*` rows of `src/interpret/classes.ts:76-83`.
 4. **The point-back join.** The solver reads the bound pronoun's landmark (`anaphor:landmark`, `src/interpret/classes.ts:115`) as the member it names and gives `joinSeries:ua` a row (`src/interpret/classes.ts:103-115`, `src/interpret/translate-body.ts:220-221`), so `zerxual vezuvel` claims something of `bluzahal`.
 5. **The speech-act verb with a role of its own.** A probe in the reading tests pinning `holds(varn(z(azozo),d(cl(…)),b(alazu)))`.
-6. **The bare speech-act verb** (decision 1). Under (b), `varn` with no `/z/` gets an unnamed speaker on its act term (`src/interpret/translate-speech-acts.ts:64` `sentenceTerm`, `:91` `ownActOf`), as a verb with no `/z/` does; under (a), a modal term over the act; under (c), only a probe pinning today's term.
+6. **The bare speech-act verb** (settled 1). No row change: a probe in the reading tests pinning today's `holds(varn(d(cl(…))))`, with no subject term, and that `? zalazun vehohel.` after it stays *unknown*, since a reported act claims nothing about its sentence.
 7. State each row's classification key on its grammar row where the reading is new (`reads.classKey`), and run `npm run sweep -- --diff`.
 
 **Files:** `src/interpret/translate.ts`, `src/interpret/translate-ability.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/translate-body.ts`, `src/interpret/translate-speech-acts.ts`, `src/interpret/read-terms.ts`, `src/interpret/classes.ts`, `src/interpret/translate.test.ts`.
