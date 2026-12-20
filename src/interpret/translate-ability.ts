@@ -14,11 +14,11 @@
  * entailment never nests `able(a, able(a, ..))`.
  */
 import { rowRules } from "./translate-rows.js";
-import { termFrames } from "./translate-helpers.js";
+import { str, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Detail, Frame, Reading } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading } from "./types.js";
 
 export type AbilityWrap = Extract<Wrap, { kind: "ability" }>;
 
@@ -87,8 +87,30 @@ export function abilityOf(tr: Translator, reading: Reading, frames: Frames): Abi
   if (!vowel || (frames.ability && word) || !only(frames, ["ability"]) || reading.links.some((l) => l.kind === "carriedFrame")) return bad;
   if (f.hosted || f.inner?.length || f.content?.length || reading.stanceLists?.length) return bad;
   if ([reading.claim.verb, reading.claim.roles.z, reading.claim.roles.d, reading.claim.roles.b, ...reading.claim.predicate].some((t) => t?.kind === "list")) return bad;
-  tr.use(frames.ability);
-  return { kind: "ability", vowel };
+  const resume = frames.ability ? resumeLink(reading, frames.ability) : undefined;
+  const activity = resume ? resumedActivity(tr, resume) : undefined;
+  if (resume && !activity) return bad;
+  tr.use(frames.ability, resume);
+  return { kind: "ability", vowel, ...(activity ? { activity } : {}) };
+}
+
+/** The resume link of a reading's `oda` word on `-r` (`resumedAbility`, read-resumed-frame.ts), if it has one. */
+function resumeLink(reading: Reading, f: Frame): Link | undefined {
+  return reading.links.find((l) => l.kind === "anaphor" && l.bind?.antecedent && l.words.includes(f.words[0]!));
+}
+
+/**
+ * The activity a resumed `oda` word names again, "the same activity, still not named" (can-and-cant.md#ability-fallback):
+ * the id its antecedent's verbless ability claim names, through a resume of a resume too. Undefined when the antecedent
+ * named its activity (`hodaxol dodozel vowurol`) or is not a hostless ability word of a reading the log holds.
+ */
+function resumedActivity(tr: Translator, resume: Link, seen = new Set<Link>()): string | undefined {
+  const word = resume.bind!.antecedent!;
+  const earlier = [...tr.byId.values()].find((r) => r.frames.some((f) => f.key === "overlay:ability:h" && f.words[0] === word));
+  if (!earlier || seen.has(resume) || earlier.claim.verb || predicateAbility(earlier.claim)) return undefined;
+  seen.add(resume);
+  const back = earlier.links.find((l) => l.kind === "anaphor" && l.bind?.antecedent && l.words.includes(word));
+  return back ? resumedActivity(tr, back, seen) : str(earlier.id);
 }
 
 /** The acts each translator's ability terms name, for the `abl(T)` domain. */

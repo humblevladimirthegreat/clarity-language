@@ -65,7 +65,7 @@ export type TermSource = { reading: ReadingId; claim: Claim };
 export type Wrap =
   | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined; /** Row 70: the imagined scene the holder's view covers, its supposition's holder `notional(Id)`. */ scene?: string }
   | { kind: "intention"; name: string; holder?: string }
-  | { kind: "ability"; vowel: string }
+  | { kind: "ability"; vowel: string; /** Row 61: the reading whose unnamed activity a resumed `oda` word names again. */ activity?: string }
   | { kind: "climate"; name: "residue" | "former" }
   | { kind: "phase"; name: PhaseName }
   | SayWrap;

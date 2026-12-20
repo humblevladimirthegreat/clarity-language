@@ -464,8 +464,9 @@ export class Translator {
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
     // Row 61: a verbless ability claim is about an activity it does not name, unless the ability is its predicate's own
-    // (`zalazun gwuzaruyoxam.`): then *can* covers the classification, `able(V, isa(X, K))`.
-    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
+    // (`zalazun gwuzaruyoxam.`): then *can* covers the classification, `able(V, isa(X, K))`. A resumed `oda` word
+    // (`hodaxor`) names its antecedent's activity again.
+    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.wrap.activity ?? ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
     if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.z && !details.length) {
       return `isa(${this.term(claim.roles.z, "z", ctx)},${kinds[0]})`;
     }
