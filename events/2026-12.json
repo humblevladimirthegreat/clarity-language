@@ -112588,5 +112588,371 @@
       "id": "hygiene-meta-doc-engine-pages",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T15:25:12.052Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:25:12.044Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "taken-up"
+    },
+    "seq": 5963,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:15.367Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5964,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:25:15.640Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "run-started"
+    },
+    "seq": 5965,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:16.143Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "phase-started"
+    },
+    "seq": 5966,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:17.615Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.18
+      },
+      "finished": "1",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "cells": {
+          "opus/session": 2.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.18
+      }
+    },
+    "seq": 5967,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:17.737Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "finishing"
+    },
+    "seq": 5968,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:17.784Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:39:17.776Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "retro",
+      "tip": "61c2573f402733f47cba520618ef0172cb434f13"
+    },
+    "seq": 5969,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:29.885Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "phase-started"
+    },
+    "seq": 5970,
+    "subject": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:31.414Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 12.43
+      },
+      "finished": "1",
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 12.43
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 12.43
+      }
+    },
+    "seq": 5971,
+    "subject": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:31.547Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "finishing"
+    },
+    "seq": 5972,
+    "subject": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:39:31.590Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:39:31.582Z",
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "retro",
+      "tip": "5a1f0053ba3e877aa72827caedfd662f76394197"
+    },
+    "seq": 5973,
+    "subject": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:31.422Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "cells": {
+          "opus/session": 0.64
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.64
+      }
+    },
+    "seq": 5974,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:31.451Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:41:31.442Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "rebase",
+      "tip": "5e733d513065fe551b7b0c0d327c912ed5547dec"
+    },
+    "seq": 5975,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:31.558Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:41:31.548Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "step-begun",
+      "main": "0ee5f2bbd0460077fbbd14ff60e6409e0ecbaa4e",
+      "step": "merge",
+      "tip": "73011b7fdd45f88e4e8d21b35329542d43855681"
+    },
+    "seq": 5976,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:31.691Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:41:31.683Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "step-begun",
+      "main": "39a4150c0a17f776c25fe615acd5b51b207f2d3d",
+      "step": "fold",
+      "tip": "73011b7fdd45f88e4e8d21b35329542d43855681"
+    },
+    "seq": 5977,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:32.058Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:41:32.048Z",
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "step-begun",
+      "main": "39a4150c0a17f776c25fe615acd5b51b207f2d3d",
+      "step": "cleanup",
+      "tip": "73011b7fdd45f88e4e8d21b35329542d43855681"
+    },
+    "seq": 5978,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:41:32.343Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 66,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 11,
+            "moved": 0,
+            "removed": 6
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 77,
+        "lines_modified": 6,
+        "lines_removed": 6
+      },
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "done"
+    },
+    "seq": 5979,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
   }
 ]
