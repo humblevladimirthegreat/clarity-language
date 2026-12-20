@@ -1,6 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mergeJsonl, sessionKey } from "./fold-run-state.js";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { foldRunState, mergeJsonl, sessionKey } from "./fold-run-state.js";
 
 describe("fold-run-state", () => {
   it("keeps one launch-log line per session, the finished one, in start order", () => {
@@ -29,5 +32,28 @@ describe("fold-run-state", () => {
         [f1, f3, f2],
       ],
     );
+  });
+
+  it("writes a target whose first line starts with NUL bytes back without them, through a rename", () => {
+    const root = mkdtempSync(join(tmpdir(), "fold-run-state-"));
+    try {
+      const into = join(root, "main", "tmp", "state");
+      const runState = join(root, "run", "tmp", "state");
+      mkdirSync(into, { recursive: true });
+      mkdirSync(runState, { recursive: true });
+      const fire = (t: string) => JSON.stringify({ t, hook: "read-guard", kind: "deny", session: "s1", agent: null, agentType: null });
+      writeFileSync(join(into, "hook-fires.jsonl"), "\0".repeat(173) + fire("2026-12-02T10:00:00Z") + "\n");
+      writeFileSync(join(runState, "hook-fires.jsonl"), fire("2026-12-02T10:05:00Z") + "\n");
+      foldRunState(join(root, "run"), into);
+      const text = readFileSync(join(into, "hook-fires.jsonl"), "utf8");
+      assert.ok(!text.includes("\0"));
+      const lines = text.trim().split("\n");
+      assert.equal(lines.length, 2);
+      for (const line of lines) JSON.parse(line);
+      assert.deepEqual(readdirSync(into).filter((n) => n.endsWith(".tmp")), []);
+      assert.ok(existsSync(join(into, "hook-fires.jsonl")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
