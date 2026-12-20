@@ -2,6 +2,8 @@ import { defineAsyncComponent, type AsyncComponentLoader } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
+import './highlight.css'
+import { installPronounHover } from './highlight-hover.ts'
 import Layout from './Layout.vue'
 import IpaPlay from '../components/IpaPlay.vue'
 import NameHelper from '../components/NameHelper.vue'
@@ -20,6 +22,7 @@ export default {
     app.component('PrintButton', PrintButton)
     app.component('SelfCode', SelfCode)
     app.component('SelfGloss', SelfGloss)
+    if (!import.meta.env.SSR) installPronounHover(document)
     // The tools load as separate chunks, so a page fetches only the engines and data its own tools need.
     const tools: Record<string, AsyncComponentLoader> = {
       AgebenFlashcards: () => import('../components/AgebenFlashcards.vue'),
