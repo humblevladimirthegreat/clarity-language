@@ -5753,7 +5753,7 @@
     "tracked": true
   },
   "src/interpret/read-degree.test.ts": {
-    "hash": "d5e9bb66f1ff",
+    "hash": "811e1a328532",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
