@@ -19,7 +19,9 @@
  *   (evidentiality.md#carry-forward, intention.md#plan, want-and-decide.md#want, #decision-revisability).
  * - Under your own stance: a frame carried onto a statement with a speaker attitude or a feeling word on `/th/` sits under
  *   it; the claim takes the frame and the feeling stays yours (evidentiality.md#carry-forward, feelings.md#speaker-attitude,
- *   how-you-feel.md#feeling-word). `BodyCarry.coveredBy` names those words.
+ *   how-you-feel.md#feeling-word). A carried NOTIONAL covers a feeling word instead: the feeling is part of the imagined
+ *   scene (notional.md#follow-up-endings-notional, the member's `insideCarried`). `BodyCarry.coveredBy` names those
+ *   words by the carried frame's kind.
  * - Ends: a new channel, NOTIONAL or holder (it replaces the frame); a written statement word as the real act;
  *   *by the way* (`xavedam`); a goodbye (word-endings.md#greeting, as the resolve stage tells it from a hello).
  *   The end events and the per-speaker rule are the discourse slot table's `carriedFrame` row.
@@ -66,10 +68,13 @@ function isMember(frame: ScopeFrame, family: FrameFamily, member: MemberProfile)
   return !member.feeling || isFeelingWord(frame.word);
 }
 
-/** The words of a body's own whole-clause stances that a carried frame sits under (evidentiality.md#carry-forward). */
-function ownStanceWords(scope: ClauseScope | undefined): LexWord[] {
+/**
+ * The words of a body's own whole-clause stances that a carried frame of `kind` sits under (evidentiality.md#carry-forward):
+ * a member that stays inside that kind (`insideCarried`, a feeling word under NOTIONAL) is covered by it instead.
+ */
+function ownStanceWords(scope: ClauseScope | undefined, kind: CarryKind): LexWord[] {
   return (scope?.frames ?? [])
-    .filter((frame) => !frame.tone && UNDER_OWN.some((own) => isMember(frame, own.family, own.member)))
+    .filter((frame) => !frame.tone && UNDER_OWN.some((own) => !own.member.insideCarried?.includes(kind) && isMember(frame, own.family, own.member)))
     .map((frame) => frame.word);
 }
 
@@ -199,8 +204,12 @@ export function carriedFrames(
       if ((scope?.frames ?? []).some((frame) => NO_CLAIM_KEYS.has(frame.key))) return;
       const carry = carries.get(speaker) ?? [];
       if (carry.length > 0) {
-        const coveredBy = ownStanceWords(scope);
-        out.push({ utteranceIndex, bodyIndex, frames: carry, ...(coveredBy.length > 0 ? { coveredBy } : {}) });
+        const coveredBy: NonNullable<BodyCarry["coveredBy"]> = {};
+        for (const kind of new Set(carry.map((frame) => frame.kind))) {
+          const words = ownStanceWords(scope, kind);
+          if (words.length > 0) coveredBy[kind] = words;
+        }
+        out.push({ utteranceIndex, bodyIndex, frames: carry, ...(Object.keys(coveredBy).length > 0 ? { coveredBy } : {}) });
       }
     });
   });

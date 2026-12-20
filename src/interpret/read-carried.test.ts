@@ -150,6 +150,17 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
     assert.equal(plainSake[1]!.links.find((l) => l.kind === "carriedFrame")!.coveredBy, undefined);
   });
 
+  // Decided 2026-12-20 (rulings-knowing-channels, 3): a carried NOTIONAL covers a later feeling word, which is part of
+  // the imagined scene, while an attitude stays over it (notional.md#follow-up-endings-notional).
+  it("a carried NOTIONAL covers a feeling word, and an attitude still sits over it", () => {
+    const feeling = read("z-Alazun | th-NOTIONAL | v-departure . z-Azozon | v-walk | th-relatedness-unmet-modifiable-STAYING-LINGERING");
+    const link = feeling[1]!.links.find((l) => l.kind === "carriedFrame")!;
+    assert.equal(link.key, "carry:notional");
+    assert.equal(link.coveredBy, undefined);
+    const attitude = read("z-Alazun | th-NOTIONAL | v-departure . z-Alazun | th-hostility | v-run");
+    assert.deepEqual(attitude[1]!.links.find((l) => l.kind === "carriedFrame")!.coveredBy, [frame(attitude[1]!, "attitude")]);
+  });
+
   it("polarity, speech manner and a new channel are unchanged", () => {
     for (const body of ["z-Alazun | [v-run | v-not]", "th-clarity | z-Alazun | v-run"]) {
       const readings = read(`z-Alazun | th-REPORTED | v-departure . ${body}`);

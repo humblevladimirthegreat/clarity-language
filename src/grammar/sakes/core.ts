@@ -17,7 +17,16 @@ export const grammar = {
         { cites: [{ anchor: "notional.md#follow-up-endings-notional", quote: "A [feeling word](how-you-feel.md#feeling-no-object) on the clause and NOTIONAL follow the usual rule for order: [the earlier word covers the later](/clause#which-covers-which)." }], with: ["notional"] },
       ],
       members: [
-        { id: "feeling", traits: { owner: "speaker" }, feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" },
+        // A carried channel or holder leaves it outside; a carried NOTIONAL comes before it, so it covers it (a world frame).
+        // The solver leaves the feeling word unencoded under either (`left noRow lexReading:sake`, as in its own clause).
+        {
+          id: "feeling",
+          traits: { owner: "speaker" },
+          feeling: true,
+          escapes: ["carried"],
+          insideCarried: { kinds: ["notional"], cite: { anchor: "notional.md#follow-up-endings-notional", quote: "A NOTIONAL carried from an earlier sentence comes before everything in the later one, so it covers a feeling word there too." } },
+          anchor: "how-you-feel.md#feeling-word",
+        },
         // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the
         // family's traits with the `/ɡ/` form's.
         { id: "whose-stake", anchor: "for-a-sake.md#whose-stake" },
