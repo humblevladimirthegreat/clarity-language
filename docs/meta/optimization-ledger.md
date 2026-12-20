@@ -4562,3 +4562,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /forms -- --drill --compare/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-125 Say that a test-doc-reads write drops deleted tests
+
+- **Tier:** unattended
+- **Applied:** 2026-12-19, `cb5ae5d82`, `tips-from_forms-number-shapes.md` #5
+- **Cause:** in `forms-number-shapes` P2 ran `test-doc-reads -- --write` with no files to drop one deleted test's entry, re-recording all 672 tests in a 5.5 min gap (about 5 critical-path minutes avoidable); every `--write` already drops the entries of tests that no longer exist, but the help said only that a write with no files records every test
+- **Change:** `scripts/test-doc-reads.ts` (the `--write` flag's help: every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted)
+- **Expected:** about 5 critical-path minutes per run that deletes a test file
+- **Watch:** sessions that delete a test file: whether they run `test-doc-reads -- --write` with the changed test files named, or with none
+- **Harm:** a session that names only some changed tests and leaves another changed test's record stale, so its result cache runs it every time or a scoped verify misses it
+- **Probe:** `bash /test-doc-reads -- --write\s*(2>|\||&|;|$)/`
+- **Status:** trial
+- **Runs:**
