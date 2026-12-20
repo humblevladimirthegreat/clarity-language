@@ -115,6 +115,8 @@ Parts, in order: 1, translator: a climate word beside a restrictor and a carried
 
 ## Part 7: construction trace
 
+**Phase 1 (2026-12-19):** no bug. `--at` checks the parse the report shows: `node scripts/parse.mjs --constructions 'zazozon vanam derl zar vowurol.'` lists `join.a` without `--at` too, since `zar` is the join family's word in every use (`yel zar vowurol.` traces `join.a` as well). The learning-order line is right: `zar` is taught at `joins.md#and-lists-a` and `questions.md#fill-ask-r`, both after `dependents.md#dependent-clauses`. So Part 7 changes no code, and its learning-order Done line is dropped (agent decision, high).
+
 **Items** (`docs/backlog/follow-ups.md`):
 
 - 2026-12-17 (`prose-in-step-witness-examples`, phase 2): `node scripts/parse.mjs --at dependents.md#dependent-clauses 'zazozon vanam derl zar vowurol.'` reads `zar` as a join (`join.a`) rather than the blank it is without `--at`, so `--at` changes the parse instead of only checking it.
@@ -193,7 +195,6 @@ Parts, in order: 1, translator: a climate word beside a restrictor and a carried
 - Part 6: `node scripts/find.mjs --construction number.exp.bareOom` lists a `growubal` example
 - Part 6: `node scripts/find.mjs --construction number.exp.landmark` lists none with `growubal`
 - Part 6: `npm test -- src/parse/construction-registry.test.ts`
-- Part 7: `node scripts/parse.mjs --at dependents.md#dependent-clauses 'zazozon vanam derl zar vowurol.'` prints no learning-order line naming `join.a`
 - Part 7: `npm test -- src/parse/cli-report.test.ts`
 - Part 7: `npm run engine-diff -- --diff`
 - Part 8: `npm test -- src/parse/allstar/fast-first.test.ts`
