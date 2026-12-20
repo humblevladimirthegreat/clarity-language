@@ -19,13 +19,25 @@ import { rankSeries } from "../parse/series.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import type { LexWord } from "../parse/types.js";
 import type { Badge, Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
+import {
+  claimHolds,
+  detailAt,
+  detailHolds,
+  frameHolds,
+  listHolds,
+  readingAt,
+  termAt,
+  termReadings,
+  termWords,
+  wordAt,
+  type ListTerm,
+  type Part,
+} from "../interpret/list-walk.js";
 
 /** Nodes at this depth and deeper start folded: the default view shows two layers below the root. */
 const DEFAULT_DEPTH = 2;
 const UNPARSED_GLOSS = "doesn't parse";
 const PASSAGE = "passage";
-
-type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A node's children while it is built: each with its text position, and the brackets over some of them. */
 type Sink = {
@@ -36,77 +48,7 @@ type Sink = {
 
 // ── Text positions ──────────────────────────────────────────────────────────
 
-const wordAt = (word: LexWord | undefined): number => word?.at ?? Infinity;
-const minOf = (values: number[]): number => values.reduce((a, b) => Math.min(a, b), Infinity);
-
-function termAt(term: Term): number {
-  switch (term.kind) {
-    case "thing":
-      return wordAt(term.head);
-    case "list":
-      return minOf([...term.members.map(termAt), wordAt(term.join)]);
-    case "clause":
-      return readingAt(term.reading);
-    case "speaker":
-    case "listener":
-    case "we":
-    case "pronoun":
-    case "blank":
-    case "literal":
-    case "number":
-    case "quote":
-      return wordAt(term.word);
-    default:
-      return assertNever(term, "term kind");
-  }
-}
-
-function frameAt(frame: Frame): number {
-  return minOf(frame.words.map(wordAt));
-}
-
-function detailAt(detail: Detail): number {
-  if (detail.words.length) return minOf(detail.words.map(wordAt));
-  if (detail.hosted) return termAt(detail.hosted);
-  return minOf((detail.content ?? []).map(readingAt));
-}
-
-function readingAt(reading: Reading): number {
-  const claim = reading.claim;
-  const terms = [claim.verb, ...Object.values(claim.roles), ...claim.predicate, claim.clauses].filter((t): t is Term => !!t);
-  return minOf([...reading.frames.map(frameAt), ...terms.map(termAt), ...claim.details.map(detailAt)]);
-}
-
 // ── Wording ─────────────────────────────────────────────────────────────────
-
-/** The words that make a term's own wording, in text order. */
-function termWords(term: Term): LexWord[] {
-  let words: (LexWord | undefined)[];
-  switch (term.kind) {
-    case "thing":
-      words = [term.head, term.join];
-      break;
-    case "list":
-      words = [...term.members.flatMap(termWords), term.join];
-      break;
-    case "clause":
-      words = term.reading.claim.verb ? termWords(term.reading.claim.verb) : term.reading.claim.predicate.flatMap(termWords);
-      break;
-    case "speaker":
-    case "listener":
-    case "we":
-    case "pronoun":
-    case "blank":
-    case "literal":
-    case "number":
-    case "quote":
-      words = [term.word];
-      break;
-    default:
-      return assertNever(term, "term kind");
-  }
-  return words.filter((w): w is LexWord => !!w).sort((a, b) => wordAt(a) - wordAt(b));
-}
 
 /** Whether a word is built rather than listed, so only its full morph gloss can say whether it is known. */
 function isBuilt(word: LexWord): boolean {
@@ -266,12 +208,37 @@ class Builder {
   /** The claim's roles, predicate, clause join and details, then what its frames host, into the sink. */
   private claimParts(sink: Sink, reading: Reading, labelTerms: Term[] | undefined): void {
     const claim = reading.claim;
-    for (const [letter, term] of Object.entries(claim.roles)) if (term) this.term(sink, term, letter);
-    if (labelTerms !== claim.predicate) for (const term of claim.predicate) this.term(sink, term, "g");
-    if (claim.clauses && labelTerms) this.term(sink, claim.clauses, undefined);
-    for (const detail of claim.details) this.detail(sink, detail);
-    for (const frame of reading.frames) this.frameParts(sink, frame);
-    for (const list of reading.stanceLists ?? []) list.inner?.forEach((f) => this.frameParts(sink, f));
+    for (const part of claimHolds(reading)) {
+      // The verb and a label's predicate are the node's own wording; a clause join's reading draws its list itself.
+      if (part.kind === "term" && part.term === claim.verb) continue;
+      if (part.kind === "term" && part.role === "g" && labelTerms === claim.predicate) continue;
+      if (part.kind === "term" && part.term === claim.clauses && !labelTerms) continue;
+      // A stance list's details go under the clause after the rest (`reading`).
+      if (part.kind === "stance") part.list.inner?.forEach((f) => this.frameParts(sink, f));
+      else this.part(sink, part);
+    }
+  }
+
+  /** A part into the sink, by its kind (`list-walk.ts`). */
+  private part(sink: Sink, part: Part): void {
+    switch (part.kind) {
+      case "reading":
+        this.reading(sink, part.reading, readingAt(part.reading));
+        return;
+      case "term":
+        this.term(sink, part.term, part.role);
+        return;
+      case "detail":
+        this.detail(sink, part.detail);
+        return;
+      case "frame":
+        this.frameParts(sink, part.frame);
+        return;
+      case "stance":
+        throw new Error("a stance list is drawn by its reading, not as a part");
+      default:
+        return assertNever(part, "part kind");
+    }
   }
 
   /**
@@ -301,11 +268,7 @@ class Builder {
 
   /** What a frame holds besides its own word: its content, hosted term, party and details, as children. */
   private frameParts(sink: Sink, frame: Frame): void {
-    for (const reading of frame.content ?? []) this.reading(sink, reading, readingAt(reading));
-    if (frame.hosted) this.term(sink, frame.hosted, "b");
-    if (frame.party) this.term(sink, frame.party, undefined);
-    frame.details?.forEach((d) => this.detail(sink, d));
-    frame.inner?.forEach((f) => this.frameParts(sink, f));
+    for (const part of frameHolds(frame)) this.part(sink, part);
   }
 
   /** A term that is part of a node's own wording (the verb, a predicate): its frames and details go to that node. */
@@ -358,8 +321,7 @@ class Builder {
     sink.items.push({ node, at: termAt(term) });
     this.absorb(node, term);
     const own = this.sink(node);
-    if (term.kind === "quote") term.readings.forEach((r) => this.reading(own, r, readingAt(r)));
-    if (term.kind === "literal") term.content?.forEach((r) => this.reading(own, r, readingAt(r)));
+    termReadings(term).forEach((r) => this.reading(own, r, readingAt(r)));
     return [node];
   }
 
@@ -377,15 +339,16 @@ class Builder {
     };
     this.bracketOf.set(list, bracket);
     sink.brackets.push({ bracket, members });
-    list.frames?.forEach((f) => this.frameParts(sink, f));
-    for (const part of list.parts) part.details?.forEach((d) => this.detail(sink, d));
-    // A detail every member shares is drawn once, on the bracket, with the role the reading gives it as a badge.
-    for (const shared of list.sharedDetails ?? []) {
-      const node = this.detail(sink, shared, bracket.shared);
-      const role = shared.values["role"];
+    for (const part of listHolds(list)) {
+      if (part.kind !== "detail" || !part.shared) {
+        this.part(sink, part);
+        continue;
+      }
+      // A detail every member shares is drawn once, on the bracket, with the role the reading gives it as a badge.
+      const node = this.detail(sink, part.detail, bracket.shared);
+      const role = part.detail.values["role"];
       if (node && role && !bracket.badges.includes(role)) bracket.badges.push(role);
     }
-    if (list.bound) this.detail(sink, list.bound);
     return members;
   }
 
@@ -404,16 +367,14 @@ class Builder {
     for (const word of detail.words) this.nodeOf.set(word, node.id);
     const own = this.sink(node);
     detail.frames?.forEach((f) => this.badges(node, f));
-    detail.details?.forEach((d) => this.detail(own, d));
-    // A blank on the detail's own word (an asked bare `har`, *when?*: fill-ask-jobs.md#when) is that node, as a `gar`
-    // blank is its role node: nothing is drawn under it, and an answer's cross-link names it.
-    const hosted = detail.hosted;
-    if (hosted?.kind === "blank" && detail.words.includes(hosted.word)) {
-      this.drawnTerms.add(hosted);
-      this.nodeOf.set(hosted, node.id);
-    } else if (hosted) this.term(own, hosted, "b");
-    for (const reading of detail.content ?? []) this.reading(own, reading, readingAt(reading));
-    detail.frames?.forEach((f) => this.frameParts(own, f));
+    for (const part of detailHolds(detail)) {
+      // A blank on the detail's own word (an asked bare `har`, *when?*: fill-ask-jobs.md#when) is that node, as a `gar`
+      // blank is its role node: nothing is drawn under it, and an answer's cross-link names it.
+      if (part.kind === "term" && part.term === detail.hosted && part.term.kind === "blank" && detail.words.includes(part.term.word)) {
+        this.drawnTerms.add(part.term);
+        this.nodeOf.set(part.term, node.id);
+      } else this.part(own, part);
+    }
     return node;
   }
 

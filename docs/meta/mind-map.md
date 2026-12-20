@@ -26,4 +26,6 @@ The **mind map** draws a passage as a collapsible tree whose frame badges stay v
 
 A linking construction the map should show gets its row in the classification table first, then a drawing rule here.
 
+The builder reaches what each reading, term, detail and frame holds through the list walk in `src/interpret/list-walk.ts`, with its text positions and words; the [structure highlighting](structure-highlighting.md) walks the same module, and reads this map's `linkLayer`, so a new field that holds terms is taught to one place.
+
 The Vue components under `docs/grammar/.vitepress/` read only `MapNode` and hold no grammar logic. Nothing reachable from `src/mind-map/map.ts` may import a `node:` module or a `load*()` helper, so the caller passes the tables ([browser entries](code-layout.md#browser-entries)).
