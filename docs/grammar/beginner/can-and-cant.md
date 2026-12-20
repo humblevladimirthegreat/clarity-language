@@ -208,7 +208,7 @@ Two more, with other people and another verb:
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.roleLetter.joiner} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ability-fallback | rows 6c68fa1707da | prose 56b34c2a5ac5 | confirmed by agent 2026-12-20, prose unchanged
-rows: 6 (src/grammar/intention/ability.ts)
+rows: 8 (src/grammar/intention/ability.ts)
 form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
@@ -235,6 +235,12 @@ row odaSlot | word | allowed | rejects odaSlot
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon dogozel wodaxam guzemel vayebel. ; zazozon vodaxol.
   reject: zodaxol vowurol.
+row odaEnding | word | allowed | rejects odaEnding
+  slot: -n
+  also cites: can-and-cant.md#ability-fallback
+  accept: zazozon hodaxal.
+  teach: zazozon vodaxol. zalazun vodaxor.
+  reject: zazozon hodaxan.
 row token.clauseAdverb | word | allowed
   slot: h
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
@@ -248,6 +254,12 @@ row reserved.odaSlot | word | open | rejects odaSlot
   advice: Use `hodaxal` over the whole clause, `vodaxal` in the verb's place, or `wodaxam` right before an adjective.
   accept: zazozon hodaxol.
   reject: zodaxol vowurol.
+row reserved.odaEnding | word | open | rejects odaEnding
+  slot: -n
+  note: `oda` names no activity, and `-n` would make it the name of one, which has no reading yet.
+  advice: End `oda` in `-l`, `-m` or `-r` (`hodaxal`), or name the activity with its own verb.
+  accept: zazozon hodaxal.
+  reject: zazozon hodaxan.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *[Part of the claim](clause.md#which-covers-which)*

@@ -122,6 +122,18 @@ Answer with the hook and the landmark, keeping the `bl-`{data-form=form.roleLett
 
 ### Whose? {#whose}
 <!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?* (`yel zodozel om blar vowurol.`). `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel zodozel om blar vowurol. om blazozon.`). The reply keeps the blank's hook: another hook (`el blohahal`) is refused. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #whose | rows b1dee9c3f1f9 | prose 2ce06ac78b8b | first stamp by agent 2026-12-20
+rows: 1 (src/grammar/fill-ask.ts)
+row replyHookMismatch | predicate | closed | rejects replyHookMismatch
+  predicate: fillAnswers (kept as code)
+  decision: D-103
+  advice: A blank answer keeps its blank's hook (`om blazozon`).
+  also cites: fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose
+  accept: yel zodozel om blar vowurol. om blazozon.
+  teach: yel zodozel om blar vowurol. om blazozon. ; yel el blar zahelan vowurol. el blohahal.
+  reject: yel zodozel om blar vowurol. el blohahal.
+-->
 
 To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `blar`. That's the shape of *where?* again: a hook, then the blank. Because `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, the question asks *who uses it?*
 

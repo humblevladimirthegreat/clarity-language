@@ -248,7 +248,7 @@ row wNoHost | predicate | open | rejects wNoHost
   on failure: at WBeforeOther
   note: `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
-  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters, clause.md#adjective-detail-w, clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, left-bound-adjectives.md#left-bound-adjectives, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-the-action, digitless-exponents.md#how-big
+  also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters, clause.md#adjective-detail-w, clause.md#role-letters, clause.md#role-letters, clause.md#role-letters, left-bound-adjectives.md#left-bound-adjectives, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-the-action, digitless-exponents.md#how-big, restrictors.md#on-the-following-adjective-w, restrictors.md#on-the-following-adjective-w
   accept: zodozel welazem gonumul vowurol.
   teach: zodozel welazem gonumul vowurol.
   reject: zodozel welazem dogozel vayebel.
