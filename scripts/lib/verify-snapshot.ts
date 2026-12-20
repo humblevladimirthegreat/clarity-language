@@ -24,7 +24,7 @@
  * their `sys` option (`SnapshotSys`), so a test runs them in process on fakes.
  */
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import type { GitResult, GitRun } from "./git-run.ts";
@@ -92,9 +92,9 @@ function realSys(): SnapshotSys {
   };
 }
 
-/** Seeds a new worktree at `to` from the checkout at `from`, as a run worktree is: `node_modules` and `.venv` linked, `tmp/cache/` and `tmp/state/` copied. */
+/** Seeds a new worktree at `to` from the checkout at `from`, as a run worktree is: `node_modules` and `.venv` linked (to the real folder when the checkout's own is a link), `tmp/cache/` and `tmp/state/` copied. */
 export function seedWorktree(from: string, to: string): void {
-  for (const link of ["node_modules", ".venv"]) if (existsSync(join(from, link))) symlinkSync(join(from, link), join(to, link));
+  for (const link of ["node_modules", ".venv"]) if (existsSync(join(from, link))) symlinkSync(realpathSync(join(from, link)), join(to, link));
   for (const dir of ["cache", "state"]) {
     const source = join(from, "tmp", dir);
     if (existsSync(source)) cpSync(source, join(to, "tmp", dir), { recursive: true });
