@@ -202,3 +202,18 @@ export function traceFragment(text: string, tables: ClassifyTables): string[] {
   if (!ids) throw new TraceError("the fragment does not parse with any context before or after it");
   return ids;
 }
+
+/**
+ * A fragment with the first sample context around it that parses, tried in `traceFragment`'s order, and where the
+ * fragment's own words start in it; undefined when no context parses.
+ */
+export function fragmentContext(text: string, tables: ClassifyTables): { text: string; start: number } | undefined {
+  const own = text.trim();
+  for (const before of fillers().fragmentBefore) {
+    for (const after of fillers().fragmentAfter) {
+      const filled = [before, own, after].filter(Boolean).join(" ");
+      if (tryParseWithTables(filled, tables)) return { text: filled, start: before ? before.length + 1 : 0 };
+    }
+  }
+  return undefined;
+}

@@ -13,6 +13,8 @@ import { wordRanges } from "./ranges.js";
 
 export type { Annotation, ClauseFenceAnnotation, FenceAnnotation, PronounAnnotation, Stretch, TopicAnnotation } from "./annotate.js";
 export type { TextRange } from "./ranges.js";
+export { escapeMarkupText, markupText, type MarkElement } from "./markup.js";
+export { annotationMarks, clipAnnotations, passageMarks, splitMarks } from "./passage.js";
 
 /** The annotations of a passage already read: its readings and the text they were read from, `SELF` slots unfilled. */
 export function highlightReadings(text: string, readings: Reading[], inventory: FormInventory): Annotation[] {

@@ -5173,6 +5173,16 @@
     ],
     "tracked": true
   },
+  "src/highlight/passage.test.ts": {
+    "hash": "9cc33d15847b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/accounting.test.ts": {
     "hash": "3fa207f2448b",
     "reads": [
