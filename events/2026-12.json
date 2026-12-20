@@ -108215,5 +108215,750 @@
       "id": "follow-ups-refill-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T12:41:27.885Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:41:27.867Z",
+      "id": "parent-lock-wait-count",
+      "kind": "taken-up"
+    },
+    "seq": 5757,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:29.698Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5758,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:41:29.734Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "run-started"
+    },
+    "seq": 5759,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:43:48.786Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-follow-ups-2026-12-20",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 5760,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:43:50.611Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-drill-follow-ups-2026-12-20",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 5761,
+    "subject": {
+      "id": "forms-drill-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:43:50.661Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-follow-ups-2026-12-20",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 5762,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:43:51.536Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-20",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 5763,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:44:15.299Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-code-runner",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 5764,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:44:16.584Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-split-run-queue",
+        "kind": "story"
+      },
+      "value": 15
+    },
+    "seq": 5765,
+    "subject": {
+      "id": "hygiene-split-run-queue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:44:21.623Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-test-cost-runner-spawns",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 5766,
+    "subject": {
+      "id": "hygiene-test-cost-runner-spawns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:44:22.679Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-trim-tool-pages",
+        "kind": "story"
+      },
+      "value": 12
+    },
+    "seq": 5767,
+    "subject": {
+      "id": "hygiene-trim-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:45:37.923Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "phase-started"
+    },
+    "seq": 5768,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:46:03.858Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 19.99
+      },
+      "finished": "1",
+      "id": "forms-fragment-hand-tags",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 19.99
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 19.99
+      }
+    },
+    "seq": 5769,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:46:10.302Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 5770,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:12.947Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-taught-rows",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 5771,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:15.030Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-zone-stance-words",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 5772,
+    "subject": {
+      "id": "rulings-zone-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:17.467Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-replies-ability-restrictors",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 5773,
+    "subject": {
+      "id": "rulings-replies-ability-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:19.367Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-bare-acts-and-questions",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 5774,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:21.931Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-knowing-channels",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 5775,
+    "subject": {
+      "id": "rulings-knowing-channels",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:23.914Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-time-on-stance-words",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 5776,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:25.899Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-placement-and-cites",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 5777,
+    "subject": {
+      "id": "rulings-placement-and-cites",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:28.073Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "decisions-fork-point-and-merge",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 5778,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:29.988Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "decisions-agent-context",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 5779,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:47:31.722Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "design-search-spend-measure",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 5780,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:50:52.294Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "phase-started"
+    },
+    "seq": 5781,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:50:54.349Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2
+      },
+      "finished": "1",
+      "id": "parent-lock-wait-count",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "cells": {
+          "opus/session": 2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2
+      }
+    },
+    "seq": 5782,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:50:54.485Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "finishing"
+    },
+    "seq": 5783,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:50:54.515Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:50:54.506Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "848b1e0d4c05ee7fd9b0f39fa37651baae164c24",
+      "step": "retro",
+      "tip": "da5fcf22d0b7799e9f639b10a2eabc5ffd4f16d3"
+    },
+    "seq": 5784,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:50:58.253Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 8
+    },
+    "seq": 5785,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-20T12:51:37.765Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-ideas.md",
+        "kind": "epic"
+      },
+      "value": 7
+    },
+    "seq": 5786,
+    "subject": {
+      "id": "agent-ideas.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:33.741Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "cells": {
+          "opus/session": 0.41
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.41
+      }
+    },
+    "seq": 5787,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:33.781Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:52:33.767Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "848b1e0d4c05ee7fd9b0f39fa37651baae164c24",
+      "step": "rebase",
+      "tip": "646a57a7005e79442137684739c1d60a6585feba"
+    },
+    "seq": 5788,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:33.936Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:52:33.921Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "848b1e0d4c05ee7fd9b0f39fa37651baae164c24",
+      "step": "rebase",
+      "tip": "3538815c7be5d7922552cf6c189d0dd89c68fb8f"
+    },
+    "seq": 5789,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:37.684Z",
+    "by": "runner",
+    "command": {
+      "id": "parent-lock-wait-count",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5790,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:37.759Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:52:37.743Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "848b1e0d4c05ee7fd9b0f39fa37651baae164c24",
+      "step": "merge",
+      "tip": "1dffcc51c4a2fe32a0d1a4d8d0ff307726f1d80a"
+    },
+    "seq": 5791,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:38.056Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:52:38.040Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "1940ee4d2c97adc19a09839bfd614936b90920d4",
+      "step": "fold",
+      "tip": "1dffcc51c4a2fe32a0d1a4d8d0ff307726f1d80a"
+    },
+    "seq": 5792,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:38.733Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T12:52:38.718Z",
+      "id": "parent-lock-wait-count",
+      "kind": "step-begun",
+      "main": "1940ee4d2c97adc19a09839bfd614936b90920d4",
+      "step": "cleanup",
+      "tip": "1dffcc51c4a2fe32a0d1a4d8d0ff307726f1d80a"
+    },
+    "seq": 5793,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T12:52:39.349Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 15,
+        "lines": {
+          "backlog": {
+            "added": 68,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 72,
+            "moved": 0,
+            "removed": 22
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 69,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 213,
+        "lines_modified": 42,
+        "lines_removed": 42
+      },
+      "id": "parent-lock-wait-count",
+      "kind": "done"
+    },
+    "seq": 5794,
+    "subject": {
+      "id": "parent-lock-wait-count",
+      "kind": "story"
+    }
   }
 ]
