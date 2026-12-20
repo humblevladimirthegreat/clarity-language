@@ -25,6 +25,12 @@ describe("solve: what a named thing's words claim", () => {
     assert.equal(await verdict(["zalazun dazozoln vayebel."], "zalazun dazozoln vayebel."), "yes");
   });
 
+  it("a pointer adjective answers as the adjective it points back to (pronouns.md#resume-r)", async () => {
+    const log = ["zazozon gugowul.", "zalazun gugowur."];
+    assert.equal(await verdict(log, "zalazun gugowul."), "yes");
+    assert.equal(await verdict(log, "zalazun gugowur."), "yes");
+  });
+
   it("a /ɡ/ word on a named subject is its property: tired Azozon sleeps like a dog (longer-chains.md)", async () => {
     assert.equal(await verdict(["zazozon gadamul vezuvel hewem blodozel."], "zazozon gadamul."), "yes");
     // The dog is tired, not Azozon.

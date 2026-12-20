@@ -138,7 +138,17 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return plainWords(query) === plainWords(target);
+  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query);
+}
+
+/**
+ * A pointer adjective on **-r** (`gugowur`, `g-←quiet`) says the word of its stem before it again (pronouns.md#resume-r),
+ * so it fits the plain adjective of its root on `-l` (`gugowul`), as the translator writes both as one `isa`.
+ */
+function pointerFits(pointer: Detail, plain: Detail): boolean {
+  const root = pointer.values["root"];
+  if (pointer.values["ending"] !== "r" || plain.values["ending"] !== "l" || !root || plain.values["root"] !== root) return false;
+  return plainWords(pointer).slice(0, -1) === plainWords(plain).slice(0, -1);
 }
 
 /**
