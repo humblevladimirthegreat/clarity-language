@@ -20,6 +20,7 @@ import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
+import { drillSets, throwLine } from "./lib/forms-drill-run.js";
 
 /** The saved per-set result of the last full drill, which `--compare` reads and `--save` writes. */
 const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
@@ -40,7 +41,10 @@ const cli = defineCli({
     "                   first three; the members held back and the row that says why; what the members are made of.\n" +
     "                   The full report, with each first difference's texts, goes to tmp/logs/forms-drill.log.\n" +
     "  --drill SET… --all  writes every differing text of the named sets to the log, not only the first three.\n" +
-    "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only).\n" +
+    "                   A set whose drill throws gets a `SET: throws MESSAGE` line, the rest still run, and the run\n" +
+    "                   exits 1 after its summary.\n" +
+    "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only; nothing\n" +
+    "                   when a set threw).\n" +
     "  --drill --compare  also prints each set whose result differs from src/forms/drill-baseline.json; with sets\n" +
     "                   named, compares only those sets. A full drill takes about 8 minutes.\n" +
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
@@ -68,7 +72,7 @@ const cli = defineCli({
     write: { type: "boolean", help: "with --tag-fragments, write the tags to the pages" },
     apply: { type: "string", value: "FILE", path: true, help: "with --tag-fragments, write the hand tags FILE lists (nothing when a line fails)" },
   },
-  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
+  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
 });
 
 /** `--map REV`: writes the map between REV's inventory and the tree's, and prints one line per changed set. */
@@ -187,20 +191,28 @@ async function main(): Promise<void> {
   const saved: Record<string, SavedSet> = {};
   const log: string[] = [];
   const counts = new Map<string, number>();
-  for (const set of sets) {
-    const result = await drillSet(set, ctx, flags.all);
+  let threw = 0;
+  await drillSets(sets, ctx, flags.all, drillSet, (outcome) => {
+    if (outcome.error !== undefined) {
+      console.log(clip(throwLine(outcome)));
+      log.push(throwLine(outcome));
+      threw += 1;
+      return;
+    }
+    const { result } = outcome;
     console.log(clip(resultLine(result)));
     log.push(...resultLines(result));
-    saved[set] = savedSet(result);
+    saved[outcome.set] = savedSet(result);
     counts.set(verdictOf(result), (counts.get(verdictOf(result)) ?? 0) + 1);
-  }
+  });
   const traded = (counts.get("row-driven") ?? 0) + (counts.get("differs") ?? 0);
-  const summary = `${counts.get("row-driven") ?? 0} of ${traded} traded sets row-driven; ${counts.get("differs") ?? 0} differ, ${counts.get("unused") ?? 0} unused, ${counts.get("no-trade") ?? 0} with no trade (under two members a word spells)`;
+  const summary = `${counts.get("row-driven") ?? 0} of ${traded} traded sets row-driven; ${counts.get("differs") ?? 0} differ, ${counts.get("unused") ?? 0} unused, ${counts.get("no-trade") ?? 0} with no trade (under two members a word spells), ${threw} throw`;
   const path = tmpPath("logs", ...LOG);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, [...log, summary, ""].join("\n"));
   console.log(`${summary}. Full report: ${tmpRel("logs", ...LOG)}`);
-  if (flags.save) {
+  if (flags.save && threw) console.log(`wrote no src/forms/drill-baseline.json: ${threw} sets threw, and a baseline without them would pass the next --compare`);
+  else if (flags.save) {
     writeFileSync(BASELINE, `${JSON.stringify({ sets: saved }, null, 2)}\n`);
     console.log("saved src/forms/drill-baseline.json");
   }
