@@ -86,6 +86,12 @@ describe("self-answer counts", () => {
     assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
   });
 
+  it("tries no denial under a frame a denial does not deny the question under", () => {
+    for (const text of ["zazozon thomam vowurol.", "zazozon vowurol thohem blerulal.", "zual gogozel vehohel.", "zalazun vowurol th+70."]) {
+      assert.equal(denialOf(text, example(text).reading), undefined, text);
+    }
+  });
+
   it("counts each check tried, and each miss under its check, verdict and key", async () => {
     const self = await checkSelfAnswer(fixture, tables);
     const counts = countWalk({ kept: 2, left: [], threw: [] }, self);
