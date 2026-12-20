@@ -102,16 +102,19 @@ export function program(design: Design, spaces: readonly SetSpace[], pins: Pinne
   ].join("\n");
 }
 
+/** A spelling's letters and its ending as the orthography and phonotactics rules read them: `seg(Spelling, Index, Letter)`, `cand_ending(Spelling, Ending)`. */
+export function spellingFacts(form: string): string[] {
+  const out = lettersOf(form).map((l, i) => `seg(${q(form)},${i},${q(l)}).`);
+  const parts = splitForm(form);
+  if (parts && parts.vowels) out.push(fact("cand_ending", form, parts.ending));
+  return out;
+}
+
 /** A candidate's respellings as facts: each member's new spelling, its letters, and its ending. */
 export function candidateFacts(candidate: Candidate): string[] {
   const out: string[] = [];
   for (const [set, byJob] of Object.entries(candidate.trade ?? {})) {
-    for (const [job, form] of Object.entries(byJob)) {
-      out.push(fact("cand", set, job, form));
-      lettersOf(form).forEach((l, i) => out.push(`seg(${q(form)},${i},${q(l)}).`));
-      const parts = splitForm(form);
-      if (parts && parts.vowels) out.push(fact("cand_ending", form, parts.ending));
-    }
+    for (const [job, form] of Object.entries(byJob)) out.push(fact("cand", set, job, form), ...spellingFacts(form));
   }
   return [...new Set(out)];
 }
