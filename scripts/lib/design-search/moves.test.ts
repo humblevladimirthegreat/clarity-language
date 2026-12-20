@@ -110,6 +110,14 @@ describe("the moves program", () => {
     assert.deepEqual(r.improvements, []);
   });
 
+  it("with fillsOnly, places the fill only in its own set, beside another set that can move", async () => {
+    const OTHER = "parser.OTHER";
+    const input = toy({ [SET]: { oneNear: "al" }, [OTHER]: { x: "ol" } }, [space(SET, { al: "live", em: "free" }), space(OTHER, { ol: "live", ul: "free" })], { fill: { set: SET, job: "twoFar", rate: 1 } });
+    const r = await searchMoves(input, { check: pass, fillsOnly: true });
+    assert.deepEqual(names(r.fills), ["fill: parser.TOY twoFar at em", "evict: parser.TOY oneNear to em, twoFar to its cell"]);
+    assert.deepEqual([r.improvements, r.trades, r.blocked], [[], [], []]);
+  });
+
   it("lists an improvement a pin blocks, with the pin", async () => {
     const r = await searchMoves({ ...irregular(), pins: { ...pins, jobs: [{ set: SET, job: "twoFar", why: "a fixture pin" }] } }, { check: pass });
     assert.deepEqual([r.improvements, names(r.blocked), r.blocked[0]!.why], [[], ["cell swap: parser.TOY twoFar and twoNear"], ["parser.TOY.twoFar: pin (a fixture pin)"]]);

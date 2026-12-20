@@ -1,10 +1,11 @@
 # Design search (editors)
 
-For whoever runs the design search's audit or its paid frequency estimates. What the audit's passes do and what its report holds is on [the audit](../design-search.md#audit); what the frequency file holds and how `--cost` reads it is on [frequency](../design-search.md#frequency); the spending guard every paid step shares is [spending](../design-search.md#spending); each script's `--help` gives its flags.
+For whoever runs the design search's audit, a feature search, or its paid frequency estimates. What the audit's passes do and what its report holds is on [the audit](../design-search.md#audit); how feature mode finds and orders its routes is on [feature mode](../design-search.md#feature); what the frequency file holds and how `--cost` reads it is on [frequency](../design-search.md#frequency); the spending guard every paid step shares is [spending](../design-search.md#spending); each script's `--help` gives its flags.
 
 | Task | Load it with `npm run -s procedure -- design-search <task>` when you |
 |------|------|
 | `run-audit` | run an audit or `--gaps` and read the report, or ask for structural moves (paid) |
+| `run-feature` | write a feature spec, run `--feature` on it and read its routes |
 | `run-frequency` | run the paid frequency estimates, rerun them, or estimate a job not yet in the language |
 
 ## Running an audit
@@ -21,6 +22,41 @@ For whoever runs the design search's audit or its paid frequency estimates. What
 - **Gaps alone.** `npm run design-search -- --gaps` prints only the gaps. Its realizer and English helper sources read reports under `tmp/state/`; when one is missing the report says so in a note and names the command that writes it (the eval is paid, by [its procedure](english-helper-eval.md)).
 - **Structural moves (paid).** `--audit --structural` also asks a model for structural moves on the three families that cost most. It prints the estimate before any call; under the cap it runs without asking, a phase owner's run included, and above it refuses, and only the user passes `--over-cap`. Each proposal is printed *unverified*, since nothing has built it.
 
+## Searching for a feature
+<a id="feature-search"></a>
+<!-- when: task=run-feature -->
+
+`npm run design-search -- --feature FILE` takes a feature you name and returns the ways to implement it, the cheapest first. It calls no model and changes no form; a route reaches the language only as an [idea](ideas.md) the user decides on, which names the route.
+
+**The spec** is a small text file of `key: value` lines; a line starting with `#` is a comment.
+
+```
+job: Say that something moves toward a place already named.
+band: intermediate
+examples:
+- The dog runs toward there.
+- She walks toward it.
+- They swim toward there.
+values: toward, there
+families: hooks
+rate: 2 (low 1, high 3)
+```
+
+- **Required:** `job:`, the English job in one sentence; `band:`, `beginner`, `intermediate` or `advanced`; and `examples:`, with three or more English examples on `- ` lines under it.
+- **When it is a paradigm,** `values:` lists the values it contrasts, in English, as the [holes](../design-search.md#holes) and the dimensions name them (`toward, there`). A fill then goes where a paradigm's dimensions hold those values.
+- **`families:`** narrows the hole and fill search to those families; with none it searches every searchable one, which takes longer.
+- **`rate:`** is the job's estimated uses per 1,000 sentences, from `npm run job-frequency -- --job "ENGLISH" --band BAND` ([below](#frequency-run)), with its spread as `(low L, high H)`. With none the report uses the band's median and says so.
+
+A spec that lacks a part, or holds a key it does not know, fails with exit 1, and the message names each problem.
+
+**The report.**
+
+- **Its first lines** give the job, its band and the rate the routes are weighed by, and where the rate came from.
+- **The routes**, cheapest first by the [cost order](../design-search.md#cost), each with what it adds to every ranked term. *Already sayable* lists, for each example, the shortest Ageben the English helper suggests that the parser and the reader confirm, with its syllables and the sections that teach it: that route needs no form, only a recipe on the recipe track. A *hole* is a cell the rules already predict for the job; a *fill* gives the job a free or open cell; an *evict* moves a live reading to a free cell so the job takes its place. A fill with `+1` exceptions is a cell no rule predicts for the job.
+- **Not sayable** follows the routes when no example has a confirmed suggestion, with how many each tried.
+- **Notes** say which sets the fill search covered and where the rate came from.
+- **The feature criteria** close the report as an unanswered checklist. The tool judges none of them; they are yours, by [feature criteria](../feature-criteria.md).
+
 ## Frequency run (paid)
 <a id="frequency-run"></a>
 <!-- when: task=run-frequency; runs=job-frequency -->
@@ -30,7 +66,7 @@ For whoever runs the design search's audit or its paid frequency estimates. What
 - **Dry run first.** `npm run job-frequency -- --dry-run` prints the calls and the estimated cost, and calls no model.
 - **The cost.** The guard prints the estimate before any call. Under the cap the run proceeds without asking, a phase owner's included; above it the run refuses, and only the user passes `--over-cap`. After the run it prints what it spent beside the estimate. The whole file costs about a dollar at the default model.
 - **A fixture.** `--keys KEY…` estimates only those keys, and their rows replace theirs in the file; `--out FILE` writes elsewhere. Try a change to the prompt on a few keys before a full run.
-- **A job not yet in the language.** `--job "ENGLISH" --band BAND` estimates it the same way from its English job, prints the rate and the spread, and writes nothing. Feature mode calls `estimateJob` for the same estimate. A [hole](../design-search.md#holes) takes its set's rate, and this is how to estimate its predicted job on its own.
+- **A job not yet in the language.** `--job "ENGLISH" --band BAND` estimates it the same way from its English job, prints the rate and the spread, and writes nothing. Give it to a feature spec as its `rate:` line ([searching for a feature](#feature-search)). A [hole](../design-search.md#holes) takes its set's rate, and this is how to estimate its predicted job on its own.
 
 ### When to rerun
 

@@ -5,7 +5,8 @@
  * candidate against the hard constraints (`--check`), holds the cost order to the choices already made (`--backtest`),
  * prints the searched moves of a family (`--moves`), and lists the jobs that could become features (`--gaps`). Its main
  * mode, `--audit`, takes no input and puts the slots, exceptions, holes and gaps passes into one report (audit.ts);
- * only `--structural` calls a model, through the spending guard.
+ * only `--structural` calls a model, through the spending guard. `--feature FILE` returns the routes of a feature spec,
+ * cheapest first (feature.ts).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,6 +21,7 @@ import { agreementLine, BACKTEST_FILE, DECISIONS_PAGE, readBacktest, rejectedHea
 import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
 import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dimensions.js";
 import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
+import { FeatureRefusal, featureLines, parseSpec, runFeature, SpecError } from "./lib/design-search/feature.js";
 import { treeRates } from "./lib/design-search/frequency.js";
 import { gapsLines, treeGaps } from "./lib/design-search/gaps.js";
 import { findHoles, holeLine, type Hole } from "./lib/design-search/holes.js";
@@ -35,7 +37,7 @@ const cli = defineCli({
   summary:
     "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after;\n" +
     "the form space as Clingo facts, the paradigm holes, a candidate checked against the hard constraints, the backtest against past decisions,\n" +
-    "the searched moves of a family, the gaps that could become features, and the audit: every pass over the grammar as it stands, in one ranking.",
+    "the searched moves of a family, the gaps that could become features, the routes of a feature spec, and the audit: every pass over the grammar as it stands, in one ranking.",
   flags: {
     cost: { type: "boolean", help: "print the cost terms" },
     family: { type: "string", multiple: true, help: "print only this family's line (a folder of src/grammar/)" },
@@ -46,13 +48,14 @@ const cli = defineCli({
     check: { type: "string", path: true, value: "FILE", help: "check a candidate JSON file against the hard constraints, printing each it breaks" },
     backtest: { type: "boolean", help: `score the chosen and rejected design of each measurable entry of ${BACKTEST_FILE} and print the agreement` },
     moves: { type: "string", gathers: true, value: "FAMILY", help: "print the searched moves of one family, or two that share a position: its improvements, trades, moves not robust and moves blocked, each with its terms before and after" },
-    limit: { type: "string", value: "N", help: "with --moves or --audit, list at most N moves of each kind (default 10)" },
+    limit: { type: "string", value: "N", help: "with --moves or --audit, list at most N moves of each kind (default 10); with --feature, at most N fills and evictions per set (default 3)" },
     audit: { type: "string", gathers: true, value: "FAMILY", help: "audit these families (default every searchable family): the slots, exceptions, holes and gaps passes in one report, the backtest's agreement first" },
     gaps: { type: "boolean", help: "list the jobs that could become features, from the realizer, the English helper eval, the recipes and the open reservation rows" },
+    feature: { type: "string", path: true, value: "FILE", help: "the ways to implement the feature a spec file names, cheapest first: already sayable, a hole, a fill, an eviction, then the feature criteria unanswered" },
     structural: { type: "boolean", help: "with --audit, ask a model (paid) for structural moves on the three families that cost most, each printed unverified" },
     "over-cap": { type: "boolean", help: "with --structural, run even when the estimate passes the spending cap (a phase owner never passes it)" },
   },
-  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, an entry of the decisions page has no backtest tag, or a structural estimate passes the spending cap", 2: "a bad flag, or no mode given" },
+  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, an entry of the decisions page has no backtest tag, a structural estimate passes the spending cap, or a feature spec lacks a part", 2: "a bad flag, or no mode given" },
 });
 
 const ranked = (t: Terms): string => RANKED_TERMS.map((k) => `${k} ${t[k]}`).join(", ");
@@ -266,13 +269,29 @@ async function auditReport(families: readonly string[], flags: { limit: string |
   }
 }
 
+/** The `--feature` mode: the spec read, a part it lacks failing it, then its routes cheapest first. */
+async function featureReport(file: string, limitFlag: string | undefined): Promise<void> {
+  const limit = limitFlag === undefined ? undefined : Number(limitFlag);
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) cli.refuse(`--limit takes a whole number of at least 1, not ${limitFlag}`);
+  try {
+    const spec = parseSpec(readFileSync(file, "utf8"), file);
+    console.log(featureLines(await runFeature(spec, limit ? { limit } : {})).join("\n"));
+  } catch (error) {
+    if (error instanceof FeatureRefusal) cli.refuse(`--feature: ${error.message}`);
+    if (!(error instanceof SpecError)) throw error;
+    console.log(error.message);
+    process.exitCode = 1;
+  }
+}
+
 async function run(argv: string[]): Promise<void> {
   const { flags } = cli.read(argv);
-  const modes = (["cost", "facts", "holes", "check", "backtest", "moves", "audit", "gaps"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
-  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --audit, --cost, --facts, --holes, --check, --backtest, --moves or --gaps");
+  const modes = (["cost", "facts", "holes", "check", "backtest", "moves", "audit", "gaps", "feature"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --audit, --cost, --facts, --holes, --check, --backtest, --moves, --gaps or --feature");
   if ((flags.structural || flags["over-cap"]) && !flags.audit) cli.refuse("--structural and --over-cap go with --audit");
   if (flags["over-cap"] && !flags.structural) cli.refuse("--over-cap goes with --structural");
   if (flags.audit) return auditReport(flags.audit, { limit: flags.limit, structural: flags.structural === true, overCap: flags["over-cap"] === true });
+  if (flags.feature) return featureReport(flags.feature, flags.limit);
   if (flags.gaps) {
     console.log(gapsLines(treeGaps()).join("\n"));
     return;
