@@ -362,7 +362,7 @@ For *would* in a condition (*if Alazun swam, Azozon would walk*), see [remote an
 ## Modals {#modals}
 
 ### Can, could, may, might {#can-may}
-<!-- Agent summary: Three ideas behind English *can* / *could* / *may*. Able → `xa` on the verb; *can't* → `xe` not yet / `xo` not right now / `xu` never; *could* = used to be able → + FORMER `helam`: `zazozon vozuyexal helam.`; *couldn't* that one time → try `howam` + a simple-past channel, outcome left open. Could be → MAY `thomam`. Allowed → `hwuval` a rule / `hwuvam` a person (bare = your own say) / `hwuvar` no objection; forbidden → `hwuvul` / `hwuvum` / `hwuvur`. Asking permission → `yem` + `hwuvam`: `yem zuwen vehohel hwuvam.` Polite *Could you …?* → request `yom`, no ability word. -->
+<!-- Agent summary: Three ideas behind English *can* / *could* / *may*. Able → `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} on the verb; *can't* → `xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} not yet / `xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} not right now / `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} never; *could* = used to be able → + FORMER `helam`: `zazozon vozuyexal helam.`; *couldn't* that one time → try `howam` + a simple-past channel, outcome left open. Could be → MAY `thomam`. Allowed → `hwuval` a rule / `hwuvam` a person (bare = your own say) / `hwuvar` no objection; forbidden → `hwuvul` / `hwuvum` / `hwuvur`. Asking permission → `yem` + `hwuvam`: `yem zuwen vehohel hwuvam.` Polite *Could you …?* → request `yom`, no ability word. -->
 
 **Needs:** [Ability](/can-and-cant#ability) · [MAY](/knowing#may) · [Permission](/permission-consent#permission) · [FORMER](/residue-and-former#former-climate)
 
@@ -370,10 +370,10 @@ English *can* and *may* each cover several meanings. Ageben has a separate form 
 
 | English | You mean | Ageben |
 |---------|----------|--------|
-| *can* | able | verb + **`xa`** ([can](/can-and-cant#can)) |
-| *can't* | not yet / not now / never | **`xe`** / **`xo`** / **`xu`** |
-| *could* | used to be able | **`xa`** + FORMER **`helam`** |
-| *couldn't* | couldn't back then | **`xe`** / **`xo`** / **`xu`** + FORMER **`helam`** |
+| *can* | able | verb + **`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}** ([can](/can-and-cant#can)) |
+| *can't* | not yet / not now / never | **`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}** / **`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}** / **`xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close}** |
+| *could* | used to be able | **`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}** + FORMER **`helam`** |
+| *couldn't* | couldn't back then | **`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}** / **`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}** / **`xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close}** + FORMER **`helam`** |
 | *couldn't* | tried, that one time | try **`howam`** ([try](/try#trying)) + the [simple past](#simple-past); the sentence leaves the outcome open |
 | *could*, *might*, *may* | it could be | MAY **`thomam`** |
 | *may*, *is allowed to* | a rule / a person / no objection | **`hwuval`** / **`hwuvam`** / **`hwuvar`** |
@@ -381,7 +381,7 @@ English *can* and *may* each cover several meanings. Ageben has a separate form 
 | *Can I …?* | asking permission | `yem` + **`hwuvam`** |
 | *Could you …?* (polite) | a request | **`yom`** ([speech act](/firm-soft#firm-or-soft-act)) |
 
-Three ideas run through the table: being able, being allowed, and what could be so. Ability is the ending **`xa`** on the verb:
+Three ideas run through the table: being able, being allowed, and what could be so. Ability is the ending **`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}** on the verb:
 
 > `zazozon vozuyexal.`
 >
@@ -389,7 +389,7 @@ Three ideas run through the table: being able, being allowed, and what could be 
 >
 > "Azozon can sing."
 
-*Can't* has three endings: **`xe`** when they can't yet, **`xo`** when they can't right now, and **`xu`** when they never can.
+*Can't* has three endings: **`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}** when they can't yet, **`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}** when they can't right now, and **`xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close}** when they never can.
 
 > `zalazun vozuyexel.`
 >
@@ -472,7 +472,7 @@ To ask permission, start the turn with **`yem`**: `yem zuwen vehohel hwuvam.` is
 **Compare with:** ability says someone *can*; permission says whether they *may*; MAY says it *could be*.
 
 ### Ability, possibility and permission words {#ability-words}
-<!-- Agent summary: English adjectives and verbs built on *can* / *may* reuse the modal forms. Ability `xa` on the verb or quality: *capable*, *afford*; with no single verb, `hodaxal`. Ability of the undergoer: *visible* `zodozel gwudayebexal.`, *invisible* `zodozel gwudayebexul.`; *blind* = `xu` on the one who sees. *Possible* → MAY `thomam`; *acceptable* → permission `hwuval`; *allowed* → `hwuval` a rule / `hwuvam` a person / `hwuvar` no objection; *have to* → `hwuvom`; *expect* → a channel + `blral`, or `hwuvor` when custom expects it; *shall* → PLAN `thagom`. Helper *do* → no word: the verb under `yel`. -->
+<!-- Agent summary: English adjectives and verbs built on *can* / *may* reuse the modal forms. Ability `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} on the verb or quality: *capable*, *afford*; with no single verb, `hodaxal`. Ability of the undergoer: *visible* `zodozel gwudayebexal.`, *invisible* `zodozel gwudayebexul.`; *blind* = `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} on the one who sees. *Possible* → MAY `thomam`; *acceptable* → permission `hwuval`; *allowed* → `hwuval` a rule / `hwuvam` a person / `hwuvar` no objection; *have to* → `hwuvom`; *expect* → a channel + `blral`, or `hwuvor` when custom expects it; *shall* → PLAN `thagom`. Helper *do* → no word: the verb under `yel`. -->
 
 **Needs:** [Ability](/can-and-cant#ability) · [Can be](/can-and-cant#role-ability) · [MAY](/knowing#may) · [Permission](/permission-consent#permission) · [Forecasts](/evidentiality#forecast) · [Requirement](/permission-consent#requirement)
 
@@ -480,7 +480,7 @@ English adjectives and verbs built on *can* and *may* take the same forms as the
 
 | English | Ageben |
 |---------|--------|
-| *capable* / *ability* / *capability* | the verb or quality with **`xa`**: `zazozon gozuyexal` (*able to sing*); with no single verb, **`hodaxal`** |
+| *capable* / *ability* / *capability* | the verb or quality with **`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}**: `zazozon gozuyexal` (*able to sing*); with no single verb, **`hodaxal`** |
 | *afford* (*can pay*) | `zazozon varaxal danal` |
 | *visible* / *invisible* | the undergoer with ability: `zodozel gwudayebexal` / `zodozel gwudayebexul` |
 | *blind* | `zazozon gayebexul` (*can never see*) |
@@ -492,7 +492,7 @@ English adjectives and verbs built on *can* and *may* take the same forms as the
 | *have to* | **`hwuvom`** |
 | *do* / *does* / *did* (helper: *Do you walk?*) | no word: the verb under **`yel`** |
 
-The first four rows are ability: the `xa` ending, or `xu` for *never*. *Visible* is about the one who is seen, so the word is built on the undergoer, and the dog is its subject. Change `xa` to `xu` and the dog is *invisible*:
+The first four rows are ability: the `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} ending, or `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} for *never*. *Visible* is about the one who is seen, so the word is built on the undergoer, and the dog is its subject. Change `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} to `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} and the dog is *invisible*:
 
 > `zodozel gwudayebexal.`
 >
@@ -506,7 +506,7 @@ The first four rows are ability: the `xa` ending, or `xu` for *never*. *Visible*
 >
 > "The dog is invisible."
 
-*Blind* has the same `xu` on the one who sees: `zazozon gayebexul` (*can never see*).
+*Blind* has the same `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} on the one who sees: `zazozon gayebexul` (*can never see*).
 
 The other rows reuse a modal or a tense form, and *do* takes no word. MAY is for *possible*, and permission is `hwuval` for *acceptable*. For *allowed*, the ending says who allows it: `hwuval` a rule, `hwuvam` a person, `hwuvar` no objection. The forecast `blral` is for *expect*, and PLAN is for *shall*. *Have to* is **`hwuvom`**, a person's demand, and *expect* is **`hwuvor`** when custom expects it.
 
@@ -519,7 +519,7 @@ English helper *do* has no word in Ageben. A question is the verb under **`yel`*
 > "Do you walk?"
 
 ### Must, have to, should {#must-should}
-<!-- Agent summary: English *must* / *should* → name the source of the demand. Requirement word: `hwuvol` a rule, `hwuvom` a person (bare = your own demand), `hwuvor` custom. You telling the listener now: command `yol`, prohibition `yul`. English *should* / *ought to* → advice for a named sake, sake + `the`: `zazozon vezuyol thawethem blwuzor.`; *shouldn't* → the sake word before the act, `vul` after the verb: `zazozon thawethem blwuzor vezuyol vul.` *Should have* → stance as-of `thenam` + sake + `the` (`thenam blrul` = back then); say that the act didn't happen in its own sentence. Why someone does it → sake + `tho`. *Should* as a forecast → a channel + `blral`. *Don't have to* → permission before the verb + `vul`: `zazozon hwuvam vowurol vul.`; a requirement + a denied act = *mustn't*. -->
+<!-- Agent summary: English *must* / *should* → name the source of the demand. Requirement word: `hwuvol` a rule, `hwuvom` a person (bare = your own demand), `hwuvor` custom. You telling the listener now: command `yol`, prohibition `yul`. English *should* / *ought to* → advice for a named sake, sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem blwuzor.`; *shouldn't* → the sake word before the act, `vul` after the verb: `zazozon thawethem blwuzor vezuyol vul.` *Should have* → stance as-of `thenam` + sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (`thenam blrul` = back then); say that the act didn't happen in its own sentence. Why someone does it → sake + `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}. *Should* as a forecast → a channel + `blral`. *Don't have to* → permission before the verb + `vul`: `zazozon hwuvam vowurol vul.`; a requirement + a denied act = *mustn't*. -->
 
 **Needs:** [Requirement](/permission-consent#requirement) · [Prescription](/ought-for-a-sake#sake-force) · [Motive](/for-a-sake#sake-preference) · [Permission](/permission-consent#permission) · [Speech act](/firm-soft#firm-or-soft-act) · [Stance as-of](/as-of#stance-as-of)
 
@@ -531,10 +531,10 @@ English *must* and *should* differ in what stands behind the demand. In Ageben y
 | *has to*, *I need you to* | a person demands it | **`hwuvom`** |
 | *is supposed to* | custom expects it | **`hwuvor`** |
 | *do it!* | you tell the listener now | command **`yol`** |
-| *should*, *ought to* | it serves a named sake | sake + **`the`** |
-| *shouldn't*, *ought not to* | the ought, with the act denied | sake + **`the`** before the act, **`vul`** after the verb |
-| *should have*, *ought to have* | the ought held at a past moment | stance as-of **`thenam`** + sake + **`the`** |
-| *has to* (for a reason) | why they do it | sake + **`tho`** |
+| *should*, *ought to* | it serves a named sake | sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** |
+| *shouldn't*, *ought not to* | the ought, with the act denied | sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** before the act, **`vul`** after the verb |
+| *should have*, *ought to have* | the ought held at a past moment | stance as-of **`thenam`** + sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** |
+| *has to* (for a reason) | why they do it | sake + **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** |
 | *should* (it will pay off) | a forecast | channel + **`blral`** |
 | *mustn't* | you forbid it now | prohibition **`yul`** |
 | *don't have to*, *needn't* | not doing it is allowed | permission **`hwuvam`** (**`hwuval`** when a rule allows it) before the act + **`vul`** |
@@ -573,7 +573,7 @@ A requirement reports a demand, which may be someone else's. When you are the on
 >
 > "Don't walk."
 
-English *should* and *ought to* give advice, and advice names a sake: what the act is good for. The sake goes in a `/th/` word built from the sake root, **`the`** and an ending. In this example the sake is relatedness, the ending `-m` says the advice is unasked, and `blwuzor` says the sake is Azozon's own:
+English *should* and *ought to* give advice, and advice names a sake: what the act is good for. The sake goes in a `/th/` word built from the sake root, **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** and an ending. In this example the sake is relatedness, the ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says the advice is unasked, and `blwuzor` says the sake is Azozon's own:
 
 > `zazozon vezuyol thawethem blwuzor.`
 >
@@ -589,7 +589,7 @@ English *should* and *ought to* give advice, and advice names a sake: what the a
 >
 > "Azozon ought not to talk; it would hurt their sense of connection." (unasked advice)
 
-With **`tho`** in place of `the`, the sake word reports why someone does the act, which is English *has to* for a reason. The holder `theyomazozon` says the motive is Azozon's and that you gather it from clues:
+With **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** in place of `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}, the sake word reports why someone does the act, which is English *has to* for a reason. The holder `theyomazozon` says the motive is Azozon's and that you gather it from clues:
 
 > `zazozon vezuyol thawethom theyomazozon.`
 >
@@ -658,7 +658,7 @@ Here is one sentence with WANT and with DECISION. With PLAN in that place it is 
 >
 > "I intend to walk; the details are open."
 
-*Tries to* is **`howam`**. With the ending `-r`, `howar` is giving it a try:
+*Tries to* is **`howam`**. With the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `howar` is giving it a try:
 
 > `zazozon howam vowurol.`
 >
