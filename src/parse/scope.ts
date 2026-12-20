@@ -14,6 +14,7 @@
 import { invariant } from "../assert.js";
 import { codeInventory } from "./word-codes.js";
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { markerJob } from "./number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
@@ -147,7 +148,8 @@ export const isActFrameKey = (key: string): boolean => ACT_FRAME_KEYS.has(key);
  * Which member of a family a frame is, where a pair row tells members apart. `repeat`: either word of a doubled act
  * word (more-turn-words.md#doubled-act).
  */
-export type FrameMember = "channel" | "may" | "number" | "residue" | "former" | "repeat";
+/** A frame's member tag; `handCount` is a stance number with the rank marker, `th#N` (evidentiality.md#hand-depth). */
+export type FrameMember = "channel" | "may" | "number" | "handCount" | "residue" | "former" | "repeat";
 
 /** One whole-clause frame of a clause: its family, its classification key, and the word that carries it. */
 export type ScopeFrame = {
@@ -310,6 +312,11 @@ export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
 }
 
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
+/** A stance number with the rank marker (`th#N`), the hand count; with no tables, never. */
+function isHandCount(word: LexWord, tables: ClassifyTables | undefined): boolean {
+  return !!tables && word.family.kind === "number" && markerJob(word.family.stem.marker, tables.inventory) === "rank";
+}
+
 function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
   const word = unit.word;
   const family = word.family;
@@ -345,7 +352,8 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
       break;
     case "number":
       // A numeric prefix on `/th/` is a stance word built on its root (tone-marks.md#speech-manner), not a number.
-      if (pos === "th") found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, "number");
+      // A rank marker on it counts the hands a claim passed through (evidentiality.md#hand-depth).
+      if (pos === "th") found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, isHandCount(word, tables) ? "handCount" : "number");
       break;
     case "ordinary":
       found = pos === "th" && family.kind === "content" ? frame("slot:th", word) : undefined;

@@ -218,7 +218,7 @@ const MEMBER_NAMES: Record<string, string> = {
 };
 
 /** The learner name of the other side of a case against one member of a family (`MemberCase.member`). */
-const CASE_MEMBER_NAMES: Partial<Record<FrameMember, string>> = { number: "a hand count" };
+const CASE_MEMBER_NAMES: Partial<Record<FrameMember, string>> = { handCount: "a hand count" };
 
 /** The other side of a member case: the one member it names, or its whole family. */
 function caseOtherName(c: { with: FrameFamily; member?: FrameMember }): string {
