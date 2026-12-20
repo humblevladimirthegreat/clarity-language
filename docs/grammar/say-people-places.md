@@ -11,11 +11,11 @@ Recipes for English *about* and *as for*, *whose*, *different from*, official ti
 ## Talking about someone {#someone}
 
 ### About and as for (`hehugom`) {#as-for}
-<!-- Agent summary: `hehugom` + `bl-` X right after it. After a verb of saying, knowing or making = *about X*, what the act is about (`zazozon vezuyol hehugom blalazun.`). With any other verb = *as for X*; the rest keeps its free order (`hehugom blazozon zalazun dogozel vayebel.`). A thing about X: `gehugom` + `bl-` right after the noun, an of relation (`zazozon danal gehugom blalazun vayebel.` = sees a book about Alazun). Covers one sentence; the talk's topic from here on is `xazozon`. -->
+<!-- Agent summary: `hehugom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} X right after it. After a verb of saying, knowing or making = *about X*, what the act is about (`zazozon vezuyol hehugom blalazun.`). With any other verb = *as for X*; the rest keeps its free order (`hehugom blazozon zalazun dogozel vayebel.`). A thing about X: `gehugom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after the noun, an of relation (`zazozon danal gehugom blalazun vayebel.` = sees a book about Alazun). Covers one sentence; the talk's topic from here on is `xazozon`. -->
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Extra nouns](/clause#extra-nouns) · [Of relations](/of-relations#of-relations)
 
-English *about X*, *regarding X* and *as for X* say what a sentence concerns, even when X is not its subject or object. In Ageben, write **`hehugom`** *about* in `/h/` and put X in a `bl-` word right after it (cue: same root as `ehugol` *hash*: a hashtag marks what a post is about). How the pair reads depends on the verb. With a verb of saying, knowing or making, it is what the act is about, so after *talk* `hehugom blalazun` is *about Alazun*:
+English *about X*, *regarding X* and *as for X* say what a sentence concerns, even when X is not its subject or object. In Ageben, write **`hehugom`** *about* in `/h/` and put X in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it (cue: same root as `ehugol` *hash*: a hashtag marks what a post is about). How the pair reads depends on the verb. With a verb of saying, knowing or making, it is what the act is about, so after *talk* `hehugom blalazun` is *about Alazun*:
 
 > `zazozon vezuyol hehugom blalazun.`
 >
@@ -31,7 +31,7 @@ With any other verb, the same two words read as *as for*, and the rest of the se
 >
 > "As for Azozon, Alazun sees a cat."
 
-A thing can be about X too, as in *a book about Alazun*. For that, put the same root on `/ɡ/` right after the noun: **`gehugom`** + a `bl-` word, one of the [of relations](/of-relations#of-relations).
+A thing can be about X too, as in *a book about Alazun*. For that, put the same root on `/ɡ/` right after the noun: **`gehugom`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, one of the [of relations](/of-relations#of-relations).
 
 > `zazozon danal gehugom blalazun vayebel.`
 >
@@ -43,11 +43,11 @@ A thing can be about X too, as in *a book about Alazun*. For that, put the same 
 
 ### Which noun, with resume and kinds
 <a id="which-noun-intermediate"></a>
-<!-- Agent summary: *who / that / which* → two sentences: name the noun, then resume it with `-r` (`zagayul vehohel. zazozon vezuyol bagayur.`). Place, tool or *of* relation on the noun → extra-noun hook or hosted `/ɡ/` + `/b/`. One-place role → role compound on `/ɡ/`, non-resume ending (`zazozon dagayul gwuzehohel vayebel.` = a guard who sits); reach `u` = no claim about how often, reach `o` = practiced role (`gwozeduyol`); `-r` on the compound = this instance, not the occupation. Noun mid-act → plain event root on `/ɡ/` (`gowurol`). *Whose* → `om` + the resumed person in the second sentence (`zagayul vehohel. zodozel om blagayur veruvol.`); `gegunum` when the point is legal ownership. *Who* that picks out which one → the above; *who* that only adds information → aside `g(…)` right after the noun (`zazozon g(zazozor vowurol) vozuyel.`). `gehohel` = chair / position, not sitting. -->
+<!-- Agent summary: *who / that / which* → two sentences: name the noun, then resume it with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zagayul vehohel. zazozon vezuyol bagayur.`). Place, tool or *of* relation on the noun → extra-noun hook or hosted `/ɡ/` + `/b/`. One-place role → role compound on `/ɡ/`, non-resume ending (`zazozon dagayul gwuzehohel vayebel.` = a guard who sits); reach `u`{data-form=form.vowelSeries.close} = no claim about how often, reach `o`{data-form=form.vowelSeries.back} = practiced role (`gwozeduyol`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the compound = this instance, not the occupation. Noun mid-act → plain event root on `/ɡ/` (`gowurol`). *Whose* → `om` + the resumed person in the second sentence (`zagayul vehohel. zodozel om blagayur veruvol.`); `gegunum` when the point is legal ownership. *Who* that picks out which one → the above; *who* that only adds information → aside `g(…)` right after the noun (`zazozon g(zazozor vowurol) vozuyel.`). `gehohel` = chair / position, not sitting. -->
 
 **Needs:** [Which person or thing](/dependents#which-noun) · [Resume](/pronouns#resume-r) · [Role compounds](/roles#role-compounds) · [Asides](/spans#asides-th)
 
-English *who*, *that* and *which* pick out a noun with a clause inside the sentence. Ageben uses two sentences, as at Beginner. Name the noun in the first, then point back at it in the second with [resume `-r`](/pronouns#resume-r), so the second sentence says more about that same noun.
+English *who*, *that* and *which* pick out a noun with a clause inside the sentence. Ageben uses two sentences, as at Beginner. Name the noun in the first, then point back at it in the second with [resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/pronouns#resume-r), so the second sentence says more about that same noun.
 
 > `zagayul vehohel. zazozon vezuyol bagayur.`
 >
@@ -69,7 +69,7 @@ Some English clauses on a noun don't need the second sentence. A place, a tool o
 >
 > "Azozon sees a guard who sits."
 
-The reach vowel in `gwuzehohel` is `u`, which makes no claim about how often the guard sits. Use reach `o` for a practiced role (*a teacher*), the same pattern as *is a teacher*: `gwozeduyol`. Resume `-r` on the compound is *this instance* (*the one teaching*), not the occupation. A noun in the middle of an act (*a fighting guard*) takes neither vowel: it is the plain event root on `/ɡ/` ([in progress](/predication#in-progress)), as `gowurol` is in *Azozon is walking*.
+The reach vowel in `gwuzehohel` is `u`{data-form=form.vowelSeries.close}, which makes no claim about how often the guard sits. Use reach `o`{data-form=form.vowelSeries.back} for a practiced role (*a teacher*), the same pattern as *is a teacher*: `gwozeduyol`. Resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the compound is *this instance* (*the one teaching*), not the occupation. A noun in the middle of an act (*a fighting guard*) takes neither vowel: it is the plain event root on `/ɡ/` ([in progress](/predication#in-progress)), as `gowurol` is in *Azozon is walking*.
 
 For English *whose*, use the [whose hook **`om`**](/social-ties#genitive), which says a thing is in someone's use. Name the person in the first sentence, then resume that person after `om` in the second. Use **`gegunum`** instead when the point is that the guard legally owns it.
 
@@ -81,7 +81,7 @@ For English *whose*, use the [whose hook **`om`**](/social-ties#genitive), which
 
 English can say this in one sentence: *The guard whose dog runs sits.*
 
-With `gegunum`, the owner goes in a `bl-` word right after it:
+With `gegunum`, the owner goes in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it:
 
 > `zagayul vehohel. zodozel gegunum blagayur veruvol.`
 >
@@ -100,11 +100,11 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 **Compare with:** ordinary `gehohel` is *chair* / *position* as a property, not *sitting*: the root's everyday sense is a chair, not an event, so it has no [in-progress](/predication#in-progress) reading. For *sitting*, use the role word `gwuzehohel`. [Restrictors](/restrictors) say when a *claim* counts (*never*, *only when it rains*), not which noun. Two hosted `/ɡ/` + `/b/` pairs on the *same* first noun still need another sentence ([complex chaining](/longer-chains#complex-chaining)).
 
 ### Stacked owners (*Azozon's dog's bone*) {#stacked-owners}
-<!-- Agent summary: Stacked possessives → one `om`, every owner a `bl-` word, closed by the route join `baol`. Nearest owner first: the first `bl-` word uses the host, each later `bl-` word keeps the one before it (`zobol om blodozel blazozon baol` = Azozon's dog's bone). Set join in the same slot (`om blodozel blazozon bal`) = both use the bone directly. -->
+<!-- Agent summary: Stacked possessives → one `om`, every owner a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, closed by the route join `baol`. Nearest owner first: the first `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word uses the host, each later `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps the one before it (`zobol om blodozel blazozon baol` = Azozon's dog's bone). Set join in the same slot (`om blodozel blazozon bal`) = both use the bone directly. -->
 
-**Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`](/rank-joins#route-ao)
+**Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`{data-form=parser.RANK_SERIES.inOrder}](/rank-joins#route-ao)
 
-When English stacks possessives, keep one **`om`** and list every owner as a `bl-` word, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `bl-` word uses the host (the noun right before `om`), and each later `bl-` word keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
+When English stacks possessives, keep one **`om`** and list every owner as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word uses the host (the noun right before `om`), and each later `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
 
 > `zobol om blodozel blazozon baol`
 >
@@ -115,11 +115,11 @@ When English stacks possessives, keep one **`om`** and list every owner as a `bl
 **Compare with:** a set join in the same slot (`om blodozel blazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
 
 ### *The day when …* {#day-when}
-<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al blohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
+<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al blohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Resume](/pronouns#resume-r) · [Extra noun](/hooks#extra-noun) · [When?](/fill-ask-jobs#when)
 
-English *the day when …* and *the place where …* take two sentences in Ageben. Name the time or place in the first. For a time, point back at it with resume `-r` in `/h/`, the role that names an occasion, so `hazuror` here is *on that day*:
+English *the day when …* and *the place where …* take two sentences in Ageben. Name the time or place in the first. For a time, point back at it with resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in `/h/`, the role that names an occasion, so `hazuror` here is *on that day*:
 
 > `zalazun dazurom vayebel. zazozon vowurol hazuror.`
 >
@@ -138,7 +138,7 @@ A place never goes on `/h/`. Point back at it in `/b/`, after the hook that says
 ### Different from {#different}
 <!-- Agent summary: *unlike* / *different from* → likeness `gewem` + model in `/b/`, closed by the negating join `gul`: the match to the model is denied (`zazozon gewem blalazun gul.`). Without `gul`, `gewem blalazun` = similar to Alazun. -->
 
-**Needs:** [Likeness](/relations#likeness) · [Negation `u`](/joins#negation-u)
+**Needs:** [Likeness](/relations#likeness) · [Negation `u`{data-form=parser.JOIN_SERIES.not}](/joins#negation-u)
 
 English *unlike* and *different from* deny a likeness. Start with [likeness](/relations#likeness) **`gewem`** and the model in `/b/`: by itself, `gewem blalazun` is *similar to Alazun*. Then close it with a negating join **`gul`**, and the match to the model is denied:
 
@@ -149,11 +149,11 @@ English *unlike* and *different from* deny a likeness. Start with [likeness](/re
 > "Azozon is different from Alazun."
 
 ### *What someone did* {#free-relative-what}
-<!-- Agent summary: *what* naming the thing an event happened to → state the event, then point back at its undergoer: role compound with reach `u`, part `d`, the verb's stem, `-r` (`zazozon varuyol. zalazun dwudaruyor vayebel.` = Alazun sees what Azozon writes). Keep the two verbs different: `-r` points at the latest matching event. `dar` = something new and unnamed, not the thing from an event already said. -->
+<!-- Agent summary: *what* naming the thing an event happened to → state the event, then point back at its undergoer: role compound with reach `u`{data-form=form.vowelSeries.close}, part `d`{data-form=form.roleLetter.object}, the verb's stem, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon varuyol. zalazun dwudaruyor vayebel.` = Alazun sees what Azozon writes). Keep the two verbs different: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points at the latest matching event. `dar` = something new and unnamed, not the thing from an event already said. -->
 
-**Needs:** [The undergoer (`d`)](/roles#the-undergoer-d) · [This instance (`-r`)](/roles#this-instance-r)
+**Needs:** [The undergoer (`d`{data-form=form.roleLetter.object})](/roles#the-undergoer-d) · [This instance (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume})](/roles#this-instance-r)
 
-English *what* in *Alazun sees what Azozon writes* names the thing an event happened to, with no noun for it. State that event first. Then point back at its undergoer with a role compound: reach `u`, part `d`, the verb's stem and `-r`, so `dwudaruyor` is *the thing written*.
+English *what* in *Alazun sees what Azozon writes* names the thing an event happened to, with no noun for it. State that event first. Then point back at its undergoer with a role compound: reach `u`{data-form=form.vowelSeries.close}, part `d`{data-form=form.roleLetter.object}, the verb's stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, so `dwudaruyor` is *the thing written*.
 
 > `zazozon varuyol. zalazun dwudaruyor vayebel.`
 >
@@ -161,16 +161,16 @@ English *what* in *Alazun sees what Azozon writes* names the thing an event happ
 >
 > "Alazun sees what Azozon writes."
 
-Keep the two verbs different, because `-r` points at the latest matching event: `zalazun vayebel dwudayeber` would point at Alazun's own seeing.
+Keep the two verbs different, because `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points at the latest matching event: `zalazun vayebel dwudayeber` would point at Alazun's own seeing.
 
 **Compare with:** `dar` is *something* (a new, unnamed thing), not the thing from an event already said.
 
 ### *Someone's act* (*Azozon's walk*) {#someones-act}
-<!-- Agent summary: *'s* on an act → not `om` (things in someone's use). Say the act as a sentence, then resume its verb root with `-r` (`zazozon vowurol. zalazun dowuror vayebel.` = Alazun sees Azozon's walk). Act denied with `vul` → the resume points at the act as denied, the not-doing (`zazozon dalazun vevum vul. zevur gubedem.`). A thing that only comes from B → origin `gaham` + `/b/` (`zalazun dadowel gaham bladoralx vebal.` = hears the sound of the drums). -->
+<!-- Agent summary: *'s* on an act → not `om` (things in someone's use). Say the act as a sentence, then resume its verb root with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun dowuror vayebel.` = Alazun sees Azozon's walk). Act denied with `vul` → the resume points at the act as denied, the not-doing (`zazozon dalazun vevum vul. zevur gubedem.`). A thing that only comes from B → origin `gaham` + `/b/` (`zalazun dadowel gaham bladoralx vebal.` = hears the sound of the drums). -->
 
 **Needs:** [Which person or thing](/dependents#which-noun) · [Resume](/pronouns#resume-r) · [Of relations](/of-relations#of-relations) · [Negation](/joins#negation-u)
 
-English *'s* on an act (*Azozon's walk*, *the monkey's tricks*) names who did it. The whose hook `om` is for things in someone's use, and an act isn't one, so it doesn't fit here. Say the act as its own sentence first, then resume its verb root with `-r` in the next sentence, which reads as *that walk*:
+English *'s* on an act (*Azozon's walk*, *the monkey's tricks*) names who did it. The whose hook `om` is for things in someone's use, and an act isn't one, so it doesn't fit here. Say the act as its own sentence first, then resume its verb root with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the next sentence, which reads as *that walk*:
 
 > `zazozon vowurol. zalazun dowuror vayebel.`
 >
@@ -195,11 +195,11 @@ When the thing only comes *from* the other noun (*the sound of the drums*), use 
 > "Alazun hears the sound of the drums."
 
 ### Named handles {#named-handles}
-<!-- Agent summary: Long official title → handle = one published root + `-n`, used like any proper name, first mention included (`zanan vezuyol.`); the default. Long title = hyphenated name, full legal / ceremonial name (`zanaxalazun`). Initials = each title root's first consonant as a letter code (`z@_nl`). Resume: whole stem + `-r` (`zanar`). A mention is the word, not the office; a foreign code is a letter code when Ageben has all its letters (`z_v16`), else an opaque span. -->
+<!-- Agent summary: Long official title → handle = one published root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, used like any proper name, first mention included (`zanan vezuyol.`); the default. Long title = hyphenated name, full legal / ceremonial name (`zanaxalazun`). Initials = each title root's first consonant as a letter code (`z@_nl`). Resume: whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zanar`). A mention is the word, not the office; a foreign code is a letter code when Ageben has all its letters (`z_v16`), else an opaque span. -->
 
-**Needs:** [Proper name `-n`](/proper-names#proper-name--n) · [Multipart names](/proper-names#multipart-names) · [Initials](/initials#initials)
+**Needs:** [Proper name `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}](/proper-names#proper-name--n) · [Multipart names](/proper-names#multipart-names) · [Initials](/initials#initials)
 
-A long official title (a bureau, an act, a titled group) may have a **handle**: one published root plus `-n`. Use the handle like any proper name, on first mention too:
+A long official title (a bureau, an act, a titled group) may have a **handle**: one published root plus `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Use the handle like any proper name, on first mention too:
 
 > `zanan vezuyol.`
 >
@@ -207,12 +207,12 @@ A long official title (a bureau, an act, a titled group) may have a **handle**: 
 >
 > "Anan announces." (Anan is an office, named here for the first time)
 
-The same office has two more names. The long title is a hyphenated name (`ROOT x ROOT` … + `-n`), for the full legal or ceremonial name. The initials take each title root's first consonant as a letter code, so `zanaxalazun` gives `z@_nl`. Use the handle by default.
+The same office has two more names. The long title is a hyphenated name (`ROOT x ROOT` … + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}), for the full legal or ceremonial name. The initials take each title root's first consonant as a letter code, so `zanaxalazun` gives `z@_nl`. Use the handle by default.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `zanan` | handle: one root + `-n` | default talk, including first mention |
-| `zanaxalazun` | long title: hyphenated name (`ROOT x ROOT` … + `-n`) | full legal / ceremonial name of the same office |
+| `zanan` | handle: one root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | default talk, including first mention |
+| `zanaxalazun` | long title: hyphenated name (`ROOT x ROOT` … + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) | full legal / ceremonial name of the same office |
 | `z@_nl` | initials: each title root's first consonant, as a letter code | short name of the same office, like *FBI* |
 
 > `zanaxalazun`
@@ -221,14 +221,14 @@ The same office has two more names. The long title is a hyphenated name (`ROOT x
 >
 > "Book-Courage" (the office's full title)
 
-Resume the handle like any name: its whole stem + `-r` (`zanar`).
+Resume the handle like any name: its whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zanar`).
 
 **Compare with:** a [mention](/spans-as-words#mention) is the *word* (`glegol z[ana]` = *the word “ana”*). A foreign code whose letters all have Ageben letters is a native [letter code](/number-markers#letter-codes) (`z_v16` *F-16*); one with a letter Ageben lacks stays an opaque span (<code>z@&lt;FBI&gt;</code>).
 
 ### An English name as Ageben {#english-name}
-<!-- Agent summary: Place with a published root → that root as a name (`zalazun dazabanan vayebel.` = Alazun sees Japan). A person's English name → a published root picked as a name, a respelling that follows the English sound (lexicon respell), or an opaque span that keeps the letters. A learner's name in the examples is a published root + `-n`, not a respelling. -->
+<!-- Agent summary: Place with a published root → that root as a name (`zalazun dazabanan vayebel.` = Alazun sees Japan). A person's English name → a published root picked as a name, a respelling that follows the English sound (lexicon respell), or an opaque span that keeps the letters. A learner's name in the examples is a published root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, not a respelling. -->
 
-**Needs:** [Named `-n`](/word-endings#named-n-beginner) · [Countries](/proper-names#countries-traditions) · [Opaque](/spans#loans) · [Respell](lexicon.md#respell)
+**Needs:** [Named `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}](/word-endings#named-n-beginner) · [Countries](/proper-names#countries-traditions) · [Opaque](/spans#loans) · [Respell](lexicon.md#respell)
 
 A place like *Japan* already has a published root, so write `azabanan`. A person's name like *Sam* can go three ways: a published root you pick as a name, a respelling that follows the English sound, or a span that keeps the original letters.
 
@@ -246,14 +246,14 @@ To keep *Sam* as English spelling, write the span. To see the Ageben sound-spell
 >
 > "Sam walks."
 
-**Compare with:** a learner’s name in the examples is a published root plus `-n`, chosen on [word endings](/word-endings#named-n-beginner), not a respelling of their English name.
+**Compare with:** a learner’s name in the examples is a published root plus `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, chosen on [word endings](/word-endings#named-n-beginner), not a respelling of their English name.
 
 ### Who does it: *student*, *singer*, *manager* {#agent-nouns}
-<!-- Agent summary: Person named by what they do → person letter + `w` + reach + part + event root + ending. Reach `o` = practiced role (`zwozozuyel` a singer; on `/ɡ/` `gwozozuyel` = is one); reach `u` = one event is enough (`zwuzozuyel` someone who sings; `zwuzevuyol` winner). Part `z` doer; `d` the one acted on (`zwudunal` candidate, `zwudenemul` victim); `b` the extra `/b/` party (`zwobaralomuyal` employer, `zwubehal` customer). The stem takes the root's verb sense, even when the root as a plain noun names a thing (`zayebel` an eye → `zwuzayebel` someone who sees); one stem often covers several English jobs. Plural `-x` (`zwuzebalx`). Job noun goes in the stem (`zwozodozexowurol` a dog walker). *As a teacher* = `hwozeduyol`; `hwuozeduyol` = not as a teacher; *like a teacher* = likeness (`hewem blwozeduyol`). *Boss* → tie form (`zalazun gegobom blazozon`). -->
+<!-- Agent summary: Person named by what they do → person letter + `w`{data-form=form.wordMark.roleMarker} + reach + part + event root + ending. Reach `o`{data-form=form.vowelSeries.back} = practiced role (`zwozozuyel` a singer; on `/ɡ/` `gwozozuyel` = is one); reach `u`{data-form=form.vowelSeries.close} = one event is enough (`zwuzozuyel` someone who sings; `zwuzevuyol` winner). Part `z`{data-form=form.roleLetter.subject} doer; `d`{data-form=form.roleLetter.object} the one acted on (`zwudunal` candidate, `zwudenemul` victim); `b`{data-form=form.roleLetter.extraNoun} the extra `/b/` party (`zwobaralomuyal` employer, `zwubehal` customer). The stem takes the root's verb sense, even when the root as a plain noun names a thing (`zayebel` an eye → `zwuzayebel` someone who sees); one stem often covers several English jobs. Plural `-x`{data-form=form.pluralMark.plural} (`zwuzebalx`). Job noun goes in the stem (`zwozodozexowurol` a dog walker). *As a teacher* = `hwozeduyol`; `hwuozeduyol` = not as a teacher; *like a teacher* = likeness (`hewem blwozeduyol`). *Boss* → tie form (`zalazun gegobom blazozon`). -->
 
 **Needs:** [Role compounds (the doer)](/roles#role-compounds) · [One time or a practice](/roles#one-time-or-a-practice) · [Saying someone is a teacher](/roles#saying-someone-is-a-teacher) · [Acting as](/role-parts#acting-as)
 
-English names a person by what they usually do (*a singer*, *a manager*). Ageben builds that noun from the event root: a person or thing letter, `w`, the practiced-role reach `o`, the doer `z`, the root, then the ending ([one time or a practice](/roles#one-time-or-a-practice)). So `zwozozuyel` is *a singer*, from `ozuyel` *sing*, and on `/ɡ/` (`gwozozuyel`) it says someone is one. With reach `u`, one act is enough: `zwuzozuyel` is only *someone who sings*.
+English names a person by what they usually do (*a singer*, *a manager*). Ageben builds that noun from the event root: a person or thing letter, `w`{data-form=form.wordMark.roleMarker}, the practiced-role reach `o`{data-form=form.vowelSeries.back}, the doer `z`{data-form=form.roleLetter.subject}, the root, then the ending ([one time or a practice](/roles#one-time-or-a-practice)). So `zwozozuyel` is *a singer*, from `ozuyel` *sing*, and on `/ɡ/` (`gwozozuyel`) it says someone is one. With reach `u`{data-form=form.vowelSeries.close}, one act is enough: `zwuzozuyel` is only *someone who sings*.
 
 > `zwozeluyol varuyol.`
 >
@@ -320,9 +320,9 @@ The stem takes the root's verb sense, even when the same root as a plain noun na
 | `zwubehal` | *customer* / *purchaser* (the other party of a trade) | `ehal` *currency-exchange* |
 | `zwubabulom` | *host* (the other party of a hospitality tie) | `abulom` *hospitality* |
 
-The three letters after the first letter sort the table. Most rows have `woz`, the practiced doer. A smaller group has `wuz`, the doer in one event: *participant*, *voter*, *witness*, *player*, *competitor*, *winner*, *immigrant*, *audience*, *tourist*, *owner* and *passenger*. Those name a part in one event, so reach `u` is enough.
+The three letters after the first letter sort the table. Most rows have `woz`{data-form=form.wordMark.roleMarker+form.vowelSeries.back+form.roleLetter.subject}, the practiced doer. A smaller group has `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, the doer in one event: *participant*, *voter*, *witness*, *player*, *competitor*, *winner*, *immigrant*, *audience*, *tourist*, *owner* and *passenger*. Those name a part in one event, so reach `u`{data-form=form.vowelSeries.close} is enough.
 
-The other four rows name someone who isn't the doer. Part `b` is the extra `/b/` party: *employer*, *customer* and *host*. Part `d` is the one acted on: `zwudunal` is *a candidate* (the one voted for), and `zwudenemul` is *a victim* (the one harmed). A plural audience or staff takes plural `-x` (`zwuzebalx`).
+The other four rows name someone who isn't the doer. Part `b`{data-form=form.roleLetter.extraNoun} is the extra `/b/` party: *employer*, *customer* and *host*. Part `d`{data-form=form.roleLetter.object} is the one acted on: `zwudunal` is *a candidate* (the one voted for), and `zwudenemul` is *a victim* (the one harmed). A plural audience or staff takes plural `-x`{data-form=form.pluralMark.plural} (`zwuzebalx`).
 
 A noun that specifies the job goes in the stem: `zwozodozexowurol` is *a dog walker*. The noun's part in the job is as open as in English.
 
@@ -335,11 +335,11 @@ English *as a teacher, I …* puts the practiced-role compound on `/h/`: `hwozed
 **Compare with:** for *boss* or *chief*, the tie form names whom they lead: `zalazun gegobom blazozon` is *Alazun is Azozon's boss* ([social relations](/social-ties#social-relations)).
 
 ### Kin words {#kin-words}
-<!-- Agent summary: Kin word = `zeyel` + `gemugel` male / `guvugel` female + kin number + `bl-` person the tie is from, right after the number (`zeyel guvugel growamol blazozon` = Azozon's sister). Kin numbers: `growubal` parents, `growamol` siblings, `growabal` children, `growadol` grandchildren. Aunt, grandmother → two ties chained (`zeyel guvugel growamol bleyel growubal blazozon`); uncle, grandfather → `gemugel`. Sibling → no sex adjective (`zalazun growamol blazozon`). Birth order → digit forms (`g#1e0 blazozon` eldest sibling, `g#-1e0 blazozon` youngest, `zohoyol g#2e1 blazozon` 2nd child). -->
+<!-- Agent summary: Kin word = `zeyel` + `gemugel` male / `guvugel` female + kin number + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person the tie is from, right after the number (`zeyel guvugel growamol blazozon` = Azozon's sister). Kin numbers: `growubal` parents, `growamol` siblings, `growabal` children, `growadol` grandchildren. Aunt, grandmother → two ties chained (`zeyel guvugel growamol bleyel growubal blazozon`); uncle, grandfather → `gemugel`. Sibling → no sex adjective (`zalazun growamol blazozon`). Birth order → digit forms (`g#1e0 blazozon` eldest sibling, `g#-1e0 blazozon` youngest, `zohoyol g#2e1 blazozon` 2nd child). -->
 
 **Needs:** [Kin](/generations#kin-generations) · [Adjectives `/ɡ/`](/clause#adjectives-ɡ)
 
-English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family tree and a sex. Ageben says the layer with the kin number and the sex with **`gemugel`** *male* or **`guvugel`** *female*, after `zeyel` *person*. Put the person the tie is from in a `bl-` word right after the number.
+English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family tree and a sex. Ageben says the layer with the kin number and the sex with **`gemugel`** *male* or **`guvugel`** *female*, after `zeyel` *person*. Put the person the tie is from in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number.
 
 > `zeyel guvugel growamol blazozon`
 >
@@ -425,13 +425,13 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 *Sale*, *purchase* and *trade* name the same swap as a noun. Say it as the sentence, then [point back](/pronouns#resume-r) to it.
 
 ### Give, get, lend, earn, owe {#give-get}
-<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-` (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
+<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
 
-**Needs:** [The extra `/b/` party (`o`)](/roles#role-compounds) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
+**Needs:** [The extra `/b/` party (`o`{data-form=none})](/roles#role-compounds) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
 
 English *give*, *get*, *receive*, *provide*, *lend* and *borrow* are several views of one handing-over. Ageben has one giving verb, `vewal` (*present*), and the view comes from where you put the people. The thing goes in `/d/`, and the one who gets it goes in plain `/b/` after the verb ([recipient](/clause#extra-nouns)). That one sentence is both *give* and *get*.
 
-To name the parties from the verb itself, use the [role compounds](/roles#role-compounds): **`zwuzewal`** is the giver (*supplier*, *provider*) and **`zwubewal`** is the recipient (*receiver*). `-r` (`zwubewar`) is *this* recipient of the latest giving. *Lend* and *borrow* work the same way on `vageral` (*credit*, with the *lend* sense): the borrower is the recipient.
+To name the parties from the verb itself, use the [role compounds](/roles#role-compounds): **`zwuzewal`** is the giver (*supplier*, *provider*) and **`zwubewal`** is the recipient (*receiver*). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zwubewar`) is *this* recipient of the latest giving. *Lend* and *borrow* work the same way on `vageral` (*credit*, with the *lend* sense): the borrower is the recipient.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -450,7 +450,7 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 
 *Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
 
-*Contribute to* as *be part of the cause* isn't a giving at all: it is the *because* hinge with the share ending `-r`, `thahur` ([fault](/fault#fault)).
+*Contribute to* as *be part of the cause* isn't a giving at all: it is the *because* hinge with the share ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `thahur` ([fault](/fault#fault)).
 
 > `zazozon danal vewal balazun.`
 >
@@ -545,7 +545,7 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 | English | Ageben | Reading |
 |---------|--------|---------|
 | *piece* / *fragment* / *feature* | `zohowel gobom blohahal.` | a part of the whole |
-| *cluster* / *bunch* | the kind with `-x`: `zodozelx` | a set here ([group words](say-amounts.md#group-words)) |
+| *cluster* / *bunch* | the kind with `-x`{data-form=form.pluralMark.plural}: `zodozelx` | a set here ([group words](say-amounts.md#group-words)) |
 | *species* / *kind* (the category) | `zalenem` | classification |
 | *the dodo* / *the wolf* (the species itself) | `zuan gedozel` | [the kind itself](/universals-domains#kind-reference) |
 | *gender* / *sex* (the category) | `zuvugem zemugem zam` | the open pair female, male |
@@ -694,11 +694,11 @@ A *bid* or *offer* is the giving verb with the price in `/d/` and the thing it i
 > "Azozon cuts the book down."
 
 ### Contribution, acquisition, murder, comparison and other act nouns {#act-nouns}
-<!-- Agent summary: Act noun → by what it names. The act itself: verb stem on a thing letter, no `w`, no part consonant (`zewal` a giving). The thing the act happens to: role compound with part `d` (`zwudewal`). An act already said: resume it with `-r` (`zalazun danal vewal bazozon. zazozon dewar vayebel.` = sees that giving; `dwudewar` = what it passed on). Wrongness or pattern = the hinge or label on the act, not a different noun (`zalazun vuzobul thahul blarl zazozon vagevul.` murder; `zenumuthal` a tendency; `zwazenumul` liar). *Compare A with B* → `vezem` (`zazozon dalazun vezem bahelan.`); a ranking is the rank join, not `vezem`. -->
+<!-- Agent summary: Act noun → by what it names. The act itself: verb stem on a thing letter, no `w`{data-form=form.wordMark.roleMarker}, no part consonant (`zewal` a giving). The thing the act happens to: role compound with part `d`{data-form=form.roleLetter.object} (`zwudewal`). An act already said: resume it with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zalazun danal vewal bazozon. zazozon dewar vayebel.` = sees that giving; `dwudewar` = what it passed on). Wrongness or pattern = the hinge or label on the act, not a different noun (`zalazun vuzobul thahul blarl zazozon vagevul.` murder; `zenumuthal` a tendency; `zwazenumul` liar). *Compare A with B* → `vezem` (`zazozon dalazun vezem bahelan.`); a ranking is the rank join, not `vezem`. -->
 
 **Needs:** [The event itself](/roles#the-event-itself) · [Role compounds](/roles#role-compounds) · [Someone's act](#someones-act) · [Fault](/fault#fault) · [Label reach](/label-seams#reach-vowels) · [Proxy](/relations#proxy) · [Exchange](/relations#exchange)
 
-English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *comparison*). Ageben has no separate noun for them, and what you write depends on what the noun names. For the act itself, put the verb stem on a thing letter with no `w` and no part consonant: `zewal` is *a giving*. For the thing the act happens to, write the role compound with part `d`: `zwudewal`. For an act that was already said as a sentence, resume it with `-r`: `dewar`.
+English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *comparison*). Ageben has no separate noun for them, and what you write depends on what the noun names. For the act itself, put the verb stem on a thing letter with no `w`{data-form=form.wordMark.roleMarker} and no part consonant: `zewal` is *a giving*. For the thing the act happens to, write the role compound with part `d`{data-form=form.roleLetter.object}: `zwudewal`. For an act that was already said as a sentence, resume it with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `dewar`.
 
 A wrongness (*murder*) or a pattern (*tendency*) isn't a different noun. The wrongness is in the hinge, the word that names the link between two sentences, and the pattern is in the label on the act.
 
@@ -749,14 +749,14 @@ With `dwudewar` in place of `dewar`, Azozon would see what the giving passed on,
 >
 > "Azozon compares Alazun with Ahelan."
 
-**Compare with:** a ranking (*Azozon is more challenging than Alazun*) is the [rank join](/comparatives#comparatives), not `vezem`, which only sets two things side by side. *Acquisition* as a company buying another is [buy](#buy-sell). *Preference* as a general taste is a [sake](/for-a-sake#sake-preference); `zolamalugulol` names the one chosen. *Often* / *usually* is a [restrictor](/restrictors) (`huam`, `war`). A type across scenes is [label reach](/label-seams#reach-type) `tha`.
+**Compare with:** a ranking (*Azozon is more challenging than Alazun*) is the [rank join](/comparatives#comparatives), not `vezem`, which only sets two things side by side. *Acquisition* as a company buying another is [buy](#buy-sell). *Preference* as a general taste is a [sake](/for-a-sake#sake-preference); `zolamalugulol` names the one chosen. *Often* / *usually* is a [restrictor](/restrictors) (`huam`, `war`). A type across scenes is [label reach](/label-seams#reach-type) `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}.
 
 ### Fair, keep, public, ride, admit and other leftover senses {#leftover-senses}
-<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m` abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol blohazol.`), a bus trip = `vebaval`; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
+<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol blohazol.`), a bus trip = `vebaval`; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
 
 **Needs:** [Word endings](/word-endings#abstract-m) · [Join-relations](/join-relations#join-relations) · [Hooks](/hooks#extra-noun) · [Starting and stopping](say-reasons.md#phase-verbs)
 
-Some English words have a second or third sense that a published root already has as a synonym. Look the sense up first. Most of these need no new word, only the right ending (`-m` for the abstract sense, as in *fair* and *last*), or a relation word or hook that brings in a second noun (*public* with `gaen`, *ride* with `aol`).
+Some English words have a second or third sense that a published root already has as a synonym. Look the sense up first. Most of these need no new word, only the right ending (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for the abstract sense, as in *fair* and *last*), or a relation word or hook that brings in a second noun (*public* with `gaen`, *ride* with `aol`).
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -808,7 +808,7 @@ English *another dog* and *the other one* name something other than the ones you
 >
 > "Azozon sees another dog."
 
-Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Deny it for *different* and *differently*, closing the `gewem` phrase with **`gul`** and the `hewem` phrase with **`hul`**. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`. Put *completely*, `wuhuram`, before either one to say the match is exact, for *exactly like* and *just like*. The `-l` forms `hewel` / `gewel` say something else: the model is the only one, as in *like Alazun and no one else*.
+Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Deny it for *different* and *differently*, closing the `gewem` phrase with **`gul`** and the `hewem` phrase with **`hul`**. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`. Put *completely*, `wuhuram`, before either one to say the match is exact, for *exactly like* and *just like*. The `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} forms `hewel` / `gewel` say something else: the model is the only one, as in *like Alazun and no one else*.
 
 | English | Ageben |
 |---------|--------|
@@ -825,11 +825,11 @@ For *how much* they differ, use a [measured differential](say-amounts.md#measure
 ## Pointing back across roles {#pointing-back}
 
 ### *Himself*, *herself*, *themselves* {#reflexive}
-<!-- Agent summary: *himself / herself / itself / themself* = the subject's resume (role letter + whole stem + `-r`) in `/d/`: `zazozon dazozor vayebel.` = Azozon sees themself; no sex or number in the resume. `-x` on the subject and the resume = *themselves* (`zodozelx dodozerx vayebel.`); inclusive *we* `zayan` = *ourselves* (`zayan dayar vebal.`). A role pointer with `o` says the same: `zazozon dwuzor vayebel.` ≠ *each other*: join the people + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); a `/d/` resume there = that one person again (`zazozon zalazun zal dazozor vayebel.` = they see Azozon). -->
+<!-- Agent summary: *himself / herself / itself / themself* = the subject's resume (role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) in `/d/`: `zazozon dazozor vayebel.` = Azozon sees themself; no sex or number in the resume. `-x`{data-form=form.pluralMark.plural} on the subject and the resume = *themselves* (`zodozelx dodozerx vayebel.`); inclusive *we* `zayan` = *ourselves* (`zayan dayar vebal.`). A role pointer with `o`{data-form=form.letter.backVowel} says the same: `zazozon dwuzor vayebel.` ≠ *each other*: join the people + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); a `/d/` resume there = that one person again (`zazozon zalazun zal dazozor vayebel.` = they see Azozon). -->
 
 **Needs:** [Resume](/pronouns#resume-r)
 
-English *himself*, *herself*, *itself* and *themself* say the object is the same one as the subject. A resume is a role letter, the earlier word's whole stem and `-r`, and it means that same one again, so put the subject's resume in `/d/`. Ageben does not mark sex or number in the resume, so one form covers all four English words.
+English *himself*, *herself*, *itself* and *themself* say the object is the same one as the subject. A resume is a role letter, the earlier word's whole stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and it means that same one again, so put the subject's resume in `/d/`. Ageben does not mark sex or number in the resume, so one form covers all four English words.
 
 > `zazozon dazozor vayebel.`
 >
@@ -837,7 +837,7 @@ English *himself*, *herself*, *itself* and *themself* say the object is the same
 >
 > "Azozon sees themself."
 
-With plural `-x` on the subject and the resume it is *themselves*, and with the inclusive *we* (`zayan`) it is *ourselves*:
+With plural `-x`{data-form=form.pluralMark.plural} on the subject and the resume it is *themselves*, and with the inclusive *we* (`zayan`) it is *ourselves*:
 
 > `zodozelx dodozerx vayebel.`
 >
@@ -851,7 +851,7 @@ With plural `-x` on the subject and the resume it is *themselves*, and with the 
 >
 > "We hear ourselves." (you and I)
 
-A [role pointer](/pronouns#themself) with the vowel `o` is a second way to say it: `zazozon dwuzor vayebel.` is also *Azozon sees themself*.
+A [role pointer](/pronouns#themself) with the vowel `o`{data-form=form.letter.backVowel} is a second way to say it: `zazozon dwuzor vayebel.` is also *Azozon sees themself*.
 
 **Compare with:** *each other* is a different recipe. For *Azozon and Alazun see each other*, join the people and put `hewum` after the verb ([each other](/collectives#reciprocal)):
 
@@ -864,11 +864,11 @@ A [role pointer](/pronouns#themself) with the vowel `o` is a second way to say i
 A resume in `/d/` doesn't give that meaning. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again.
 
 ### Cross-role inventory {#cross-role-inventory}
-<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …*, a return that sets the topic in each of the first five tables (after a noun, that person or thing again; after a verb, adjective, `/w/` word or adverb, it as a thing). -->
+<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …*, a return that sets the topic in each of the first five tables (after a noun, that person or thing again; after a verb, adjective, `/w/` word or adverb, it as a thing). -->
 
 **Needs:** [Resume](/pronouns#resume-r) · [Resuming in a different role](/resume-sense#resuming-in-a-different-role)
 
-English points back from one role at a word said in another: *A dog walks. That walk is big.* In Ageben the word pointed back to is the **antecedent**, and the word that points back is the **pronoun**. The pronoun is a resume, the antecedent's whole stem with `-r`. To point back in another role, keep the stem and `-r` and write the new role letter in front.
+English points back from one role at a word said in another: *A dog walks. That walk is big.* In Ageben the word pointed back to is the **antecedent**, and the word that points back is the **pronoun**. The pronoun is a resume, the antecedent's whole stem with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. To point back in another role, keep the stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and write the new role letter in front.
 
 Compare *The dog is big* with *That walk is big* after the same first sentence. With the noun's stem, `zodozel vowurol. zodozer gelazem.` is *A dog walks. The dog is big.* With the verb's stem, the same `/z/` place holds the walk:
 
@@ -880,26 +880,26 @@ Compare *The dog is big* with *That walk is big* after the same first sentence. 
 
 A resume takes a word of its own kind with that stem when there is one, and reaches a word of another kind only when there is none ([cross-role recast](/resume-sense#resuming-in-a-different-role)). No noun in the first sentence has the stem `owuro`, so `zowuror` reaches the verb.
 
-Each table below starts from the antecedent's role, and its rows give the pronoun's role. The mechanism is the same `-r` in every row. Learn the rows by three patterns that run through the tables:
+Each table below starts from the antecedent's role, and its rows give the pronoun's role. The mechanism is the same `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in every row. Learn the rows by three patterns that run through the tables:
 
 - The row for the antecedent's own kind is the same thing again: *he* / *she* / *it* after a noun, *do so* after a verb, *such* after an adjective, *thus* after an adverb.
 - After a verb, an adjective, a `/w/` word or an adverb, the `/z/` `/d/` `/b/` row names it as a thing: *that action*, *that quality*, *that degree*, *that time* or *that manner*.
 - The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables it's an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables, and in each it sets the [topic](/topic#topic): the noun again, or the doing, quality, degree or manner as a thing.
 
 #### Antecedent was a noun (`/z/`, `/d/`, or `/b/`)
-<!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = the occasion it names, *then / on that day* (`zanurul gugowul. zalazun hanurur vemowul.`); a place = hook + `/b/` resume; `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
+<!-- Agent summary: noun antecedent + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = the occasion it names, *then / on that day* (`zanurul gugowul. zalazun hanurur vemowul.`); a place = hook + `/b/` resume; `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
 
 After a noun, a resume under `/z/`, `/d/` or `/b/` is the ordinary *he*, *she*, *it* or *they*. Under any other letter the same stem still points at that person or thing, in the role the letter names.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | ordinary 3rd-person slot | *he / she / it / they*; *that (one)* (`/b/` still follows the host relation) |
-| `/v/` … `-r` | the same action again, now involving that entity | *do the same to / with it* |
-| `/ɡ/` … `-r` | of that entity’s kind (not possession) | *of that kind* |
-| `/w/` … `-r` | degree or frame on a property of that entity | *that* degree / frame |
-| `/h/` … `-r` | the occasion that noun names, a time or a case | *then* / *on that day* (a place takes a hook and `/b/`: `al blohahar` *in that house*) |
-| `/y/` vocative … `-r` | address that entity | vocative |
-| `/x/` … `-r` | return: sets the [topic](/topic#topic) again | *Going back to subject X* |
+| `/z/` `/d/` `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | ordinary 3rd-person slot | *he / she / it / they*; *that (one)* (`/b/` still follows the host relation) |
+| `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the same action again, now involving that entity | *do the same to / with it* |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | of that entity’s kind (not possession) | *of that kind* |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | degree or frame on a property of that entity | *that* degree / frame |
+| `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the occasion that noun names, a time or a case | *then* / *on that day* (a place takes a hook and `/b/`: `al blohahar` *in that house*) |
+| `/y/` vocative … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | address that entity | vocative |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | return: sets the [topic](/topic#topic) again | *Going back to subject X* |
 
 Watch the `/ɡ/` row. In the third example below, `garower` after `zarowel` says the mic is of the radio's kind. It doesn't say that the mic belongs to the radio.
 
@@ -948,19 +948,19 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to Azozon, Azozon screams."
 
 #### Antecedent was a verb (`/v/`)
-<!-- Agent summary: verb antecedent + `-r`: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = in the middle of that same doing, as the one doing it, *is doing so* (`zodozel vowurol. zazozon gowuror.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = return, sets the topic: that doing as a thing (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
+<!-- Agent summary: verb antecedent + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = in the middle of that same doing, as the one doing it, *is doing so* (`zodozel vowurol. zazozon gowuror.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = return, sets the topic: that doing as a thing (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
 
 After a verb, the stem under `/v/` is *do so*, and under `/z/`, `/d/` or `/b/` it's the doing itself.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | the doing as a noun | *that action / event / doing* (not the agent/place/patient/recipient; use [role compounds](/roles#role-compounds)) |
-| `/v/` … `-r` | same action again | *do so* / *do that* |
-| `/ɡ/` … `-r` | in the middle of that same doing, as the one doing it | *is doing so* / *is doing that* |
-| `/w/` … `-r` | frame on an adjective about that doing | that frame |
-| `/h/` … `-r` | manner of acting | *by doing so* / *thereby* / *in that manner of acting* |
-| `/y/` … `-r` | vocative/interjection on that named act | *They did that?!* |
-| `/x/` … `-r` | return: sets the [topic](/topic#topic), that doing as a thing | *Going back to that (doing / event)* |
+| `/z/` `/d/` `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the doing as a noun | *that action / event / doing* (not the agent/place/patient/recipient; use [role compounds](/roles#role-compounds)) |
+| `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | same action again | *do so* / *do that* |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | in the middle of that same doing, as the one doing it | *is doing so* / *is doing that* |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | frame on an adjective about that doing | that frame |
+| `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | manner of acting | *by doing so* / *thereby* / *in that manner of acting* |
+| `/y/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | vocative/interjection on that named act | *They did that?!* |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | return: sets the [topic](/topic#topic), that doing as a thing | *Going back to that (doing / event)* |
 
 `zemowur` in the first example below is the muting, not the person who mutes. To name the doer, use a [role compound](/roles#role-compounds), one word that names a participant from an event: `zwuzemowul` is *someone who mutes*.
 
@@ -1011,19 +1011,19 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to the muting, Ahelan screams."
 
 #### Antecedent was an adjective (`/ɡ/`)
-<!-- Agent summary: adjective antecedent + `-r`: `/z/` `/d/` `/b/` = the property as a thing, *that quality*, not the one that has it (`zarowel gerulol. zalazun derulor vayebel.`; *the red one* = `zar` + the `/ɡ/` resume, `zarowel gerulol. zar gerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = return, sets the topic: that quality as a thing (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
+<!-- Agent summary: adjective antecedent + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `/z/` `/d/` `/b/` = the property as a thing, *that quality*, not the one that has it (`zarowel gerulol. zalazun derulor vayebel.`; *the red one* = `zar` + the `/ɡ/` resume, `zarowel gerulol. zar gerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = return, sets the topic: that quality as a thing (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
 
 After an adjective, the stem under `/ɡ/` is the same property again, and under another letter it's that property in the role the letter names.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | the property as a thing | *that quality* (*the … one* is `zar`, `dar` or `bar` + the `/ɡ/` resume) |
-| `/v/` … `-r` | act characterized by the property | *be/do that* |
-| `/ɡ/` … `-r` | same property again | *such* / *that* |
-| `/w/` … `-r` | degree of the property | *that* degree |
-| `/h/` … `-r` | manner from the property | *in that way* / *so* |
-| `/y/` … `-r` | named category as a call | *It was that?!* |
-| `/x/` … `-r` | return: sets the [topic](/topic#topic), that quality as a thing | *Going back to that (property / category)* |
+| `/z/` `/d/` `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the property as a thing | *that quality* (*the … one* is `zar`, `dar` or `bar` + the `/ɡ/` resume) |
+| `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | act characterized by the property | *be/do that* |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | same property again | *such* / *that* |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | degree of the property | *that* degree |
+| `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | manner from the property | *in that way* / *so* |
+| `/y/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | named category as a call | *It was that?!* |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | return: sets the [topic](/topic#topic), that quality as a thing | *Going back to that (property / category)* |
 
 The `/z/` `/d/` `/b/` row is the property itself, not the thing that has it. For *the red one*, write `zar` *something* and resume the adjective on `/ɡ/` ([the quiet one](/resume-sense#resuming-in-a-different-role)):
 
@@ -1078,18 +1078,18 @@ Examples:
 > "A radio is red. Alazun throws a punch. Going back to the redness, Azozon screams."
 
 #### Antecedent was an adjective extra (`/w/`)
-<!-- Agent summary: adjective extra = a `/w/` word, a detail such as a degree on the adjective right after it. `/w/` antecedent (here `welazem` *very*) + `-r`: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = return, sets the topic: that degree as a thing (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
+<!-- Agent summary: adjective extra = a `/w/` word, a detail such as a degree on the adjective right after it. `/w/` antecedent (here `welazem` *very*) + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = return, sets the topic: that degree as a thing (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
 
 An **adjective extra** is a `/w/` word: it adds a detail, such as a degree, to the adjective right after it ([extra detail on an adjective](/clause#adjective-detail-w)). The antecedent in these examples is `welazem` *very*. Its resume points back at that degree.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | the degree / scale / criterion as a thing | *that degree / scale / criterion* |
-| `/ɡ/` … `-r` | host property under that frame again | that property |
-| `/w/` … `-r` | the same degree word again | the same degree |
-| `/v/` `/h/` … `-r` | act or clause framed by that degree/criterion | framed doing / occasion |
-| `/y/` … `-r` | vocative on that frame | *In that manner?!* |
-| `/x/` … `-r` | return: sets the [topic](/topic#topic), that degree as a thing | *Going back to that (scale / criterion)* |
+| `/z/` `/d/` `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the degree / scale / criterion as a thing | *that degree / scale / criterion* |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | host property under that frame again | that property |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the same degree word again | the same degree |
+| `/v/` `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | act or clause framed by that degree/criterion | framed doing / occasion |
+| `/y/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | vocative on that frame | *In that manner?!* |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | return: sets the [topic](/topic#topic), that degree as a thing | *Going back to that (scale / criterion)* |
 
 Compare the `/ɡ/` row with the `/w/` row in the second and third examples below. `gelazer` is *very red too*: under `/ɡ/` the resume is the property that `welazem` applied to, red, with the same degree. It doesn't mean *big*, though `gelazem` does. No `/ɡ/` word before it has the stem `elaze`, so it reaches `welazem`. `welazer` is the degree word alone, so a different adjective can follow it, and `welazer gelazem` is *very big too*.
 
@@ -1132,19 +1132,19 @@ Examples:
 > "A radio is very red. Alazun punches. Going back to that degree, Azozon screams."
 
 #### Antecedent was an adverb (`/h/`)
-<!-- Agent summary: adverb antecedent (here `hewem blazozon` *like Azozon*) + `-r` = the stem alone, no `bl-` word after it: `/z/` `/d/` `/b/` = that time, place, manner or reason as a noun (`zalazun hewem blazozon vemowul. zahelan dewer vayebel.`); `/v/` = act under that occasion (`zalazun hewem blazozon vemowul. zahelan vewer.`); `/ɡ/` = property as of that occasion (`zalazun hewem blazozon vemowul. zuzewel gewer.`); `/w/` = that frame on an adjective (`zalazun hewem blazozon vemowul. zarowel wewer gelazem.`); `/h/` = the same adverb again, *thus / so / then / that way* (`zalazun hewem blazozon vemowul. zahelan hewer varowem.`); `/y/` = *like that?!* (`zalazun hewem blazozon vemowul. yewer.`); `/x/` = return, sets the topic: that manner as a thing (`zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahelan vozumul.`). -->
+<!-- Agent summary: adverb antecedent (here `hewem blazozon` *like Azozon*) + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the stem alone, no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it: `/z/` `/d/` `/b/` = that time, place, manner or reason as a noun (`zalazun hewem blazozon vemowul. zahelan dewer vayebel.`); `/v/` = act under that occasion (`zalazun hewem blazozon vemowul. zahelan vewer.`); `/ɡ/` = property as of that occasion (`zalazun hewem blazozon vemowul. zuzewel gewer.`); `/w/` = that frame on an adjective (`zalazun hewem blazozon vemowul. zarowel wewer gelazem.`); `/h/` = the same adverb again, *thus / so / then / that way* (`zalazun hewem blazozon vemowul. zahelan hewer varowem.`); `/y/` = *like that?!* (`zalazun hewem blazozon vemowul. yewer.`); `/x/` = return, sets the topic: that manner as a thing (`zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahelan vozumul.`). -->
 
-The adverb in these examples is `hewem blazozon` *like Azozon*. Its resume is the stem `ewe` with `-r`, and no `bl-` word follows it: `hewer` alone is *that way*.
+The adverb in these examples is `hewem blazozon` *like Azozon*. Its resume is the stem `ewe` with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows it: `hewer` alone is *that way*.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | the time, place, manner or reason as a noun | *that time / place / manner / reason* |
-| `/v/` … `-r` | act under that occasion | that doing |
-| `/ɡ/` … `-r` | property as of that occasion | that property |
-| `/w/` … `-r` | adjective-level echo of that frame | that frame |
-| `/h/` … `-r` | same adverb again | *thus* / *so* / *then* / *that way* |
-| `/y/` … `-r` | vocative on that occasion | *On that occasion?!* |
-| `/x/` … `-r` | return: sets the [topic](/topic#topic), that manner as a thing | *Going back to that (occasion / framing)* |
+| `/z/` `/d/` `/b/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | the time, place, manner or reason as a noun | *that time / place / manner / reason* |
+| `/v/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | act under that occasion | that doing |
+| `/ɡ/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | property as of that occasion | that property |
+| `/w/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | adjective-level echo of that frame | that frame |
+| `/h/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | same adverb again | *thus* / *so* / *then* / *that way* |
+| `/y/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | vocative on that occasion | *On that occasion?!* |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | return: sets the [topic](/topic#topic), that manner as a thing | *Going back to that (occasion / framing)* |
 
 Examples:
 
@@ -1191,15 +1191,15 @@ Examples:
 > "Alazun hits mute like Azozon. Azozon throws a punch. Going back to that manner, Ahelan screams."
 
 #### Antecedent was `/y/` or `/x/`
-<!-- Agent summary: `/y/` or `/x/` antecedent + `-r`: same class = the same call, exclamation or linker again (`yazozon. yazozor.`; `zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/x/` + a noun's stem = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`); a noun, verb, adjective or adverb letter = the called name or label as an ordinary referent (`yalazun. zalazur vozumul.`). -->
+<!-- Agent summary: `/y/` or `/x/` antecedent + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: same class = the same call, exclamation or linker again (`yazozon. yazozor.`; `zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/x/` + a noun's stem = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`); a noun, verb, adjective or adverb letter = the called name or label as an ordinary referent (`yalazun. zalazur vozumul.`). -->
 
 A call or a linker can be the antecedent too. Under the same letter its resume repeats it: `yazozor` calls Azozon again, and after `xezem` *however*, `xezer` is a second *however* (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.`). Under a noun letter the name you called is an ordinary participant, as `zalazur` is in the last example below.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| same class (`/y/` or `/x/`) … `-r` | repeat that vocative, interjection, or linker | same call or glue again |
-| `/x/` … `-r` from a noun antecedent | return: sets the [topic](/topic#topic) again | *Going back to subject X* |
-| noun / verb / adjective / adverb … `-r` | recast the named formula or discourse label | ordinary referent (common for `-n` titles) |
+| same class (`/y/` or `/x/`) … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | repeat that vocative, interjection, or linker | same call or glue again |
+| `/x/` … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} from a noun antecedent | return: sets the [topic](/topic#topic) again | *Going back to subject X* |
+| noun / verb / adjective / adverb … `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | recast the named formula or discourse label | ordinary referent (common for `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titles) |
 
 Examples:
 
@@ -1224,11 +1224,11 @@ Examples:
 ## Talk moves and quoting {#talk-quoting}
 
 ### Compass directions as moves in the talk {#arrow-roots-as-talk-moves}
-<!-- Agent summary: *east* / *west* / *southwest* as a move in the talk, not a map point = the published arrow root bare (no `th` + facing person); the table's forms are on `-m`: `ahom` progress (the talk moves on; linker `xahom` therefore: `zazozon vowurol. xahom zalazun veruvol.`), `ewuhom` return (the talk comes back: `zazozon vezuyol. zalazun vewuhom.` = Azozon talks, Alazun comes back to it), `uzuhom` retreat (the talk pulls back: `zazozon vezuyol. zalazun vuzuhom.` = Alazun pulls back); these two are ordinary words. The same root as a map heading: `yol vowurol hahol.` = walk east. `urol` = a heading in general, *compass / direction* (root `uro`). Ahead / back / left / right from a body still take `th` + the facing person (`yol vowurol honuhothawan.` = walk ahead). -->
+<!-- Agent summary: *east* / *west* / *southwest* as a move in the talk, not a map point = the published arrow root bare (no `th`{data-form=form.wordMark.reachSeam} + facing person); the table's forms are on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `ahom` progress (the talk moves on; linker `xahom` therefore: `zazozon vowurol. xahom zalazun veruvol.`), `ewuhom` return (the talk comes back: `zazozon vezuyol. zalazun vewuhom.` = Azozon talks, Alazun comes back to it), `uzuhom` retreat (the talk pulls back: `zazozon vezuyol. zalazun vuzuhom.` = Alazun pulls back); these two are ordinary words. The same root as a map heading: `yol vowurol hahol.` = walk east. `urol` = a heading in general, *compass / direction* (root `uro`). Ahead / back / left / right from a body still take `th`{data-form=form.wordMark.reachSeam} + the facing person (`yol vowurol honuhothawan.` = walk ahead). -->
 
 **Needs:** [The eight arrow roots](/viewpoint#the-eight-arrow-roots) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
-English uses direction words for where a talk is going: it *moves on*, *comes back*, *pulls back*. Ageben does this with three of the arrow roots, the ones for *east*, *west* and *southwest*. When one of them names a move in the talk and not a point on a map, write the published root *bare*: no `th` after it, and no person whose facing counts.
+English uses direction words for where a talk is going: it *moves on*, *comes back*, *pulls back*. Ageben does this with three of the arrow roots, the ones for *east*, *west* and *southwest*. When one of them names a move in the talk and not a point on a map, write the published root *bare*: no `th`{data-form=form.wordMark.reachSeam} after it, and no person whose facing counts.
 
 Compare *Walk east* with *Therefore Alazun runs*. Both use the root `aho`. In the first it's a compass heading:
 
@@ -1253,7 +1253,7 @@ In the second it's the linker `xahom` *therefore*, where the talk moves forward 
 | **`uzuhom`** (bare) | talk pulls back | *retreat* |
 | **`urol`** | heading in general | *compass* / *direction* |
 
-The three talk words in the table all end in `-m`. `ewuhom` is the talk coming back and `uzuhom` is the talk pulling back, built on the *west* and *southwest* roots the way `ahom` is built on *east*. The generic heading is **`uro`** (*direction*): `urol` is a heading in general, English *compass* or *direction*.
+The three talk words in the table all end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. `ewuhom` is the talk coming back and `uzuhom` is the talk pulling back, built on the *west* and *southwest* roots the way `ahom` is built on *east*. The generic heading is **`uro`** (*direction*): `urol` is a heading in general, English *compass* or *direction*.
 
 `ewuhom` and `uzuhom` are ordinary words. After Azozon talks, `vewuhom` is Alazun coming back to it and `vuzuhom` is Alazun pulling back:
 
@@ -1271,7 +1271,7 @@ The three talk words in the table all end in `-m`. `ewuhom` is the talk coming b
 
 **For *therefore*, use:** the [linker](/sentence-linkers#sentence-linkers) **`xahom`**.
 
-Directions from a body are a different recipe. *Ahead*, *back*, *left* and *right* still need `DIR th ANCHOR`: the arrow root, then `th`, then the person whose facing counts. `yol vowurol honuhothawan.` is *Walk ahead*, the way the listener faces.
+Directions from a body are a different recipe. *Ahead*, *back*, *left* and *right* still need `DIR th ANCHOR`: the arrow root, then `th`{data-form=form.wordMark.reachSeam}, then the person whose facing counts. `yol vowurol honuhothawan.` is *Walk ahead*, the way the listener faces.
 
 ### Literal content (fence words / fence marks)
 <a id="literal-content"></a>
@@ -1301,19 +1301,19 @@ d[code > 1]
 **For *ordinals*, use:** [number words](/numbers) with `#`. Inside a span, `#` is an editorial closer only when it sits immediately before `]` / `)` / `>` / `|`. `|` is close-all.
 
 ### Role, title, address {#role-title-address}
-<!-- Agent summary: *role* (the function someone plays) = a kind on `/ɡ/`; a practiced role = a role compound with reach `o` there (`zalazun gwozeduyol.` = Alazun is a teacher; `zwozeduyol` a teacher vs reach `u` `zwuzeduyol` someone who teaches, one act is enough). *title*: the name of a work = a cite with `@` (`d@[onuren alazun]`); a claim to own = `zegunum` *ownership* (`zanal gegunum blazozon.` = the book is Azozon's). *address*: speak to someone = `/y/` + their name (`yalazun.`); to a group = `/y/` + the kind as a title + `-nx` (`yeyenx.`); a speech = `vezuyol`, the telling. Street address = an ordinary named place on `-n`, no separate form. -->
+<!-- Agent summary: *role* (the function someone plays) = a kind on `/ɡ/`; a practiced role = a role compound with reach `o`{data-form=form.vowelSeries.back} there (`zalazun gwozeduyol.` = Alazun is a teacher; `zwozeduyol` a teacher vs reach `u`{data-form=form.vowelSeries.close} `zwuzeduyol` someone who teaches, one act is enough). *title*: the name of a work = a cite with `@` (`d@[onuren alazun]`); a claim to own = `zegunum` *ownership* (`zanal gegunum blazozon.` = the book is Azozon's). *address*: speak to someone = `/y/` + their name (`yalazun.`); to a group = `/y/` + the kind as a title + `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} (`yeyenx.`); a speech = `vezuyol`, the telling. Street address = an ordinary named place on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, no separate form. -->
 
 **Needs:** [Role compounds](/roles#role-compounds) · [Kind / role](/predication#classification) · [Cite](/spans#writing) · [Call someone](/speech-moves#vocative) · [Vocatives](/collectives#vocatives-y)
 
-These three English nouns cover one, two and three jobs, so decide which one you mean before you pick a row. *Role* is the function someone plays. Say it as a kind on `/ɡ/`, and for a practiced role such as a job, make that kind a role compound with the reach vowel `o`. *Title* is either the name of a work or a claim to own something. *Address* is either speaking to someone or a speech.
+These three English nouns cover one, two and three jobs, so decide which one you mean before you pick a row. *Role* is the function someone plays. Say it as a kind on `/ɡ/`, and for a practiced role such as a job, make that kind a role compound with the reach vowel `o`{data-form=form.vowelSeries.back}. *Title* is either the name of a work or a claim to own something. *Address* is either speaking to someone or a speech.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
-| *role* (the function someone plays) | `zalazun gwozeduyol.` | the practiced role: role compound with reach `o` on `/ɡ/` |
+| *role* (the function someone plays) | `zalazun gwozeduyol.` | the practiced role: role compound with reach `o`{data-form=form.vowelSeries.back} on `/ɡ/` |
 | *title* (the name of a work) | `d@[onuren alazun]` | cite with `@` |
 | *title* (a claim to own) | `zegunum` | *ownership*, the abstract sense of `egunu` |
 | *address* (speak to someone) | `yalazun.` | call them with `/y/` + their name |
-| *address* (speak to a group) | `yeyenx.` | `/y/` + the kind as a title, `-nx` |
+| *address* (speak to a group) | `yeyenx.` | `/y/` + the kind as a title, `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} |
 | *address* (a speech) | `vezuyol` | the telling itself |
 
 > `zalazun gwozeduyol.`
@@ -1322,13 +1322,13 @@ These three English nouns cover one, two and three jobs, so decide which one you
 >
 > "Alazun is a teacher." / "Alazun's role is teacher."
 
-With reach `o` the word names a practiced role: `zwozeduyol` is *a teacher*. With `u` in its place, `zwuzeduyol` is *someone who teaches*, and one act is enough for it ([one time or a practice](/roles#one-time-or-a-practice)).
+With reach `o`{data-form=form.vowelSeries.back} the word names a practiced role: `zwozeduyol` is *a teacher*. With `u`{data-form=form.vowelSeries.close} in its place, `zwuzeduyol` is *someone who teaches*, and one act is enough for it ([one time or a practice](/roles#one-time-or-a-practice)).
 
 The two *title* rows are for different English sentences. *Ahelan sang “Onuren Alazun”* names a work, so the title is a cite with `@`, the mark for a name or title: `zahelan d@[onuren alazun] vozuyel.` *Azozon has title to the book* is a claim to own, and it uses the root `egunu`, as in `zanal gegunum blazozon.` *The book is Azozon's.*
 
-For *address*, `yalazun.` calls one person by name. For a group, call the kind as a title with `-nx`, the way `yogozenx.` is *Hey, cats!* When *address* means the speech itself, it's the telling, `vezuyol`.
+For *address*, `yalazun.` calls one person by name. For a group, call the kind as a title with `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural}, the way `yogozenx.` is *Hey, cats!* When *address* means the speech itself, it's the telling, `vezuyol`.
 
-**Compare with:** a street address is an ordinary named place (`-n`), with no separate form.
+**Compare with:** a street address is an ordinary named place (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}), with no separate form.
 
 ### Sentence, phrase, word {#words-about-words}
 <!-- Agent summary: *the word … / the phrase … / the sentence …* = a mention: the marker `glegol` directly before a span; the span is a cite of the Ageben, and its role letter = what the mention does in the clause (`glegol z[odoze] gamezem.` = the word "odoze" is small; `glegol z[zalazun vezuyol] gamezem.` = the sentence is small). About the letters, not their meaning: `zodozel gamezem.` = a dog is small. A name as spelling = `glegon` (`zazozon glegon d[onuren] vegugum.` = dislikes the name). -->
